@@ -81,7 +81,8 @@ SettingsPane {
                     mangaupdates: ["book-open", Theme.dark ? "#fb923c" : "#c2410c", qsTr("Your MangaUpdates reading list, for comics and novels.")],
                     shikimori: ["list", Theme.dark ? "#94a3b8" : "#475569", qsTr("Comics, novels and anime on Shikimori.")],
                     bangumi: ["list", Theme.dark ? "#f472b6" : "#db2777", qsTr("Comics, novels and anime on Bangumi.")],
-                    simkl: ["play", Theme.dark ? "#a3a3a3" : "#262626", qsTr("Anime on Simkl.")]
+                    simkl: ["play", Theme.dark ? "#a3a3a3" : "#262626", qsTr("Anime on Simkl.")],
+                    novellist: ["book-text", Theme.dark ? "#34d399" : "#047857", qsTr("Your NovelList reading list, for web novels.")]
                 }[modelData.key] || (modelData.auth === "server"
                     ? ["hard-drive", Theme.textMuted, qsTr("Your server: series read from other sources move forward on it too. It is managed in Settings → Sources → Your servers.")]
                     : ["link", Theme.textMuted, ""]))

@@ -23,6 +23,7 @@
 #include <atomic>
 #include <QFileInfo>
 #include <QProcess>
+#include "StartProgram.h"
 #include <QStandardPaths>
 #include <QDateTime>
 #include <QJsonArray>
@@ -1360,7 +1361,12 @@ bool Anime::openExternally(const QString &id, const QVariantMap &video, const QS
                 args << prefix + QLatin1String(name) + QLatin1Char('=') + options.value(QLatin1String(name)).toString();
     }
 #if QT_CONFIG(process)
-    return QProcess::startDetached(it->program, args);
+    // The player was found installed; it starts off the interface's thread.
+    startProgram(it->program, args, [program = it->program](bool started) {
+        if (!started)
+            qWarning().noquote() << "Could not start" << program;
+    });
+    return true;
 #else
     // No other programs to start (iOS).
     return false;

@@ -205,6 +205,7 @@ qt_add_qml_module(scancore
         app/Archive.cpp app/Archive.h
         app/Novels.cpp app/Novels.h
         app/Presence.cpp app/Presence.h
+        app/StartProgram.h
         app/Updater.cpp app/Updater.h
         app/WebBridge.cpp app/WebBridge.h
         core/Task.cpp core/Task.h

@@ -1,6 +1,7 @@
 #include "Updater.h"
 
 #include "App.h"
+#include "StartProgram.h"
 #include "core/Ed25519.h"
 
 #include <QCoreApplication>
@@ -264,11 +265,21 @@ void Updater::install() {
     installAndroid(path);
 #elif defined(Q_OS_WIN)
     // The installer closes this app, upgrades it and starts it again.
-    if (QProcess::startDetached(path, {QStringLiteral("/SILENT"), QStringLiteral("/SUPPRESSMSGBOXES"), QStringLiteral("/NORESTART"),
-                                       QStringLiteral("/CLOSEAPPLICATIONS")}))
-        QCoreApplication::quit();
-    else
-        setState(QStringLiteral("error"), QStringLiteral("Could not start the installer."));
+    // Once, however often Install is pressed while it starts.
+    static bool starting = false;
+    if (starting)
+        return;
+    starting = true;
+    startProgram(path,
+                 {QStringLiteral("/SILENT"), QStringLiteral("/SUPPRESSMSGBOXES"), QStringLiteral("/NORESTART"),
+                  QStringLiteral("/CLOSEAPPLICATIONS")},
+                 [this](bool started) {
+                     starting = false;
+                     if (started)
+                         QCoreApplication::quit();
+                     else
+                         setState(QStringLiteral("error"), QStringLiteral("Could not start the installer."));
+                 });
 #elif defined(Q_OS_MACOS)
     // Replace the bundle once this process has exited, then reopen it.
     auto bundle = QDir(QCoreApplication::applicationDirPath() + QStringLiteral("/../..")).absolutePath();
@@ -280,10 +291,12 @@ void Updater::install() {
         "hdiutil detach \"$mnt\" -quiet; open \"%3\"")
                             .arg(QCoreApplication::applicationPid())
                             .arg(path, bundle);
-    if (QProcess::startDetached(QStringLiteral("/bin/sh"), {QStringLiteral("-c"), script}))
-        QCoreApplication::quit();
-    else
-        setState(QStringLiteral("error"), QStringLiteral("Could not start the update."));
+    startProgram(QStringLiteral("/bin/sh"), {QStringLiteral("-c"), script}, [this](bool started) {
+        if (started)
+            QCoreApplication::quit();
+        else
+            setState(QStringLiteral("error"), QStringLiteral("Could not start the update."));
+    });
 #elif defined(Q_OS_IOS)
     setState(QStringLiteral("error"), QStringLiteral("Sideload the new IPA to update."));
 #else
@@ -302,8 +315,7 @@ void Updater::install() {
         return;
     }
     QFile::remove(path);
-    QProcess::startDetached(target, {});
-    QCoreApplication::quit();
+    startProgram(target, {}, [](bool) { QCoreApplication::quit(); });
 #endif
 }
 

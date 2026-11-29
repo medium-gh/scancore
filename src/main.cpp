@@ -60,6 +60,7 @@
 #include <QIcon>
 #include <QJsonDocument>
 #include <QOpenGLContext>
+#include <QPointer>
 #include <QSurfaceFormat>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
@@ -70,6 +71,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <stdexcept>
+#include <utility>
 #include <QUrl>
 
 #ifdef SCANCORE_HAVE_WEBENGINE
@@ -355,6 +357,43 @@ static void startStep(const char *step) {
 static int g_exitCode = 0;
 #endif
 
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+// The AppImage brings its own Qt, but the session's Qt settings still reach
+// it: QML import and plugin paths into the system's Qt, a platform theme
+// (qt6ct) or style (kvantum) built against that Qt. The bundled Qt loaded
+// those and crashed in Qt Quick before the window appeared (#44). Paths
+// outside the image are dropped, and a theme or style the image does not
+// carry is left out.
+static void keepAppImageQtOwn() {
+    const QByteArray appDir = qgetenv("APPDIR");
+    if (appDir.isEmpty() || qEnvironmentVariableIsEmpty("APPIMAGE"))
+        return;
+    for (const char *name : {"QML_IMPORT_PATH", "QML2_IMPORT_PATH", "QT_PLUGIN_PATH", "QT_QPA_PLATFORM_PLUGIN_PATH"}) {
+        if (!qEnvironmentVariableIsSet(name))
+            continue;
+        QByteArrayList inside;
+        for (const QByteArray &path : qgetenv(name).split(':'))
+            if (path.startsWith(appDir))
+                inside.append(path);
+        if (inside.isEmpty())
+            qunsetenv(name);
+        else
+            qputenv(name, inside.join(':'));
+    }
+    // Plugin files are named lib<name>.so or libq<name>.so (libqgtk3.so).
+    const auto bundled = [&appDir](const char *folder, const QByteArray &name) {
+        const QDir dir(QString::fromLocal8Bit(appDir + "/usr/plugins/" + folder));
+        const auto plain = QString::fromLocal8Bit(name);
+        return !dir.entryList({QStringLiteral("lib%1*").arg(plain), QStringLiteral("libq%1*").arg(plain)}, QDir::Files).isEmpty();
+    };
+    if (const QByteArray theme = qgetenv("QT_QPA_PLATFORMTHEME"); !theme.isEmpty() && !bundled("platformthemes", theme))
+        qunsetenv("QT_QPA_PLATFORMTHEME");
+    if (const QByteArray style = qgetenv("QT_STYLE_OVERRIDE").toLower();
+        !style.isEmpty() && style != "fusion" && style != "windows" && !bundled("styles", style))
+        qunsetenv("QT_STYLE_OVERRIDE");
+}
+#endif
+
 int main(int argc, char *argv[]) {
 #if defined(Q_OS_ANDROID)
     // Once main returns, Android's render threads (hwuiTask) may still be
@@ -380,6 +419,9 @@ int main(int argc, char *argv[]) {
     // worker threads may still be hashing) holds one load, so it is never
     // freed.
     [[maybe_unused]] static const auto *providerHold = new QCryptographicHash(QCryptographicHash::Sha256);
+#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+    keepAppImageQtOwn();
+#endif
 #ifdef SCANCORE_HAVE_WEBENGINE
 #ifdef Q_OS_LINUX
     // Chromium's GPU compositor shares textures with Qt Quick through GBM;
@@ -591,6 +633,33 @@ int main(int argc, char *argv[]) {
             emit appState->openRequested(argument);
     });
 #elif defined(Q_OS_ANDROID)
+    // SCANCORE keeps running once it leaves the screen
+    // (android.app.background_running), but Android takes its windows'
+    // surfaces away, and Qt's Android plugin may still count a window as on
+    // screen then (a layout or insets change exposes it again). Its render
+    // thread then asks Android for a new surface and waits for one, which a
+    // stopped activity never gets; coming back, the interface waited on that
+    // thread for good (#46: no answer after being minimized a while). The
+    // windows are hidden while SCANCORE is in the background, so nothing
+    // draws there, and shown again as they were when it comes back.
+    QObject::connect(&app, &QGuiApplication::applicationStateChanged, &app, [](Qt::ApplicationState state) {
+        static QList<std::pair<QPointer<QQuickWindow>, QWindow::Visibility>> away;
+        if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden) {
+            const auto windows = QGuiApplication::topLevelWindows();
+            for (QWindow *window : windows) {
+                auto *quick = qobject_cast<QQuickWindow *>(window);
+                if (!quick || !quick->isVisible())
+                    continue;
+                away.append({quick, quick->visibility()});
+                quick->hide();
+            }
+        } else if (state == Qt::ApplicationActive) {
+            const auto windows = std::exchange(away, {});
+            for (const auto &[window, visibility] : windows)
+                if (window)
+                    window->setVisibility(visibility);
+        }
+    });
     // Links SCANCORE answers (a repository's one-tap aniyomi:// link,
     // scancore://): Qt hands Android's VIEW intents to native listeners,
     // never as a FileOpen event, so they were dropped. The one that

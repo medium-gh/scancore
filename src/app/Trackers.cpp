@@ -651,6 +651,7 @@ QVariantList Trackers::services() const {
         {"shikimori", {"oauth", "https://shikimori.io/"}},
         {"bangumi", {"token", "https://bgm.tv/"}},
         {"simkl", {"pin", "https://simkl.com/"}},
+        {"novellist", {"token", "https://www.novellist.co/"}},
     };
     QVariantList out;
     auto add = [&](const QString &key, const QString &label, const QStringList &media, const QString &auth, const QString &site) {
@@ -735,6 +736,8 @@ Task *Trackers::useToken(const QString &service, const QString &token) {
 }
 
 QString Trackers::tokenPage(const QString &service) const {
+    if (service == QLatin1String("novellist"))
+        return QStringLiteral("https://www.novellist.co/sign-in");
     return service == QLatin1String("bangumi") ? QStringLiteral("https://next.bgm.tv/demo/access-token") : anilistAuthorizeUrl();
 }
 
@@ -1049,7 +1052,7 @@ void signedOut(const QString &service, const QString &label) {
 
 void Trackers::unitFinished(const QString &seriesId) {
     bool any = false;
-    for (const auto *key : {"anilist", "mal", "comick", "kitsu", "mangaupdates", "shikimori", "bangumi", "simkl"})
+    for (const auto *key : {"anilist", "mal", "comick", "kitsu", "mangaupdates", "shikimori", "bangumi", "simkl", "novellist"})
         any = any || !Database::pref(QStringLiteral("tracker.") + QLatin1String(key)).toMap().isEmpty();
     // The reader's Komga and Kavita servers track as well.
     for (const auto &server : servers::load())

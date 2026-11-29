@@ -16,6 +16,8 @@
 #include <QThread>
 #include <QUuid>
 
+#include <atomic>
+
 namespace sc {
 
 namespace {
@@ -237,14 +239,35 @@ const char *const kMigrations[] = {
     )",
 };
 
-QSqlDatabase connection() {
-    const auto name = QStringLiteral("sc-%1").arg(quintptr(QThread::currentThreadId()));
-    if (QSqlDatabase::contains(name)) {
-        auto db = QSqlDatabase::database(name, false);
-        if (db.isOpen())
-            return db;
+// Each thread's own connection, named once per thread and closed when the
+// thread ends. Named after the thread's id, a new thread given the id of
+// one that had ended met that thread's connection ("requested database
+// does not belong to the calling thread", then "duplicate connection
+// name"), and ended threads kept theirs open.
+struct ThreadConnection {
+    QString name;
+    QSqlDatabase db;
+    ~ThreadConnection() {
+        // Not the interface thread's: that one ends with the process.
+        if (name.isEmpty() || QThread::isMainThread())
+            return;
+        db.close();
+        db = QSqlDatabase();
+        QSqlDatabase::removeDatabase(name);
     }
-    auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name);
+};
+
+QSqlDatabase connection() {
+    static std::atomic<quint64> made{0};
+    thread_local ThreadConnection mine;
+    if (mine.db.isOpen())
+        return mine.db;
+    if (mine.name.isEmpty())
+        mine.name = QStringLiteral("sc-%1").arg(++made);
+    mine.db = QSqlDatabase();
+    if (QSqlDatabase::contains(mine.name))
+        QSqlDatabase::removeDatabase(mine.name);
+    auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), mine.name);
     db.setDatabaseName(g_path);
     db.setConnectOptions(QStringLiteral("QSQLITE_BUSY_TIMEOUT=5000"));
     if (!db.open())
@@ -253,6 +276,7 @@ QSqlDatabase connection() {
     pragma.exec(QStringLiteral("PRAGMA journal_mode=WAL"));
     pragma.exec(QStringLiteral("PRAGMA synchronous=NORMAL"));
     pragma.exec(QStringLiteral("PRAGMA foreign_keys=ON"));
+    mine.db = db;
     return db;
 }
 

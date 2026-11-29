@@ -19,6 +19,7 @@
 #include <QLibraryInfo>
 #include <QLocale>
 #include <QProcess>
+#include "StartProgram.h"
 #include <QQmlEngine>
 #include <QSaveFile>
 #include <QStandardPaths>
@@ -457,8 +458,10 @@ void Customize::restart() {
     auto program = qEnvironmentVariable("APPIMAGE");
     if (program.isEmpty())
         program = QCoreApplication::applicationFilePath();
-    if (QProcess::startDetached(program, QCoreApplication::arguments().mid(1)))
-        QCoreApplication::quit();
+    startProgram(program, QCoreApplication::arguments().mid(1), [](bool started) {
+        if (started)
+            QCoreApplication::quit();
+    });
 #endif
 }
 

@@ -1,6 +1,7 @@
 #include "TrackerCommon.h"
 #include "sources/servers/Servers.h"
 
+#include "core/Cookies.h"
 #include "core/Database.h"
 #include "core/Http.h"
 #include "core/Task.h"
@@ -8,7 +9,9 @@
 #include <QCoreApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QMap>
 #include <QMutex>
+#include <QNetworkCookie>
 #include <QRegularExpression>
 #include <QThread>
 #include <QUrlQuery>
@@ -38,6 +41,8 @@ const QString kShikimoriSecret = QStringLiteral(SCANCORE_SHIKIMORI_CLIENT_SECRET
 const QString kBangumi = QStringLiteral("https://api.bgm.tv");
 const QString kSimkl = QStringLiteral("https://api.simkl.com");
 const QString kSimklId = QStringLiteral(SCANCORE_SIMKL_CLIENT_ID);
+const QString kNovelListSite = QStringLiteral("https://www.novellist.co");
+const QString kNovelListApi = QStringLiteral("https://novellist-be-960019704910.asia-east1.run.app/api");
 
 QMutex g_refreshMutex;
 
@@ -497,6 +502,98 @@ void simklPush(const QVariant &id, const QString &, int progress) {
     simklCall("POST", QStringLiteral("/sync/add-to-list"), QJsonObject{{"shows", QJsonArray{QJsonObject{{"ids", ids}, {"to", "watching"}}}}});
 }
 
+// -------------------------------------------------------------- NovelList
+
+// NovelList (novellist.co), web novels (#42). Its API answers on its own
+// host (the one its OpenAPI document names), not the site's. Search is
+// public; a reading list takes the JWT the site's sign-in cookie carries.
+Response novelListCall(const QByteArray &method, const QString &path, const QJsonValue &body = {}) {
+    Headers headers{{"Accept", "application/json"}, {"User-Agent", userAgent()}};
+    if (const auto token = account(QStringLiteral("novellist")).value("token").toString(); !token.isEmpty())
+        headers.append({"Authorization", "Bearer " + token.toUtf8()});
+    const auto response = call(method, kNovelListApi + path, headers, body);
+    if (response.status == 401)
+        throw signedOut(QStringLiteral("NovelList"));
+    return response;
+}
+
+QVariantList novelListSearch(const QString &, const QString &title) {
+    const auto response = novelListCall("POST", QStringLiteral("/novels/filter"),
+                                        QJsonObject{{"title_search_query", title.left(80)},
+                                                    {"page", 1},
+                                                    {"sort_order", "MOST_TRENDING"},
+                                                    {"language", "UNKNOWN"},
+                                                    {"label_ids", QJsonArray()},
+                                                    {"excluded_label_ids", QJsonArray()}});
+    if (!response.ok())
+        throw Error(QStringLiteral("NovelList answered %1.").arg(response.status), response.status);
+    QVariantList out;
+    for (const auto &value : response.json().array()) {
+        const auto n = value.toObject();
+        QStringList titles{n.value("english_title").toString(), n.value("raw_title").toString()};
+        for (const auto &t : n.value("alternate_titles").toArray())
+            titles.append(t.toString());
+        titles = cleanTitles(titles);
+        if (titles.isEmpty())
+            titles.append(n.value("slug").toString());
+        out.append(QVariantMap{{"id", n.value("id").toString()},
+                               {"title", titles.value(0)},
+                               {"titles", titles},
+                               {"detail", n.value("status").toString()},
+                               {"cover", n.value("cover_image_link").toString()},
+                               {"total", n.value("chapter_count").toInt()},
+                               {"slug", n.value("slug").toString()}});
+    }
+    return out;
+}
+
+void novelListPush(const QVariant &id, const QString &, int progress) {
+    if (account(QStringLiteral("novellist")).isEmpty())
+        return;
+    const auto path = QStringLiteral("/users/current/reading-list/") + encoded(id.toString());
+    const auto current = novelListCall("GET", path);
+    if (!current.ok() && current.status != 404)
+        throw Error(QStringLiteral("NovelList answered %1.").arg(current.status), current.status);
+    const auto entry = current.ok() ? json(current) : QJsonObject();
+    if (entry.value("chapter_count").toInt() >= progress)
+        return;
+    int total = 0;
+    if (const auto novel = novelListCall("GET", QStringLiteral("/novels/") + encoded(id.toString())); novel.ok())
+        total = json(novel).value("chapter_count").toInt();
+    auto status = entry.value("status").toString();
+    if (status != QLatin1String("COMPLETED"))
+        status = total > 0 && progress >= total ? QStringLiteral("COMPLETED") : QStringLiteral("IN_PROGRESS");
+    // The chapter count goes on every write: a body without it sets the
+    // progress back to 0. The rating and note are left out, so they stay.
+    const auto written = novelListCall("PUT", path, QJsonObject{{"chapter_count", progress}, {"status", status}});
+    if (!written.ok())
+        throw Error(QStringLiteral("NovelList answered %1.").arg(written.status), written.status);
+}
+
+// The JWT in the site's sign-in cookie: "novellist" (split into
+// "novellist.0", "novellist.1"… once it is long) holds "base64-" and a
+// URL-safe base64 session, whose access_token is the JWT. Its refresh
+// token is not kept.
+QString novelListTokenFromCookies() {
+    QMap<int, QByteArray> chunks;
+    for (const auto &cookie : CookieJar::shared().cookiesForUrl(QUrl(kNovelListSite + QStringLiteral("/")))) {
+        const auto name = cookie.name();
+        if (name == "novellist")
+            chunks.insert(0, cookie.value());
+        else if (name.startsWith("novellist."))
+            chunks.insert(name.mid(10).toInt(), cookie.value());
+    }
+    QByteArray joined;
+    for (const auto &chunk : std::as_const(chunks))
+        joined += chunk;
+    joined = QByteArray::fromPercentEncoding(joined);
+    const auto at = joined.indexOf("base64-");
+    if (at < 0)
+        return {};
+    const auto session = QByteArray::fromBase64(joined.mid(at + 7), QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+    return QJsonDocument::fromJson(session).object().value("access_token").toString();
+}
+
 } // namespace
 
 const QList<Service> &services() {
@@ -507,6 +604,7 @@ const QList<Service> &services() {
          [] { return !kShikimoriId.isEmpty() && !kShikimoriSecret.isEmpty(); }, shikimoriSearch, shikimoriPush},
         {QStringLiteral("bangumi"), QStringLiteral("Bangumi"), {"comic", "novel", "anime"}, [] { return true; }, bangumiSearch, bangumiPush},
         {QStringLiteral("simkl"), QStringLiteral("Simkl"), {"anime"}, [] { return !kSimklId.isEmpty(); }, simklSearch, simklPush},
+        {QStringLiteral("novellist"), QStringLiteral("NovelList"), {"novel"}, [] { return true; }, novelListSearch, novelListPush},
     };
     return list;
 }
@@ -547,6 +645,25 @@ QVariantMap passwordSignIn(const QString &key, const QString &user, const QStrin
 }
 
 QVariantMap tokenSignIn(const QString &key, const QString &pasted) {
+    if (key == QLatin1String("novellist")) {
+        // Signed in on the site inside SCANCORE: its cookie has the token.
+        auto token = pasted.trimmed();
+        if (token.startsWith(QLatin1String("Bearer "), Qt::CaseInsensitive))
+            token = token.mid(7).trimmed();
+        if (token.isEmpty())
+            token = novelListTokenFromCookies();
+        if (token.isEmpty())
+            throw Error(QStringLiteral("Sign in to NovelList on the page that opened first."));
+        setAccount(key, {{"token", token}});
+        const auto response = novelListCall("GET", QStringLiteral("/users/current"));
+        if (!response.ok()) {
+            setAccount(key, {});
+            throw Error(QStringLiteral("NovelList did not accept that sign-in."));
+        }
+        const auto name = json(response).value("username").toString();
+        setAccount(key, {{"token", token}, {"name", name.isEmpty() ? QStringLiteral("NovelList") : name}});
+        return {{"name", name}};
+    }
     const auto token = pasted.trimmed();
     if (key != QLatin1String("bangumi"))
         throw Error(QStringLiteral("Unknown service."));

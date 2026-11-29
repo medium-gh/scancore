@@ -473,6 +473,11 @@ DWORD g_guiThread = 0;
 
 #ifndef Q_OS_WIN
 pthread_t g_guiThread{};
+#ifdef Q_OS_LINUX
+// The interface thread's id, left out of the other threads (on Android it
+// is not the process's first thread: that one is Android's own UI thread).
+std::atomic<pid_t> g_guiTid{0};
+#endif
 // Where the stacks of a hang report go, while one is written; the thread
 // asked writes its own stack from its signal handler.
 std::atomic<int> g_hangFd{-1};
@@ -553,7 +558,7 @@ void putOtherThreads(int fd) {
         return;
     while (const dirent *entry = ::readdir(dir)) {
         const pid_t tid = pid_t(std::atoi(entry->d_name));
-        if (tid <= 0 || tid == self || tid == process)
+        if (tid <= 0 || tid == self || tid == g_guiTid.load())
             continue;
         char name[64] = "";
         char path[64];
@@ -614,8 +619,9 @@ void writeHangReport(qint64 stuckMs, bool quitting) {
             putStackOf(fd, slot.thread);
         }
 #ifdef Q_OS_LINUX
-    if (quitting)
-        putOtherThreads(fd);
+    // Whichever the interface waits on: the render thread, a worker, or
+    // Android's UI thread.
+    putOtherThreads(fd);
 #endif
     putLog(fd);
 #else
@@ -669,6 +675,9 @@ Busy::~Busy() {
 void watchHangs() {
 #ifndef Q_OS_WIN
     g_guiThread = pthread_self();
+#ifdef Q_OS_LINUX
+    g_guiTid = pid_t(::syscall(SYS_gettid));
+#endif
     struct sigaction action{};
     action.sa_sigaction = onStackSignal;
     action.sa_flags = SA_RESTART | SA_ONSTACK | SA_SIGINFO;

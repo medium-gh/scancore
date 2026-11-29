@@ -30,12 +30,28 @@ Column {
             root.track(Trackers.anilistUseToken(address))
         }
     }
+    // NovelList's sign-in is open inside SCANCORE; once it is done, its
+    // sign-in cookie carries the token.
+    property bool awaitingNovelList: false
+    // NovelList signs in inside SCANCORE (Android's web view, or the built-in
+    // browser); without one, its token is pasted.
+    readonly property bool siteSignIn: service === "novellist" && (App.platform === "android" || App.embeddedBrowser === true)
+    Connections {
+        target: App
+        enabled: root.awaitingNovelList
+        function onSiteChecked(address) {
+            if (String(address).indexOf("novellist.co") < 0) return
+            root.awaitingNovelList = false
+            root.track(Trackers.useToken("novellist", ""))
+        }
+    }
     property var task: null
     readonly property bool waiting: task !== null && task.loading
     // What is happening, for the row's description; empty when idle.
     readonly property string status: expired ? qsTr("%1 signed SCANCORE out, so progress is not reaching it. Connect again.").arg(label)
         : connected ? qsTr("Connected as ") + info.name
         : auth === "password" && entering ? qsTr("Your password goes only to %1.").arg(label)
+        : siteSignIn && entering ? qsTr("Sign in to NovelList on the page that opened, then press Done there.")
         : auth === "token" && entering ? qsTr("Sign in on the page that opened, then paste the token it shows.")
         : waiting && auth === "pin" ? (Trackers.pin.code ? qsTr("Enter %1 on the page that opened.").arg(Trackers.pin.code) : qsTr("Asking Simkl for a code…"))
         : waiting && auth === "oauth" ? (service === "comick" ? qsTr("Waiting for you to allow SCANCORE on the page that opened…")
@@ -79,6 +95,12 @@ Column {
                 Router.openAniListSignIn()
                 return
             }
+        }
+        if (siteSignIn) {
+            awaitingNovelList = true
+            entering = true
+            Router.openSiteCheck(Trackers.tokenPage(service))
+            return
         }
         if (auth === "token") {
             App.openUrl(Trackers.tokenPage(service))
@@ -131,9 +153,9 @@ Column {
         ScButton {
             id: submit
             variant: "primary"
-            text: root.auth === "password" ? qsTr("Sign in") : qsTr("Use token")
+            text: root.auth === "password" ? qsTr("Sign in") : root.siteSignIn && secretField.text.length === 0 ? qsTr("Use sign-in") : qsTr("Use token")
             loading: root.waiting
-            enabled: secretField.text.length > 0 && (root.auth !== "password" || userField.text.trim().length > 0)
+            enabled: (secretField.text.length > 0 || root.siteSignIn) && (root.auth !== "password" || userField.text.trim().length > 0)
             onClicked: root.track(root.auth === "password" ? Trackers.passwordSignIn(root.service, userField.text, secretField.text)
                                                           : Trackers.useToken(root.service, secretField.text))
         }
