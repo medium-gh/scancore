@@ -3228,6 +3228,10 @@
             <translation>อนิเมะบน Simkl</translation>
         </message>
         <message>
+            <source>Your NovelList reading list, for web novels.</source>
+            <translation>รายการอ่านบน NovelList สำหรับนิยายเว็บ</translation>
+        </message>
+        <message>
             <source>%1 extensions installed</source>
             <translation>ติดตั้ง %1 ส่วนขยายแล้ว</translation>
         </message>
@@ -12291,6 +12295,14 @@
         <message>
             <source>Use token</source>
             <translation>ใช้โทเค็น</translation>
+        </message>
+        <message>
+            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
+            <translation>ลงชื่อเข้าใช้ NovelList ในหน้าที่เปิดขึ้น แล้วกด เสร็จ ที่นั่น</translation>
+        </message>
+        <message>
+            <source>Use sign-in</source>
+            <translation>ใช้การลงชื่อเข้าใช้</translation>
         </message>
         <message>
             <source>%1 signed SCANCORE out, so progress is not reaching it. Connect again.</source>

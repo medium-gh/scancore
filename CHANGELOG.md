@@ -2,15 +2,20 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
-## 2.19.0 — 2026-11-19
+## 2.19.0 — 2026-11-29
 
-Library checks are faster and gentler on sites, searching while one runs no longer stalls, and your library's covers stay put.
+Library checks are faster and gentler on sites, searching while one runs no longer stalls, your library's covers stay put, no more freezes coming back to SCANCORE on Android, and NovelList for web novels.
 
 - **Searching during a library check**: a check of a large library used the same workers as search, so a search started meanwhile could wait behind hundreds of series and report sources as too slow. Library checks now run on their own.
 - **Each site at its own pace**: a library check asked a site about many series at once, which sites answered with "too many requests" and browser checks. Each site is now asked about one series at a time, more (up to three) while it answers quickly, and paused, then asked again, when it pushes back. A site showing a browser check SCANCORE cannot pass is not asked about the rest of its series in that check, so it no longer waits on the same check for each one.
 - **Only series that are due**: checks by themselves skip series not due a chapter yet, going by how often each one releases, and keep looking every check while a chapter is late. Series on a break are looked at less often, and every series at least every four weeks. Checking by hand looks at them all. Turn it off in Settings → Library ("Skip series not due a chapter yet").
 - **Checks cut short keep what they found**: each series is saved as soon as it is checked, longest unchecked first, so a check Android stops after its ten minutes keeps its new chapters, and the next one picks up where it ended. The one-notification-for-all summary carries over too.
 - **Library covers stay**: covers of your saved series and of the 200 you read last are kept apart from the image cache, so filling it with chapter pages or pressing Clear no longer removes them, and they show without asking the site again.
+- **No freeze coming back on Android**: after SCANCORE sat in the background a while, coming back to it could leave it stuck, and Android reported that it had stopped answering (issue #46). Its window is now put away while SCANCORE is in the background and brought back when you return, so nothing tries to draw while Android has taken the screen away. Hang reports on Android and Linux now show every thread, to find any freeze that is left.
+- **NovelList**: NovelList (novellist.co) joins Settings → Connections, for web novels. Press Connect, sign in on the page that opens and press Done, and your reading progress goes to your NovelList reading list (issue #42).
+- **No freeze starting the installer on Windows**: starting the update's installer, an outside video player or a restart waited in the window while Windows (often an antivirus) looked at the program, and SCANCORE stopped answering for seconds (issue #41). They start in the background now.
+- **Linux AppImage with your own Qt settings**: Qt settings meant for the system's Qt (QML import paths, the qt6ct theme, the kvantum style) made the AppImage load plugins built for another Qt and crash before its window appeared (issue #44). It now leaves out paths outside itself and themes or styles it does not carry.
+- **Database warnings**: threads could meet the database connection of a thread that had ended ("requested database does not belong to the calling thread"), and ended threads kept theirs open. Each thread now has its own, closed when it ends.
 
 ## 2.18.1 — 2026-11-19
 

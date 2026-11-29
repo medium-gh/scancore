@@ -3228,6 +3228,10 @@
             <translation>Anime trên Simkl.</translation>
         </message>
         <message>
+            <source>Your NovelList reading list, for web novels.</source>
+            <translation>Danh sách đọc NovelList của bạn, cho tiểu thuyết mạng.</translation>
+        </message>
+        <message>
             <source>%1 extensions installed</source>
             <translation>Đã cài %1 tiện ích</translation>
         </message>
@@ -12306,6 +12310,14 @@
         <message>
             <source>Use token</source>
             <translation>Dùng token</translation>
+        </message>
+        <message>
+            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
+            <translation>Đăng nhập NovelList trên trang vừa mở, rồi bấm Xong ở đó.</translation>
+        </message>
+        <message>
+            <source>Use sign-in</source>
+            <translation>Dùng đăng nhập</translation>
         </message>
         <message>
             <source>%1 signed SCANCORE out, so progress is not reaching it. Connect again.</source>

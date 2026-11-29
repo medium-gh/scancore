@@ -3228,6 +3228,10 @@
             <translation>Simkl'de anime.</translation>
         </message>
         <message>
+            <source>Your NovelList reading list, for web novels.</source>
+            <translation>Web romanları için NovelList okuma listen.</translation>
+        </message>
+        <message>
             <source>%1 extensions installed</source>
             <translation>%1 uzantı yüklendi</translation>
         </message>
@@ -12306,6 +12310,14 @@
         <message>
             <source>Use token</source>
             <translation>Belirteci kullan</translation>
+        </message>
+        <message>
+            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
+            <translation>Açılan sayfada NovelList'te oturum aç, sonra orada Tamam'a bas.</translation>
+        </message>
+        <message>
+            <source>Use sign-in</source>
+            <translation>Oturumu kullan</translation>
         </message>
         <message>
             <source>%1 signed SCANCORE out, so progress is not reaching it. Connect again.</source>

@@ -3228,6 +3228,10 @@
             <translation>Simkl의 애니메이션.</translation>
         </message>
         <message>
+            <source>Your NovelList reading list, for web novels.</source>
+            <translation>웹소설을 위한 NovelList 읽기 목록.</translation>
+        </message>
+        <message>
             <source>%1 extensions installed</source>
             <translation>확장 %1개 설치됨</translation>
         </message>
@@ -12306,6 +12310,14 @@
         <message>
             <source>Use token</source>
             <translation>토큰 사용</translation>
+        </message>
+        <message>
+            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
+            <translation>열린 페이지에서 NovelList에 로그인한 뒤 거기서 완료를 누르세요.</translation>
+        </message>
+        <message>
+            <source>Use sign-in</source>
+            <translation>로그인 사용</translation>
         </message>
         <message>
             <source>%1 signed SCANCORE out, so progress is not reaching it. Connect again.</source>

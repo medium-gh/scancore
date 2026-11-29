@@ -3228,6 +3228,10 @@
             <translation>Simkl पर एनीमे।</translation>
         </message>
         <message>
+            <source>Your NovelList reading list, for web novels.</source>
+            <translation>वेब उपन्यासों के लिए आपकी NovelList रीडिंग लिस्ट।</translation>
+        </message>
+        <message>
             <source>%1 extensions installed</source>
             <translation>%1 एक्सटेंशन इंस्टॉल हुए</translation>
         </message>
@@ -12291,6 +12295,14 @@
         <message>
             <source>Use token</source>
             <translation>टोकन इस्तेमाल करें</translation>
+        </message>
+        <message>
+            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
+            <translation>खुले पेज पर NovelList में साइन इन करें, फिर वहीं हो गया दबाएँ।</translation>
+        </message>
+        <message>
+            <source>Use sign-in</source>
+            <translation>साइन-इन इस्तेमाल करें</translation>
         </message>
         <message>
             <source>%1 signed SCANCORE out, so progress is not reaching it. Connect again.</source>

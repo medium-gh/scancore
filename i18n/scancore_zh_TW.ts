@@ -3228,6 +3228,10 @@
             <translation>Simkl 上的動畫。</translation>
         </message>
         <message>
+            <source>Your NovelList reading list, for web novels.</source>
+            <translation>你在 NovelList 的閱讀清單，適用於網路小說。</translation>
+        </message>
+        <message>
             <source>%1 extensions installed</source>
             <translation>已安裝 %1 個擴充功能</translation>
         </message>
@@ -12306,6 +12310,14 @@
         <message>
             <source>Use token</source>
             <translation>使用令牌</translation>
+        </message>
+        <message>
+            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
+            <translation>在開啟的頁面上登入 NovelList，然後在那裡點「完成」。</translation>
+        </message>
+        <message>
+            <source>Use sign-in</source>
+            <translation>使用登入</translation>
         </message>
         <message>
             <source>%1 signed SCANCORE out, so progress is not reaching it. Connect again.</source>

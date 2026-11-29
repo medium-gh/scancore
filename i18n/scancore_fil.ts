@@ -3228,6 +3228,10 @@
             <translation>Anime sa Simkl.</translation>
         </message>
         <message>
+            <source>Your NovelList reading list, for web novels.</source>
+            <translation>Ang reading list mo sa NovelList, para sa mga web novel.</translation>
+        </message>
+        <message>
             <source>%1 extensions installed</source>
             <translation>%1 extension ang na-install</translation>
         </message>
@@ -12291,6 +12295,14 @@
         <message>
             <source>Use token</source>
             <translation>Gamitin ang token</translation>
+        </message>
+        <message>
+            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
+            <translation>Mag-sign in sa NovelList sa pahinang bumukas, saka pindutin ang Tapos doon.</translation>
+        </message>
+        <message>
+            <source>Use sign-in</source>
+            <translation>Gamitin ang sign-in</translation>
         </message>
         <message>
             <source>%1 signed SCANCORE out, so progress is not reaching it. Connect again.</source>

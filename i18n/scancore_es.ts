@@ -3228,6 +3228,10 @@
             <translation>Anime en Simkl.</translation>
         </message>
         <message>
+            <source>Your NovelList reading list, for web novels.</source>
+            <translation>Tu lista de lectura de NovelList, para novelas web.</translation>
+        </message>
+        <message>
             <source>%1 extensions installed</source>
             <translation>%1 extensiones instaladas</translation>
         </message>
@@ -12306,6 +12310,14 @@
         <message>
             <source>Use token</source>
             <translation>Usar token</translation>
+        </message>
+        <message>
+            <source>Sign in to NovelList on the page that opened, then press Done there.</source>
+            <translation>Inicia sesión en NovelList en la página que se abrió y luego pulsa Listo allí.</translation>
+        </message>
+        <message>
+            <source>Use sign-in</source>
+            <translation>Usar inicio de sesión</translation>
         </message>
         <message>
             <source>%1 signed SCANCORE out, so progress is not reaching it. Connect again.</source>
