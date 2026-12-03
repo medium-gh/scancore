@@ -2,6 +2,20 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 2.20.0 — 2026-12-03
+
+A Feed of what your extensions just released, Comix and Weeb Central work again, your theme follows you to every device, tidier filters, zoom in the long strip, and subtitles that keep your language.
+
+- **Feed**: a new page in the sidebar (and under More on phones) with the newest releases from every extension you have, one row for each source, loaded as you scroll. Filter it to comics, anime or novels; See all opens that source's full latest list.
+- **Comix, Weeb Central and other extensions work again**: extensions that run the site's own scripts showed Error on Windows, macOS and Linux, as the stand-in for Android's script engine could not run modern scripts. The Extensions runtime now carries QuickJS, the same engine as on Android. It updates by itself to version 13.
+- **Your look on every device**: syncing (with an account, your own server, WebDAV or a folder) now carries your theme, Glass or Retro, accent, roundness, cover size, motion and Home greeting. The latest change wins; text size, e-ink and where the sidebar or dock sits stay per device.
+- **Filters as dropdowns**: long lists of genres and tags (Comick, AniList, extensions' own filters) are now a searchable dropdown instead of a wall of chips. Click a genre once to include it and again to leave it out; what you picked shows as chips below. Several extension filters that did nothing (sort, content rating, group options such as Formats and Demographic) now work.
+- **Zoom in the strip**: pinch (on a touchpad too), double-tap, or Ctrl + mouse wheel past the window's width zooms the long-strip reader; scrolling and the next chapter work as before.
+- **Subtitles keep your language**: the subtitle language you pick in the player is kept for the next episodes, even when a source lists its tracks in another order, instead of switching between languages.
+- **The update banner after updating**: the "is ready, Restart" banner could stay after updating, when the installer had failed or a second copy of SCANCORE was installed elsewhere. It now says when another copy is newer and offers to open it, and runs the installer again when the last one did not finish.
+- **Hints where they help**: installing an extension says where its titles are, with a Browse button; adding a series to your library says it will be checked for new chapters. On phones, pressing and holding an icon button shows what it does.
+- **Glass**: the Continue button on Home has a hover and press of its own.
+
 ## 2.19.0 — 2026-11-29
 
 Library checks are faster and gentler on sites, searching while one runs no longer stalls, your library's covers stay put, no more freezes coming back to SCANCORE on Android, and NovelList for web novels.

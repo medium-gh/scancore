@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="2.20.0" date="2026-12-03">
+      <description>
+        <p>A Feed of what your extensions just released, Comix and Weeb Central work again, your theme follows you to every device, tidier filters and zoom in the long strip</p>
+      </description>
+    </release>
     <release version="2.19.0" date="2026-11-29">
       <description>
         <p>Faster, site-friendly library checks that no longer stall searches, library covers that stay when the image cache is cleared, no more freezes coming back to the app on Android, and NovelList tracking</p>

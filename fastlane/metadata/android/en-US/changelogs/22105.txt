@@ -1,0 +1,4 @@
+• New Feed page: the newest releases from every extension, one row per source
+• Comix, Weeb Central and other extensions that run site scripts work again
+• Your theme, Glass included, now syncs between your devices
+• Genre and tag filters are searchable dropdowns; press and hold an icon to see what it does
