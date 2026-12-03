@@ -1,5 +1,5 @@
 // Mihon's JavaScriptEngine, on whichever QuickJs class the host provides
-// (QuickJS on Android, Rhino on desktop).
+// (QuickJS on Android and desktop).
 package eu.kanade.tachiyomi.network
 
 import android.content.Context

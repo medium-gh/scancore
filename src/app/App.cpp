@@ -153,6 +153,9 @@ const QVariantMap kDefaults{
     // (VideoPrefs.languages: "" for the source's choice, "ja", "en", …).
     {"animeQuality", 0},
     {"animeAudio", ""},
+    // The subtitles picked last in the player, by name ("English [CC]"),
+    // or "off"; "" for the system's language (MpvPlayer.subtitleChoice).
+    {"subtitleChoice", ""},
     {"libraryCheckHours", 2},
     // Which saved series the check looks at, and when it runs by itself.
     {"updateLists", QVariantList{"reading", "planned", "paused", "completed"}},
@@ -452,12 +455,30 @@ void App::pinnedFirst(QVariantList &sources) {
     std::stable_partition(sources.begin(), sources.end(), [](const QVariant &v) { return v.toMap().value(QStringLiteral("pinned")).toBool(); });
 }
 
+namespace {
+
+// The settings that make the look, synced between devices (Sync's "look").
+// Not the ones that suit one screen: e-ink, text size, scrolling, refresh
+// rate, where the sidebar or dock sits.
+const QStringList &lookKeys() {
+    static const QStringList keys{"theme", "accent", "customAccent", "customTheme", "uiMode", "roundness",
+                                  "coverSize", "motionSpeed", "reducedMotion", "retroCase", "retroTitle",
+                                  "retroTitleColor", "retroLiveTiles", "homeGreeting", "homeName"};
+    return keys;
+}
+constexpr auto kLookChangedPref = "sync.lookChangedAt";
+
+} // namespace
+
 void App::setSetting(const QString &key, const QVariant &input) {
     const auto value = plain(input);
     if (m_settings.value(key) == value)
         return;
     m_settings.insert(key, value);
     Database::setPref(QStringLiteral("setting.") + key, value);
+    // A change made here (not one restored at start or synced in) dates the look.
+    if (m_running && !m_applyingLook && lookKeys().contains(key))
+        Database::setPref(QLatin1String(kLookChangedPref), Database::now());
     if (key == QLatin1String("libraryCheckHours") || key == QLatin1String("updateOnlyUnmetered") ||
         key == QLatin1String("updateOnlyCharging"))
         scheduleLibraryCheck();
@@ -485,6 +506,40 @@ void App::setSetting(const QString &key, const QVariant &input) {
         runInBackground([] { ImageCache::trim(); });
     }
     emit settingsChanged();
+}
+
+QJsonArray App::lookForSync() {
+    QJsonObject values;
+    for (const auto &key : lookKeys()) {
+        const auto value = Database::pref(QStringLiteral("setting.") + key);
+        if (value.isValid())
+            values.insert(key, QJsonValue::fromVariant(value));
+    }
+    return {values, Database::pref(QLatin1String(kLookChangedPref), 0).toLongLong()};
+}
+
+bool App::mergeLook(const QJsonArray &look) {
+    const qint64 at = look.at(1).toInteger();
+    if (look.size() < 2 || at <= Database::pref(QLatin1String(kLookChangedPref), 0).toLongLong())
+        return false;
+    Database::setPref(QLatin1String(kLookChangedPref), at);
+    QVariantMap values;
+    const auto remote = look.at(0).toObject();
+    for (const auto &key : lookKeys())
+        if (remote.contains(key))
+            values.insert(key, remote.value(key).toVariant());
+    // Stored now, so the snapshot this device writes next has the look
+    // with its time, not this device's old one; shown in a moment.
+    for (auto it = values.begin(); it != values.end(); ++it)
+        Database::setPref(QStringLiteral("setting.") + it.key(), it.value());
+    QMetaObject::invokeMethod(instance(), [values] {
+        auto *app = instance();
+        app->m_applyingLook = true;
+        for (auto it = values.begin(); it != values.end(); ++it)
+            app->setSetting(it.key(), it.value());
+        app->m_applyingLook = false;
+    }, Qt::QueuedConnection);
+    return true;
 }
 
 void App::rememberSetting(const QString &key, const QVariant &input) {

@@ -917,6 +917,14 @@
             <source>Anime by this studio</source>
             <translation>このスタジオのアニメ</translation>
         </message>
+        <message>
+            <source>Any genre</source>
+            <translation>すべてのジャンル</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>ジャンル</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -1171,6 +1179,18 @@
         <message>
             <source>Watched: mark unwatched</source>
             <translation>視聴済み：未視聴にする</translation>
+        </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new episodes.</source>
+            <translation>ライブラリに追加しました。SCANCORE が新しいエピソードを確認します。</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>表示</translation>
+        </message>
+        <message>
+            <source>Mark as watched</source>
+            <translation>視聴済みにする</translation>
         </message>
     </context>
     <context>
@@ -2779,6 +2799,18 @@
             <source>%1 titles from %2's catalogue, filtered</source>
             <translation>%2 のカタログから %1 作品(絞り込み)</translation>
         </message>
+        <message>
+            <source>Popular</source>
+            <translation>人気</translation>
+        </message>
+        <message>
+            <source>Latest</source>
+            <translation>最新</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>すべて表示</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -2901,6 +2933,10 @@
         <message>
             <source>Latest</source>
             <translation>最新</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>フィード</translation>
         </message>
     </context>
     <context>
@@ -3610,6 +3646,10 @@
             <source>Latest</source>
             <translation>最新</translation>
         </message>
+        <message>
+            <source>Feed</source>
+            <translation>フィード</translation>
+        </message>
     </context>
     <context>
         <name>DownloadsPage</name>
@@ -4193,6 +4233,14 @@
         <message>
             <source>Unpin</source>
             <translation>固定解除</translation>
+        </message>
+        <message>
+            <source>%1 installed. Its titles are in %2 under Sources, and in every search.</source>
+            <translation>%1 をインストールしました。作品は %2 のソースと、すべての検索に表示されます。</translation>
+        </message>
+        <message>
+            <source>Browse</source>
+            <translation>探す</translation>
         </message>
     </context>
     <context>
@@ -5593,6 +5641,14 @@
             <source>commented</source>
             <translation>がコメント</translation>
         </message>
+        <message>
+            <source>Show comments and reviews</source>
+            <translation>コメントとレビューを表示</translation>
+        </message>
+        <message>
+            <source>Hide comments and reviews</source>
+            <translation>コメントとレビューを隠す</translation>
+        </message>
     </context>
     <context>
         <name>LibraryPage</name>
@@ -6191,6 +6247,14 @@
         <message>
             <source>Allow them, or switch them back on in Android's settings for SCANCORE.</source>
             <translation>許可するか、Android の SCANCORE の設定でもう一度オンにしてください。</translation>
+        </message>
+        <message>
+            <source>Skip series not due a chapter yet</source>
+            <translation>まだ新しい章の時期ではない作品を飛ばす</translation>
+        </message>
+        <message>
+            <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
+            <translation>自動チェックは作品ごとの更新ペースに合わせ、どの作品も少なくとも4週間に1回は確認します。手動でのチェックではすべて確認します。</translation>
         </message>
     </context>
     <context>
@@ -7411,6 +7475,10 @@
         <message>
             <source>Books (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</source>
             <translation>本 (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>すべて表示</translation>
         </message>
     </context>
     <context>
@@ -9662,6 +9730,10 @@
             <source>latest</source>
             <translation>最新</translation>
         </message>
+        <message>
+            <source>feed</source>
+            <translation>フィード</translation>
+        </message>
     </context>
     <context>
         <name>RetroHub</name>
@@ -10041,6 +10113,34 @@
         <message>
             <source>SCANCORE does not open browser checks for its own site or your sync server.</source>
             <translation>SCANCOREは自身のサイトや同期サーバーのブラウザチェックを開きません。</translation>
+        </message>
+        <message>
+            <source>Popular ongoing</source>
+            <translation>人気の連載中</translation>
+        </message>
+        <message>
+            <source>Most followed new comics</source>
+            <translation>フォロー数の多い新作コミック</translation>
+        </message>
+        <message>
+            <source>Recently added</source>
+            <translation>最近追加した順</translation>
+        </message>
+        <message>
+            <source>Top manga</source>
+            <translation>人気のマンガ</translation>
+        </message>
+        <message>
+            <source>Anime adaptations this season</source>
+            <translation>今期のアニメ化作品</translation>
+        </message>
+        <message>
+            <source>Completed series</source>
+            <translation>完結した作品</translation>
+        </message>
+        <message>
+            <source>Trending</source>
+            <translation>トレンド</translation>
         </message>
     </context>
     <context>
@@ -10538,6 +10638,14 @@
             <source>%1 chapters</source>
             <translation>%1チャプター</translation>
         </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new chapters.</source>
+            <translation>ライブラリに追加しました。SCANCORE が新しい章を確認します。</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>表示</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11021,6 +11129,10 @@
         <message>
             <source>Latest</source>
             <translation>最新</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>フィード</translation>
         </message>
     </context>
     <context>
@@ -11665,6 +11777,10 @@
             <source>All files (*)</source>
             <translation>すべてのファイル (*)</translation>
         </message>
+        <message>
+            <source>Covers and pages you have viewed, kept so they load instantly next time. The oldest are removed first when it is full. Covers of your library and of what you read lately are kept apart and stay.</source>
+            <translation>表示した表紙とページを保存し、次回すぐに読み込めるようにします。いっぱいになると古いものから削除されます。ライブラリと最近読んだ作品の表紙は別に保存され、残ります。</translation>
+        </message>
     </context>
     <context>
         <name>StoryCard</name>
@@ -11921,6 +12037,10 @@
         <message>
             <source>Latest</source>
             <translation>最新</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>フィード</translation>
         </message>
     </context>
     <context>
@@ -12621,6 +12741,26 @@
         <message>
             <source>Later</source>
             <translation>あとで</translation>
+        </message>
+        <message>
+            <source>SCANCORE %1 is installed in another folder</source>
+            <translation>SCANCORE %1 は別のフォルダにインストールされています</translation>
+        </message>
+        <message>
+            <source>This copy is %1. Open the new one; you can uninstall this one after.</source>
+            <translation>このコピーは %1 です。新しい方を開いてください。こちらはその後アンインストールできます。</translation>
+        </message>
+        <message>
+            <source>It did not install last time. The installer will open.</source>
+            <translation>前回インストールされませんでした。インストーラーを開きます。</translation>
+        </message>
+        <message>
+            <source>Open it</source>
+            <translation>開く</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>インストール</translation>
         </message>
     </context>
     <context>
@@ -14080,6 +14220,127 @@
         <message>
             <source>songs</source>
             <translation>曲</translation>
+        </message>
+    </context>
+    <context>
+        <name>CatalogueList</name>
+        <message>
+            <source>From %1&apos;s catalogue</source>
+            <translation>%1 のカタログから</translation>
+        </message>
+        <message>
+            <source>This week</source>
+            <translation>今週</translation>
+        </message>
+        <message>
+            <source>This month</source>
+            <translation>今月</translation>
+        </message>
+        <message>
+            <source>Last 3 months</source>
+            <translation>過去3か月</translation>
+        </message>
+        <message>
+            <source>Ch. </source>
+            <translation>Ch. </translation>
+        </message>
+        <message>
+            <source>Nothing here</source>
+            <translation>何もありません</translation>
+        </message>
+        <message>
+            <source>The catalogue listed nothing.</source>
+            <translation>カタログに何もありませんでした。</translation>
+        </message>
+        <message>
+            <source>Show more</source>
+            <translation>もっと見る</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>再試行</translation>
+        </message>
+    </context>
+    <context>
+        <name>FeedPage</name>
+        <message>
+            <source>It didn&apos;t answer.</source>
+            <translation>応答がありませんでした。</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>フィード</translation>
+        </message>
+        <message>
+            <source>The newest from each of your extensions</source>
+            <translation>各拡張機能の最新作</translation>
+        </message>
+        <message>
+            <source>New releases from your extensions, in one place</source>
+            <translation>拡張機能の新着をひとつの場所に</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>更新</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>すべて</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>コミック</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>アニメ</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>小説</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>人気</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>すべて表示</translation>
+        </message>
+        <message>
+            <source>Your feed is empty</source>
+            <translation>フィードは空です</translation>
+        </message>
+        <message>
+            <source>Install an extension and its newest releases show here, one row for each source.</source>
+            <translation>拡張機能をインストールすると、その新着がソースごとに1行ずつここに表示されます。</translation>
+        </message>
+        <message>
+            <source>Open Extensions</source>
+            <translation>拡張機能を開く</translation>
+        </message>
+    </context>
+    <context>
+        <name>MultiSelect</name>
+        <message>
+            <source>Any</source>
+            <translation>すべて</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>検索</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>消去</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>その名前のものはありません</translation>
+        </message>
+        <message>
+            <source>Click again to leave one out</source>
+            <translation>もう一度クリックで除外</translation>
         </message>
     </context>
 </TS>

@@ -1,10 +1,14 @@
 import QtQuick
 import Scancore
 
-// Floating card that appears when a new version is downloaded (or can be).
+// Floating card that appears when a new version is downloaded (or can be),
+// or when a newer SCANCORE is installed in another folder than this one
+// (installed for everyone once and for this user once): updates go to this
+// copy, so they never seem to take.
 Rectangle {
     id: banner
-    readonly property bool shown: Updater.state === "ready" || (Updater.state === "available" && !Updater.canInstall)
+    readonly property bool elsewhere: Updater.otherInstall !== ""
+    readonly property bool shown: elsewhere || Updater.state === "ready" || (Updater.state === "available" && !Updater.canInstall)
     property bool dismissed: false
 
     width: Math.min(parent.width - 32, 420)
@@ -38,7 +42,8 @@ Rectangle {
             spacing: 2
             Text {
                 width: parent.width
-                text: qsTr("SCANCORE ") + Updater.version + (Updater.state === "ready" ? qsTr(" is ready") : qsTr(" is out"))
+                text: banner.elsewhere ? qsTr("SCANCORE %1 is installed in another folder").arg(Updater.otherVersion)
+                    : qsTr("SCANCORE ") + Updater.version + (Updater.state === "ready" ? qsTr(" is ready") : qsTr(" is out"))
                 color: Theme.text
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textMd
@@ -47,7 +52,11 @@ Rectangle {
             }
             Text {
                 width: parent.width
-                text: Updater.state === "ready" ? qsTr("Restart to finish updating.") : qsTr("Get it from the releases page.")
+                text: banner.elsewhere ? qsTr("This copy is %1. Open the new one; you can uninstall this one after.").arg(App.version)
+                    : Updater.state === "ready" ? (Updater.retrying ? qsTr("It did not install last time. The installer will open.")
+                                                                    : qsTr("Restart to finish updating."))
+                    : qsTr("Get it from the releases page.")
+                wrapMode: banner.elsewhere ? Text.Wrap : Text.NoWrap
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
@@ -61,8 +70,9 @@ Rectangle {
             ScButton {
                 compact: true
                 variant: "primary"
-                text: Updater.state === "ready" ? qsTr("Restart") : qsTr("Open")
-                onClicked: Updater.state === "ready" ? Updater.install() : App.openUrl(Updater.pageUrl)
+                text: banner.elsewhere ? qsTr("Open it") : Updater.state === "ready" ? (Updater.retrying ? qsTr("Install") : qsTr("Restart")) : qsTr("Open")
+                onClicked: banner.elsewhere ? Updater.openOtherInstall()
+                    : Updater.state === "ready" ? Updater.install() : App.openUrl(Updater.pageUrl)
             }
             IconButton { iconName: "x"; diameter: 30; iconSize: 14; tip: qsTr("Later"); onClicked: banner.dismissed = true }
         }

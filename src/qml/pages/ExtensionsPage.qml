@@ -73,7 +73,19 @@ Item {
     }
     function install(item) {
         const task = Extensions.install(item.kind, item.pkg)
-        task.finished.connect((r) => Router.toast(r.name + (r.trusted ? qsTr(" installed") : qsTr(" installed. Trust it under Installed to use it.")), "success"))
+        // Says where its titles now are, with a way straight there.
+        task.finished.connect((r) => {
+            if (!r.trusted) {
+                Router.toast(r.name + qsTr(" installed. Trust it under Installed to use it."), "success")
+                return
+            }
+            const section = r.kind === "mihon" ? qsTr("Comics")
+                : r.kind === "lnreader" ? qsTr("Novels")
+                : r.kind === "music" || r.kind === "echo" ? qsTr("Music")
+                : qsTr("Anime")
+            Router.toast(qsTr("%1 installed. Its titles are in %2 under Sources, and in every search.").arg(r.name).arg(section),
+                         "success", r.source ? { label: qsTr("Browse"), run: () => Router.openSource(r.source) } : undefined)
+        })
         task.failed.connect((e) => Router.toast(e, "error"))
     }
 

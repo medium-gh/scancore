@@ -917,6 +917,14 @@
             <source>Anime by this studio</source>
             <translation>Anime dari studio ini</translation>
         </message>
+        <message>
+            <source>Any genre</source>
+            <translation>Genre apa saja</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>Genre</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -1171,6 +1179,18 @@
         <message>
             <source>Watched: mark unwatched</source>
             <translation>Sudah ditonton: tandai belum ditonton</translation>
+        </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new episodes.</source>
+            <translation>Ditambahkan ke pustakamu. SCANCORE akan memeriksa episode barunya.</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>Lihat</translation>
+        </message>
+        <message>
+            <source>Mark as watched</source>
+            <translation>Tandai sudah ditonton</translation>
         </message>
     </context>
     <context>
@@ -2779,6 +2799,18 @@
             <source>%1 titles from %2's catalogue, filtered</source>
             <translation>%1 judul dari katalog %2, difilter</translation>
         </message>
+        <message>
+            <source>Popular</source>
+            <translation>Populer</translation>
+        </message>
+        <message>
+            <source>Latest</source>
+            <translation>Terbaru</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Lihat semua</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -2901,6 +2933,10 @@
         <message>
             <source>Latest</source>
             <translation>Terbaru</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Umpan</translation>
         </message>
     </context>
     <context>
@@ -3610,6 +3646,10 @@
             <source>Latest</source>
             <translation>Terbaru</translation>
         </message>
+        <message>
+            <source>Feed</source>
+            <translation>Umpan</translation>
+        </message>
     </context>
     <context>
         <name>DownloadsPage</name>
@@ -4193,6 +4233,14 @@
         <message>
             <source>Unpin</source>
             <translation>Lepas sematan</translation>
+        </message>
+        <message>
+            <source>%1 installed. Its titles are in %2 under Sources, and in every search.</source>
+            <translation>%1 terpasang. Judulnya ada di %2 pada Sumber, dan di setiap pencarian.</translation>
+        </message>
+        <message>
+            <source>Browse</source>
+            <translation>Jelajahi</translation>
         </message>
     </context>
     <context>
@@ -5593,6 +5641,14 @@
             <source>commented</source>
             <translation>berkomentar</translation>
         </message>
+        <message>
+            <source>Show comments and reviews</source>
+            <translation>Tampilkan komentar dan ulasan</translation>
+        </message>
+        <message>
+            <source>Hide comments and reviews</source>
+            <translation>Sembunyikan komentar dan ulasan</translation>
+        </message>
     </context>
     <context>
         <name>LibraryPage</name>
@@ -6191,6 +6247,14 @@
         <message>
             <source>Allow them, or switch them back on in Android's settings for SCANCORE.</source>
             <translation>Izinkan, atau aktifkan lagi di pengaturan Android untuk SCANCORE.</translation>
+        </message>
+        <message>
+            <source>Skip series not due a chapter yet</source>
+            <translation>Lewati seri yang belum waktunya rilis bab</translation>
+        </message>
+        <message>
+            <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
+            <translation>Pemeriksaan otomatis mengikuti seberapa sering tiap seri rilis, dan memeriksa setiap seri setidaknya setiap empat minggu. Memeriksa manual akan melihat semuanya.</translation>
         </message>
     </context>
     <context>
@@ -7411,6 +7475,10 @@
         <message>
             <source>Books (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</source>
             <translation>Buku (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Lihat semua</translation>
         </message>
     </context>
     <context>
@@ -9662,6 +9730,10 @@
             <source>latest</source>
             <translation>terbaru</translation>
         </message>
+        <message>
+            <source>feed</source>
+            <translation>umpan</translation>
+        </message>
     </context>
     <context>
         <name>RetroHub</name>
@@ -10041,6 +10113,34 @@
         <message>
             <source>SCANCORE does not open browser checks for its own site or your sync server.</source>
             <translation>SCANCORE tidak membuka pemeriksaan browser untuk situsnya sendiri atau server sinkronisasi Anda.</translation>
+        </message>
+        <message>
+            <source>Popular ongoing</source>
+            <translation>Populer yang berjalan</translation>
+        </message>
+        <message>
+            <source>Most followed new comics</source>
+            <translation>Komik baru paling banyak diikuti</translation>
+        </message>
+        <message>
+            <source>Recently added</source>
+            <translation>Baru ditambahkan</translation>
+        </message>
+        <message>
+            <source>Top manga</source>
+            <translation>Manga teratas</translation>
+        </message>
+        <message>
+            <source>Anime adaptations this season</source>
+            <translation>Adaptasi anime musim ini</translation>
+        </message>
+        <message>
+            <source>Completed series</source>
+            <translation>Seri tamat</translation>
+        </message>
+        <message>
+            <source>Trending</source>
+            <translation>Tren</translation>
         </message>
     </context>
     <context>
@@ -10538,6 +10638,14 @@
             <source>%1 chapters</source>
             <translation>%1 bab</translation>
         </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new chapters.</source>
+            <translation>Ditambahkan ke pustakamu. SCANCORE akan memeriksa bab barunya.</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>Lihat</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11021,6 +11129,10 @@
         <message>
             <source>Latest</source>
             <translation>Terbaru</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Umpan</translation>
         </message>
     </context>
     <context>
@@ -11665,6 +11777,10 @@
             <source>All files (*)</source>
             <translation>Semua file (*)</translation>
         </message>
+        <message>
+            <source>Covers and pages you have viewed, kept so they load instantly next time. The oldest are removed first when it is full. Covers of your library and of what you read lately are kept apart and stay.</source>
+            <translation>Sampul dan halaman yang sudah kamu lihat, disimpan agar langsung termuat lain kali. Yang paling lama dihapus lebih dulu saat penuh. Sampul pustakamu dan bacaan terakhirmu disimpan terpisah dan tetap ada.</translation>
+        </message>
     </context>
     <context>
         <name>StoryCard</name>
@@ -11921,6 +12037,10 @@
         <message>
             <source>Latest</source>
             <translation>Terbaru</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Umpan</translation>
         </message>
     </context>
     <context>
@@ -12621,6 +12741,26 @@
         <message>
             <source>Later</source>
             <translation>Nanti</translation>
+        </message>
+        <message>
+            <source>SCANCORE %1 is installed in another folder</source>
+            <translation>SCANCORE %1 terpasang di folder lain</translation>
+        </message>
+        <message>
+            <source>This copy is %1. Open the new one; you can uninstall this one after.</source>
+            <translation>Salinan ini %1. Buka yang baru; yang ini bisa kamu hapus setelahnya.</translation>
+        </message>
+        <message>
+            <source>It did not install last time. The installer will open.</source>
+            <translation>Terakhir kali tidak terpasang. Penginstal akan dibuka.</translation>
+        </message>
+        <message>
+            <source>Open it</source>
+            <translation>Buka</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>Pasang</translation>
         </message>
     </context>
     <context>
@@ -14080,6 +14220,127 @@
         <message>
             <source>songs</source>
             <translation>lagu</translation>
+        </message>
+    </context>
+    <context>
+        <name>CatalogueList</name>
+        <message>
+            <source>From %1&apos;s catalogue</source>
+            <translation>Dari katalog %1</translation>
+        </message>
+        <message>
+            <source>This week</source>
+            <translation>Minggu ini</translation>
+        </message>
+        <message>
+            <source>This month</source>
+            <translation>Bulan ini</translation>
+        </message>
+        <message>
+            <source>Last 3 months</source>
+            <translation>3 bulan terakhir</translation>
+        </message>
+        <message>
+            <source>Ch. </source>
+            <translation>Bab </translation>
+        </message>
+        <message>
+            <source>Nothing here</source>
+            <translation>Tidak ada apa-apa</translation>
+        </message>
+        <message>
+            <source>The catalogue listed nothing.</source>
+            <translation>Katalog tidak menampilkan apa pun.</translation>
+        </message>
+        <message>
+            <source>Show more</source>
+            <translation>Tampilkan lebih banyak</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>Coba lagi</translation>
+        </message>
+    </context>
+    <context>
+        <name>FeedPage</name>
+        <message>
+            <source>It didn&apos;t answer.</source>
+            <translation>Tidak ada jawaban.</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Umpan</translation>
+        </message>
+        <message>
+            <source>The newest from each of your extensions</source>
+            <translation>Yang terbaru dari tiap ekstensimu</translation>
+        </message>
+        <message>
+            <source>New releases from your extensions, in one place</source>
+            <translation>Rilis baru dari ekstensimu, di satu tempat</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Segarkan</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Semua</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>Komik</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>Anime</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>Novel</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>Populer</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Lihat semua</translation>
+        </message>
+        <message>
+            <source>Your feed is empty</source>
+            <translation>Umpanmu kosong</translation>
+        </message>
+        <message>
+            <source>Install an extension and its newest releases show here, one row for each source.</source>
+            <translation>Pasang ekstensi dan rilis terbarunya muncul di sini, satu baris untuk tiap sumber.</translation>
+        </message>
+        <message>
+            <source>Open Extensions</source>
+            <translation>Buka Ekstensi</translation>
+        </message>
+    </context>
+    <context>
+        <name>MultiSelect</name>
+        <message>
+            <source>Any</source>
+            <translation>Apa saja</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>Cari</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>Hapus</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Tidak ada dengan nama itu</translation>
+        </message>
+        <message>
+            <source>Click again to leave one out</source>
+            <translation>Klik lagi untuk mengecualikannya</translation>
         </message>
     </context>
 </TS>

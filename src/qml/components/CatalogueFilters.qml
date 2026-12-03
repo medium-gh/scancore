@@ -7,7 +7,9 @@ import Scancore
 // chapters, rating and how recently a series was added. Edits a copy;
 // Apply hands it back (chosen). The shape is Catalogue.h's comickQuery.
 Dialog {
-    id: sheet
+    // Not "sheet": Select has a sheet property of its own, which its
+    // handlers would find first.
+    id: catalogueSheet
     property var filters: ({})
     signal chosen(var filters)
 
@@ -20,7 +22,7 @@ Dialog {
     readonly property var popularTags: popularTask && popularTask.ok ? popularTask.result : []
     readonly property var allTags: allTagsTask && allTagsTask.ok ? allTagsTask.result : []
     property string find: ""
-    property int tagsShown: 24
+    property int tagsShown: 12
 
     // Comick's limits.
     readonly property int maxGenres: 10
@@ -30,7 +32,7 @@ Dialog {
     function start(current) {
         filters = normal(current)
         find = ""
-        tagsShown = 24
+        tagsShown = 12
         if (!genresTask || genresTask.failed) genresTask = Comics.comickGenres()
         if (!popularTask || popularTask.failed) popularTask = Comics.comickTags(false)
         open()
@@ -84,6 +86,15 @@ Dialog {
     function stateOf(v) { return !v ? 0 : typeof v === "object" ? (v.state || 0) : v }
     function included(key) { return Object.values(filters[key] || {}).filter(v => stateOf(v) === 1).length }
     function excluded(key) { return Object.values(filters[key] || {}).filter(v => stateOf(v) === 2).length }
+    // A group's genres as a dropdown hands them back: included, left out.
+    function setGenres(items, on, out) {
+        const next = normal(filters)
+        const map = next.genres
+        for (const g of items) delete map[g.slug]
+        for (const slug of on) map[slug] = 1
+        for (const slug of out) map[slug] = 2
+        filters = next
+    }
     function toggleIn(key, value) {
         const next = normal(filters)
         const list = next[key]
@@ -177,7 +188,7 @@ Dialog {
                 wrapMode: Text.Wrap
             }
         }
-        IconButton { anchors.right: parent.right; anchors.rightMargin: 12; y: 14; iconName: "x"; tip: qsTr("Close"); onClicked: sheet.close() }
+        IconButton { anchors.right: parent.right; anchors.rightMargin: 12; y: 14; iconName: "x"; tip: qsTr("Close"); onClicked: catalogueSheet.close() }
     }
 
     footer: Item {
@@ -188,7 +199,7 @@ Dialog {
             width: parent.width - buttons.width - 52
             // Only where it fits whole (the page shows the count too).
             visible: implicitWidth <= width
-            text: sheet.count(sheet.filters) === 0 ? qsTr("No filters") : sheet.count(sheet.filters) === 1 ? qsTr("1 filter") : qsTr("%1 filters").arg(sheet.count(sheet.filters))
+            text: catalogueSheet.count(catalogueSheet.filters) === 0 ? qsTr("No filters") : catalogueSheet.count(catalogueSheet.filters) === 1 ? qsTr("1 filter") : qsTr("%1 filters").arg(catalogueSheet.count(catalogueSheet.filters))
             color: Theme.textMuted
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm
@@ -202,15 +213,15 @@ Dialog {
             spacing: 8
             ScButton {
                 text: qsTr("Clear")
-                enabled: sheet.count(sheet.filters) > 0
-                onClicked: sheet.filters = sheet.normal({})
+                enabled: catalogueSheet.count(catalogueSheet.filters) > 0
+                onClicked: catalogueSheet.filters = catalogueSheet.normal({})
             }
             ScButton {
                 text: qsTr("Apply")
                 variant: "primary"
                 onClicked: {
-                    sheet.close()
-                    sheet.chosen(sheet.normal(sheet.filters))
+                    catalogueSheet.close()
+                    catalogueSheet.chosen(catalogueSheet.normal(catalogueSheet.filters))
                 }
             }
         }
@@ -248,8 +259,8 @@ Dialog {
                                 { value: "view", label: qsTr("Most viewed") }, { value: "rating", label: qsTr("Top rated") },
                                 { value: "average_rating", label: qsTr("Average rating") }, { value: "uploaded", label: qsTr("New chapters") },
                                 { value: "created_at", label: qsTr("Recently added") }]
-                        value: sheet.filters.sort || ""
-                        onPicked: (v) => sheet.set("sort", v)
+                        value: catalogueSheet.filters.sort || ""
+                        onPicked: (v) => catalogueSheet.set("sort", v)
                     }
                 }
                 Field {
@@ -260,8 +271,8 @@ Dialog {
                         Accessible.name: qsTr("Status")
                         model: [{ value: 0, label: qsTr("Any") }, { value: 1, label: qsTr("Ongoing") }, { value: 2, label: qsTr("Completed") },
                                 { value: 3, label: qsTr("Cancelled") }, { value: 4, label: qsTr("On hiatus") }]
-                        value: Number(sheet.filters.status || 0)
-                        onPicked: (v) => sheet.set("status", v)
+                        value: Number(catalogueSheet.filters.status || 0)
+                        onPicked: (v) => catalogueSheet.set("status", v)
                     }
                 }
                 Field {
@@ -273,8 +284,8 @@ Dialog {
                         model: [{ value: 0, label: qsTr("Any time") }, { value: 7, label: qsTr("In the last week") },
                                 { value: 30, label: qsTr("In the last month") }, { value: 90, label: qsTr("In the last 3 months") },
                                 { value: 365, label: qsTr("In the last year") }]
-                        value: Number(sheet.filters.time || 0)
-                        onPicked: (v) => sheet.set("time", v)
+                        value: Number(catalogueSheet.filters.time || 0)
+                        onPicked: (v) => catalogueSheet.set("time", v)
                     }
                 }
                 Field {
@@ -284,8 +295,8 @@ Dialog {
                         width: parent.width
                         Accessible.name: qsTr("Rating at least")
                         model: [{ value: 0, label: qsTr("Any") }].concat([6, 7, 7.5, 8, 8.5, 9].map(r => ({ value: r, label: String(r) })))
-                        value: Number(sheet.filters.rating || 0)
-                        onPicked: (v) => sheet.set("rating", v)
+                        value: Number(catalogueSheet.filters.rating || 0)
+                        onPicked: (v) => catalogueSheet.set("rating", v)
                     }
                 }
                 Field {
@@ -302,13 +313,13 @@ Dialog {
             SwitchRow {
                 label: qsTr("Fully translated")
                 detail: qsTr("Every chapter is out in English, not only that the series has ended.")
-                checked: sheet.filters.completed === true
-                onToggled: (on) => sheet.set("completed", on)
+                checked: catalogueSheet.filters.completed === true
+                onToggled: (on) => catalogueSheet.set("completed", on)
             }
             SwitchRow {
                 label: qsTr("Include series without a chapter count")
-                checked: sheet.filters.showall === true
-                onToggled: (on) => sheet.set("showall", on)
+                checked: catalogueSheet.filters.showall === true
+                onToggled: (on) => catalogueSheet.set("showall", on)
             }
 
             // ------------------------------------------------ kind of series
@@ -324,9 +335,9 @@ Dialog {
                         Chip {
                             required property var modelData
                             text: modelData.label
-                            selected: (sheet.filters.country || []).indexOf(modelData.value) >= 0
+                            selected: (catalogueSheet.filters.country || []).indexOf(modelData.value) >= 0
                             iconName: selected ? "check" : ""
-                            onClicked: sheet.toggleIn("country", modelData.value)
+                            onClicked: catalogueSheet.toggleIn("country", modelData.value)
                         }
                     }
                 }
@@ -343,9 +354,9 @@ Dialog {
                         Chip {
                             required property var modelData
                             text: modelData.label
-                            selected: (sheet.filters.demographic || []).indexOf(modelData.value) >= 0
+                            selected: (catalogueSheet.filters.demographic || []).indexOf(modelData.value) >= 0
                             iconName: selected ? "check" : ""
-                            onClicked: sheet.toggleIn("demographic", modelData.value)
+                            onClicked: catalogueSheet.toggleIn("demographic", modelData.value)
                         }
                     }
                 }
@@ -364,8 +375,8 @@ Dialog {
                         TriChip {
                             required property var modelData
                             text: modelData.label
-                            tri: sheet.stateOf((sheet.filters[modelData.key] || {})[modelData.value])
-                            onClicked: sheet.cycle(modelData.key, modelData.value)
+                            tri: catalogueSheet.stateOf((catalogueSheet.filters[modelData.key] || {})[modelData.value])
+                            onClicked: catalogueSheet.cycle(modelData.key, modelData.value)
                         }
                     }
                 }
@@ -376,33 +387,44 @@ Dialog {
                 width: parent.width
                 placeholderText: qsTr("Find a genre or tag")
                 Accessible.name: qsTr("Find a genre or tag")
-                text: sheet.find
-                onTextChanged: sheet.find = text
+                text: catalogueSheet.find
+                onTextChanged: catalogueSheet.find = text
             }
             StateView {
                 width: parent.width
-                visible: !!sheet.genresTask && !sheet.genresTask.ok
-                task: sheet.genresTask
-                onRetry: sheet.genresTask = Comics.comickGenres()
+                visible: !!catalogueSheet.genresTask && !catalogueSheet.genresTask.ok
+                task: catalogueSheet.genresTask
+                onRetry: catalogueSheet.genresTask = Comics.comickGenres()
             }
             Repeater {
-                model: sheet.genreGroups
+                model: catalogueSheet.genreGroups
                 Field {
                     id: group
                     required property var modelData
-                    property bool all: false
-                    readonly property int cap: sheet.needle || all ? modelData.items.length : 18
-                    // Chosen genres always show, the rest up to the cap.
-                    readonly property var shown: {
-                        const chosen = sheet.filters.genres || {}
-                        const items = modelData.items
-                        if (cap >= items.length) return items
-                        return items.filter(g => chosen[g.slug]).concat(items.filter(g => !chosen[g.slug]).slice(0, cap))
-                    }
+                    // A long group (Genres, Themes) is a dropdown with a search;
+                    // what is picked stays below it as chips, each a click from
+                    // gone. A short one, or what the search above finds, is chips.
+                    readonly property bool many: modelData.items.length > 12
+                    readonly property var chosen: catalogueSheet.filters.genres || {}
+                    readonly property var shown: many ? modelData.items.filter(g => chosen[g.slug]) : modelData.items
                     width: body.width
                     label: modelData.label
-                    hint: modelData.key === "genre" ? qsTr("Up to %1 included").arg(sheet.maxGenres) : ""
+                    hint: modelData.key === "genre" ? qsTr("Up to %1 included").arg(catalogueSheet.maxGenres) : ""
+                    MultiSelect {
+                        visible: group.many
+                        width: Math.min(320, parent.width)
+                        placeholder: qsTr("Any")
+                        title: group.modelData.label
+                        excludable: true
+                        model: group.modelData.items.map(g => ({ value: g.slug, label: g.name }))
+                        selected: group.modelData.items.filter(g => catalogueSheet.stateOf(group.chosen[g.slug]) === 1).map(g => g.slug)
+                        excluded: group.modelData.items.filter(g => catalogueSheet.stateOf(group.chosen[g.slug]) === 2).map(g => g.slug)
+                        // Comick's limit counts every group's included genres.
+                        limit: Math.max(selected.length, catalogueSheet.maxGenres - catalogueSheet.included("genres") + selected.length)
+                        onPicked: (on, out) => catalogueSheet.setGenres(group.modelData.items, on, out)
+                    }
                     Flow {
+                        visible: group.shown.length > 0
                         width: parent.width
                         spacing: 6
                         Repeater {
@@ -410,15 +432,9 @@ Dialog {
                             TriChip {
                                 required property var modelData
                                 text: modelData.name
-                                tri: sheet.stateOf(sheet.filters.genres[modelData.slug])
-                                onClicked: sheet.cycle("genres", modelData.slug)
+                                tri: catalogueSheet.stateOf(group.chosen[modelData.slug])
+                                onClicked: catalogueSheet.cycle("genres", modelData.slug)
                             }
-                        }
-                        Chip {
-                            visible: group.shown.length < group.modelData.items.length
-                            text: qsTr("Show all %1").arg(group.modelData.items.length)
-                            iconName: "chevron-down"
-                            onClicked: group.all = true
                         }
                     }
                 }
@@ -426,46 +442,46 @@ Dialog {
             Field {
                 width: parent.width
                 label: qsTr("Tags")
-                hint: qsTr("Up to %1 included and %2 left out").arg(sheet.maxTags).arg(sheet.maxExcludedTags)
+                hint: qsTr("Up to %1 included and %2 left out").arg(catalogueSheet.maxTags).arg(catalogueSheet.maxExcludedTags)
                 Flow {
                     width: parent.width
                     spacing: 6
                     Repeater {
-                        model: sheet.chosenTags
+                        model: catalogueSheet.chosenTags
                         TriChip {
                             required property var modelData
                             text: modelData.title
-                            tri: sheet.stateOf(sheet.filters.tags[modelData.slug])
-                            onClicked: sheet.cycle("tags", modelData.slug, modelData.title)
+                            tri: catalogueSheet.stateOf(catalogueSheet.filters.tags[modelData.slug])
+                            onClicked: catalogueSheet.cycle("tags", modelData.slug, modelData.title)
                         }
                     }
                     Repeater {
-                        model: sheet.tagSuggestions
+                        model: catalogueSheet.tagSuggestions
                         TriChip {
                             required property var modelData
                             text: modelData.title
                             tri: 0
-                            onClicked: sheet.cycle("tags", modelData.slug, modelData.title)
+                            onClicked: catalogueSheet.cycle("tags", modelData.slug, modelData.title)
                         }
                     }
                     Chip {
-                        visible: !sheet.needle && sheet.tagsShown < sheet.popularTags.length
+                        visible: !catalogueSheet.needle && catalogueSheet.tagsShown < catalogueSheet.popularTags.length
                         text: qsTr("More tags")
                         iconName: "chevron-down"
-                        onClicked: sheet.tagsShown += 48
+                        onClicked: catalogueSheet.tagsShown += 24
                     }
                 }
                 Text {
-                    visible: sheet.needle.length >= 2 && sheet.tagSuggestions.length === 0
-                        && !(sheet.allTagsTask && sheet.allTagsTask.loading)
+                    visible: catalogueSheet.needle.length >= 2 && catalogueSheet.tagSuggestions.length === 0
+                        && !(catalogueSheet.allTagsTask && catalogueSheet.allTagsTask.loading)
                     width: parent.width
-                    text: qsTr("No tag matches “%1”.").arg(sheet.find.trim())
+                    text: qsTr("No tag matches “%1”.").arg(catalogueSheet.find.trim())
                     color: Theme.textMuted
                     font.family: Theme.fontSans
                     font.pixelSize: Theme.textSm
                     wrapMode: Text.Wrap
                 }
-                Spinner { visible: !!sheet.allTagsTask && sheet.allTagsTask.loading && sheet.needle.length >= 2 }
+                Spinner { visible: !!catalogueSheet.allTagsTask && catalogueSheet.allTagsTask.loading && catalogueSheet.needle.length >= 2 }
             }
         }
     }
@@ -538,8 +554,8 @@ Dialog {
                 Accessible.name: modelData.hint
                 inputMethodHints: Qt.ImhDigitsOnly
                 validator: IntValidator { bottom: 0; top: range.most }
-                text: sheet.filters[modelData.key] ? String(sheet.filters[modelData.key]) : ""
-                onEditingFinished: sheet.set(modelData.key, text.length ? Number(text) : 0)
+                text: catalogueSheet.filters[modelData.key] ? String(catalogueSheet.filters[modelData.key]) : ""
+                onEditingFinished: catalogueSheet.set(modelData.key, text.length ? Number(text) : 0)
             }
         }
     }

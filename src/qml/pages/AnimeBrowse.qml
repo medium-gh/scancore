@@ -91,6 +91,15 @@ Item {
                     value: page.sort
                     onPicked: (v) => { page.sort = v; page.run(true) }
                 }
+                // Genres in one dropdown, not a wall of every genre.
+                MultiSelect {
+                    visible: !page.byStudio
+                    placeholder: qsTr("Any genre")
+                    title: qsTr("Genres")
+                    model: page.byStudio ? [] : Anime.genres()
+                    selected: page.genres
+                    onPicked: (chosen) => { page.genres = chosen; page.run(true) }
+                }
                 Select {
                     visible: !page.byStudio
                     model: [{ value: "", label: qsTr("Any format") }, { value: "TV", label: "TV" }, { value: "MOVIE", label: qsTr("Movie") },
@@ -124,23 +133,21 @@ Item {
                 }
             }
 
+            // The genres picked, each one click from gone.
             Flow {
-                visible: !page.byStudio
+                visible: !page.byStudio && page.genres.length > 0
                 x: Theme.gutter
                 width: parent.width - 2 * Theme.gutter
                 spacing: 8
                 Repeater {
-                    model: page.byStudio ? [] : Anime.genres()
+                    model: page.genres
                     Chip {
                         required property string modelData
                         text: modelData
-                        selected: page.genres.indexOf(modelData) >= 0
+                        selected: true
+                        trailingIcon: "x"
                         onClicked: {
-                            const g = page.genres.slice()
-                            const i = g.indexOf(modelData)
-                            if (i >= 0) g.splice(i, 1)
-                            else g.push(modelData)
-                            page.genres = g
+                            page.genres = page.genres.filter(g => g !== modelData)
                             page.run(true)
                         }
                     }

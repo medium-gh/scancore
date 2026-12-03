@@ -859,7 +859,12 @@ Task *Extensions::install(const QString &kind, const QString &pkg) {
         try {
             const auto installed = ext::Manager::install(k, pkg);
             setInstalling(id, false);
-            return QVariantMap{{"name", installed.package.name}, {"trusted", installed.trusted}};
+            // Its first source: the toast's "Browse" opens it.
+            const QString source = installed.package.sources.isEmpty()
+                ? QString()
+                : kind + QLatin1Char(':') + installed.package.sources.first().id;
+            return QVariantMap{{"name", installed.package.name}, {"trusted", installed.trusted},
+                               {"kind", kind}, {"source", source}};
         } catch (...) {
             setInstalling(id, false);
             throw;

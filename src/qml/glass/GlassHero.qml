@@ -101,6 +101,7 @@ Item {
     Component.onCompleted: { rise.snap(60); rise.target = 0 }
     LiquidSpring { id: cardPress; stiffness: 520; damping: 14; target: cardTap.pressed ? 1 : 0 }
     LiquidSpring { id: goPress; stiffness: 560; damping: 13; target: goTap.pressed ? 1 : 0 }
+    LiquidSpring { id: goHover; stiffness: 320; damping: 18; target: goTap.containsMouse || goTap.activeFocus ? 1 : 0 }
     LiquidSpring { id: searchPress; stiffness: 520; damping: 14; target: searchTap.pressed ? 1 : 0 }
     LiquidSpring { id: orbPress; stiffness: 520; damping: 14; target: orbTap.pressed ? 1 : 0 }
 
@@ -194,25 +195,60 @@ Item {
             onClicked: Router.openSeries(hero.entry, null)
             onPressAndHold: Router.seriesMenu(hero.entry, card, mouseX, mouseY)
         }
-        // Continue: a filled accent capsule (its own colours, not inked).
+        // Continue: an accent capsule lit from above (a sheen and a bright
+        // rim, as the glass around it), on a shadow that lifts under the
+        // pointer; its play disc fills and steps forward, saying "go".
+        Shadow {
+            target: goButton
+            lift: goHover.value
+            strength: 0.5
+            scale: goButton.scale
+        }
         Rectangle {
             id: goButton
             anchors.right: parent.right
             anchors.rightMargin: 18
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 18
-            width: goRow.width + 34
-            height: 44
-            radius: 22
+            width: goRow.width + 22 + 8 * goHover.value
+            height: 46
+            radius: 23
             color: Theme.accent
-            scale: 1 - 0.06 * goPress.value
+            scale: 1 + 0.03 * goHover.value - 0.06 * goPress.value
+            border.width: 1
+            border.color: Theme.alpha("#ffffff", 0.55)
+            // The sheen: light on the upper half, gone by the middle.
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 1
+                radius: parent.radius - 1
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Theme.alpha("#ffffff", 0.32 + 0.12 * goHover.value) }
+                    GradientStop { position: 0.55; color: Theme.alpha("#ffffff", 0) }
+                    GradientStop { position: 1; color: Theme.alpha("#000000", 0.06) }
+                }
+            }
             Row {
                 id: goRow
-                anchors.centerIn: parent
-                spacing: 7
-                Icon { anchors.verticalCenter: parent.verticalCenter; name: "play"; size: 16; color: Theme.accentInk }
+                anchors.verticalCenter: parent.verticalCenter
+                x: 7
+                spacing: 9
+                // The play disc.
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 32; height: 32; radius: 16
+                    color: Theme.alpha(Theme.accentInk, 0.1 + 0.9 * goHover.value)
+                    Icon {
+                        anchors.centerIn: parent
+                        anchors.horizontalCenterOffset: 1 + 1.5 * goHover.value
+                        name: "play"
+                        size: 15
+                        color: goHover.value > 0.5 ? Theme.accent : Theme.accentInk
+                    }
+                }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
+                    rightPadding: 8
                     text: qsTranslate("ResumeCard", "Continue")
                     color: Theme.accentInk
                     font.family: Theme.fontSans
@@ -226,6 +262,8 @@ Item {
                 activeFocusOnTab: App.tv && visible
                 function tvActivate() { clicked(null) }
                 anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
                 onClicked: Router.resume(hero.entry)
             }
         }

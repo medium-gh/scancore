@@ -182,6 +182,59 @@ Rectangle {
     }
     function moveMagnifier(x, y) { if (magnifying && !longPressAtCentre) magnifyAt = Qt.point(x, y) }
 
+    // Zoom in the strip: pinch (a touchpad's too), a double tap on phones,
+    // or Ctrl + wheel past the window's width. The list is made smaller by
+    // the zoom and scaled back up, so what it shows is what is on screen:
+    // scrolling, the page being read and the next chapter work as at 1x, and
+    // moving sideways is the list's own horizontal scroll.
+    property real stripZoom: 1
+    readonly property bool stripZoomed: stripZoom > 1.01
+    // (x, y) in the strip, as the pointer finds it, stays where it is.
+    function zoomStrip(x, y, target) {
+        const z = Math.max(1, Math.min(4, target < 1.02 ? 1 : target))
+        const old = stripZoom
+        if (Math.abs(z - old) < 0.0005) return
+        const cx = strip.contentX + x - x * old / z
+        const cy = strip.contentY + y - y * old / z
+        stripZoom = z
+        strip.contentX = Math.max(0, Math.min(width - width / z, z === 1 ? 0 : cx))
+        strip.contentY = Math.max(strip.originY, Math.min(strip.originY + Math.max(0, strip.contentHeight - strip.height), cy))
+    }
+    function resetStripZoom() {
+        stripZoomAnim.stop()
+        stripZoom = 1
+        strip.contentX = 0
+    }
+    // Double tap: in to 2.2x at the tap, or back out.
+    function toggleStripZoom(x, y) {
+        stripZoomAnim.stop()
+        stripZoomAnim.atX = x
+        stripZoomAnim.atY = y
+        stripZoomAnim.from = stripZoom
+        stripZoomAnim.to = stripZoomed ? 1 : 2.2
+        stripZoomAnim.start()
+    }
+    NumberAnimation {
+        id: stripZoomAnim
+        property real atX: 0
+        property real atY: 0
+        property real step: 1
+        target: stripZoomAnim
+        property: "step"
+        duration: Motion.normal
+        easing.type: Easing.OutCubic
+        // Stepped through zoomStrip, so the point tapped stays put.
+        onStepChanged: if (running) {
+            // The tapped point moves with each step: follow it in the list.
+            const before = reader.stripZoom
+            reader.zoomStrip(atX, atY, step)
+            atX = atX * before / reader.stripZoom
+            atY = atY * before / reader.stripZoom
+        }
+        // The last step comes once it has stopped running.
+        onFinished: reader.zoomStrip(atX, atY, to)
+    }
+
     // ---------------------------------------------------------- this page
     // Copy, save or share a page: a right click on it, a long press when the
     // long press does not zoom, or More → This page.
@@ -287,7 +340,8 @@ Rectangle {
                 if (!reader.hasNext || !reader.continuous) reader.autoScrolling = false
                 return
             }
-            strip.contentY = Math.min(end, strip.contentY + reader.autoSpeed * 40 * Math.min(frameTime, 0.05))
+            // The same speed on screen at any zoom.
+            strip.contentY = Math.min(end, strip.contentY + reader.autoSpeed * 40 * Math.min(frameTime, 0.05) / reader.stripZoom)
         }
     }
     Timer {
@@ -337,6 +391,7 @@ Rectangle {
         nextTask = null
         chapterTasks = ({ [i]: task })
         stripFill()
+        resetStripZoom()
         strip.contentY = strip.originY
         pageView.resetZoom()
         pageView.page = 0
@@ -364,7 +419,10 @@ Rectangle {
         saveProgress(true)
     }
 
-    onModeChanged: stripFill()
+    onModeChanged: {
+        resetStripZoom()
+        stripFill()
+    }
     Connections {
         target: reader.task
         function onFinished() {
@@ -657,16 +715,26 @@ Rectangle {
 
     ListView {
         id: strip
-        anchors.fill: parent
+        // Smaller by the zoom, scaled back up to fill the reader (stripZoom).
+        width: reader.width / reader.stripZoom
+        height: reader.height / reader.stripZoom
+        contentWidth: reader.width
+        flickableDirection: reader.stripZoomed ? Flickable.HorizontalAndVerticalFlick : Flickable.VerticalFlick
         visible: reader.mode === "strip"
-        interactive: !reader.magnifying
-        transform: Scale {
-            origin.x: reader.magnifyAt.x
-            origin.y: reader.magnifyAt.y
-            xScale: reader.magnifying ? 2 : 1
-            yScale: xScale
-            Behavior on xScale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
-        }
+        interactive: !reader.magnifying && !stripPinch.active
+        transform: [
+            Scale {
+                xScale: reader.stripZoom
+                yScale: reader.stripZoom
+            },
+            Scale {
+                origin.x: reader.magnifyAt.x
+                origin.y: reader.magnifyAt.y
+                xScale: reader.magnifying ? 2 : 1
+                yScale: xScale
+                Behavior on xScale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
+            }
+        ]
         model: stripModel
         cacheBuffer: Math.max(2400, height * 3)
         boundsBehavior: Flickable.StopAtBounds
@@ -710,9 +778,16 @@ Rectangle {
                     reader.toggleControls()
                 }
             }
-            onDoubleTapped: if (!App.mobile) reader.toggleControls()
+            onDoubleTapped: (point) => {
+                if (App.mobile && reader.doubleTapZoom) {
+                    const p = strip.mapFromItem(null, point.scenePosition.x, point.scenePosition.y)
+                    reader.toggleStripZoom(p.x, p.y)
+                } else if (!App.mobile) {
+                    reader.toggleControls()
+                }
+            }
             onLongPressed: {
-                if (reader.longPressZoom) reader.startMagnifier(strip, point.position.x, point.position.y)
+                if (reader.longPressZoom && !reader.stripZoomed) reader.startMagnifier(strip, point.position.x, point.position.y)
                 else reader.pageMenu(strip, point.position.x, point.position.y, reader.pageUnder(strip, point.position.x, point.position.y))
             }
         }
@@ -729,11 +804,39 @@ Rectangle {
             onActiveChanged: if (!active) reader.magnifying = false
         }
 
-        // Ctrl+wheel: the strip's width.
+        // Two fingers (or a touchpad's pinch): zoom about them.
+        PinchHandler {
+            id: stripPinch
+            target: null
+            grabPermissions: PointerHandler.CanTakeOverFromAnything
+            property real startZoom: 1
+            property point at
+            onActiveChanged: if (active) {
+                stripZoomAnim.stop()
+                startZoom = reader.stripZoom
+                reader.controlsShown = false
+            }
+            onActiveScaleChanged: if (active) {
+                const p = strip.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y)
+                reader.zoomStrip(p.x, p.y, startZoom * activeScale)
+            }
+        }
+
+        // Ctrl+wheel: the strip's width, and once it fills the window, zoom
+        // (out of a zoom first, then narrower).
         WheelHandler {
+            id: stripCtrlWheel
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             acceptedModifiers: Qt.ControlModifier
-            onWheel: (event) => reader.setOpt("readerWidth", Math.max(360, Math.min(2400, reader.stripWidth + (event.angleDelta.y > 0 ? 60 : -60))))
+            onWheel: (event) => {
+                const wider = event.angleDelta.y > 0
+                if (reader.stripZoomed || (wider && reader.stripWidth >= reader.width)) {
+                    const p = strip.mapFromItem(null, stripCtrlWheel.point.scenePosition.x, stripCtrlWheel.point.scenePosition.y)
+                    reader.zoomStrip(p.x, p.y, reader.stripZoom * (wider ? 1.15 : 1 / 1.15))
+                } else {
+                    reader.setOpt("readerWidth", Math.max(360, Math.min(2400, reader.stripWidth + (wider ? 60 : -60))))
+                }
+            }
         }
 
         delegate: Item {
@@ -745,7 +848,7 @@ Rectangle {
             readonly property var source: reader.stripChapters[chapter] || null
             readonly property var modelData: source && panel >= 0 ? source.panels[panel] || ({}) : ({})
             readonly property bool line: panel < 0
-            width: strip.width
+            width: reader.width
             height: line ? 140
                 : image.status === PanelImage.Ready && image.sourceWidth > 0
                 ? reader.stripWidth * image.sourceHeight / image.sourceWidth
@@ -796,6 +899,8 @@ Rectangle {
                 visible: !panelItem.line
                 filter: reader.imageFilter
                 sharpen: reader.sharpen
+                // Decoded sharper for a zoom.
+                zoom: reader.stripZoom
                 maxDecodeWidth: 2400
                 // Ready off screen: there at once. Loading in view: a short
                 // fade from the spinner.
@@ -849,8 +954,8 @@ Rectangle {
         }
 
         footer: Item {
-            width: strip.width
-            height: Math.max(320, strip.height * 0.6)
+            width: reader.width
+            height: Math.max(320, reader.height * 0.6)
             visible: reader.panels.length > 0
             NextChapterCard {
                 anchors.centerIn: parent
@@ -876,9 +981,10 @@ Rectangle {
         }
         readonly property bool shown: drag.pressed || drag.containsMouse || reader.controlsShown || strip.moving || stripWheel.ease.running
         visible: reader.mode === "strip" && rows > 1
-        anchors.right: strip.right
-        anchors.top: strip.top
-        anchors.bottom: strip.bottom
+        // The reader's edge: the strip itself is smaller by its zoom.
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
         width: 16
         Rectangle {
             readonly property real length: Math.max(32, stripBar.height * Math.min(0.5, 2 / Math.max(1, stripBar.rows)))

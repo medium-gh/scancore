@@ -917,6 +917,14 @@
             <source>Anime by this studio</source>
             <translation>Anime của xưởng này</translation>
         </message>
+        <message>
+            <source>Any genre</source>
+            <translation>Mọi thể loại</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>Thể loại</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -1171,6 +1179,18 @@
         <message>
             <source>Watched: mark unwatched</source>
             <translation>Đã xem: đánh dấu chưa xem</translation>
+        </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new episodes.</source>
+            <translation>Đã thêm vào thư viện. SCANCORE sẽ kiểm tra tập mới.</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>Xem</translation>
+        </message>
+        <message>
+            <source>Mark as watched</source>
+            <translation>Đánh dấu đã xem</translation>
         </message>
     </context>
     <context>
@@ -2779,6 +2799,18 @@
             <source>%1 titles from %2's catalogue, filtered</source>
             <translation>%1 tựa từ danh mục của %2, đã lọc</translation>
         </message>
+        <message>
+            <source>Popular</source>
+            <translation>Phổ biến</translation>
+        </message>
+        <message>
+            <source>Latest</source>
+            <translation>Mới nhất</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Xem tất cả</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -2901,6 +2933,10 @@
         <message>
             <source>Latest</source>
             <translation>Mới nhất</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Bảng tin</translation>
         </message>
     </context>
     <context>
@@ -3610,6 +3646,10 @@
             <source>Latest</source>
             <translation>Mới nhất</translation>
         </message>
+        <message>
+            <source>Feed</source>
+            <translation>Bảng tin</translation>
+        </message>
     </context>
     <context>
         <name>DownloadsPage</name>
@@ -4193,6 +4233,14 @@
         <message>
             <source>Unpin</source>
             <translation>Bỏ ghim</translation>
+        </message>
+        <message>
+            <source>%1 installed. Its titles are in %2 under Sources, and in every search.</source>
+            <translation>Đã cài %1. Các truyện của nó ở %2, mục Nguồn, và trong mọi lần tìm.</translation>
+        </message>
+        <message>
+            <source>Browse</source>
+            <translation>Duyệt</translation>
         </message>
     </context>
     <context>
@@ -5593,6 +5641,14 @@
             <source>commented</source>
             <translation>đã bình luận</translation>
         </message>
+        <message>
+            <source>Show comments and reviews</source>
+            <translation>Hiện bình luận và đánh giá</translation>
+        </message>
+        <message>
+            <source>Hide comments and reviews</source>
+            <translation>Ẩn bình luận và đánh giá</translation>
+        </message>
     </context>
     <context>
         <name>LibraryPage</name>
@@ -6191,6 +6247,14 @@
         <message>
             <source>Allow them, or switch them back on in Android's settings for SCANCORE.</source>
             <translation>Hãy cho phép, hoặc bật lại trong cài đặt Android cho SCANCORE.</translation>
+        </message>
+        <message>
+            <source>Skip series not due a chapter yet</source>
+            <translation>Bỏ qua truyện chưa đến lúc có chương mới</translation>
+        </message>
+        <message>
+            <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
+            <translation>Kiểm tra tự động dựa theo mức độ ra chương của từng truyện, và xem mọi truyện ít nhất bốn tuần một lần. Kiểm tra thủ công sẽ xem tất cả.</translation>
         </message>
     </context>
     <context>
@@ -7411,6 +7475,10 @@
         <message>
             <source>Books (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</source>
             <translation>Sách (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Xem tất cả</translation>
         </message>
     </context>
     <context>
@@ -9662,6 +9730,10 @@
             <source>latest</source>
             <translation>mới nhất</translation>
         </message>
+        <message>
+            <source>feed</source>
+            <translation>bảng tin</translation>
+        </message>
     </context>
     <context>
         <name>RetroHub</name>
@@ -10041,6 +10113,34 @@
         <message>
             <source>SCANCORE does not open browser checks for its own site or your sync server.</source>
             <translation>SCANCORE không mở bước kiểm tra trình duyệt cho trang của chính nó hoặc máy chủ đồng bộ của bạn.</translation>
+        </message>
+        <message>
+            <source>Popular ongoing</source>
+            <translation>Phổ biến đang ra</translation>
+        </message>
+        <message>
+            <source>Most followed new comics</source>
+            <translation>Truyện tranh mới được theo dõi nhiều nhất</translation>
+        </message>
+        <message>
+            <source>Recently added</source>
+            <translation>Thêm gần đây</translation>
+        </message>
+        <message>
+            <source>Top manga</source>
+            <translation>Manga hàng đầu</translation>
+        </message>
+        <message>
+            <source>Anime adaptations this season</source>
+            <translation>Anime chuyển thể mùa này</translation>
+        </message>
+        <message>
+            <source>Completed series</source>
+            <translation>Truyện đã hoàn thành</translation>
+        </message>
+        <message>
+            <source>Trending</source>
+            <translation>Thịnh hành</translation>
         </message>
     </context>
     <context>
@@ -10538,6 +10638,14 @@
             <source>%1 chapters</source>
             <translation>%1 chương</translation>
         </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new chapters.</source>
+            <translation>Đã thêm vào thư viện. SCANCORE sẽ kiểm tra chương mới.</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>Xem</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11021,6 +11129,10 @@
         <message>
             <source>Latest</source>
             <translation>Mới nhất</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Bảng tin</translation>
         </message>
     </context>
     <context>
@@ -11665,6 +11777,10 @@
             <source>All files (*)</source>
             <translation>Mọi tệp (*)</translation>
         </message>
+        <message>
+            <source>Covers and pages you have viewed, kept so they load instantly next time. The oldest are removed first when it is full. Covers of your library and of what you read lately are kept apart and stay.</source>
+            <translation>Bìa và trang bạn đã xem, được lưu để lần sau tải ngay. Khi đầy, cái cũ nhất bị xóa trước. Bìa trong thư viện và những gì bạn đọc gần đây được giữ riêng và ở lại.</translation>
+        </message>
     </context>
     <context>
         <name>StoryCard</name>
@@ -11921,6 +12037,10 @@
         <message>
             <source>Latest</source>
             <translation>Mới nhất</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Bảng tin</translation>
         </message>
     </context>
     <context>
@@ -12621,6 +12741,26 @@
         <message>
             <source>Later</source>
             <translation>Để sau</translation>
+        </message>
+        <message>
+            <source>SCANCORE %1 is installed in another folder</source>
+            <translation>SCANCORE %1 được cài ở thư mục khác</translation>
+        </message>
+        <message>
+            <source>This copy is %1. Open the new one; you can uninstall this one after.</source>
+            <translation>Bản này là %1. Hãy mở bản mới; bạn có thể gỡ bản này sau.</translation>
+        </message>
+        <message>
+            <source>It did not install last time. The installer will open.</source>
+            <translation>Lần trước chưa cài được. Trình cài đặt sẽ mở.</translation>
+        </message>
+        <message>
+            <source>Open it</source>
+            <translation>Mở</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>Cài</translation>
         </message>
     </context>
     <context>
@@ -14080,6 +14220,127 @@
         <message>
             <source>songs</source>
             <translation>bài hát</translation>
+        </message>
+    </context>
+    <context>
+        <name>CatalogueList</name>
+        <message>
+            <source>From %1&apos;s catalogue</source>
+            <translation>Từ danh mục của %1</translation>
+        </message>
+        <message>
+            <source>This week</source>
+            <translation>Tuần này</translation>
+        </message>
+        <message>
+            <source>This month</source>
+            <translation>Tháng này</translation>
+        </message>
+        <message>
+            <source>Last 3 months</source>
+            <translation>3 tháng qua</translation>
+        </message>
+        <message>
+            <source>Ch. </source>
+            <translation>Ch. </translation>
+        </message>
+        <message>
+            <source>Nothing here</source>
+            <translation>Không có gì ở đây</translation>
+        </message>
+        <message>
+            <source>The catalogue listed nothing.</source>
+            <translation>Danh mục không có gì.</translation>
+        </message>
+        <message>
+            <source>Show more</source>
+            <translation>Xem thêm</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>Thử lại</translation>
+        </message>
+    </context>
+    <context>
+        <name>FeedPage</name>
+        <message>
+            <source>It didn&apos;t answer.</source>
+            <translation>Không có phản hồi.</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Bảng tin</translation>
+        </message>
+        <message>
+            <source>The newest from each of your extensions</source>
+            <translation>Mới nhất từ mỗi tiện ích của bạn</translation>
+        </message>
+        <message>
+            <source>New releases from your extensions, in one place</source>
+            <translation>Các bản mới từ tiện ích của bạn, ở một nơi</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Làm mới</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Tất cả</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>Truyện tranh</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>Anime</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>Tiểu thuyết</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>Phổ biến</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Xem tất cả</translation>
+        </message>
+        <message>
+            <source>Your feed is empty</source>
+            <translation>Bảng tin của bạn trống</translation>
+        </message>
+        <message>
+            <source>Install an extension and its newest releases show here, one row for each source.</source>
+            <translation>Cài một tiện ích và các bản mới nhất của nó sẽ hiện ở đây, mỗi nguồn một hàng.</translation>
+        </message>
+        <message>
+            <source>Open Extensions</source>
+            <translation>Mở Tiện ích</translation>
+        </message>
+    </context>
+    <context>
+        <name>MultiSelect</name>
+        <message>
+            <source>Any</source>
+            <translation>Bất kỳ</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>Tìm</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>Xóa</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Không có gì tên như vậy</translation>
+        </message>
+        <message>
+            <source>Click again to leave one out</source>
+            <translation>Bấm lần nữa để loại trừ</translation>
         </message>
     </context>
 </TS>

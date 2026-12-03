@@ -46,6 +46,9 @@ sqlite-jdbc = "org.xerial:sqlite-jdbc:3.53.4.0"
 slf4j-api = "org.slf4j:slf4j-api:2.0.20"
 slf4j-nop = "org.slf4j:slf4j-nop:2.0.20"
 rhino = "org.mozilla:rhino:1.9.1"
+# Real QuickJS for desktop extensions (app.cash.quickjs in compat), its
+# engine built for Windows, Linux and macOS inside the jar.
+quickjs-jvm = "io.github.dokar3:quickjs-kt-jvm:1.0.18"
 # Aniyomi's local video servers (HttpServer is a NanoHTTPD server).
 nanohttpd = "org.nanohttpd:nanohttpd:2.3.1"
 junit = "junit:junit:4.13.2"

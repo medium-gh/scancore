@@ -1,6 +1,7 @@
 #include "Sync.h"
 
 #include "Activity.h"
+#include "App.h"
 #include "Library.h"
 #include "Live.h"
 #include "core/Migration.h"
@@ -315,7 +316,9 @@ QJsonObject Sync::snapshot() {
             {"categories", QJsonArray{QJsonArray::fromVariantList(Library::storedCategories()), Library::categoriesChangedAt(),
                                       QJsonObject::fromVariantMap(Library::storedListLayout())}},
             {"activity", Activity::rowsForSync()},
-            {"moved", QJsonObject::fromVariantMap(migration::moves())}};
+            {"moved", QJsonObject::fromVariantMap(migration::moves())},
+            // The theme, Glass or Retro, accent and greeting: [{key: value}, changed].
+            {"look", App::lookForSync()}};
 }
 
 QString Sync::platform() { return platformName(); }
@@ -544,6 +547,9 @@ int Sync::merge(const QJsonObject &s, bool own) {
         }
     });
     Activity::mergeRows(device, s.value("activity").toArray());
+    // The look: the latest change wins, as a whole.
+    if (s.value("look").isArray() && App::mergeLook(s.value("look").toArray()))
+        ++changes;
     return changes + moved;
 }
 

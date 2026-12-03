@@ -917,6 +917,14 @@
             <source>Anime by this studio</source>
             <translation>Bu stüdyonun animeleri</translation>
         </message>
+        <message>
+            <source>Any genre</source>
+            <translation>Herhangi bir tür</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>Türler</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -1171,6 +1179,18 @@
         <message>
             <source>Watched: mark unwatched</source>
             <translation>İzlendi: izlenmedi olarak işaretle</translation>
+        </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new episodes.</source>
+            <translation>Kitaplığına eklendi. SCANCORE yeni bölümleri kontrol edecek.</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>Görüntüle</translation>
+        </message>
+        <message>
+            <source>Mark as watched</source>
+            <translation>İzlendi olarak işaretle</translation>
         </message>
     </context>
     <context>
@@ -2779,6 +2799,18 @@
             <source>%1 titles from %2's catalogue, filtered</source>
             <translation>%2 kataloğundan %1 eser, filtreli</translation>
         </message>
+        <message>
+            <source>Popular</source>
+            <translation>Popüler</translation>
+        </message>
+        <message>
+            <source>Latest</source>
+            <translation>En yeniler</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Tümünü gör</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -2901,6 +2933,10 @@
         <message>
             <source>Latest</source>
             <translation>En yeniler</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Akış</translation>
         </message>
     </context>
     <context>
@@ -3610,6 +3646,10 @@
             <source>Latest</source>
             <translation>En yeniler</translation>
         </message>
+        <message>
+            <source>Feed</source>
+            <translation>Akış</translation>
+        </message>
     </context>
     <context>
         <name>DownloadsPage</name>
@@ -4193,6 +4233,14 @@
         <message>
             <source>Unpin</source>
             <translation>Sabitlemeyi kaldır</translation>
+        </message>
+        <message>
+            <source>%1 installed. Its titles are in %2 under Sources, and in every search.</source>
+            <translation>%1 kuruldu. Başlıkları %2 bölümünde Kaynaklar altında ve her aramada.</translation>
+        </message>
+        <message>
+            <source>Browse</source>
+            <translation>Keşfet</translation>
         </message>
     </context>
     <context>
@@ -5593,6 +5641,14 @@
             <source>commented</source>
             <translation>yorum yaptı</translation>
         </message>
+        <message>
+            <source>Show comments and reviews</source>
+            <translation>Yorumları ve incelemeleri göster</translation>
+        </message>
+        <message>
+            <source>Hide comments and reviews</source>
+            <translation>Yorumları ve incelemeleri gizle</translation>
+        </message>
     </context>
     <context>
         <name>LibraryPage</name>
@@ -6191,6 +6247,14 @@
         <message>
             <source>Allow them, or switch them back on in Android's settings for SCANCORE.</source>
             <translation>İzin ver ya da SCANCORE için Android ayarlarından yeniden aç.</translation>
+        </message>
+        <message>
+            <source>Skip series not due a chapter yet</source>
+            <translation>Henüz bölüm zamanı gelmeyen serileri atla</translation>
+        </message>
+        <message>
+            <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
+            <translation>Otomatik kontroller her serinin ne sıklıkla çıktığına göre yapılır ve her seriye en az dört haftada bir bakar. Elle kontrol hepsine bakar.</translation>
         </message>
     </context>
     <context>
@@ -7411,6 +7475,10 @@
         <message>
             <source>Books (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</source>
             <translation>Kitaplar (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Tümünü gör</translation>
         </message>
     </context>
     <context>
@@ -9662,6 +9730,10 @@
             <source>latest</source>
             <translation>en yeniler</translation>
         </message>
+        <message>
+            <source>feed</source>
+            <translation>akış</translation>
+        </message>
     </context>
     <context>
         <name>RetroHub</name>
@@ -10041,6 +10113,34 @@
         <message>
             <source>SCANCORE does not open browser checks for its own site or your sync server.</source>
             <translation>SCANCORE kendi sitesi veya senkronizasyon sunucun için tarayıcı denetimi açmaz.</translation>
+        </message>
+        <message>
+            <source>Popular ongoing</source>
+            <translation>Popüler devam edenler</translation>
+        </message>
+        <message>
+            <source>Most followed new comics</source>
+            <translation>En çok takip edilen yeni çizgi romanlar</translation>
+        </message>
+        <message>
+            <source>Recently added</source>
+            <translation>Son eklenenler</translation>
+        </message>
+        <message>
+            <source>Top manga</source>
+            <translation>En iyi mangalar</translation>
+        </message>
+        <message>
+            <source>Anime adaptations this season</source>
+            <translation>Bu sezonun anime uyarlamaları</translation>
+        </message>
+        <message>
+            <source>Completed series</source>
+            <translation>Tamamlanan seriler</translation>
+        </message>
+        <message>
+            <source>Trending</source>
+            <translation>Trend</translation>
         </message>
     </context>
     <context>
@@ -10538,6 +10638,14 @@
             <source>%1 chapters</source>
             <translation>%1 bölüm</translation>
         </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new chapters.</source>
+            <translation>Kitaplığına eklendi. SCANCORE yeni bölümleri kontrol edecek.</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>Görüntüle</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11021,6 +11129,10 @@
         <message>
             <source>Latest</source>
             <translation>En yeniler</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Akış</translation>
         </message>
     </context>
     <context>
@@ -11665,6 +11777,10 @@
             <source>All files (*)</source>
             <translation>Tüm dosyalar (*)</translation>
         </message>
+        <message>
+            <source>Covers and pages you have viewed, kept so they load instantly next time. The oldest are removed first when it is full. Covers of your library and of what you read lately are kept apart and stay.</source>
+            <translation>Gördüğün kapaklar ve sayfalar, bir dahaki sefere hemen açılsın diye saklanır. Dolunca önce en eskiler silinir. Kitaplığındaki ve son okuduklarının kapakları ayrı tutulur ve kalır.</translation>
+        </message>
     </context>
     <context>
         <name>StoryCard</name>
@@ -11921,6 +12037,10 @@
         <message>
             <source>Latest</source>
             <translation>En yeniler</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Akış</translation>
         </message>
     </context>
     <context>
@@ -12621,6 +12741,26 @@
         <message>
             <source>Later</source>
             <translation>Sonra</translation>
+        </message>
+        <message>
+            <source>SCANCORE %1 is installed in another folder</source>
+            <translation>SCANCORE %1 başka bir klasörde kurulu</translation>
+        </message>
+        <message>
+            <source>This copy is %1. Open the new one; you can uninstall this one after.</source>
+            <translation>Bu kopya %1. Yenisini aç; bunu sonra kaldırabilirsin.</translation>
+        </message>
+        <message>
+            <source>It did not install last time. The installer will open.</source>
+            <translation>Geçen sefer kurulmadı. Yükleyici açılacak.</translation>
+        </message>
+        <message>
+            <source>Open it</source>
+            <translation>Aç</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>Yükle</translation>
         </message>
     </context>
     <context>
@@ -14080,6 +14220,127 @@
         <message>
             <source>songs</source>
             <translation>şarkılar</translation>
+        </message>
+    </context>
+    <context>
+        <name>CatalogueList</name>
+        <message>
+            <source>From %1&apos;s catalogue</source>
+            <translation>%1 kataloğundan</translation>
+        </message>
+        <message>
+            <source>This week</source>
+            <translation>Bu hafta</translation>
+        </message>
+        <message>
+            <source>This month</source>
+            <translation>Bu ay</translation>
+        </message>
+        <message>
+            <source>Last 3 months</source>
+            <translation>Son 3 ay</translation>
+        </message>
+        <message>
+            <source>Ch. </source>
+            <translation>Blm. </translation>
+        </message>
+        <message>
+            <source>Nothing here</source>
+            <translation>Burada bir şey yok</translation>
+        </message>
+        <message>
+            <source>The catalogue listed nothing.</source>
+            <translation>Katalogda hiçbir şey yok.</translation>
+        </message>
+        <message>
+            <source>Show more</source>
+            <translation>Daha fazla göster</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>Yeniden dene</translation>
+        </message>
+    </context>
+    <context>
+        <name>FeedPage</name>
+        <message>
+            <source>It didn&apos;t answer.</source>
+            <translation>Yanıt vermedi.</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Akış</translation>
+        </message>
+        <message>
+            <source>The newest from each of your extensions</source>
+            <translation>Her eklentinden en yeniler</translation>
+        </message>
+        <message>
+            <source>New releases from your extensions, in one place</source>
+            <translation>Eklentilerinden yeni çıkanlar, tek bir yerde</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Yenile</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Tümü</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>Çizgi romanlar</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>Anime</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>Romanlar</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>Popüler</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Tümünü gör</translation>
+        </message>
+        <message>
+            <source>Your feed is empty</source>
+            <translation>Akışın boş</translation>
+        </message>
+        <message>
+            <source>Install an extension and its newest releases show here, one row for each source.</source>
+            <translation>Bir eklenti kur, en yeni çıkanları burada her kaynak için bir satırda görünsün.</translation>
+        </message>
+        <message>
+            <source>Open Extensions</source>
+            <translation>Uzantıları aç</translation>
+        </message>
+    </context>
+    <context>
+        <name>MultiSelect</name>
+        <message>
+            <source>Any</source>
+            <translation>Herhangi</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>Bul</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>Temizle</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Bu adla bir şey yok</translation>
+        </message>
+        <message>
+            <source>Click again to leave one out</source>
+            <translation>Hariç tutmak için tekrar tıkla</translation>
         </message>
     </context>
 </TS>

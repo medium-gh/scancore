@@ -46,13 +46,23 @@ AbstractButton {
 
     // Made only while a pointer rests on it: the attached ToolTip built a
     // popup for every button, which a chapter list makes by the hundred.
+    // On a touch screen, where nothing hovers, a long press shows it (as
+    // Android's own icon buttons do) and does not press the button.
+    property bool heldTip: false
+    Connections {
+        target: control
+        enabled: App.mobile && control.tip.length > 0
+        function onPressAndHold() { control.heldTip = true }
+    }
     Loader {
-        active: control.tip.length > 0 && control.hovered
+        active: control.tip.length > 0 && (control.hovered || control.heldTip)
         sourceComponent: ToolTip {
             parent: control
             visible: true
-            delay: 600
+            delay: control.heldTip ? 0 : 600
+            timeout: control.heldTip ? 2000 : -1
             text: control.tip
+            onClosed: control.heldTip = false
         }
     }
 }

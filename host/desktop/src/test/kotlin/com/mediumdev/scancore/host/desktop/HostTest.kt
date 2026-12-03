@@ -215,7 +215,7 @@ class HostTest {
     fun detailsChaptersAndPages() {
         val details = call("details", mapOf("url" to "/series/1")).jsonObject
         assertEquals("A. Writer", details["author"]!!.jsonPrimitive.content)
-        // JavaScript ran (Rhino standing in for QuickJS).
+        // JavaScript ran (QuickJS through quickjs-kt).
         assertEquals("A test series. js-42", details["description"]!!.jsonPrimitive.content)
         assertEquals(listOf("Action", "Drama"), details["genres"]!!.jsonArray.map { it.jsonPrimitive.content })
 

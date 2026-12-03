@@ -118,6 +118,16 @@ void onMessage(QtMsgType type, const QMessageLogContext &context, const QString 
     }
     line += '\n';
     ringAppend(line.constData(), size_t(line.size()));
+    // Development hook: SCANCORE_LOG_FILE=<path> copies the log there (a
+    // Windows build has no console to print it to).
+    static FILE *copy = [] {
+        const auto path = qEnvironmentVariable("SCANCORE_LOG_FILE");
+        return path.isEmpty() ? nullptr : std::fopen(path.toLocal8Bit().constData(), "a");
+    }();
+    if (copy) {
+        std::fwrite(line.constData(), 1, size_t(line.size()), copy);
+        std::fflush(copy);
+    }
     if (type == QtFatalMsg)
         qstrncpy(g_reason, message.toUtf8().constData(), sizeof g_reason);
     if (g_previous)

@@ -917,6 +917,14 @@
             <source>Anime by this studio</source>
             <translation>이 스튜디오의 애니</translation>
         </message>
+        <message>
+            <source>Any genre</source>
+            <translation>모든 장르</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>장르</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -1171,6 +1179,18 @@
         <message>
             <source>Watched: mark unwatched</source>
             <translation>봤음: 안 본 것으로 표시</translation>
+        </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new episodes.</source>
+            <translation>라이브러리에 추가했어요. SCANCORE가 새 에피소드를 확인해요.</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>보기</translation>
+        </message>
+        <message>
+            <source>Mark as watched</source>
+            <translation>본 것으로 표시</translation>
         </message>
     </context>
     <context>
@@ -2779,6 +2799,18 @@
             <source>%1 titles from %2's catalogue, filtered</source>
             <translation>%2 카탈로그의 작품 %1개(필터 적용)</translation>
         </message>
+        <message>
+            <source>Popular</source>
+            <translation>인기</translation>
+        </message>
+        <message>
+            <source>Latest</source>
+            <translation>최신</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>모두 보기</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -2901,6 +2933,10 @@
         <message>
             <source>Latest</source>
             <translation>최신</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>피드</translation>
         </message>
     </context>
     <context>
@@ -3610,6 +3646,10 @@
             <source>Latest</source>
             <translation>최신</translation>
         </message>
+        <message>
+            <source>Feed</source>
+            <translation>피드</translation>
+        </message>
     </context>
     <context>
         <name>DownloadsPage</name>
@@ -4193,6 +4233,14 @@
         <message>
             <source>Unpin</source>
             <translation>고정 해제</translation>
+        </message>
+        <message>
+            <source>%1 installed. Its titles are in %2 under Sources, and in every search.</source>
+            <translation>%1 설치됨. 작품은 %2의 소스와 모든 검색에 있어요.</translation>
+        </message>
+        <message>
+            <source>Browse</source>
+            <translation>둘러보기</translation>
         </message>
     </context>
     <context>
@@ -5593,6 +5641,14 @@
             <source>commented</source>
             <translation>댓글 남김</translation>
         </message>
+        <message>
+            <source>Show comments and reviews</source>
+            <translation>댓글과 리뷰 보기</translation>
+        </message>
+        <message>
+            <source>Hide comments and reviews</source>
+            <translation>댓글과 리뷰 숨기기</translation>
+        </message>
     </context>
     <context>
         <name>LibraryPage</name>
@@ -6191,6 +6247,14 @@
         <message>
             <source>Allow them, or switch them back on in Android's settings for SCANCORE.</source>
             <translation>허용하거나 Android 설정에서 SCANCORE 알림을 다시 켜세요.</translation>
+        </message>
+        <message>
+            <source>Skip series not due a chapter yet</source>
+            <translation>아직 새 회차가 나올 때가 아닌 작품 건너뛰기</translation>
+        </message>
+        <message>
+            <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
+            <translation>자동 확인은 작품마다 연재 주기에 맞추고, 모든 작품을 최소 4주에 한 번은 확인해요. 직접 확인하면 모두 확인해요.</translation>
         </message>
     </context>
     <context>
@@ -7411,6 +7475,10 @@
         <message>
             <source>Books (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</source>
             <translation>책 (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>모두 보기</translation>
         </message>
     </context>
     <context>
@@ -9662,6 +9730,10 @@
             <source>latest</source>
             <translation>최신</translation>
         </message>
+        <message>
+            <source>feed</source>
+            <translation>피드</translation>
+        </message>
     </context>
     <context>
         <name>RetroHub</name>
@@ -10041,6 +10113,34 @@
         <message>
             <source>SCANCORE does not open browser checks for its own site or your sync server.</source>
             <translation>SCANCORE는 자체 사이트나 동기화 서버의 브라우저 확인을 열지 않습니다.</translation>
+        </message>
+        <message>
+            <source>Popular ongoing</source>
+            <translation>인기 연재작</translation>
+        </message>
+        <message>
+            <source>Most followed new comics</source>
+            <translation>가장 많이 팔로우한 새 만화</translation>
+        </message>
+        <message>
+            <source>Recently added</source>
+            <translation>최근 추가</translation>
+        </message>
+        <message>
+            <source>Top manga</source>
+            <translation>인기 만화</translation>
+        </message>
+        <message>
+            <source>Anime adaptations this season</source>
+            <translation>이번 시즌 애니메이션화 작품</translation>
+        </message>
+        <message>
+            <source>Completed series</source>
+            <translation>완결 작품</translation>
+        </message>
+        <message>
+            <source>Trending</source>
+            <translation>트렌딩</translation>
         </message>
     </context>
     <context>
@@ -10538,6 +10638,14 @@
             <source>%1 chapters</source>
             <translation>챕터 %1개</translation>
         </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new chapters.</source>
+            <translation>라이브러리에 추가했어요. SCANCORE가 새 회차를 확인해요.</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>보기</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11021,6 +11129,10 @@
         <message>
             <source>Latest</source>
             <translation>최신</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>피드</translation>
         </message>
     </context>
     <context>
@@ -11665,6 +11777,10 @@
             <source>All files (*)</source>
             <translation>모든 파일 (*)</translation>
         </message>
+        <message>
+            <source>Covers and pages you have viewed, kept so they load instantly next time. The oldest are removed first when it is full. Covers of your library and of what you read lately are kept apart and stay.</source>
+            <translation>본 표지와 페이지를 저장해 다음에 바로 불러와요. 가득 차면 오래된 것부터 지워요. 라이브러리와 최근 읽은 작품의 표지는 따로 보관되어 남아요.</translation>
+        </message>
     </context>
     <context>
         <name>StoryCard</name>
@@ -11921,6 +12037,10 @@
         <message>
             <source>Latest</source>
             <translation>최신</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>피드</translation>
         </message>
     </context>
     <context>
@@ -12621,6 +12741,26 @@
         <message>
             <source>Later</source>
             <translation>나중에</translation>
+        </message>
+        <message>
+            <source>SCANCORE %1 is installed in another folder</source>
+            <translation>SCANCORE %1이(가) 다른 폴더에 설치되어 있어요</translation>
+        </message>
+        <message>
+            <source>This copy is %1. Open the new one; you can uninstall this one after.</source>
+            <translation>이 사본은 %1이에요. 새 버전을 여세요. 이 사본은 그 뒤에 제거해도 돼요.</translation>
+        </message>
+        <message>
+            <source>It did not install last time. The installer will open.</source>
+            <translation>지난번에 설치되지 않았어요. 설치 프로그램이 열려요.</translation>
+        </message>
+        <message>
+            <source>Open it</source>
+            <translation>열기</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>설치</translation>
         </message>
     </context>
     <context>
@@ -14080,6 +14220,127 @@
         <message>
             <source>songs</source>
             <translation>노래</translation>
+        </message>
+    </context>
+    <context>
+        <name>CatalogueList</name>
+        <message>
+            <source>From %1&apos;s catalogue</source>
+            <translation>%1 카탈로그에서</translation>
+        </message>
+        <message>
+            <source>This week</source>
+            <translation>이번 주</translation>
+        </message>
+        <message>
+            <source>This month</source>
+            <translation>이번 달</translation>
+        </message>
+        <message>
+            <source>Last 3 months</source>
+            <translation>최근 3개월</translation>
+        </message>
+        <message>
+            <source>Ch. </source>
+            <translation>챕터 </translation>
+        </message>
+        <message>
+            <source>Nothing here</source>
+            <translation>아무것도 없습니다</translation>
+        </message>
+        <message>
+            <source>The catalogue listed nothing.</source>
+            <translation>카탈로그에 아무것도 없어요.</translation>
+        </message>
+        <message>
+            <source>Show more</source>
+            <translation>더 보기</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>다시 시도</translation>
+        </message>
+    </context>
+    <context>
+        <name>FeedPage</name>
+        <message>
+            <source>It didn&apos;t answer.</source>
+            <translation>응답이 없어요.</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>피드</translation>
+        </message>
+        <message>
+            <source>The newest from each of your extensions</source>
+            <translation>각 확장 프로그램의 최신작</translation>
+        </message>
+        <message>
+            <source>New releases from your extensions, in one place</source>
+            <translation>확장 프로그램의 새 작품을 한곳에서</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>새로 고침</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>애니메이션</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>인기</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>모두 보기</translation>
+        </message>
+        <message>
+            <source>Your feed is empty</source>
+            <translation>피드가 비어 있어요</translation>
+        </message>
+        <message>
+            <source>Install an extension and its newest releases show here, one row for each source.</source>
+            <translation>확장 프로그램을 설치하면 소스마다 한 줄씩 최신작이 여기에 표시돼요.</translation>
+        </message>
+        <message>
+            <source>Open Extensions</source>
+            <translation>확장 프로그램 열기</translation>
+        </message>
+    </context>
+    <context>
+        <name>MultiSelect</name>
+        <message>
+            <source>Any</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>찾기</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>지우기</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>그 이름의 항목이 없어요</translation>
+        </message>
+        <message>
+            <source>Click again to leave one out</source>
+            <translation>다시 클릭하면 제외해요</translation>
         </message>
     </context>
 </TS>

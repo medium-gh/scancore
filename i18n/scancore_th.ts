@@ -917,6 +917,14 @@
             <source>Anime by this studio</source>
             <translation>อนิเมะของสตูดิโอนี้</translation>
         </message>
+        <message>
+            <source>Any genre</source>
+            <translation>ทุกประเภท</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>ประเภท</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -1171,6 +1179,18 @@
         <message>
             <source>Watched: mark unwatched</source>
             <translation>ดูแล้ว: ทำเครื่องหมายว่ายังไม่ดู</translation>
+        </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new episodes.</source>
+            <translation>เพิ่มในคลังแล้ว SCANCORE จะตรวจหาตอนใหม่ให้</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>ดู</translation>
+        </message>
+        <message>
+            <source>Mark as watched</source>
+            <translation>ทำเครื่องหมายว่าดูแล้ว</translation>
         </message>
     </context>
     <context>
@@ -2779,6 +2799,18 @@
             <source>%1 titles from %2's catalogue, filtered</source>
             <translation>%1 เรื่องจากแค็ตตาล็อกของ %2 (กรองแล้ว)</translation>
         </message>
+        <message>
+            <source>Popular</source>
+            <translation>ยอดนิยม</translation>
+        </message>
+        <message>
+            <source>Latest</source>
+            <translation>ล่าสุด</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>ดูทั้งหมด</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -2901,6 +2933,10 @@
         <message>
             <source>Latest</source>
             <translation>ล่าสุด</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>ฟีด</translation>
         </message>
     </context>
     <context>
@@ -3610,6 +3646,10 @@
             <source>Latest</source>
             <translation>ล่าสุด</translation>
         </message>
+        <message>
+            <source>Feed</source>
+            <translation>ฟีด</translation>
+        </message>
     </context>
     <context>
         <name>DownloadsPage</name>
@@ -4185,6 +4225,14 @@
         <message>
             <source>Unpin</source>
             <translation>เลิกปักหมุด</translation>
+        </message>
+        <message>
+            <source>%1 installed. Its titles are in %2 under Sources, and in every search.</source>
+            <translation>ติดตั้ง %1 แล้ว เรื่องของส่วนขยายนี้อยู่ใน %2 ใต้แหล่ง และในทุกการค้นหา</translation>
+        </message>
+        <message>
+            <source>Browse</source>
+            <translation>เรียกดู</translation>
         </message>
     </context>
     <context>
@@ -5585,6 +5633,14 @@
             <source>commented</source>
             <translation>แสดงความคิดเห็น</translation>
         </message>
+        <message>
+            <source>Show comments and reviews</source>
+            <translation>แสดงความคิดเห็นและรีวิว</translation>
+        </message>
+        <message>
+            <source>Hide comments and reviews</source>
+            <translation>ซ่อนความคิดเห็นและรีวิว</translation>
+        </message>
     </context>
     <context>
         <name>LibraryPage</name>
@@ -6183,6 +6239,14 @@
         <message>
             <source>Allow them, or switch them back on in Android's settings for SCANCORE.</source>
             <translation>อนุญาต หรือเปิดอีกครั้งในการตั้งค่า Android สำหรับ SCANCORE</translation>
+        </message>
+        <message>
+            <source>Skip series not due a chapter yet</source>
+            <translation>ข้ามเรื่องที่ยังไม่ถึงกำหนดออกตอนใหม่</translation>
+        </message>
+        <message>
+            <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
+            <translation>การตรวจอัตโนมัติจะดูตามความถี่ที่แต่ละเรื่องออก และตรวจทุกเรื่องอย่างน้อยทุกสี่สัปดาห์ การตรวจด้วยตัวเองจะดูทุกเรื่อง</translation>
         </message>
     </context>
     <context>
@@ -7403,6 +7467,10 @@
         <message>
             <source>Books (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</source>
             <translation>หนังสือ (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>ดูทั้งหมด</translation>
         </message>
     </context>
     <context>
@@ -9654,6 +9722,10 @@
             <source>latest</source>
             <translation>ล่าสุด</translation>
         </message>
+        <message>
+            <source>feed</source>
+            <translation>ฟีด</translation>
+        </message>
     </context>
     <context>
         <name>RetroHub</name>
@@ -10033,6 +10105,34 @@
         <message>
             <source>SCANCORE does not open browser checks for its own site or your sync server.</source>
             <translation>SCANCORE ไม่เปิดการตรวจสอบเบราว์เซอร์สำหรับเว็บไซต์ของตัวเองหรือเซิร์ฟเวอร์ซิงก์ของคุณ</translation>
+        </message>
+        <message>
+            <source>Popular ongoing</source>
+            <translation>ยอดนิยมที่ยังไม่จบ</translation>
+        </message>
+        <message>
+            <source>Most followed new comics</source>
+            <translation>การ์ตูนใหม่ที่มีคนติดตามมากที่สุด</translation>
+        </message>
+        <message>
+            <source>Recently added</source>
+            <translation>เพิ่มล่าสุด</translation>
+        </message>
+        <message>
+            <source>Top manga</source>
+            <translation>มังงะยอดนิยม</translation>
+        </message>
+        <message>
+            <source>Anime adaptations this season</source>
+            <translation>อนิเมะที่ดัดแปลงในซีซันนี้</translation>
+        </message>
+        <message>
+            <source>Completed series</source>
+            <translation>เรื่องที่จบแล้ว</translation>
+        </message>
+        <message>
+            <source>Trending</source>
+            <translation>กำลังมาแรง</translation>
         </message>
     </context>
     <context>
@@ -10523,6 +10623,14 @@
             <source>%1 chapters</source>
             <translation>%1 ตอน</translation>
         </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new chapters.</source>
+            <translation>เพิ่มในคลังแล้ว SCANCORE จะตรวจหาตอนใหม่ให้</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>ดู</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11006,6 +11114,10 @@
         <message>
             <source>Latest</source>
             <translation>ล่าสุด</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>ฟีด</translation>
         </message>
     </context>
     <context>
@@ -11650,6 +11762,10 @@
             <source>All files (*)</source>
             <translation>ไฟล์ทั้งหมด (*)</translation>
         </message>
+        <message>
+            <source>Covers and pages you have viewed, kept so they load instantly next time. The oldest are removed first when it is full. Covers of your library and of what you read lately are kept apart and stay.</source>
+            <translation>ปกและหน้าที่คุณเคยดู เก็บไว้ให้โหลดทันทีครั้งหน้า เมื่อเต็มจะลบอันเก่าสุดก่อน ปกในคลังและเรื่องที่อ่านล่าสุดจะเก็บแยกไว้และคงอยู่</translation>
+        </message>
     </context>
     <context>
         <name>StoryCard</name>
@@ -11906,6 +12022,10 @@
         <message>
             <source>Latest</source>
             <translation>ล่าสุด</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>ฟีด</translation>
         </message>
     </context>
     <context>
@@ -12606,6 +12726,26 @@
         <message>
             <source>Later</source>
             <translation>ภายหลัง</translation>
+        </message>
+        <message>
+            <source>SCANCORE %1 is installed in another folder</source>
+            <translation>SCANCORE %1 ติดตั้งอยู่ในโฟลเดอร์อื่น</translation>
+        </message>
+        <message>
+            <source>This copy is %1. Open the new one; you can uninstall this one after.</source>
+            <translation>สำเนานี้คือ %1 เปิดตัวใหม่ แล้วค่อยถอนการติดตั้งตัวนี้ภายหลังได้</translation>
+        </message>
+        <message>
+            <source>It did not install last time. The installer will open.</source>
+            <translation>ครั้งที่แล้วติดตั้งไม่สำเร็จ ตัวติดตั้งจะเปิดขึ้น</translation>
+        </message>
+        <message>
+            <source>Open it</source>
+            <translation>เปิด</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>ติดตั้ง</translation>
         </message>
     </context>
     <context>
@@ -14072,6 +14212,127 @@
         <message>
             <source>songs</source>
             <translation>เพลง</translation>
+        </message>
+    </context>
+    <context>
+        <name>CatalogueList</name>
+        <message>
+            <source>From %1&apos;s catalogue</source>
+            <translation>จากแคตตาล็อกของ %1</translation>
+        </message>
+        <message>
+            <source>This week</source>
+            <translation>สัปดาห์นี้</translation>
+        </message>
+        <message>
+            <source>This month</source>
+            <translation>เดือนนี้</translation>
+        </message>
+        <message>
+            <source>Last 3 months</source>
+            <translation>3 เดือนที่ผ่านมา</translation>
+        </message>
+        <message>
+            <source>Ch. </source>
+            <translation>ตอน </translation>
+        </message>
+        <message>
+            <source>Nothing here</source>
+            <translation>ไม่มีอะไรที่นี่</translation>
+        </message>
+        <message>
+            <source>The catalogue listed nothing.</source>
+            <translation>แคตตาล็อกไม่มีรายการใด</translation>
+        </message>
+        <message>
+            <source>Show more</source>
+            <translation>แสดงเพิ่มเติม</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>ลองอีกครั้ง</translation>
+        </message>
+    </context>
+    <context>
+        <name>FeedPage</name>
+        <message>
+            <source>It didn&apos;t answer.</source>
+            <translation>ไม่มีการตอบกลับ</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>ฟีด</translation>
+        </message>
+        <message>
+            <source>The newest from each of your extensions</source>
+            <translation>ของใหม่ล่าสุดจากส่วนขยายแต่ละตัวของคุณ</translation>
+        </message>
+        <message>
+            <source>New releases from your extensions, in one place</source>
+            <translation>เรื่องออกใหม่จากส่วนขยายของคุณ รวมไว้ที่เดียว</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>รีเฟรช</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>ทั้งหมด</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>การ์ตูน</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>อนิเมะ</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>นิยาย</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>ยอดนิยม</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>ดูทั้งหมด</translation>
+        </message>
+        <message>
+            <source>Your feed is empty</source>
+            <translation>ฟีดของคุณยังว่าง</translation>
+        </message>
+        <message>
+            <source>Install an extension and its newest releases show here, one row for each source.</source>
+            <translation>ติดตั้งส่วนขยาย แล้วเรื่องออกใหม่จะแสดงที่นี่ แถวละหนึ่งแหล่ง</translation>
+        </message>
+        <message>
+            <source>Open Extensions</source>
+            <translation>เปิดส่วนขยาย</translation>
+        </message>
+    </context>
+    <context>
+        <name>MultiSelect</name>
+        <message>
+            <source>Any</source>
+            <translation>ทั้งหมด</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>ค้นหา</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>ล้าง</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>ไม่มีชื่อนี้</translation>
+        </message>
+        <message>
+            <source>Click again to leave one out</source>
+            <translation>คลิกอีกครั้งเพื่อไม่รวม</translation>
         </message>
     </context>
 </TS>

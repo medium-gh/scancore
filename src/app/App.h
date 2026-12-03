@@ -2,6 +2,7 @@
 
 #include "core/Task.h"
 
+#include <QJsonArray>
 #include <QObject>
 #include <QQmlEngine>
 #include <QTimer>
@@ -81,6 +82,12 @@ public:
     // binding on App.settings runs again on a change, which costs a phone a
     // frame or more.
     Q_INVOKABLE void rememberSetting(const QString &key, const QVariant &value);
+    // The look (theme, Glass or Retro, accent, roundness, greeting) is the
+    // same on every synced device: its stored settings and when one last
+    // changed here, for the sync snapshot; and a newer one from another
+    // device, applied on the interface thread. Both from any thread.
+    static QJsonArray lookForSync();
+    static bool mergeLook(const QJsonArray &look);
     // A value QML handed to a QVariant parameter, as plain data: JS arrays
     // and objects arrive as QJSValue, which JSON (the database, sync) turns
     // into null.
@@ -242,6 +249,7 @@ private:
     QTimer m_libraryTimer;
     bool m_batteryRestricted = false;
     bool m_running = false;
+    bool m_applyingLook = false;
     QSystemTrayIcon *m_tray = nullptr;
 };
 

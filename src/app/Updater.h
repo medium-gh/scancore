@@ -34,6 +34,14 @@ class Updater : public QObject {
     Q_PROPERTY(bool canInstall READ canInstall NOTIFY changed)
     Q_PROPERTY(bool managedByFlatpak READ managedByFlatpak CONSTANT)
     Q_PROPERTY(qint64 size READ size NOTIFY changed)
+    // Windows: the last silent install of this version did not take (it was
+    // refused, or failed): this time the installer opens where it is seen.
+    Q_PROPERTY(bool retrying READ retrying NOTIFY changed)
+    // Windows: a newer SCANCORE installed in another folder (for everyone
+    // and for this user both), its scancore.exe; this copy is not the one
+    // updates go to.
+    Q_PROPERTY(QString otherInstall READ otherInstall NOTIFY changed)
+    Q_PROPERTY(QString otherVersion READ otherVersion NOTIFY changed)
 
 public:
     static Updater *instance();
@@ -48,12 +56,17 @@ public:
     bool canInstall() const;
     bool managedByFlatpak() const;
     qint64 size() const { return m_size; }
+    bool retrying() const { return m_retrying; }
+    QString otherInstall() const { return m_otherInstall; }
+    QString otherVersion() const { return m_otherVersion; }
 
     // quiet: no "up to date" state change when nothing is newer.
     Q_INVOKABLE void check(bool quiet = false);
     Q_INVOKABLE void download();
     Q_INVOKABLE void install();
     Q_INVOKABLE void dismiss();
+    // Starts the newer copy in otherInstall and quits this one.
+    Q_INVOKABLE void openOtherInstall();
 
     void startAutomatic();
 
@@ -74,6 +87,13 @@ private:
     QString assetSuffix() const;
     QString downloadPath() const;
     void installAndroid(const QString &apk);
+    // Installers of this version or older, and unfinished downloads of
+    // other versions, are deleted (each is 150 MB or more).
+    void removeOldDownloads() const;
+    // Windows: a newer copy installed elsewhere (otherInstall).
+    void findOtherInstall();
+    // Windows: the version whose installer was last started (attempt.txt).
+    QString attemptFile() const;
 
     QNetworkAccessManager *m_nam = nullptr;
     QPointer<QNetworkReply> m_reply;
@@ -89,6 +109,9 @@ private:
     qint64 m_size = 0;
     double m_progress = 0;
     bool m_quiet = false;
+    bool m_retrying = false;
+    QString m_otherInstall;
+    QString m_otherVersion;
     QTimer m_timer;
 };
 

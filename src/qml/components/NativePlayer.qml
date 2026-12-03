@@ -93,8 +93,10 @@ Item {
             const name = (t) => t.title || t.lang || qsTr("Track ") + t.id
             const now = subs.find(t => t.selected)
             out.push({ key: "subtitles", icon: "captions", label: qsTr("Subtitles"), value: now ? name(now) : qsTr("Off"),
-                       choices: [{ label: qsTr("Off"), selected: !now, pick: () => mpv.setTrack("sub", 0) }]
-                           .concat(subs.map(t => ({ label: name(t), selected: t.selected, pick: () => mpv.setTrack("sub", t.id) }))) })
+                       // Kept for the next episodes, by name (see MpvPlayer.subtitleChoice).
+                       choices: [{ label: qsTr("Off"), selected: !now, pick: () => { mpv.setTrack("sub", 0); App.setSetting("subtitleChoice", "off") } }]
+                           .concat(subs.map(t => ({ label: name(t), selected: t.selected,
+                                                    pick: () => { mpv.setTrack("sub", t.id); App.setSetting("subtitleChoice", t.title || t.lang || "") } }))) })
         }
         const speeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
         const speedName = (v) => Math.abs(v - 1) < 0.01 ? qsTr("Normal") : v + "×"
@@ -148,6 +150,8 @@ Item {
         // Settings → Anime: the variant and audio language to start with.
         preferredHeight: VideoPrefs.height
         audioLanguages: VideoPrefs.audioLanguages
+        // The subtitles picked last, for every episode after ("off" too).
+        subtitleChoice: App.settings.subtitleChoice || ""
         // Above the controls while they show.
         subtitlePosition: root.controlsShown && bar.visible ? Math.round(100 - (bar.height + 6) / Math.max(1, root.height) * 100) : 100
         Component.onCompleted: {

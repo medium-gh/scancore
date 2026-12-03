@@ -917,6 +917,14 @@
             <source>Anime by this studio</source>
             <translation>這個工作室的動畫</translation>
         </message>
+        <message>
+            <source>Any genre</source>
+            <translation>任何類型</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>類型</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -1171,6 +1179,18 @@
         <message>
             <source>Watched: mark unwatched</source>
             <translation>已看：標為未看</translation>
+        </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new episodes.</source>
+            <translation>已加入書庫。SCANCORE 會檢查新集數。</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>查看</translation>
+        </message>
+        <message>
+            <source>Mark as watched</source>
+            <translation>標記為已看</translation>
         </message>
     </context>
     <context>
@@ -2779,6 +2799,18 @@
             <source>%1 titles from %2's catalogue, filtered</source>
             <translation>%2 目錄中的 %1 部作品(已篩選)</translation>
         </message>
+        <message>
+            <source>Popular</source>
+            <translation>熱門</translation>
+        </message>
+        <message>
+            <source>Latest</source>
+            <translation>最新</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>查看全部</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -2901,6 +2933,10 @@
         <message>
             <source>Latest</source>
             <translation>最新</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>動態</translation>
         </message>
     </context>
     <context>
@@ -3610,6 +3646,10 @@
             <source>Latest</source>
             <translation>最新</translation>
         </message>
+        <message>
+            <source>Feed</source>
+            <translation>動態</translation>
+        </message>
     </context>
     <context>
         <name>DownloadsPage</name>
@@ -4193,6 +4233,14 @@
         <message>
             <source>Unpin</source>
             <translation>取消固定</translation>
+        </message>
+        <message>
+            <source>%1 installed. Its titles are in %2 under Sources, and in every search.</source>
+            <translation>已安裝 %1。其作品在 %2 的來源中，也會出現在每次搜尋裡。</translation>
+        </message>
+        <message>
+            <source>Browse</source>
+            <translation>瀏覽</translation>
         </message>
     </context>
     <context>
@@ -5593,6 +5641,14 @@
             <source>commented</source>
             <translation>發表了評論</translation>
         </message>
+        <message>
+            <source>Show comments and reviews</source>
+            <translation>顯示留言與評論</translation>
+        </message>
+        <message>
+            <source>Hide comments and reviews</source>
+            <translation>隱藏留言與評論</translation>
+        </message>
     </context>
     <context>
         <name>LibraryPage</name>
@@ -6191,6 +6247,14 @@
         <message>
             <source>Allow them, or switch them back on in Android's settings for SCANCORE.</source>
             <translation>請允許通知，或在 Android 設定中為 SCANCORE 重新開啟。</translation>
+        </message>
+        <message>
+            <source>Skip series not due a chapter yet</source>
+            <translation>略過還沒到更新時間的系列</translation>
+        </message>
+        <message>
+            <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
+            <translation>自動檢查依各系列的更新頻率進行，並至少每四週檢查一次每個系列。手動檢查會檢查全部。</translation>
         </message>
     </context>
     <context>
@@ -7411,6 +7475,10 @@
         <message>
             <source>Books (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</source>
             <translation>書籍 (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>查看全部</translation>
         </message>
     </context>
     <context>
@@ -9662,6 +9730,10 @@
             <source>latest</source>
             <translation>最新</translation>
         </message>
+        <message>
+            <source>feed</source>
+            <translation>動態</translation>
+        </message>
     </context>
     <context>
         <name>RetroHub</name>
@@ -10041,6 +10113,34 @@
         <message>
             <source>SCANCORE does not open browser checks for its own site or your sync server.</source>
             <translation>SCANCORE 不會為自己的網站或你的同步伺服器開啟瀏覽器驗證。</translation>
+        </message>
+        <message>
+            <source>Popular ongoing</source>
+            <translation>熱門連載</translation>
+        </message>
+        <message>
+            <source>Most followed new comics</source>
+            <translation>追蹤最多的新漫畫</translation>
+        </message>
+        <message>
+            <source>Recently added</source>
+            <translation>最近新增</translation>
+        </message>
+        <message>
+            <source>Top manga</source>
+            <translation>熱門漫畫</translation>
+        </message>
+        <message>
+            <source>Anime adaptations this season</source>
+            <translation>本季動畫化作品</translation>
+        </message>
+        <message>
+            <source>Completed series</source>
+            <translation>已完結系列</translation>
+        </message>
+        <message>
+            <source>Trending</source>
+            <translation>熱門</translation>
         </message>
     </context>
     <context>
@@ -10538,6 +10638,14 @@
             <source>%1 chapters</source>
             <translation>%1 章</translation>
         </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new chapters.</source>
+            <translation>已加入書庫。SCANCORE 會檢查新章節。</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>查看</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11021,6 +11129,10 @@
         <message>
             <source>Latest</source>
             <translation>最新</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>動態</translation>
         </message>
     </context>
     <context>
@@ -11665,6 +11777,10 @@
             <source>All files (*)</source>
             <translation>所有檔案 (*)</translation>
         </message>
+        <message>
+            <source>Covers and pages you have viewed, kept so they load instantly next time. The oldest are removed first when it is full. Covers of your library and of what you read lately are kept apart and stay.</source>
+            <translation>你看過的封面與頁面，留著下次立即載入。存滿時先刪除最舊的。書庫與最近閱讀的封面另外保存，不會刪除。</translation>
+        </message>
     </context>
     <context>
         <name>StoryCard</name>
@@ -11921,6 +12037,10 @@
         <message>
             <source>Latest</source>
             <translation>最新</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>動態</translation>
         </message>
     </context>
     <context>
@@ -12621,6 +12741,26 @@
         <message>
             <source>Later</source>
             <translation>稍後</translation>
+        </message>
+        <message>
+            <source>SCANCORE %1 is installed in another folder</source>
+            <translation>SCANCORE %1 安裝在另一個資料夾中</translation>
+        </message>
+        <message>
+            <source>This copy is %1. Open the new one; you can uninstall this one after.</source>
+            <translation>這個副本是 %1。開啟新版本；之後可以解除安裝這個。</translation>
+        </message>
+        <message>
+            <source>It did not install last time. The installer will open.</source>
+            <translation>上次沒有安裝成功。將開啟安裝程式。</translation>
+        </message>
+        <message>
+            <source>Open it</source>
+            <translation>開啟</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>安裝</translation>
         </message>
     </context>
     <context>
@@ -14080,6 +14220,127 @@
         <message>
             <source>songs</source>
             <translation>歌曲</translation>
+        </message>
+    </context>
+    <context>
+        <name>CatalogueList</name>
+        <message>
+            <source>From %1&apos;s catalogue</source>
+            <translation>來自 %1 的目錄</translation>
+        </message>
+        <message>
+            <source>This week</source>
+            <translation>本週</translation>
+        </message>
+        <message>
+            <source>This month</source>
+            <translation>本月</translation>
+        </message>
+        <message>
+            <source>Last 3 months</source>
+            <translation>最近 3 個月</translation>
+        </message>
+        <message>
+            <source>Ch. </source>
+            <translation>Ch. </translation>
+        </message>
+        <message>
+            <source>Nothing here</source>
+            <translation>這裡什麼也沒有</translation>
+        </message>
+        <message>
+            <source>The catalogue listed nothing.</source>
+            <translation>目錄中沒有內容。</translation>
+        </message>
+        <message>
+            <source>Show more</source>
+            <translation>顯示更多</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>重試</translation>
+        </message>
+    </context>
+    <context>
+        <name>FeedPage</name>
+        <message>
+            <source>It didn&apos;t answer.</source>
+            <translation>沒有回應。</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>動態</translation>
+        </message>
+        <message>
+            <source>The newest from each of your extensions</source>
+            <translation>你每個擴充功能的最新內容</translation>
+        </message>
+        <message>
+            <source>New releases from your extensions, in one place</source>
+            <translation>擴充功能的新作，集中在一處</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>重新整理</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>全部</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>漫畫</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>動畫</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>小說</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>熱門</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>查看全部</translation>
+        </message>
+        <message>
+            <source>Your feed is empty</source>
+            <translation>動態是空的</translation>
+        </message>
+        <message>
+            <source>Install an extension and its newest releases show here, one row for each source.</source>
+            <translation>安裝一個擴充功能，它的最新作品會顯示在這裡，每個來源一列。</translation>
+        </message>
+        <message>
+            <source>Open Extensions</source>
+            <translation>開啟擴充功能</translation>
+        </message>
+    </context>
+    <context>
+        <name>MultiSelect</name>
+        <message>
+            <source>Any</source>
+            <translation>任意</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>尋找</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>清除</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>沒有這個名稱</translation>
+        </message>
+        <message>
+            <source>Click again to leave one out</source>
+            <translation>再點一次即可排除</translation>
         </message>
     </context>
 </TS>

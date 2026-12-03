@@ -126,7 +126,7 @@ QtObject {
         return out
     }
     // One source's own popular, latest and filtered lists.
-    function openSource(key) { push("pages/SourcePage.qml", { sourceKey: key }) }
+    function openSource(key, listing) { push("pages/SourcePage.qml", listing ? { sourceKey: key, listing: listing } : { sourceKey: key }) }
     function openExtensions() { push("pages/ExtensionsPage.qml", {}) }
     function openExtensionsDiagnostics() { push("pages/ExtensionsDiagnostics.qml", {}) }
     function toast(message, kind, action) { if (shell) shell.toast(message, kind || "info", action) }

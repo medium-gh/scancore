@@ -38,6 +38,11 @@ class MpvPlayer : public QQuickFramebufferObject {
     // Audio languages to pick first, as mpv's alang ("eng,en"); empty for
     // the stream's own default.
     Q_PROPERTY(QString audioLanguages READ audioLanguages WRITE setAudioLanguages NOTIFY audioLanguagesChanged)
+    // The subtitles the viewer picked last, by name ("English [CC]"), or
+    // "off": each episode starts with the track that fits it best, the same
+    // name, else the same language, whatever order the source lists them in.
+    // Empty: the system's language, else English, else the first.
+    Q_PROPERTY(QString subtitleChoice READ subtitleChoice WRITE setSubtitleChoice NOTIFY subtitleChoiceChanged)
 
     Q_PROPERTY(double position READ position NOTIFY positionChanged)
     Q_PROPERTY(double duration READ duration NOTIFY durationChanged)
@@ -99,6 +104,8 @@ public:
     void setPreferredHeight(int height);
     QString audioLanguages() const { return m_audioLanguages; }
     void setAudioLanguages(const QString &languages);
+    QString subtitleChoice() const { return m_subtitleChoice; }
+    void setSubtitleChoice(const QString &choice);
 
     double position() const { return m_position; }
     double duration() const { return m_duration; }
@@ -143,6 +150,7 @@ signals:
     void startAtChanged();
     void preferredHeightChanged();
     void audioLanguagesChanged();
+    void subtitleChoiceChanged();
     void positionChanged();
     void durationChanged();
     void bufferedChanged();
@@ -169,6 +177,10 @@ private:
     void setError(const QString &error);
     // The variant for preferredHeight, once a new file's tracks are known.
     void pickVariant();
+    // The file's own subtitle tracks for subtitleChoice, once they are known.
+    void pickSubtitle();
+    // Which of a video's subtitle files fits subtitleChoice (-1: off).
+    int subtitleIndex() const;
 
     std::shared_ptr<MpvCore> m_core;
     QString m_source;
@@ -180,6 +192,8 @@ private:
     int m_preferredHeight = 0;
     QString m_audioLanguages;
     bool m_variantPending = false;
+    QString m_subtitleChoice;
+    bool m_subtitlePending = false;
     double m_position = 0;
     double m_reportedPosition = -1;
     double m_duration = 0;

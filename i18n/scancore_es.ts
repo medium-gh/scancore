@@ -917,6 +917,14 @@
             <source>Anime by this studio</source>
             <translation>Anime de este estudio</translation>
         </message>
+        <message>
+            <source>Any genre</source>
+            <translation>Cualquier género</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>Géneros</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -1171,6 +1179,18 @@
         <message>
             <source>Watched: mark unwatched</source>
             <translation>Visto: marcar como no visto</translation>
+        </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new episodes.</source>
+            <translation>Añadido a tu biblioteca. SCANCORE buscará episodios nuevos.</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>Ver</translation>
+        </message>
+        <message>
+            <source>Mark as watched</source>
+            <translation>Marcar como visto</translation>
         </message>
     </context>
     <context>
@@ -2779,6 +2799,18 @@
             <source>%1 titles from %2's catalogue, filtered</source>
             <translation>%1 títulos del catálogo de %2, filtrados</translation>
         </message>
+        <message>
+            <source>Popular</source>
+            <translation>Populares</translation>
+        </message>
+        <message>
+            <source>Latest</source>
+            <translation>Lo último</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Ver todo</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -2901,6 +2933,10 @@
         <message>
             <source>Latest</source>
             <translation>Lo último</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Novedades</translation>
         </message>
     </context>
     <context>
@@ -3610,6 +3646,10 @@
             <source>Latest</source>
             <translation>Lo último</translation>
         </message>
+        <message>
+            <source>Feed</source>
+            <translation>Novedades</translation>
+        </message>
     </context>
     <context>
         <name>DownloadsPage</name>
@@ -4193,6 +4233,14 @@
         <message>
             <source>Unpin</source>
             <translation>Desanclar</translation>
+        </message>
+        <message>
+            <source>%1 installed. Its titles are in %2 under Sources, and in every search.</source>
+            <translation>%1 instalada. Sus títulos están en %2, en Fuentes, y en cada búsqueda.</translation>
+        </message>
+        <message>
+            <source>Browse</source>
+            <translation>Explorar</translation>
         </message>
     </context>
     <context>
@@ -5593,6 +5641,14 @@
             <source>commented</source>
             <translation>comentó</translation>
         </message>
+        <message>
+            <source>Show comments and reviews</source>
+            <translation>Mostrar comentarios y reseñas</translation>
+        </message>
+        <message>
+            <source>Hide comments and reviews</source>
+            <translation>Ocultar comentarios y reseñas</translation>
+        </message>
     </context>
     <context>
         <name>LibraryPage</name>
@@ -6191,6 +6247,14 @@
         <message>
             <source>Allow them, or switch them back on in Android's settings for SCANCORE.</source>
             <translation>Permítelas o vuelve a activarlas en los ajustes de Android para SCANCORE.</translation>
+        </message>
+        <message>
+            <source>Skip series not due a chapter yet</source>
+            <translation>Saltar series que aún no deben tener capítulo</translation>
+        </message>
+        <message>
+            <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
+            <translation>Las comprobaciones automáticas se guían por la frecuencia con que sale cada serie y revisan todas al menos cada cuatro semanas. Comprobar a mano las revisa todas.</translation>
         </message>
     </context>
     <context>
@@ -7411,6 +7475,10 @@
         <message>
             <source>Books (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</source>
             <translation>Libros (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Ver todo</translation>
         </message>
     </context>
     <context>
@@ -9662,6 +9730,10 @@
             <source>latest</source>
             <translation>lo último</translation>
         </message>
+        <message>
+            <source>feed</source>
+            <translation>novedades</translation>
+        </message>
     </context>
     <context>
         <name>RetroHub</name>
@@ -10041,6 +10113,34 @@
         <message>
             <source>SCANCORE does not open browser checks for its own site or your sync server.</source>
             <translation>SCANCORE no abre comprobaciones del navegador para su propio sitio ni para tu servidor de sincronización.</translation>
+        </message>
+        <message>
+            <source>Popular ongoing</source>
+            <translation>Populares en curso</translation>
+        </message>
+        <message>
+            <source>Most followed new comics</source>
+            <translation>Cómics nuevos más seguidos</translation>
+        </message>
+        <message>
+            <source>Recently added</source>
+            <translation>Añadidos recientemente</translation>
+        </message>
+        <message>
+            <source>Top manga</source>
+            <translation>Mejores mangas</translation>
+        </message>
+        <message>
+            <source>Anime adaptations this season</source>
+            <translation>Adaptaciones al anime de esta temporada</translation>
+        </message>
+        <message>
+            <source>Completed series</source>
+            <translation>Series completadas</translation>
+        </message>
+        <message>
+            <source>Trending</source>
+            <translation>Tendencias</translation>
         </message>
     </context>
     <context>
@@ -10538,6 +10638,14 @@
             <source>%1 chapters</source>
             <translation>%1 capítulos</translation>
         </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new chapters.</source>
+            <translation>Añadido a tu biblioteca. SCANCORE buscará capítulos nuevos.</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>Ver</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11021,6 +11129,10 @@
         <message>
             <source>Latest</source>
             <translation>Lo último</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Novedades</translation>
         </message>
     </context>
     <context>
@@ -11665,6 +11777,10 @@
             <source>All files (*)</source>
             <translation>Todos los archivos (*)</translation>
         </message>
+        <message>
+            <source>Covers and pages you have viewed, kept so they load instantly next time. The oldest are removed first when it is full. Covers of your library and of what you read lately are kept apart and stay.</source>
+            <translation>Portadas y páginas que has visto, guardadas para que carguen al instante la próxima vez. Cuando se llena, se borran primero las más antiguas. Las portadas de tu biblioteca y de lo que leíste hace poco se guardan aparte y se quedan.</translation>
+        </message>
     </context>
     <context>
         <name>StoryCard</name>
@@ -11921,6 +12037,10 @@
         <message>
             <source>Latest</source>
             <translation>Lo último</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Novedades</translation>
         </message>
     </context>
     <context>
@@ -12621,6 +12741,26 @@
         <message>
             <source>Later</source>
             <translation>Más tarde</translation>
+        </message>
+        <message>
+            <source>SCANCORE %1 is installed in another folder</source>
+            <translation>SCANCORE %1 está instalado en otra carpeta</translation>
+        </message>
+        <message>
+            <source>This copy is %1. Open the new one; you can uninstall this one after.</source>
+            <translation>Esta copia es la %1. Abre la nueva; después puedes desinstalar esta.</translation>
+        </message>
+        <message>
+            <source>It did not install last time. The installer will open.</source>
+            <translation>La última vez no se instaló. Se abrirá el instalador.</translation>
+        </message>
+        <message>
+            <source>Open it</source>
+            <translation>Abrirlo</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>Instalar</translation>
         </message>
     </context>
     <context>
@@ -14080,6 +14220,127 @@
         <message>
             <source>songs</source>
             <translation>canciones</translation>
+        </message>
+    </context>
+    <context>
+        <name>CatalogueList</name>
+        <message>
+            <source>From %1&apos;s catalogue</source>
+            <translation>Del catálogo de %1</translation>
+        </message>
+        <message>
+            <source>This week</source>
+            <translation>Esta semana</translation>
+        </message>
+        <message>
+            <source>This month</source>
+            <translation>Este mes</translation>
+        </message>
+        <message>
+            <source>Last 3 months</source>
+            <translation>Últimos 3 meses</translation>
+        </message>
+        <message>
+            <source>Ch. </source>
+            <translation>Cap. </translation>
+        </message>
+        <message>
+            <source>Nothing here</source>
+            <translation>No hay nada</translation>
+        </message>
+        <message>
+            <source>The catalogue listed nothing.</source>
+            <translation>El catálogo no mostró nada.</translation>
+        </message>
+        <message>
+            <source>Show more</source>
+            <translation>Mostrar más</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>Intentar de nuevo</translation>
+        </message>
+    </context>
+    <context>
+        <name>FeedPage</name>
+        <message>
+            <source>It didn&apos;t answer.</source>
+            <translation>No respondió.</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Novedades</translation>
+        </message>
+        <message>
+            <source>The newest from each of your extensions</source>
+            <translation>Lo más nuevo de cada una de tus extensiones</translation>
+        </message>
+        <message>
+            <source>New releases from your extensions, in one place</source>
+            <translation>Los estrenos de tus extensiones, en un solo lugar</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Actualizar</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Todo</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>Cómics</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>Anime</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>Novelas</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>Populares</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Ver todo</translation>
+        </message>
+        <message>
+            <source>Your feed is empty</source>
+            <translation>No hay novedades</translation>
+        </message>
+        <message>
+            <source>Install an extension and its newest releases show here, one row for each source.</source>
+            <translation>Instala una extensión y aquí aparecerán sus estrenos, una fila por fuente.</translation>
+        </message>
+        <message>
+            <source>Open Extensions</source>
+            <translation>Abrir Extensiones</translation>
+        </message>
+    </context>
+    <context>
+        <name>MultiSelect</name>
+        <message>
+            <source>Any</source>
+            <translation>Cualquiera</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>Buscar</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>Borrar</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Nada con ese nombre</translation>
+        </message>
+        <message>
+            <source>Click again to leave one out</source>
+            <translation>Haz clic otra vez para excluirlo</translation>
         </message>
     </context>
 </TS>

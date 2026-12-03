@@ -917,6 +917,14 @@
             <source>Anime by this studio</source>
             <translation>Anime ng studio na ito</translation>
         </message>
+        <message>
+            <source>Any genre</source>
+            <translation>Kahit anong genre</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>Mga genre</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -1171,6 +1179,18 @@
         <message>
             <source>Watched: mark unwatched</source>
             <translation>Napanood: markahang hindi pa napanood</translation>
+        </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new episodes.</source>
+            <translation>Naidagdag sa library mo. Titingnan ito ng SCANCORE para sa mga bagong episode.</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>Tingnan</translation>
+        </message>
+        <message>
+            <source>Mark as watched</source>
+            <translation>Markahang napanood</translation>
         </message>
     </context>
     <context>
@@ -2779,6 +2799,18 @@
             <source>%1 titles from %2's catalogue, filtered</source>
             <translation>%1 pamagat mula sa katalogo ng %2, na-filter</translation>
         </message>
+        <message>
+            <source>Popular</source>
+            <translation>Sikat</translation>
+        </message>
+        <message>
+            <source>Latest</source>
+            <translation>Pinakabago</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Tingnan lahat</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -2901,6 +2933,10 @@
         <message>
             <source>Latest</source>
             <translation>Pinakabago</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Feed</translation>
         </message>
     </context>
     <context>
@@ -3610,6 +3646,10 @@
             <source>Latest</source>
             <translation>Pinakabago</translation>
         </message>
+        <message>
+            <source>Feed</source>
+            <translation>Feed</translation>
+        </message>
     </context>
     <context>
         <name>DownloadsPage</name>
@@ -4185,6 +4225,14 @@
         <message>
             <source>Unpin</source>
             <translation>I-unpin</translation>
+        </message>
+        <message>
+            <source>%1 installed. Its titles are in %2 under Sources, and in every search.</source>
+            <translation>Na-install ang %1. Nasa %2 ang mga pamagat nito, sa ilalim ng Mga source, at sa bawat paghahanap.</translation>
+        </message>
+        <message>
+            <source>Browse</source>
+            <translation>Mag-browse</translation>
         </message>
     </context>
     <context>
@@ -5585,6 +5633,14 @@
             <source>commented</source>
             <translation>nagkomento</translation>
         </message>
+        <message>
+            <source>Show comments and reviews</source>
+            <translation>Ipakita ang mga komento at review</translation>
+        </message>
+        <message>
+            <source>Hide comments and reviews</source>
+            <translation>Itago ang mga komento at review</translation>
+        </message>
     </context>
     <context>
         <name>LibraryPage</name>
@@ -6183,6 +6239,14 @@
         <message>
             <source>Allow them, or switch them back on in Android's settings for SCANCORE.</source>
             <translation>Payagan ang mga ito, o buksan muli sa settings ng Android para sa SCANCORE.</translation>
+        </message>
+        <message>
+            <source>Skip series not due a chapter yet</source>
+            <translation>Laktawan ang mga series na wala pang inaasahang chapter</translation>
+        </message>
+        <message>
+            <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
+            <translation>Ang mga awtomatikong pagsusuri ay sumusunod sa kung gaano kadalas lumalabas ang bawat series, at tinitingnan ang bawat series kahit isang beses kada apat na linggo. Tinitingnan lahat kapag manwal na sinuri.</translation>
         </message>
     </context>
     <context>
@@ -7403,6 +7467,10 @@
         <message>
             <source>Books (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</source>
             <translation>Mga libro (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Tingnan lahat</translation>
         </message>
     </context>
     <context>
@@ -9654,6 +9722,10 @@
             <source>latest</source>
             <translation>pinakabago</translation>
         </message>
+        <message>
+            <source>feed</source>
+            <translation>feed</translation>
+        </message>
     </context>
     <context>
         <name>RetroHub</name>
@@ -10033,6 +10105,34 @@
         <message>
             <source>SCANCORE does not open browser checks for its own site or your sync server.</source>
             <translation>Hindi nagbubukas ang SCANCORE ng browser check para sa sarili nitong site o sa iyong sync server.</translation>
+        </message>
+        <message>
+            <source>Popular ongoing</source>
+            <translation>Sikat at tuloy-tuloy</translation>
+        </message>
+        <message>
+            <source>Most followed new comics</source>
+            <translation>Pinakasinusundang bagong komiks</translation>
+        </message>
+        <message>
+            <source>Recently added</source>
+            <translation>Kamakailang idinagdag</translation>
+        </message>
+        <message>
+            <source>Top manga</source>
+            <translation>Nangungunang manga</translation>
+        </message>
+        <message>
+            <source>Anime adaptations this season</source>
+            <translation>Mga anime adaptation ngayong season</translation>
+        </message>
+        <message>
+            <source>Completed series</source>
+            <translation>Mga tapos nang series</translation>
+        </message>
+        <message>
+            <source>Trending</source>
+            <translation>Trending</translation>
         </message>
     </context>
     <context>
@@ -10523,6 +10623,14 @@
             <source>%1 chapters</source>
             <translation>%1 kabanata</translation>
         </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new chapters.</source>
+            <translation>Naidagdag sa library mo. Titingnan ito ng SCANCORE para sa mga bagong chapter.</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>Tingnan</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11006,6 +11114,10 @@
         <message>
             <source>Latest</source>
             <translation>Pinakabago</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Feed</translation>
         </message>
     </context>
     <context>
@@ -11650,6 +11762,10 @@
             <source>All files (*)</source>
             <translation>Lahat ng file (*)</translation>
         </message>
+        <message>
+            <source>Covers and pages you have viewed, kept so they load instantly next time. The oldest are removed first when it is full. Covers of your library and of what you read lately are kept apart and stay.</source>
+            <translation>Mga cover at pahinang nakita mo, itinatabi para mabilis mag-load sa susunod. Inaalis muna ang pinakaluma kapag puno na. Hiwalay na itinatabi at nananatili ang mga cover ng library mo at ng mga kamakailang binasa mo.</translation>
+        </message>
     </context>
     <context>
         <name>StoryCard</name>
@@ -11906,6 +12022,10 @@
         <message>
             <source>Latest</source>
             <translation>Pinakabago</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Feed</translation>
         </message>
     </context>
     <context>
@@ -12606,6 +12726,26 @@
         <message>
             <source>Later</source>
             <translation>Mamaya</translation>
+        </message>
+        <message>
+            <source>SCANCORE %1 is installed in another folder</source>
+            <translation>Naka-install ang SCANCORE %1 sa ibang folder</translation>
+        </message>
+        <message>
+            <source>This copy is %1. Open the new one; you can uninstall this one after.</source>
+            <translation>Ang kopyang ito ay %1. Buksan ang bago; maaari mong i-uninstall ito pagkatapos.</translation>
+        </message>
+        <message>
+            <source>It did not install last time. The installer will open.</source>
+            <translation>Hindi ito na-install noong huli. Magbubukas ang installer.</translation>
+        </message>
+        <message>
+            <source>Open it</source>
+            <translation>Buksan ito</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>I-install</translation>
         </message>
     </context>
     <context>
@@ -14072,6 +14212,127 @@
         <message>
             <source>songs</source>
             <translation>mga kanta</translation>
+        </message>
+    </context>
+    <context>
+        <name>CatalogueList</name>
+        <message>
+            <source>From %1&apos;s catalogue</source>
+            <translation>Mula sa catalogue ng %1</translation>
+        </message>
+        <message>
+            <source>This week</source>
+            <translation>Ngayong linggo</translation>
+        </message>
+        <message>
+            <source>This month</source>
+            <translation>Ngayong buwan</translation>
+        </message>
+        <message>
+            <source>Last 3 months</source>
+            <translation>Huling 3 buwan</translation>
+        </message>
+        <message>
+            <source>Ch. </source>
+            <translation>Kab. </translation>
+        </message>
+        <message>
+            <source>Nothing here</source>
+            <translation>Walang laman dito</translation>
+        </message>
+        <message>
+            <source>The catalogue listed nothing.</source>
+            <translation>Walang inilista ang catalogue.</translation>
+        </message>
+        <message>
+            <source>Show more</source>
+            <translation>Ipakita pa</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>Subukan ulit</translation>
+        </message>
+    </context>
+    <context>
+        <name>FeedPage</name>
+        <message>
+            <source>It didn&apos;t answer.</source>
+            <translation>Hindi ito sumagot.</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>Feed</translation>
+        </message>
+        <message>
+            <source>The newest from each of your extensions</source>
+            <translation>Ang pinakabago mula sa bawat extension mo</translation>
+        </message>
+        <message>
+            <source>New releases from your extensions, in one place</source>
+            <translation>Mga bagong labas mula sa mga extension mo, sa iisang lugar</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>I-refresh</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Lahat</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>Komiks</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>Anime</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>Nobela</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>Sikat</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>Tingnan lahat</translation>
+        </message>
+        <message>
+            <source>Your feed is empty</source>
+            <translation>Walang laman ang feed mo</translation>
+        </message>
+        <message>
+            <source>Install an extension and its newest releases show here, one row for each source.</source>
+            <translation>Mag-install ng extension at lalabas dito ang mga pinakabago nitong labas, isang hanay bawat source.</translation>
+        </message>
+        <message>
+            <source>Open Extensions</source>
+            <translation>Buksan ang Extensions</translation>
+        </message>
+    </context>
+    <context>
+        <name>MultiSelect</name>
+        <message>
+            <source>Any</source>
+            <translation>Kahit ano</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>Hanapin</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>Burahin</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Walang ganoong pangalan</translation>
+        </message>
+        <message>
+            <source>Click again to leave one out</source>
+            <translation>I-click ulit para hindi isama</translation>
         </message>
     </context>
 </TS>

@@ -15,6 +15,7 @@
 #include <QNetworkReply>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QVersionNumber>
 
@@ -110,7 +111,75 @@ void Updater::setState(const QString &state, const QString &error) {
         QTimer::singleShot(0, this, &Updater::install);
 }
 
+QString Updater::attemptFile() const {
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/updates/attempt.txt");
+}
+
+void Updater::removeOldDownloads() const {
+    const QDir dir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/updates"));
+    if (!dir.exists())
+        return;
+    const auto running = QVersionNumber::fromString(QCoreApplication::applicationVersion());
+    static const QRegularExpression named(QStringLiteral(R"(^SCANCORE-(\d+(?:\.\d+)*))"));
+    for (const auto &info : dir.entryInfoList(QDir::Files)) {
+        const auto m = named.match(info.fileName());
+        if (!m.hasMatch())
+            continue;
+        // Kept: a newer installer, ready to run or still downloading.
+        if (QVersionNumber::fromString(m.captured(1)) > running)
+            continue;
+        QFile::setPermissions(info.absoluteFilePath(), QFile::ReadOwner | QFile::WriteOwner);
+        QFile::remove(info.absoluteFilePath());
+    }
+}
+
+void Updater::findOtherInstall() {
+#ifdef Q_OS_WIN
+    // The installer's own records, for everyone and for this user: one
+    // install each at most, in whichever folder it went to.
+    const auto here = QDir::cleanPath(QCoreApplication::applicationDirPath()).toLower();
+    const auto running = QVersionNumber::fromString(QCoreApplication::applicationVersion());
+    QString best, bestVersion;
+    for (const auto *root : {"HKEY_LOCAL_MACHINE", "HKEY_CURRENT_USER"}) {
+        QSettings key(QLatin1String(root) +
+                          QStringLiteral("\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{6B0C7E9E-2D51-4C1B-9E1B-5C0A3E2D7F41}_is1"),
+                      QSettings::Registry64Format);
+        const auto location = key.value(QStringLiteral("InstallLocation")).toString();
+        if (location.isEmpty())
+            continue;
+        const auto folder = QDir::cleanPath(QDir::fromNativeSeparators(location));
+        const auto version = key.value(QStringLiteral("DisplayVersion")).toString();
+        const auto exe = folder + QStringLiteral("/scancore.exe");
+        if (folder.toLower() == here || !QFileInfo::exists(exe))
+            continue;
+        const auto number = QVersionNumber::fromString(version);
+        if (number > running && (bestVersion.isEmpty() || number > QVersionNumber::fromString(bestVersion))) {
+            best = exe;
+            bestVersion = version;
+        }
+    }
+    if (best != m_otherInstall || bestVersion != m_otherVersion) {
+        m_otherInstall = best;
+        m_otherVersion = bestVersion;
+        emit changed();
+    }
+#endif
+}
+
+void Updater::openOtherInstall() {
+    if (m_otherInstall.isEmpty())
+        return;
+    startProgram(m_otherInstall, {}, [](bool started) {
+        if (started)
+            QCoreApplication::quit();
+    });
+}
+
 void Updater::startAutomatic() {
+    // Old installers are 150 MB each; an install in another folder is said
+    // at once, before any check.
+    removeOldDownloads();
+    findOtherInstall();
     // Flatpak updates are delivered by the user's Flatpak remote/software center.
     if (managedByFlatpak())
         return;
@@ -170,9 +239,18 @@ void Updater::check(bool quiet) {
             }
         }
         if (latest.isNull() || latest < current || (latest == current && !prerelease)) {
+            QFile::remove(attemptFile());
             setState(m_quiet ? QStringLiteral("idle") : QStringLiteral("current"));
             return;
         }
+        // This version's installer ran before and this is still the old
+        // copy: it did not install (the administrator prompt was refused or
+        // went unseen, or a file was held open). Next time it opens.
+        {
+            QFile attempt(attemptFile());
+            m_retrying = attempt.open(QIODevice::ReadOnly) && QString::fromUtf8(attempt.readAll()).trimmed() == m_version;
+        }
+        findOtherInstall();
         setState(QStringLiteral("available"));
         // Updates download in the background when automatic updates are on.
         if (canInstall() && !m_assetUrl.isEmpty() && App::instance()->settings().value(QStringLiteral("autoUpdate"), true).toBool())
@@ -270,9 +348,18 @@ void Updater::install() {
     if (starting)
         return;
     starting = true;
-    startProgram(path,
-                 {QStringLiteral("/SILENT"), QStringLiteral("/SUPPRESSMSGBOXES"), QStringLiteral("/NORESTART"),
-                  QStringLiteral("/CLOSEAPPLICATIONS")},
+    {
+        QFile attempt(attemptFile());
+        if (attempt.open(QIODevice::WriteOnly | QIODevice::Truncate))
+            attempt.write(m_version.toUtf8());
+    }
+    // Silent the first time. When that did not take, the installer shows
+    // itself, so its prompts and any error are seen.
+    const QStringList arguments = m_retrying
+        ? QStringList{QStringLiteral("/CLOSEAPPLICATIONS"), QStringLiteral("/NORESTART")}
+        : QStringList{QStringLiteral("/SILENT"), QStringLiteral("/SUPPRESSMSGBOXES"), QStringLiteral("/NORESTART"),
+                      QStringLiteral("/CLOSEAPPLICATIONS")};
+    startProgram(path, arguments,
                  [this](bool started) {
                      starting = false;
                      if (started)

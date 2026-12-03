@@ -16,6 +16,8 @@
 #include <QGuiApplication>
 #include <QHash>
 #include <QHostAddress>
+#include <QLocale>
+#include <QRegularExpression>
 #include <QStandardPaths>
 #include <QMutex>
 #include <QOpenGLContext>
@@ -515,6 +517,7 @@ void MpvPlayer::load() {
     m_seeking = false;
     m_tracks.clear();
     m_variantPending = true;
+    m_subtitlePending = true;
     emit positionChanged();
     emit durationChanged();
     emit bufferedChanged();
@@ -569,6 +572,9 @@ void MpvPlayer::load() {
     for (const auto &[name, value] : defaults)
         if (!m_options.contains(QLatin1String(name)))
             setString(mpv, name, QString::fromLatin1(value));
+    // Subtitles turned off stay off, the file's own tracks too.
+    if (m_subtitleChoice == QLatin1String("off") && !m_options.contains(QLatin1String("sid")))
+        setString(mpv, "sid", QStringLiteral("no"));
     for (auto it = m_options.begin(); it != m_options.end(); ++it) {
         if (allowedOptions().contains(it.key()))
             setString(mpv, it.key().toUtf8().constData(), it.value().toString());
@@ -672,6 +678,7 @@ void MpvPlayer::drainEvents() {
                 m_tracks = tracks;
                 emit tracksChanged();
                 pickVariant();
+                pickSubtitle();
                 break;
             }
             case CacheDuration:
@@ -690,10 +697,13 @@ void MpvPlayer::drainEvents() {
         case MPV_EVENT_FILE_LOADED: {
             m_loaded = true;
             emit loadedChanged();
-            // External tracks; the first subtitle is shown.
+            // External tracks. The one that fits the viewer's last pick is
+            // shown (subtitleChoice), not whichever the source lists first:
+            // some list them in a new order for each episode.
+            const int shown = m_options.contains(QLatin1String("sid")) ? 0 : subtitleIndex();
             for (int i = 0; i < m_subtitles.size(); ++i) {
                 const auto t = m_subtitles[i].toMap();
-                command(mpv, {QStringLiteral("sub-add"), t.value("url").toString(), i == 0 ? QStringLiteral("select") : QStringLiteral("auto"),
+                command(mpv, {QStringLiteral("sub-add"), t.value("url").toString(), i == shown ? QStringLiteral("select") : QStringLiteral("auto"),
                               t.value("lang").toString(), t.value("lang").toString()});
             }
             for (const auto &a : m_audio) {
@@ -930,6 +940,124 @@ void MpvPlayer::setAudioLanguages(const QString &languages) {
         return;
     m_audioLanguages = languages;
     emit audioLanguagesChanged();
+}
+
+void MpvPlayer::setSubtitleChoice(const QString &choice) {
+    if (choice == m_subtitleChoice)
+        return;
+    // Kept for the next file: the one playing has the viewer's own pick.
+    m_subtitleChoice = choice;
+    emit subtitleChoiceChanged();
+}
+
+namespace {
+
+// A subtitle's language as one English word, from its name ("English [CC]",
+// "Arabic - CR", "Español (España)") or its code ("ara", "en-US").
+QString subtitleLanguage(const QString &text) {
+    static const QHash<QString, QString> names{
+        {"en", "english"},     {"eng", "english"},     {"ar", "arabic"},       {"ara", "arabic"},     {"zh", "chinese"},
+        {"chi", "chinese"},    {"zho", "chinese"},     {"es", "spanish"},      {"spa", "spanish"},    {"pt", "portuguese"},
+        {"por", "portuguese"}, {"fr", "french"},       {"fre", "french"},      {"fra", "french"},     {"de", "german"},
+        {"ger", "german"},     {"deu", "german"},      {"it", "italian"},      {"ita", "italian"},    {"ru", "russian"},
+        {"rus", "russian"},    {"ja", "japanese"},     {"jpn", "japanese"},    {"ko", "korean"},      {"kor", "korean"},
+        {"id", "indonesian"},  {"ind", "indonesian"},  {"ms", "malay"},        {"msa", "malay"},      {"may", "malay"},
+        {"th", "thai"},        {"tha", "thai"},        {"vi", "vietnamese"},   {"vie", "vietnamese"}, {"tr", "turkish"},
+        {"tur", "turkish"},    {"pl", "polish"},       {"pol", "polish"},      {"hi", "hindi"},       {"hin", "hindi"},
+        {"nl", "dutch"},       {"nld", "dutch"},       {"dut", "dutch"},       {"sv", "swedish"},     {"swe", "swedish"},
+        {"uk", "ukrainian"},   {"ukr", "ukrainian"},   {"he", "hebrew"},       {"heb", "hebrew"},     {"fa", "persian"},
+        {"per", "persian"},    {"fas", "persian"},     {"español", "spanish"}, {"espanol", "spanish"}, {"latino", "spanish"},
+        {"castellano", "spanish"}, {"português", "portuguese"}, {"portugues", "portuguese"}, {"français", "french"},
+        {"francais", "french"}, {"deutsch", "german"}, {"italiano", "italian"}, {"русский", "russian"}, {"العربية", "arabic"},
+        {"中文", "chinese"},   {"简体中文", "chinese"}, {"繁體中文", "chinese"}, {"日本語", "japanese"}, {"한국어", "korean"},
+        {"türkçe", "turkish"}, {"bahasa", "indonesian"}, {"tiếng", "vietnamese"}};
+    static const QRegularExpression split(QStringLiteral(R"([\s\-_.,·:;()\[\]{}/|+]+)"));
+    const auto words = text.toLower().split(split, Qt::SkipEmptyParts);
+    for (const auto &w : words) {
+        if (const auto it = names.constFind(w); it != names.constEnd())
+            return *it;
+        for (const auto &name : names)
+            if (name == w)
+                return w;
+    }
+    return words.isEmpty() ? QString() : words.first();
+}
+
+// How a subtitle named `name` fits the pick: 3 the same name, 2 the same
+// language, 0 neither.
+int subtitleFit(const QString &choice, const QString &name) {
+    if (choice.isEmpty() || name.trimmed().isEmpty())
+        return 0;
+    if (name.trimmed().compare(choice.trimmed(), Qt::CaseInsensitive) == 0)
+        return 3;
+    const auto language = subtitleLanguage(choice);
+    return !language.isEmpty() && language == subtitleLanguage(name) ? 2 : 0;
+}
+
+// What to look for: the viewer's pick, else the system's language, else
+// English (1 for the fallbacks, below any pick).
+QStringList subtitleWishes(const QString &choice) {
+    if (!choice.isEmpty())
+        return {choice};
+    return {QLocale::languageToString(QLocale().language()), QStringLiteral("English")};
+}
+
+} // namespace
+
+int MpvPlayer::subtitleIndex() const {
+    if (m_subtitleChoice == QLatin1String("off"))
+        return -1;
+    for (const auto &wish : subtitleWishes(m_subtitleChoice)) {
+        int best = -1, bestFit = 0;
+        for (int i = 0; i < m_subtitles.size(); ++i) {
+            const auto t = m_subtitles[i].toMap();
+            const int fit = std::max(subtitleFit(wish, t.value("lang").toString()), subtitleFit(wish, t.value("label").toString()));
+            if (fit > bestFit) {
+                best = i;
+                bestFit = fit;
+            }
+        }
+        if (best >= 0)
+            return best;
+    }
+    // Nothing like it: the first, as the source lists them.
+    return m_subtitles.isEmpty() ? -1 : 0;
+}
+
+void MpvPlayer::pickSubtitle() {
+#ifdef SCANCORE_HAVE_MPV
+    // Subtitle files of the source's own are picked as they are added.
+    if (!m_subtitlePending || !m_subtitles.isEmpty() || m_options.contains(QLatin1String("sid")) || !m_core->mpv) {
+        m_subtitlePending = false;
+        return;
+    }
+    QList<QVariantMap> subs;
+    for (const auto &t : std::as_const(m_tracks))
+        if (t.toMap().value("type") == QLatin1String("sub"))
+            subs.append(t.toMap());
+    if (subs.isEmpty())
+        return;
+    m_subtitlePending = false;
+    if (m_subtitleChoice == QLatin1String("off"))
+        return; // "sid" is "no" from the start.
+    for (const auto &wish : subtitleWishes(m_subtitleChoice)) {
+        int best = 0, bestFit = 0;
+        for (const auto &t : std::as_const(subs)) {
+            const int fit = std::max(subtitleFit(wish, t.value("title").toString()), subtitleFit(wish, t.value("lang").toString()));
+            if (fit > bestFit) {
+                best = t.value("id").toInt();
+                bestFit = fit;
+            }
+        }
+        if (best <= 0)
+            continue;
+        for (const auto &t : std::as_const(subs))
+            if (t.value("id").toInt() == best && t.value("selected").toBool())
+                return;
+        setString(m_core->mpv, "sid", QString::number(best));
+        return;
+    }
+#endif
 }
 
 void MpvPlayer::pickVariant() {

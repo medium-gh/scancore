@@ -917,6 +917,14 @@
             <source>Anime by this studio</source>
             <translation>इस स्टूडियो के एनीमे</translation>
         </message>
+        <message>
+            <source>Any genre</source>
+            <translation>कोई भी शैली</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>शैलियाँ</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -1171,6 +1179,18 @@
         <message>
             <source>Watched: mark unwatched</source>
             <translation>देखा गया: अनदेखा चिह्नित करें</translation>
+        </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new episodes.</source>
+            <translation>आपकी लाइब्रेरी में जोड़ा गया। SCANCORE नए एपिसोड के लिए इसे जाँचता रहेगा।</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>देखें</translation>
+        </message>
+        <message>
+            <source>Mark as watched</source>
+            <translation>देखा हुआ चिह्नित करें</translation>
         </message>
     </context>
     <context>
@@ -2779,6 +2799,18 @@
             <source>%1 titles from %2's catalogue, filtered</source>
             <translation>%2 के कैटलॉग से %1 शीर्षक, फ़िल्टर किए हुए</translation>
         </message>
+        <message>
+            <source>Popular</source>
+            <translation>लोकप्रिय</translation>
+        </message>
+        <message>
+            <source>Latest</source>
+            <translation>ताज़ा</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>सब देखें</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -2901,6 +2933,10 @@
         <message>
             <source>Latest</source>
             <translation>ताज़ा</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>फ़ीड</translation>
         </message>
     </context>
     <context>
@@ -3610,6 +3646,10 @@
             <source>Latest</source>
             <translation>ताज़ा</translation>
         </message>
+        <message>
+            <source>Feed</source>
+            <translation>फ़ीड</translation>
+        </message>
     </context>
     <context>
         <name>DownloadsPage</name>
@@ -4185,6 +4225,14 @@
         <message>
             <source>Unpin</source>
             <translation>अनपिन करें</translation>
+        </message>
+        <message>
+            <source>%1 installed. Its titles are in %2 under Sources, and in every search.</source>
+            <translation>%1 इंस्टॉल हो गया। इसके शीर्षक %2 में स्रोत के अंतर्गत और हर खोज में हैं।</translation>
+        </message>
+        <message>
+            <source>Browse</source>
+            <translation>ब्राउज़ करें</translation>
         </message>
     </context>
     <context>
@@ -5585,6 +5633,14 @@
             <source>commented</source>
             <translation>ने टिप्पणी की</translation>
         </message>
+        <message>
+            <source>Show comments and reviews</source>
+            <translation>टिप्पणियाँ और समीक्षाएँ दिखाएँ</translation>
+        </message>
+        <message>
+            <source>Hide comments and reviews</source>
+            <translation>टिप्पणियाँ और समीक्षाएँ छिपाएँ</translation>
+        </message>
     </context>
     <context>
         <name>LibraryPage</name>
@@ -6183,6 +6239,14 @@
         <message>
             <source>Allow them, or switch them back on in Android's settings for SCANCORE.</source>
             <translation>उन्हें अनुमति दें, या Android की सेटिंग में SCANCORE के लिए फिर से चालू करें।</translation>
+        </message>
+        <message>
+            <source>Skip series not due a chapter yet</source>
+            <translation>जिन सीरीज़ का अगला अध्याय अभी नहीं आना है उन्हें छोड़ें</translation>
+        </message>
+        <message>
+            <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
+            <translation>अपने-आप होने वाली जाँचें हर सीरीज़ के रिलीज़ होने की रफ़्तार से चलती हैं, और हर सीरीज़ को कम से कम हर चार हफ़्ते देखती हैं। हाथ से जाँचने पर सब देखी जाती हैं।</translation>
         </message>
     </context>
     <context>
@@ -7403,6 +7467,10 @@
         <message>
             <source>Books (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</source>
             <translation>किताबें (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>सब देखें</translation>
         </message>
     </context>
     <context>
@@ -9654,6 +9722,10 @@
             <source>latest</source>
             <translation>ताज़ा</translation>
         </message>
+        <message>
+            <source>feed</source>
+            <translation>फ़ीड</translation>
+        </message>
     </context>
     <context>
         <name>RetroHub</name>
@@ -10033,6 +10105,34 @@
         <message>
             <source>SCANCORE does not open browser checks for its own site or your sync server.</source>
             <translation>SCANCORE अपनी साइट या आपके सिंक सर्वर के लिए ब्राउज़र जांच नहीं खोलता।</translation>
+        </message>
+        <message>
+            <source>Popular ongoing</source>
+            <translation>लोकप्रिय, जारी</translation>
+        </message>
+        <message>
+            <source>Most followed new comics</source>
+            <translation>सबसे ज़्यादा फ़ॉलो की गई नई कॉमिक्स</translation>
+        </message>
+        <message>
+            <source>Recently added</source>
+            <translation>हाल में जोड़े</translation>
+        </message>
+        <message>
+            <source>Top manga</source>
+            <translation>शीर्ष मांगा</translation>
+        </message>
+        <message>
+            <source>Anime adaptations this season</source>
+            <translation>इस सीज़न के एनीमे रूपांतरण</translation>
+        </message>
+        <message>
+            <source>Completed series</source>
+            <translation>पूरी हो चुकी सीरीज़</translation>
+        </message>
+        <message>
+            <source>Trending</source>
+            <translation>ट्रेंडिंग</translation>
         </message>
     </context>
     <context>
@@ -10523,6 +10623,14 @@
             <source>%1 chapters</source>
             <translation>%1 चैप्टर</translation>
         </message>
+        <message>
+            <source>Added to your library. SCANCORE checks it for new chapters.</source>
+            <translation>आपकी लाइब्रेरी में जोड़ा गया। SCANCORE नए अध्यायों के लिए इसे जाँचता रहेगा।</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>देखें</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11006,6 +11114,10 @@
         <message>
             <source>Latest</source>
             <translation>ताज़ा</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>फ़ीड</translation>
         </message>
     </context>
     <context>
@@ -11650,6 +11762,10 @@
             <source>All files (*)</source>
             <translation>सभी फ़ाइलें (*)</translation>
         </message>
+        <message>
+            <source>Covers and pages you have viewed, kept so they load instantly next time. The oldest are removed first when it is full. Covers of your library and of what you read lately are kept apart and stay.</source>
+            <translation>आपके देखे कवर और पेज, ताकि अगली बार तुरंत खुलें। भरने पर सबसे पुराने पहले हटते हैं। आपकी लाइब्रेरी और हाल में पढ़ी चीज़ों के कवर अलग रखे जाते हैं और बने रहते हैं।</translation>
+        </message>
     </context>
     <context>
         <name>StoryCard</name>
@@ -11906,6 +12022,10 @@
         <message>
             <source>Latest</source>
             <translation>ताज़ा</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>फ़ीड</translation>
         </message>
     </context>
     <context>
@@ -12606,6 +12726,26 @@
         <message>
             <source>Later</source>
             <translation>बाद में</translation>
+        </message>
+        <message>
+            <source>SCANCORE %1 is installed in another folder</source>
+            <translation>SCANCORE %1 किसी दूसरे फ़ोल्डर में इंस्टॉल है</translation>
+        </message>
+        <message>
+            <source>This copy is %1. Open the new one; you can uninstall this one after.</source>
+            <translation>यह कॉपी %1 है। नई वाली खोलें; यह वाली बाद में अनइंस्टॉल कर सकते हैं।</translation>
+        </message>
+        <message>
+            <source>It did not install last time. The installer will open.</source>
+            <translation>पिछली बार यह इंस्टॉल नहीं हुआ। इंस्टॉलर खुलेगा।</translation>
+        </message>
+        <message>
+            <source>Open it</source>
+            <translation>खोलें</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>इंस्टॉल करें</translation>
         </message>
     </context>
     <context>
@@ -14072,6 +14212,127 @@
         <message>
             <source>songs</source>
             <translation>गाने</translation>
+        </message>
+    </context>
+    <context>
+        <name>CatalogueList</name>
+        <message>
+            <source>From %1&apos;s catalogue</source>
+            <translation>%1 की सूची से</translation>
+        </message>
+        <message>
+            <source>This week</source>
+            <translation>इस हफ़्ते</translation>
+        </message>
+        <message>
+            <source>This month</source>
+            <translation>इस महीने</translation>
+        </message>
+        <message>
+            <source>Last 3 months</source>
+            <translation>पिछले 3 महीने</translation>
+        </message>
+        <message>
+            <source>Ch. </source>
+            <translation>चै. </translation>
+        </message>
+        <message>
+            <source>Nothing here</source>
+            <translation>यहां कुछ नहीं</translation>
+        </message>
+        <message>
+            <source>The catalogue listed nothing.</source>
+            <translation>सूची में कुछ नहीं मिला।</translation>
+        </message>
+        <message>
+            <source>Show more</source>
+            <translation>और दिखाएं</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>फिर कोशिश करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>FeedPage</name>
+        <message>
+            <source>It didn&apos;t answer.</source>
+            <translation>कोई जवाब नहीं मिला।</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>फ़ीड</translation>
+        </message>
+        <message>
+            <source>The newest from each of your extensions</source>
+            <translation>आपके हर एक्सटेंशन से सबसे नया</translation>
+        </message>
+        <message>
+            <source>New releases from your extensions, in one place</source>
+            <translation>आपके एक्सटेंशन की नई रिलीज़, एक ही जगह</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>रीफ़्रेश करें</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>सभी</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>कॉमिक्स</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>एनीमे</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>उपन्यास</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>लोकप्रिय</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>सब देखें</translation>
+        </message>
+        <message>
+            <source>Your feed is empty</source>
+            <translation>आपकी फ़ीड खाली है</translation>
+        </message>
+        <message>
+            <source>Install an extension and its newest releases show here, one row for each source.</source>
+            <translation>कोई एक्सटेंशन इंस्टॉल करें, उसकी नई रिलीज़ यहाँ दिखेंगी, हर स्रोत की एक पंक्ति।</translation>
+        </message>
+        <message>
+            <source>Open Extensions</source>
+            <translation>एक्सटेंशन खोलें</translation>
+        </message>
+    </context>
+    <context>
+        <name>MultiSelect</name>
+        <message>
+            <source>Any</source>
+            <translation>कोई भी</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>खोजें</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>साफ़ करें</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>इस नाम से कुछ नहीं</translation>
+        </message>
+        <message>
+            <source>Click again to leave one out</source>
+            <translation>इसे बाहर रखने के लिए फिर से क्लिक करें</translation>
         </message>
     </context>
 </TS>

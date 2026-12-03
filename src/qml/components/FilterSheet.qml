@@ -6,7 +6,9 @@ import Scancore
 // lists, text, check boxes, include/exclude boxes, sorting and groups of
 // them. Edits a copy; Apply hands the states back (filtersApplied).
 Dialog {
-    id: sheet
+    // Not "sheet": Select and MultiSelect have a sheet property of their
+    // own, which their handlers would find first.
+    id: filterSheet
     property var defaults: []
     property var states: []
     signal filtersApplied(var states)
@@ -35,6 +37,24 @@ Dialog {
         if (path.length > 1) f = f.filters[path[1]]
         f.state = value
         states = next
+    }
+    // A group of check boxes and include/exclude boxes from a MultiSelect:
+    // the indexes ticked and those left out.
+    function setGroup(path, on, out) {
+        const next = JSON.parse(JSON.stringify(states))
+        const group = next[path[0]]
+        ;(group.filters || []).forEach((f, i) => {
+            if (!f) return
+            if (f.type === "checkbox") f.state = on.indexOf(i) >= 0
+            else if (f.type === "tristate") f.state = on.indexOf(i) >= 0 ? 1 : out.indexOf(i) >= 0 ? 2 : 0
+        })
+        states = next
+    }
+    // A long group of boxes (a site's 80 genres) is one dropdown with a
+    // search, not a wall of chips.
+    function longGroup(filter) {
+        const children = filter && filter.type === "group" ? (filter.filters || []) : []
+        return children.length > 12 && children.every(f => f && (f.type === "checkbox" || f.type === "tristate"))
     }
 
     parent: Overlay.overlay
@@ -78,7 +98,7 @@ Dialog {
             font.pixelSize: Theme.textLg
             font.weight: Font.DemiBold
         }
-        IconButton { anchors.right: parent.right; anchors.rightMargin: 14; y: 14; iconName: "x"; tip: qsTr("Close"); onClicked: sheet.close() }
+        IconButton { anchors.right: parent.right; anchors.rightMargin: 14; y: 14; iconName: "x"; tip: qsTr("Close"); onClicked: filterSheet.close() }
     }
 
     footer: Item {
@@ -90,15 +110,15 @@ Dialog {
             spacing: 8
             ScButton {
                 text: qsTr("Reset")
-                enabled: sheet.changes(sheet.states, sheet.defaults) > 0
-                onClicked: sheet.states = JSON.parse(JSON.stringify(sheet.defaults))
+                enabled: filterSheet.changes(filterSheet.states, filterSheet.defaults) > 0
+                onClicked: filterSheet.states = JSON.parse(JSON.stringify(filterSheet.defaults))
             }
             ScButton {
                 text: qsTr("Apply")
                 variant: "primary"
                 onClicked: {
-                    sheet.close()
-                    sheet.filtersApplied(sheet.states)
+                    filterSheet.close()
+                    filterSheet.filtersApplied(filterSheet.states)
                 }
             }
         }
@@ -119,7 +139,7 @@ Dialog {
             width: parent.width
             spacing: 14
             Repeater {
-                model: sheet.states
+                model: filterSheet.states
                 delegate: FilterItem {
                     required property var modelData
                     required property int index
@@ -141,109 +161,133 @@ Dialog {
 
     // One filter; groups hold more of them.
     component FilterItem: Column {
-        id: item
+        // Not "item": inside a Loader that is the Loader's own item.
+        id: filterItem
         property var filter: ({})
         property var path: []
         spacing: 8
 
         // Heading.
         Text {
-            visible: item.filter.type === "header"
+            visible: filterItem.filter.type === "header"
             width: parent.width
-            text: item.filter.name || ""
+            text: filterItem.filter.name || ""
             color: Theme.textMuted
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm
             font.weight: Font.DemiBold
             wrapMode: Text.Wrap
         }
-        Rectangle { visible: item.filter.type === "separator"; width: parent.width; height: 1; color: Theme.border }
+        Rectangle { visible: filterItem.filter.type === "separator"; width: parent.width; height: 1; color: Theme.border }
 
         // One of a list.
         Row {
-            visible: item.filter.type === "select"
+            visible: filterItem.filter.type === "select"
             width: parent.width
             spacing: 12
-            Label { width: parent.width - pick.width - 12; text: item.filter.name || ""; anchors.verticalCenter: parent.verticalCenter }
+            Label { width: parent.width - pick.width - 12; text: filterItem.filter.name || ""; anchors.verticalCenter: parent.verticalCenter }
             Select {
                 id: pick
-                width: Math.min(240, item.width * 0.5)
-                model: item.filter.type === "select" ? (item.filter.values || []).map((v, i) => ({ value: i, label: v })) : []
-                value: item.filter.state || 0
-                onPicked: (v) => sheet.set(item.path, v)
+                width: Math.min(240, filterItem.width * 0.5)
+                model: filterItem.filter.type === "select" ? (filterItem.filter.values || []).map((v, i) => ({ value: i, label: v })) : []
+                value: filterItem.filter.state || 0
+                onPicked: (v) => filterSheet.set(filterItem.path, v)
             }
         }
 
         // Text.
         Column {
-            visible: item.filter.type === "text"
+            visible: filterItem.filter.type === "text"
             width: parent.width
             spacing: 6
-            Label { width: parent.width; text: item.filter.name || "" }
+            Label { width: parent.width; text: filterItem.filter.name || "" }
             InlineField {
                 width: parent.width
-                text: item.filter.type === "text" ? (item.filter.state || "") : ""
-                onEditingFinished: if (text !== (item.filter.state || "")) sheet.set(item.path, text)
+                text: filterItem.filter.type === "text" ? (filterItem.filter.state || "") : ""
+                onEditingFinished: if (text !== (filterItem.filter.state || "")) filterSheet.set(filterItem.path, text)
             }
         }
 
         // A check box (on its own; inside a group it is a chip).
         Row {
-            visible: item.filter.type === "checkbox" && item.path.length === 1
+            visible: filterItem.filter.type === "checkbox" && filterItem.path.length === 1
             width: parent.width
             spacing: 12
-            Label { width: parent.width - box.width - 12; text: item.filter.name || ""; anchors.verticalCenter: parent.verticalCenter }
-            Toggle { id: box; checked: item.filter.state === true; onToggled: sheet.set(item.path, checked) }
+            Label { width: parent.width - box.width - 12; text: filterItem.filter.name || ""; anchors.verticalCenter: parent.verticalCenter }
+            Toggle { id: box; checked: filterItem.filter.state === true; onToggled: filterSheet.set(filterItem.path, checked) }
         }
 
         // Include / exclude (on its own).
         Row {
-            visible: item.filter.type === "tristate" && item.path.length === 1
+            visible: filterItem.filter.type === "tristate" && filterItem.path.length === 1
             width: parent.width
             spacing: 12
-            Label { width: parent.width - tri.width - 12; text: item.filter.name || ""; anchors.verticalCenter: parent.verticalCenter }
-            TriChip { id: tri; filter: item.filter; path: item.path; text: [qsTr("Any"), qsTr("Include"), qsTr("Exclude")][item.filter.state || 0] }
+            Label { width: parent.width - tri.width - 12; text: filterItem.filter.name || ""; anchors.verticalCenter: parent.verticalCenter }
+            TriChip { id: tri; filter: filterItem.filter; path: filterItem.path; text: [qsTr("Any"), qsTr("Include"), qsTr("Exclude")][filterItem.filter.state || 0] }
         }
 
         // Sorting: by what, and which way.
         Row {
-            visible: item.filter.type === "sort"
+            visible: filterItem.filter.type === "sort"
             width: parent.width
             spacing: 10
-            Label { width: parent.width - sortPick.width - direction.width - 20; text: item.filter.name || ""; anchors.verticalCenter: parent.verticalCenter }
+            Label { width: parent.width - sortPick.width - direction.width - 20; text: filterItem.filter.name || ""; anchors.verticalCenter: parent.verticalCenter }
             Select {
                 id: sortPick
-                width: Math.min(220, item.width * 0.45)
-                model: item.filter.type === "sort" ? (item.filter.values || []).map((v, i) => ({ value: i, label: v })) : []
-                value: item.filter.state ? item.filter.state.index : -1
-                onPicked: (v) => sheet.set(item.path, { index: v, ascending: item.filter.state ? item.filter.state.ascending : false })
+                width: Math.min(220, filterItem.width * 0.45)
+                model: filterItem.filter.type === "sort" ? (filterItem.filter.values || []).map((v, i) => ({ value: i, label: v })) : []
+                value: filterItem.filter.state ? filterItem.filter.state.index : -1
+                onPicked: (v) => filterSheet.set(filterItem.path, { index: v, ascending: filterItem.filter.state ? filterItem.filter.state.ascending : false })
             }
             IconButton {
                 id: direction
                 anchors.verticalCenter: parent.verticalCenter
-                iconName: item.filter.state && item.filter.state.ascending ? "arrow-up" : "arrow-down-wide-narrow"
-                tip: item.filter.state && item.filter.state.ascending ? qsTr("Ascending") : qsTr("Descending")
-                onClicked: sheet.set(item.path, { index: item.filter.state ? item.filter.state.index : 0,
-                                                  ascending: !(item.filter.state && item.filter.state.ascending) })
+                iconName: filterItem.filter.state && filterItem.filter.state.ascending ? "arrow-up" : "arrow-down-wide-narrow"
+                tip: filterItem.filter.state && filterItem.filter.state.ascending ? qsTr("Ascending") : qsTr("Descending")
+                onClicked: filterSheet.set(filterItem.path, { index: filterItem.filter.state ? filterItem.filter.state.index : 0,
+                                                  ascending: !(filterItem.filter.state && filterItem.filter.state.ascending) })
             }
         }
 
         // A group: check boxes and include/exclude boxes as chips.
         Column {
-            visible: item.filter.type === "group"
+            id: group
+            visible: filterItem.filter.type === "group"
             width: parent.width
             spacing: 8
-            Label { width: parent.width; text: item.filter.name || "" }
+            readonly property bool isLong: filterSheet.longGroup(filterItem.filter)
+            readonly property var boxes: filterItem.filter.type === "group" ? (filterItem.filter.filters || []) : []
+            Row {
+                visible: group.isLong
+                width: parent.width
+                spacing: 12
+                Label { width: parent.width - many.width - 12; text: filterItem.filter.name || ""; anchors.verticalCenter: parent.verticalCenter }
+                MultiSelect {
+                    id: many
+                    width: Math.min(260, filterItem.width * 0.55)
+                    title: filterItem.filter.name || ""
+                    deferred: true
+                    excludable: group.boxes.some(f => f.type === "tristate")
+                    model: group.boxes.map((f, i) => ({ value: i, label: f.name || "" }))
+                    selected: group.boxes.map((f, i) => f.state === true || f.state === 1 ? i : -1).filter(i => i >= 0)
+                    excluded: group.boxes.map((f, i) => f.state === 2 ? i : -1).filter(i => i >= 0)
+                    onPicked: (on, out) => filterSheet.setGroup(filterItem.path, on, out)
+                }
+            }
+            Label { visible: !group.isLong; width: parent.width; text: filterItem.filter.name || "" }
             Flow {
                 width: parent.width
                 spacing: 6
                 Repeater {
-                    model: item.filter.type === "group" ? (item.filter.filters || []) : []
+                    // A long group shows only what is picked, each one click from gone.
+                    model: !group.isLong ? group.boxes
+                        : group.boxes.map((f, i) => f.state === true || f.state === 1 || f.state === 2 ? f : null)
                     delegate: Loader {
                         id: child
+                        visible: !!modelData
                         required property var modelData
                         required property int index
-                        readonly property var childPath: item.path.concat([index])
+                        readonly property var childPath: (filterItem.path || []).concat([index])
                         sourceComponent: !modelData ? null
                             : modelData.type === "checkbox" ? checkChip
                             : modelData.type === "tristate" ? triChip : otherChild
@@ -253,7 +297,7 @@ Dialog {
                                 text: child.modelData.name
                                 checkable: true
                                 checked: child.modelData.state === true
-                                onClicked: sheet.set(child.childPath, checked)
+                                onClicked: filterSheet.set(child.childPath, checked)
                             }
                         }
                         Component {
@@ -264,7 +308,7 @@ Dialog {
                         Component {
                             id: otherChild
                             Row {
-                                width: item.width
+                                width: filterItem.width
                                 spacing: 12
                                 Label { width: parent.width - control.width - 12; text: child.modelData.name || ""; anchors.verticalCenter: parent.verticalCenter }
                                 Loader {
@@ -274,18 +318,18 @@ Dialog {
                                 Component {
                                     id: groupSelect
                                     Select {
-                                        width: Math.min(220, item.width * 0.45)
+                                        width: Math.min(220, filterItem.width * 0.45)
                                         model: (child.modelData.values || []).map((v, i) => ({ value: i, label: v }))
                                         value: child.modelData.state || 0
-                                        onPicked: (v) => sheet.set(child.childPath, v)
+                                        onPicked: (v) => filterSheet.set(child.childPath, v)
                                     }
                                 }
                                 Component {
                                     id: groupText
                                     InlineField {
-                                        width: Math.min(220, item.width * 0.45)
+                                        width: Math.min(220, filterItem.width * 0.45)
                                         text: child.modelData.state || ""
-                                        onEditingFinished: if (text !== (child.modelData.state || "")) sheet.set(child.childPath, text)
+                                        onEditingFinished: if (text !== (child.modelData.state || "")) filterSheet.set(child.childPath, text)
                                     }
                                 }
                             }
@@ -300,10 +344,10 @@ Dialog {
     component TriChip: Chip {
         property var filter: ({})
         property var path: []
-        readonly property int tri: filter.state || 0
+        readonly property int tri: typeof filter.state === "number" ? filter.state : 0
         selected: tri !== 0
         iconName: tri === 1 ? "check" : tri === 2 ? "x" : ""
         dot: tri === 2 ? Theme.danger : "transparent"
-        onClicked: sheet.set(path, (tri + 1) % 3)
+        onClicked: filterSheet.set(path, (tri + 1) % 3)
     }
 }

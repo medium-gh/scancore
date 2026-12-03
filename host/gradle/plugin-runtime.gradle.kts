@@ -56,7 +56,7 @@ tasks.register("androidRuntime") {
         // it in its own class loader.
         val always = setOf("rhino")
         val jars = listOf(jvmJar.get().outputs.files.singleFile) +
-            own.get().files.filter { (artifact(it) in always || artifact(it) !in inApp) && !artifact(it).startsWith("kotlin-stdlib") && !artifact(it).startsWith("compat") }
+            own.get().files.filter { (artifact(it) in always || artifact(it) !in inApp) && !artifact(it).startsWith("kotlin-stdlib") && !artifact(it).startsWith("compat") && !artifact(it).startsWith("quickjs") }
         logger.lifecycle("$runtimeName for Android takes: " + jars.joinToString { artifact(it) })
         val target = out.get().asFile.apply { parentFile.mkdirs(); delete() }
         val exe = if (System.getProperty("os.name").startsWith("Windows")) ".bat" else ""
