@@ -14,6 +14,7 @@ A Feed of what your extensions just released, Comix and Weeb Central work again,
 - **Subtitles keep your language**: the subtitle language you pick in the player is kept for the next episodes, even when a source lists its tracks in another order, instead of switching between languages.
 - **The update banner after updating**: the "is ready, Restart" banner could stay after updating, when the installer had failed or a second copy of SCANCORE was installed elsewhere. It now says when another copy is newer and offers to open it, and runs the installer again when the last one did not finish.
 - **Hints where they help**: installing an extension says where its titles are, with a Browse button; adding a series to your library says it will be checked for new chapters. On phones, pressing and holding an icon button shows what it does.
+- **No false hang reports on Android**: turning the screen off with SCANCORE open could leave a report saying the app had stopped answering, though nothing went wrong: Android pauses the app before telling it so, and that pause was counted. It no longer is.
 - **Glass**: the Continue button on Home has a hover and press of its own.
 
 ## 2.19.0 — 2026-11-29

@@ -7,6 +7,9 @@
 #include <QDeadlineTimer>
 #include <QGuiApplication>
 #include <QTimer>
+#ifdef Q_OS_ANDROID
+#include <QtCore/private/qandroidextras_p.h>
+#endif
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -461,6 +464,22 @@ std::atomic<qint64> g_beat{0};
 std::atomic_bool g_watching{false};
 std::atomic_bool g_quitting{false};
 std::atomic<qint64> g_quitSince{0};
+// Set while Android has the app paused (screen off, another app in front).
+std::atomic_bool g_paused{false};
+
+#ifdef Q_OS_ANDROID
+// Android pauses the app from its own thread, then stops the interface's:
+// the state change Qt sends the interface thread waits until it runs again,
+// so going by it alone, the watchdog counted the screen being off as a hang.
+// These calls come on Android's thread, before the stop and after it ends.
+struct PauseWatch : QtAndroidPrivate::ResumePauseListener {
+    void handlePause() override { g_paused = true; }
+    void handleResume() override {
+        g_beat = monotonicMs();
+        g_paused = false;
+    }
+};
+#endif
 std::atomic<int> g_exitCode{0};
 // Kept from start-up: while quitting, the application object may be gone.
 const QString *g_hangFolder = nullptr;
@@ -714,6 +733,10 @@ void watchHangs() {
         g_watching = !g_quitting && state != Qt::ApplicationSuspended;
 #endif
     };
+#ifdef Q_OS_ANDROID
+    static PauseWatch pauses;
+    QtAndroidPrivate::registerResumePauseListener(&pauses);
+#endif
     QObject::connect(qGuiApp, &QGuiApplication::applicationStateChanged, qGuiApp, follow);
     follow(qGuiApp->applicationState());
     // Quitting waits a bounded time for work still running (a page
@@ -748,7 +771,7 @@ void watchHangs() {
                 continue;
             }
             const qint64 stuck = now - g_beat.load();
-            if (!g_watching || stuck < kHang) {
+            if (!g_watching || g_paused || stuck < kHang) {
                 reported = false;
                 continue;
             }
