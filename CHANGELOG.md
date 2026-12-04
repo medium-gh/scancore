@@ -2,6 +2,19 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.0.0 — 2026-12-04
+
+Search where you choose (the catalogue, every source, or the sources you pick), translated pages that look drawn on and work into every language, updates on Windows that stick, magnifying where you hold, and dialogs that fit on phones.
+
+- **Search where you choose**: Comics, Novels and Anime each search their catalogue (Comick or AniList), every source you have at once (Global), or the ones you pick (Selected), chosen under the search field or in Settings → Sources. Results from several sources come in as each one answers, a row per source or one grid; sites that failed or need a browser check fold into chips you can open. A site you had picked before carries over as Selected. Read from also asks your pinned, recent and own-language extensions.
+- **Translation into every language**: translating pages failed for most targets other than English (Traditional Chinese and both Portuguese were refused, pages came back untranslated or English into English) and could not download its offline parts on Windows and Linux. Each service is now sent the language codes it accepts, the source language is read from the text when it is not known, and offline translation covers every language: a model of its own where there is one, a many-language model for the rest.
+- **Translated pages look drawn on**: each bubble takes the page's own colours and its room, text starts at the original's size and never breaks a word over two lines, and text over the art is a light label the drawing shows through. Page numbers, dots, watermarks and other marks are no longer "translated", side-by-side captions are kept apart, and vertical Japanese and Chinese are read better.
+- **Updates on Windows that stick**: with SCANCORE installed twice (for you and for everyone), an update went to one copy while your shortcut opened the other, so every start offered the same update. The installer now removes the older copy; your library and settings stay.
+- **Hold to magnify**: holding on a page magnifies the spot under your finger or pointer.
+- **Dialogs on phones**: buttons in dialogs share the width or stack instead of running off the edge, and dialogs stay above the keyboard and below the status bar.
+- **Extensions**: filter what is installed by kind, updates, trust and errors; long names use the room there is. Adding a repository asks only for its link.
+- **Welcome**: the covers always load (and ask again if they fail), and the optional scancore.onl account has a step of its own.
+
 ## 2.20.0 — 2026-12-03
 
 A Feed of what your extensions just released, Comix and Weeb Central work again, your theme follows you to every device, tidier filters, zoom in the long strip, and subtitles that keep your language.

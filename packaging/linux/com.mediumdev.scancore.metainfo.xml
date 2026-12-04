@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.0.0" date="2026-12-04">
+      <description>
+        <p>Search the catalogue, every source or the sources you pick, translated pages that look drawn on in every language, Windows updates that stick, magnify where you hold and dialogs that fit on phones</p>
+      </description>
+    </release>
     <release version="2.20.0" date="2026-12-03">
       <description>
         <p>A Feed of what your extensions just released, Comix and Weeb Central work again, your theme follows you to every device, tidier filters and zoom in the long strip</p>
