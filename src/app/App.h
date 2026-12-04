@@ -5,6 +5,7 @@
 #include <QJsonArray>
 #include <QObject>
 #include <QQmlEngine>
+#include <QRectF>
 #include <QTimer>
 #include <QVariantMap>
 
@@ -36,6 +37,12 @@ class App : public QObject {
     // Android: battery optimisation is on for SCANCORE, so the system stops
     // it soon after it leaves the screen. Checked again on every return.
     Q_PROPERTY(bool batteryRestricted READ batteryRestricted NOTIFY batteryChanged)
+    // The on-screen keyboard, a moment after the system reports it: QML
+    // bound to Qt.inputMethod runs inside Qt's Android keyboard callback,
+    // where a frame drawn meanwhile aborts the app (QTBUG-141579).
+    // keyboardRect is in the units Qt.inputMethod.keyboardRectangle uses.
+    Q_PROPERTY(bool keyboardVisible READ keyboardVisible NOTIFY keyboardChanged)
+    Q_PROPERTY(QRectF keyboardRect READ keyboardRect NOTIFY keyboardChanged)
     // Development hook: SCANCORE_START='{"open": {...}, "autoResume": true}'
     // opens a page at startup for smoke tests and screenshots.
     Q_PROPERTY(QVariantMap startAction READ startAction CONSTANT)
@@ -64,6 +71,8 @@ public:
     int manifestVersion() const;
     bool webEngine() const;
     bool batteryRestricted() const { return m_batteryRestricted; }
+    bool keyboardVisible() const { return m_keyboardVisible; }
+    QRectF keyboardRect() const { return m_keyboardRect; }
     bool tv() const;
     QVariantMap startAction() const;
 
@@ -226,6 +235,7 @@ signals:
     // site's check now (Main.qml); its request waits for it.
     void browserCheckWanted(const QString &url);
     void batteryChanged();
+    void keyboardChanged();
     // Android: the player's web view is ready to load (see prepareWebPlayer).
     void webPlayerPrepared();
     void volumeKey(bool down);
@@ -245,6 +255,8 @@ private:
     QVariantMap m_settings;
     QTimer m_libraryTimer;
     bool m_batteryRestricted = false;
+    bool m_keyboardVisible = false;
+    QRectF m_keyboardRect;
     bool m_running = false;
     bool m_applyingLook = false;
     QSystemTrayIcon *m_tray = nullptr;

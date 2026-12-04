@@ -45,6 +45,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QGuiApplication>
+#include <QInputMethod>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -309,6 +310,22 @@ App::App(QObject *parent) : QObject(parent) {
     });
     platform::setWebPlayerPrepared([this] { emit webPlayerPrepared(); });
     platform::setVolumeKeyPressed([this](bool down) { emit volumeKey(down); });
+    // The keyboard's state, queued so nothing runs inside the system's
+    // keyboard callback (see keyboardVisible).
+    if (!g_windowless)
+        if (auto *im = QGuiApplication::inputMethod()) {
+            const auto follow = [this, im] {
+                const bool visible = im->isVisible();
+                const auto rect = im->keyboardRectangle();
+                if (visible == m_keyboardVisible && rect == m_keyboardRect)
+                    return;
+                m_keyboardVisible = visible;
+                m_keyboardRect = rect;
+                emit keyboardChanged();
+            };
+            connect(im, &QInputMethod::visibleChanged, this, follow, Qt::QueuedConnection);
+            connect(im, &QInputMethod::keyboardRectangleChanged, this, follow, Qt::QueuedConnection);
+        }
 #ifdef Q_OS_ANDROID
     // The reader may change it in the system's settings while away.
     m_batteryRestricted = platform::batteryRestricted();

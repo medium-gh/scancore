@@ -12,8 +12,8 @@ Popup {
     // and the field off the top).
     readonly property bool phone: Theme.touch && parent.width < 700
     readonly property real top: phone ? 16 + parent.SafeArea.margins.top : 0
-    readonly property real room: (Qt.inputMethod.visible && Qt.inputMethod.keyboardRectangle.height > 0
-        ? Qt.inputMethod.keyboardRectangle.y / Screen.devicePixelRatio : parent.height) - top
+    readonly property real room: (App.keyboardVisible && App.keyboardRect.height > 0
+        ? App.keyboardRect.y / Screen.devicePixelRatio : parent.height) - top
     readonly property real fullW: Math.min(640, parent.width - (phone ? 24 : 80))
     readonly property real fullH: phone ? Math.min(520, room - 16) : Math.min(520, parent.height - 120)
     readonly property real restY: phone ? top : (parent.height - fullH) / 2

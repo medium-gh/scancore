@@ -670,10 +670,14 @@ int main(int argc, char *argv[]) {
     // stopped activity never gets; coming back, the interface waited on that
     // thread for good (#46: no answer after being minimized a while). The
     // windows are hidden while SCANCORE is in the background, so nothing
-    // draws there, and shown again as they were when it comes back.
+    // draws there, and shown again as they were when it comes back. From
+    // the pause on (Inactive, which Qt sets only in onPause, never for the
+    // notification shade or split screen): the surface goes soon after,
+    // and a frame drawn without it while the keyboard was being put away
+    // aborted the app (QTBUG-141579).
     QObject::connect(&app, &QGuiApplication::applicationStateChanged, &app, [](Qt::ApplicationState state) {
         static QList<std::pair<QPointer<QQuickWindow>, QWindow::Visibility>> away;
-        if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden) {
+        if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden || state == Qt::ApplicationInactive) {
             const auto windows = QGuiApplication::topLevelWindows();
             for (QWindow *window : windows) {
                 auto *quick = qobject_cast<QQuickWindow *>(window);
