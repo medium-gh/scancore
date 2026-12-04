@@ -2,6 +2,19 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.1.0 — 2026-12-04
+
+Hide or erase ads and banners in pages, animated GIF and WebP pages, avatar frames and titles, time spent in each series, suggestions of what to read next, and sheets on phones that open again.
+
+- **Hide or erase ads and banners**: a page's menu (long press or right click) has Hide this picture everywhere, for a group's ad or banner that comes back every chapter, and Erase part of it…, where boxes dragged over the page are painted over with the colours round them. Either one follows the picture to every chapter it shows up in; in the long strip a hidden picture folds to a thin line you can tap to show it there. Settings → Reading → Hidden and erased pictures lists them all, to show one whole again.
+- **Animated pages**: GIF and animated WebP pages play in the comic reader, in pages and in the long strip, and only while they are on screen.
+- **Frames and titles**: the owner can give an account an animated frame round its picture and a title, shown beside your name in comments and on the website alike. Your picture now shows on the home page in the Glass look too, not just an icon.
+- **Time in each series**: a series' page says how long you have spent in it (on every synced device), about how long a chapter or episode takes you, and how long it would take to catch up.
+- **What to read next**: comic and novel pages suggest what other readers went on to, and Comics and Novels have a For you shelf from what you read lately, without what you have read or saved. Not interested on a cover's menu (long press or right click) leaves one out.
+- **Sheets on phones**: the language list, menus and Read from no longer dim the screen and stay hidden after they were closed once.
+- **Novels**: the shelves of sources that were taken out no longer show on the Novels page.
+- **Profile pictures**: animated (GIF) pictures can't be uploaded for now.
+
 ## 3.0.1 — 2026-12-04
 
 Reading and watching come from extensions only, downloading many chapters or episodes at once, switching search modes without a stall, the search bar above the keyboard on phones, your own font for the whole app, a clean start, and installs that repair themselves. 3.0.0 was withdrawn; everything in it ships here.
