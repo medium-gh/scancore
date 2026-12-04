@@ -137,7 +137,12 @@ ComboBox {
         readonly property real safeBottom: control.sheet && parent ? parent.SafeArea.margins.bottom : 0
         parent: control.sheet ? Overlay.overlay : control
         x: 0
-        y: control.sheet ? (parent ? parent.height - height : 0) : control.height + 6
+        // Where it rests. Its slides write y; tied to this again on every opening,
+        // or it would rise from below the screen to below the screen (a dimmed
+        // screen and no sheet) once it had slid out.
+        readonly property real restY: control.sheet ? (parent ? parent.height - height : 0) : control.height + 6
+        y: restY
+        onAboutToShow: y = Qt.binding(() => menu.restY)
         width: control.sheet ? (parent ? parent.width : 400) : Math.max(control.width, 180)
         implicitHeight: control.sheet
             ? Math.min(contentItem.implicitHeight + topPadding + bottomPadding, (parent ? parent.height : 800) * 0.75)
@@ -159,7 +164,7 @@ ComboBox {
         }
         property Transition dropOut: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Motion.instant } }
         property Transition riseIn: Transition {
-            NumberAnimation { property: "y"; from: menu.parent ? menu.parent.height : 800; duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
+            NumberAnimation { property: "y"; from: menu.parent ? menu.parent.height : 800; to: menu.restY; duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
         }
         property Transition riseOut: Transition {
             NumberAnimation { property: "y"; to: menu.parent ? menu.parent.height : 800; duration: Motion.normal; easing.type: Easing.InCubic }

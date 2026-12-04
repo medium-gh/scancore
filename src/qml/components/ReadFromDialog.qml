@@ -169,7 +169,12 @@ Dialog {
     width: sheet ? (parent ? parent.width : 400) : Math.min(460, (parent ? parent.width : 460) - 32)
     height: Math.min(implicitHeight, parent ? (sheet ? parent.height * 0.85 : parent.height - 48) : 640)
     x: parent ? (parent.width - width) / 2 : 0
-    y: parent ? (sheet ? parent.height - height : (parent.height - height) / 2) : 0
+    // Where it rests. Its slides write y; tied to this again on every opening,
+    // or it would rise from below the screen to below the screen (a dimmed
+    // screen and no sheet) once it had slid out.
+    readonly property real restY: parent ? (sheet ? parent.height - height : (parent.height - height) / 2) : 0
+    y: restY
+    onAboutToShow: y = Qt.binding(() => dialog.restY)
     modal: true
     focus: true
     padding: sheet ? 18 : 24
@@ -194,7 +199,7 @@ Dialog {
         }
     }
     property Transition riseIn: Transition {
-        NumberAnimation { property: "y"; from: dialog.parent ? dialog.parent.height : 800; duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
+        NumberAnimation { property: "y"; from: dialog.parent ? dialog.parent.height : 800; to: dialog.restY; duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
     }
     property Transition riseOut: Transition {
         NumberAnimation { property: "y"; to: dialog.parent ? dialog.parent.height : 800; duration: Motion.normal; easing.type: Easing.InCubic }

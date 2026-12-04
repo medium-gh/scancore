@@ -50,7 +50,12 @@ Popup {
         return Math.min(460, room - 16)
     }
     x: sheet ? 0 : Math.max(8, Math.min(at.x - width, (parent ? parent.width : 800) - width - 8))
-    y: sheet ? (parent ? parent.height - height - keyboard : 0) : Math.max(8, Math.min(at.y, (parent ? parent.height : 600) - height - 8))
+    // Where it rests. Its slides write y; tied to this again on every opening,
+    // or it would rise from below the screen to below the screen (a dimmed
+    // screen and no sheet) once it had slid out.
+    readonly property real restY: sheet ? (parent ? parent.height - height - keyboard : 0) : Math.max(8, Math.min(at.y, (parent ? parent.height : 600) - height - 8))
+    y: restY
+    onAboutToShow: y = Qt.binding(() => picker.restY)
     Behavior on y { enabled: picker.sheet && picker.opened; NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
 
     padding: sheet ? 12 : 6
@@ -75,7 +80,7 @@ Popup {
     }
     property Transition dropOut: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Motion.fast } }
     property Transition riseIn: Transition {
-        NumberAnimation { property: "y"; from: picker.parent ? picker.parent.height : 800; duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
+        NumberAnimation { property: "y"; from: picker.parent ? picker.parent.height : 800; to: picker.restY; duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
     }
     property Transition riseOut: Transition {
         NumberAnimation { property: "y"; to: picker.parent ? picker.parent.height : 800; duration: Motion.normal; easing.type: Easing.InCubic }
