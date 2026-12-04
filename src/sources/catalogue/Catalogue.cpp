@@ -740,4 +740,49 @@ QStringList readingLinks(int anilistId) {
     return out;
 }
 
+QList<Entry> related(const QString &media, int anilistId, const QString &title, bool mature) {
+    const auto name = title.simplified().left(100);
+    if (anilistId <= 0 && name.isEmpty())
+        return {};
+    const auto cacheKey = QStringLiteral("anilist-related:%1:%2:%3").arg(media).arg(anilistId).arg(anilistId > 0 ? QString() : name.toLower());
+    QJsonArray nodes;
+    if (auto cached = Database::cacheGet(cacheKey)) {
+        nodes = QJsonDocument::fromJson(*cached).array();
+    } else {
+        const bool novel = media == QLatin1String("novel");
+        const auto pick = anilistId > 0 ? QStringLiteral("query ($id: Int) { Media(id: $id)")
+                                        : QStringLiteral("query ($search: String) { Media(search: $search, type: MANGA, %1)")
+                                              .arg(novel ? QStringLiteral("format: NOVEL") : QStringLiteral("format_not_in: [NOVEL]"));
+        const QJsonObject variables = anilistId > 0 ? QJsonObject{{"id", anilistId}} : QJsonObject{{"search", name}};
+        try {
+            const auto data = anilist(pick + QStringLiteral(" { recommendations(sort: [RATING_DESC, ID_DESC], page: 1, perPage: 20) "
+                                                            "{ nodes { mediaRecommendation { %1 } } } } }")
+                                                 .arg(QString::fromLatin1(kAniListCardFields)),
+                                      variables);
+            for (const auto &n : data.value("Media").toObject().value("recommendations").toObject().value("nodes").toArray())
+                if (const auto m = n.toObject().value("mediaRecommendation"); m.isObject())
+                    nodes.append(m);
+        } catch (const Error &e) {
+            // Not a title AniList knows (404): nothing, and not asked again
+            // today. Busy or unreachable: nothing for now.
+            if (e.status() != 404)
+                return {};
+        }
+        Database::cachePut(cacheKey, QJsonDocument(nodes).toJson(QJsonDocument::Compact), 86400);
+    }
+    QList<Entry> out;
+    for (const auto &value : nodes) {
+        const auto m = value.toObject();
+        // Recommendations cross formats; a comic's are comics, a novel's novels.
+        if ((m.value("format").toString() == QLatin1String("NOVEL")) != (media == QLatin1String("novel")))
+            continue;
+        if (m.value("isAdult").toBool() && !mature)
+            continue;
+        auto e = anilistEntry(m);
+        e.media = media;
+        out.append(e);
+    }
+    return out;
+}
+
 } // namespace sc::catalogue

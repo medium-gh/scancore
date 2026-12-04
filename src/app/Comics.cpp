@@ -26,6 +26,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QMutex>
+#include <QSet>
 #include <QUrlQuery>
 
 namespace sc {
@@ -465,6 +466,119 @@ Task *Comics::comickTags(bool all) {
         }
         return out;
     });
+}
+
+Task *Comics::related(const QVariantMap &series, const QString &media) {
+    const bool mature = App::instance()->settings().value(QStringLiteral("showNsfwSources")).toBool();
+    const auto extra = series.value(QStringLiteral("extra")).toMap();
+    int anilistId = extra.value(QStringLiteral("anilist")).toInt();
+    if (!anilistId && extra.value(QStringLiteral("catalog")).toString() == QLatin1String("anilist"))
+        anilistId = extra.value(QStringLiteral("catalogId")).toInt();
+    auto title = extra.value(QStringLiteral("catalogTitle")).toString();
+    if (title.isEmpty())
+        title = series.value(QStringLiteral("title")).toString();
+    // Not for a file of one's own: its name is rarely the series'.
+    if (series.value(QStringLiteral("source")).toString() == QLatin1String("local") && !anilistId)
+        return Task::run([]() -> QVariant { return QVariantList(); });
+    return Task::run([media, anilistId, title, mature]() -> QVariant {
+        return entryMaps(catalogue::related(media, anilistId, title, mature));
+    });
+}
+
+namespace {
+
+QString forYouKey(const QVariantMap &entry) {
+    return entry.value(QStringLiteral("catalog")).toString() + QLatin1Char(':') + entry.value(QStringLiteral("catalogId")).toString();
+}
+
+} // namespace
+
+Task *Comics::forYou(const QString &media) {
+    const bool mature = App::instance()->settings().value(QStringLiteral("showNsfwSources")).toBool();
+    return Task::run([media, mature]() -> QVariant {
+        // The series read most lately (a handful: each is one AniList
+        // request a day at most), and every title already read or kept.
+        const auto recent = Database::query(QStringLiteral(R"(
+            SELECT s.id, s.title, s.source, s.extra, MAX(p.updated_at) AS at
+            FROM series s JOIN progress p ON p.series_id = s.id
+            WHERE s.media = ? GROUP BY s.id ORDER BY at DESC LIMIT 5
+        )"),
+                                            {media});
+        QSet<QString> known;
+        for (const auto &value : Database::query(QStringLiteral(R"(
+                 SELECT title, extra FROM series WHERE media = ?
+                 AND (id IN (SELECT series_id FROM library) OR id IN (SELECT series_id FROM progress))
+             )"),
+                                                 {media})) {
+            const auto row = value.toMap();
+            known.insert(normalizedTitle(row.value("title").toString()));
+            const auto extra = QJsonDocument::fromJson(row.value("extra").toByteArray()).object();
+            if (const auto t = extra.value("catalogTitle").toString(); !t.isEmpty())
+                known.insert(normalizedTitle(t));
+            if (const int id = extra.value("anilist").toVariant().toInt())
+                known.insert(QStringLiteral("anilist:%1").arg(id));
+        }
+        const auto dismissed = Database::pref(QStringLiteral("forYou.dismissed")).toStringList();
+        struct Pick {
+            QVariantMap entry;
+            int score = 0;
+        };
+        QList<Pick> picks;
+        QHash<QString, qsizetype> at;
+        for (const auto &value : recent) {
+            const auto row = value.toMap();
+            if (row.value("source").toString() == QLatin1String("local"))
+                continue;
+            const auto extra = QJsonDocument::fromJson(row.value("extra").toByteArray()).object();
+            int anilistId = extra.value("anilist").toVariant().toInt();
+            if (!anilistId && extra.value("catalog").toString() == QLatin1String("anilist"))
+                anilistId = extra.value("catalogId").toVariant().toInt();
+            auto title = extra.value("catalogTitle").toString();
+            if (title.isEmpty())
+                title = row.value("title").toString();
+            const auto entries = catalogue::related(media, anilistId, title, mature);
+            for (qsizetype i = 0; i < entries.size(); ++i) {
+                const auto &e = entries[i];
+                if (known.contains(QStringLiteral("anilist:") + e.id))
+                    continue;
+                if (std::any_of(e.titles.begin(), e.titles.end(), [&](const QString &t) { return known.contains(normalizedTitle(t)); })
+                    || known.contains(normalizedTitle(e.title)))
+                    continue;
+                auto map = e.toMap();
+                const auto key = forYouKey(map);
+                if (dismissed.contains(key))
+                    continue;
+                // Higher in a list, and in more of them, comes first.
+                const int score = int(20 - std::min<qsizetype>(i, 19));
+                if (const auto it = at.constFind(key); it != at.cend()) {
+                    picks[*it].score += score + 10;
+                    continue;
+                }
+                map.insert(QStringLiteral("because"), row.value("title").toString());
+                map.insert(QStringLiteral("forYou"), true);
+                at.insert(key, picks.size());
+                picks.append({map, score});
+            }
+        }
+        std::stable_sort(picks.begin(), picks.end(), [](const Pick &a, const Pick &b) { return a.score > b.score; });
+        QVariantList out;
+        for (qsizetype i = 0; i < std::min<qsizetype>(picks.size(), 24); ++i)
+            out.append(picks[i].entry);
+        return out;
+    });
+}
+
+void Comics::notInterested(const QVariantMap &entry) {
+    auto dismissed = Database::pref(QStringLiteral("forYou.dismissed")).toStringList();
+    const auto key = forYouKey(entry);
+    if (dismissed.contains(key))
+        return;
+    dismissed.append(key);
+    // The latest few hundred are plenty.
+    while (dismissed.size() > 500)
+        dismissed.removeFirst();
+    Database::setPref(QStringLiteral("forYou.dismissed"), dismissed);
+    emit forYouChanged();
 }
 
 Task *Comics::catalogFeeds(bool mature) {

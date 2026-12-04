@@ -77,7 +77,23 @@ Item {
         target: Library
         function onChanged() { if (page.visible) refreshHistory.restart(); else page.libraryStale = true }
     }
-    Timer { id: refreshHistory; interval: 500; onTriggered: page.historyTask = Library.continueItems("comic", 16) }
+    Timer {
+        id: refreshHistory
+        interval: 500
+        onTriggered: { page.historyTask = Library.continueItems("comic", 16); page.forYouTask = Comics.forYou("comic") }
+    }
+    // For you (Comics.forYou): from what was read lately; kept as it was
+    // while a new one loads.
+    property var forYouTask: Comics.forYou("comic")
+    property var forYou: []
+    Connections {
+        target: page.forYouTask
+        function onFinished() { page.forYou = Router.keepTask(page.forYou, page.forYouTask) }
+    }
+    Connections {
+        target: Comics
+        function onForYouChanged() { page.forYouTask = Comics.forYou("comic") }
+    }
     // Files on this device are listed without a search.
     // "All sources" searches the chosen comic catalogue, then finds the pick
     // on a source.
@@ -115,7 +131,7 @@ Item {
         // now, what is still coming out, the best of all time, what is new,
         // by kind, then what can be read to the end. A catalogue without
         // some (AniList, MyAnimeList) shows the ones it has.
-        defaults: ["recent", "continue", "trending", "ongoing", "newfollow", "popular", "top", "newest",
+        defaults: ["recent", "continue", "foryou", "trending", "ongoing", "newfollow", "popular", "top", "newest",
                    "manhwa", "manga", "manhua", "season", "finished", "completed", "latest"]
     }
     Component.onCompleted: {
@@ -546,6 +562,17 @@ Item {
                         subtitleFor: (it) => it.unitTitle || ""
                         progressFor: (it) => it.completed ? 1 : (it.percent || 0)
                         onOpened: (it, cover) => Router.resume(it)
+                    }
+                }
+                PageSection {
+                    arranger: idleLayout
+                    key: "foryou"
+                    label: qsTr("For you")
+                    Shelf {
+                        title: qsTr("For you")
+                        items: page.forYou
+                        subtitleFor: (it) => it.because ? qsTr("Like %1").arg(it.because) : ""
+                        onOpened: (it, cover) => readFrom.start(it)
                     }
                 }
 

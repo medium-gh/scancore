@@ -54,7 +54,7 @@ Item {
         page: "novels"
         column: idle
         editing: page.editing
-        defaults: ["recent", "continue", "saved", "trending", "popular", "top", "newest", "completed", "lightnovels"]
+        defaults: ["recent", "continue", "foryou", "saved", "trending", "popular", "top", "newest", "completed", "lightnovels"]
     }
     Component.onCompleted: {
         // Before 3.0 one source was picked with novelSource: now Selected.
@@ -111,7 +111,20 @@ Item {
         onTriggered: {
             page.historyTask = Library.continueItems("novel", 16)
             page.libraryTask = Library.entries("novel")
+            page.forYouTask = Comics.forYou("novel")
         }
+    }
+    // For you (Comics.forYou): from what was read lately; kept as it was
+    // while a new one loads.
+    property var forYouTask: Comics.forYou("novel")
+    property var forYou: []
+    Connections {
+        target: page.forYouTask
+        function onFinished() { page.forYou = Router.keepTask(page.forYou, page.forYouTask) }
+    }
+    Connections {
+        target: Comics
+        function onForYouChanged() { page.forYouTask = Comics.forYou("novel") }
     }
     property var history: []
     property var saved: []
@@ -317,6 +330,17 @@ Item {
                         subtitleFor: (it) => it.unitTitle || ""
                         progressFor: (it) => it.completed ? 1 : (it.percent || 0)
                         onOpened: (it, cover) => Router.resume(it)
+                    }
+                }
+                PageSection {
+                    arranger: idleLayout
+                    key: "foryou"
+                    label: qsTr("For you")
+                    Shelf {
+                        title: qsTr("For you")
+                        items: page.forYou
+                        subtitleFor: (it) => it.because ? qsTr("Like %1").arg(it.because) : ""
+                        onOpened: (it, cover) => readFrom.start(it)
                     }
                 }
                 PageSection {

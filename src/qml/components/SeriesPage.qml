@@ -48,6 +48,43 @@ Item {
     }
     onVisibleChanged: if (visible) libraryRevision = Library.revision
     readonly property var progress: { App.dependOn(page.libraryRevision); return Library.progressMap(seriesId) }
+    // Time spent in this series on every device, and what a chapter usually
+    // takes (Activity.seriesTime): read again whenever the page shows.
+    property var timeSpent: null
+    // What readers of this went on to (AniList's recommendations), asked
+    // once the series is known; read through "Read from" like the catalogue.
+    property var relatedTask: null
+    function loadRelated() {
+        if (relatedTask || local || !(series.title || (series.extra && series.extra.anilist))) return
+        relatedTask = Comics.related(series, media === "novel" ? "novel" : "comic")
+    }
+    readonly property var related: relatedTask && relatedTask.ok ? relatedTask.result : []
+    // Once the series is fetched (or could not be), which can bring its AniList id.
+    readonly property bool fetched: !task || !task.loading
+    onFetchedChanged: if (fetched) loadRelated()
+    // A slow source is not waited for long: the name is enough to go on.
+    Timer { id: relatedWait; interval: 3000; onTriggered: page.loadRelated() }
+    onLibraryRevisionChanged: loadTime()
+    function loadTime() {
+        if (!seriesId) return
+        const task = Activity.seriesTime(seriesId)
+        task.finished.connect((result) => page.timeSpent = result)
+    }
+    function durationText(seconds) {
+        const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60)
+        return h >= 10 ? qsTr("%1 h").arg(h) : h > 0 ? qsTr("%1 h %2 min").arg(h).arg(m) : qsTr("%1 min").arg(Math.max(1, m))
+    }
+    readonly property string timeDetail: {
+        const t = timeSpent
+        if (!t || t.seconds < 60) return ""
+        const parts = [qsTr("Read for %1").arg(durationText(t.seconds))]
+        if (t.perUnit > 0) {
+            parts.push(qsTr("about %1 a chapter").arg(durationText(t.perUnit)))
+            const left = chapters.filter(c => !isRead(c)).length
+            if (left > 1) parts.push(qsTr("%1 to catch up").arg(durationText(t.perUnit * left)))
+        }
+        return parts.join(" · ")
+    }
     // Export as EPUB, while it runs and once it is saved.
     property var epubTask: null
     Connections {
@@ -319,6 +356,9 @@ Item {
     Component.onCompleted: {
         // A value from here on, not a binding that follows every change.
         libraryRevision = Library.revision
+        loadTime()
+        if (fetched) Qt.callLater(loadRelated)
+        else relatedWait.start()
         // Opening a series sees its new chapters (the badges go) without
         // marking any read.
         if (seriesId) Library.markSeen(seriesId)
@@ -554,6 +594,7 @@ Item {
                 ]
                 primaryText: page.resumeInfo.label
                 primaryDetail: page.resumeInfo.detail
+                timeDetail: page.timeDetail
                 busy: page.task ? page.task.loading && page.chapters.length === 0 : false
                 saved: page.saved
                 onPrimary: page.openAt(page.resumeInfo.index)
@@ -701,6 +742,15 @@ Item {
                     if (index >= 0) page.openAt(index)
                     else Router.toast(qsTr("Chapter %1 is not on this source yet").arg(number))
                 }
+            }
+
+            Shelf {
+                visible: page.related.length > 0
+                width: list.width
+                title: qsTr("You might also like")
+                items: page.related
+                subtitleFor: (it) => [it.type, it.year || ""].filter(s => s).join(" · ")
+                onOpened: (it, cover) => readFrom.start(it)
             }
 
             Item {

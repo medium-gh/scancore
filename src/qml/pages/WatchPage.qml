@@ -207,7 +207,7 @@ Rectangle {
         load(index)
         if (phone && landscape) Window.window.showFullScreen()
         wake()
-        Activity.setMedia("anime")
+        Activity.setMedia("anime", watch.series.id || "")
         Party.watching = media.anilistId || 0
     }
     // However the player is closed (Back, Esc, the arrow), leave full screen.

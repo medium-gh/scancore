@@ -91,6 +91,11 @@ std::shared_ptr<Catalogue> byKey(const QString &key);
 // sites such as WEBTOON editions and Naver Webtoon). Cached for a week;
 // empty when AniList is unreachable.
 QStringList readingLinks(int anilistId);
+// What AniList's readers recommend after a title: by its AniList id, else
+// by searching its name. Comics or novels as `media`, adult ones only when
+// `mature`. Cached for a day; empty when AniList is unreachable or does
+// not know the title.
+QList<Entry> related(const QString &media, int anilistId, const QString &title, bool mature);
 // The catalogue for a media: the chosen one when it has that media, else
 // AniList. Null when the user chose none.
 std::shared_ptr<Catalogue> forMedia(const QString &chosen, const QString &media);

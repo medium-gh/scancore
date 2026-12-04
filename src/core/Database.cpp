@@ -237,6 +237,16 @@ const char *const kMigrations[] = {
     R"(
     CREATE TABLE history_cleared (scope TEXT PRIMARY KEY, cleared_at INTEGER NOT NULL);
     )",
+    // 12: time spent in each series (3.1), per device as activity is, for
+    // the series page's "read for 3 h" and a chapter's usual time.
+    R"(
+    CREATE TABLE series_time (
+        series_id TEXT NOT NULL,
+        device TEXT NOT NULL,
+        seconds INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (series_id, device)
+    );
+    )",
 };
 
 // Each thread's own connection, named once per thread and closed when the

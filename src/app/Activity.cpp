@@ -187,12 +187,13 @@ bool Activity::eventFilter(QObject *watched, QEvent *event) {
     return QObject::eventFilter(watched, event);
 }
 
-void Activity::setMedia(const QString &media) {
-    if (media == m_media)
+void Activity::setMedia(const QString &media, const QString &seriesId) {
+    if (media == m_media && seriesId == m_series)
         return;
     tick(); // the time so far belongs to what was open
     // Incognito reading and watching is not counted.
     m_media = kMedia.contains(media) && !App::instance()->incognito() ? media : QString();
+    m_series = m_media.isEmpty() ? QString() : seriesId;
     m_lastInput = QDateTime::currentMSecsSinceEpoch();
 }
 
@@ -239,8 +240,11 @@ void Activity::tick() {
         counts = now - m_lastInput < kIdleReadingMs;
     else
         counts = now - m_lastInput < kIdleBrowsingMs;
-    if (counts)
+    if (counts) {
         m_pending[m_media.isEmpty() ? QStringLiteral("app") : m_media] += elapsed;
+        if (!m_series.isEmpty())
+            m_seriesPending[m_series] += elapsed;
+    }
     if (++m_ticks % 6 == 0)
         flush();
 }
@@ -262,8 +266,62 @@ void Activity::flush() {
         } catch (const Error &) {
         }
     }
+    for (auto it = m_seriesPending.begin(); it != m_seriesPending.end();) {
+        const qint64 seconds = it.value() / 1000;
+        if (seconds > 0) {
+            try {
+                Database::exec(QStringLiteral("INSERT INTO series_time(series_id, device, seconds) VALUES(?, ?, ?) "
+                                              "ON CONFLICT(series_id, device) DO UPDATE SET seconds = seconds + excluded.seconds"),
+                               {it.key(), device, seconds});
+                it.value() -= seconds * 1000;
+            } catch (const Error &) {
+            }
+        }
+        // A series no longer open: what is left of it is under a second.
+        if (it.key() != m_series)
+            it = m_seriesPending.erase(it);
+        else
+            ++it;
+    }
     if (wrote)
         notify();
+}
+
+Task *Activity::seriesTime(const QString &seriesId) {
+    flush();
+    return Task::run([seriesId]() -> QVariant {
+        const qint64 seconds = Database::scalar(QStringLiteral("SELECT COALESCE(SUM(seconds), 0) FROM series_time WHERE series_id = ?"),
+                                                {seriesId}).toLongLong();
+        const qint64 finished = Database::scalar(QStringLiteral("SELECT COUNT(*) FROM progress WHERE series_id = ? AND completed = 1"),
+                                                 {seriesId}).toLongLong();
+        // Time is counted only since 3.1: chapters finished before then
+        // would make each look quick, so only those finished since count,
+        // and only once there are a few.
+        const qint64 since = Database::scalar(QStringLiteral("SELECT COUNT(*) FROM progress WHERE series_id = ? AND completed = 1 AND updated_at >= ?"),
+                                              {seriesId, Database::pref(QStringLiteral("seriesTime.since")).toLongLong()}).toLongLong();
+        const qint64 perUnit = since >= 3 && seconds >= 120 ? seconds / since : 0;
+        return QVariantMap{{"seconds", seconds}, {"finished", finished}, {"perUnit", perUnit}};
+    });
+}
+
+QJsonObject Activity::seriesForSync() {
+    QJsonObject out;
+    for (const auto &value : Database::query(QStringLiteral("SELECT series_id, seconds FROM series_time WHERE device = ?"), {deviceId()})) {
+        const auto row = value.toMap();
+        out.insert(row.value("series_id").toString(), row.value("seconds").toLongLong());
+    }
+    return out;
+}
+
+void Activity::mergeSeries(const QString &device, const QJsonObject &seconds) {
+    if (device.isEmpty() || device == deviceId() || seconds.isEmpty())
+        return;
+    Database::transaction([&] {
+        for (auto it = seconds.begin(); it != seconds.end(); ++it)
+            if (it.value().toInteger() > 0)
+                Database::query(QStringLiteral("INSERT OR REPLACE INTO series_time(series_id, device, seconds) VALUES(?, ?, ?)"),
+                                {it.key(), device, it.value().toInteger()});
+    });
 }
 
 void Activity::notify() {
@@ -281,6 +339,9 @@ void Activity::unitFinished(const QString &media) {
 }
 
 void Activity::backfill() {
+    // When time began to be counted per series (seriesTime).
+    if (!Database::pref(QStringLiteral("seriesTime.since")).isValid())
+        Database::setPref(QStringLiteral("seriesTime.since"), Database::now());
     if (Database::pref(QStringLiteral("activity.backfilled")).toBool())
         return;
     runInBackground([] {

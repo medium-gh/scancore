@@ -12,6 +12,8 @@ Item {
     property var meta: []              // strings
     property string primaryText: qsTr("Start reading")
     property string primaryDetail: ""
+    // Time spent, under it ("Read for 3 h · about 6 min a chapter").
+    property string timeDetail: ""
     property bool saved: false
     property bool busy: false
     property string coverReferer: ""
@@ -248,6 +250,18 @@ Item {
             color: Theme.textFaint
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm
+        }
+        Row {
+            visible: header.timeDetail.length > 0
+            spacing: 6
+            Icon { anchors.verticalCenter: parent.verticalCenter; name: "clock"; size: 13; color: Theme.textFaint }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: header.timeDetail
+                color: Theme.textFaint
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textSm
+            }
         }
 
         Text {

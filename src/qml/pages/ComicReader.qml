@@ -533,7 +533,7 @@ Rectangle {
     Component.onCompleted: {
         load(index)
         App.keepAwake("reader", keepScreenOn)
-        Activity.setMedia("comic")
+        Activity.setMedia("comic", reader.series.id || "")
         App.setVolumeKeys(volumeKeys)
     }
     Component.onDestruction: {

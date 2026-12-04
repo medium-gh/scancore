@@ -45,6 +45,17 @@ public:
     // That catalogue's shelves: {catalog, label, shelves: [{key, items,
     // more, periods}]}; `more`: catalogList has the whole list.
     Q_INVOKABLE sc::Task *catalogFeeds(bool mature = false);
+    // Titles readers of `series` went on to (AniList's recommendations, by
+    // the AniList id it carries or its name), as catalogue entries for
+    // ReadFromDialog. `media`: "comic" or "novel".
+    Q_INVOKABLE sc::Task *related(const QVariantMap &series, const QString &media = QStringLiteral("comic"));
+    // For you: what readers of the series read most lately went on to,
+    // most recommended first, without what is already read or in the
+    // library, or was set aside. Each entry has "because" (the series it
+    // came from) and "forYou" true. `media`: "comic" or "novel".
+    Q_INVOKABLE sc::Task *forYou(const QString &media = QStringLiteral("comic"));
+    // Leaves an entry out of For you from now on.
+    Q_INVOKABLE void notInterested(const QVariantMap &entry);
     // A shelf's whole list a page at a time ("See all"): {items, hasNext,
     // catalog, label}. `period`: "7", "30" or "90" days for a shelf with
     // periods.
@@ -109,6 +120,10 @@ public:
 
     // Chapter list as library units ({key, number, title, url, released}).
     static QVariantList fetchUnits(const QString &url);
+
+signals:
+    // Something was set aside from For you.
+    void forYouChanged();
 };
 
 } // namespace sc

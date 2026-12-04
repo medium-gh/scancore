@@ -167,7 +167,7 @@ Rectangle {
     Component.onCompleted: {
         load(index)
         App.keepAwake("reader", keepScreenOn)
-        Activity.setMedia("novel")
+        Activity.setMedia("novel", reader.series.id || "")
     }
     Component.onDestruction: {
         App.setSystemBars(true)

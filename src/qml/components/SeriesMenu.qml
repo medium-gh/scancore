@@ -24,7 +24,8 @@ Item {
             stored && !saved ? { text: qsTr("Add to library"), icon: "plus", run: () => root.save() } : undefined,
             saved || read ? null : undefined,
             saved ? { text: qsTr("Remove from library"), icon: "library", run: () => root.unsave() } : undefined,
-            read ? { text: qsTr("Remove from history"), icon: "history", danger: true, run: () => forgetAsk.open() } : undefined
+            read ? { text: qsTr("Remove from history"), icon: "history", danger: true, run: () => forgetAsk.open() } : undefined,
+            item.forYou ? { text: qsTr("Not interested"), icon: "eye-off", run: () => Comics.notInterested(item) } : undefined
         ].filter(i => i !== undefined))
     }
 

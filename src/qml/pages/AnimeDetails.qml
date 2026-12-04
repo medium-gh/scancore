@@ -46,11 +46,36 @@ Item {
     // A value from here on, not a binding that follows every change.
     Component.onCompleted: {
         libraryRevision = Library.revision
+        loadTime()
         // Opening a show sees its new episodes (the badges go) without
         // marking any watched.
         if (seriesId) Library.markSeen(seriesId)
     }
     readonly property var progress: { App.dependOn(page.libraryRevision); return Library.progressMap(seriesId) }
+    // Time spent watching on every device, and what an episode usually
+    // takes (Activity.seriesTime): read again whenever the page shows.
+    property var timeSpent: null
+    onLibraryRevisionChanged: loadTime()
+    onSeriesIdChanged: loadTime()
+    function loadTime() {
+        if (!seriesId) return
+        const task = Activity.seriesTime(seriesId)
+        task.finished.connect((result) => page.timeSpent = result)
+    }
+    function durationText(seconds) {
+        const h = Math.floor(seconds / 3600), m = Math.floor((seconds % 3600) / 60)
+        return h >= 10 ? qsTr("%1 h").arg(h) : h > 0 ? qsTr("%1 h %2 min").arg(h).arg(m) : qsTr("%1 min").arg(Math.max(1, m))
+    }
+    readonly property string timeDetail: {
+        const t = timeSpent
+        if (!t || t.seconds < 60) return ""
+        const parts = [qsTr("Watched for %1").arg(durationText(t.seconds))]
+        if (t.perUnit > 0) {
+            const left = episodes.filter(ep => !watched(ep)).length
+            if (left > 1) parts.push(qsTr("%1 to catch up").arg(durationText(t.perUnit * left)))
+        }
+        return parts.join(" · ")
+    }
     readonly property bool saved: { App.dependOn(page.libraryRevision); return Library.isSaved(seriesId) }
     property bool descending: false
     // Episodes, Reviews or Discussion.
@@ -283,6 +308,7 @@ Item {
                 ]
                 primaryText: page.resumeInfo.label
                 primaryDetail: page.resumeInfo.detail
+                timeDetail: page.timeDetail
                 busy: page.episodesTask ? page.episodesTask.loading : false
                 saved: page.saved
                 // AniList's studios and genres open what else they have.

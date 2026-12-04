@@ -316,6 +316,7 @@ QJsonObject Sync::snapshot() {
             {"categories", QJsonArray{QJsonArray::fromVariantList(Library::storedCategories()), Library::categoriesChangedAt(),
                                       QJsonObject::fromVariantMap(Library::storedListLayout())}},
             {"activity", Activity::rowsForSync()},
+            {"seriesTime", Activity::seriesForSync()},
             {"moved", QJsonObject::fromVariantMap(migration::moves())},
             // The theme, Glass or Retro, accent and greeting: [{key: value}, changed].
             {"look", App::lookForSync()}};
@@ -547,6 +548,7 @@ int Sync::merge(const QJsonObject &s, bool own) {
         }
     });
     Activity::mergeRows(device, s.value("activity").toArray());
+    Activity::mergeSeries(device, s.value("seriesTime").toObject());
     // The look: the latest change wins, as a whole.
     if (s.value("look").isArray() && App::mergeLook(s.value("look").toArray()))
         ++changes;
