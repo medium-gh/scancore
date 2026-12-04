@@ -457,6 +457,11 @@ SettingsPane {
             Toggle { checked: App.settings.novelJustify === true; onToggled: App.setSetting("novelJustify", checked) }
         }
         SettingRow {
+            title: qsTr("Run on into the next chapter")
+            description: qsTr("Keep scrolling to go on reading, no button to press.")
+            Toggle { checked: App.settings.novelContinuous !== false; onToggled: App.setSetting("novelContinuous", checked) }
+        }
+        SettingRow {
             title: qsTr("Font weight")
             Segmented {
                 options: [{ value: 300, label: qsTr("Light") }, { value: 400, label: qsTr("Regular") }, { value: 500, label: qsTr("Medium") }, { value: 600, label: qsTr("Bold") }]

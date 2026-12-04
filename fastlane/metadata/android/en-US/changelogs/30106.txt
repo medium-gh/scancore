@@ -1,5 +1,6 @@
 • Reading and watching come from extensions
 • Pick many chapters or episodes and download them at once
+• Novels run on into the next chapter as you scroll
 • No stall switching search modes
 • Search field stays above the keyboard
 • No blank screen or crash coming back to the app

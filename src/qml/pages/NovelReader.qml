@@ -19,6 +19,40 @@ Rectangle {
     property var task: null
     property var nextTask: null
     property int nextFor: -1
+    // Continuous reading (on by default): the next chapter runs on below this
+    // one, its title and first paragraphs, and becomes the chapter shown as
+    // its title reaches the top, where it is on screen. Not while
+    // translating (its text would change as it is translated).
+    readonly property bool runsOn: App.settings.novelContinuous !== false && !translating && hasNext
+    readonly property bool nextReady: runsOn && nextTask !== null && nextFor === index + 1 && nextTask.ok
+                                      && (nextTask.result.blocks || []).length > 0
+    // Where the chapter's first line sits on screen with the list at its top.
+    readonly property real headTop: 110 + (topBar.twoRows ? 46 : 0) + insetTop
+    function prefetchNext() {
+        if (!hasNext || nextFor === index + 1) return
+        nextFor = index + 1
+        nextTask = Novels.chapter(chapters[index + 1].url, series.id)
+    }
+    property bool runningOn: false
+    // The next chapter's title is at `shownAt` on screen: show that chapter
+    // from there, carrying on any scroll that is under way.
+    function runOn() {
+        if (runningOn || !nextReady || flick.dragging || !flick.footerItem || !flick.footerItem.runOn) return
+        const shownAt = flick.footerItem.y + flick.footerItem.startsAt - flick.contentY
+        if (shownAt > headTop) return
+        runningOn = true
+        const velocity = flick.flicking ? flick.verticalVelocity : 0
+        const easing = wheel.ease.running ? wheel.target - flick.contentY : null
+        flick.cancelFlick()
+        wheel.ease.stop()
+        finished = true
+        load(index + 1, false, true)
+        flick.forceLayout()
+        flick.contentY = (flick.headerItem ? flick.headerItem.y : flick.originY) + headTop - shownAt
+        if (velocity !== 0) flick.flick(0, -velocity)
+        else if (easing !== null) wheel.scrollTo(flick.contentY + easing)
+        runningOn = false
+    }
     readonly property var blocks: task && task.ok ? task.result.blocks : []
     // The chapter translated (Translator), paragraph by paragraph, from the
     // source's language (WTR-LAB's raw Chinese novels, and any other).
@@ -102,24 +136,27 @@ Rectangle {
     // The chapter's text fades in (the list's header plays it).
     signal reveal()
 
-    function load(i, followingVoice) {
+    function load(i, followingVoice, carried) {
         savePosition(true)
         // A chapter picked by hand stops the voice; one the voice moved on
         // to is only shown.
         if (!followingVoice && ReadAloud.active && ReadAloud.series.id === series.id && ReadAloud.chapterIndex !== i) stopSpeaking()
+        // The next chapter fetched ahead, finished or still on its way.
+        const ahead = nextTask && nextFor === i && (nextTask.loading || nextTask.ok)
+        const next = ahead ? nextTask : Novels.chapter(chapters[i].url, series.id)
+        nextTask = null
+        nextFor = -1
         index = i
         finished = false
         const p = Library.progressMap(series.id)[chapters[i].key]
-        resumePosition = p && !p.completed && p.position ? p.position : null
-        // The next chapter fetched ahead, finished or still on its way.
-        const ahead = nextTask && nextFor === i && (nextTask.loading || nextTask.ok)
-        task = ahead ? nextTask : Novels.chapter(chapters[i].url, series.id)
-        nextTask = null
-        nextFor = -1
+        resumePosition = !carried && p && !p.completed && p.position ? p.position : null
+        task = next
         flick.positionViewAtBeginning()
-        barsShown = true
+        if (!carried) {
+            barsShown = true
+            reveal()
+        }
         if (task.done) Qt.callLater(arrived)
-        reveal()
         Presence.show("novel", series.title || "", chapters[i].title || "")
     }
 
@@ -159,6 +196,7 @@ Rectangle {
             finished = true
             savePosition(true)
         }
+        if (runsOn) prefetchNext()
     }
 
     // Reads the chapter aloud from block `from` (-1: from its title).
@@ -341,7 +379,7 @@ Rectangle {
         // How far through the chapter, from 0 to 1 (contentY starts at
         // originY, which moves as paragraph heights become known).
         readonly property real progress: {
-            const max = contentHeight - height
+            const max = footerItem && footerItem.runOn ? footerItem.y - originY - height + reader.fontSize * 3 : contentHeight - height
             return max > 0 ? Math.min(1, Math.max(0, (contentY - originY) / max)) : 1
         }
         function scrollTo(y, animated) { wheel.scrollTo(y, animated) }
@@ -377,21 +415,21 @@ Rectangle {
                 reader.lastY = contentY
             }
             reader.savePosition(false)
-            if (progress > 0.6 && reader.hasNext && reader.nextFor !== reader.index + 1) {
-                reader.nextFor = reader.index + 1
-                reader.nextTask = Novels.chapter(reader.chapters[reader.index + 1].url, reader.series.id)
-            }
-            if (atYEnd && reader.blocks.length > 0) {
+            if (progress > 0.6 && reader.nextFor !== reader.index + 1) Qt.callLater(reader.prefetchNext)
+            const ended = atYEnd || (footerItem && footerItem.runOn && footerItem.y - contentY < height)
+            if (ended && reader.blocks.length > 0 && !reader.finished) {
                 reader.finished = true
                 reader.savePosition(true)
             }
+            if (footerItem && footerItem.runOn && !reader.runningOn) Qt.callLater(reader.runOn)
         }
+        onDraggingChanged: if (!dragging && footerItem && footerItem.runOn) Qt.callLater(reader.runOn)
 
         header: Column {
             id: body
             x: (flick.width - width) / 2
             width: reader.columnWidth
-            topPadding: 110 + (topBar.twoRows ? 46 : 0) + reader.insetTop
+            topPadding: reader.headTop
             bottomPadding: flick.spacing
             spacing: reader.fontSize * reader.paragraphSpacing
 
@@ -488,11 +526,97 @@ Rectangle {
         }
 
         footer: Item {
+            id: tail
             width: flick.width
-            height: buttons.height + 40 + 120 + reader.insetBottom
+            readonly property bool runOn: reader.nextReady && reader.blocks.length > 0
+            // Where the next chapter's first line is, in the footer.
+            readonly property real startsAt: preview.y + preview.topPadding
+            // Room below it to scroll its title up to the top.
+            height: runOn ? preview.y + preview.height + flick.height : buttons.height + 40 + 120 + reader.insetBottom
+
+            // The next chapter, laid out as the chapter above it is, so
+            // nothing moves when it becomes the chapter shown.
+            Rectangle {
+                visible: tail.runOn
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: preview.topPadding / 2
+                width: Math.min(120, reader.columnWidth / 3)
+                height: 1
+                color: reader.look.muted
+                opacity: 0.4
+            }
+            Column {
+                id: preview
+                visible: tail.runOn
+                x: (flick.width - width) / 2
+                width: reader.columnWidth
+                topPadding: reader.fontSize * 4
+                spacing: reader.fontSize * reader.paragraphSpacing
+                Text {
+                    width: parent.width
+                    text: reader.series.title || ""
+                    color: reader.look.muted
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textSm
+                    font.weight: Font.DemiBold
+                    font.capitalization: Font.AllUppercase
+                    font.letterSpacing: 1.3
+                    elide: Text.ElideRight
+                }
+                Text {
+                    width: parent.width
+                    text: !tail.runOn ? "" : (reader.nextTask.result.title || (reader.chapters[reader.index + 1] || {}).title || "")
+                    color: reader.look.text
+                    font.family: Theme.fontDisplay
+                    font.pixelSize: Math.round(reader.fontSize * 1.55)
+                    font.weight: Font.Bold
+                    wrapMode: Text.Wrap
+                    bottomPadding: reader.fontSize * 0.6
+                }
+                Repeater {
+                    model: tail.runOn ? reader.nextTask.result.blocks.slice(0, 30) : []
+                    Item {
+                        required property var modelData
+                        width: preview.width
+                        height: modelData.kind === "break" ? reader.fontSize * 1.6 : line.implicitHeight
+                        Text {
+                            id: line
+                            visible: modelData.kind !== "break"
+                            width: parent.width
+                            leftPadding: modelData.kind === "quote" ? 22 : 0
+                            text: (reader.indent && modelData.kind === "paragraph" ? "\u2003" : "") + modelData.html
+                            textFormat: Text.StyledText
+                            color: reader.look.text
+                            font.family: modelData.kind === "heading" ? Theme.fontDisplay : reader.fontFamily
+                            font.pixelSize: modelData.kind === "heading" ? Math.round(reader.fontSize * 1.2) : reader.fontSize
+                            font.weight: modelData.kind === "heading" ? Font.DemiBold : reader.fontWeight
+                            font.italic: modelData.kind === "quote"
+                            lineHeight: reader.lineHeight
+                            wrapMode: Text.Wrap
+                            horizontalAlignment: App.settings.novelJustify === true ? Text.AlignJustify : Text.AlignLeft
+                            Rectangle {
+                                visible: modelData.kind === "quote"
+                                width: 3
+                                height: parent.height
+                                radius: 2
+                                color: reader.look.muted
+                                opacity: 0.5
+                            }
+                        }
+                        Text {
+                            visible: modelData.kind === "break"
+                            anchors.centerIn: parent
+                            text: "⁂"
+                            color: reader.look.muted
+                            font.pixelSize: reader.fontSize
+                        }
+                    }
+                }
+            }
+
             Row {
                 id: buttons
-                visible: reader.blocks.length > 0
+                visible: reader.blocks.length > 0 && !tail.runOn
                 y: 40
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 12
@@ -990,6 +1114,7 @@ Rectangle {
         ScSlider { width: parent.width; from: 8; to: 120; stepSize: 2; value: opts.reader.margin; onMoved: App.setSetting("novelMargin", value) }
         OptionSwitch { text: qsTr("Justify text"); checked: App.settings.novelJustify === true; onToggled: (c) => App.setSetting("novelJustify", c) }
         OptionSwitch { text: qsTr("Indent paragraphs"); checked: opts.reader.indent; onToggled: (c) => App.setSetting("novelIndent", c) }
+        OptionSwitch { text: qsTr("Run on into the next chapter"); checked: App.settings.novelContinuous !== false; onToggled: (c) => App.setSetting("novelContinuous", c) }
         OptionLabel { text: qsTr("Dim the page · %1%").arg(Math.round((Number(App.settings.novelDim) || 0) * 100)) }
         ScSlider { width: parent.width; from: 0; to: 0.8; stepSize: 0.05; value: Number(App.settings.novelDim) || 0; onMoved: App.setSetting("novelDim", Math.round(value * 100) / 100) }
         OptionLabel { text: qsTr("Auto-scroll speed · %1").arg(Number(App.settings.novelAutoScrollSpeed) || 40) }
