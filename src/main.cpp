@@ -684,9 +684,21 @@ int main(int argc, char *argv[]) {
             }
         } else if (state == Qt::ApplicationActive) {
             const auto windows = std::exchange(away, {});
-            for (const auto &[window, visibility] : windows)
-                if (window)
-                    window->setVisibility(visibility);
+            for (const auto &[window, visibility] : windows) {
+                if (!window)
+                    continue;
+                window->setVisibility(visibility);
+                // The first frame back can come while Android is still
+                // handing the window its surface, and draw only the window's
+                // colour; a still page then asks for no other (the Glass look
+                // came back blank until it was left again). A few more frames
+                // over the next moments put the page back.
+                for (const int ms : {120, 500, 1500})
+                    QTimer::singleShot(ms, window, [w = window] {
+                        if (w && w->isVisible())
+                            w->update();
+                    });
+            }
         }
     });
     // Links SCANCORE answers (a repository's one-tap aniyomi:// link,

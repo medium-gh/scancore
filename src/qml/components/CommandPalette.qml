@@ -7,8 +7,16 @@ import Scancore
 Popup {
     id: root
     parent: Overlay.overlay
-    readonly property real fullW: Math.min(640, parent.width - 80)
-    readonly property real fullH: Math.min(520, parent.height - 120)
+    // Phones: near the top, in the room the keyboard leaves, so the field
+    // is never under it (the keyboard otherwise pushed the whole window up
+    // and the field off the top).
+    readonly property bool phone: Theme.touch && parent.width < 700
+    readonly property real top: phone ? 16 + parent.SafeArea.margins.top : 0
+    readonly property real room: (Qt.inputMethod.visible && Qt.inputMethod.keyboardRectangle.height > 0
+        ? Qt.inputMethod.keyboardRectangle.y / Screen.devicePixelRatio : parent.height) - top
+    readonly property real fullW: Math.min(640, parent.width - (phone ? 24 : 80))
+    readonly property real fullH: phone ? Math.min(520, room - 16) : Math.min(520, parent.height - 120)
+    readonly property real restY: phone ? top : (parent.height - fullH) / 2
     // Glass: opened from a search bar, the palette is that bar extending:
     // it flows from the bar's place and shape into the centre on a liquid
     // spring, and back into the bar when it closes. Ctrl+K opens it in place.
@@ -18,7 +26,7 @@ Popup {
     readonly property real g: flowing ? grow.value : 1
     function mix(a, b) { return a + (b - a) * g }
     x: flowing ? mix(from.x, (parent.width - fullW) / 2) : (parent.width - fullW) / 2
-    y: flowing ? mix(from.y, (parent.height - fullH) / 2) : (parent.height - fullH) / 2
+    y: flowing ? mix(from.y, restY) : restY
     width: flowing ? Math.max(from.height, mix(from.width, fullW)) : fullW
     height: flowing ? Math.max(from.height, mix(from.height, fullH)) : fullH
     modal: true
@@ -41,7 +49,7 @@ Popup {
         if (flowing) grow.target = 1
     }
     onAboutToHide: if (flowing) grow.target = 0
-    onClosed: from = Qt.rect(0, 0, 0, 0)
+    onClosed: { from = Qt.rect(0, 0, 0, 0); focusPending = false }
 
     readonly property var actions: {
         const q = input.text.trim()
@@ -110,10 +118,16 @@ Popup {
         })
     }
 
+    // On a touch screen the keyboard comes once the palette has grown: asked
+    // for while it is still the orb at the bottom, Android moved the window
+    // up to keep that spot in view and left it there.
+    property bool focusPending: false
+    onGChanged: if (focusPending && g > 0.9) { focusPending = false; input.forceActiveFocus() }
     onOpened: {
         input.text = ""
         selected = 0
-        input.forceActiveFocus()
+        focusPending = flowing && Theme.touch
+        if (!focusPending) input.forceActiveFocus()
         historyTask = Library.history("", 30)
     }
     property var historyTask: null
@@ -287,7 +301,8 @@ Popup {
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            width: list.width - 160
+                            // Clear of the detail on the right (22 + 110 + a gap).
+                            width: line.width - 64 - (modelData.detail ? 144 : 22)
                             text: modelData.label
                             color: Theme.text
                             font.family: Theme.fontSans

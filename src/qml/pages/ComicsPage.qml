@@ -53,7 +53,11 @@ Item {
     property var latestTask: Comics.latest(latestLimit)
     property var historyTask: Library.continueItems("comic", 16)
     // The shelves of the chosen comic catalogue, when search goes through it.
-    property var feedsTask: catalogueOn ? Comics.catalogFeeds(App.settings.showNsfwSources === true) : null
+    // A bool between the setting and the task: every setting change runs
+    // bindings on App.settings again, and a new task here rebuilt every
+    // shelf (a quarter-second stall on switching search modes).
+    readonly property bool mature: App.settings.showNsfwSources === true
+    property var feedsTask: catalogueOn ? Comics.catalogFeeds(mature) : null
     readonly property var feeds: feedsTask && feedsTask.ok ? feedsTask.result : ({ shelves: [] })
     // The catalogue's name, for messages.
     readonly property string catalogLabel: viaComick ? qsTr("Comick")
@@ -217,7 +221,7 @@ Item {
         for (const p of (page.found && page.found.providers) || []) map[p.source] = p
         return map
     }
-    readonly property var sources: { App.dependOn(Extensions.revision); return Comics.sources().filter(s => s.enabled && (!s.nsfw || App.settings.showNsfwSources)) }
+    readonly property var sources: { App.dependOn(Extensions.revision); return Comics.sources().filter(s => s.enabled && (!s.nsfw || page.mature)) }
     // Each site has filters and lists of its own: a new choice starts fresh.
     function freshSite() {
         page.siteFilterDefaults = []
@@ -553,7 +557,7 @@ Item {
                     items: []
                     loading: page.feedsTask ? page.feedsTask.loading : false
                     error: page.feedsTask && !page.feedsTask.loading ? page.feedsTask.error : ""
-                    onRetry: page.feedsTask = Comics.catalogFeeds(App.settings.showNsfwSources === true)
+                    onRetry: page.feedsTask = Comics.catalogFeeds(page.mature)
                 }
                 Repeater {
                     model: page.catalogueOn ? page.feeds.shelves : []

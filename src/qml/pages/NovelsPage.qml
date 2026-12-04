@@ -32,7 +32,11 @@ Item {
     // "All sources" searches the chosen novel catalogue, then finds the pick
     // on a source.
     readonly property bool useCatalog: mode === "catalogue"
-    property var feedsTask: catalogueOn ? Novels.catalogFeeds(App.settings.showNsfwSources === true) : null
+    // A bool between the setting and the task: every setting change runs
+    // bindings on App.settings again, and a new task here rebuilt every
+    // shelf (a quarter-second stall on switching search modes).
+    readonly property bool mature: App.settings.showNsfwSources === true
+    property var feedsTask: catalogueOn ? Novels.catalogFeeds(mature) : null
     readonly property var feeds: feedsTask && feedsTask.ok ? feedsTask.result : ({ shelves: [] })
     readonly property string catalogLabel: feedsTask && feedsTask.ok && feedsTask.result.label ? feedsTask.result.label : "AniList"
     property bool catalogFailed: false
@@ -355,7 +359,7 @@ Item {
                     title: qsTr("Trending this week")
                     loading: page.feedsTask ? page.feedsTask.loading : false
                     error: page.feedsTask && !page.feedsTask.loading ? page.feedsTask.error : ""
-                    onRetry: page.feedsTask = Novels.catalogFeeds(App.settings.showNsfwSources === true)
+                    onRetry: page.feedsTask = Novels.catalogFeeds(page.mature)
                 }
                 Repeater {
                     model: page.discoverTask && page.discoverTask.ok ? page.discoverTask.result.shelves : []
