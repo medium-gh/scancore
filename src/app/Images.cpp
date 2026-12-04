@@ -1,5 +1,6 @@
 #include "Images.h"
 
+#include "PageFilter.h"
 #include "Platform.h"
 #include "core/ImageCache.h"
 
@@ -508,7 +509,42 @@ private:
     QRectF m_rect;
 };
 
-PanelImage::PanelImage(QQuickItem *parent) : QQuickItem(parent) { setFlag(ItemHasContents, true); }
+PanelImage::PanelImage(QQuickItem *parent) : QQuickItem(parent) {
+    setFlag(ItemHasContents, true);
+    connect(PageFilter::instance(), &PageFilter::changed, this, &PanelImage::refilter);
+}
+
+// The reader hid or erased a picture (this one, or one like it).
+void PanelImage::refilter() {
+    if (!m_hash)
+        return;
+    const auto match = PageFilter::match(m_hash, m_ratio);
+    if (match.hidden != m_hidden) {
+        m_hidden = match.hidden;
+        emit hiddenChanged();
+    }
+    if (match.erase != m_erase)
+        start(true);
+}
+
+// The next frame of an animated page, when it is on screen (off screen it
+// waits, drawing nothing).
+void PanelImage::nextFrame() {
+    if (m_frames.size() < 2)
+        return;
+    bool shown = isVisible() && window() && window()->isExposed();
+    if (shown) {
+        const QRectF onScreen = mapRectToScene(boundingRect());
+        shown = onScreen.intersects(QRectF(0, 0, window()->width(), window()->height()));
+    }
+    if (shown) {
+        m_frame = (m_frame + 1) % int(m_frames.size());
+        m_pendingTiles = tilesOf(m_frames.at(m_frame));
+        m_tilesDirty = true;
+        update();
+    }
+    m_animation->start(shown ? m_delays.value(m_frame, 100) : 250);
+}
 
 PanelImage::~PanelImage() {
     if (m_cancel)
@@ -699,6 +735,15 @@ void PanelImage::start(bool keep) {
         m_pendingTiles.clear();
         m_tilesDirty = true;
         update();
+        m_frames.clear();
+        m_delays.clear();
+        if (m_animation)
+            m_animation->stop();
+        if (m_hidden) {
+            m_hidden = false;
+            emit hiddenChanged();
+        }
+        m_hash = 0;
     }
     if (m_source.isEmpty()) {
         setStatus(Null);
@@ -716,6 +761,12 @@ void PanelImage::start(bool keep) {
                        filter = m_filter, half = m_half]() mutable {
         CancelScope scope(cancel);
         QList<QImage> tiles;
+        QList<QImage> frames;
+        QList<int> delays;
+        quint64 hash = 0;
+        double ratio = 1;
+        PageFilter::Match match;
+        QRectF shownRect(0, 0, 1, 1);
         QSize size;
         QString error;
         bool full = true;
@@ -738,30 +789,91 @@ void PanelImage::start(bool keep) {
                 // Half of a spread decodes at twice the width, so each half
                 // is as sharp as a single page; a page to trim a little
                 // wider, as its margin goes.
-                auto image = decode(data, {}, 0, &full, [&](const QSize &size) {
+                const auto widthFor = [&](const QSize &size) {
                     const int across = half.isEmpty() ? fitted(size) : fitted(QSize(size.width() / 2, size.height())) * 2;
                     return crop ? across * 5 / 4 : across;
-                });
-                if (crop)
-                    image = image.copy(contentRect(image));
-                if (half == QLatin1String("left"))
-                    image = image.copy(0, 0, image.width() / 2, image.height());
-                else if (half == QLatin1String("right"))
-                    image = image.copy(image.width() / 2, 0, image.width() - image.width() / 2, image.height());
-                // As many pixels across as it is drawn with.
-                target = fitted(image.size());
-                if (image.width() > target)
-                    image = image.scaledToWidth(target, Qt::SmoothTransformation);
-                if (filter.contains(QLatin1String("grey")))
-                    image = image.convertToFormat(QImage::Format_Grayscale8);
-                if (filter.contains(QLatin1String("invert"))) {
-                    if (image.format() != QImage::Format_Grayscale8)
-                        image.convertTo(QImage::Format_RGB32);
-                    image.invertPixels();
+                };
+                // A GIF or an animated WebP: every frame (up to a budget of
+                // memory), each made ready as a still page is below.
+                QBuffer animatedData;
+                animatedData.setData(data);
+                animatedData.open(QIODevice::ReadOnly);
+                QImageReader animation(&animatedData);
+                QList<QImage> raw;
+                if (animation.supportsAnimation() && animation.imageCount() != 1) {
+                    const QSize own = animation.size();
+                    const int across = own.isValid() ? widthFor(own) : 0;
+                    qint64 bytes = 0;
+                    while (raw.size() < 400 && !cancel->load()) {
+                        QImage f = animation.read();
+                        if (f.isNull())
+                            break;
+                        if (across > 0 && f.width() > across)
+                            f = f.scaledToWidth(across, Qt::SmoothTransformation);
+                        const int delay = animation.nextImageDelay();
+                        // As browsers do: a frame asking for (almost) no time shows for 0.1 s.
+                        delays.append(delay < 20 ? 100 : delay);
+                        bytes += f.sizeInBytes();
+                        raw.append(std::move(f));
+                        if (bytes > 160LL * 1024 * 1024 || !animation.canRead())
+                            break;
+                    }
+                    if (raw.size() < 2) {
+                        raw.clear();
+                        delays.clear();
+                    }
                 }
+                auto image = raw.isEmpty() ? decode(data, {}, 0, &full, widthFor) : raw.first();
+                // What it looks like, before anything is taken from it.
+                hash = PageFilter::hashOf(image);
+                ratio = double(image.height()) / std::max(1, image.width());
+                match = PageFilter::match(hash, ratio);
+                const QSize whole = image.size();
+                QRect box = image.rect();
+                if (crop) {
+                    PageFilter::paintOver(image, match.erase);
+                    box = contentRect(image);
+                }
+                if (half == QLatin1String("left"))
+                    box = QRect(box.x(), box.y(), box.width() / 2, box.height());
+                else if (half == QLatin1String("right"))
+                    box = QRect(box.x() + box.width() / 2, box.y(), box.width() - box.width() / 2, box.height());
+                shownRect = QRectF(double(box.x()) / whole.width(), double(box.y()) / whole.height(), double(box.width()) / whole.width(),
+                                   double(box.height()) / whole.height());
+                // Each frame (or the one picture) as drawn: erased, cropped,
+                // as many pixels across as it is drawn with, filtered.
+                int drawn = 0;
+                const auto ready = [&](QImage picture) {
+                    PageFilter::paintOver(picture, match.erase);
+                    if (box != picture.rect())
+                        picture = picture.copy(box);
+                    if (!drawn)
+                        drawn = fitted(picture.size());
+                    if (picture.width() > drawn)
+                        picture = picture.scaledToWidth(drawn, Qt::SmoothTransformation);
+                    if (filter.contains(QLatin1String("grey")))
+                        picture = picture.convertToFormat(QImage::Format_Grayscale8);
+                    if (filter.contains(QLatin1String("invert"))) {
+                        if (picture.format() != QImage::Format_Grayscale8)
+                            picture.convertTo(QImage::Format_RGB32);
+                        picture.invertPixels();
+                    }
+                    // In place where it can be (a decoded JPEG is), not a copy.
+                    picture.convertTo(picture.hasAlphaChannel() ? QImage::Format_RGBA8888_Premultiplied : QImage::Format_RGBX8888);
+                    return picture;
+                };
+                if (raw.isEmpty()) {
+                    image = ready(std::move(image));
+                } else {
+                    image = QImage();
+                    for (auto &f : raw)
+                        frames.append(ready(std::move(f)));
+                    raw.clear();
+                    image = frames.first();
+                    full = true;
+                }
+                target = drawn;
                 size = image.size();
-                // In place where it can be (a decoded JPEG is), not a copy.
-                image.convertTo(image.hasAlphaChannel() ? QImage::Format_RGBA8888_Premultiplied : QImage::Format_RGBX8888);
                 tiles = tilesOf(std::move(image));
             }
         } catch (const sc::Error &e) {
@@ -776,7 +888,7 @@ void PanelImage::start(bool keep) {
             ImageCache::forget(source);
         QMetaObject::invokeMethod(
             QCoreApplication::instance(),
-            [self, generation, keep, target, full, zoomed, tiles, size, error] {
+            [self, generation, keep, target, full, zoomed, tiles, size, error, frames, delays, hash, ratio, match, shownRect] {
                 if (!self || self->m_generation != generation)
                     return;
                 if (!error.isEmpty()) {
@@ -791,6 +903,29 @@ void PanelImage::start(bool keep) {
                 self->m_zoomedTiles = zoomed;
                 self->m_pendingTiles = tiles;
                 self->m_tilesDirty = !tiles.isEmpty() || !keep;
+                if (hash) {
+                    self->m_hash = hash;
+                    self->m_ratio = ratio;
+                    self->m_erase = match.erase;
+                    self->m_shownRect = shownRect;
+                    if (match.hidden != self->m_hidden) {
+                        self->m_hidden = match.hidden;
+                        emit self->hiddenChanged();
+                    }
+                }
+                self->m_frames = frames;
+                self->m_delays = delays;
+                self->m_frame = 0;
+                if (frames.size() > 1) {
+                    if (!self->m_animation) {
+                        self->m_animation = new QTimer(self);
+                        self->m_animation->setSingleShot(true);
+                        QObject::connect(self->m_animation, &QTimer::timeout, self, &PanelImage::nextFrame);
+                    }
+                    self->m_animation->start(delays.value(0, 100));
+                } else if (self->m_animation) {
+                    self->m_animation->stop();
+                }
                 emit self->loaded();
                 self->setStatus(Ready);
                 self->update();

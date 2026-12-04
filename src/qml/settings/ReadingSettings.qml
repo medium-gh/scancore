@@ -208,6 +208,62 @@ SettingsPane {
                 Readout { text: (App.settings.readerGap || 0) + qsTr(" px") }
             }
         }
+        // Pictures hidden or partly erased from the page menu (a long press or
+        // a right click on a page): every one, to show whole again.
+        SettingRow {
+            iconName: "eye-off"
+            title: qsTr("Hidden and erased pictures")
+            description: PageFilter.count
+                ? qsTr("Hidden or partly erased wherever they show up. Show one whole again by picking it.")
+                : qsTr("A page's menu (long press or right click) hides a picture, such as an ad or a group's banner, in every chapter, or erases part of it.")
+            ScButton {
+                visible: PageFilter.count > 0
+                compact: true
+                text: hiddenList.visible ? qsTr("Close") : qsTr("Show %1").arg(PageFilter.count)
+                onClicked: hiddenList.visible = !hiddenList.visible
+            }
+        }
+        Flow {
+            id: hiddenList
+            visible: false
+            width: parent.width
+            spacing: 10
+            Repeater {
+                model: hiddenList.visible ? PageFilter.entries : []
+                Column {
+                    required property var modelData
+                    width: 112
+                    spacing: 6
+                    Rectangle {
+                        width: parent.width
+                        height: 150
+                        radius: Theme.radiusMd
+                        color: Theme.surface2
+                        clip: true
+                        Image {
+                            anchors.fill: parent
+                            source: modelData.thumb
+                            fillMode: Image.PreserveAspectCrop
+                            verticalAlignment: Image.AlignTop
+                            asynchronous: true
+                        }
+                    }
+                    Text {
+                        width: parent.width
+                        text: modelData.hidden ? qsTr("Hidden") : modelData.erased === 1 ? qsTr("1 part erased") : qsTr("%1 parts erased").arg(modelData.erased)
+                        color: Theme.textMuted
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textXs
+                        elide: Text.ElideRight
+                    }
+                    ScButton {
+                        compact: true
+                        text: qsTr("Show whole")
+                        onClicked: PageFilter.forget(modelData.id)
+                    }
+                }
+            }
+        }
     }
 
     // The comic reader's progress bar: picked by looking at it, then shaped.

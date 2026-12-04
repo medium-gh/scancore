@@ -72,6 +72,13 @@ class PanelImage : public QQuickItem {
     Q_PROPERTY(int sourceHeight READ sourceHeight NOTIFY loaded)
     Q_PROPERTY(Status status READ status NOTIFY statusChanged)
     Q_PROPERTY(QString errorString READ errorString NOTIFY statusChanged)
+    // A GIF or animated WebP page, playing.
+    Q_PROPERTY(bool animated READ animated NOTIFY loaded)
+    // The reader hid this picture (PageFilter): shown only when asked.
+    Q_PROPERTY(bool hidden READ hidden NOTIFY hiddenChanged)
+    // The part of the whole picture drawn (fractions): less than all of it
+    // with borders cropped or half a spread.
+    Q_PROPERTY(QRectF shownRect READ shownRect NOTIFY loaded)
 
 public:
     enum Status { Null, Loading, Ready, Error };
@@ -106,6 +113,9 @@ public:
     int sourceHeight() const { return m_size.height(); }
     Status status() const { return m_status; }
     QString errorString() const { return m_error; }
+    bool animated() const { return m_frames.size() > 1; }
+    bool hidden() const { return m_hidden; }
+    QRectF shownRect() const { return m_shownRect; }
 
     Q_INVOKABLE void reload();
 
@@ -117,6 +127,7 @@ signals:
     void mipmapChanged();
     void zoomChanged();
     void fitInChanged();
+    void hiddenChanged();
 
 protected:
     QSGNode *updatePaintNode(QSGNode *old, UpdatePaintNodeData *) override;
@@ -166,6 +177,20 @@ private:
     CancelFlag m_cancel;
     int m_generation = 0;
     bool m_startQueued = false;
+    // An animated page's frames (as decoded, ready to draw) and how long
+    // each shows (ms).
+    QList<QImage> m_frames;
+    QList<int> m_delays;
+    int m_frame = 0;
+    QTimer *m_animation = nullptr;
+    void nextFrame();
+    // What the picture looks like (PageFilter), and what was erased from it.
+    quint64 m_hash = 0;
+    double m_ratio = 1;
+    QList<QRectF> m_erase;
+    bool m_hidden = false;
+    QRectF m_shownRect{0, 0, 1, 1};
+    void refilter();
 };
 
 } // namespace sc

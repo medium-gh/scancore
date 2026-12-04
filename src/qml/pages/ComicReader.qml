@@ -248,26 +248,28 @@ Rectangle {
     // ---------------------------------------------------------- this page
     // Copy, save or share a page: a right click on it, a long press when the
     // long press does not zoom, or More → This page.
-    // {url, referer, chapter, number} of a chapter's page, or null.
-    function pageRef(chapter, panel) {
+    // {url, referer, chapter, number, item (its PanelImage, when known)} of
+    // a chapter's page, or null.
+    function pageRef(chapter, panel, item) {
         const c = stripChapters[chapter]
         const list = c ? c.panels : chapter === index ? panels : []
         const p = panel >= 0 ? list[panel] : null
-        return p && p.url ? { url: p.url, referer: c ? (c.referer || referer) : referer, chapter: chapter, number: panel + 1 } : null
+        return p && p.url ? { url: p.url, referer: c ? (c.referer || referer) : referer, chapter: chapter, number: panel + 1, item: item || null } : null
     }
     // The page under (x, y) of the strip or the paged view.
     function pageUnder(item, x, y) {
         if (item === strip) {
             const i = strip.indexAt(x + strip.contentX, y + strip.contentY)
             const row = i >= 0 ? stripModel.get(i) : null
-            return row && row.panel >= 0 ? pageRef(row.chapter, row.panel) : null
+            const shownRow = i >= 0 ? strip.itemAtIndex(i) : null
+            return row && row.panel >= 0 ? pageRef(row.chapter, row.panel, shownRow ? shownRow.pageImage : null) : null
         }
         const shown = pageView.shown
         if (shown.length > 1) {
             const q = secondImage.mapFromItem(item, x, y)
-            if (q.x >= 0 && q.x <= secondImage.width) return pageRef(index, shown[1])
+            if (q.x >= 0 && q.x <= secondImage.width) return pageRef(index, shown[1], secondImage)
         }
-        return pageRef(index, shown[0])
+        return pageRef(index, shown[0], pageImage)
     }
     function pageInView() { return mode === "paged" ? pageRef(index, pageView.shown[0]) : pageRef(index, currentPanel) }
     function pageMenu(anchor, x, y, page) {
@@ -276,7 +278,17 @@ Rectangle {
         const list = [{ text: qsTr("Copy image"), icon: "copy", run: () => pageDo("copy", page) },
                       { text: qsTr("Save image…"), icon: "download", run: () => pageDo("save", page) }]
         if (App.platform === "android") list.push({ text: qsTr("Share…"), icon: "share-2", run: () => pageDo("share", page) })
+        // An ad or a group's banner: gone from every chapter (PageFilter).
+        if (page.item && page.item.status === PanelImage.Ready && !page.item.hidden) {
+            list.push({ text: qsTr("Hide this picture everywhere"), icon: "eye-off", run: () => reader.hidePage(page) })
+            list.push({ text: qsTr("Erase part of it…"), icon: "eraser", run: () => eraser.open(page) })
+        }
         pageActions.openAt(anchor, x, y, list)
+    }
+    function hidePage(page) {
+        const task = PageFilter.hide(page.url, page.referer)
+        task.finished.connect(() => Router.toast(qsTr("Hidden wherever it shows up. Settings → Reading lists what is hidden."), "success"))
+        task.failed.connect((error) => Router.toast(error, "error"))
     }
     property var pageTask: null
     property string pageAction: ""
@@ -313,6 +325,110 @@ Rectangle {
         function onFailed(error) { Router.toast(error, "error") }
     }
     ActionMenu { id: pageActions }
+
+    // Erasing part of a page (a banner, a credit, a watermark): boxes dragged
+    // over it are painted over with the colour round them, on this picture
+    // wherever it shows up (PageFilter).
+    Item {
+        id: eraser
+        anchors.fill: parent
+        z: 1000
+        visible: page !== null
+        property var page: null
+        // The page on screen, in this item's coordinates.
+        property rect area: Qt.rect(0, 0, 0, 0)
+        // Boxes in this item's coordinates; the one being dragged.
+        property var boxes: []
+        property var draft: null
+        function open(ref) {
+            reader.magnifying = false
+            if (reader.mode !== "paged") reader.resetStripZoom()
+            else pageView.resetZoom()
+            boxes = []
+            draft = null
+            page = ref
+            area = ref.item.mapToItem(eraser, 0, 0, ref.item.width, ref.item.height)
+        }
+        function close() { page = null; boxes = []; draft = null }
+        function clampPoint(x, y) {
+            const top = Math.max(area.y, 0), bottom = Math.min(area.y + area.height, height)
+            return Qt.point(Math.max(area.x, Math.min(area.x + area.width, x)), Math.max(top, Math.min(bottom, y)))
+        }
+        function save() {
+            const shown = page.item.shownRect
+            const parts = boxes.map(b => ({
+                x: shown.x + (b.x - area.x) / area.width * shown.width,
+                y: shown.y + (b.y - area.y) / area.height * shown.height,
+                w: b.width / area.width * shown.width,
+                h: b.height / area.height * shown.height
+            }))
+            const task = PageFilter.erase(page.url, page.referer, parts)
+            task.finished.connect(() => Router.toast(qsTr("Erased wherever this picture shows up."), "success"))
+            task.failed.connect((error) => Router.toast(error, "error"))
+            close()
+        }
+        Keys.onEscapePressed: close()
+        onVisibleChanged: if (visible) forceActiveFocus()
+
+        // Dim all but the page.
+        Rectangle { x: 0; y: 0; width: parent.width; height: Math.max(0, eraser.area.y); color: "#b3000000" }
+        Rectangle { x: 0; y: eraser.area.y + eraser.area.height; width: parent.width; height: Math.max(0, parent.height - y); color: "#b3000000" }
+        Rectangle { x: 0; y: eraser.area.y; width: Math.max(0, eraser.area.x); height: eraser.area.height; color: "#b3000000" }
+        Rectangle { x: eraser.area.x + eraser.area.width; y: eraser.area.y; width: Math.max(0, parent.width - x); height: eraser.area.height; color: "#b3000000" }
+        MouseArea {
+            anchors.fill: parent
+            preventStealing: true
+            cursorShape: Qt.CrossCursor
+            property point from
+            onPressed: (mouse) => from = eraser.clampPoint(mouse.x, mouse.y)
+            onPositionChanged: (mouse) => {
+                const to = eraser.clampPoint(mouse.x, mouse.y)
+                eraser.draft = Qt.rect(Math.min(from.x, to.x), Math.min(from.y, to.y), Math.abs(to.x - from.x), Math.abs(to.y - from.y))
+            }
+            onReleased: {
+                if (eraser.draft && eraser.draft.width > 6 && eraser.draft.height > 6) eraser.boxes = eraser.boxes.concat([eraser.draft])
+                eraser.draft = null
+            }
+            onWheel: (wheel) => wheel.accepted = true
+        }
+        Repeater {
+            model: eraser.boxes.concat(eraser.draft ? [eraser.draft] : [])
+            Rectangle {
+                required property var modelData
+                x: modelData.x; y: modelData.y; width: modelData.width; height: modelData.height
+                color: "#59ef4444"
+                border.width: 2
+                border.color: "#ef4444"
+            }
+        }
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 24 + reader.insetBottom
+            width: bar.width + 24
+            height: bar.height + 16
+            radius: height / 2
+            color: "#e6141416"
+            border.width: 1
+            border.color: "#33ffffff"
+            Row {
+                id: bar
+                anchors.centerIn: parent
+                spacing: 8
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    leftPadding: 6
+                    text: eraser.boxes.length === 1 ? qsTr("1 part") : eraser.boxes.length ? qsTr("%1 parts").arg(eraser.boxes.length) : qsTr("Drag over what to erase")
+                    color: "#e4e4e7"
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textSm
+                }
+                ScButton { compact: true; text: qsTr("Undo"); enabled: eraser.boxes.length > 0; onClicked: eraser.boxes = eraser.boxes.slice(0, -1) }
+                ScButton { compact: true; text: qsTr("Cancel"); onClicked: eraser.close() }
+                ScButton { compact: true; variant: "primary"; text: qsTr("Erase"); enabled: eraser.boxes.length > 0; onClicked: eraser.save() }
+            }
+        }
+    }
     FileDialog {
         id: pageSave
         property var file: null
@@ -866,8 +982,13 @@ Rectangle {
             readonly property var source: reader.stripChapters[chapter] || null
             readonly property var modelData: source && panel >= 0 ? source.panels[panel] || ({}) : ({})
             readonly property bool line: panel < 0
+            readonly property alias pageImage: image
+            // Hidden (PageFilter) unless asked to show it here.
+            property bool revealed: false
+            readonly property bool folded: image.hidden && !revealed
             width: reader.width
             height: line ? 140
+                : folded ? 52
                 : image.status === PanelImage.Ready && image.sourceWidth > 0
                 ? reader.stripWidth * image.sourceHeight / image.sourceWidth
                 : reader.stripWidth * (ratio > 0 ? ratio : 1.4)
@@ -914,7 +1035,7 @@ Rectangle {
                 height: parent.height
                 source: panelItem.line ? "" : panelItem.modelData.url || ""
                 referer: panelItem.source ? panelItem.source.referer : reader.referer
-                visible: !panelItem.line
+                visible: !panelItem.line && !panelItem.folded
                 filter: reader.imageFilter
                 sharpen: reader.sharpen
                 // Decoded sharper for a zoom.
@@ -943,6 +1064,11 @@ Rectangle {
                 referer: panelItem.source ? panelItem.source.referer : reader.referer
                 from: reader.translateFrom
                 context: panelItem.source && !panelItem.line ? reader.translateContext(panelItem.source.panels, panelItem.panel, panelItem.chapter) : ({})
+            }
+            HiddenPicture {
+                anchors.centerIn: parent
+                visible: panelItem.folded
+                onShow: panelItem.revealed = true
             }
             Column {
                 anchors.centerIn: parent
@@ -1215,6 +1341,16 @@ Rectangle {
                         maxDecodeWidth: 2400
                         // A half is half the page's width.
                         onLoaded: pageView.noteShape(pageView.shown[0], half ? sourceWidth * 2 : sourceWidth, sourceHeight)
+                        // Hidden (PageFilter) unless asked to show it here.
+                        property bool revealed: false
+                        onSourceChanged: revealed = false
+                        opacity: hidden && !revealed ? 0 : 1
+                    }
+                    HiddenPicture {
+                        x: pageImage.x + (pageImage.width - width) / 2
+                        y: pageImage.y + (pageImage.height - height) / 2
+                        visible: pageImage.hidden && !pageImage.revealed
+                        onShow: pageImage.revealed = true
                     }
                     // Translated over (not with borders cropped, whose
                     // edges the translation does not know).
@@ -1249,6 +1385,15 @@ Rectangle {
                         sharpen: reader.sharpen
                         maxDecodeWidth: 2400
                         onLoaded: pageView.noteShape(pageView.shown[1], sourceWidth, sourceHeight)
+                        property bool revealed: false
+                        onSourceChanged: revealed = false
+                        opacity: hidden && !revealed ? 0 : 1
+                    }
+                    HiddenPicture {
+                        x: secondImage.x + (secondImage.width - width) / 2
+                        y: secondImage.y + (secondImage.height - height) / 2
+                        visible: pages.two && secondImage.hidden && !secondImage.revealed
+                        onShow: secondImage.revealed = true
                     }
                     TranslationLayer {
                         visible: pages.two && translating

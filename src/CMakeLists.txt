@@ -163,6 +163,7 @@ qt_add_qml_module(scancore
         app/Downloads.cpp app/Downloads.h
         app/Extensions.cpp app/Extensions.h
         app/Images.cpp app/Images.h
+        app/PageFilter.cpp app/PageFilter.h
         app/Importer.cpp app/Importer.h
         app/SingleInstance.cpp app/SingleInstance.h
         app/Announcements.cpp app/Announcements.h
