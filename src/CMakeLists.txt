@@ -338,7 +338,8 @@ endif()
 # below) and Android its media session.
 if(WIN32)
     target_sources(scancore PRIVATE app/MediaControls_win.cpp)
-    target_link_libraries(scancore PRIVATE windowsapp)
+    # dwmapi: the main window stays cloaked until its first frame (main.cpp).
+    target_link_libraries(scancore PRIVATE windowsapp dwmapi)
 elseif(APPLE AND NOT IOS)
     enable_language(OBJCXX)
     target_sources(scancore PRIVATE app/MediaControls_mac.mm)

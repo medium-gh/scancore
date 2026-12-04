@@ -25,8 +25,55 @@
 #include <QJniObject>
 #include <QtCore/qnativeinterface.h>
 #endif
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#endif
 
 namespace sc {
+
+#ifdef Q_OS_WIN
+namespace {
+// The installer's record of SCANCORE, for everyone (HKLM) or for this user.
+const wchar_t kUninstallKey[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{6B0C7E9E-2D51-4C1B-9E1B-5C0A3E2D7F41}_is1";
+
+// One of its values, read without creating the key: QSettings creates a
+// key it opens, and 2.20 left an empty one for this user that way, which
+// the installer counts as a second install (and asks which to update).
+QString installValue(HKEY root, const wchar_t *name) {
+    DWORD size = 0;
+    if (RegGetValueW(root, kUninstallKey, name, RRF_RT_REG_SZ, nullptr, nullptr, &size) != ERROR_SUCCESS || size == 0)
+        return {};
+    std::wstring buffer(size / sizeof(wchar_t), L'\0');
+    if (RegGetValueW(root, kUninstallKey, name, RRF_RT_REG_SZ, nullptr, buffer.data(), &size) != ERROR_SUCCESS)
+        return {};
+    return QString::fromWCharArray(buffer.c_str());
+}
+
+// That empty key, removed: it holds nothing (no values, no subkeys).
+void removeEmptyRecord(HKEY root) {
+    HKEY key = nullptr;
+    if (RegOpenKeyExW(root, kUninstallKey, 0, KEY_READ, &key) != ERROR_SUCCESS)
+        return;
+    DWORD subkeys = 0, values = 0;
+    const bool empty = RegQueryInfoKeyW(key, nullptr, nullptr, nullptr, &subkeys, nullptr, nullptr, &values, nullptr,
+                                        nullptr, nullptr, nullptr) == ERROR_SUCCESS
+        && subkeys == 0 && values == 0;
+    RegCloseKey(key);
+    if (empty)
+        RegDeleteKeyW(root, kUninstallKey);
+}
+
+QString folderOf(const QString &location) {
+    return QDir::cleanPath(QDir::fromNativeSeparators(location)).toLower();
+}
+} // namespace
+#endif
 
 namespace {
 const QUrl kLatest(QStringLiteral("https://api.github.com/repos/medium-gh/scancore/releases/latest"));
@@ -137,18 +184,16 @@ void Updater::findOtherInstall() {
 #ifdef Q_OS_WIN
     // The installer's own records, for everyone and for this user: one
     // install each at most, in whichever folder it went to.
+    removeEmptyRecord(HKEY_CURRENT_USER);
     const auto here = QDir::cleanPath(QCoreApplication::applicationDirPath()).toLower();
     const auto running = QVersionNumber::fromString(QCoreApplication::applicationVersion());
     QString best, bestVersion;
-    for (const auto *root : {"HKEY_LOCAL_MACHINE", "HKEY_CURRENT_USER"}) {
-        QSettings key(QLatin1String(root) +
-                          QStringLiteral("\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{6B0C7E9E-2D51-4C1B-9E1B-5C0A3E2D7F41}_is1"),
-                      QSettings::Registry64Format);
-        const auto location = key.value(QStringLiteral("InstallLocation")).toString();
+    for (const auto root : {HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER}) {
+        const auto location = installValue(root, L"InstallLocation");
         if (location.isEmpty())
             continue;
         const auto folder = QDir::cleanPath(QDir::fromNativeSeparators(location));
-        const auto version = key.value(QStringLiteral("DisplayVersion")).toString();
+        const auto version = installValue(root, L"DisplayVersion");
         const auto exe = folder + QStringLiteral("/scancore.exe");
         if (folder.toLower() == here || !QFileInfo::exists(exe))
             continue;
@@ -355,10 +400,18 @@ void Updater::install() {
     }
     // Silent the first time. When that did not take, the installer shows
     // itself, so its prompts and any error are seen.
-    const QStringList arguments = m_retrying
+    QStringList arguments = m_retrying
         ? QStringList{QStringLiteral("/CLOSEAPPLICATIONS"), QStringLiteral("/NORESTART")}
         : QStringList{QStringLiteral("/SILENT"), QStringLiteral("/SUPPRESSMSGBOXES"), QStringLiteral("/NORESTART"),
                       QStringLiteral("/CLOSEAPPLICATIONS")};
+    // The copy that is running is the one updated: installed for everyone or
+    // for this user, as the installer's records say of this folder. Left to
+    // itself the installer guesses, or asks, when both are recorded.
+    const auto here = folderOf(QCoreApplication::applicationDirPath());
+    if (folderOf(installValue(HKEY_LOCAL_MACHINE, L"InstallLocation")) == here)
+        arguments << QStringLiteral("/ALLUSERS");
+    else if (folderOf(installValue(HKEY_CURRENT_USER, L"InstallLocation")) == here)
+        arguments << QStringLiteral("/CURRENTUSER");
     startProgram(path, arguments,
                  [this](bool started) {
                      starting = false;

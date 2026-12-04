@@ -137,29 +137,73 @@ begin
     Root := HKLM
   else
     Exit;
-  if not RegQueryStringValue(Root, UninstallKey, 'InstallLocation', Location) or (Location = '') then
+  if not RegKeyExists(Root, UninstallKey) then
     Exit;
-  if CompareText(RemoveBackslashUnlessRoot(Location), RemoveBackslashUnlessRoot(ExpandConstant('{app}'))) = 0 then
+  if not RegQueryStringValue(Root, UninstallKey, 'InstallLocation', Location) then
+    Location := '';
+  if (Location <> '') and (CompareText(RemoveBackslashUnlessRoot(Location), RemoveBackslashUnlessRoot(ExpandConstant('{app}'))) = 0) then
     Exit;
+  if not RegQueryStringValue(Root, UninstallKey, 'UninstallString', Uninstaller) then
+    Uninstaller := '';
+  Uninstaller := RemoveQuotes(Uninstaller);
+  // A record of a copy that is not there (an empty key 2.20 left, a folder
+  // deleted by hand): only the record goes, so it is not taken for an
+  // install again.
+  if (Location = '') or not FileExists(AddBackslash(Location) + 'scancore.exe') or (Uninstaller = '') or not FileExists(Uninstaller) then begin
+    Log('Removing the record of a copy of SCANCORE that is not there: ' + Location);
+    RegDeleteKeyIncludingSubkeys(Root, UninstallKey);
+    Exit;
+  end;
   if not RegQueryStringValue(Root, UninstallKey, 'DisplayVersion', Version) then
     Version := '0';
   if not NotNewer(Version, '{#AppVersion}') then
-    Exit;
-  if not RegQueryStringValue(Root, UninstallKey, 'UninstallString', Uninstaller) then
-    Exit;
-  Uninstaller := RemoveQuotes(Uninstaller);
-  if not FileExists(Uninstaller) then
     Exit;
   Log('Removing the other copy of SCANCORE ' + Version + ' in ' + Location);
   if not Exec(Uninstaller, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, Code) then
     Log('Could not start its uninstaller');
 end;
 
+// What the copy being replaced deployed goes before the new files come:
+// a file an older version left that this one no longer ships (an old Qt
+// plugin, a renamed library) can keep SCANCORE from starting. Only in a
+// folder with scancore.exe in it, and only what SCANCORE puts there; your
+// library and settings are in AppData, not here.
+procedure ClearOldFiles;
+var
+  App, Names, Name: String;
+  Comma: Integer;
+begin
+  App := RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
+  if not FileExists(App + '\scancore.exe') then
+    Exit;
+  Log('Clearing the files of the copy being replaced in ' + App);
+  Names := 'generic,iconengines,imageformats,multimedia,networkinformation,platforms,plugins,position,qml,qmltooling,'
+    + 'resources,sqldrivers,styles,texttospeech,tls,translations,webview,licenses,';
+  while Names <> '' do begin
+    Comma := Pos(',', Names);
+    Name := Copy(Names, 1, Comma - 1);
+    Delete(Names, 1, Comma);
+    if DirExists(App + '\' + Name) then
+      DelTree(App + '\' + Name, True, True, True);
+  end;
+  // The libraries SCANCORE ships, by name.
+  Names := 'Qt6*.dll,av*.dll,sw*.dll,lib*.dll,icu*.dll,d3dcompiler*.dll,dx*.dll,opengl32sw.dll,msvcp*.dll,'
+    + 'vcruntime*.dll,concrt*.dll,';
+  while Names <> '' do begin
+    Comma := Pos(',', Names);
+    Name := Copy(Names, 1, Comma - 1);
+    Delete(Names, 1, Comma);
+    DelTree(App + '\' + Name, False, True, False);
+  end;
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
 // /DOldInstaller (packaging/windows/test-update.ps1) builds it as installers
-// were before 3.0, without this step.
+// were before 3.0, without these steps.
 #ifndef OldInstaller
+  if CurStep = ssInstall then
+    ClearOldFiles;
   if CurStep = ssPostInstall then
     RemoveOtherCopy;
 #endif

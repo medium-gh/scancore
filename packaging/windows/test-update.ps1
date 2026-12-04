@@ -31,12 +31,20 @@ function Run($exe, [string[]]$arguments) {
     if ($p.ExitCode) { throw "$exe $arguments exited with $($p.ExitCode)" }
 }
 function Install($mode) { Run $old @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', $mode) }
-# Exactly what Updater::install passes the first time.
-function Update { Run $new @('/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', "/LOG=$work\update.log") }
+# What Updater::install passes the first time: before 3.0 nothing more,
+# since 3.0 the mode of the copy that is running.
+function Update([string]$mode) {
+    $arguments = @('/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', "/LOG=$work\update.log")
+    if ($mode) { $arguments += $mode }
+    Run $new $arguments
+}
 function RemoveAll {
     foreach ($hive in 'HKEY_LOCAL_MACHINE', 'HKEY_CURRENT_USER') {
         $r = Record $hive
-        if ($r -and $r.UninstallString) { Run ($r.UninstallString.Trim('"')) @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') }
+        if ($r -and $r.UninstallString -and (Test-Path ($r.UninstallString.Trim('"')))) {
+            Run ($r.UninstallString.Trim('"')) @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART')
+        }
+        Remove-Item "Registry::$hive\$key" -Recurse -Force -ErrorAction SilentlyContinue
     }
     Start-Sleep -Seconds 2
 }
@@ -84,4 +92,53 @@ Install '/ALLUSERS'
 Update
 Expect 'the copy for everyone is updated' ((Record 'HKEY_LOCAL_MACHINE').DisplayVersion -eq $Version)
 Expect 'nothing is installed for you' (-not ((Record 'HKEY_CURRENT_USER').InstallLocation))
+RemoveAll
+
+# Both installed, and 3.0 updating the copy for this user: that one is updated.
+Install '/ALLUSERS'
+Install '/CURRENTUSER'
+Update '/CURRENTUSER'
+Expect 'the copy for you, which ran, is updated' ((Record 'HKEY_CURRENT_USER').DisplayVersion -eq $Version)
+RemoveAll
+
+# A broken copy: files an older version left behind. They are cleared, what
+# SCANCORE did not put there stays, and the copy is whole again.
+Install '/ALLUSERS'
+$folder = (Record 'HKEY_LOCAL_MACHINE').InstallLocation
+New-Item -ItemType Directory -Force "$folder\qml\Old" | Out-Null
+Set-Content "$folder\qml\Old\qmldir" 'module Old'
+Set-Content "$folder\Qt6Old.dll" 'old'
+Set-Content "$folder\notes.txt" 'yours'
+Update
+Expect 'files the old copy left are cleared' ((-not (Test-Path "$folder\qml\Old")) -and (-not (Test-Path "$folder\Qt6Old.dll")))
+Expect 'other files stay' (Test-Path "$folder\notes.txt")
+Expect 'the copy is whole' ((Test-Path "$folder\scancore.exe") -and ((Record 'HKEY_LOCAL_MACHINE').DisplayVersion -eq $Version))
+Remove-Item "$folder\notes.txt"
+RemoveAll
+
+# The folder deleted by hand, its record left: installed there again.
+Install '/ALLUSERS'
+$folder = (Record 'HKEY_LOCAL_MACHINE').InstallLocation
+Remove-Item -Recurse -Force $folder
+Update
+Expect 'installed again where it was' ((Test-Path "$folder\scancore.exe") -and ((Record 'HKEY_LOCAL_MACHINE').DisplayVersion -eq $Version))
+RemoveAll
+
+# The empty record 2.20 left for this user, beside a copy for everyone.
+Install '/ALLUSERS'
+New-Item -Force "Registry::HKEY_CURRENT_USER\$key" | Out-Null
+Update
+Expect 'the copy for everyone is updated' ((Record 'HKEY_LOCAL_MACHINE').DisplayVersion -eq $Version)
+Expect 'the empty record is gone' (-not (Test-Path "Registry::HKEY_CURRENT_USER\$key"))
+RemoveAll
+
+# A record for this user of a folder that is gone.
+Install '/ALLUSERS'
+New-Item -Force "Registry::HKEY_CURRENT_USER\$key" | Out-Null
+New-ItemProperty "Registry::HKEY_CURRENT_USER\$key" -Name InstallLocation -Value "$work\gone\" | Out-Null
+New-ItemProperty "Registry::HKEY_CURRENT_USER\$key" -Name UninstallString -Value "`"$work\gone\unins000.exe`"" | Out-Null
+New-ItemProperty "Registry::HKEY_CURRENT_USER\$key" -Name DisplayVersion -Value '1.0.0' | Out-Null
+Update
+Expect 'the copy for everyone is updated' ((Record 'HKEY_LOCAL_MACHINE').DisplayVersion -eq $Version)
+Expect 'the record of the missing copy is gone' (-not (Test-Path "Registry::HKEY_CURRENT_USER\$key"))
 RemoveAll

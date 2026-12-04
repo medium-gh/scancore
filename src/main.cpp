@@ -49,6 +49,16 @@
 #ifdef Q_OS_ANDROID
 #include <QtCore/private/qandroidextras_p.h>
 #endif
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#include <dwmapi.h>
+#endif
 #include <QCryptographicHash>
 #if defined(Q_OS_ANDROID)
 #include <unistd.h>
@@ -609,6 +619,25 @@ int main(int argc, char *argv[]) {
     if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first())) {
         QObject::connect(window, &QQuickWindow::frameSwapped, window, [] { startStep("first frame"); },
                          Qt::SingleShotConnection);
+#ifdef Q_OS_WIN
+        // A new window is white until its first frame is drawn, half a second
+        // or so: Main.qml leaves it hidden, and it is shown cloaked (there and
+        // drawing, but not on screen) until that frame, so it appears as it
+        // looks.
+        if (!window->isVisible()) {
+            const auto hwnd = reinterpret_cast<HWND>(window->winId());
+            BOOL cloak = TRUE;
+            DwmSetWindowAttribute(hwnd, DWMWA_CLOAK, &cloak, sizeof(cloak));
+            const auto uncloak = [hwnd] {
+                BOOL off = FALSE;
+                DwmSetWindowAttribute(hwnd, DWMWA_CLOAK, &off, sizeof(off));
+            };
+            QObject::connect(window, &QQuickWindow::frameSwapped, window, uncloak, Qt::SingleShotConnection);
+            // Whatever happens to that frame, the window is not kept away.
+            QTimer::singleShot(3000, window, uncloak);
+            window->setVisible(true);
+        }
+#endif
         Profiler::instance()->attach(window);
         QObject::connect(appState, &App::activateRequested, window, [window] {
             if (window->visibility() == QWindow::Hidden || window->visibility() == QWindow::Minimized)

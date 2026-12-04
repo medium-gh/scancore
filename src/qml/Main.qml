@@ -10,7 +10,9 @@ ApplicationWindow {
     height: 860
     minimumWidth: 360
     minimumHeight: 560
-    visible: true
+    // On Windows main.cpp shows it once its first frame is ready, so it does
+    // not open white.
+    visible: Qt.platform.os !== "windows"
     title: "SCANCORE"
     // Clear only when the window has an alpha channel to show through.
     color: Customize.translucentWindow ? "transparent" : Theme.base

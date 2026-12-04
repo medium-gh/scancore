@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SCANCORE's window before its first frame: its own dark background
+         instead of the phone theme's white, and system bars SCANCORE draws
+         under (its theme's colour shows there, not the theme's grey). -->
+    <style name="ScancoreTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/scancore_window</item>
+        <item name="android:colorBackground">@color/scancore_window</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="scancore_window">#0c0c0d</color>
+</resources>
