@@ -95,8 +95,11 @@ publish)
         gh run watch "$run" --exit-status --interval 60 > /dev/null || die "$workflow run $run failed: gh run view $run --log-failed"
         echo "$workflow run $run passed."
     done
-    git tag -a "v$version" -m "SCANCORE $version"
-    git push --atomic origin HEAD:refs/heads/main "refs/tags/v$version"
+    # The commit that was tested is the one tagged: a commit made here while
+    # the build ran stops the release instead of going out untested.
+    [ "$(git rev-parse HEAD)" = "$sha" ] || die "main moved to $(git rev-parse --short HEAD) during the test build of ${sha:0:7}: nothing tagged"
+    git tag -a "v$version" -m "SCANCORE $version" "$sha"
+    git push --atomic origin "$sha:refs/heads/main" "refs/tags/v$version"
     echo "Tagged v$version: release.yml publishes test build $run's packages."
     ;;
 *)
