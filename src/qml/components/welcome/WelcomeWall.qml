@@ -47,6 +47,7 @@ Item {
                             width: wall.coverWidth
                             height: wall.coverHeight
                             seed: column.index * 5 + index * 7
+                            plain: true
                             source: wall.covers ? wall.covers.pick(seed) : ""
                         }
                     }

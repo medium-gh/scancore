@@ -2,7 +2,9 @@ import QtQuick
 import Scancore
 
 // Covers for the welcome: Comick's most followed series rated safe and
-// AniList's trending anime, asked for as the welcome opens. The last ones
+// AniList's trending anime, asked for as the welcome opens. Two dozen of
+// each at the size a wall seat needs (AniList's large, not its extra
+// large), so the wall fills in seconds, not as eighty big images trickle in. The last ones
 // that came are kept (setting "welcomeCovers"), so the welcome has covers
 // at once the next time, even offline; a list that fails is asked again,
 // three times, waiting longer each time. Until any come, the welcome draws
@@ -40,15 +42,15 @@ Item {
         const out = []
         for (const it of comicTask.result.comics || [])
             if (it.cover && !it.adult) out.push(it.cover)
-        return out.slice(0, 40)
+        return out.slice(0, 24)
     }
     readonly property var freshAnime: {
         if (!animeTask || !animeTask.ok) return []
         const out = [], seen = new Set()
         for (const key of ["trending", "popular", "top"])
             for (const it of animeTask.result[key] || [])
-                if (it && it.cover && !it.isAdult && !seen.has(it.cover)) { seen.add(it.cover); out.push(it.cover) }
-        return out.slice(0, 40)
+                if (it && it.cover && !it.isAdult && !seen.has(it.cover)) { seen.add(it.cover); out.push(it.coverSmall || it.cover) }
+        return out.slice(0, 24)
     }
     readonly property var comics: freshComics.length ? freshComics : (kept.comics || [])
     readonly property var anime: freshAnime.length ? freshAnime : (kept.anime || [])
