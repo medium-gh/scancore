@@ -1216,6 +1216,74 @@
             <source>Mark as watched</source>
             <translation>标记为已看</translation>
         </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 小时</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1 小时 %2 分钟</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 分钟</translation>
+        </message>
+        <message>
+            <source>Watched for %1</source>
+            <translation>已观看 %1</translation>
+        </message>
+        <message>
+            <source>%1 to catch up</source>
+            <translation>还需 %1 追上</translation>
+        </message>
+        <message>
+            <source>Pick from here</source>
+            <translation>从这里开始选</translation>
+        </message>
+        <message>
+            <source>Everything not downloaded (%1)</source>
+            <translation>所有未下载的 (%1)</translation>
+        </message>
+        <message>
+            <source>Choose episodes…</source>
+            <translation>选择剧集…</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>Select episodes</source>
+            <translation>选择剧集</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>点按选择 · 长按选择范围</translation>
+        </message>
+        <message>
+            <source>%1 picked</source>
+            <translation>已选 %1 个</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>全部</translation>
+        </message>
+        <message>
+            <source>Unwatched</source>
+            <translation>未观看</translation>
+        </message>
+        <message>
+            <source>Not downloaded</source>
+            <translation>未下载</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>无</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>删除下载</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -2660,6 +2728,46 @@
             <source>This page…</source>
             <translation>此页…</translation>
         </message>
+        <message>
+            <source>Hide this picture everywhere</source>
+            <translation>在所有地方隐藏此图片</translation>
+        </message>
+        <message>
+            <source>Erase part of it…</source>
+            <translation>擦除其中一部分…</translation>
+        </message>
+        <message>
+            <source>Hidden wherever it shows up. Settings → Reading lists what is hidden.</source>
+            <translation>在出现的所有地方隐藏。设置 → 阅读 中列出已隐藏的内容。</translation>
+        </message>
+        <message>
+            <source>Erased wherever this picture shows up.</source>
+            <translation>已在此图片出现的所有地方擦除。</translation>
+        </message>
+        <message>
+            <source>1 part</source>
+            <translation>1 处</translation>
+        </message>
+        <message>
+            <source>%1 parts</source>
+            <translation>%1 处</translation>
+        </message>
+        <message>
+            <source>Drag over what to erase</source>
+            <translation>拖过要擦除的部分</translation>
+        </message>
+        <message>
+            <source>Undo</source>
+            <translation>撤销</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>Erase</source>
+            <translation>擦除</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -2854,6 +2962,22 @@
         <message>
             <source>Where to search</source>
             <translation>搜索范围</translation>
+        </message>
+        <message>
+            <source>For you</source>
+            <translation>为你推荐</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>类似 %1</translation>
+        </message>
+        <message>
+            <source>1 source</source>
+            <translation>1 个来源</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 个来源</translation>
         </message>
     </context>
     <context>
@@ -3638,6 +3762,10 @@
         <message>
             <source>More</source>
             <translation>更多</translation>
+        </message>
+        <message>
+            <source>Give a title or frame…</source>
+            <translation>授予称号或头像框…</translation>
         </message>
     </context>
     <context>
@@ -7397,6 +7525,10 @@
             <source>Everyday keys</source>
             <translation>日常按键</translation>
         </message>
+        <message>
+            <source>Run on into the next chapter</source>
+            <translation>接着读下一章</translation>
+        </message>
     </context>
     <context>
         <name>NovelsPage</name>
@@ -7555,6 +7687,22 @@
         <message>
             <source>Where to search</source>
             <translation>搜索范围</translation>
+        </message>
+        <message>
+            <source>For you</source>
+            <translation>为你推荐</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>类似 %1</translation>
+        </message>
+        <message>
+            <source>1 source</source>
+            <translation>1 个来源</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 个来源</translation>
         </message>
     </context>
     <context>
@@ -8313,6 +8461,10 @@
         <message>
             <source>Not signed in</source>
             <translation>未登录</translation>
+        </message>
+        <message>
+            <source>Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.</source>
+            <translation>阅读和观看内容来自扩展。在此粘贴仓库链接，或稍后在扩展页面添加。</translation>
         </message>
     </context>
     <context>
@@ -9682,6 +9834,50 @@
             <source>Hold a finger or the mouse on the page to see it twice as big until you let go, for small dialogue and notes in the margins. When off, holding a page opens its menu: copy, save or share it.</source>
             <translation>在页面上按住手指或鼠标，松开前页面放大两倍，适合小字对白和页边注释。关闭时，长按页面会打开它的菜单：复制、保存或分享。</translation>
         </message>
+        <message>
+            <source>Hidden and erased pictures</source>
+            <translation>已隐藏和擦除的图片</translation>
+        </message>
+        <message>
+            <source>Hidden or partly erased wherever they show up. Show one whole again by picking it.</source>
+            <translation>在出现的所有地方隐藏或部分擦除。选择一张即可重新完整显示。</translation>
+        </message>
+        <message>
+            <source>A page's menu (long press or right click) hides a picture, such as an ad or a group's banner, in every chapter, or erases part of it.</source>
+            <translation>页面菜单（长按或右键）可在所有章节隐藏某张图片，例如广告或汉化组横幅，或擦除其中一部分。</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>关闭</translation>
+        </message>
+        <message>
+            <source>Show %1</source>
+            <translation>显示 %1 张</translation>
+        </message>
+        <message>
+            <source>Hidden</source>
+            <translation>已隐藏</translation>
+        </message>
+        <message>
+            <source>1 part erased</source>
+            <translation>已擦除 1 处</translation>
+        </message>
+        <message>
+            <source>%1 parts erased</source>
+            <translation>已擦除 %1 处</translation>
+        </message>
+        <message>
+            <source>Show whole</source>
+            <translation>完整显示</translation>
+        </message>
+        <message>
+            <source>Keep scrolling to go on reading, no button to press.</source>
+            <translation>继续滚动即可接着读，无需按按钮。</translation>
+        </message>
+        <message>
+            <source>Chapters from a source in another language open translated. The reader's Translate button decides for each series.</source>
+            <translation>来自其他语言来源的章节会以译文打开。阅读器的翻译按钮可逐部作品决定。</translation>
+        </message>
     </context>
     <context>
         <name>RecentSearches</name>
@@ -10790,6 +10986,70 @@
             <source>View</source>
             <translation>查看</translation>
         </message>
+        <message>
+            <source>You might also like</source>
+            <translation>你可能也喜欢</translation>
+        </message>
+        <message>
+            <source>Download chapters</source>
+            <translation>下载章节</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>点按选择 · 长按选择范围</translation>
+        </message>
+        <message>
+            <source>Not downloaded</source>
+            <translation>未下载</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>无</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 小时</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1 小时 %2 分钟</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 分钟</translation>
+        </message>
+        <message>
+            <source>Read for %1</source>
+            <translation>已阅读 %1</translation>
+        </message>
+        <message>
+            <source>about %1 a chapter</source>
+            <translation>每章约 %1</translation>
+        </message>
+        <message>
+            <source>%1 to catch up</source>
+            <translation>还需 %1 追上</translation>
+        </message>
+        <message>
+            <source>Next %1 unread</source>
+            <translation>接下来 %1 章未读</translation>
+        </message>
+        <message>
+            <source>All %1 unread</source>
+            <translation>全部 %1 章未读</translation>
+        </message>
+        <message>
+            <source>Everything not downloaded (%1)</source>
+            <translation>所有未下载的 (%1)</translation>
+        </message>
+        <message>
+            <source>Choose chapters…</source>
+            <translation>选择章节…</translation>
+        </message>
+        <message>
+            <source>Pick from here</source>
+            <translation>从这里开始选</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11803,6 +12063,14 @@
         <message>
             <source>Extensions come from repositories you add. SCANCORE has none of its own.</source>
             <translation>扩展来自你添加的仓库。SCANCORE 没有自己的仓库。</translation>
+        </message>
+        <message>
+            <source>Pick them from “More sources” on the Novels page; pasted book links from any of them open directly.</source>
+            <translation>在小说页面的“更多来源”中选择；粘贴其中任意来源的书籍链接即可直接打开。</translation>
+        </message>
+        <message>
+            <source>Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.</source>
+            <translation>将专用的 Python 副本和爬虫（约 400 MB）下载到应用的数据文件夹。</translation>
         </message>
     </context>
     <context>
@@ -13251,6 +13519,18 @@
             <source>Open in a new window</source>
             <translation>在新窗口中打开</translation>
         </message>
+        <message>
+            <source>Add an anime extension to watch.</source>
+            <translation>添加一个动漫扩展即可观看。</translation>
+        </message>
+        <message>
+            <source>Pick an extension to watch from.</source>
+            <translation>选择一个用于观看的扩展。</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>扩展</translation>
+        </message>
     </context>
     <context>
         <name>WelcomePreview</name>
@@ -14275,6 +14555,10 @@
             <source>Remove</source>
             <translation>移除</translation>
         </message>
+        <message>
+            <source>Not interested</source>
+            <translation>不感兴趣</translation>
+        </message>
     </context>
     <context>
         <name>RetroMusic</name>
@@ -14649,6 +14933,43 @@
         <message>
             <source>Pass the site&apos;s browser check</source>
             <translation>通过该网站的浏览器检查</translation>
+        </message>
+    </context>
+    <context>
+        <name>HiddenPicture</name>
+        <message>
+            <source>Hidden picture</source>
+            <translation>已隐藏的图片</translation>
+        </message>
+        <message>
+            <source>Show</source>
+            <translation>显示</translation>
+        </message>
+    </context>
+    <context>
+        <name>LanguagePicker</name>
+        <message>
+            <source>Search languages</source>
+            <translation>搜索语言</translation>
+        </message>
+        <message>
+            <source>Show the original</source>
+            <translation>显示原文</translation>
+        </message>
+        <message>
+            <source>No language called “%1”</source>
+            <translation>没有名为“%1”的语言</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>无法在这台电脑上将%1翻译为%2。</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>要将%1翻译为%2，请在 设置 → 阅读 → 在这台电脑上翻译 中下载%1。</translation>
         </message>
     </context>
 </TS>

@@ -1216,6 +1216,74 @@
             <source>Mark as watched</source>
             <translation>Markahang napanood</translation>
         </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 oras</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1 oras %2 min</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 min</translation>
+        </message>
+        <message>
+            <source>Watched for %1</source>
+            <translation>Napanood nang %1</translation>
+        </message>
+        <message>
+            <source>%1 to catch up</source>
+            <translation>%1 para makahabol</translation>
+        </message>
+        <message>
+            <source>Pick from here</source>
+            <translation>Pumili mula rito</translation>
+        </message>
+        <message>
+            <source>Everything not downloaded (%1)</source>
+            <translation>Lahat ng hindi pa na-download (%1)</translation>
+        </message>
+        <message>
+            <source>Choose episodes…</source>
+            <translation>Pumili ng mga episode…</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Kanselahin</translation>
+        </message>
+        <message>
+            <source>Select episodes</source>
+            <translation>Piliin ang mga episode</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>I-tap para pumili · pindutin nang matagal para sa saklaw</translation>
+        </message>
+        <message>
+            <source>%1 picked</source>
+            <translation>%1 ang napili</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Lahat</translation>
+        </message>
+        <message>
+            <source>Unwatched</source>
+            <translation>Hindi pa napapanood</translation>
+        </message>
+        <message>
+            <source>Not downloaded</source>
+            <translation>Hindi pa na-download</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Wala</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>Alisin ang mga download</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -2660,6 +2728,46 @@
             <source>This page…</source>
             <translation>Ang pahinang ito…</translation>
         </message>
+        <message>
+            <source>Hide this picture everywhere</source>
+            <translation>Itago ang larawang ito saanman</translation>
+        </message>
+        <message>
+            <source>Erase part of it…</source>
+            <translation>Burahin ang bahagi nito…</translation>
+        </message>
+        <message>
+            <source>Hidden wherever it shows up. Settings → Reading lists what is hidden.</source>
+            <translation>Nakatago saanman ito lumabas. Nasa Settings → Pagbabasa ang listahan ng nakatago.</translation>
+        </message>
+        <message>
+            <source>Erased wherever this picture shows up.</source>
+            <translation>Nabura saanman lumabas ang larawang ito.</translation>
+        </message>
+        <message>
+            <source>1 part</source>
+            <translation>1 bahagi</translation>
+        </message>
+        <message>
+            <source>%1 parts</source>
+            <translation>%1 bahagi</translation>
+        </message>
+        <message>
+            <source>Drag over what to erase</source>
+            <translation>I-drag sa ibabaw ng buburahin</translation>
+        </message>
+        <message>
+            <source>Undo</source>
+            <translation>I-undo</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Kanselahin</translation>
+        </message>
+        <message>
+            <source>Erase</source>
+            <translation>Burahin</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -2854,6 +2962,22 @@
         <message>
             <source>Where to search</source>
             <translation>Saan maghahanap</translation>
+        </message>
+        <message>
+            <source>For you</source>
+            <translation>Para sa iyo</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>Tulad ng %1</translation>
+        </message>
+        <message>
+            <source>1 source</source>
+            <translation>1 source</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 source</translation>
         </message>
     </context>
     <context>
@@ -3638,6 +3762,10 @@
         <message>
             <source>More</source>
             <translation>Iba pa</translation>
+        </message>
+        <message>
+            <source>Give a title or frame…</source>
+            <translation>Magbigay ng titulo o frame…</translation>
         </message>
     </context>
     <context>
@@ -7389,6 +7517,10 @@
             <source>Everyday keys</source>
             <translation>Mga karaniwang key</translation>
         </message>
+        <message>
+            <source>Run on into the next chapter</source>
+            <translation>Tuloy-tuloy sa susunod na kabanata</translation>
+        </message>
     </context>
     <context>
         <name>NovelsPage</name>
@@ -7547,6 +7679,22 @@
         <message>
             <source>Where to search</source>
             <translation>Saan maghahanap</translation>
+        </message>
+        <message>
+            <source>For you</source>
+            <translation>Para sa iyo</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>Tulad ng %1</translation>
+        </message>
+        <message>
+            <source>1 source</source>
+            <translation>1 source</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 source</translation>
         </message>
     </context>
     <context>
@@ -8305,6 +8453,10 @@
         <message>
             <source>Not signed in</source>
             <translation>Hindi naka-sign in</translation>
+        </message>
+        <message>
+            <source>Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.</source>
+            <translation>Galing sa mga extension ang pagbabasa at panonood. I-paste dito ang link ng repository, o magdagdag mamaya sa pahina ng Extensions.</translation>
         </message>
     </context>
     <context>
@@ -9674,6 +9826,50 @@
             <source>Hold a finger or the mouse on the page to see it twice as big until you let go, for small dialogue and notes in the margins. When off, holding a page opens its menu: copy, save or share it.</source>
             <translation>Pindutin nang matagal ang pahina gamit ang daliri o mouse para makita itong doble ang laki hanggang bitawan mo, para sa maliliit na usapan at tala sa gilid. Kapag naka-off, ang matagal na pagpindot sa pahina ay magbubukas ng menu nito: kopyahin, i-save o ibahagi.</translation>
         </message>
+        <message>
+            <source>Hidden and erased pictures</source>
+            <translation>Mga nakatago at binurang larawan</translation>
+        </message>
+        <message>
+            <source>Hidden or partly erased wherever they show up. Show one whole again by picking it.</source>
+            <translation>Nakatago o bahagyang binura saanman lumabas. Pumili ng isa para ipakita ulit nang buo.</translation>
+        </message>
+        <message>
+            <source>A page's menu (long press or right click) hides a picture, such as an ad or a group's banner, in every chapter, or erases part of it.</source>
+            <translation>Ang menu ng pahina (pindutin nang matagal o right click) ay nagtatago ng larawan, gaya ng ad o banner ng grupo, sa bawat kabanata, o nagbubura ng bahagi nito.</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Isara</translation>
+        </message>
+        <message>
+            <source>Show %1</source>
+            <translation>Ipakita ang %1</translation>
+        </message>
+        <message>
+            <source>Hidden</source>
+            <translation>Nakatago</translation>
+        </message>
+        <message>
+            <source>1 part erased</source>
+            <translation>1 bahaging binura</translation>
+        </message>
+        <message>
+            <source>%1 parts erased</source>
+            <translation>%1 bahaging binura</translation>
+        </message>
+        <message>
+            <source>Show whole</source>
+            <translation>Ipakita nang buo</translation>
+        </message>
+        <message>
+            <source>Keep scrolling to go on reading, no button to press.</source>
+            <translation>Mag-scroll lang para magpatuloy sa pagbabasa, walang pipindutin.</translation>
+        </message>
+        <message>
+            <source>Chapters from a source in another language open translated. The reader's Translate button decides for each series.</source>
+            <translation>Bukas nang naisalin ang mga kabanata mula sa source na ibang wika. Ang Translate button ng reader ang nagpapasya para sa bawat serye.</translation>
+        </message>
     </context>
     <context>
         <name>RecentSearches</name>
@@ -10775,6 +10971,70 @@
             <source>View</source>
             <translation>Tingnan</translation>
         </message>
+        <message>
+            <source>You might also like</source>
+            <translation>Baka magustuhan mo rin</translation>
+        </message>
+        <message>
+            <source>Download chapters</source>
+            <translation>I-download ang mga kabanata</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>I-tap para pumili · pindutin nang matagal para sa saklaw</translation>
+        </message>
+        <message>
+            <source>Not downloaded</source>
+            <translation>Hindi pa na-download</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Wala</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 oras</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1 oras %2 min</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 min</translation>
+        </message>
+        <message>
+            <source>Read for %1</source>
+            <translation>Nabasa nang %1</translation>
+        </message>
+        <message>
+            <source>about %1 a chapter</source>
+            <translation>mga %1 bawat kabanata</translation>
+        </message>
+        <message>
+            <source>%1 to catch up</source>
+            <translation>%1 para makahabol</translation>
+        </message>
+        <message>
+            <source>Next %1 unread</source>
+            <translation>Susunod na %1 hindi pa nababasa</translation>
+        </message>
+        <message>
+            <source>All %1 unread</source>
+            <translation>Lahat ng %1 hindi pa nababasa</translation>
+        </message>
+        <message>
+            <source>Everything not downloaded (%1)</source>
+            <translation>Lahat ng hindi pa na-download (%1)</translation>
+        </message>
+        <message>
+            <source>Choose chapters…</source>
+            <translation>Pumili ng mga kabanata…</translation>
+        </message>
+        <message>
+            <source>Pick from here</source>
+            <translation>Pumili mula rito</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11788,6 +12048,14 @@
         <message>
             <source>Extensions come from repositories you add. SCANCORE has none of its own.</source>
             <translation>Galing ang mga extension sa mga repository na idinagdag mo. Walang sariling repository ang SCANCORE.</translation>
+        </message>
+        <message>
+            <source>Pick them from “More sources” on the Novels page; pasted book links from any of them open directly.</source>
+            <translation>Piliin sila sa “Iba pang source” sa pahina ng Novels; direktang bumubukas ang mga na-paste na link ng libro mula sa alinman sa kanila.</translation>
+        </message>
+        <message>
+            <source>Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.</source>
+            <translation>Nagda-download ng sariling kopya ng Python at isang crawler (mga 400 MB) sa folder ng data ng app.</translation>
         </message>
     </context>
     <context>
@@ -13236,6 +13504,18 @@
             <source>Open in a new window</source>
             <translation>Buksan sa bagong window</translation>
         </message>
+        <message>
+            <source>Add an anime extension to watch.</source>
+            <translation>Magdagdag ng anime extension para manood.</translation>
+        </message>
+        <message>
+            <source>Pick an extension to watch from.</source>
+            <translation>Pumili ng extension na panonooran.</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>Mga extension</translation>
+        </message>
     </context>
     <context>
         <name>WelcomePreview</name>
@@ -14267,6 +14547,10 @@
             <source>Remove</source>
             <translation>Alisin</translation>
         </message>
+        <message>
+            <source>Not interested</source>
+            <translation>Hindi interesado</translation>
+        </message>
     </context>
     <context>
         <name>RetroMusic</name>
@@ -14641,6 +14925,43 @@
         <message>
             <source>Pass the site&apos;s browser check</source>
             <translation>Pumasa sa browser check ng site</translation>
+        </message>
+    </context>
+    <context>
+        <name>HiddenPicture</name>
+        <message>
+            <source>Hidden picture</source>
+            <translation>Nakatagong larawan</translation>
+        </message>
+        <message>
+            <source>Show</source>
+            <translation>Ipakita</translation>
+        </message>
+    </context>
+    <context>
+        <name>LanguagePicker</name>
+        <message>
+            <source>Search languages</source>
+            <translation>Maghanap ng wika</translation>
+        </message>
+        <message>
+            <source>Show the original</source>
+            <translation>Ipakita ang orihinal</translation>
+        </message>
+        <message>
+            <source>No language called “%1”</source>
+            <translation>Walang wikang “%1”</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>Hindi maisasalin ang %1 sa %2 sa computer na ito.</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>Para isalin ang %1 sa %2, i-download ang %1 sa Settings → Pagbabasa → Isalin sa computer na ito.</translation>
         </message>
     </context>
 </TS>

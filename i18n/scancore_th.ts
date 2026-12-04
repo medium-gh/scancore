@@ -1216,6 +1216,74 @@
             <source>Mark as watched</source>
             <translation>ทำเครื่องหมายว่าดูแล้ว</translation>
         </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 ชม.</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1 ชม. %2 นาที</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 นาที</translation>
+        </message>
+        <message>
+            <source>Watched for %1</source>
+            <translation>ดูไปแล้ว %1</translation>
+        </message>
+        <message>
+            <source>%1 to catch up</source>
+            <translation>อีก %1 จะตามทัน</translation>
+        </message>
+        <message>
+            <source>Pick from here</source>
+            <translation>เลือกจากตรงนี้</translation>
+        </message>
+        <message>
+            <source>Everything not downloaded (%1)</source>
+            <translation>ทุกอย่างที่ยังไม่ได้ดาวน์โหลด (%1)</translation>
+        </message>
+        <message>
+            <source>Choose episodes…</source>
+            <translation>เลือกตอน…</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>ยกเลิก</translation>
+        </message>
+        <message>
+            <source>Select episodes</source>
+            <translation>เลือกตอน</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>แตะเพื่อเลือก · กดค้างเพื่อเลือกช่วง</translation>
+        </message>
+        <message>
+            <source>%1 picked</source>
+            <translation>เลือก %1 รายการ</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>ทั้งหมด</translation>
+        </message>
+        <message>
+            <source>Unwatched</source>
+            <translation>ยังไม่ได้ดู</translation>
+        </message>
+        <message>
+            <source>Not downloaded</source>
+            <translation>ยังไม่ได้ดาวน์โหลด</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>ไม่มี</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>ลบที่ดาวน์โหลด</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -2660,6 +2728,46 @@
             <source>This page…</source>
             <translation>หน้านี้…</translation>
         </message>
+        <message>
+            <source>Hide this picture everywhere</source>
+            <translation>ซ่อนภาพนี้ทุกที่</translation>
+        </message>
+        <message>
+            <source>Erase part of it…</source>
+            <translation>ลบบางส่วน…</translation>
+        </message>
+        <message>
+            <source>Hidden wherever it shows up. Settings → Reading lists what is hidden.</source>
+            <translation>ซ่อนทุกที่ที่ปรากฏ ดูรายการที่ซ่อนได้ใน การตั้งค่า → การอ่าน</translation>
+        </message>
+        <message>
+            <source>Erased wherever this picture shows up.</source>
+            <translation>ลบแล้วทุกที่ที่ภาพนี้ปรากฏ</translation>
+        </message>
+        <message>
+            <source>1 part</source>
+            <translation>1 ส่วน</translation>
+        </message>
+        <message>
+            <source>%1 parts</source>
+            <translation>%1 ส่วน</translation>
+        </message>
+        <message>
+            <source>Drag over what to erase</source>
+            <translation>ลากทับส่วนที่จะลบ</translation>
+        </message>
+        <message>
+            <source>Undo</source>
+            <translation>เลิกทำ</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>ยกเลิก</translation>
+        </message>
+        <message>
+            <source>Erase</source>
+            <translation>ลบ</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -2854,6 +2962,22 @@
         <message>
             <source>Where to search</source>
             <translation>ค้นหาที่ไหน</translation>
+        </message>
+        <message>
+            <source>For you</source>
+            <translation>สำหรับคุณ</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>คล้าย %1</translation>
+        </message>
+        <message>
+            <source>1 source</source>
+            <translation>1 แหล่ง</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 แหล่ง</translation>
         </message>
     </context>
     <context>
@@ -3638,6 +3762,10 @@
         <message>
             <source>More</source>
             <translation>เพิ่มเติม</translation>
+        </message>
+        <message>
+            <source>Give a title or frame…</source>
+            <translation>มอบฉายาหรือกรอบ…</translation>
         </message>
     </context>
     <context>
@@ -7389,6 +7517,10 @@
             <source>Everyday keys</source>
             <translation>ปุ่มประจำ</translation>
         </message>
+        <message>
+            <source>Run on into the next chapter</source>
+            <translation>อ่านต่อไปตอนถัดไป</translation>
+        </message>
     </context>
     <context>
         <name>NovelsPage</name>
@@ -7547,6 +7679,22 @@
         <message>
             <source>Where to search</source>
             <translation>ค้นหาที่ไหน</translation>
+        </message>
+        <message>
+            <source>For you</source>
+            <translation>สำหรับคุณ</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>คล้าย %1</translation>
+        </message>
+        <message>
+            <source>1 source</source>
+            <translation>1 แหล่ง</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 แหล่ง</translation>
         </message>
     </context>
     <context>
@@ -8305,6 +8453,10 @@
         <message>
             <source>Not signed in</source>
             <translation>ยังไม่ได้ลงชื่อเข้าใช้</translation>
+        </message>
+        <message>
+            <source>Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.</source>
+            <translation>การอ่านและการดูมาจากส่วนขยาย วางลิงก์คลังที่นี่ หรือเพิ่มภายหลังในหน้าส่วนขยาย</translation>
         </message>
     </context>
     <context>
@@ -9674,6 +9826,50 @@
             <source>Hold a finger or the mouse on the page to see it twice as big until you let go, for small dialogue and notes in the margins. When off, holding a page opens its menu: copy, save or share it.</source>
             <translation>กดนิ้วหรือเมาส์ค้างไว้บนหน้าเพื่อดูใหญ่ขึ้นสองเท่าจนกว่าจะปล่อย สำหรับบทพูดตัวเล็กและโน้ตข้างหน้า เมื่อปิด การกดค้างที่หน้าจะเปิดเมนูของหน้านั้น: คัดลอก บันทึก หรือแชร์</translation>
         </message>
+        <message>
+            <source>Hidden and erased pictures</source>
+            <translation>ภาพที่ซ่อนและลบ</translation>
+        </message>
+        <message>
+            <source>Hidden or partly erased wherever they show up. Show one whole again by picking it.</source>
+            <translation>ซ่อนหรือลบบางส่วนทุกที่ที่ปรากฏ เลือกภาพเพื่อแสดงเต็มอีกครั้ง</translation>
+        </message>
+        <message>
+            <source>A page's menu (long press or right click) hides a picture, such as an ad or a group's banner, in every chapter, or erases part of it.</source>
+            <translation>เมนูของหน้า (กดค้างหรือคลิกขวา) ใช้ซ่อนภาพ เช่น โฆษณาหรือแบนเนอร์ของกลุ่ม ในทุกตอน หรือลบบางส่วนของภาพ</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>ปิด</translation>
+        </message>
+        <message>
+            <source>Show %1</source>
+            <translation>แสดง %1</translation>
+        </message>
+        <message>
+            <source>Hidden</source>
+            <translation>ซ่อนอยู่</translation>
+        </message>
+        <message>
+            <source>1 part erased</source>
+            <translation>ลบแล้ว 1 ส่วน</translation>
+        </message>
+        <message>
+            <source>%1 parts erased</source>
+            <translation>ลบแล้ว %1 ส่วน</translation>
+        </message>
+        <message>
+            <source>Show whole</source>
+            <translation>แสดงเต็ม</translation>
+        </message>
+        <message>
+            <source>Keep scrolling to go on reading, no button to press.</source>
+            <translation>เลื่อนต่อไปเรื่อย ๆ เพื่ออ่านต่อ ไม่ต้องกดปุ่ม</translation>
+        </message>
+        <message>
+            <source>Chapters from a source in another language open translated. The reader's Translate button decides for each series.</source>
+            <translation>ตอนจากแหล่งที่เป็นภาษาอื่นจะเปิดแบบแปลแล้ว ปุ่มแปลในตัวอ่านใช้กำหนดสำหรับแต่ละเรื่อง</translation>
+        </message>
     </context>
     <context>
         <name>RecentSearches</name>
@@ -10775,6 +10971,70 @@
             <source>View</source>
             <translation>ดู</translation>
         </message>
+        <message>
+            <source>You might also like</source>
+            <translation>คุณอาจชอบ</translation>
+        </message>
+        <message>
+            <source>Download chapters</source>
+            <translation>ดาวน์โหลดตอน</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>แตะเพื่อเลือก · กดค้างเพื่อเลือกช่วง</translation>
+        </message>
+        <message>
+            <source>Not downloaded</source>
+            <translation>ยังไม่ได้ดาวน์โหลด</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>ไม่มี</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 ชม.</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1 ชม. %2 นาที</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 นาที</translation>
+        </message>
+        <message>
+            <source>Read for %1</source>
+            <translation>อ่านไปแล้ว %1</translation>
+        </message>
+        <message>
+            <source>about %1 a chapter</source>
+            <translation>ประมาณ %1 ต่อตอน</translation>
+        </message>
+        <message>
+            <source>%1 to catch up</source>
+            <translation>อีก %1 จะตามทัน</translation>
+        </message>
+        <message>
+            <source>Next %1 unread</source>
+            <translation>ที่ยังไม่อ่าน %1 ตอนถัดไป</translation>
+        </message>
+        <message>
+            <source>All %1 unread</source>
+            <translation>ที่ยังไม่อ่านทั้งหมด %1 ตอน</translation>
+        </message>
+        <message>
+            <source>Everything not downloaded (%1)</source>
+            <translation>ทุกอย่างที่ยังไม่ได้ดาวน์โหลด (%1)</translation>
+        </message>
+        <message>
+            <source>Choose chapters…</source>
+            <translation>เลือกตอน…</translation>
+        </message>
+        <message>
+            <source>Pick from here</source>
+            <translation>เลือกจากตรงนี้</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11788,6 +12048,14 @@
         <message>
             <source>Extensions come from repositories you add. SCANCORE has none of its own.</source>
             <translation>ส่วนขยายมาจากคลังที่คุณเพิ่ม SCANCORE ไม่มีคลังของตัวเอง</translation>
+        </message>
+        <message>
+            <source>Pick them from “More sources” on the Novels page; pasted book links from any of them open directly.</source>
+            <translation>เลือกได้จาก “แหล่งเพิ่มเติม” ในหน้านิยาย ลิงก์หนังสือที่วางจากแหล่งใดก็เปิดได้ทันที</translation>
+        </message>
+        <message>
+            <source>Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.</source>
+            <translation>ดาวน์โหลดสำเนา Python ส่วนตัวและครอว์เลอร์ (ประมาณ 400 MB) ลงในโฟลเดอร์ข้อมูลของแอป</translation>
         </message>
     </context>
     <context>
@@ -13236,6 +13504,18 @@
             <source>Open in a new window</source>
             <translation>เปิดในหน้าต่างใหม่</translation>
         </message>
+        <message>
+            <source>Add an anime extension to watch.</source>
+            <translation>เพิ่มส่วนขยายอนิเมะเพื่อดู</translation>
+        </message>
+        <message>
+            <source>Pick an extension to watch from.</source>
+            <translation>เลือกส่วนขยายที่จะใช้ดู</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>ส่วนขยาย</translation>
+        </message>
     </context>
     <context>
         <name>WelcomePreview</name>
@@ -14267,6 +14547,10 @@
             <source>Remove</source>
             <translation>นำออก</translation>
         </message>
+        <message>
+            <source>Not interested</source>
+            <translation>ไม่สนใจ</translation>
+        </message>
     </context>
     <context>
         <name>RetroMusic</name>
@@ -14641,6 +14925,43 @@
         <message>
             <source>Pass the site&apos;s browser check</source>
             <translation>ผ่านการตรวจเบราว์เซอร์ของเว็บไซต์</translation>
+        </message>
+    </context>
+    <context>
+        <name>HiddenPicture</name>
+        <message>
+            <source>Hidden picture</source>
+            <translation>ภาพที่ซ่อน</translation>
+        </message>
+        <message>
+            <source>Show</source>
+            <translation>แสดง</translation>
+        </message>
+    </context>
+    <context>
+        <name>LanguagePicker</name>
+        <message>
+            <source>Search languages</source>
+            <translation>ค้นหาภาษา</translation>
+        </message>
+        <message>
+            <source>Show the original</source>
+            <translation>แสดงต้นฉบับ</translation>
+        </message>
+        <message>
+            <source>No language called “%1”</source>
+            <translation>ไม่มีภาษาชื่อ “%1”</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>ไม่สามารถแปล%1เป็น%2บนคอมพิวเตอร์เครื่องนี้ได้</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>หากต้องการแปล%1เป็น%2 ให้ดาวน์โหลด%1ใน การตั้งค่า → การอ่าน → แปลบนคอมพิวเตอร์เครื่องนี้</translation>
         </message>
     </context>
 </TS>

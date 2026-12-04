@@ -1216,6 +1216,74 @@
             <source>Mark as watched</source>
             <translation>본 것으로 표시</translation>
         </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1시간</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1시간 %2분</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1분</translation>
+        </message>
+        <message>
+            <source>Watched for %1</source>
+            <translation>%1 시청</translation>
+        </message>
+        <message>
+            <source>%1 to catch up</source>
+            <translation>따라잡기까지 %1</translation>
+        </message>
+        <message>
+            <source>Pick from here</source>
+            <translation>여기부터 선택</translation>
+        </message>
+        <message>
+            <source>Everything not downloaded (%1)</source>
+            <translation>다운로드하지 않은 전체 (%1)</translation>
+        </message>
+        <message>
+            <source>Choose episodes…</source>
+            <translation>에피소드 선택…</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>취소</translation>
+        </message>
+        <message>
+            <source>Select episodes</source>
+            <translation>에피소드 선택</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>탭하여 선택 · 길게 눌러 범위 선택</translation>
+        </message>
+        <message>
+            <source>%1 picked</source>
+            <translation>%1개 선택됨</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>Unwatched</source>
+            <translation>안 본 에피소드</translation>
+        </message>
+        <message>
+            <source>Not downloaded</source>
+            <translation>다운로드 안 됨</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>없음</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>다운로드 삭제</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -2660,6 +2728,46 @@
             <source>This page…</source>
             <translation>이 페이지…</translation>
         </message>
+        <message>
+            <source>Hide this picture everywhere</source>
+            <translation>이 그림을 모든 곳에서 숨기기</translation>
+        </message>
+        <message>
+            <source>Erase part of it…</source>
+            <translation>일부 지우기…</translation>
+        </message>
+        <message>
+            <source>Hidden wherever it shows up. Settings → Reading lists what is hidden.</source>
+            <translation>나타나는 모든 곳에서 숨겨집니다. 설정 → 읽기에서 숨긴 항목을 볼 수 있습니다.</translation>
+        </message>
+        <message>
+            <source>Erased wherever this picture shows up.</source>
+            <translation>이 그림이 나타나는 모든 곳에서 지웠습니다.</translation>
+        </message>
+        <message>
+            <source>1 part</source>
+            <translation>1곳</translation>
+        </message>
+        <message>
+            <source>%1 parts</source>
+            <translation>%1곳</translation>
+        </message>
+        <message>
+            <source>Drag over what to erase</source>
+            <translation>지울 부분 위로 드래그하세요</translation>
+        </message>
+        <message>
+            <source>Undo</source>
+            <translation>실행 취소</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>취소</translation>
+        </message>
+        <message>
+            <source>Erase</source>
+            <translation>지우기</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -2854,6 +2962,22 @@
         <message>
             <source>Where to search</source>
             <translation>검색할 곳</translation>
+        </message>
+        <message>
+            <source>For you</source>
+            <translation>추천</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>%1과 비슷한 작품</translation>
+        </message>
+        <message>
+            <source>1 source</source>
+            <translation>소스 1개</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>소스 %1개</translation>
         </message>
     </context>
     <context>
@@ -3638,6 +3762,10 @@
         <message>
             <source>More</source>
             <translation>더 보기</translation>
+        </message>
+        <message>
+            <source>Give a title or frame…</source>
+            <translation>칭호나 프레임 주기…</translation>
         </message>
     </context>
     <context>
@@ -7397,6 +7525,10 @@
             <source>Everyday keys</source>
             <translation>평소 키</translation>
         </message>
+        <message>
+            <source>Run on into the next chapter</source>
+            <translation>다음 챕터로 이어 읽기</translation>
+        </message>
     </context>
     <context>
         <name>NovelsPage</name>
@@ -7555,6 +7687,22 @@
         <message>
             <source>Where to search</source>
             <translation>검색할 곳</translation>
+        </message>
+        <message>
+            <source>For you</source>
+            <translation>추천</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>%1과 비슷한 작품</translation>
+        </message>
+        <message>
+            <source>1 source</source>
+            <translation>소스 1개</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>소스 %1개</translation>
         </message>
     </context>
     <context>
@@ -8313,6 +8461,10 @@
         <message>
             <source>Not signed in</source>
             <translation>로그인하지 않음</translation>
+        </message>
+        <message>
+            <source>Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.</source>
+            <translation>읽고 보는 콘텐츠는 확장 프로그램에서 옵니다. 여기에 저장소 링크를 붙여 넣거나 나중에 확장 프로그램 페이지에서 추가하세요.</translation>
         </message>
     </context>
     <context>
@@ -9682,6 +9834,50 @@
             <source>Hold a finger or the mouse on the page to see it twice as big until you let go, for small dialogue and notes in the margins. When off, holding a page opens its menu: copy, save or share it.</source>
             <translation>페이지를 손가락이나 마우스로 누르고 있으면 뗄 때까지 두 배로 크게 보입니다. 작은 대사와 여백 메모에 좋습니다. 끄면 페이지를 길게 누를 때 메뉴가 열립니다: 복사, 저장 또는 공유.</translation>
         </message>
+        <message>
+            <source>Hidden and erased pictures</source>
+            <translation>숨기거나 지운 그림</translation>
+        </message>
+        <message>
+            <source>Hidden or partly erased wherever they show up. Show one whole again by picking it.</source>
+            <translation>나타나는 모든 곳에서 숨겨지거나 일부 지워집니다. 하나를 골라 다시 전체를 보여 주세요.</translation>
+        </message>
+        <message>
+            <source>A page's menu (long press or right click) hides a picture, such as an ad or a group's banner, in every chapter, or erases part of it.</source>
+            <translation>페이지 메뉴(길게 누르기 또는 오른쪽 클릭)로 광고나 그룹 배너 같은 그림을 모든 화에서 숨기거나 일부를 지울 수 있습니다.</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>닫기</translation>
+        </message>
+        <message>
+            <source>Show %1</source>
+            <translation>%1개 보기</translation>
+        </message>
+        <message>
+            <source>Hidden</source>
+            <translation>숨김</translation>
+        </message>
+        <message>
+            <source>1 part erased</source>
+            <translation>1곳 지움</translation>
+        </message>
+        <message>
+            <source>%1 parts erased</source>
+            <translation>%1곳 지움</translation>
+        </message>
+        <message>
+            <source>Show whole</source>
+            <translation>전체 보기</translation>
+        </message>
+        <message>
+            <source>Keep scrolling to go on reading, no button to press.</source>
+            <translation>계속 스크롤하면 버튼 없이 이어서 읽습니다.</translation>
+        </message>
+        <message>
+            <source>Chapters from a source in another language open translated. The reader's Translate button decides for each series.</source>
+            <translation>다른 언어 소스의 화는 번역되어 열립니다. 리더의 번역 버튼으로 시리즈마다 정할 수 있습니다.</translation>
+        </message>
     </context>
     <context>
         <name>RecentSearches</name>
@@ -10790,6 +10986,70 @@
             <source>View</source>
             <translation>보기</translation>
         </message>
+        <message>
+            <source>You might also like</source>
+            <translation>이런 작품도 좋아할 거예요</translation>
+        </message>
+        <message>
+            <source>Download chapters</source>
+            <translation>화 다운로드</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>탭하여 선택 · 길게 눌러 범위 선택</translation>
+        </message>
+        <message>
+            <source>Not downloaded</source>
+            <translation>다운로드 안 됨</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>없음</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1시간</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1시간 %2분</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1분</translation>
+        </message>
+        <message>
+            <source>Read for %1</source>
+            <translation>%1 읽음</translation>
+        </message>
+        <message>
+            <source>about %1 a chapter</source>
+            <translation>화당 약 %1</translation>
+        </message>
+        <message>
+            <source>%1 to catch up</source>
+            <translation>따라잡기까지 %1</translation>
+        </message>
+        <message>
+            <source>Next %1 unread</source>
+            <translation>다음 안 읽은 %1화</translation>
+        </message>
+        <message>
+            <source>All %1 unread</source>
+            <translation>안 읽은 %1화 전체</translation>
+        </message>
+        <message>
+            <source>Everything not downloaded (%1)</source>
+            <translation>다운로드하지 않은 전체 (%1)</translation>
+        </message>
+        <message>
+            <source>Choose chapters…</source>
+            <translation>화 선택…</translation>
+        </message>
+        <message>
+            <source>Pick from here</source>
+            <translation>여기부터 선택</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11803,6 +12063,14 @@
         <message>
             <source>Extensions come from repositories you add. SCANCORE has none of its own.</source>
             <translation>확장 프로그램은 추가한 저장소에서 받습니다. SCANCORE 자체 저장소는 없습니다.</translation>
+        </message>
+        <message>
+            <source>Pick them from “More sources” on the Novels page; pasted book links from any of them open directly.</source>
+            <translation>소설 페이지의 “다른 소스”에서 고르세요. 그중 어디든 책 링크를 붙여 넣으면 바로 열립니다.</translation>
+        </message>
+        <message>
+            <source>Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.</source>
+            <translation>Python 전용 사본과 크롤러(약 400MB)를 앱 데이터 폴더에 다운로드합니다.</translation>
         </message>
     </context>
     <context>
@@ -13251,6 +13519,18 @@
             <source>Open in a new window</source>
             <translation>새 창에서 열기</translation>
         </message>
+        <message>
+            <source>Add an anime extension to watch.</source>
+            <translation>시청하려면 애니메이션 확장 프로그램을 추가하세요.</translation>
+        </message>
+        <message>
+            <source>Pick an extension to watch from.</source>
+            <translation>시청할 확장 프로그램을 고르세요.</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>확장 프로그램</translation>
+        </message>
     </context>
     <context>
         <name>WelcomePreview</name>
@@ -14275,6 +14555,10 @@
             <source>Remove</source>
             <translation>제거</translation>
         </message>
+        <message>
+            <source>Not interested</source>
+            <translation>관심 없음</translation>
+        </message>
     </context>
     <context>
         <name>RetroMusic</name>
@@ -14649,6 +14933,43 @@
         <message>
             <source>Pass the site&apos;s browser check</source>
             <translation>사이트의 브라우저 확인 통과하기</translation>
+        </message>
+    </context>
+    <context>
+        <name>HiddenPicture</name>
+        <message>
+            <source>Hidden picture</source>
+            <translation>숨긴 그림</translation>
+        </message>
+        <message>
+            <source>Show</source>
+            <translation>보기</translation>
+        </message>
+    </context>
+    <context>
+        <name>LanguagePicker</name>
+        <message>
+            <source>Search languages</source>
+            <translation>언어 검색</translation>
+        </message>
+        <message>
+            <source>Show the original</source>
+            <translation>원문 보기</translation>
+        </message>
+        <message>
+            <source>No language called “%1”</source>
+            <translation>“%1”(이)라는 언어가 없습니다</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>이 컴퓨터에서는 %1을(를) %2(으)로 번역할 수 없습니다.</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>%1을(를) %2(으)로 번역하려면 설정 → 읽기 → 이 컴퓨터에서 번역에서 %1을(를) 다운로드하세요.</translation>
         </message>
     </context>
 </TS>

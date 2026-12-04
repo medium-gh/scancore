@@ -1216,6 +1216,74 @@
             <source>Mark as watched</source>
             <translation>Als gesehen markieren</translation>
         </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 Std.</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1 Std. %2 Min.</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 Min.</translation>
+        </message>
+        <message>
+            <source>Watched for %1</source>
+            <translation>%1 geschaut</translation>
+        </message>
+        <message>
+            <source>%1 to catch up</source>
+            <translation>noch %1 zum Aufholen</translation>
+        </message>
+        <message>
+            <source>Pick from here</source>
+            <translation>Ab hier auswählen</translation>
+        </message>
+        <message>
+            <source>Everything not downloaded (%1)</source>
+            <translation>Alles nicht Heruntergeladene (%1)</translation>
+        </message>
+        <message>
+            <source>Choose episodes…</source>
+            <translation>Folgen auswählen…</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Abbrechen</translation>
+        </message>
+        <message>
+            <source>Select episodes</source>
+            <translation>Folgen auswählen</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>Tippen zum Auswählen · halten für einen Bereich</translation>
+        </message>
+        <message>
+            <source>%1 picked</source>
+            <translation>%1 ausgewählt</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Alle</translation>
+        </message>
+        <message>
+            <source>Unwatched</source>
+            <translation>Ungesehen</translation>
+        </message>
+        <message>
+            <source>Not downloaded</source>
+            <translation>Nicht heruntergeladen</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Keiner</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>Downloads entfernen</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -2660,6 +2728,46 @@
             <source>This page…</source>
             <translation>Diese Seite…</translation>
         </message>
+        <message>
+            <source>Hide this picture everywhere</source>
+            <translation>Dieses Bild überall ausblenden</translation>
+        </message>
+        <message>
+            <source>Erase part of it…</source>
+            <translation>Einen Teil davon löschen…</translation>
+        </message>
+        <message>
+            <source>Hidden wherever it shows up. Settings → Reading lists what is hidden.</source>
+            <translation>Überall ausgeblendet, wo es vorkommt. Einstellungen → Lesen listet, was ausgeblendet ist.</translation>
+        </message>
+        <message>
+            <source>Erased wherever this picture shows up.</source>
+            <translation>Überall gelöscht, wo dieses Bild vorkommt.</translation>
+        </message>
+        <message>
+            <source>1 part</source>
+            <translation>1 Bereich</translation>
+        </message>
+        <message>
+            <source>%1 parts</source>
+            <translation>%1 Bereiche</translation>
+        </message>
+        <message>
+            <source>Drag over what to erase</source>
+            <translation>Über das Gewünschte ziehen, um es zu löschen</translation>
+        </message>
+        <message>
+            <source>Undo</source>
+            <translation>Rückgängig</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Abbrechen</translation>
+        </message>
+        <message>
+            <source>Erase</source>
+            <translation>Löschen</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -2854,6 +2962,22 @@
         <message>
             <source>Where to search</source>
             <translation>Wo suchen</translation>
+        </message>
+        <message>
+            <source>For you</source>
+            <translation>Für dich</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>Ähnlich wie %1</translation>
+        </message>
+        <message>
+            <source>1 source</source>
+            <translation>1 Quelle</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 Quellen</translation>
         </message>
     </context>
     <context>
@@ -3638,6 +3762,10 @@
         <message>
             <source>More</source>
             <translation>Mehr</translation>
+        </message>
+        <message>
+            <source>Give a title or frame…</source>
+            <translation>Titel oder Rahmen vergeben…</translation>
         </message>
     </context>
     <context>
@@ -7397,6 +7525,10 @@
             <source>Everyday keys</source>
             <translation>Alltagstasten</translation>
         </message>
+        <message>
+            <source>Run on into the next chapter</source>
+            <translation>Weiter ins nächste Kapitel</translation>
+        </message>
     </context>
     <context>
         <name>NovelsPage</name>
@@ -7555,6 +7687,22 @@
         <message>
             <source>Where to search</source>
             <translation>Wo suchen</translation>
+        </message>
+        <message>
+            <source>For you</source>
+            <translation>Für dich</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>Ähnlich wie %1</translation>
+        </message>
+        <message>
+            <source>1 source</source>
+            <translation>1 Quelle</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 Quellen</translation>
         </message>
     </context>
     <context>
@@ -8313,6 +8461,10 @@
         <message>
             <source>Not signed in</source>
             <translation>Nicht angemeldet</translation>
+        </message>
+        <message>
+            <source>Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.</source>
+            <translation>Lesen und Schauen kommen aus Erweiterungen. Füge hier den Link einer Quelle ein oder später auf der Seite Erweiterungen.</translation>
         </message>
     </context>
     <context>
@@ -9682,6 +9834,50 @@
             <source>Hold a finger or the mouse on the page to see it twice as big until you let go, for small dialogue and notes in the margins. When off, holding a page opens its menu: copy, save or share it.</source>
             <translation>Halte einen Finger oder die Maus auf die Seite, um sie doppelt so groß zu sehen, bis du loslässt – für kleine Sprechblasen und Randnotizen. Wenn aus, öffnet das Halten einer Seite ihr Menü: kopieren, speichern oder teilen.</translation>
         </message>
+        <message>
+            <source>Hidden and erased pictures</source>
+            <translation>Ausgeblendete und gelöschte Bilder</translation>
+        </message>
+        <message>
+            <source>Hidden or partly erased wherever they show up. Show one whole again by picking it.</source>
+            <translation>Überall ausgeblendet oder teilweise gelöscht, wo sie vorkommen. Tippe eines an, um es wieder ganz zu zeigen.</translation>
+        </message>
+        <message>
+            <source>A page's menu (long press or right click) hides a picture, such as an ad or a group's banner, in every chapter, or erases part of it.</source>
+            <translation>Das Menü einer Seite (lange drücken oder Rechtsklick) blendet ein Bild wie eine Werbung oder das Banner einer Gruppe in jedem Kapitel aus oder löscht einen Teil davon.</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Schließen</translation>
+        </message>
+        <message>
+            <source>Show %1</source>
+            <translation>%1 anzeigen</translation>
+        </message>
+        <message>
+            <source>Hidden</source>
+            <translation>Ausgeblendet</translation>
+        </message>
+        <message>
+            <source>1 part erased</source>
+            <translation>1 Bereich gelöscht</translation>
+        </message>
+        <message>
+            <source>%1 parts erased</source>
+            <translation>%1 Bereiche gelöscht</translation>
+        </message>
+        <message>
+            <source>Show whole</source>
+            <translation>Ganz zeigen</translation>
+        </message>
+        <message>
+            <source>Keep scrolling to go on reading, no button to press.</source>
+            <translation>Einfach weiterscrollen, um weiterzulesen, ohne einen Knopf zu drücken.</translation>
+        </message>
+        <message>
+            <source>Chapters from a source in another language open translated. The reader's Translate button decides for each series.</source>
+            <translation>Kapitel aus einer Quelle in einer anderen Sprache öffnen sich übersetzt. Der Übersetzen-Knopf im Reader entscheidet für jede Serie.</translation>
+        </message>
     </context>
     <context>
         <name>RecentSearches</name>
@@ -10790,6 +10986,70 @@
             <source>View</source>
             <translation>Ansehen</translation>
         </message>
+        <message>
+            <source>You might also like</source>
+            <translation>Das könnte dir auch gefallen</translation>
+        </message>
+        <message>
+            <source>Download chapters</source>
+            <translation>Kapitel herunterladen</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>Tippen zum Auswählen · halten für einen Bereich</translation>
+        </message>
+        <message>
+            <source>Not downloaded</source>
+            <translation>Nicht heruntergeladen</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Keiner</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 Std.</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1 Std. %2 Min.</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 Min.</translation>
+        </message>
+        <message>
+            <source>Read for %1</source>
+            <translation>%1 gelesen</translation>
+        </message>
+        <message>
+            <source>about %1 a chapter</source>
+            <translation>etwa %1 pro Kapitel</translation>
+        </message>
+        <message>
+            <source>%1 to catch up</source>
+            <translation>noch %1 zum Aufholen</translation>
+        </message>
+        <message>
+            <source>Next %1 unread</source>
+            <translation>Nächste %1 ungelesene</translation>
+        </message>
+        <message>
+            <source>All %1 unread</source>
+            <translation>Alle %1 ungelesenen</translation>
+        </message>
+        <message>
+            <source>Everything not downloaded (%1)</source>
+            <translation>Alles nicht Heruntergeladene (%1)</translation>
+        </message>
+        <message>
+            <source>Choose chapters…</source>
+            <translation>Kapitel auswählen…</translation>
+        </message>
+        <message>
+            <source>Pick from here</source>
+            <translation>Ab hier auswählen</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11803,6 +12063,14 @@
         <message>
             <source>Extensions come from repositories you add. SCANCORE has none of its own.</source>
             <translation>Erweiterungen kommen aus Repositorys, die du hinzufügst. SCANCORE hat kein eigenes.</translation>
+        </message>
+        <message>
+            <source>Pick them from “More sources” on the Novels page; pasted book links from any of them open directly.</source>
+            <translation>Wähle sie unter „Weitere Quellen“ auf der Seite Romane; eingefügte Buchlinks von ihnen öffnen sich direkt.</translation>
+        </message>
+        <message>
+            <source>Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.</source>
+            <translation>Lädt eine eigene Kopie von Python und einen Crawler (etwa 400 MB) in den Datenordner der App.</translation>
         </message>
     </context>
     <context>
@@ -13251,6 +13519,18 @@
             <source>Open in a new window</source>
             <translation>In neuem Fenster öffnen</translation>
         </message>
+        <message>
+            <source>Add an anime extension to watch.</source>
+            <translation>Füge eine Anime-Erweiterung hinzu, um zu schauen.</translation>
+        </message>
+        <message>
+            <source>Pick an extension to watch from.</source>
+            <translation>Wähle eine Erweiterung zum Schauen.</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>Erweiterungen</translation>
+        </message>
     </context>
     <context>
         <name>WelcomePreview</name>
@@ -14275,6 +14555,10 @@
             <source>Remove</source>
             <translation>Entfernen</translation>
         </message>
+        <message>
+            <source>Not interested</source>
+            <translation>Kein Interesse</translation>
+        </message>
     </context>
     <context>
         <name>RetroMusic</name>
@@ -14649,6 +14933,43 @@
         <message>
             <source>Pass the site&apos;s browser check</source>
             <translation>Die Browser-Prüfung der Seite bestehen</translation>
+        </message>
+    </context>
+    <context>
+        <name>HiddenPicture</name>
+        <message>
+            <source>Hidden picture</source>
+            <translation>Ausgeblendetes Bild</translation>
+        </message>
+        <message>
+            <source>Show</source>
+            <translation>Zeigen</translation>
+        </message>
+    </context>
+    <context>
+        <name>LanguagePicker</name>
+        <message>
+            <source>Search languages</source>
+            <translation>Sprachen suchen</translation>
+        </message>
+        <message>
+            <source>Show the original</source>
+            <translation>Original anzeigen</translation>
+        </message>
+        <message>
+            <source>No language called “%1”</source>
+            <translation>Keine Sprache namens „%1“</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>%1 kann auf diesem Computer nicht ins %2 übersetzt werden.</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>Um %1 ins %2 zu übersetzen, lade %1 unter Einstellungen → Lesen → Auf diesem Computer übersetzen herunter.</translation>
         </message>
     </context>
 </TS>

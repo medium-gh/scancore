@@ -1216,6 +1216,74 @@
             <source>Mark as watched</source>
             <translation>İzlendi olarak işaretle</translation>
         </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 sa</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1 sa %2 dk</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 dk</translation>
+        </message>
+        <message>
+            <source>Watched for %1</source>
+            <translation>%1 izlendi</translation>
+        </message>
+        <message>
+            <source>%1 to catch up</source>
+            <translation>yetişmek için %1</translation>
+        </message>
+        <message>
+            <source>Pick from here</source>
+            <translation>Buradan seç</translation>
+        </message>
+        <message>
+            <source>Everything not downloaded (%1)</source>
+            <translation>İndirilmemiş her şey (%1)</translation>
+        </message>
+        <message>
+            <source>Choose episodes…</source>
+            <translation>Bölüm seç…</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>İptal</translation>
+        </message>
+        <message>
+            <source>Select episodes</source>
+            <translation>Bölümleri seç</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>Seçmek için dokun · aralık için basılı tut</translation>
+        </message>
+        <message>
+            <source>%1 picked</source>
+            <translation>%1 seçildi</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Tümü</translation>
+        </message>
+        <message>
+            <source>Unwatched</source>
+            <translation>İzlenmemiş</translation>
+        </message>
+        <message>
+            <source>Not downloaded</source>
+            <translation>İndirilmemiş</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Yok</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>İndirilenleri kaldır</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -2660,6 +2728,46 @@
             <source>This page…</source>
             <translation>Bu sayfa…</translation>
         </message>
+        <message>
+            <source>Hide this picture everywhere</source>
+            <translation>Bu resmi her yerde gizle</translation>
+        </message>
+        <message>
+            <source>Erase part of it…</source>
+            <translation>Bir kısmını sil…</translation>
+        </message>
+        <message>
+            <source>Hidden wherever it shows up. Settings → Reading lists what is hidden.</source>
+            <translation>Göründüğü her yerde gizlenir. Ayarlar → Okuma gizlenenleri listeler.</translation>
+        </message>
+        <message>
+            <source>Erased wherever this picture shows up.</source>
+            <translation>Bu resmin göründüğü her yerde silindi.</translation>
+        </message>
+        <message>
+            <source>1 part</source>
+            <translation>1 alan</translation>
+        </message>
+        <message>
+            <source>%1 parts</source>
+            <translation>%1 alan</translation>
+        </message>
+        <message>
+            <source>Drag over what to erase</source>
+            <translation>Silinecek yerin üzerinde sürükleyin</translation>
+        </message>
+        <message>
+            <source>Undo</source>
+            <translation>Geri al</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>İptal</translation>
+        </message>
+        <message>
+            <source>Erase</source>
+            <translation>Sil</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -2854,6 +2962,22 @@
         <message>
             <source>Where to search</source>
             <translation>Nerede aranacak</translation>
+        </message>
+        <message>
+            <source>For you</source>
+            <translation>Sana özel</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>%1 gibi</translation>
+        </message>
+        <message>
+            <source>1 source</source>
+            <translation>1 kaynak</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 kaynak</translation>
         </message>
     </context>
     <context>
@@ -3638,6 +3762,10 @@
         <message>
             <source>More</source>
             <translation>Daha fazla</translation>
+        </message>
+        <message>
+            <source>Give a title or frame…</source>
+            <translation>Unvan veya çerçeve ver…</translation>
         </message>
     </context>
     <context>
@@ -7397,6 +7525,10 @@
             <source>Everyday keys</source>
             <translation>Günlük tuşlar</translation>
         </message>
+        <message>
+            <source>Run on into the next chapter</source>
+            <translation>Sonraki bölüme geç</translation>
+        </message>
     </context>
     <context>
         <name>NovelsPage</name>
@@ -7555,6 +7687,22 @@
         <message>
             <source>Where to search</source>
             <translation>Nerede aranacak</translation>
+        </message>
+        <message>
+            <source>For you</source>
+            <translation>Sana özel</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>%1 gibi</translation>
+        </message>
+        <message>
+            <source>1 source</source>
+            <translation>1 kaynak</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 kaynak</translation>
         </message>
     </context>
     <context>
@@ -8313,6 +8461,10 @@
         <message>
             <source>Not signed in</source>
             <translation>Giriş yapılmadı</translation>
+        </message>
+        <message>
+            <source>Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.</source>
+            <translation>Okuma ve izleme eklentilerden gelir. Buraya bir depo bağlantısı yapıştırın veya daha sonra Eklentiler sayfasından ekleyin.</translation>
         </message>
     </context>
     <context>
@@ -9682,6 +9834,50 @@
             <source>Hold a finger or the mouse on the page to see it twice as big until you let go, for small dialogue and notes in the margins. When off, holding a page opens its menu: copy, save or share it.</source>
             <translation>Sayfaya bir parmak ya da fareyle basılı tutun, bırakana kadar iki kat büyük görünür: küçük konuşmalar ve kenar notları için. Kapalıyken bir sayfaya basılı tutmak menüsünü açar: kopyala, kaydet veya paylaş.</translation>
         </message>
+        <message>
+            <source>Hidden and erased pictures</source>
+            <translation>Gizlenen ve silinen resimler</translation>
+        </message>
+        <message>
+            <source>Hidden or partly erased wherever they show up. Show one whole again by picking it.</source>
+            <translation>Göründükleri her yerde gizli veya kısmen silinmiş. Birini seçerek yeniden tamamını gösterin.</translation>
+        </message>
+        <message>
+            <source>A page's menu (long press or right click) hides a picture, such as an ad or a group's banner, in every chapter, or erases part of it.</source>
+            <translation>Bir sayfanın menüsü (uzun basma veya sağ tık) reklam ya da bir grubun afişi gibi bir resmi her bölümde gizler veya bir kısmını siler.</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Kapat</translation>
+        </message>
+        <message>
+            <source>Show %1</source>
+            <translation>%1 göster</translation>
+        </message>
+        <message>
+            <source>Hidden</source>
+            <translation>Gizli</translation>
+        </message>
+        <message>
+            <source>1 part erased</source>
+            <translation>1 alan silindi</translation>
+        </message>
+        <message>
+            <source>%1 parts erased</source>
+            <translation>%1 alan silindi</translation>
+        </message>
+        <message>
+            <source>Show whole</source>
+            <translation>Tamamını göster</translation>
+        </message>
+        <message>
+            <source>Keep scrolling to go on reading, no button to press.</source>
+            <translation>Okumaya devam etmek için kaydırmaya devam edin, düğmeye gerek yok.</translation>
+        </message>
+        <message>
+            <source>Chapters from a source in another language open translated. The reader's Translate button decides for each series.</source>
+            <translation>Başka dildeki bir kaynağın bölümleri çevrilmiş açılır. Okuyucudaki Çevir düğmesi her seri için karar verir.</translation>
+        </message>
     </context>
     <context>
         <name>RecentSearches</name>
@@ -10790,6 +10986,70 @@
             <source>View</source>
             <translation>Görüntüle</translation>
         </message>
+        <message>
+            <source>You might also like</source>
+            <translation>Bunları da sevebilirsin</translation>
+        </message>
+        <message>
+            <source>Download chapters</source>
+            <translation>Bölümleri indir</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>Seçmek için dokun · aralık için basılı tut</translation>
+        </message>
+        <message>
+            <source>Not downloaded</source>
+            <translation>İndirilmemiş</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Yok</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 sa</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1 sa %2 dk</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 dk</translation>
+        </message>
+        <message>
+            <source>Read for %1</source>
+            <translation>%1 okundu</translation>
+        </message>
+        <message>
+            <source>about %1 a chapter</source>
+            <translation>bölüm başına yaklaşık %1</translation>
+        </message>
+        <message>
+            <source>%1 to catch up</source>
+            <translation>yetişmek için %1</translation>
+        </message>
+        <message>
+            <source>Next %1 unread</source>
+            <translation>Sonraki %1 okunmamış</translation>
+        </message>
+        <message>
+            <source>All %1 unread</source>
+            <translation>Tüm %1 okunmamış</translation>
+        </message>
+        <message>
+            <source>Everything not downloaded (%1)</source>
+            <translation>İndirilmemiş her şey (%1)</translation>
+        </message>
+        <message>
+            <source>Choose chapters…</source>
+            <translation>Bölüm seç…</translation>
+        </message>
+        <message>
+            <source>Pick from here</source>
+            <translation>Buradan seç</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11803,6 +12063,14 @@
         <message>
             <source>Extensions come from repositories you add. SCANCORE has none of its own.</source>
             <translation>Uzantılar eklediğiniz depolardan gelir. SCANCORE&apos;un kendi deposu yoktur.</translation>
+        </message>
+        <message>
+            <source>Pick them from “More sources” on the Novels page; pasted book links from any of them open directly.</source>
+            <translation>Onları Romanlar sayfasındaki “Daha fazla kaynak” bölümünden seçin; herhangi birinden yapıştırılan kitap bağlantıları doğrudan açılır.</translation>
+        </message>
+        <message>
+            <source>Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.</source>
+            <translation>Uygulama veri klasörüne özel bir Python kopyası ve bir tarayıcı robotu (yaklaşık 400 MB) indirir.</translation>
         </message>
     </context>
     <context>
@@ -13251,6 +13519,18 @@
             <source>Open in a new window</source>
             <translation>Yeni pencerede aç</translation>
         </message>
+        <message>
+            <source>Add an anime extension to watch.</source>
+            <translation>İzlemek için bir anime eklentisi ekleyin.</translation>
+        </message>
+        <message>
+            <source>Pick an extension to watch from.</source>
+            <translation>İzlemek için bir eklenti seçin.</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>Eklentiler</translation>
+        </message>
     </context>
     <context>
         <name>WelcomePreview</name>
@@ -14275,6 +14555,10 @@
             <source>Remove</source>
             <translation>Kaldır</translation>
         </message>
+        <message>
+            <source>Not interested</source>
+            <translation>İlgilenmiyorum</translation>
+        </message>
     </context>
     <context>
         <name>RetroMusic</name>
@@ -14649,6 +14933,43 @@
         <message>
             <source>Pass the site&apos;s browser check</source>
             <translation>Sitenin tarayıcı kontrolünden geç</translation>
+        </message>
+    </context>
+    <context>
+        <name>HiddenPicture</name>
+        <message>
+            <source>Hidden picture</source>
+            <translation>Gizli resim</translation>
+        </message>
+        <message>
+            <source>Show</source>
+            <translation>Göster</translation>
+        </message>
+    </context>
+    <context>
+        <name>LanguagePicker</name>
+        <message>
+            <source>Search languages</source>
+            <translation>Dil ara</translation>
+        </message>
+        <message>
+            <source>Show the original</source>
+            <translation>Orijinali göster</translation>
+        </message>
+        <message>
+            <source>No language called “%1”</source>
+            <translation>“%1” adında bir dil yok</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>%1 bu bilgisayarda %2 diline çevrilemez.</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>%1 dilini %2 diline çevirmek için Ayarlar → Okuma → Bu bilgisayarda çevir bölümünden %1 indir.</translation>
         </message>
     </context>
 </TS>

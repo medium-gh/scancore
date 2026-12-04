@@ -1216,6 +1216,74 @@
             <source>Mark as watched</source>
             <translation>Отметить как просмотренное</translation>
         </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 ч</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1 ч %2 мин</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 мин</translation>
+        </message>
+        <message>
+            <source>Watched for %1</source>
+            <translation>Просмотрено: %1</translation>
+        </message>
+        <message>
+            <source>%1 to catch up</source>
+            <translation>%1, чтобы догнать</translation>
+        </message>
+        <message>
+            <source>Pick from here</source>
+            <translation>Выбрать отсюда</translation>
+        </message>
+        <message>
+            <source>Everything not downloaded (%1)</source>
+            <translation>Всё не скачанное (%1)</translation>
+        </message>
+        <message>
+            <source>Choose episodes…</source>
+            <translation>Выбрать серии…</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Отмена</translation>
+        </message>
+        <message>
+            <source>Select episodes</source>
+            <translation>Выбор серий</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>Нажмите, чтобы выбрать · удерживайте для диапазона</translation>
+        </message>
+        <message>
+            <source>%1 picked</source>
+            <translation>Выбрано: %1</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Все</translation>
+        </message>
+        <message>
+            <source>Unwatched</source>
+            <translation>Непросмотренные</translation>
+        </message>
+        <message>
+            <source>Not downloaded</source>
+            <translation>Не скачано</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Нет</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>Удалить загрузки</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -2660,6 +2728,46 @@
             <source>This page…</source>
             <translation>Эта страница…</translation>
         </message>
+        <message>
+            <source>Hide this picture everywhere</source>
+            <translation>Скрыть эту картинку везде</translation>
+        </message>
+        <message>
+            <source>Erase part of it…</source>
+            <translation>Стереть её часть…</translation>
+        </message>
+        <message>
+            <source>Hidden wherever it shows up. Settings → Reading lists what is hidden.</source>
+            <translation>Скрыта везде, где встречается. Список скрытого — в Настройки → Чтение.</translation>
+        </message>
+        <message>
+            <source>Erased wherever this picture shows up.</source>
+            <translation>Стёрто везде, где встречается эта картинка.</translation>
+        </message>
+        <message>
+            <source>1 part</source>
+            <translation>1 часть</translation>
+        </message>
+        <message>
+            <source>%1 parts</source>
+            <translation>Частей: %1</translation>
+        </message>
+        <message>
+            <source>Drag over what to erase</source>
+            <translation>Проведите по тому, что нужно стереть</translation>
+        </message>
+        <message>
+            <source>Undo</source>
+            <translation>Отменить</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Отмена</translation>
+        </message>
+        <message>
+            <source>Erase</source>
+            <translation>Стереть</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -2854,6 +2962,22 @@
         <message>
             <source>Where to search</source>
             <translation>Где искать</translation>
+        </message>
+        <message>
+            <source>For you</source>
+            <translation>Для вас</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>Похоже на %1</translation>
+        </message>
+        <message>
+            <source>1 source</source>
+            <translation>1 источник</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>Источников: %1</translation>
         </message>
     </context>
     <context>
@@ -3638,6 +3762,10 @@
         <message>
             <source>More</source>
             <translation>Ещё</translation>
+        </message>
+        <message>
+            <source>Give a title or frame…</source>
+            <translation>Дать титул или рамку…</translation>
         </message>
     </context>
     <context>
@@ -7397,6 +7525,10 @@
             <source>Everyday keys</source>
             <translation>Обычные клавиши</translation>
         </message>
+        <message>
+            <source>Run on into the next chapter</source>
+            <translation>Продолжать в следующую главу</translation>
+        </message>
     </context>
     <context>
         <name>NovelsPage</name>
@@ -7555,6 +7687,22 @@
         <message>
             <source>Where to search</source>
             <translation>Где искать</translation>
+        </message>
+        <message>
+            <source>For you</source>
+            <translation>Для вас</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>Похоже на %1</translation>
+        </message>
+        <message>
+            <source>1 source</source>
+            <translation>1 источник</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>Источников: %1</translation>
         </message>
     </context>
     <context>
@@ -8313,6 +8461,10 @@
         <message>
             <source>Not signed in</source>
             <translation>Вход не выполнен</translation>
+        </message>
+        <message>
+            <source>Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.</source>
+            <translation>Чтение и просмотр идут из расширений. Вставьте сюда ссылку на репозиторий или добавьте его позже на странице «Расширения».</translation>
         </message>
     </context>
     <context>
@@ -9682,6 +9834,50 @@
             <source>Hold a finger or the mouse on the page to see it twice as big until you let go, for small dialogue and notes in the margins. When off, holding a page opens its menu: copy, save or share it.</source>
             <translation>Удерживайте палец или мышь на странице — она будет вдвое больше, пока не отпустите: для мелких реплик и заметок на полях. Если выключено, удержание страницы открывает её меню: скопировать, сохранить или поделиться.</translation>
         </message>
+        <message>
+            <source>Hidden and erased pictures</source>
+            <translation>Скрытые и стёртые картинки</translation>
+        </message>
+        <message>
+            <source>Hidden or partly erased wherever they show up. Show one whole again by picking it.</source>
+            <translation>Скрыты или частично стёрты везде, где встречаются. Выберите одну, чтобы снова показать её целиком.</translation>
+        </message>
+        <message>
+            <source>A page's menu (long press or right click) hides a picture, such as an ad or a group's banner, in every chapter, or erases part of it.</source>
+            <translation>Меню страницы (долгое нажатие или правый клик) скрывает картинку, например рекламу или баннер группы, во всех главах или стирает её часть.</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Закрыть</translation>
+        </message>
+        <message>
+            <source>Show %1</source>
+            <translation>Показать (%1)</translation>
+        </message>
+        <message>
+            <source>Hidden</source>
+            <translation>Скрыт</translation>
+        </message>
+        <message>
+            <source>1 part erased</source>
+            <translation>Стёрта 1 часть</translation>
+        </message>
+        <message>
+            <source>%1 parts erased</source>
+            <translation>Стёрто частей: %1</translation>
+        </message>
+        <message>
+            <source>Show whole</source>
+            <translation>Показать целиком</translation>
+        </message>
+        <message>
+            <source>Keep scrolling to go on reading, no button to press.</source>
+            <translation>Просто листайте дальше, чтобы читать дальше, без кнопок.</translation>
+        </message>
+        <message>
+            <source>Chapters from a source in another language open translated. The reader's Translate button decides for each series.</source>
+            <translation>Главы из источника на другом языке открываются переведёнными. Кнопка «Перевести» в читалке решает для каждой серии.</translation>
+        </message>
     </context>
     <context>
         <name>RecentSearches</name>
@@ -10790,6 +10986,70 @@
             <source>View</source>
             <translation>Открыть</translation>
         </message>
+        <message>
+            <source>You might also like</source>
+            <translation>Вам также может понравиться</translation>
+        </message>
+        <message>
+            <source>Download chapters</source>
+            <translation>Скачать главы</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>Нажмите, чтобы выбрать · удерживайте для диапазона</translation>
+        </message>
+        <message>
+            <source>Not downloaded</source>
+            <translation>Не скачано</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Нет</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 ч</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1 ч %2 мин</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 мин</translation>
+        </message>
+        <message>
+            <source>Read for %1</source>
+            <translation>Прочитано: %1</translation>
+        </message>
+        <message>
+            <source>about %1 a chapter</source>
+            <translation>около %1 на главу</translation>
+        </message>
+        <message>
+            <source>%1 to catch up</source>
+            <translation>%1, чтобы догнать</translation>
+        </message>
+        <message>
+            <source>Next %1 unread</source>
+            <translation>Следующие непрочитанные: %1</translation>
+        </message>
+        <message>
+            <source>All %1 unread</source>
+            <translation>Все непрочитанные: %1</translation>
+        </message>
+        <message>
+            <source>Everything not downloaded (%1)</source>
+            <translation>Всё не скачанное (%1)</translation>
+        </message>
+        <message>
+            <source>Choose chapters…</source>
+            <translation>Выбрать главы…</translation>
+        </message>
+        <message>
+            <source>Pick from here</source>
+            <translation>Выбрать отсюда</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11803,6 +12063,14 @@
         <message>
             <source>Extensions come from repositories you add. SCANCORE has none of its own.</source>
             <translation>Расширения берутся из добавленных вами репозиториев. Своего репозитория у SCANCORE нет.</translation>
+        </message>
+        <message>
+            <source>Pick them from “More sources” on the Novels page; pasted book links from any of them open directly.</source>
+            <translation>Выберите их в «Другие источники» на странице «Новеллы»; вставленные ссылки на книги из любого из них открываются сразу.</translation>
+        </message>
+        <message>
+            <source>Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.</source>
+            <translation>Скачивает собственную копию Python и краулер (около 400 МБ) в папку данных приложения.</translation>
         </message>
     </context>
     <context>
@@ -13251,6 +13519,18 @@
             <source>Open in a new window</source>
             <translation>Открыть в новом окне</translation>
         </message>
+        <message>
+            <source>Add an anime extension to watch.</source>
+            <translation>Добавьте расширение с аниме, чтобы смотреть.</translation>
+        </message>
+        <message>
+            <source>Pick an extension to watch from.</source>
+            <translation>Выберите расширение для просмотра.</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>Расширения</translation>
+        </message>
     </context>
     <context>
         <name>WelcomePreview</name>
@@ -14275,6 +14555,10 @@
             <source>Remove</source>
             <translation>Убрать</translation>
         </message>
+        <message>
+            <source>Not interested</source>
+            <translation>Не интересно</translation>
+        </message>
     </context>
     <context>
         <name>RetroMusic</name>
@@ -14649,6 +14933,43 @@
         <message>
             <source>Pass the site&apos;s browser check</source>
             <translation>Пройти проверку браузера на сайте</translation>
+        </message>
+    </context>
+    <context>
+        <name>HiddenPicture</name>
+        <message>
+            <source>Hidden picture</source>
+            <translation>Скрытая картинка</translation>
+        </message>
+        <message>
+            <source>Show</source>
+            <translation>Показать</translation>
+        </message>
+    </context>
+    <context>
+        <name>LanguagePicker</name>
+        <message>
+            <source>Search languages</source>
+            <translation>Поиск языков</translation>
+        </message>
+        <message>
+            <source>Show the original</source>
+            <translation>Показать оригинал</translation>
+        </message>
+        <message>
+            <source>No language called “%1”</source>
+            <translation>Нет языка «%1»</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>На этом компьютере нельзя перевести с языка %1 на %2.</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>Чтобы переводить с языка %1 на %2, загрузите %1 в Настройки → Чтение → Переводить на этом компьютере.</translation>
         </message>
     </context>
 </TS>

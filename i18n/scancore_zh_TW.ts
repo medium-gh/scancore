@@ -1216,6 +1216,74 @@
             <source>Mark as watched</source>
             <translation>標記為已看</translation>
         </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 小時</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1 小時 %2 分鐘</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 分鐘</translation>
+        </message>
+        <message>
+            <source>Watched for %1</source>
+            <translation>已觀看 %1</translation>
+        </message>
+        <message>
+            <source>%1 to catch up</source>
+            <translation>還要 %1 才能追上</translation>
+        </message>
+        <message>
+            <source>Pick from here</source>
+            <translation>從這裡開始選</translation>
+        </message>
+        <message>
+            <source>Everything not downloaded (%1)</source>
+            <translation>所有未下載的 (%1)</translation>
+        </message>
+        <message>
+            <source>Choose episodes…</source>
+            <translation>選擇集數…</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>Select episodes</source>
+            <translation>選擇集數</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>點按選取 · 長按選取範圍</translation>
+        </message>
+        <message>
+            <source>%1 picked</source>
+            <translation>已選 %1 個</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>全部</translation>
+        </message>
+        <message>
+            <source>Unwatched</source>
+            <translation>未觀看</translation>
+        </message>
+        <message>
+            <source>Not downloaded</source>
+            <translation>未下載</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>無</translation>
+        </message>
+        <message>
+            <source>Remove downloads</source>
+            <translation>刪除下載</translation>
+        </message>
     </context>
     <context>
         <name>AnimePage</name>
@@ -2660,6 +2728,46 @@
             <source>This page…</source>
             <translation>此頁…</translation>
         </message>
+        <message>
+            <source>Hide this picture everywhere</source>
+            <translation>在所有地方隱藏這張圖片</translation>
+        </message>
+        <message>
+            <source>Erase part of it…</source>
+            <translation>擦除其中一部分…</translation>
+        </message>
+        <message>
+            <source>Hidden wherever it shows up. Settings → Reading lists what is hidden.</source>
+            <translation>在出現的所有地方隱藏。設定 → 閱讀 會列出已隱藏的內容。</translation>
+        </message>
+        <message>
+            <source>Erased wherever this picture shows up.</source>
+            <translation>已在這張圖片出現的所有地方擦除。</translation>
+        </message>
+        <message>
+            <source>1 part</source>
+            <translation>1 處</translation>
+        </message>
+        <message>
+            <source>%1 parts</source>
+            <translation>%1 處</translation>
+        </message>
+        <message>
+            <source>Drag over what to erase</source>
+            <translation>拖過要擦除的部分</translation>
+        </message>
+        <message>
+            <source>Undo</source>
+            <translation>復原</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>Erase</source>
+            <translation>擦除</translation>
+        </message>
     </context>
     <context>
         <name>ComicsPage</name>
@@ -2854,6 +2962,22 @@
         <message>
             <source>Where to search</source>
             <translation>搜尋範圍</translation>
+        </message>
+        <message>
+            <source>For you</source>
+            <translation>為你推薦</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>類似 %1</translation>
+        </message>
+        <message>
+            <source>1 source</source>
+            <translation>1 個來源</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 個來源</translation>
         </message>
     </context>
     <context>
@@ -3638,6 +3762,10 @@
         <message>
             <source>More</source>
             <translation>更多</translation>
+        </message>
+        <message>
+            <source>Give a title or frame…</source>
+            <translation>授予稱號或頭像框…</translation>
         </message>
     </context>
     <context>
@@ -7397,6 +7525,10 @@
             <source>Everyday keys</source>
             <translation>日常按鍵</translation>
         </message>
+        <message>
+            <source>Run on into the next chapter</source>
+            <translation>接著讀下一章</translation>
+        </message>
     </context>
     <context>
         <name>NovelsPage</name>
@@ -7555,6 +7687,22 @@
         <message>
             <source>Where to search</source>
             <translation>搜尋範圍</translation>
+        </message>
+        <message>
+            <source>For you</source>
+            <translation>為你推薦</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>類似 %1</translation>
+        </message>
+        <message>
+            <source>1 source</source>
+            <translation>1 個來源</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 個來源</translation>
         </message>
     </context>
     <context>
@@ -8313,6 +8461,10 @@
         <message>
             <source>Not signed in</source>
             <translation>未登入</translation>
+        </message>
+        <message>
+            <source>Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.</source>
+            <translation>閱讀和觀看的內容來自擴充功能。在這裡貼上儲存庫連結，或稍後在擴充功能頁面新增。</translation>
         </message>
     </context>
     <context>
@@ -9682,6 +9834,50 @@
             <source>Hold a finger or the mouse on the page to see it twice as big until you let go, for small dialogue and notes in the margins. When off, holding a page opens its menu: copy, save or share it.</source>
             <translation>在頁面上按住手指或滑鼠，放開前頁面放大兩倍，適合小字對白和頁邊註解。關閉時，長按頁面會開啟它的選單：複製、儲存或分享。</translation>
         </message>
+        <message>
+            <source>Hidden and erased pictures</source>
+            <translation>已隱藏和擦除的圖片</translation>
+        </message>
+        <message>
+            <source>Hidden or partly erased wherever they show up. Show one whole again by picking it.</source>
+            <translation>在出現的所有地方隱藏或部分擦除。選一張即可重新完整顯示。</translation>
+        </message>
+        <message>
+            <source>A page's menu (long press or right click) hides a picture, such as an ad or a group's banner, in every chapter, or erases part of it.</source>
+            <translation>頁面選單（長按或按右鍵）可在所有章節隱藏某張圖片，例如廣告或翻譯組橫幅，或擦除其中一部分。</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>關閉</translation>
+        </message>
+        <message>
+            <source>Show %1</source>
+            <translation>顯示 %1 張</translation>
+        </message>
+        <message>
+            <source>Hidden</source>
+            <translation>已隱藏</translation>
+        </message>
+        <message>
+            <source>1 part erased</source>
+            <translation>已擦除 1 處</translation>
+        </message>
+        <message>
+            <source>%1 parts erased</source>
+            <translation>已擦除 %1 處</translation>
+        </message>
+        <message>
+            <source>Show whole</source>
+            <translation>完整顯示</translation>
+        </message>
+        <message>
+            <source>Keep scrolling to go on reading, no button to press.</source>
+            <translation>繼續捲動就能接著讀，不必按按鈕。</translation>
+        </message>
+        <message>
+            <source>Chapters from a source in another language open translated. The reader's Translate button decides for each series.</source>
+            <translation>來自其他語言來源的章節會以譯文開啟。閱讀器的翻譯按鈕可逐部作品決定。</translation>
+        </message>
     </context>
     <context>
         <name>RecentSearches</name>
@@ -10790,6 +10986,70 @@
             <source>View</source>
             <translation>查看</translation>
         </message>
+        <message>
+            <source>You might also like</source>
+            <translation>你可能也喜歡</translation>
+        </message>
+        <message>
+            <source>Download chapters</source>
+            <translation>下載章節</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>點按選取 · 長按選取範圍</translation>
+        </message>
+        <message>
+            <source>Not downloaded</source>
+            <translation>未下載</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>無</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 小時</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1 小時 %2 分鐘</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 分鐘</translation>
+        </message>
+        <message>
+            <source>Read for %1</source>
+            <translation>已閱讀 %1</translation>
+        </message>
+        <message>
+            <source>about %1 a chapter</source>
+            <translation>每章約 %1</translation>
+        </message>
+        <message>
+            <source>%1 to catch up</source>
+            <translation>還要 %1 才能追上</translation>
+        </message>
+        <message>
+            <source>Next %1 unread</source>
+            <translation>接下來 %1 章未讀</translation>
+        </message>
+        <message>
+            <source>All %1 unread</source>
+            <translation>全部 %1 章未讀</translation>
+        </message>
+        <message>
+            <source>Everything not downloaded (%1)</source>
+            <translation>所有未下載的 (%1)</translation>
+        </message>
+        <message>
+            <source>Choose chapters…</source>
+            <translation>選擇章節…</translation>
+        </message>
+        <message>
+            <source>Pick from here</source>
+            <translation>從這裡開始選</translation>
+        </message>
     </context>
     <context>
         <name>ServerDialog</name>
@@ -11803,6 +12063,14 @@
         <message>
             <source>Extensions come from repositories you add. SCANCORE has none of its own.</source>
             <translation>擴充功能來自你加入的儲存庫。SCANCORE 沒有自己的儲存庫。</translation>
+        </message>
+        <message>
+            <source>Pick them from “More sources” on the Novels page; pasted book links from any of them open directly.</source>
+            <translation>在小說頁面的「更多來源」中選擇；貼上其中任一來源的書籍連結即可直接開啟。</translation>
+        </message>
+        <message>
+            <source>Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.</source>
+            <translation>將專用的 Python 副本和爬蟲（約 400 MB）下載到應用程式的資料夾。</translation>
         </message>
     </context>
     <context>
@@ -13251,6 +13519,18 @@
             <source>Open in a new window</source>
             <translation>在新視窗中開啟</translation>
         </message>
+        <message>
+            <source>Add an anime extension to watch.</source>
+            <translation>新增一個動畫擴充功能即可觀看。</translation>
+        </message>
+        <message>
+            <source>Pick an extension to watch from.</source>
+            <translation>選擇一個用來觀看的擴充功能。</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>擴充功能</translation>
+        </message>
     </context>
     <context>
         <name>WelcomePreview</name>
@@ -14275,6 +14555,10 @@
             <source>Remove</source>
             <translation>移除</translation>
         </message>
+        <message>
+            <source>Not interested</source>
+            <translation>沒興趣</translation>
+        </message>
     </context>
     <context>
         <name>RetroMusic</name>
@@ -14649,6 +14933,43 @@
         <message>
             <source>Pass the site&apos;s browser check</source>
             <translation>通過該網站的瀏覽器檢查</translation>
+        </message>
+    </context>
+    <context>
+        <name>HiddenPicture</name>
+        <message>
+            <source>Hidden picture</source>
+            <translation>已隱藏的圖片</translation>
+        </message>
+        <message>
+            <source>Show</source>
+            <translation>顯示</translation>
+        </message>
+    </context>
+    <context>
+        <name>LanguagePicker</name>
+        <message>
+            <source>Search languages</source>
+            <translation>搜尋語言</translation>
+        </message>
+        <message>
+            <source>Show the original</source>
+            <translation>顯示原文</translation>
+        </message>
+        <message>
+            <source>No language called “%1”</source>
+            <translation>沒有名為「%1」的語言</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>無法在這台電腦上將%1翻譯成%2。</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>要將%1翻譯成%2，請在 設定 → 閱讀 → 在這台電腦上翻譯 中下載%1。</translation>
         </message>
     </context>
 </TS>
