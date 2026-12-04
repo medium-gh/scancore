@@ -168,7 +168,7 @@ License: MIT
 ShortDescription: Read comics and novels and watch anime in a native app
 Description: Read manga, manhwa, webtoons and web novels, and watch anime, in one app on Windows, macOS, Linux, Android and iOS. It comes with no sources; you add extensions yourself. Your library, history and downloads stay on your device.
 PackageUrl: https://github.com/{REPO}
-PublisherUrl: https://mediumdev.com
+PublisherUrl: https://scancore.onl
 PublisherSupportUrl: https://github.com/{REPO}/issues
 ReleaseNotesUrl: https://github.com/{REPO}/releases/tag/v{version}
 Tags:
