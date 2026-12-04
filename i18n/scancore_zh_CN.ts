@@ -8326,8 +8326,8 @@
             <translation>关闭</translation>
         </message>
         <message>
-            <source>Each language brings what reading its pages and translating them into %1 needs: about 140 MB. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR and Opus-MT do the work.</source>
-            <translation>每种语言都包含读取其页面并翻译为%1所需的内容：约 140 MB。不会向任何地方发送内容。由 ONNX Runtime（Microsoft）、PaddleOCR 和 Opus-MT 完成。</translation>
+            <source>Each language brings what reading its pages and translating them into %1 needs: 140 to 300 MB, or about 650 MB for the many-language model, downloaded once for every language that needs it. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT and M2M-100 do the work.</source>
+            <translation>每种语言都包含读取其页面并翻译为%1所需的内容：140 到 300 MB，或多语言模型约 650 MB（所有需要它的语言只需下载一次）。不会向任何地方发送内容。由 ONNX Runtime（Microsoft）、PaddleOCR、Opus-MT 和 M2M-100 完成。</translation>
         </message>
         <message>
             <source>Find a language</source>
@@ -8352,6 +8352,14 @@
         <message>
             <source> · through English</source>
             <translation> · 经由英语</translation>
+        </message>
+        <message>
+            <source>Ready · many-language model</source>
+            <translation>就绪 · 多语言模型</translation>
+        </message>
+        <message>
+            <source> · many-language model</source>
+            <translation> · 多语言模型</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -8904,6 +8912,10 @@
         <message>
             <source>This folder has no books in EPUB here: it may be a folder of series (pick it under Section in this source's filters), or hold comics (under Comics).</source>
             <translation>此文件夹中没有 EPUB 书籍：它可能是系列文件夹（在此来源的筛选器“分区”中选择），或者包含漫画（在“漫画”中）。</translation>
+        </message>
+        <message>
+            <source>This is already in %1.</source>
+            <translation>已经是这种语言：%1</translation>
         </message>
     </context>
     <context>
@@ -14501,6 +14513,17 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>再点一次即可排除</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::OnDevice</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>无法在这台电脑上将%1翻译为%2。</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>要将%1翻译为%2，请在 设置 → 阅读 → 在这台电脑上翻译 中下载%1。</translation>
         </message>
     </context>
     <context>

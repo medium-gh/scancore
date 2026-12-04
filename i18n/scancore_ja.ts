@@ -8326,8 +8326,8 @@
             <translation>閉じる</translation>
         </message>
         <message>
-            <source>Each language brings what reading its pages and translating them into %1 needs: about 140 MB. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR and Opus-MT do the work.</source>
-            <translation>各言語には、そのページを読み取り %1 に翻訳するのに必要なものが含まれます: 約 140 MB。何も送信されません。処理は ONNX Runtime (Microsoft)、PaddleOCR、Opus-MT が行います。</translation>
+            <source>Each language brings what reading its pages and translating them into %1 needs: 140 to 300 MB, or about 650 MB for the many-language model, downloaded once for every language that needs it. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT and M2M-100 do the work.</source>
+            <translation>各言語には、そのページを読み取り %1 に翻訳するのに必要なものが含まれます: 140〜300 MB、または多言語モデルの場合は約 650 MB（必要なすべての言語で一度だけダウンロード）。何も送信されません。処理は ONNX Runtime (Microsoft)、PaddleOCR、Opus-MT、M2M-100 が行います。</translation>
         </message>
         <message>
             <source>Find a language</source>
@@ -8352,6 +8352,14 @@
         <message>
             <source> · through English</source>
             <translation> · 英語経由</translation>
+        </message>
+        <message>
+            <source>Ready · many-language model</source>
+            <translation>準備完了 · 多言語モデル</translation>
+        </message>
+        <message>
+            <source> · many-language model</source>
+            <translation> · 多言語モデル</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -8904,6 +8912,10 @@
         <message>
             <source>This folder has no books in EPUB here: it may be a folder of series (pick it under Section in this source's filters), or hold comics (under Comics).</source>
             <translation>このフォルダーには EPUB の本がありません：シリーズのフォルダーかもしれません（このソースのフィルターの「セクション」で選択）。またはコミックが入っています（「コミック」へ）。</translation>
+        </message>
+        <message>
+            <source>This is already in %1.</source>
+            <translation>すでにこの言語です: %1</translation>
         </message>
     </context>
     <context>
@@ -14501,6 +14513,17 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>もう一度クリックで除外</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::OnDevice</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>このコンピューターでは %1 を %2 に翻訳できません。</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>%1 を %2 に翻訳するには、設定 → 読書 → このコンピューターで翻訳 で %1 をダウンロードしてください。</translation>
         </message>
     </context>
     <context>

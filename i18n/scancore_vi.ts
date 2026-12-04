@@ -8326,8 +8326,8 @@
             <translation>Đóng</translation>
         </message>
         <message>
-            <source>Each language brings what reading its pages and translating them into %1 needs: about 140 MB. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR and Opus-MT do the work.</source>
-            <translation>Mỗi ngôn ngữ mang theo những gì cần để đọc trang và dịch sang %1: khoảng 140 MB. Không gửi gì đi đâu. ONNX Runtime (Microsoft), PaddleOCR và Opus-MT đảm nhận việc này.</translation>
+            <source>Each language brings what reading its pages and translating them into %1 needs: 140 to 300 MB, or about 650 MB for the many-language model, downloaded once for every language that needs it. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT and M2M-100 do the work.</source>
+            <translation>Mỗi ngôn ngữ mang theo những gì cần để đọc trang và dịch sang %1: từ 140 đến 300 MB, hoặc khoảng 650 MB cho mô hình đa ngôn ngữ, chỉ tải một lần cho mọi ngôn ngữ cần đến. Không gửi gì đi đâu. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT và M2M-100 đảm nhận việc này.</translation>
         </message>
         <message>
             <source>Find a language</source>
@@ -8352,6 +8352,14 @@
         <message>
             <source> · through English</source>
             <translation> · qua tiếng Anh</translation>
+        </message>
+        <message>
+            <source>Ready · many-language model</source>
+            <translation>Sẵn sàng · mô hình đa ngôn ngữ</translation>
+        </message>
+        <message>
+            <source> · many-language model</source>
+            <translation> · mô hình đa ngôn ngữ</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -8904,6 +8912,10 @@
         <message>
             <source>This folder has no books in EPUB here: it may be a folder of series (pick it under Section in this source's filters), or hold comics (under Comics).</source>
             <translation>Thư mục này không có sách EPUB ở đây: có thể là thư mục các bộ (chọn nó trong Mục ở bộ lọc của nguồn này), hoặc chứa truyện tranh (trong Truyện tranh).</translation>
+        </message>
+        <message>
+            <source>This is already in %1.</source>
+            <translation>Nội dung này đã ở ngôn ngữ này: %1.</translation>
         </message>
     </context>
     <context>
@@ -14501,6 +14513,17 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>Bấm lần nữa để loại trừ</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::OnDevice</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>Không thể dịch %1 sang %2 trên máy tính này.</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>Để dịch %1 sang %2, hãy tải %1 ở Cài đặt → Đọc → Dịch trên máy tính này.</translation>
         </message>
     </context>
     <context>

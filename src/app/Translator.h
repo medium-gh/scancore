@@ -17,6 +17,11 @@ class Task;
 // Translate or any OpenAI-compatible model, with the reader's own keys.
 // Answers are kept for a month per page and engine.
 //
+// Languages are compared and sent in core/translation/Languages' terms: a
+// source's "all" or "*" is no one language, so the text says which it is;
+// a cloud service is told the source only when it is known, and a page
+// already in the language asked for is not "translated" into it.
+//
 // Settings: translateTarget (a language, default the app's), translateReader
 // ("auto", "mlkit", "vision"), translateText ("auto", "mlkit", "deepl",
 // "google", "chat"), translateDeeplKey, translateGoogleKey, translateChatUrl,

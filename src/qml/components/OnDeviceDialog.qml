@@ -95,7 +95,7 @@ Dialog {
             bottomPadding: 12
             Text {
                 width: parent.width
-                text: qsTr("Each language brings what reading its pages and translating them into %1 needs: about 140 MB. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR and Opus-MT do the work.").arg(Qt.locale(Translator.target).nativeLanguageName || Translator.target)
+                text: qsTr("Each language brings what reading its pages and translating them into %1 needs: 140 to 300 MB, or about 650 MB for the many-language model, downloaded once for every language that needs it. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT and M2M-100 do the work.").arg(Qt.locale(Translator.target).nativeLanguageName || Translator.target)
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
@@ -144,9 +144,10 @@ Dialog {
                     Text {
                         width: parent.width
                         text: row.busy ? dialog.status
-                              : row.modelData.installed ? (row.modelData.through ? qsTr("Ready · through English") : qsTr("Ready"))
+                              : row.modelData.installed ? (row.modelData.through ? qsTr("Ready · through English")
+                                                          : row.modelData.many ? qsTr("Ready · many-language model") : qsTr("Ready"))
                               : (row.modelData.size > 0 ? qsTr("About %1 MB").arg(row.modelData.size) : qsTr("Nothing more to download"))
-                                + (row.modelData.through ? qsTr(" · through English") : "")
+                                + (row.modelData.through ? qsTr(" · through English") : row.modelData.many ? qsTr(" · many-language model") : "")
                         color: Theme.textFaint
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textXs + 1

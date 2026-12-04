@@ -8326,8 +8326,8 @@
             <translation>Закрыть</translation>
         </message>
         <message>
-            <source>Each language brings what reading its pages and translating them into %1 needs: about 140 MB. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR and Opus-MT do the work.</source>
-            <translation>Каждый язык приносит то, что нужно для чтения его страниц и перевода на %1: около 140 МБ. Ничего никуда не отправляется. Работу выполняют ONNX Runtime (Microsoft), PaddleOCR и Opus-MT.</translation>
+            <source>Each language brings what reading its pages and translating them into %1 needs: 140 to 300 MB, or about 650 MB for the many-language model, downloaded once for every language that needs it. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT and M2M-100 do the work.</source>
+            <translation>Каждый язык приносит то, что нужно для чтения его страниц и перевода на %1: от 140 до 300 МБ или около 650 МБ для многоязычной модели, которая загружается один раз для всех языков, которым она нужна. Ничего никуда не отправляется. Работу выполняют ONNX Runtime (Microsoft), PaddleOCR, Opus-MT и M2M-100.</translation>
         </message>
         <message>
             <source>Find a language</source>
@@ -8352,6 +8352,14 @@
         <message>
             <source> · through English</source>
             <translation> · через английский</translation>
+        </message>
+        <message>
+            <source>Ready · many-language model</source>
+            <translation>Готово · многоязычная модель</translation>
+        </message>
+        <message>
+            <source> · many-language model</source>
+            <translation> · многоязычная модель</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -8904,6 +8912,10 @@
         <message>
             <source>This folder has no books in EPUB here: it may be a folder of series (pick it under Section in this source's filters), or hold comics (under Comics).</source>
             <translation>В этой папке нет книг EPUB: возможно, это папка серий (выберите её в «Разделе» в фильтрах этого источника) или в ней комиксы (в «Комиксах»).</translation>
+        </message>
+        <message>
+            <source>This is already in %1.</source>
+            <translation>Это уже на этом языке: %1.</translation>
         </message>
     </context>
     <context>
@@ -14501,6 +14513,17 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>Нажмите ещё раз, чтобы исключить</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::OnDevice</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>На этом компьютере нельзя перевести с языка %1 на %2.</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>Чтобы переводить с языка %1 на %2, загрузите %1 в Настройки → Чтение → Переводить на этом компьютере.</translation>
         </message>
     </context>
     <context>

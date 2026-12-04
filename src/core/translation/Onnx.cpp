@@ -136,11 +136,20 @@ std::vector<Tensor> Session::run(const std::vector<std::pair<std::string, Tensor
     try {
         for (const auto &[name, tensor] : inputs) {
             OrtValue *value = nullptr;
-            void *data = tensor.isInt ? static_cast<void *>(const_cast<int64_t *>(tensor.ints.data()))
-                                      : static_cast<void *>(const_cast<float *>(tensor.floats.data()));
-            const size_t bytes = tensor.isInt ? tensor.ints.size() * sizeof(int64_t) : tensor.floats.size() * sizeof(float);
+            // An empty tensor still needs somewhere to point.
+            static float nothing = 0;
+            void *data = tensor.isBool  ? static_cast<void *>(const_cast<bool *>(&tensor.flag))
+                         : tensor.isInt ? static_cast<void *>(const_cast<int64_t *>(tensor.ints.data()))
+                                        : static_cast<void *>(const_cast<float *>(tensor.floats.data()));
+            const size_t bytes = tensor.isBool  ? sizeof(bool)
+                                 : tensor.isInt ? tensor.ints.size() * sizeof(int64_t)
+                                                : tensor.floats.size() * sizeof(float);
+            if (!data)
+                data = &nothing;
             check(g_api->CreateTensorWithDataAsOrtValue(d->memory, data, bytes, tensor.shape.data(), tensor.shape.size(),
-                                                        tensor.isInt ? ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64 : ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,
+                                                        tensor.isBool  ? ONNX_TENSOR_ELEMENT_DATA_TYPE_BOOL
+                                                        : tensor.isInt ? ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64
+                                                                       : ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,
                                                         &value));
             in.push_back(value);
             inNames.push_back(name.c_str());

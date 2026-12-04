@@ -8326,8 +8326,8 @@
             <translation>Schließen</translation>
         </message>
         <message>
-            <source>Each language brings what reading its pages and translating them into %1 needs: about 140 MB. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR and Opus-MT do the work.</source>
-            <translation>Jede Sprache bringt mit, was zum Lesen ihrer Seiten und zum Übersetzen ins %1 nötig ist: etwa 140 MB. Nichts wird gesendet. ONNX Runtime (Microsoft), PaddleOCR und Opus-MT erledigen die Arbeit.</translation>
+            <source>Each language brings what reading its pages and translating them into %1 needs: 140 to 300 MB, or about 650 MB for the many-language model, downloaded once for every language that needs it. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT and M2M-100 do the work.</source>
+            <translation>Jede Sprache bringt mit, was zum Lesen ihrer Seiten und zum Übersetzen ins %1 nötig ist: 140 bis 300 MB, oder etwa 650 MB für das mehrsprachige Modell, das einmal für alle Sprachen geladen wird, die es brauchen. Nichts wird gesendet. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT und M2M-100 erledigen die Arbeit.</translation>
         </message>
         <message>
             <source>Find a language</source>
@@ -8352,6 +8352,14 @@
         <message>
             <source> · through English</source>
             <translation> · über Englisch</translation>
+        </message>
+        <message>
+            <source>Ready · many-language model</source>
+            <translation>Bereit · mehrsprachiges Modell</translation>
+        </message>
+        <message>
+            <source> · many-language model</source>
+            <translation> · mehrsprachiges Modell</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -8904,6 +8912,10 @@
         <message>
             <source>This folder has no books in EPUB here: it may be a folder of series (pick it under Section in this source's filters), or hold comics (under Comics).</source>
             <translation>Dieser Ordner enthält hier keine EPUB-Bücher: Vielleicht ist es ein Ordner mit Serien (wähle ihn unter Bereich in den Filtern dieser Quelle) oder er enthält Comics (unter Comics).</translation>
+        </message>
+        <message>
+            <source>This is already in %1.</source>
+            <translation>Das ist bereits in dieser Sprache: %1.</translation>
         </message>
     </context>
     <context>
@@ -14501,6 +14513,17 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>Nochmal klicken, um es auszuschließen</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::OnDevice</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>%1 kann auf diesem Computer nicht ins %2 übersetzt werden.</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>Um %1 ins %2 zu übersetzen, lade %1 unter Einstellungen → Lesen → Auf diesem Computer übersetzen herunter.</translation>
         </message>
     </context>
     <context>

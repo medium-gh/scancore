@@ -7,6 +7,7 @@
 #include "core/ImageCache.h"
 #include "core/Task.h"
 #include "core/translation/Cloud.h"
+#include "core/translation/Languages.h"
 
 #include <QBuffer>
 #include <QCryptographicHash>
@@ -77,13 +78,13 @@ QList<TextLine> mlkitLines(const QByteArray &image, const QString &language) {
 
 QStringList mlkitTranslate(const QStringList &texts, const QString &from, const QString &to) {
 #ifdef Q_OS_ANDROID
-    if (from.isEmpty())
+    if (canonical(from).isEmpty())
         throw Error(QObject::tr("Android's translator needs to know the language: pick it in the reader."));
     const auto answer = QJniObject::callStaticMethod<jstring>(
                             kMlKit, "translate", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
                             QJniObject::fromString(QString::fromUtf8(QJsonDocument(QJsonArray::fromStringList(texts)).toJson(QJsonDocument::Compact)))
                                 .object<jstring>(),
-                            QJniObject::fromString(from).object<jstring>(), QJniObject::fromString(to).object<jstring>())
+                            QJniObject::fromString(baseOf(from)).object<jstring>(), QJniObject::fromString(baseOf(to)).object<jstring>())
                             .toString();
     const auto json = QJsonDocument::fromJson(answer.toUtf8());
     if (json.isObject())
@@ -137,14 +138,50 @@ QString hashOf(const QString &text) {
     return QString::fromLatin1(QCryptographicHash::hash(text.toUtf8(), QCryptographicHash::Sha1).toHex());
 }
 
+// Kept translations are asked for under this, so those made before the
+// languages were sorted out (English "translated" into English) are not
+// shown again.
+constexpr auto kCacheVersion = "2";
+
+// The language's own name ("español"), for the reader.
+QString nameOf(const QString &code) {
+    const auto c = canonical(code);
+    // Qt names "en" by its territory ("American English").
+    if (c == QLatin1String("en"))
+        return QStringLiteral("English");
+    const QLocale locale(c == QLatin1String("zh-Hant") ? QStringLiteral("zh_TW") : QString(c).replace(QLatin1Char('-'), QLatin1Char('_')));
+    const auto name = locale.language() == QLocale::C ? QString() : locale.nativeLanguageName();
+    return name.isEmpty() ? c : name;
+}
+
+// What a service is told the source is: only a language that is known
+// (declared and not contradicted by the text, or plain from it), else it
+// finds out itself. On the computer and on the phone, the best guess.
+QString fromFor(const QString &engine, const Source &source) {
+    if (engine == QLatin1String("local") || engine == QLatin1String("mlkit") || engine == QLatin1String("fake"))
+        return source.language;
+    return source.trusted ? source.language : QString();
+}
+
+// Nothing to do when the text is already in the language asked for: say so
+// rather than show the same words over them.
+void checkNotSame(const Source &source, const QString &to) {
+    if (source.trusted && sameLanguage(source.language, to))
+        throw Error(QObject::tr("This is already in %1.").arg(nameOf(to)));
+}
+
 // A page's text, found once per reader and language and kept.
 struct Recognised {
     int width = 0, height = 0;
     QList<TextBlock> blocks;
 };
 
-Recognised recognize(const QString &url, const QString &referer, const QString &reader, const QString &from) {
-    const auto key = QStringLiteral("translate:ocr:") + hashOf(url + QLatin1Char('|') + reader + QLatin1Char('|') + from);
+Recognised recognize(const QString &url, const QString &referer, const QString &reader, const QString &declared) {
+    const auto from = canonical(declared);
+    // On the computer, what was read depends on the readers downloaded.
+    const auto readers = reader == QLatin1String("local") ? OnDevice::instance()->readersFor(from) : QString();
+    const auto key = QStringLiteral("translate:ocr:") + hashOf(url + QLatin1Char('|') + reader + QLatin1Char('|') + from + QLatin1Char('|') +
+                                                              readers + QLatin1Char('|') + QLatin1String(kCacheVersion));
     if (const auto cached = Database::cacheGet(key)) {
         const auto o = QJsonDocument::fromJson(*cached).object();
         Recognised r{o.value(QStringLiteral("w")).toInt(), o.value(QStringLiteral("h")).toInt(), {}};
@@ -182,7 +219,11 @@ Recognised recognize(const QString &url, const QString &referer, const QString &
                 lines.append({QRectF(w * 0.55, line * 8, w * 0.3, line * 1.2), QStringLiteral("¡Corre!")});
             }
         } else if (reader == QLatin1String("vision")) {
-            for (auto b : googleVision(part, from, setting("translateGoogleKey"))) {
+            // A hint only for a source in another script (a Japanese
+            // site's pages); sites said to be English carry raws too, and
+            // a wrong hint misreads them.
+            const auto hint = scriptOfLanguage(from) == QLatin1String("latin") ? QString() : from;
+            for (auto b : googleVision(part, hint, setting("translateGoogleKey"))) {
                 b.box.translate(0, top);
                 if (b.box.center().y() >= from0 && b.box.center().y() < to0)
                     blocks.append(b);
@@ -195,7 +236,7 @@ Recognised recognize(const QString &url, const QString &referer, const QString &
                     lines.append(l);
             }
         } else {
-            for (auto l : mlkitLines(part, from)) {
+            for (auto l : mlkitLines(part, baseOf(from))) {
                 l.box.translate(0, top);
                 if (l.box.center().y() >= from0 && l.box.center().y() < to0)
                     lines.append(l);
@@ -204,8 +245,14 @@ Recognised recognize(const QString &url, const QString &referer, const QString &
         if (bottom == height)
             break;
     }
-    if (!lines.isEmpty())
-        blocks = groupLines(lines, from);
+    if (!lines.isEmpty()) {
+        // Lines join with spaces or without, as the language they are in
+        // writes.
+        QStringList texts;
+        for (const auto &l : std::as_const(lines))
+            texts.append(l.text);
+        blocks = groupLines(lines, sourceFor(from, texts).language);
+    }
 
     QJsonArray stored;
     for (const auto &b : std::as_const(blocks))
@@ -215,8 +262,9 @@ Recognised recognize(const QString &url, const QString &referer, const QString &
 }
 
 QString pageKey(const QString &url, const QString &reader, const QString &translator, const QString &from, const QString &to) {
-    return QStringLiteral("translate:page:") +
-           hashOf(url + QLatin1Char('|') + reader + QLatin1Char('|') + translator + QLatin1Char('|') + from + QLatin1Char('|') + to);
+    return QStringLiteral("translate:page:") + hashOf(url + QLatin1Char('|') + reader + QLatin1Char('|') + translator + QLatin1Char('|') +
+                                                       canonical(from) + QLatin1Char('|') + canonical(to) + QLatin1Char('|') +
+                                                       QLatin1String(kCacheVersion));
 }
 
 // What the model is told besides a page's bubbles: the story so far and the
@@ -341,10 +389,23 @@ Translator::Translator(QObject *parent) : QObject(parent) {
 
 QString Translator::target() const {
     const auto own = setting("translateTarget");
-    if (!own.isEmpty())
+    if (!canonical(own).isEmpty())
         return own;
-    const auto app = QLocale().name().section(QLatin1Char('_'), 0, 0);
-    return app.isEmpty() || app == QLatin1String("C") ? QStringLiteral("en") : app;
+    // Not chosen: the interface's language, else the system's, as the list
+    // of languages names it (zh_TW, pt_BR).
+    const auto ui = Database::pref(QStringLiteral("language"), QStringLiteral("system")).toString();
+    const auto language = canonical(ui.isEmpty() || ui == QLatin1String("system") ? QLocale::system().name() : ui);
+    if (language.isEmpty())
+        return QStringLiteral("en");
+    if (language == QLatin1String("zh-Hant"))
+        return QStringLiteral("zh_TW");
+    if (language == QLatin1String("zh"))
+        return QStringLiteral("zh_CN");
+    if (language == QLatin1String("pt-PT"))
+        return QStringLiteral("pt_PT");
+    if (baseOf(language) == QLatin1String("pt"))
+        return QStringLiteral("pt_BR");
+    return language;
 }
 
 // Development hook: SCANCORE_TRANSLATE_FAKE=1 finds two bubbles on every
@@ -461,14 +522,19 @@ Task *Translator::page(const QString &url, const QString &referer, const QString
         for (const auto &b : blocks)
             sources.append(b.text);
         QStringList translated;
+        QString language;
         if (!sources.isEmpty()) {
+            const auto source = sourceFor(from, sources);
+            checkNotSame(source, to);
+            language = source.language;
+            const auto said = fromFor(translator, source);
             if (translator == QLatin1String("chat")) {
                 auto context = contextFor(hint, referer, reader, translator, from, to);
                 if (setting("translateChatImage") == QLatin1String("true"))
                     context.image = pictureFor(url, referer);
-                translated = translateChat(sources, from, to, context, hint.value(QStringLiteral("scope")).toString());
+                translated = translateChat(sources, said, to, context, hint.value(QStringLiteral("scope")).toString());
             } else {
-                translated = translateWith(translator, sources, from, to);
+                translated = translateWith(translator, sources, said, to);
             }
         }
         QJsonArray out;
@@ -482,7 +548,8 @@ Task *Translator::page(const QString &url, const QString &referer, const QString
                                    {"source", b.text},
                                    {"vertical", b.vertical}});
         }
-        const QJsonObject result{{"width", found.width}, {"height", height}, {"blocks", out}, {"engine", reader + QLatin1Char('+') + translator}};
+        const QJsonObject result{
+            {"width", found.width}, {"height", height}, {"blocks", out}, {"engine", reader + QLatin1Char('+') + translator}, {"language", language}};
         Database::cachePut(key, QJsonDocument(result).toJson(QJsonDocument::Compact), kMonth);
         return result.toVariantMap();
     });
@@ -501,11 +568,21 @@ Task *Translator::texts(const QStringList &texts, const QString &from, const QVa
         QStringList out(texts.size());
         QStringList missing;
         QList<int> where;
+        QStringList written;
+        for (const auto &t : texts)
+            if (!t.trimmed().isEmpty())
+                written.append(t);
+        if (written.isEmpty())
+            return out;
+        // The chapter's language, as a whole: one paragraph alone can
+        // look like another language.
+        const auto source = sourceFor(from, written);
+        checkNotSame(source, to);
+        const auto said = fromFor(translator, source);
         const auto keyFor = [&](const QString &text) {
             return QStringLiteral("translate:text:") +
-                   QString::fromLatin1(QCryptographicHash::hash((translator + QLatin1Char('|') + from + QLatin1Char('|') + to + QLatin1Char('|') + text).toUtf8(),
-                                                                QCryptographicHash::Sha1)
-                                           .toHex());
+                   hashOf(translator + QLatin1Char('|') + said + QLatin1Char('|') + canonical(to) + QLatin1Char('|') + QLatin1String(kCacheVersion) +
+                          QLatin1Char('|') + text);
         };
         for (int i = 0; i < texts.size(); ++i) {
             if (texts[i].trimmed().isEmpty())
@@ -519,8 +596,8 @@ Task *Translator::texts(const QStringList &texts, const QString &from, const QVa
         }
         if (!missing.isEmpty()) {
             const auto done = translator == QLatin1String("chat")
-                ? translateChat(missing, from, to, contextFor(hint, {}, {}, translator, from, to), hint.value(QStringLiteral("scope")).toString())
-                : translateWith(translator, missing, from, to);
+                ? translateChat(missing, said, to, contextFor(hint, {}, {}, translator, from, to), hint.value(QStringLiteral("scope")).toString())
+                : translateWith(translator, missing, said, to);
             for (int j = 0; j < where.size(); ++j) {
                 out[where[j]] = done.value(j);
                 Database::cachePut(keyFor(missing[j]), done.value(j).toUtf8(), kMonth);

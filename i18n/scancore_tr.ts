@@ -8326,8 +8326,8 @@
             <translation>Kapat</translation>
         </message>
         <message>
-            <source>Each language brings what reading its pages and translating them into %1 needs: about 140 MB. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR and Opus-MT do the work.</source>
-            <translation>Her dil, sayfalarını okumak ve %1 diline çevirmek için gerekenleri getirir: yaklaşık 140 MB. Hiçbir yere bir şey gönderilmez. İşi ONNX Runtime (Microsoft), PaddleOCR ve Opus-MT yapar.</translation>
+            <source>Each language brings what reading its pages and translating them into %1 needs: 140 to 300 MB, or about 650 MB for the many-language model, downloaded once for every language that needs it. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT and M2M-100 do the work.</source>
+            <translation>Her dil, sayfalarını okumak ve %1 diline çevirmek için gerekenleri getirir: 140 ile 300 MB arası ya da çok dilli model için yaklaşık 650 MB; bu model ona ihtiyaç duyan tüm diller için bir kez indirilir. Hiçbir yere bir şey gönderilmez. İşi ONNX Runtime (Microsoft), PaddleOCR, Opus-MT ve M2M-100 yapar.</translation>
         </message>
         <message>
             <source>Find a language</source>
@@ -8352,6 +8352,14 @@
         <message>
             <source> · through English</source>
             <translation> · İngilizce üzerinden</translation>
+        </message>
+        <message>
+            <source>Ready · many-language model</source>
+            <translation>Hazır · çok dilli model</translation>
+        </message>
+        <message>
+            <source> · many-language model</source>
+            <translation> · çok dilli model</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -8904,6 +8912,10 @@
         <message>
             <source>This folder has no books in EPUB here: it may be a folder of series (pick it under Section in this source's filters), or hold comics (under Comics).</source>
             <translation>Bu klasörde burada EPUB kitap yok: bir seri klasörü olabilir (bu kaynağın filtrelerinde Bölüm altından seç) ya da çizgi roman içerebilir (Çizgi romanlar altında).</translation>
+        </message>
+        <message>
+            <source>This is already in %1.</source>
+            <translation>Bu zaten bu dilde: %1.</translation>
         </message>
     </context>
     <context>
@@ -14501,6 +14513,17 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>Hariç tutmak için tekrar tıkla</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::OnDevice</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>%1 bu bilgisayarda %2 diline çevrilemez.</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>%1 dilini %2 diline çevirmek için Ayarlar → Okuma → Bu bilgisayarda çevir bölümünden %1 indir.</translation>
         </message>
     </context>
     <context>

@@ -8326,8 +8326,8 @@
             <translation>닫기</translation>
         </message>
         <message>
-            <source>Each language brings what reading its pages and translating them into %1 needs: about 140 MB. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR and Opus-MT do the work.</source>
-            <translation>각 언어에는 해당 언어의 페이지를 읽고 %1(으)로 번역하는 데 필요한 것이 들어 있습니다: 약 140MB. 아무것도 전송되지 않습니다. ONNX Runtime(Microsoft), PaddleOCR, Opus-MT가 처리합니다.</translation>
+            <source>Each language brings what reading its pages and translating them into %1 needs: 140 to 300 MB, or about 650 MB for the many-language model, downloaded once for every language that needs it. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT and M2M-100 do the work.</source>
+            <translation>각 언어에는 해당 언어의 페이지를 읽고 %1(으)로 번역하는 데 필요한 것이 들어 있습니다: 140~300MB, 또는 다국어 모델의 경우 약 650MB(필요한 모든 언어에 한 번만 다운로드). 아무것도 전송되지 않습니다. ONNX Runtime(Microsoft), PaddleOCR, Opus-MT, M2M-100이 처리합니다.</translation>
         </message>
         <message>
             <source>Find a language</source>
@@ -8352,6 +8352,14 @@
         <message>
             <source> · through English</source>
             <translation> · 영어 경유</translation>
+        </message>
+        <message>
+            <source>Ready · many-language model</source>
+            <translation>준비됨 · 다국어 모델</translation>
+        </message>
+        <message>
+            <source> · many-language model</source>
+            <translation> · 다국어 모델</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -8904,6 +8912,10 @@
         <message>
             <source>This folder has no books in EPUB here: it may be a folder of series (pick it under Section in this source's filters), or hold comics (under Comics).</source>
             <translation>이 폴더에는 EPUB 책이 없습니다: 시리즈 폴더일 수 있습니다(이 소스의 필터에서 섹션으로 선택). 아니면 만화가 들어 있습니다(만화에서).</translation>
+        </message>
+        <message>
+            <source>This is already in %1.</source>
+            <translation>이미 이 언어입니다: %1</translation>
         </message>
     </context>
     <context>
@@ -14501,6 +14513,17 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>다시 클릭하면 제외해요</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::OnDevice</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>이 컴퓨터에서는 %1을(를) %2(으)로 번역할 수 없습니다.</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>%1을(를) %2(으)로 번역하려면 설정 → 읽기 → 이 컴퓨터에서 번역에서 %1을(를) 다운로드하세요.</translation>
         </message>
     </context>
     <context>

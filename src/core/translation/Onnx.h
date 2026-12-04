@@ -16,15 +16,19 @@ namespace sc::onnx {
 bool load(const QString &path, QString *error = nullptr);
 bool loaded();
 
-// A tensor in or out: floats or 64-bit integers, row-major.
+// A tensor in or out: floats, 64-bit integers or (in only) a boolean,
+// row-major. A dimension may be 0 (an empty cache).
 struct Tensor {
     std::vector<int64_t> shape;
     std::vector<float> floats;
     std::vector<int64_t> ints;
     bool isInt = false;
+    bool isBool = false;
+    bool flag = false;
 
     static Tensor ofFloats(std::vector<int64_t> shape, std::vector<float> data) { return {std::move(shape), std::move(data), {}, false}; }
     static Tensor ofInts(std::vector<int64_t> shape, std::vector<int64_t> data) { return {std::move(shape), {}, std::move(data), true}; }
+    static Tensor ofBool(bool value) { return {{1}, {}, {}, false, true, value}; }
     int64_t count() const;
 };
 

@@ -8318,8 +8318,8 @@
             <translation>Isara</translation>
         </message>
         <message>
-            <source>Each language brings what reading its pages and translating them into %1 needs: about 140 MB. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR and Opus-MT do the work.</source>
-            <translation>Dala ng bawat wika ang kailangan para basahin ang mga pahina nito at isalin sa %1: mga 140 MB. Walang ipinapadala kahit saan. Ang ONNX Runtime (Microsoft), PaddleOCR at Opus-MT ang gumagawa nito.</translation>
+            <source>Each language brings what reading its pages and translating them into %1 needs: 140 to 300 MB, or about 650 MB for the many-language model, downloaded once for every language that needs it. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT and M2M-100 do the work.</source>
+            <translation>Dala ng bawat wika ang kailangan para basahin ang mga pahina nito at isalin sa %1: 140 hanggang 300 MB, o mga 650 MB para sa modelong maraming wika, na isang beses lang dina-download para sa lahat ng wikang nangangailangan nito. Walang ipinapadala kahit saan. Ang ONNX Runtime (Microsoft), PaddleOCR, Opus-MT at M2M-100 ang gumagawa nito.</translation>
         </message>
         <message>
             <source>Find a language</source>
@@ -8344,6 +8344,14 @@
         <message>
             <source> · through English</source>
             <translation> · sa pamamagitan ng English</translation>
+        </message>
+        <message>
+            <source>Ready · many-language model</source>
+            <translation>Handa na · modelong maraming wika</translation>
+        </message>
+        <message>
+            <source> · many-language model</source>
+            <translation> · modelong maraming wika</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -8896,6 +8904,10 @@
         <message>
             <source>This folder has no books in EPUB here: it may be a folder of series (pick it under Section in this source's filters), or hold comics (under Comics).</source>
             <translation>Walang EPUB na libro dito sa folder na ito: baka folder ito ng mga serye (piliin ito sa Seksiyon sa mga filter ng source na ito), o may laman itong komiks (sa Komiks).</translation>
+        </message>
+        <message>
+            <source>This is already in %1.</source>
+            <translation>Nasa wikang ito na: %1.</translation>
         </message>
     </context>
     <context>
@@ -14493,6 +14505,17 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>I-click ulit para hindi isama</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::OnDevice</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>Hindi maisasalin ang %1 sa %2 sa computer na ito.</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>Para isalin ang %1 sa %2, i-download ang %1 sa Settings → Pagbabasa → Isalin sa computer na ito.</translation>
         </message>
     </context>
     <context>

@@ -108,6 +108,11 @@ if(SCANCORE_HAVE_MPV AND NOT ANDROID)
     add_test(NAME player COMMAND scancore_player_tests)
 endif()
 
+# The translator's languages, and what Google and DeepL are asked.
+qt_add_executable(scancore_translation_tests tst_translation.cpp)
+target_link_libraries(scancore_translation_tests PRIVATE scancore_core Qt6::Test)
+add_test(NAME translation COMMAND scancore_translation_tests)
+
 # Translating on the computer: ONNX Runtime with PaddleOCR and Opus-MT
 # (needs the downloaded models; see the test).
 qt_add_executable(scancore_ondevice_tests tst_ondevice.cpp

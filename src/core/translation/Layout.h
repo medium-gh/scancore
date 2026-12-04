@@ -10,6 +10,8 @@ namespace sc::translation {
 struct TextLine {
     QRectF box;
     QString text;
+    // How sure the reader is (0 to 1), where it says.
+    double score = 1;
 };
 
 // Lines that belong together (a speech bubble, a caption): what is

@@ -154,7 +154,9 @@ QList<QRect> LocalOcr::find(const QImage &image) const {
     return out;
 }
 
-QString LocalOcr::read(const QImage &line) const {
+QString LocalOcr::read(const QImage &line, double *score) const {
+    if (score)
+        *score = 0;
     if (line.isNull() || line.height() < 2)
         return {};
     // Columns (vertical text) are turned to lie down, as PaddleOCR does.
@@ -170,24 +172,31 @@ QString LocalOcr::read(const QImage &line) const {
     const auto steps = scores.shape[1], classes = scores.shape[2];
     QString text;
     int64_t last = 0;
+    double sum = 0;
+    int count = 0;
     for (int64_t t = 0; t < steps; ++t) {
         const float *row = scores.floats.data() + t * classes;
         const auto best = int64_t(std::max_element(row, row + classes) - row);
         if (best != 0 && best != last) {
             // After the dictionary comes the space.
             text += best - 1 < m_characters.size() ? m_characters[best - 1] : QStringLiteral(" ");
+            sum += row[best];
+            ++count;
         }
         last = best;
     }
+    if (score && count)
+        *score = sum / count;
     return text.simplified();
 }
 
 QList<TextLine> LocalOcr::lines(const QImage &image) const {
     QList<TextLine> out;
     for (const auto &box : find(image)) {
-        const auto text = read(image.copy(box));
+        double score = 0;
+        const auto text = read(image.copy(box), &score);
         if (!text.isEmpty())
-            out.append({QRectF(box), text});
+            out.append({QRectF(box), text, score});
     }
     return out;
 }

@@ -8326,8 +8326,8 @@
             <translation>Tutup</translation>
         </message>
         <message>
-            <source>Each language brings what reading its pages and translating them into %1 needs: about 140 MB. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR and Opus-MT do the work.</source>
-            <translation>Tiap bahasa membawa yang dibutuhkan untuk membaca halamannya dan menerjemahkannya ke %1: sekitar 140 MB. Tidak ada yang dikirim ke mana pun. ONNX Runtime (Microsoft), PaddleOCR, dan Opus-MT yang mengerjakannya.</translation>
+            <source>Each language brings what reading its pages and translating them into %1 needs: 140 to 300 MB, or about 650 MB for the many-language model, downloaded once for every language that needs it. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT and M2M-100 do the work.</source>
+            <translation>Tiap bahasa membawa yang dibutuhkan untuk membaca halamannya dan menerjemahkannya ke %1: 140 sampai 300 MB, atau sekitar 650 MB untuk model multibahasa, yang diunduh sekali untuk semua bahasa yang membutuhkannya. Tidak ada yang dikirim ke mana pun. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT, dan M2M-100 yang mengerjakannya.</translation>
         </message>
         <message>
             <source>Find a language</source>
@@ -8352,6 +8352,14 @@
         <message>
             <source> · through English</source>
             <translation> · lewat bahasa Inggris</translation>
+        </message>
+        <message>
+            <source>Ready · many-language model</source>
+            <translation>Siap · model multibahasa</translation>
+        </message>
+        <message>
+            <source> · many-language model</source>
+            <translation> · model multibahasa</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -8904,6 +8912,10 @@
         <message>
             <source>This folder has no books in EPUB here: it may be a folder of series (pick it under Section in this source's filters), or hold comics (under Comics).</source>
             <translation>Folder ini tidak berisi buku EPUB di sini: mungkin ini folder seri (pilih di Bagian pada filter sumber ini), atau berisi komik (di Komik).</translation>
+        </message>
+        <message>
+            <source>This is already in %1.</source>
+            <translation>Ini sudah dalam bahasa ini: %1.</translation>
         </message>
     </context>
     <context>
@@ -14501,6 +14513,17 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>Klik lagi untuk mengecualikannya</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::OnDevice</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>%1 tidak dapat diterjemahkan ke %2 di komputer ini.</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>Untuk menerjemahkan %1 ke %2, unduh %1 di Pengaturan → Membaca → Terjemahkan di komputer ini.</translation>
         </message>
     </context>
     <context>

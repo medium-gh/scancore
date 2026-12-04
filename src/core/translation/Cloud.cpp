@@ -1,4 +1,5 @@
 #include "Cloud.h"
+#include "Languages.h"
 
 #include "core/Http.h"
 #include "core/Text.h"
@@ -13,7 +14,27 @@ namespace sc::translation {
 
 namespace {
 
-QString base(const QString &code) { return code.section(QLatin1Char('-'), 0, 0).section(QLatin1Char('_'), 0, 0).toLower(); }
+// Development hook: SCANCORE_GOOGLE_API (an address such as
+// http://127.0.0.1:8765) stands in for Google's Translation and Vision
+// services, to check what is asked of them without a key.
+QUrl googleUrl(const QString &host, const QString &path) {
+    const auto own = qEnvironmentVariable("SCANCORE_GOOGLE_API");
+    return QUrl((own.isEmpty() ? QStringLiteral("https://") + host : own) + path);
+}
+
+// A service's answer can take a while: a page's picture goes up, a model
+// writes for a minute (Http's usual 15 seconds of quiet is too short).
+Response post(const QUrl &url, const QJsonObject &body, Headers headers, int timeoutMs) {
+    Request request;
+    request.url = url;
+    request.method = "POST";
+    request.headers = std::move(headers);
+    request.headers.append(QPair<QByteArray, QByteArray>("Content-Type", "application/json"));
+    request.body = QJsonDocument(body).toJson(QJsonDocument::Compact);
+    request.timeoutMs = timeoutMs;
+    request.maxBytes = 64LL * 1024 * 1024;
+    return Http::send(request);
+}
 
 QJsonObject answer(const Response &response, const QString &service) {
     const auto json = response.json().object();
@@ -34,29 +55,19 @@ QJsonObject answer(const Response &response, const QString &service) {
 
 } // namespace
 
-QString languageForPrompt(const QString &code) {
-    const QLocale locale(code);
-    const auto name = QLocale::languageToString(locale.language());
-    return name.isEmpty() || locale.language() == QLocale::C ? code : name;
-}
+QString languageForPrompt(const QString &code) { return nameForPrompt(code); }
 
 QStringList deepl(const QStringList &texts, const QString &from, const QString &to, const QString &key) {
     if (key.trimmed().isEmpty())
         throw Error(QObject::tr("DeepL needs your key (Settings → Reading → Translate)."));
     const QUrl url(key.trimmed().endsWith(QLatin1String(":fx")) ? QStringLiteral("https://api-free.deepl.com/v2/translate")
                                                                  : QStringLiteral("https://api.deepl.com/v2/translate"));
-    // DeepL wants EN-US or EN-GB, PT-BR or PT-PT; plain EN and PT are gone.
-    auto target = to.toUpper().replace(QLatin1Char('_'), QLatin1Char('-'));
-    if (target == QLatin1String("EN"))
-        target = QStringLiteral("EN-US");
-    if (target == QLatin1String("PT"))
-        target = QStringLiteral("PT-BR");
-    QJsonObject body{{"text", QJsonArray::fromStringList(texts)}, {"target_lang", target}};
-    if (!from.isEmpty())
-        body.insert(QStringLiteral("source_lang"), base(from).toUpper());
-    const auto json = answer(Http::postJson(url, QJsonDocument(body).toJson(QJsonDocument::Compact),
-                                            {{"Authorization", "DeepL-Auth-Key " + key.trimmed().toUtf8()}}),
-                             QStringLiteral("DeepL"));
+    // DeepL wants EN-US or EN-GB, PT-BR or PT-PT, ZH-HANS or ZH-HANT; plain
+    // EN and PT are gone.
+    QJsonObject body{{"text", QJsonArray::fromStringList(texts)}, {"target_lang", deeplTarget(to)}};
+    if (!canonical(from).isEmpty())
+        body.insert(QStringLiteral("source_lang"), deeplSource(from));
+    const auto json = answer(post(url, body, {{"Authorization", "DeepL-Auth-Key " + key.trimmed().toUtf8()}}, 60000), QStringLiteral("DeepL"));
     QStringList out;
     for (const auto &t : json.value(QStringLiteral("translations")).toArray())
         out.append(t.toObject().value(QStringLiteral("text")).toString());
@@ -68,11 +79,13 @@ QStringList deepl(const QStringList &texts, const QString &from, const QString &
 QStringList google(const QStringList &texts, const QString &from, const QString &to, const QString &key) {
     if (key.trimmed().isEmpty())
         throw Error(QObject::tr("Google Translate needs your API key (Settings → Reading → Translate)."));
-    const auto url = withQuery(QUrl(QStringLiteral("https://translation.googleapis.com/language/translate/v2")), {{"key", key.trimmed()}});
-    QJsonObject body{{"q", QJsonArray::fromStringList(texts)}, {"target", to}, {"format", "text"}};
-    if (!from.isEmpty())
-        body.insert(QStringLiteral("source"), from);
-    const auto json = answer(Http::postJson(url, QJsonDocument(body).toJson(QJsonDocument::Compact)), QStringLiteral("Google Translate"));
+    const auto url = withQuery(googleUrl(QStringLiteral("translation.googleapis.com"), QStringLiteral("/language/translate/v2")), {{"key", key.trimmed()}});
+    // Google's own codes (zh-CN and zh-TW, pt and pt-PT, tl); "zh_CN" or
+    // "pt_BR" as SCANCORE keeps them are refused.
+    QJsonObject body{{"q", QJsonArray::fromStringList(texts)}, {"target", googleCode(to)}, {"format", "text"}};
+    if (!canonical(from).isEmpty())
+        body.insert(QStringLiteral("source"), googleCode(from));
+    const auto json = answer(post(url, body, {}, 60000), QStringLiteral("Google Translate"));
     QStringList out;
     for (const auto &t : json.value(QStringLiteral("data")).toObject().value(QStringLiteral("translations")).toArray())
         out.append(t.toObject().value(QStringLiteral("translatedText")).toString());
@@ -135,7 +148,7 @@ ChatAnswer chatModel(const QStringList &texts, const QString &from, const QStrin
     while (root.endsWith(QLatin1Char('/')))
         root.chop(1);
     const QUrl url(root + QStringLiteral("/chat/completions"));
-    const auto source = from.isEmpty() ? QStringLiteral("the original language") : languageForPrompt(from);
+    const auto source = canonical(from).isEmpty() ? QStringLiteral("the original language") : languageForPrompt(from);
     auto prompt = QStringLiteral(
                       "You are a professional translator of comics and novels, translating from %1 into %2. ")
                       .arg(source, languageForPrompt(to));
@@ -181,7 +194,7 @@ ChatAnswer chatModel(const QStringList &texts, const QString &from, const QStrin
     Headers headers;
     if (!key.trimmed().isEmpty())
         headers.append({"Authorization", "Bearer " + key.trimmed().toUtf8()});
-    const auto json = answer(Http::postJson(url, QJsonDocument(body).toJson(QJsonDocument::Compact), headers), QStringLiteral("The model"));
+    const auto json = answer(post(url, body, headers, 180000), QStringLiteral("The model"));
     const auto content = json.value(QStringLiteral("choices")).toArray().first().toObject().value(QStringLiteral("message")).toObject()
                              .value(QStringLiteral("content")).toString();
     return parseChat(content, texts.size());
@@ -195,13 +208,15 @@ QStringList chatModel(const QStringList &texts, const QString &from, const QStri
 QList<TextBlock> googleVision(const QByteArray &image, const QString &language, const QString &key) {
     if (key.trimmed().isEmpty())
         throw Error(QObject::tr("Google Cloud Vision needs your API key (Settings → Reading → Translate)."));
-    const auto url = withQuery(QUrl(QStringLiteral("https://vision.googleapis.com/v1/images:annotate")), {{"key", key.trimmed()}});
+    const auto url = withQuery(googleUrl(QStringLiteral("vision.googleapis.com"), QStringLiteral("/v1/images:annotate")), {{"key", key.trimmed()}});
     QJsonObject request{{"image", QJsonObject{{"content", QString::fromLatin1(image.toBase64())}}},
                         {"features", QJsonArray{QJsonObject{{"type", "TEXT_DETECTION"}}}}};
-    if (!language.isEmpty())
-        request.insert(QStringLiteral("imageContext"), QJsonObject{{"languageHints", QJsonArray{base(language)}}});
-    const auto json = answer(Http::postJson(url, QJsonDocument(QJsonObject{{"requests", QJsonArray{request}}}).toJson(QJsonDocument::Compact)),
-                             QStringLiteral("Google Cloud Vision"));
+    // A hint only for one language ("*" or "all" is refused); zh-Hant is
+    // one of Vision's own.
+    if (const auto hint = canonical(language); !hint.isEmpty())
+        request.insert(QStringLiteral("imageContext"),
+                       QJsonObject{{"languageHints", QJsonArray{hint == QLatin1String("zh-Hant") ? hint : baseOf(hint)}}});
+    const auto json = answer(post(url, QJsonObject{{"requests", QJsonArray{request}}}, {}, 90000), QStringLiteral("Google Cloud Vision"));
     const auto first = json.value(QStringLiteral("responses")).toArray().first().toObject();
     if (first.contains(QStringLiteral("error")))
         throw Error(QStringLiteral("Google Cloud Vision: ") + first.value(QStringLiteral("error")).toObject().value(QStringLiteral("message")).toString());

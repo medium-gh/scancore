@@ -14,6 +14,7 @@ add_library(scancore_core STATIC
     core/Aes.cpp
     core/Ed25519.cpp
     core/translation/Layout.cpp
+    core/translation/Languages.cpp
     core/translation/Cloud.cpp
     core/translation/Onnx.cpp
     core/translation/LocalMt.cpp
@@ -327,7 +328,7 @@ elseif(NOT IOS)
     target_link_libraries(scancore PRIVATE Qt6::Widgets)
 endif()
 # Android: zlib (the NDK's) unpacks ONNX Runtime out of its package
-# (app/OnDevice.cpp).
+# (app/Archive.cpp, for app/OnDevice.cpp).
 if(ANDROID)
     target_link_libraries(scancore PRIVATE z)
 endif()

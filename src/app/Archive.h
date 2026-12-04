@@ -17,4 +17,9 @@ using Keep = std::function<bool(const QString &)>;
 void untarGz(const QByteArray &data, const QString &to, const Keep &keep = {});
 void unzip(const QByteArray &data, const QString &to, const Keep &keep = {});
 
+// One file of a zip fetched alone (a range from where its entry starts):
+// `local` is its local header and data, `name` its path, `compressed` and
+// `size` as the zip's directory gives them. Throws sc::Error.
+QByteArray zipEntry(const QByteArray &local, const QByteArray &name, qint64 compressed, qint64 size);
+
 } // namespace sc::archive

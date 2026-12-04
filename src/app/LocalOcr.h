@@ -30,7 +30,9 @@ public:
 
     // Where the text is, before it is read (tests).
     QList<QRect> find(const QImage &image) const;
-    QString read(const QImage &line) const;
+    // A line's text; `score`, if given, is how sure the reader is (its
+    // characters' mean probability).
+    QString read(const QImage &line, double *score = nullptr) const;
 
 private:
     std::unique_ptr<onnx::Session> m_detector, m_recognizer;

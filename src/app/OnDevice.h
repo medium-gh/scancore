@@ -15,11 +15,13 @@ class Task;
 // Translating comics and novels on the computer, with nothing sent anywhere
 // (and enlarging downloaded pages):
 // ONNX Runtime (Microsoft, MIT), PaddleOCR's PP-OCRv5 models (Apache-2.0)
-// to read a page's text and Opus-MT (Helsinki-NLP, CC-BY 4.0) to translate
-// it. None of it ships with SCANCORE: one download per language brings what
-// reading and translating it needs (the runtime the first time, the
-// script's text reader, and the language's model, or two through English),
-// each file checked against the revision pinned here.
+// to read a page's text, and Opus-MT (Helsinki-NLP, CC-BY 4.0) or, for the
+// pairs it has no model for, M2M-100 (Meta, MIT) to translate it. None of
+// it ships with SCANCORE: one download per language brings what reading
+// and translating it needs (the runtime the first time, the script's text
+// reader, and the language's model, two through English, or the
+// many-language model once for all), each file checked against the sum
+// pinned here.
 class OnDevice : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -37,7 +39,8 @@ public:
     int revision() const { return m_revision; }
 
     // The languages that can be translated into `target`: [{language,
-    // label, size, installed, through (true when it goes through English)}].
+    // label, size, installed, through (true when it goes through English),
+    // many (true when the many-language model, M2M-100, does it)}].
     Q_INVOKABLE QVariantList languages(const QString &target) const;
     // Downloads what translating `language` into `target` needs; the task's
     // partial result is what it is doing ({status}).
@@ -57,6 +60,9 @@ public:
     // installed. Throw sc::Error when the models are missing.
     bool canRead(const QString &language) const;
     QList<translation::TextLine> read(const QImage &image, const QString &language) const;
+    // What reading a page in `language` depends on (the readers there
+    // are), for keeping what was read.
+    QString readersFor(const QString &language) const;
     bool canTranslate(const QString &from, const QString &to) const;
     QStringList translate(const QStringList &texts, const QString &from, const QString &to) const;
 

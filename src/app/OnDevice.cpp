@@ -5,6 +5,7 @@
 #include "LocalUpscale.h"
 #include "core/Http.h"
 #include "core/Task.h"
+#include "core/translation/Languages.h"
 #include "core/translation/LocalMt.h"
 #include "core/translation/Onnx.h"
 
@@ -18,61 +19,80 @@
 #include <QJsonObject>
 #include <QLocale>
 #include <QMutex>
+#include <QRegularExpression>
 #include <QSet>
 #include <QStandardPaths>
 #include <QSysInfo>
 
 #include <memory>
-
-#ifdef Q_OS_ANDROID
-#include <zlib.h>
-#endif
+#include <optional>
 
 namespace sc {
 
 namespace {
 
-// ONNX Runtime's release for each computer, checked against these.
+using translation::baseOf;
+using translation::canonical;
+
+// ONNX Runtime 1.31.0 for each computer: the one library, fetched alone
+// (a range) out of Microsoft's own package — the NuGet package on
+// nuget.org for computers, the AAR on Maven Central for Android — and
+// checked against its sum here. (Microsoft's GitHub releases, where it
+// came from before, are gone.)
 struct Runtime {
-    const char *asset;
-    const char *sha256;
-    const char *library;
-    // Android: the library inside Microsoft's package (an AAR, a zip) on
-    // Maven Central, fetched alone with a range: where its entry starts and
-    // how long it is compressed. `sha256` is then the library's own.
+    const char *package = nullptr;
+    // The library's entry in the package (a zip): where its local header
+    // starts and how long it is, compressed and not (0 when not known).
     const char *entry = nullptr;
     qint64 offset = 0;
     qint64 compressed = 0;
+    qint64 size = 0;
+    const char *sha256 = nullptr;
+    // Where it is kept, under runtime/.
+    const char *library = nullptr;
 };
 constexpr auto kRuntimeVersion = "1.31.0";
+constexpr auto kNuget = "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.31.0/microsoft.ml.onnxruntime.1.31.0.nupkg";
+[[maybe_unused]] constexpr auto kMaven =
+    "https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.31.0/onnxruntime-android-1.31.0.aar";
 Runtime runtimeBuild() {
-    const auto cpu = QSysInfo::currentCpuArchitecture();
+    // The processor the app was built for (an x64 build on an ARM PC runs
+    // as x64 and needs the x64 library).
+    const auto cpu = QSysInfo::buildCpuArchitecture();
 #if defined(Q_OS_ANDROID)
-    // onnxruntime-android-1.31.0.aar (sha256 72683787…0540a7, 55 MB): only
-    // this phone's library comes, 11 to 15 MB.
+    // onnxruntime-android-1.31.0.aar (55 MB): only this phone's library
+    // comes, 11 to 15 MB.
     if (cpu == QLatin1String("arm64"))
-        return {"onnxruntime-android-1.31.0.aar", "8005a741e57117b4d7b476417706c0e9af13cf1b89db47e60f0cbc56e1af91e0", "lib/libonnxruntime.so",
-                "jni/arm64-v8a/libonnxruntime.so", 353648, 12887720};
+        return {kMaven, "jni/arm64-v8a/libonnxruntime.so", 353648, 12887720, 0,
+                "8005a741e57117b4d7b476417706c0e9af13cf1b89db47e60f0cbc56e1af91e0", "lib/libonnxruntime.so"};
     if (cpu == QLatin1String("arm"))
-        return {"onnxruntime-android-1.31.0.aar", "2a63f9a56b211511209dbf4b5bc143f18d0b365977dd7a0afd57d95c85479af6", "lib/libonnxruntime.so",
-                "jni/armeabi-v7a/libonnxruntime.so", 13277471, 11639973};
+        return {kMaven, "jni/armeabi-v7a/libonnxruntime.so", 13277471, 11639973, 0,
+                "2a63f9a56b211511209dbf4b5bc143f18d0b365977dd7a0afd57d95c85479af6", "lib/libonnxruntime.so"};
     if (cpu == QLatin1String("x86_64"))
-        return {"onnxruntime-android-1.31.0.aar", "068896846a7fe679cf780c1c532745286d9ef2e469f3dbde5bb9cf2c02095b18", "lib/libonnxruntime.so",
-                "jni/x86_64/libonnxruntime.so", 40108685, 14993057};
+        return {kMaven, "jni/x86_64/libonnxruntime.so", 40108685, 14993057, 0,
+                "068896846a7fe679cf780c1c532745286d9ef2e469f3dbde5bb9cf2c02095b18", "lib/libonnxruntime.so"};
 #elif defined(Q_OS_WIN)
+    // microsoft.ml.onnxruntime.1.31.0.nupkg (160 MB): 6 MB of it.
     if (cpu == QLatin1String("x86_64"))
-        return {"onnxruntime-win-x64-1.31.0.zip", "3958d8a44984160692c1b4ffd0de3cb48f8c39f9d34bb31e433db06e30b82195", "lib/onnxruntime.dll"};
+        return {kNuget, "runtimes/win-x64/native/onnxruntime.dll", 152948620, 6331918, 17253176,
+                "0c42dc4e278f0968fdf9ebf1b1e54a74c657a9942e70803e453c91993451cf4c", "lib/onnxruntime.dll"};
+    if (cpu == QLatin1String("arm64"))
+        return {kNuget, "runtimes/win-arm64/native/onnxruntime.dll", 146627738, 6307983, 17507640,
+                "b6da671624bce049c13c34a3b48b7ddfd1b521dbf07d20e83ff9af4441110641", "lib/onnxruntime.dll"};
 #elif defined(Q_OS_MACOS)
     if (cpu == QLatin1String("arm64"))
-        return {"onnxruntime-osx-arm64-1.31.0.tgz", "1031b36dd3bdaa8d976a6130d9cf2a05e9be320b93ae804f8427b91dc3432afc", "lib/libonnxruntime.1.31.0.dylib"};
+        return {kNuget, "runtimes/osx-arm64/native/libonnxruntime.dylib", 134061396, 12566266, 44830288,
+                "83973572676032b4ba9418afed0b51f45599d35bb4e4628ca8ae1954c8362e31", "lib/libonnxruntime.dylib"};
 #elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     if (cpu == QLatin1String("x86_64"))
-        return {"onnxruntime-linux-x64-1.31.0.tgz", "cc5c72baf5ae5c8238a6841f0897227be2d02826b9cf98eaf02fdefaeeb03a57", "lib/libonnxruntime.so.1.31.0"};
+        return {kNuget, "runtimes/linux-x64/native/libonnxruntime.so", 122902757, 11156796, 29345384,
+                "469849977cb60744ea160927e1a3a0643fd4c55c0aff743251c6d293402e334e", "lib/libonnxruntime.so"};
     if (cpu == QLatin1String("arm64"))
-        return {"onnxruntime-linux-aarch64-1.31.0.tgz", "c5b8b3cca31f3d643a3b313b8f42e2d0f16a4fcefd02cda343d97bd5306afaab", "lib/libonnxruntime.so.1.31.0"};
+        return {kNuget, "runtimes/linux-arm64/native/libonnxruntime.so", 112816815, 10083753, 25266408,
+                "595c7f7a6775f5c7b3d567c3ed94c04f722092575abcc092560f5208a54daf99", "lib/libonnxruntime.so"};
 #endif
     Q_UNUSED(cpu)
-    return {nullptr, nullptr, nullptr};
+    return {};
 }
 
 // PaddleOCR's models (official ONNX exports): one finds text, one per
@@ -111,13 +131,14 @@ constexpr auto kUpscalerPath = "20250502/onnx_models/cunet/art/noise1_scale2x.on
 constexpr Model kUpscaler{"waifu2x", "deepghs/waifu2x_onnx", "333b95cc88a6a9f39abb6426ab580f0d673f1185",
                           "8676098939edfb0fc7d7a40839ec650ba9412229f703a9eb04d8ed521938f824", 5};
 
-// The script a language's comics are written in.
+// The text reader for a language's pages (a base code).
 QString scriptOf(const QString &language) {
     static const QHash<QString, QString> scripts{
-        {"ko", "korean"}, {"ja", "cjk"}, {"zh", "cjk"}, {"en", "cjk"}, {"ru", "eslav"}, {"uk", "eslav"}, {"bg", "cyrillic"},
-        {"ar", "arabic"}, {"th", "thai"}, {"hi", "devanagari"}};
-    static const QStringList latin{"es", "fr", "de", "it", "pt", "id", "tr", "pl", "nl", "vi", "af", "cs", "da", "et", "fi",
-                                   "hu", "sv", "sw", "xh", "ro", "tl", "fil", "ms"};
+        {"ko", "korean"}, {"ja", "cjk"}, {"zh", "cjk"}, {"en", "cjk"}, {"ru", "eslav"}, {"uk", "eslav"}, {"be", "eslav"},
+        {"bg", "cyrillic"}, {"sr", "cyrillic"}, {"mk", "cyrillic"}, {"ar", "arabic"}, {"fa", "arabic"}, {"ur", "arabic"},
+        {"th", "thai"}, {"hi", "devanagari"}, {"mr", "devanagari"}, {"ne", "devanagari"}};
+    static const QStringList latin{"es", "fr", "de", "it", "pt", "id", "tr", "pl", "nl", "vi", "af", "cs", "da", "et", "fi", "hu", "sv",
+                                   "sw", "xh", "ro", "fil", "ms", "hr", "sk", "sl", "lt", "lv", "no", "ca", "gl", "cy", "ga", "is", "sq"};
     if (scripts.contains(language))
         return scripts.value(language);
     return latin.contains(language) ? QStringLiteral("latin") : QString();
@@ -186,6 +207,22 @@ constexpr Pair kPairs[]{
     {"zh-en", "39d480d52a9ea3065a1f117adfe4dbc55de10e6f", 119},
 };
 
+// M2M-100 (418M, quantized; Xenova's export of Meta's model, MIT): any of
+// a hundred languages into any other, for what Opus-MT has no model for.
+// About 640 MB, once for every language. Not on phones: Android's own
+// translator does those languages there, and the download is too big for
+// a phone's memory.
+constexpr auto kM2mRepo = "Xenova/m2m100_418M";
+constexpr auto kM2mRevision = "9c374f0b7aca709787cea97b047bfbbd1559d177";
+constexpr int kM2mSize = 640;
+bool m2mAvailable() {
+#ifdef Q_OS_ANDROID
+    return false;
+#else
+    return true;
+#endif
+}
+
 const Pair *pairOf(const QString &from, const QString &to) {
     const auto key = from + QLatin1Char('-') + to;
     for (const auto &p : kPairs)
@@ -194,30 +231,16 @@ const Pair *pairOf(const QString &from, const QString &to) {
     return nullptr;
 }
 
-// The models from `from` to `to`: one, or two through English.
-QList<const Pair *> route(const QString &from, const QString &to) {
-    if (from == to)
-        return {};
-    if (const auto *direct = pairOf(from, to))
-        return {direct};
-    const auto *first = pairOf(from, QStringLiteral("en"));
-    const auto *second = pairOf(QStringLiteral("en"), to);
-    if (first && second)
-        return {first, second};
-    return {nullptr};
+// Development hook: SCANCORE_ONDEVICE_ROOT keeps the downloads in another
+// folder (a test profile's in the build tree).
+QString root() {
+    const auto own = qEnvironmentVariable("SCANCORE_ONDEVICE_ROOT");
+    return own.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/on-device") : own;
 }
-
-bool routable(const QString &from, const QString &to) {
-    const auto r = route(from, to);
-    return !r.contains(nullptr) && (!r.isEmpty() || from == to);
-}
-
-QString base(const QString &language) { return language.section(QLatin1Char('_'), 0, 0).section(QLatin1Char('-'), 0, 0).toLower(); }
-
-QString root() { return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/on-device"); }
 QString runtimeDir() { return root() + QStringLiteral("/runtime"); }
 QString ocrDir() { return root() + QStringLiteral("/ocr"); }
 QString pairDir(const char *pair) { return root() + QStringLiteral("/mt/") + QLatin1String(pair); }
+QString m2mDir() { return root() + QStringLiteral("/mt/m2m100"); }
 
 bool runtimeInstalled() {
     const auto build = runtimeBuild();
@@ -229,18 +252,83 @@ QString upscalerFile() { return root() + QStringLiteral("/upscale/waifu2x.onnx")
 
 bool detectorInstalled() { return QFileInfo::exists(ocrDir() + QStringLiteral("/det.onnx")); }
 bool readerInstalled(const QString &script) {
-    return QFileInfo::exists(ocrDir() + QLatin1Char('/') + script + QStringLiteral("/rec.onnx")) &&
+    return !script.isEmpty() && QFileInfo::exists(ocrDir() + QLatin1Char('/') + script + QStringLiteral("/rec.onnx")) &&
            QFileInfo::exists(ocrDir() + QLatin1Char('/') + script + QStringLiteral("/chars.txt"));
 }
 bool pairInstalled(const Pair *p) { return p && QFileInfo::exists(pairDir(p->pair) + QStringLiteral("/decoder.onnx")); }
+bool m2mInstalled() { return m2mAvailable() && QFileInfo::exists(m2mDir() + QStringLiteral("/decoder.onnx")); }
+
+// A way from one language into another: Opus-MT (one model, or two
+// through English), or M2M-100.
+struct Route {
+    QList<const Pair *> pairs;
+    bool m2m = false;
+
+    bool installed() const {
+        if (m2m)
+            return m2mInstalled();
+        for (const auto *p : pairs)
+            if (!pairInstalled(p))
+                return false;
+        return true;
+    }
+    int missing() const {
+        if (m2m)
+            return m2mInstalled() ? 0 : kM2mSize;
+        int size = 0;
+        for (const auto *p : pairs)
+            size += pairInstalled(p) ? 0 : p->size;
+        return size;
+    }
+};
+
+// The ways from `from` (a base code) into `to` (canonical), best first:
+// Opus-MT's own model, Opus-MT through English, M2M-100.
+QList<Route> routes(const QString &from, const QString &to) {
+    const auto target = baseOf(to);
+    QList<Route> out;
+    if (from.isEmpty() || target.isEmpty() || translation::sameLanguage(from, to))
+        return out;
+    if (const auto *direct = pairOf(from, target))
+        out.append({{direct}, false});
+    if (from != QLatin1String("en") && target != QLatin1String("en"))
+        if (const auto *first = pairOf(from, QStringLiteral("en")), *second = pairOf(QStringLiteral("en"), target); first && second)
+            out.append({{first, second}, false});
+    if (m2mAvailable() && !translation::M2m100::codeFor(from).isEmpty() && !translation::M2m100::codeFor(to).isEmpty())
+        out.append({{}, true});
+    return out;
+}
+
+// The way used: the best one there is, else none.
+std::optional<Route> installedRoute(const QString &from, const QString &to) {
+    for (const auto &r : routes(from, to))
+        if (r.installed())
+            return r;
+    return std::nullopt;
+}
+
+// The way to download: the least to fetch (Opus-MT before M2M-100 when
+// they are alike).
+std::optional<Route> cheapestRoute(const QString &from, const QString &to) {
+    std::optional<Route> best;
+    for (const auto &r : routes(from, to))
+        if (!best || r.missing() < best->missing())
+            best = r;
+    return best;
+}
 
 bool languageInstalled(const QString &language, const QString &target) {
     if (!runtimeInstalled() || !detectorInstalled() || !readerInstalled(scriptOf(language)))
         return false;
-    for (const auto *p : route(language, target))
-        if (!pairInstalled(p))
-            return false;
-    return true;
+    return installedRoute(language, target).has_value();
+}
+
+QString englishName(const QString &code) {
+    const auto c = canonical(code);
+    if (c == QLatin1String("zh-Hant"))
+        return QStringLiteral("Chinese (Traditional)");
+    const QLocale locale(QString(c).replace(QLatin1Char('-'), QLatin1Char('_')));
+    return locale.language() == QLocale::C ? c : QLocale::languageToString(locale.language());
 }
 
 void report(const QString &status) { Task::report(QVariantMap{{"status", status}}); }
@@ -272,13 +360,15 @@ void checkSha(const QByteArray &data, const QString &expected) {
         throw Error(QStringLiteral("The download was damaged. Try again."));
 }
 
-#ifdef Q_OS_ANDROID
-// The one library out of the AAR: its zip entry, asked for with a range
-// (the local header, then the deflated data), and inflated.
-QByteArray androidLibrary(const Runtime &build) {
+void installRuntime() {
+    const auto build = runtimeBuild();
+    if (!build.package)
+        throw Error(QStringLiteral("Translating on the computer is not available for this computer."));
+    report(QStringLiteral("Downloading ONNX Runtime (about %1 MB)…").arg(std::max<qint64>(1, build.compressed / (1024 * 1024))));
+    // The library's entry alone: its local header (30 bytes, its name, and
+    // room for an extra field), then its data.
     Request request;
-    request.url = QUrl(QStringLiteral("https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/%1/onnxruntime-android-%1.aar")
-                           .arg(QLatin1String(kRuntimeVersion)));
+    request.url = QUrl(QLatin1String(build.package));
     const qint64 headerRoom = 30 + 512;
     request.headers.append(QPair<QByteArray, QByteArray>(
         "Range", QStringLiteral("bytes=%1-%2").arg(build.offset).arg(build.offset + headerRoom + build.compressed - 1).toLatin1()));
@@ -287,45 +377,8 @@ QByteArray androidLibrary(const Runtime &build) {
     const auto response = Http::send(request);
     if (response.status != 206)
         throw Error(QStringLiteral("ONNX Runtime could not be downloaded (HTTP %1).").arg(response.status), response.status);
-    const auto &b = response.body;
-    const auto u16 = [&](int at) { return int(uchar(b[at])) | int(uchar(b[at + 1])) << 8; };
-    if (b.size() < 30 || uchar(b[0]) != 0x50 || uchar(b[1]) != 0x4b || uchar(b[2]) != 0x03 || uchar(b[3]) != 0x04 || u16(8) != 8)
-        throw Error(QStringLiteral("The download was damaged. Try again."));
-    const int name = u16(26), extra = u16(28);
-    if (b.mid(30, name) != QByteArray(build.entry) || b.size() < 30 + name + extra + build.compressed)
-        throw Error(QStringLiteral("The download was damaged. Try again."));
-    const auto *data = reinterpret_cast<const Bytef *>(b.constData() + 30 + name + extra);
-    z_stream z{};
-    if (inflateInit2(&z, -MAX_WBITS) != Z_OK)
-        throw Error(QStringLiteral("ONNX Runtime could not be unpacked."));
-    QByteArray out;
-    out.resize(48 * 1024 * 1024);
-    z.next_in = const_cast<Bytef *>(data);
-    z.avail_in = uInt(build.compressed);
-    int status = Z_OK;
-    while (status == Z_OK) {
-        if (z.total_out >= uLong(out.size()))
-            out.resize(out.size() * 2);
-        z.next_out = reinterpret_cast<Bytef *>(out.data()) + z.total_out;
-        z.avail_out = uInt(out.size() - z.total_out);
-        status = inflate(&z, Z_NO_FLUSH);
-    }
-    const auto size = z.total_out;
-    inflateEnd(&z);
-    if (status != Z_STREAM_END)
-        throw Error(QStringLiteral("ONNX Runtime could not be unpacked."));
-    out.resize(qsizetype(size));
-    return out;
-}
-#endif
-
-void installRuntime() {
-    const auto build = runtimeBuild();
-    if (!build.asset)
-        throw Error(QStringLiteral("Translating on the computer is not available for this computer."));
-#ifdef Q_OS_ANDROID
-    report(QStringLiteral("Downloading ONNX Runtime (about %1 MB)…").arg(build.compressed / (1024 * 1024)));
-    const auto library = androidLibrary(build);
+    report(QStringLiteral("Unpacking…"));
+    const auto library = archive::zipEntry(response.body, build.entry, build.compressed, build.size);
     checkSha(library, QLatin1String(build.sha256));
     const auto staging = runtimeDir() + QStringLiteral(".new");
     QDir(staging).removeRecursively();
@@ -334,30 +387,6 @@ void installRuntime() {
     QDir(runtimeDir()).removeRecursively();
     if (!QDir().rename(staging, runtimeDir()))
         throw Error(QStringLiteral("ONNX Runtime could not be installed."));
-#else
-    report(QStringLiteral("Downloading ONNX Runtime…"));
-    const auto archive = fetch(QStringLiteral("https://github.com/microsoft/onnxruntime/releases/download/v%1/%2")
-                                   .arg(QLatin1String(kRuntimeVersion), QLatin1String(build.asset)),
-                               150LL * 1024 * 1024, QStringLiteral("ONNX Runtime"));
-    checkSha(archive, QLatin1String(build.sha256));
-    report(QStringLiteral("Unpacking…"));
-    const auto staging = runtimeDir() + QStringLiteral(".new");
-    QDir(staging).removeRecursively();
-    // The libraries and the licences; not the headers or debug files.
-    const auto keep = [](const QString &path) {
-        return path == QLatin1String("LICENSE") || path == QLatin1String("ThirdPartyNotices.txt") ||
-               (path.startsWith(QLatin1String("lib/")) && !path.startsWith(QLatin1String("lib/cmake")) && !path.startsWith(QLatin1String("lib/pkgconfig")) &&
-                !path.endsWith(QLatin1String(".pdb")) && !path.endsWith(QLatin1String(".lib")));
-    };
-    if (QByteArray(build.asset).endsWith(".zip"))
-        archive::unzip(archive, staging, keep);
-    else
-        archive::untarGz(archive, staging, keep);
-    save(staging + QStringLiteral("/scancore-version.txt"), kRuntimeVersion);
-    QDir(runtimeDir()).removeRecursively();
-    if (!QDir().rename(staging, runtimeDir()))
-        throw Error(QStringLiteral("ONNX Runtime could not be installed."));
-#endif
 }
 
 QString hf(const char *repo, const char *revision, const QString &path) {
@@ -379,40 +408,56 @@ void installModel(const Model &model, const QString &dir, bool characters) {
     save(dir + QLatin1Char('/') + (characters ? QStringLiteral("rec.onnx") : QStringLiteral("det.onnx")), onnx);
 }
 
-void installPair(const Pair &pair) {
-    report(QStringLiteral("Downloading the %1 model (%2 MB)…").arg(QLatin1String(pair.pair)).arg(pair.size));
-    const auto repo = QStringLiteral("Xenova/opus-mt-") + QLatin1String(pair.pair);
-    const auto repoUtf8 = repo.toUtf8();
-    // The large files' sums, as the pinned revision lists them.
+// A translation model's files from Hugging Face at a pinned revision, the
+// large ones checked against the sums that revision lists. The decoder
+// comes last: a model is there when its decoder is.
+void installRepo(const QString &repo, const char *revision, const QList<QPair<QString, QString>> &files, const QString &dir, const QString &what,
+                 int size) {
+    report(QStringLiteral("Downloading %1 (%2 MB)…").arg(what).arg(size));
     QHash<QString, QString> sums;
-    const auto listing = Http::getJson(QUrl(QStringLiteral("https://huggingface.co/api/models/%1/revision/%2?blobs=true").arg(repo, QLatin1String(pair.revision))), {}, 30000);
+    const auto listing = Http::getJson(QUrl(QStringLiteral("https://huggingface.co/api/models/%1/revision/%2?blobs=true").arg(repo, QLatin1String(revision))), {}, 30000);
     for (const auto &v : listing.object().value(QStringLiteral("siblings")).toArray()) {
         const auto o = v.toObject();
         const auto sha = o.value(QStringLiteral("lfs")).toObject().value(QStringLiteral("sha256")).toString();
         if (!sha.isEmpty())
             sums.insert(o.value(QStringLiteral("rfilename")).toString(), sha);
     }
-    const auto dir = pairDir(pair.pair);
-    const QList<QPair<QString, QString>> files{{"config.json", "config.json"},
-                                               {"tokenizer.json", "tokenizer.json"},
-                                               {"onnx/encoder_model_quantized.onnx", "encoder.onnx"},
-                                               {"onnx/decoder_model_quantized.onnx", "decoder.onnx"}};
+    const auto repoUtf8 = repo.toUtf8();
     for (const auto &[from, to] : files) {
-        const auto data = fetch(hf(repoUtf8.constData(), pair.revision, from), 400LL * 1024 * 1024, QStringLiteral("The translation model"));
+        const auto data = fetch(hf(repoUtf8.constData(), revision, from), 600LL * 1024 * 1024, QStringLiteral("The translation model"));
         if (from.endsWith(QLatin1String(".onnx"))) {
             if (!sums.contains(from))
                 throw Error(QStringLiteral("The translation model could not be checked."));
             checkSha(data, sums.value(from));
         }
-        // The decoder last: a model is there when its decoder is.
         save(dir + QLatin1Char('/') + to, data);
     }
+}
+
+void installPair(const Pair &pair) {
+    installRepo(QStringLiteral("Xenova/opus-mt-") + QLatin1String(pair.pair), pair.revision,
+                {{"config.json", "config.json"},
+                 {"tokenizer.json", "tokenizer.json"},
+                 {"onnx/encoder_model_quantized.onnx", "encoder.onnx"},
+                 {"onnx/decoder_model_quantized.onnx", "decoder.onnx"}},
+                pairDir(pair.pair), QStringLiteral("the %1 model").arg(QLatin1String(pair.pair)), pair.size);
+}
+
+void installM2m() {
+    // The merged decoder, with its cache: each word read once.
+    installRepo(QLatin1String(kM2mRepo), kM2mRevision,
+                {{"config.json", "config.json"},
+                 {"tokenizer.json", "tokenizer.json"},
+                 {"onnx/encoder_model_quantized.onnx", "encoder.onnx"},
+                 {"onnx/decoder_model_merged_quantized.onnx", "decoder.onnx"}},
+                m2mDir(), QStringLiteral("the many-language model"), kM2mSize);
 }
 
 // Models in use, loaded once (a second or so each).
 QMutex g_mutex;
 QHash<QString, std::shared_ptr<translation::LocalOcr>> g_readers;
 QHash<QString, std::shared_ptr<translation::Marian>> g_models;
+std::shared_ptr<translation::M2m100> g_m2m;
 
 bool loadRuntime() {
     if (onnx::loaded())
@@ -462,37 +507,44 @@ std::shared_ptr<translation::Marian> modelFor(const Pair *pair) {
     return made;
 }
 
-// The language a text is in, from its script, among those installed.
-QString guess(const QString &text, const QString &target) {
-    int hangul = 0, kana = 0, han = 0, cyrillic = 0, arabic = 0, thai = 0, devanagari = 0, latin = 0;
-    for (const auto c : text) {
-        const auto u = c.unicode();
-        if ((u >= 0xAC00 && u <= 0xD7AF) || (u >= 0x1100 && u <= 0x11FF) || (u >= 0x3130 && u <= 0x318F)) ++hangul;
-        else if (u >= 0x3040 && u <= 0x30FF) ++kana;
-        else if (u >= 0x4E00 && u <= 0x9FFF) ++han;
-        else if (u >= 0x0400 && u <= 0x04FF) ++cyrillic;
-        else if (u >= 0x0600 && u <= 0x06FF) ++arabic;
-        else if (u >= 0x0E00 && u <= 0x0E7F) ++thai;
-        else if (u >= 0x0900 && u <= 0x097F) ++devanagari;
-        else if (c.isLetter() && u < 0x0250) ++latin;
-    }
-    if (hangul) return QStringLiteral("ko");
-    if (kana) return QStringLiteral("ja");
-    if (han) return languageInstalled(QStringLiteral("ja"), target) && !languageInstalled(QStringLiteral("zh"), target) ? QStringLiteral("ja") : QStringLiteral("zh");
-    if (cyrillic) return languageInstalled(QStringLiteral("uk"), target) && !languageInstalled(QStringLiteral("ru"), target) ? QStringLiteral("uk") : QStringLiteral("ru");
-    if (arabic) return QStringLiteral("ar");
-    if (thai) return QStringLiteral("th");
-    if (devanagari) return QStringLiteral("hi");
-    if (latin) {
-        // A Latin-script language that is installed (the first), else English.
-        for (const auto &p : kPairs) {
-            const auto from = QString::fromLatin1(p.pair).section(QLatin1Char('-'), 0, 0);
-            if (scriptOf(from) == QLatin1String("latin") && languageInstalled(from, target))
-                return from;
+std::shared_ptr<translation::M2m100> m2mNow() {
+    QMutexLocker lock(&g_mutex);
+    if (g_m2m)
+        return g_m2m;
+    if (!loadRuntime() || !m2mInstalled())
+        throw Error(QStringLiteral("Download this language in Settings → Reading → Translate on this computer."));
+    g_m2m = std::make_shared<translation::M2m100>(m2mDir());
+    return g_m2m;
+}
+
+QStringList installedScripts() {
+    QStringList out;
+    for (const auto &r : kReaders)
+        if (readerInstalled(QLatin1String(r.name)))
+            out.append(QLatin1String(r.name));
+    return out;
+}
+
+// A long text in pieces of a few sentences: the models were trained on
+// sentences, and lose the thread (or stop) in a whole paragraph.
+QStringList pieces(const QString &text, const QString &language) {
+    const bool tight = translation::writesWithoutSpaces(language);
+    const int limit = tight ? 120 : 280;
+    if (text.size() <= limit)
+        return {text};
+    static const QRegularExpression sentenceEnd(QStringLiteral("(?<=[.!?…»”\"')])\\s+|(?<=[。！？])"));
+    QStringList out;
+    QString now;
+    for (const auto &sentence : text.split(sentenceEnd, Qt::SkipEmptyParts)) {
+        if (!now.isEmpty() && now.size() + sentence.size() > limit) {
+            out.append(now);
+            now.clear();
         }
-        return QStringLiteral("en");
+        now += (now.isEmpty() || tight ? QString() : QStringLiteral(" ")) + sentence.trimmed();
     }
-    return {};
+    if (!now.isEmpty())
+        out.append(now);
+    return out;
 }
 
 } // namespace
@@ -508,37 +560,43 @@ OnDevice *OnDevice::instance() {
 
 OnDevice::OnDevice(QObject *parent) : QObject(parent) {}
 
-bool OnDevice::available() const { return runtimeBuild().asset != nullptr; }
+bool OnDevice::available() const { return runtimeBuild().package != nullptr; }
 
 QVariantList OnDevice::languages(const QString &target) const {
-    const auto to = base(target);
+    const auto to = canonical(target);
+    // Every language with a text reader that some model translates.
     QStringList sources;
     for (const auto &p : kPairs) {
         const auto from = QString::fromLatin1(p.pair).section(QLatin1Char('-'), 0, 0);
         if (!sources.contains(from))
             sources.append(from);
     }
+    if (m2mAvailable())
+        for (const auto &l : translation::M2m100::languages())
+            if (!sources.contains(l))
+                sources.append(l);
     QVariantList out;
     for (const auto &from : std::as_const(sources)) {
         const auto script = scriptOf(from);
-        if (from == to || script.isEmpty() || !routable(from, to))
+        if (script.isEmpty() || translation::sameLanguage(from, to))
             continue;
-        const auto r = route(from, to);
-        int size = 0;
-        for (const auto *p : r)
-            size += pairInstalled(p) ? 0 : p->size;
+        const auto installed = installedRoute(from, to);
+        const auto route = installed ? installed : cheapestRoute(from, to);
+        if (!route)
+            continue;
+        int size = route->missing();
         if (!readerInstalled(script))
             size += reader(script)->size;
         if (!detectorInstalled())
             size += kDetector.size;
         if (!runtimeInstalled())
-            size += 30;
-        const QLocale locale(from);
+            size += int(std::max<qint64>(1, runtimeBuild().compressed / (1024 * 1024)));
         out.append(QVariantMap{{"language", from},
-                               {"label", QLocale::languageToString(locale.language())},
+                               {"label", englishName(from)},
                                {"size", size},
                                {"installed", languageInstalled(from, to)},
-                               {"through", r.size() > 1}});
+                               {"through", !route->m2m && route->pairs.size() > 1},
+                               {"many", route->m2m}});
     }
     std::sort(out.begin(), out.end(), [](const QVariant &a, const QVariant &b) {
         // Comics' own languages first, then by name.
@@ -555,10 +613,11 @@ QVariantList OnDevice::languages(const QString &target) const {
 }
 
 Task *OnDevice::install(const QString &language, const QString &target) {
-    const auto from = base(language), to = base(target);
+    const auto from = baseOf(language), to = canonical(target);
     auto *task = Task::run([from, to]() -> QVariant {
         const auto script = scriptOf(from);
-        if (script.isEmpty() || !routable(from, to))
+        const auto route = installedRoute(from, to) ? installedRoute(from, to) : cheapestRoute(from, to);
+        if (script.isEmpty() || !route)
             throw Error(QStringLiteral("This language cannot be translated on the computer yet."));
         if (!runtimeInstalled())
             installRuntime();
@@ -566,9 +625,15 @@ Task *OnDevice::install(const QString &language, const QString &target) {
             installModel(kDetector, ocrDir(), false);
         if (!readerInstalled(script))
             installModel(*reader(script), ocrDir() + QLatin1Char('/') + script, true);
-        for (const auto *p : route(from, to))
+        if (route->m2m && !m2mInstalled())
+            installM2m();
+        for (const auto *p : route->pairs)
             if (!pairInstalled(p))
                 installPair(*p);
+        // Started once now: a runtime this computer cannot load says so
+        // here, not on the first page.
+        if (!loadRuntime())
+            throw Error(QStringLiteral("ONNX Runtime could not be installed."));
         return true;
     });
     task->then(this, [this](const QVariant &) {
@@ -579,25 +644,37 @@ Task *OnDevice::install(const QString &language, const QString &target) {
 }
 
 void OnDevice::remove(const QString &language, const QString &target) {
-    const auto from = base(language), to = base(target);
+    const auto from = baseOf(language), to = canonical(target);
     // What the other installed languages still need stays.
     QSet<QString> needed;
     QSet<QString> scripts;
+    bool m2mNeeded = false;
     for (const auto &v : languages(to)) {
         const auto other = v.toMap().value("language").toString();
         if (other == from || !v.toMap().value("installed").toBool())
             continue;
         scripts.insert(scriptOf(other));
-        for (const auto *p : route(other, to))
-            needed.insert(QLatin1String(p->pair));
+        if (const auto route = installedRoute(other, to)) {
+            m2mNeeded = m2mNeeded || route->m2m;
+            for (const auto *p : route->pairs)
+                needed.insert(QLatin1String(p->pair));
+        }
     }
     {
         QMutexLocker lock(&g_mutex);
-        for (const auto *p : route(from, to)) {
-            if (needed.contains(QLatin1String(p->pair)))
+        for (const auto &route : routes(from, to)) {
+            if (!route.installed())
                 continue;
-            g_models.remove(QLatin1String(p->pair));
-            QDir(pairDir(p->pair)).removeRecursively();
+            if (route.m2m && !m2mNeeded) {
+                g_m2m.reset();
+                QDir(m2mDir()).removeRecursively();
+            }
+            for (const auto *p : route.pairs) {
+                if (needed.contains(QLatin1String(p->pair)))
+                    continue;
+                g_models.remove(QLatin1String(p->pair));
+                QDir(pairDir(p->pair)).removeRecursively();
+            }
         }
         if (!scripts.contains(scriptOf(from))) {
             g_readers.remove(scriptOf(from));
@@ -635,57 +712,101 @@ Task *OnDevice::installUpscaler() {
 
 QImage OnDevice::upscale(const QImage &image) const { return upscalerNow()->upscale(image); }
 
-bool OnDevice::any() const {
-    for (const auto &r : kReaders)
-        if (readerInstalled(QLatin1String(r.name)))
-            return runtimeInstalled();
-    return false;
-}
+bool OnDevice::any() const { return runtimeInstalled() && !installedScripts().isEmpty(); }
 
 bool OnDevice::canRead(const QString &language) const {
     if (!runtimeInstalled() || !detectorInstalled())
         return false;
-    if (language.isEmpty())
+    if (canonical(language).isEmpty())
         return any();
-    return readerInstalled(scriptOf(base(language)));
+    return readerInstalled(scriptOf(baseOf(language)));
+}
+
+QString OnDevice::readersFor(const QString &language) const {
+    return scriptOf(baseOf(language)) + QLatin1Char('|') + installedScripts().join(QLatin1Char(','));
 }
 
 QList<translation::TextLine> OnDevice::read(const QImage &image, const QString &language) const {
-    QString script = scriptOf(base(language));
-    if (language.isEmpty() || !readerInstalled(script)) {
-        // Not said, or not installed: the first script that is.
-        script.clear();
-        for (const auto &r : kReaders)
-            if (readerInstalled(QLatin1String(r.name))) {
-                script = QLatin1String(r.name);
-                break;
-            }
-    }
-    if (script.isEmpty())
+    const auto installed = installedScripts();
+    if (installed.isEmpty())
         throw Error(QStringLiteral("Download a language in Settings → Reading → Translate on this computer."));
-    return readerFor(script)->lines(image);
+    // The language's own reader first; when it is unsure of what it read
+    // (a page in another script than the source says) or the language is
+    // not known, each reader there is, and what the surest one read.
+    const auto preferred = scriptOf(baseOf(language));
+    QStringList order;
+    if (installed.contains(preferred))
+        order.append(preferred);
+    for (const auto &s : installed)
+        if (s != preferred)
+            order.append(s);
+    const auto boxes = readerFor(order.first())->find(image);
+    QList<translation::TextLine> best;
+    double bestScore = -1;
+    for (const auto &script : std::as_const(order)) {
+        const auto ocr = readerFor(script);
+        QList<translation::TextLine> lines;
+        double sum = 0, weight = 0;
+        for (const auto &box : boxes) {
+            double score = 0;
+            const auto text = ocr->read(image.copy(box), &score);
+            if (text.isEmpty())
+                continue;
+            lines.append({QRectF(box), text, score});
+            sum += score * text.size();
+            weight += text.size();
+        }
+        const double mean = weight > 0 ? sum / weight : 0;
+        if (mean > bestScore) {
+            best = lines;
+            bestScore = mean;
+        }
+        if (script == preferred && mean >= 0.85)
+            break;
+    }
+    return best;
 }
 
 bool OnDevice::canTranslate(const QString &from, const QString &to) const {
-    if (from.isEmpty())
+    if (canonical(from).isEmpty())
         return any();
-    return languageInstalled(base(from), base(to));
+    return languageInstalled(baseOf(from), canonical(to));
 }
 
 QStringList OnDevice::translate(const QStringList &texts, const QString &from, const QString &to) const {
-    const auto target = base(to);
+    const auto target = canonical(to);
     QStringList out;
     for (const auto &text : texts) {
-        const auto source = from.isEmpty() ? guess(text, target) : base(from);
-        auto now = text;
-        if (!source.isEmpty() && source != target) {
-            const auto r = route(source, target);
-            if (r.contains(nullptr))
-                throw Error(QStringLiteral("This language cannot be translated on the computer yet."));
-            for (const auto *p : r)
-                now = modelFor(p)->translate(now);
+        // Each text's own language: the one said unless the text is plainly
+        // in another script; a Latin text of no telling is taken as English.
+        const auto guess = translation::sourceFor(from, {text});
+        auto source = guess.language;
+        if (source.isEmpty() && translation::guessLanguage(text).script == QLatin1String("latin"))
+            source = QStringLiteral("en");
+        if (source.isEmpty() || translation::sameLanguage(source, target) || text.trimmed().isEmpty()) {
+            out.append(text);
+            continue;
         }
-        out.append(now);
+        const auto base = baseOf(source);
+        const auto route = installedRoute(base, target);
+        if (!route) {
+            if (routes(base, target).isEmpty())
+                throw Error(tr("%1 cannot be translated into %2 on this computer.").arg(englishName(base), englishName(target)));
+            throw Error(tr("To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.")
+                            .arg(englishName(base), englishName(target)));
+        }
+        QStringList done;
+        for (const auto &piece : pieces(text, base)) {
+            auto now = piece;
+            if (route->m2m) {
+                now = m2mNow()->translate(now, base, target);
+            } else {
+                for (int i = 0; i < route->pairs.size(); ++i)
+                    now = modelFor(route->pairs[i])->translate(now, i + 1 == route->pairs.size() ? target : QStringLiteral("en"));
+            }
+            done.append(now);
+        }
+        out.append(done.join(translation::writesWithoutSpaces(target) ? QString() : QStringLiteral(" ")));
     }
     return out;
 }

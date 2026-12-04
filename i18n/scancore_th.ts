@@ -8318,8 +8318,8 @@
             <translation>ปิด</translation>
         </message>
         <message>
-            <source>Each language brings what reading its pages and translating them into %1 needs: about 140 MB. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR and Opus-MT do the work.</source>
-            <translation>แต่ละภาษามีสิ่งที่จำเป็นสำหรับอ่านหน้าของภาษานั้นและแปลเป็น%1: ประมาณ 140 MB ไม่มีอะไรถูกส่งออกไป ONNX Runtime (Microsoft), PaddleOCR และ Opus-MT เป็นผู้ทำงาน</translation>
+            <source>Each language brings what reading its pages and translating them into %1 needs: 140 to 300 MB, or about 650 MB for the many-language model, downloaded once for every language that needs it. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT and M2M-100 do the work.</source>
+            <translation>แต่ละภาษามีสิ่งที่จำเป็นสำหรับอ่านหน้าของภาษานั้นและแปลเป็น%1: 140 ถึง 300 MB หรือประมาณ 650 MB สำหรับโมเดลหลายภาษา ซึ่งดาวน์โหลดเพียงครั้งเดียวสำหรับทุกภาษาที่ต้องใช้ ไม่มีอะไรถูกส่งออกไป ONNX Runtime (Microsoft), PaddleOCR, Opus-MT และ M2M-100 เป็นผู้ทำงาน</translation>
         </message>
         <message>
             <source>Find a language</source>
@@ -8344,6 +8344,14 @@
         <message>
             <source> · through English</source>
             <translation> · ผ่านภาษาอังกฤษ</translation>
+        </message>
+        <message>
+            <source>Ready · many-language model</source>
+            <translation>พร้อม · โมเดลหลายภาษา</translation>
+        </message>
+        <message>
+            <source> · many-language model</source>
+            <translation> · โมเดลหลายภาษา</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -8896,6 +8904,10 @@
         <message>
             <source>This folder has no books in EPUB here: it may be a folder of series (pick it under Section in this source's filters), or hold comics (under Comics).</source>
             <translation>โฟลเดอร์นี้ไม่มีหนังสือ EPUB: อาจเป็นโฟลเดอร์รวมเรื่อง (เลือกในหมวดของตัวกรองแหล่งนี้) หรือมีการ์ตูน (อยู่ในการ์ตูน)</translation>
+        </message>
+        <message>
+            <source>This is already in %1.</source>
+            <translation>นี่เป็นภาษานี้อยู่แล้ว: %1</translation>
         </message>
     </context>
     <context>
@@ -14493,6 +14505,17 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>คลิกอีกครั้งเพื่อไม่รวม</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::OnDevice</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>ไม่สามารถแปล%1เป็น%2บนคอมพิวเตอร์เครื่องนี้ได้</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>หากต้องการแปล%1เป็น%2 ให้ดาวน์โหลด%1ใน การตั้งค่า → การอ่าน → แปลบนคอมพิวเตอร์เครื่องนี้</translation>
         </message>
     </context>
     <context>
