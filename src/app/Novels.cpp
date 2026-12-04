@@ -125,13 +125,22 @@ QString Novels::seriesId(const QString &url) const {
 Task *Novels::discover() {
     return Task::run([]() -> QVariant {
         const auto key = QStringLiteral("novel-discover");
+        // Only sources that are on and have shelves of their own; with none,
+        // nothing, and none kept from sources since turned off or removed
+        // (their shelves came back from the old copy).
+        QList<std::shared_ptr<Source>> sources;
+        for (const auto &source : Registry::all())
+            if (source->config().enabled && source->hasDiscover())
+                sources.append(source);
+        if (sources.isEmpty()) {
+            Database::cacheRemove(key);
+            return QVariantMap{{"shelves", QVariantList()}};
+        }
         if (auto cached = Database::cacheGet(key))
             return QJsonDocument::fromJson(*cached).toVariant();
         QVariantList shelves;
         QString error;
-        for (const auto &source : Registry::all()) {
-            if (!source->config().enabled || !source->hasDiscover())
-                continue;
+        for (const auto &source : std::as_const(sources)) {
             try {
                 for (const auto &shelf : source->discover()) {
                     QVariantList books;

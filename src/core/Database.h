@@ -29,6 +29,7 @@ public:
     // to fetch (AniList pages, chapter lists, manifests).
     static std::optional<QByteArray> cacheGet(const QString &key, bool allowStale = false);
     static void cachePut(const QString &key, const QByteArray &value, qint64 ttlSeconds);
+    static void cacheRemove(const QString &key);
     static void cachePrune();
 
     static QVariant pref(const QString &key, const QVariant &fallback = {});

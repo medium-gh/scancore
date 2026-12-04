@@ -391,6 +391,11 @@ void Database::cachePut(const QString &key, const QByteArray &value, qint64 ttlS
         {key, value, now() + ttlSeconds});
 }
 
+void Database::cacheRemove(const QString &key) {
+    QMutexLocker lock(&g_writeLock);
+    run(QStringLiteral("DELETE FROM cache WHERE key = ?"), {key});
+}
+
 void Database::cachePrune() {
     // Keep expired rows for a week as stale fallbacks when a site is down.
     exec(QStringLiteral("DELETE FROM cache WHERE expires < ?"), {now() - 7 * 86400});

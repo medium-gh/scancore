@@ -539,7 +539,7 @@ SettingsPane {
         SettingRow {
             iconName: "book-open"
             title: qsTr("Translate novels in other languages")
-            description: qsTr("Chapters from a source in another language (WTR-LAB's, in English) open translated. The reader's Translate button decides for each series.")
+            description: qsTr("Chapters from a source in another language open translated. The reader's Translate button decides for each series.")
             Toggle { checked: App.settings.translateNovelsAuto === true; onToggled: App.setSetting("translateNovelsAuto", checked) }
         }
         SettingRow {
