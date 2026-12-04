@@ -4,12 +4,13 @@ Downloads for the current version are listed on the [releases page](https://gith
 
 ## 3.0.1 — 2026-12-04
 
-Reading and watching come from extensions only, switching search modes without a stall, the search bar above the keyboard on phones, your own font for the whole app, a clean start, and installs that repair themselves.
+Reading and watching come from extensions only, downloading many chapters or episodes at once, switching search modes without a stall, the search bar above the keyboard on phones, your own font for the whole app, a clean start, and installs that repair themselves. 3.0.0 was withdrawn; everything in it ships here.
 
 - **Extensions only**: SCANCORE no longer has sources of its own. Comics, novels and anime come from the extension repositories you add, your own servers and your files; Comick, AniList and MyAnimeList stay for finding series and their details. Series saved from the old built-in sources keep their progress and are listed under Settings → Sources → No longer available, with Move them.
+- **Download many at once**: the download button on a series offers the next 5 or 10 unread chapters (unwatched episodes), all of them, or everything not downloaded yet, and Choose… lets you pick: tap to pick one, hold for everything between it and the last one picked, or pick all, unread or not downloaded with one tap, then download, mark or remove the downloads of the ones picked. "Pick from here" on a chapter's or episode's menu starts with it.
 - **No stall switching search modes**: Catalogue, Global and Selected switch without the shelves being rebuilt (a quarter of a second on a computer, longer on phones).
 - **Search on phones**: the field stays above the keyboard instead of being pushed off the top, and long titles no longer run into the chapter beside them.
-- **Coming back to the app**: SCANCORE redraws when you return to it, so the Glass look no longer comes back blank.
+- **Coming back to the app**: SCANCORE redraws when you return to it, so the Glass look no longer comes back blank, and stops drawing as soon as it is left, which fixes a crash on Android when the keyboard was open as you switched away.
 - **Welcome**: covers come in sooner, and the wall stays dark until they do instead of showing coloured tiles.
 - **Your font**: Settings → Interface → Font sets one font for the whole app, the app’s own or any installed on your device, each shown in its own face. The novel reader’s font list shows its fonts the same way.
 - **A clean start**: the window no longer flashes white before it is drawn on Windows, and on Android the app opens dark, status bar included.
@@ -18,6 +19,9 @@ Reading and watching come from extensions only, switching search modes without a
 - **Translating on Android**: waits while Play services fetches its text reader instead of failing, and no longer crashes under ARM translation.
 
 ## 3.0.0 — 2026-12-04
+
+Withdrawn; everything here ships in 3.0.1.
+
 
 Search where you choose (the catalogue, every source, or the sources you pick), translated pages that look drawn on and work into every language, updates on Windows that stick, magnifying where you hold, and dialogs that fit on phones.
 

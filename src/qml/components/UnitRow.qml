@@ -21,6 +21,8 @@ AbstractButton {
     signal removeDownload()
     // A right click or a long press: more actions, at (x, y) in the row.
     signal menuRequested(real x, real y)
+    // The same while picking: everything up to this one.
+    signal rangeRequested()
 
     readonly property bool done: progress ? progress.completed === true : false
     readonly property real percent: progress ? (progress.percent || 0) : 0
@@ -29,13 +31,13 @@ AbstractButton {
     implicitHeight: Math.max(cell ? 58 : 54, info.implicitHeight + 18)
     height: implicitHeight
     hoverEnabled: true
-    onPressAndHold: if (!selecting) menuRequested(width / 2, height / 2)
+    onPressAndHold: selecting ? rangeRequested() : menuRequested(width / 2, height / 2)
 
     TapHandler {
         acceptedButtons: Qt.RightButton
         // Mice only: touch taps ignore acceptedButtons (a tap would open it).
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onTapped: (point) => { if (!row.selecting) row.menuRequested(point.position.x, point.position.y) }
+        onTapped: (point) => { if (row.selecting) row.rangeRequested(); else row.menuRequested(point.position.x, point.position.y) }
     }
 
     background: Rectangle {

@@ -1,7 +1,8 @@
 • Reading and watching come from extensions
+• Pick many chapters or episodes and download them at once
 • No stall switching search modes
 • Search field stays above the keyboard
-• No blank screen coming back to the app
+• No blank screen or crash coming back to the app
 • Pick any font for the whole app
 • No white flash at start; Android opens dark
 • Windows installs repair themselves and update the copy you run

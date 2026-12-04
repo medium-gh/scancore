@@ -230,7 +230,49 @@ Item {
     }
 
     function selectedUnits() { return chapters.filter(c => selection[c.key]) }
-    function endSelection() { selecting = false; selection = ({}) }
+    function endSelection() { selecting = false; selection = ({}); lastPicked = -1 }
+    // Picking: a tap picks one, a long press everything between the last
+    // one picked and it (as listed, filters included).
+    property int lastPicked: -1
+    function pick(index, on) {
+        const s = Object.assign({}, selection)
+        const key = chapters[index].key
+        if (on === undefined ? s[key] : !on) delete s[key]
+        else s[key] = true
+        selection = s
+        lastPicked = index
+    }
+    function pickRange(index) {
+        if (lastPicked < 0) return pick(index, true)
+        const lo = Math.min(lastPicked, index), hi = Math.max(lastPicked, index)
+        const s = Object.assign({}, selection)
+        for (const r of rows)
+            if (r.index >= lo && r.index <= hi) s[r.unit.key] = true
+        selection = s
+        lastPicked = index
+    }
+    function startPicking(index) {
+        selecting = true
+        selection = ({})
+        lastPicked = -1
+        if (index !== undefined && index >= 0) pick(index, true)
+    }
+    function isDownloaded(c) { return !!(downloads[c.key] && downloads[c.key].status === "done") }
+    function isRead(c) { return !!(progress[c.key] && progress[c.key].completed) }
+    // The download button's quick picks, in reading order.
+    function downloadMenu(anchor) {
+        const unread = chapters.filter(c => !isRead(c) && !isDownloaded(c) && !downloads[c.key])
+        const missing = chapters.filter(c => !isDownloaded(c) && !downloads[c.key])
+        quickDownloads.openAt(anchor, 0, anchor.height, [
+            { text: qsTr("Next %1 unread").arg(Math.min(5, unread.length)), icon: "download", enabled: unread.length > 0, run: () => download(unread.slice(0, 5)) },
+            { text: qsTr("Next %1 unread").arg(Math.min(10, unread.length)), icon: "download", enabled: unread.length > 5, run: () => download(unread.slice(0, 10)) },
+            { text: qsTr("All %1 unread").arg(unread.length), icon: "download", enabled: unread.length > 0, run: () => download(unread) },
+            { text: qsTr("Everything not downloaded (%1)").arg(missing.length), icon: "download", enabled: missing.length > 0, run: () => download(missing) },
+            null,
+            { text: qsTr("Choose chapters…"), icon: "list-checks", run: () => startPicking() }
+        ])
+    }
+    ActionMenu { id: quickDownloads }
     // Everything before a chapter, in reading order.
     function before(index) { return chapters.slice(0, index) }
     function showMenu(row, x, y, unit, index) {
@@ -238,6 +280,8 @@ Item {
         const marked = !!bookmarks[unit.key]
         const dl = downloads[unit.key]
         const items = [
+            { text: qsTr("Pick from here"), icon: "list-checks", run: () => startPicking(index) },
+            null,
             { text: marked ? qsTr("Remove bookmark") : qsTr("Bookmark"), icon: marked ? "bookmark-check" : "bookmark-plus",
               run: () => Library.setBookmarked(seriesId, [unit.key], !marked) },
             { text: read ? qsTr("Mark unread") : qsTr("Mark read"), icon: read ? "eye-off" : "eye",
@@ -760,13 +804,17 @@ Item {
                         }
                     }
                     IconButton {
+                        id: downloadsButton
+                        visible: !page.local && page.chapters.length > 0
+                        iconName: "download"
+                        tip: qsTr("Download chapters")
+                        onClicked: page.downloadMenu(downloadsButton)
+                    }
+                    IconButton {
                         iconName: page.selecting ? "x" : "list-checks"
                         active: page.selecting
                         tip: page.selecting ? qsTr("Cancel") : qsTr("Select chapters")
-                        onClicked: {
-                            page.selecting = !page.selecting
-                            page.selection = ({})
-                        }
+                        onClicked: page.selecting ? page.endSelection() : page.startPicking()
                     }
                     IconButton {
                         iconName: "check"
@@ -809,7 +857,7 @@ Item {
                     height: 32
                     verticalAlignment: Text.AlignVCenter
                     rightPadding: 6
-                    text: parent.count === 0 ? qsTr("Tap chapters to pick them") : qsTr("%1 picked").arg(parent.count)
+                    text: parent.count === 0 ? qsTr("Tap to pick · hold for a range") : qsTr("%1 picked").arg(parent.count)
                     color: Theme.text
                     font.family: Theme.fontSans
                     font.pixelSize: Theme.textSm
@@ -833,6 +881,23 @@ Item {
                             if (!(page.progress[r.unit.key] && page.progress[r.unit.key].completed)) s[r.unit.key] = true
                         page.selection = s
                     }
+                }
+                ScButton {
+                    visible: !page.local
+                    compact: true
+                    text: qsTr("Not downloaded")
+                    onClicked: {
+                        const s = {}
+                        for (const r of page.rows)
+                            if (!page.isDownloaded(r.unit)) s[r.unit.key] = true
+                        page.selection = s
+                    }
+                }
+                ScButton {
+                    compact: true
+                    text: qsTr("None")
+                    visible: parent.count > 0
+                    onClicked: { page.selection = ({}); page.lastPicked = -1 }
                 }
                 ScButton {
                     visible: !page.local
@@ -974,12 +1039,10 @@ Item {
                         selected: page.selection[modelData.unit.key] === true
                         bookmarked: page.bookmarks[modelData.unit.key] === true
                         onMenuRequested: (x, y) => page.showMenu(unitRow, x, y, unitRow.modelData.unit, unitRow.modelData.index)
+                        onRangeRequested: page.pickRange(modelData.index)
                         onClicked: {
                             if (page.selecting) {
-                                const s = Object.assign({}, page.selection)
-                                if (s[modelData.unit.key]) delete s[modelData.unit.key]
-                                else s[modelData.unit.key] = true
-                                page.selection = s
+                                page.pick(modelData.index)
                             } else {
                                 page.openAt(modelData.index)
                             }

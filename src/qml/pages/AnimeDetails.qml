@@ -120,6 +120,40 @@ Item {
         return episodes.filter(e => !(progress[e.key] && progress[e.key].completed) && !downloadStates[e.key])
     }
     ActionMenu { id: downloadMenu }
+    // Picking episodes: a tap picks one, a long press everything between the
+    // last one picked and it.
+    property bool selecting: false
+    property var selection: ({})
+    property int lastPicked: -1
+    readonly property int pickedCount: Object.keys(selection).length
+    function pickedEpisodes() { return episodes.filter(e => selection[e.key]) }
+    function pick(index, on) {
+        const s = Object.assign({}, selection)
+        const key = episodes[index].key
+        if (on === undefined ? s[key] : !on) delete s[key]
+        else s[key] = true
+        selection = s
+        lastPicked = index
+    }
+    function pickRange(index) {
+        if (lastPicked < 0) return pick(index, true)
+        const s = Object.assign({}, selection)
+        for (let i = Math.min(lastPicked, index); i <= Math.max(lastPicked, index); ++i) s[episodes[i].key] = true
+        selection = s
+        lastPicked = index
+    }
+    function startPicking(index) {
+        selecting = true
+        selection = ({})
+        lastPicked = -1
+        if (index !== undefined && index >= 0) pick(index, true)
+    }
+    function endPicking() { selecting = false; selection = ({}); lastPicked = -1 }
+    function pickWhere(test) {
+        const s = {}
+        for (const e of episodes) if (test(e)) s[e.key] = true
+        selection = s
+    }
     // An episode marked by hand, and those before it.
     function watched(ep) { return !!(progress[ep.key] && progress[ep.key].completed) }
     function markWatched(ep, on) { Library.markUnits(series, [ep], on) }
@@ -128,6 +162,8 @@ Item {
         const seen = watched(ep)
         const job = downloadStates[ep.key] || null
         const items = [
+            { text: qsTr("Pick from here"), icon: "list-checks", run: () => startPicking(index) },
+            null,
             { text: seen ? qsTr("Mark unwatched") : qsTr("Mark watched"), icon: seen ? "eye-off" : "eye",
               run: () => markWatched(ep, !seen) },
             { text: qsTr("Earlier ones watched"), icon: "check-check", enabled: index > 0,
@@ -405,11 +441,22 @@ Item {
                         tip: qsTr("Download episodes")
                         onClicked: {
                             const left = page.unwatched()
+                            const missing = page.episodes.filter(e => !page.downloadStates[e.key])
                             downloadMenu.openAt(downloadButton, 0, downloadButton.height, [
                                 { text: qsTr("Next %1 unwatched").arg(Math.min(5, left.length)), icon: "download", enabled: left.length > 0, run: () => page.download(left.slice(0, 5)) },
-                                { text: qsTr("All %1 unwatched").arg(left.length), icon: "download", enabled: left.length > 0, run: () => page.download(left) }
+                                { text: qsTr("Next %1 unwatched").arg(Math.min(10, left.length)), icon: "download", enabled: left.length > 5, run: () => page.download(left.slice(0, 10)) },
+                                { text: qsTr("All %1 unwatched").arg(left.length), icon: "download", enabled: left.length > 0, run: () => page.download(left) },
+                                { text: qsTr("Everything not downloaded (%1)").arg(missing.length), icon: "download", enabled: missing.length > 0, run: () => page.download(missing) },
+                                null,
+                                { text: qsTr("Choose episodes…"), icon: "list-checks", run: () => page.startPicking() }
                             ])
                         }
+                    }
+                    IconButton {
+                        iconName: page.selecting ? "x" : "list-checks"
+                        active: page.selecting
+                        tip: page.selecting ? qsTr("Cancel") : qsTr("Select episodes")
+                        onClicked: page.selecting ? page.endPicking() : page.startPicking()
                     }
                     IconButton {
                         iconName: "check"
@@ -422,6 +469,73 @@ Item {
                         tip: page.descending ? qsTr("Newest first") : qsTr("Oldest first")
                         onClicked: page.descending = !page.descending
                         Behavior on rotation { NumberAnimation { duration: Motion.normal } }
+                    }
+                }
+            }
+
+            // What to do with the episodes picked.
+            Flow {
+                visible: page.selecting && page.tab === "episodes"
+                x: Theme.gutter
+                width: parent.width - 2 * Theme.gutter
+                spacing: 6
+                Text {
+                    height: 32
+                    verticalAlignment: Text.AlignVCenter
+                    rightPadding: 6
+                    text: page.pickedCount === 0 ? qsTr("Tap to pick · hold for a range") : qsTr("%1 picked").arg(page.pickedCount)
+                    color: Theme.text
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textSm
+                    font.weight: Font.DemiBold
+                }
+                ScButton { compact: true; text: qsTr("All"); onClicked: page.pickWhere(() => true) }
+                ScButton { compact: true; text: qsTr("Unwatched"); onClicked: page.pickWhere(e => !page.watched(e)) }
+                ScButton {
+                    visible: page.canDownload
+                    compact: true
+                    text: qsTr("Not downloaded")
+                    onClicked: page.pickWhere(e => !page.downloadStates[e.key])
+                }
+                ScButton {
+                    compact: true
+                    text: qsTr("None")
+                    visible: page.pickedCount > 0
+                    onClicked: { page.selection = ({}); page.lastPicked = -1 }
+                }
+                ScButton {
+                    visible: page.canDownload
+                    compact: true
+                    variant: "primary"
+                    iconName: "download"
+                    text: qsTr("Download")
+                    enabled: page.pickedCount > 0
+                    onClicked: { page.download(page.pickedEpisodes().filter(e => !page.downloadStates[e.key] || page.downloadStates[e.key].status === "failed")); page.endPicking() }
+                }
+                ScButton {
+                    compact: true
+                    iconName: "eye"
+                    text: qsTr("Mark watched")
+                    enabled: page.pickedCount > 0
+                    onClicked: { Library.markUnits(page.series, page.pickedEpisodes(), true); page.endPicking() }
+                }
+                ScButton {
+                    compact: true
+                    iconName: "eye-off"
+                    text: qsTr("Mark unwatched")
+                    enabled: page.pickedCount > 0
+                    onClicked: { Library.markUnits(page.series, page.pickedEpisodes(), false); page.endPicking() }
+                }
+                ScButton {
+                    visible: page.canDownload
+                    compact: true
+                    iconName: "trash"
+                    text: qsTr("Remove downloads")
+                    enabled: page.pickedEpisodes().some(e => page.downloadStates[e.key] && page.downloadStates[e.key].status === "done")
+                    onClicked: {
+                        for (const e of page.pickedEpisodes())
+                            if (page.downloadStates[e.key] && page.downloadStates[e.key].status === "done") Downloads.removeUnit(page.seriesId, e.key)
+                        page.endPicking()
                     }
                 }
             }
@@ -464,15 +578,18 @@ Item {
                         hoverEnabled: true
                         // By key: a Repeater hands its delegates copies of the
                         // model's objects, so indexOf(modelData) is always -1.
-                        onClicked: page.watch(page.episodes.findIndex(e => e.key === modelData.key))
+                        readonly property int at: page.episodes.findIndex(e => e.key === modelData.key)
+                        readonly property bool picked: page.selecting && page.selection[modelData.key] === true
+                        onClicked: page.selecting ? page.pick(at) : page.watch(at)
                         // A long press or right click: mark it (or those
-                        // before it) watched, download it.
-                        onPressAndHold: page.episodeMenu(ep, ep.width / 2, ep.width * 9 / 32, modelData)
+                        // before it) watched, download it; while picking,
+                        // everything up to it.
+                        onPressAndHold: page.selecting ? page.pickRange(at) : page.episodeMenu(ep, ep.width / 2, ep.width * 9 / 32, modelData)
                         TapHandler {
                             acceptedButtons: Qt.RightButton
                             // Mice only: touch taps ignore acceptedButtons.
                             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                            onTapped: (point) => page.episodeMenu(ep, point.position.x, point.position.y, ep.modelData)
+                            onTapped: (point) => page.selecting ? page.pickRange(ep.at) : page.episodeMenu(ep, point.position.x, point.position.y, ep.modelData)
                         }
                         background: null
                         contentItem: Column {
@@ -494,14 +611,33 @@ Item {
                                     opacity: ep.hovered ? 0.35 : (ep.state && ep.state.completed ? 0.45 : 0)
                                     Behavior on opacity { NumberAnimation { duration: Motion.normal } }
                                 }
+                                // Picked: a ring and a tick.
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: Theme.radiusMd
+                                    visible: page.selecting
+                                    color: ep.picked ? Theme.alpha(Theme.accent, 0.28) : "transparent"
+                                    border.width: ep.picked ? 2 : 0
+                                    border.color: Theme.accent
+                                    Rectangle {
+                                        x: 8
+                                        anchors.bottom: parent.bottom
+                                        anchors.bottomMargin: 16
+                                        width: 26; height: 26; radius: 13
+                                        color: ep.picked ? Theme.accent : Theme.alpha("#000000", 0.55)
+                                        border.width: ep.picked ? 0 : 2
+                                        border.color: "white"
+                                        Icon { anchors.centerIn: parent; visible: ep.picked; name: "check"; size: 15; color: "white" }
+                                    }
+                                }
                                 Rectangle {
                                     anchors.centerIn: parent
                                     width: 46
                                     height: 46
                                     radius: 23
                                     color: Theme.alpha("#ffffff", 0.92)
-                                    scale: ep.hovered ? 1 : 0.6
-                                    opacity: ep.hovered ? 1 : 0
+                                    scale: ep.hovered && !page.selecting ? 1 : 0.6
+                                    opacity: ep.hovered && !page.selecting ? 1 : 0
                                     Behavior on scale { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutBack } }
                                     Behavior on opacity { NumberAnimation { duration: Motion.fast } }
                                     Icon { anchors.centerIn: parent; anchors.horizontalCenterOffset: 2; name: "play"; size: 20; color: "#111" }

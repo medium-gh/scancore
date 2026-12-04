@@ -54,7 +54,7 @@
   <releases>
     <release version="3.0.1" date="2026-12-04">
       <description>
-        <p>Reading and watching come from extensions only, switching search modes without a stall, the search bar above the keyboard on phones, your own font for the whole app, a clean start, and installs that repair themselves.</p>
+        <p>Reading and watching come from extensions only, downloading many chapters or episodes at once, switching search modes without a stall, the search bar above the keyboard on phones, your own font for the whole app, a clean start, and installs that repair themselves.</p>
       </description>
     </release>
     <release version="3.0.0" date="2026-12-04">
