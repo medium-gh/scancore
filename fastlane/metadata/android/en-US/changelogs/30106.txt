@@ -7,4 +7,4 @@
 • Pick any font for the whole app
 • No white flash at start; Android opens dark
 • Windows installs repair themselves and update the copy you run
-• Translating on Android waits for its text reader
+• Translate into about 90 languages, with a search

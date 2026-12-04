@@ -501,6 +501,114 @@ QString Translator::hint() const {
     return tr("Add a DeepL or Google key, or a model's address, in Settings → Reading → Translate.");
 }
 
+QVariantList Translator::targets() const {
+    // Codes as target() gives them (zh_CN, pt_BR), so a choice from either
+    // matches; each language by its own name and its English one, in order
+    // of the English.
+    struct Language {
+        const char *code, *own, *english;
+    };
+    static const Language languages[]{
+        {"af", "Afrikaans", "Afrikaans"},
+        {"sq", "Shqip", "Albanian"},
+        {"am", "አማርኛ", "Amharic"},
+        {"ar", "العربية", "Arabic"},
+        {"hy", "Հայերեն", "Armenian"},
+        {"az", "Azərbaycan", "Azerbaijani"},
+        {"eu", "Euskara", "Basque"},
+        {"be", "Беларуская", "Belarusian"},
+        {"bn", "বাংলা", "Bengali"},
+        {"bs", "Bosanski", "Bosnian"},
+        {"pt_BR", "Português (Brasil)", "Brazilian Portuguese"},
+        {"bg", "Български", "Bulgarian"},
+        {"my", "မြန်မာ", "Burmese"},
+        {"ca", "Català", "Catalan"},
+        {"ceb", "Cebuano", "Cebuano"},
+        {"zh_CN", "简体中文", "Chinese (Simplified)"},
+        {"zh_TW", "繁體中文", "Chinese (Traditional)"},
+        {"hr", "Hrvatski", "Croatian"},
+        {"cs", "Čeština", "Czech"},
+        {"da", "Dansk", "Danish"},
+        {"nl", "Nederlands", "Dutch"},
+        {"en", "English", "English"},
+        {"et", "Eesti", "Estonian"},
+        {"pt_PT", "Português (Portugal)", "European Portuguese"},
+        {"fil", "Filipino", "Filipino"},
+        {"fi", "Suomi", "Finnish"},
+        {"fr", "Français", "French"},
+        {"gl", "Galego", "Galician"},
+        {"ka", "ქართული", "Georgian"},
+        {"de", "Deutsch", "German"},
+        {"el", "Ελληνικά", "Greek"},
+        {"gu", "ગુજરાતી", "Gujarati"},
+        {"ht", "Kreyòl ayisyen", "Haitian Creole"},
+        {"ha", "Hausa", "Hausa"},
+        {"he", "עברית", "Hebrew"},
+        {"hi", "हिन्दी", "Hindi"},
+        {"hu", "Magyar", "Hungarian"},
+        {"is", "Íslenska", "Icelandic"},
+        {"ig", "Igbo", "Igbo"},
+        {"id", "Bahasa Indonesia", "Indonesian"},
+        {"ga", "Gaeilge", "Irish"},
+        {"it", "Italiano", "Italian"},
+        {"ja", "日本語", "Japanese"},
+        {"jv", "Basa Jawa", "Javanese"},
+        {"kn", "ಕನ್ನಡ", "Kannada"},
+        {"kk", "Қазақ", "Kazakh"},
+        {"km", "ខ្មែរ", "Khmer"},
+        {"ko", "한국어", "Korean"},
+        {"ku", "Kurdî", "Kurdish"},
+        {"ky", "Кыргызча", "Kyrgyz"},
+        {"lo", "ລາວ", "Lao"},
+        {"lv", "Latviešu", "Latvian"},
+        {"lt", "Lietuvių", "Lithuanian"},
+        {"mk", "Македонски", "Macedonian"},
+        {"mg", "Malagasy", "Malagasy"},
+        {"ms", "Bahasa Melayu", "Malay"},
+        {"ml", "മലയാളം", "Malayalam"},
+        {"mt", "Malti", "Maltese"},
+        {"mr", "मराठी", "Marathi"},
+        {"mn", "Монгол", "Mongolian"},
+        {"ne", "नेपाली", "Nepali"},
+        {"no", "Norsk", "Norwegian"},
+        {"ps", "پښتو", "Pashto"},
+        {"fa", "فارسی", "Persian"},
+        {"pl", "Polski", "Polish"},
+        {"pa", "ਪੰਜਾਬੀ", "Punjabi"},
+        {"ro", "Română", "Romanian"},
+        {"ru", "Русский", "Russian"},
+        {"sr", "Српски", "Serbian"},
+        {"si", "සිංහල", "Sinhala"},
+        {"sk", "Slovenčina", "Slovak"},
+        {"sl", "Slovenščina", "Slovenian"},
+        {"so", "Soomaali", "Somali"},
+        {"es", "Español", "Spanish"},
+        {"su", "Basa Sunda", "Sundanese"},
+        {"sw", "Kiswahili", "Swahili"},
+        {"sv", "Svenska", "Swedish"},
+        {"tg", "Тоҷикӣ", "Tajik"},
+        {"ta", "தமிழ்", "Tamil"},
+        {"te", "తెలుగు", "Telugu"},
+        {"th", "ไทย", "Thai"},
+        {"tr", "Türkçe", "Turkish"},
+        {"uk", "Українська", "Ukrainian"},
+        {"ur", "اردو", "Urdu"},
+        {"uz", "Oʻzbek", "Uzbek"},
+        {"vi", "Tiếng Việt", "Vietnamese"},
+        {"cy", "Cymraeg", "Welsh"},
+        {"xh", "isiXhosa", "Xhosa"},
+        {"yo", "Yorùbá", "Yoruba"},
+        {"zu", "isiZulu", "Zulu"},
+    };
+    static const QVariantList list = [] {
+        QVariantList out;
+        for (const auto &l : languages)
+            out.append(QVariantMap{{"value", QString::fromUtf8(l.code)}, {"label", QString::fromUtf8(l.own)}, {"english", QString::fromUtf8(l.english)}});
+        return out;
+    }();
+    return list;
+}
+
 QVariantList Translator::readers() const {
     QVariantList out{QVariantMap{{"value", "auto"}, {"label", tr("Automatic")}}};
     if (onAndroid())

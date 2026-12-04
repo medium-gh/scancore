@@ -509,10 +509,16 @@ SettingsPane {
         SettingRow {
             iconName: "languages"
             title: qsTr("Translate into")
-            Select {
-                model: Customize.languages
-                value: Translator.target
-                onPicked: (v) => App.setSetting("translateTarget", v)
+            ScButton {
+                id: targetButton
+                text: (Translator.targets.find(l => l.value === Translator.target) || { label: Translator.target }).label
+                iconName: "chevron-down"
+                iconAfter: true
+                onClicked: targetPicker.openAt(targetButton, targetButton.width, targetButton.height + 6)
+                LanguagePicker {
+                    id: targetPicker
+                    onPicked: (code) => App.setSetting("translateTarget", code)
+                }
             }
         }
         SettingRow {

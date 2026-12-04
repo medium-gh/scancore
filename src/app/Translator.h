@@ -38,6 +38,9 @@ class Translator : public QObject {
     // What is missing, for the reader ("Add a key in Settings…").
     Q_PROPERTY(QString hint READ hint NOTIFY changed)
     Q_PROPERTY(QString target READ target NOTIFY changed)
+    // Every language pages and chapters can be translated into:
+    // [{value, label (its own name), english}], by English name.
+    Q_PROPERTY(QVariantList targets READ targets CONSTANT)
 
 public:
     static Translator *instance();
@@ -61,6 +64,7 @@ public:
     Q_INVOKABLE sc::Task *texts(const QStringList &texts, const QString &from);
     Q_INVOKABLE sc::Task *texts(const QStringList &texts, const QString &from, const QVariantMap &hint);
     // [{value, label, detail}] for Settings.
+    QVariantList targets() const;
     Q_INVOKABLE QVariantList readers() const;
     Q_INVOKABLE QVariantList translators() const;
     // Forgets every translated page and text.

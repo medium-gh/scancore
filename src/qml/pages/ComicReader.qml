@@ -1902,6 +1902,7 @@ Rectangle {
                     onClicked: comments.open()
                 }
                 IconButton {
+                    id: translateButton
                     diameter: topActions.button
                     iconName: "languages"
                     iconColor: reader.translating ? Theme.accent : "white"
@@ -1916,7 +1917,7 @@ Rectangle {
                         // opens the languages, with "Show the original" first.
                         if (reader.translating && reader.narrowBar) {
                             reader.showControls()
-                            translatePopup.open()
+                            translatePopup.openAt(translateButton, translateButton.width, translateButton.height + 8)
                             return
                         }
                         reader.translating = !reader.translating
@@ -1931,7 +1932,7 @@ Rectangle {
                     tip: qsTr("Translate into %1").arg(reader.languageName(Translator.target))
                     onClicked: {
                         reader.showControls()
-                        translatePopup.open()
+                        translatePopup.openAt(translateTo, translateTo.width, translateTo.height + 8)
                     }
                 }
                 ContinueOn {
@@ -1997,79 +1998,19 @@ Rectangle {
     // Too narrow for a language button beside the others.
     readonly property bool narrowBar: width < 420
     function languageName(code) {
-        const found = Customize.languages.find(l => l.value === code)
+        const found = Translator.targets.find(l => l.value === code)
         return found ? found.label : code
     }
 
     // The language pages are translated into. The controls stay up while it
     // is open and for a while after a choice, since the pages redraw under it.
-    Popup {
+    LanguagePicker {
         id: translatePopup
-        x: parent.width - width - 18
-        y: topBar.height - 6
-        width: Math.min(260, parent.width - 36)
-        height: Math.min(parent.height - 160 - reader.insetTop - reader.insetBottom, 420)
-        padding: 6
-        onOpened: {
-            reader.showControls()
-            languageList.positionViewAtIndex(Math.max(0, Customize.languages.findIndex(l => l.value === Translator.target)), ListView.Center)
-        }
+        original: true
+        onOpened: reader.showControls()
         onClosed: reader.showControls()
-        background: Rectangle { radius: Theme.radiusLg; color: "#151517"; border.width: 1; border.color: "#2a2a30" }
-        enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.fast } }
-        exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Motion.fast } }
-        contentItem: ListView {
-            id: languageList
-            maximumFlickVelocity: Motion.flickVelocity
-            flickDeceleration: Motion.flickDeceleration
-            clip: true
-            model: Customize.languages
-            ScrollBar.vertical: ScScrollBar {}
-            header: ItemDelegate {
-                width: languageList.width
-                height: 42
-                onClicked: {
-                    translatePopup.close()
-                    reader.translating = false
-                }
-                background: Rectangle { radius: Theme.radiusSm; color: parent.hovered ? "#1f1f23" : "transparent" }
-                contentItem: Row {
-                    spacing: 10
-                    Icon { anchors.verticalCenter: parent.verticalCenter; name: "eye"; size: 16; color: "#c4c4cb" }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("Show the original")
-                        color: "white"
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textSm
-                        font.weight: Font.DemiBold
-                    }
-                }
-            }
-            delegate: ItemDelegate {
-                required property var modelData
-                readonly property bool chosen: modelData.value === Translator.target
-                width: languageList.width
-                height: 38
-                onClicked: {
-                    App.setSetting("translateTarget", modelData.value)
-                    translatePopup.close()
-                }
-                background: Rectangle {
-                    radius: Theme.radiusSm
-                    color: chosen ? "#2a2a30" : parent.hovered ? "#1f1f23" : "transparent"
-                }
-                contentItem: Text {
-                    text: modelData.label
-                    color: chosen ? "white" : "#c4c4cb"
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textSm
-                    font.weight: chosen ? Font.DemiBold : Font.Normal
-                    verticalAlignment: Text.AlignVCenter
-                    elide: Text.ElideRight
-                }
-            }
-        }
+        onPicked: (code) => App.setSetting("translateTarget", code)
+        onOriginalPicked: reader.translating = false
     }
 
     Popup {

@@ -9,6 +9,7 @@ Reading and watching come from extensions only, downloading many chapters or epi
 - **Extensions only**: SCANCORE no longer has sources of its own. Comics, novels and anime come from the extension repositories you add, your own servers and your files; Comick, AniList and MyAnimeList stay for finding series and their details. Series saved from the old built-in sources keep their progress and are listed under Settings → Sources → No longer available, with Move them. The downloadable pack of extra novel sites is gone too: its series are listed there the same way, and its download (about 400 MB) is removed.
 - **Download many at once**: the download button on a series offers the next 5 or 10 unread chapters (unwatched episodes), all of them, or everything not downloaded yet, and Choose… lets you pick: tap to pick one, hold for everything between it and the last one picked, or pick all, unread or not downloaded with one tap, then download, mark or remove the downloads of the ones picked. "Pick from here" on a chapter's or episode's menu starts with it.
 - **Novels run on**: keep scrolling at the end of a chapter and the next one follows, its title and text right below, with no button to press (as comics in long-strip mode do). On by default; the reader's text options and Settings → Reading turn it off.
+- **Translate into any language**: the reader's language list and Settings → Reading → Translate into offer about 90 languages, not only the 19 the app itself is in, each under its own name with the English one beside it, and a search over both. The list fits the Glass look, and on phones opens as a sheet above the keyboard.
 - **No stall switching search modes**: Catalogue, Global and Selected switch without the shelves being rebuilt (a quarter of a second on a computer, longer on phones).
 - **Search on phones**: the field stays above the keyboard instead of being pushed off the top, and long titles no longer run into the chapter beside them.
 - **Coming back to the app**: SCANCORE redraws when you return to it, so the Glass look no longer comes back blank, and stops drawing as soon as it is left, which fixes a crash on Android when the keyboard was open as you switched away.
@@ -17,12 +18,10 @@ Reading and watching come from extensions only, downloading many chapters or epi
 - **A clean start**: the window no longer flashes white before it is drawn on Windows, and on Android the app opens dark, status bar included.
 - **Broken installs repaired**: installing over a copy clears the files an older version left behind (an old plugin or library could keep SCANCORE from starting), a folder deleted by hand is installed again, and records of copies that are no longer there are removed.
 - **Updates go to the copy you run**: with SCANCORE installed both for you and for everyone, an update now goes to the copy that is running, not the one the installer guesses.
-- **Translating on Android**: waits while Play services fetches its text reader instead of failing, and no longer crashes under ARM translation.
 
 ## 3.0.0 — 2026-12-04
 
 Withdrawn; everything here ships in 3.0.1.
-
 
 Search where you choose (the catalogue, every source, or the sources you pick), translated pages that look drawn on and work into every language, updates on Windows that stick, magnifying where you hold, and dialogs that fit on phones.
 
@@ -32,6 +31,7 @@ Search where you choose (the catalogue, every source, or the sources you pick), 
 - **Updates on Windows that stick**: with SCANCORE installed twice (for you and for everyone), an update went to one copy while your shortcut opened the other, so every start offered the same update. The installer now removes the older copy; your library and settings stay.
 - **Hold to magnify**: holding on a page magnifies the spot under your finger or pointer.
 - **Dialogs on phones**: buttons in dialogs share the width or stack instead of running off the edge, and dialogs stay above the keyboard and below the status bar.
+- **Translating on Android**: waits while Play services fetches its text reader instead of failing, and no longer crashes under ARM translation.
 - **Extensions**: filter what is installed by kind, updates, trust and errors; long names use the room there is. Adding a repository asks only for its link.
 - **Welcome**: the covers always load (and ask again if they fail), and the optional scancore.onl account has a step of its own.
 
