@@ -49,19 +49,17 @@ if(UNIX AND NOT APPLE AND NOT ANDROID)
         -P ${CMAKE_CURRENT_SOURCE_DIR}/app/run.cmake)
     set_tests_properties(smoke PROPERTIES TIMEOUT 300)
 endif()
-# Parsers of the bundled sources, and "Read from" over them.
-if(SCANCORE_WITH_BUNDLED_SOURCES)
-    qt_add_executable(scancore_tests tst_parsing.cpp)
-    target_link_libraries(scancore_tests PRIVATE scancore_core scancore_lexbor Qt6::Test)
-    add_test(NAME parsing COMMAND scancore_tests)
-    target_compile_definitions(scancore_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+# The HTML layer, parsers and "Read from".
+qt_add_executable(scancore_tests tst_parsing.cpp)
+target_link_libraries(scancore_tests PRIVATE scancore_core scancore_lexbor Qt6::Test)
+add_test(NAME parsing COMMAND scancore_tests)
+target_compile_definitions(scancore_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 
-    # Tracker catalogues, content language and "Read from".
-    qt_add_executable(scancore_catalogue_tests tst_catalogue.cpp)
-    target_link_libraries(scancore_catalogue_tests PRIVATE scancore_core Qt6::Test)
-    add_test(NAME catalogue COMMAND scancore_catalogue_tests)
-    target_compile_definitions(scancore_catalogue_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
-endif()
+# Tracker catalogues, content language and "Read from".
+qt_add_executable(scancore_catalogue_tests tst_catalogue.cpp)
+target_link_libraries(scancore_catalogue_tests PRIVATE scancore_core Qt6::Test)
+add_test(NAME catalogue COMMAND scancore_catalogue_tests)
+target_compile_definitions(scancore_catalogue_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 
 # The library on a scratch database: moving series between sources.
 qt_add_executable(scancore_library_tests tst_library.cpp)

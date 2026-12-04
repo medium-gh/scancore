@@ -1,5 +1,5 @@
 // Offline tests for the tracker catalogues (Comick, AniList, MyAnimeList),
-// the content language, "Read from" matching, MangaDex takedowns and the
+// the content language, "Read from" matching and the
 // anime pages' fallback when AniList is down (Kitsu, ani.zip).
 
 #include "app/Resolve.h"
@@ -8,7 +8,7 @@
 #include "core/Text.h"
 #include "sources/anime/Kitsu.h"
 #include "sources/catalogue/Catalogue.h"
-#include "sources/bundled/comics/Engines.h"
+#include "sources/comics/ComicSource.h"
 
 #include <QElapsedTimer>
 #include <QFile>
@@ -381,26 +381,6 @@ private slots:
         QVERIFY2(timer.elapsed() < 1200, qPrintable(QStringLiteral("took %1 ms").arg(timer.elapsed())));
     }
 
-    void mangadexTakedowns() {
-        comics::SourceConfig config;
-        config.key = QStringLiteral("mangadex");
-        config.base = QStringLiteral("https://mangadex.org");
-        comics::MangaDexSource source(config);
-        const auto rows = QJsonDocument::fromJson(fixture("mangadex-feed-taken-down.json")).object().value("data").toArray();
-        QSet<QString> seen;
-        int takenDown = 0;
-        const auto chapters = source.feedChapters(rows, seen, &takenDown);
-        QCOMPARE(takenDown, 2);
-        QCOMPARE(chapters.size(), 1);
-        QCOMPARE(chapters[0].number, QStringLiteral("3"));
-        QCOMPARE(chapters[0].title, QStringLiteral("Chapter 3: Fin"));
-        // A feed of nothing but taken-down chapters reads as none.
-        QJsonArray only{rows[0], rows[1]};
-        seen.clear();
-        takenDown = 0;
-        QVERIFY(source.feedChapters(only, seen, &takenDown).isEmpty());
-        QCOMPARE(takenDown, 2);
-    }
 };
 
 QTEST_GUILESS_MAIN(CatalogueTests)

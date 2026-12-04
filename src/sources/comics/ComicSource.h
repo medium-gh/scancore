@@ -160,8 +160,6 @@ protected:
     SourceConfig m_config;
 };
 
-std::unique_ptr<Source> createSource(const SourceConfig &config);
-
 // Shared helpers for adapters.
 QString str(const QJsonValue &value);
 QString chapterNumberFrom(const QString &text);

@@ -1,9 +1,5 @@
 #include "ComicSource.h"
 
-#ifdef SCANCORE_BUNDLED_SOURCES
-#include "sources/bundled/comics/Engines.h"
-#endif
-
 #include <QHash>
 #include <QRegularExpression>
 
@@ -56,59 +52,6 @@ QString Source::tagged(const QString &url) const {
 
 QString Source::chapterLabel(const QString &number, const QString &title) const {
     return comics::chapterLabel(m_config.language, number, title);
-}
-
-std::unique_ptr<Source> createSource(const SourceConfig &config) {
-#ifndef SCANCORE_BUNDLED_SOURCES
-    // Built without the bundled sources: extensions and files only.
-    Q_UNUSED(config)
-    return nullptr;
-#else
-    const auto &e = config.engine;
-    if (e == QLatin1String("asura"))
-        return std::make_unique<AsuraSource>(config);
-    if (e == QLatin1String("webtoon"))
-        return std::make_unique<WebtoonSource>(config);
-    if (e == QLatin1String("mangadex"))
-        return std::make_unique<MangaDexSource>(config);
-    if (e == QLatin1String("flame"))
-        return std::make_unique<FlameSource>(config);
-    if (e == QLatin1String("hive"))
-        return std::make_unique<HiveSource>(config);
-    if (e == QLatin1String("iken"))
-        return std::make_unique<IkenSource>(config);
-    if (e == QLatin1String("qimanga"))
-        return std::make_unique<QiMangaSource>(config);
-    if (e == QLatin1String("madara"))
-        return std::make_unique<MadaraSource>(config);
-    if (e == QLatin1String("wp"))
-        return std::make_unique<WpSource>(config);
-    if (e == QLatin1String("mangaverse"))
-        return std::make_unique<MangaverseSource>(config);
-    if (e == QLatin1String("manhwaweb"))
-        return std::make_unique<ManhwaWebSource>(config);
-    if (e == QLatin1String("inmanga"))
-        return std::make_unique<InMangaSource>(config);
-    if (e == QLatin1String("leercapitulo"))
-        return std::make_unique<LeerCapituloSource>(config);
-    if (e == QLatin1String("mangasin"))
-        return std::make_unique<MangaSinSource>(config);
-    if (e == QLatin1String("dongman"))
-        return std::make_unique<DongmanSource>(config);
-    if (e == QLatin1String("kakaopage"))
-        return std::make_unique<KakaoPageSource>(config);
-    if (e == QLatin1String("naver"))
-        return std::make_unique<NaverSource>(config);
-    if (e == QLatin1String("zonatmo"))
-        return std::make_unique<ZonaTmoSource>(config);
-    if (e == QLatin1String("olympus"))
-        return std::make_unique<OlympusSource>(config);
-    if (e == QLatin1String("zerocomics"))
-        return std::make_unique<ZeroComicsSource>(config);
-    if (e == QLatin1String("kagane"))
-        return std::make_unique<KaganeSource>(config);
-    return nullptr;
-#endif
 }
 
 QString str(const QJsonValue &value) {

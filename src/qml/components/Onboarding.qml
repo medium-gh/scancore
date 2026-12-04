@@ -808,11 +808,11 @@ Rectangle {
                         font.pixelSize: Theme.textSm
                         wrapMode: Text.Wrap
                     }
-                    // New here: the built-in sources work; a link is optional.
+                    // New here: reading and watching come from extensions.
                     Text {
                         visible: root.from === "new"
                         width: parent.width
-                        text: qsTr("SCANCORE comes with its own sources for comics, novels and anime. If you have a link to an extension repository, it can go here; the Extensions page takes one any time.")
+                        text: qsTr("Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.")
                         color: Theme.textMuted
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textSm

@@ -24,50 +24,6 @@ QList<std::shared_ptr<Source>> g_sources;
 
 void Registry::rebuild() {
     QList<std::shared_ptr<Source>> sources;
-    auto wanted = builtinLanguages();
-    // None of this medium's built-in sources in those languages: English.
-    {
-        bool any = wanted.contains(QStringLiteral("*"));
-        for (const auto &value : Manifest::current().value(QStringLiteral("novels")).toArray())
-            any = any || (value.toObject().value(QStringLiteral("enabled")).toBool(true) && Manifest::supports(value.toObject()) &&
-                          wanted.contains(baseLanguage(value.toObject().value(QStringLiteral("language")).toString(QStringLiteral("en")))));
-        if (!any)
-            wanted.append(QStringLiteral("en"));
-    }
-    for (const auto &value : Manifest::current().value(QStringLiteral("novels")).toArray()) {
-        const auto o = value.toObject();
-        if (!Manifest::supports(o))
-            continue;
-        SourceConfig config;
-        config.key = o.value(QStringLiteral("key")).toString();
-        config.label = o.value(QStringLiteral("label")).toString(config.key);
-        config.engine = o.value(QStringLiteral("engine")).toString();
-        config.base = o.value(QStringLiteral("base")).toString();
-        for (const auto &host : o.value(QStringLiteral("hosts")).toArray())
-            config.hosts.append(host.toString().toLower());
-        config.enabled = o.value(QStringLiteral("enabled")).toBool(true);
-        config.searchable = o.value(QStringLiteral("searchable")).toBool(true);
-        config.disabledReason = o.value(QStringLiteral("disabledReason")).toString();
-        config.options = o.value(QStringLiteral("options")).toObject();
-        config.language = o.value(QStringLiteral("language")).toString(QStringLiteral("en"));
-        config.urlTag = o.value(QStringLiteral("urlTag")).toString();
-        if (config.key.isEmpty() || config.base.isEmpty())
-            continue;
-        // The whole pack switched off (published manifest): series stay in
-        // the library and history, and say why they no longer update.
-        if (config.enabled && !Manifest::bundledEnabled()) {
-            config.enabled = false;
-            config.disabledReason = Manifest::bundledReason();
-        }
-        // Built-in sources in languages the user has not chosen stay off
-        // (their series still open from the library and history).
-        if (config.enabled && !wanted.contains(QStringLiteral("*")) && !wanted.contains(baseLanguage(config.language))) {
-            config.enabled = false;
-            config.disabledReason = QStringLiteral("Its language is off in Source languages above");
-        }
-        if (auto source = createSource(config))
-            sources.append(std::shared_ptr<Source>(std::move(source)));
-    }
     // The optional lightnovel-crawler pack adds every active adapter whose
     // site is not already handled natively.
     if (LnCrawlRuntime::installed()) {

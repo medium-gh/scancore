@@ -97,10 +97,9 @@ const QVariantMap kDefaults{
     // Its look ("segments", "line", "floating"), edge ("left", "right",
     // "bottom") and strength (0.3 see-through to 1 solid).
     {"readerProgressLook", "segments"},
-    // Anime opened from AniList or MyAnimeList play from: "builtin" (the
-    // built-in servers; extensions only from Watch from), "extensions" (the
+    // Anime opened from AniList or MyAnimeList play from: "extensions" (the
     // ones in animeMatchSources, all when empty) or "ask".
-    {"animeTrackerPlayer", "builtin"},
+    {"animeTrackerPlayer", "extensions"},
     {"animeMatchSources", QStringList()},
     {"readerProgressEdge", "left"},
     {"readerProgressOpacity", 0.85},
@@ -507,12 +506,6 @@ void App::setSetting(const QString &key, const QVariant &input) {
         else
             Announcements::instance()->stop();
     }
-    // Built-in sources follow their language being switched on or off.
-    if (key == QLatin1String("builtinLanguages")) {
-        comics::Registry::rebuild();
-        novels::Registry::rebuild();
-        emit manifestChanged();
-    }
     // Mihon's downloads in a folder added (or no longer there after one is
     // taken off the list).
     if (key == QLatin1String("highRefresh"))
@@ -803,28 +796,6 @@ QString App::licenceText(const QString &file) const {
         return {};
     QFile text(QStringLiteral(":/licenses/") + file);
     return text.open(QIODevice::ReadOnly) ? QString::fromUtf8(text.readAll()) : QString();
-}
-
-QVariantList App::builtinLanguages() const {
-    QHash<QString, int> counts;
-    const auto manifest = Manifest::current();
-    for (const auto *media : {"comics", "novels"})
-        for (const auto &value : manifest.value(QLatin1String(media)).toArray()) {
-            const auto o = value.toObject();
-            if (Manifest::supports(o) && o.value(QStringLiteral("enabled")).toBool(true))
-                ++counts[baseLanguage(o.value(QStringLiteral("language")).toString(QStringLiteral("en")))];
-        }
-    const auto on = sc::builtinLanguages();
-    QVariantList out;
-    for (auto it = counts.cbegin(); it != counts.cend(); ++it)
-        out.append(QVariantMap{{"value", it.key()}, {"label", languageName(it.key())}, {"count", it.value()}, {"on", on.contains(QStringLiteral("*")) || on.contains(it.key())}});
-    std::sort(out.begin(), out.end(), [](const QVariant &a, const QVariant &b) {
-        const auto x = a.toMap(), y = b.toMap();
-        if (x.value("on").toBool() != y.value("on").toBool())
-            return x.value("on").toBool();
-        return x.value("count").toInt() > y.value("count").toInt();
-    });
-    return out;
 }
 
 void App::stackAfter(QObject *item, QObject *sibling) const {

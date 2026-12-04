@@ -17,7 +17,7 @@ Thanks for helping. Bug reports go in [Issues](https://github.com/medium-gh/scan
 | macOS | `brew install cmake ninja qt` |
 | Windows | Qt 6.9+ for MSVC 2022 from the [Qt Online Installer](https://www.qt.io/download-qt-installer) (with Qt WebEngine, Qt WebView and Qt Image Formats); build from a *Developer PowerShell for VS 2022* with `-DCMAKE_PREFIX_PATH=C:\Qt\6.x.y\msvc2022_64` |
 
-Build options: `-DSCANCORE_WITH_WEBENGINE=OFF` leaves out the embedded browser (no anime player or browser checks), `-DSCANCORE_WITH_SYSTEM_WEBVIEW=OFF` the system web view player on Windows and macOS, `-DSCANCORE_WITH_BUNDLED_SOURCES=OFF` the bundled sources.
+Build options: `-DSCANCORE_WITH_WEBENGINE=OFF` leaves out the embedded browser (no anime player or browser checks), `-DSCANCORE_WITH_SYSTEM_WEBVIEW=OFF` the system web view player on Windows and macOS.
 
 Anime episodes are H.264. Distribution and Flathub builds of Qt WebEngine play it; the one in the Qt Online Installer does not, which is why Windows and macOS use the system's web view. On Linux, build against your distribution's Qt WebEngine, or one configured with `-DFEATURE_webengine_proprietary_codecs=ON` (see `.github/workflows/qtwebengine.yml`).
 
@@ -52,7 +52,7 @@ cmake --build build/android --target apk
 
 ```
 src/core      HTTP (per-site limits, cancellation), HTML parsing, SQLite, image cache, background tasks
-src/sources   built-in sources, files on this device, the source manifest
+src/sources   source registries, files on this device, your servers
 src/app       services the interface uses: Comics, Novels, Anime, Library, Downloads, Extensions, App…
 src/qml       the interface: theme, components, pages, phone layout
 host/         the extension host (Kotlin) for Mihon and Aniyomi extensions
@@ -67,20 +67,13 @@ Network requests run on worker pools and are cancelled when you leave a page; ch
 ctest --preset debug
 ```
 
-Parser tests are offline (`tests/tst_parsing.cpp`). To check every built-in source against the live sites:
-
-```bash
-./build/debug/tests/scancore_probe comics "solo leveling"
-./build/debug/tests/scancore_probe novels "lord of the mysteries"
-```
+Parser tests are offline (`tests/tst_parsing.cpp`).
 
 ## Where changes belong
 
 | Change | Where |
 | --- | --- |
-| A site moved domain, broke, or should be disabled | [`sources/manifest.json`](sources/manifest.json): the domain, `enabled` or a template option. Bump the manifest `version` so installed apps pick it up without a new release. |
-| A new site on a known template (WordPress MangaReader, Madara, Iken, NovelFull family) | A new entry in `sources/manifest.json` with the matching `engine` |
-| A new kind of comic or novel site | An engine in `src/sources/bundled/comics` or `src/sources/bundled/novels`, registered in `createSource`, plus an offline parser test with its fixture in `tests/fixtures/`. The bundled sources are one separable pack ([its README](src/sources/bundled/README.md)): `-DSCANCORE_WITH_BUNDLED_SOURCES=OFF` builds without them |
+| Sites | Not here: SCANCORE has no sources of its own. Sites come from the extension repositories people add. |
 | Extensions (repositories, the Kotlin host) | `src/extensions`, `host/` ([host/NOTICE.md](host/NOTICE.md) for third-party code) |
 | Anime metadata, episodes, skip times, player links | `src/app/Anime.cpp` |
 | Interface | `src/qml` (pages in `pages/`, shared pieces in `components/`, colours and sizes in `theme/`) |

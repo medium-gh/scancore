@@ -28,7 +28,6 @@ option(SCANCORE_WITH_SYSTEM_WEBVIEW "Play anime in the system web view (WebView2
 option(SCANCORE_WITH_MPV "Native video playback through libmpv (anime extensions; off: web players only)" ON)
 option(SCANCORE_WITH_AVIF "AVIF covers and pages through libavif when it is found (Android uses the system's decoder)" ON)
 option(SCANCORE_WITH_NOVEL_PACK_INSTALLER "Allow downloading the optional Python novel-source pack" ON)
-option(SCANCORE_WITH_BUNDLED_SOURCES "Built-in site sources (src/sources/bundled, listed in sources/manifest.json); off: extensions and files only" ON)
 option(SCANCORE_BUILD_TESTS "Build unit tests" ON)
 option(SCANCORE_WITH_EXTENSION_HOST "Build the Kotlin extension host: for development and tests on desktop, inside the APK on Android (needs JDK 17+)" ON)
 # Public ids of SCANCORE's registered apps (not secrets: the sign-ins use

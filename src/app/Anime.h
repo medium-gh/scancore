@@ -60,13 +60,10 @@ public:
     Q_INVOKABLE sc::Task *episodes(int anilistId);
     Q_INVOKABLE sc::Task *recommendations(int anilistId);
     Q_INVOKABLE sc::Task *schedule(qint64 start, qint64 end);
-    // {streams: [{url, quality, type}], message}
-    Q_INVOKABLE sc::Task *streams(int anilistId, int episode);
     Q_INVOKABLE sc::Task *skipTimes(int anilistId, int episode, int duration);
 
     // Library series map for an AniList media map.
     Q_INVOKABLE QVariantMap seriesFor(const QVariantMap &media) const;
-    Q_INVOKABLE bool isEmbedAllowed(const QString &url) const;
 
     // ---- anime extensions (Aniyomi)
     // Installed anime sources, shaped like Comics.sources(): [{key, label,

@@ -41,33 +41,31 @@ SettingsPane {
     }
 
     // Anime opened from AniList or MyAnimeList: where they play.
-    readonly property string trackerPlayer: App.settings.animeTrackerPlayer || "builtin"
+    readonly property string trackerPlayer: App.settings.animeTrackerPlayer === "ask" ? "ask" : "extensions"
     readonly property var matchSources: Array.from(App.settings.animeMatchSources || [])
     readonly property var animeExtensions: { App.dependOn(Extensions.revision); return Anime.sources().filter(s => s.enabled).map(s => ({ key: s.key, label: s.label, language: s.language })) }
     SettingsGroup {
-        visible: Anime.playerEngine !== ""
         title: qsTr("Anime from AniList and MyAnimeList")
         note: qsTr("What you pick under Watch from for an anime is remembered for it, whatever is set here.")
         SettingRow {
             iconName: "server"
             title: qsTr("Play from")
-            description: trackerPlayer === "builtin" ? qsTr("The built-in servers. Extensions are looked in only when you choose Watch from.")
-                : trackerPlayer === "extensions" ? qsTr("Your anime extensions, when one clearly has it; otherwise you choose.")
+            description: trackerPlayer === "extensions" ? qsTr("Your anime extensions, when one clearly has it; otherwise you choose.")
                 : qsTr("Asks the first time each anime plays.")
             Segmented {
-                options: [{ value: "builtin", label: qsTr("Built-in") }, { value: "extensions", label: qsTr("Extensions") }, { value: "ask", label: qsTr("Ask") }]
+                options: [{ value: "extensions", label: qsTr("Extensions") }, { value: "ask", label: qsTr("Ask") }]
                 value: trackerPlayer
                 onPicked: (v) => App.setSetting("animeTrackerPlayer", v)
             }
         }
         SettingRow {
-            visible: trackerPlayer !== "builtin" && animeExtensions.length > 1
+            visible: animeExtensions.length > 1
             iconName: "puzzle"
             title: qsTr("Extensions to look in")
             description: matchSources.length === 0 ? qsTr("All of them") : qsTr("%1 chosen").arg(matchSources.length)
         }
         Item {
-            visible: trackerPlayer !== "builtin" && animeExtensions.length > 1
+            visible: animeExtensions.length > 1
             width: parent.width
             height: visible ? 48 : 0
             SourceChips {

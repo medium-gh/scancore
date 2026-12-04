@@ -9,10 +9,8 @@
 #include "core/Text.h"
 #include "sources/Manifest.h"
 #include "sources/comics/ComicSource.h"
-#include "sources/bundled/comics/Engines.h"
 #include "sources/comics/Registry.h"
 #include "sources/local/Local.h"
-#include "sources/bundled/novels/Engines.h"
 #include "sources/novels/NovelSource.h"
 #include "sources/novels/Registry.h"
 
@@ -176,61 +174,6 @@ private slots:
         QVERIFY(!Manifest::supports(QJsonObject{{"minVersion", "soon"}}));
     }
 
-    void registriesReadNewFields() {
-        const auto manifest = QJsonDocument(QJsonObject{
-            {"version", 1000000},
-            {"comics", QJsonArray{
-                QJsonObject{{"key", "dex"}, {"engine", "mangadex"}, {"base", "https://mangadex.org"}, {"hosts", QJsonArray{"mangadex.org"}}},
-                QJsonObject{{"key", "dex-es"}, {"label", QString::fromUtf8("MangaDex (Español)")}, {"engine", "mangadex"},
-                            {"base", "https://mangadex.org"}, {"hosts", QJsonArray{"mangadex.org"}}, {"language", "es"},
-                            {"urlTag", "es"}, {"minVersion", "1.0.0"}, {"options", QJsonObject{{"languages", QJsonArray{"es", "es-la"}}}}},
-                QJsonObject{{"key", "future"}, {"engine", "madara"}, {"base", "https://future.test"},
-                            {"hosts", QJsonArray{"future.test"}}, {"minVersion", "999.0"}},
-                QJsonObject{{"key", "vortex"}, {"engine", "iken"}, {"base", "https://vortexscans.org"}, {"hosts", QJsonArray{"vortexscans.org"}}},
-                QJsonObject{{"key", "lector"}, {"engine", "madara"}, {"base", "https://lector.test"},
-                            {"hosts", QJsonArray{"lector.test"}}, {"language", "es"}, {"nsfw", false}}}},
-            {"novels", QJsonArray{
-                QJsonObject{{"key", "novelas"}, {"engine", "novelfull"}, {"base", "https://novelas.test"},
-                            {"hosts", QJsonArray{"novelas.test"}}, {"language", "es"}},
-                QJsonObject{{"key", "later"}, {"engine", "novelfull"}, {"base", "https://later.test"},
-                            {"hosts", QJsonArray{"later.test"}}, {"minVersion", "999.0"}}}}});
-        QVERIFY(Manifest::loadData(manifest.toJson()));
-        comics::Registry::rebuild();
-        novels::Registry::rebuild();
-
-        // Fields and defaults.
-        const auto dex = comics::Registry::byKey(QStringLiteral("dex"));
-        const auto dexEs = comics::Registry::byKey(QStringLiteral("dex-es"));
-        QVERIFY(dex && dexEs);
-        QCOMPARE(dex->language(), QStringLiteral("en"));
-        QVERIFY(dex->config().urlTag.isEmpty());
-        QCOMPARE(dexEs->language(), QStringLiteral("es"));
-        QCOMPARE(dexEs->config().urlTag, QStringLiteral("es"));
-        QCOMPARE(dexEs->config().options.value("languages").toArray().size(), 2);
-        QCOMPARE(comics::Registry::byKey(QStringLiteral("lector"))->language(), QStringLiteral("es"));
-        QCOMPARE(novels::Registry::byKey(QStringLiteral("novelas"))->config().language, QStringLiteral("es"));
-
-        // Entries for a newer app are skipped.
-        QVERIFY(!comics::Registry::byKey(QStringLiteral("future")));
-        QVERIFY(!novels::Registry::byKey(QStringLiteral("later")));
-
-        // Links: the tag picks the tagged source; untagged links (and every
-        // id already in a library) stay with the untagged one.
-        const auto keyFor = [](const QString &url) {
-            const auto source = comics::Registry::forUrl(url);
-            return source ? source->key() : QString();
-        };
-        QCOMPARE(keyFor(QStringLiteral("https://mangadex.org/title/0b1c-x")), QStringLiteral("dex"));
-        QCOMPARE(keyFor(QStringLiteral("https://mangadex.org/chapter/9f-y")), QStringLiteral("dex"));
-        QCOMPARE(keyFor(QStringLiteral("https://mangadex.org/title/0b1c-x#es")), QStringLiteral("dex-es"));
-        QCOMPARE(keyFor(QStringLiteral("https://mangadex.org/chapter/9f-y#es")), QStringLiteral("dex-es"));
-        // Iken keeps its numeric post id in the fragment.
-        QCOMPARE(keyFor(QStringLiteral("https://vortexscans.org/series/some-title#1234")), QStringLiteral("vortex"));
-        // A tag on a host its source does not own is nobody's.
-        QCOMPARE(keyFor(QStringLiteral("https://vortexscans.org/series/some-title#es")), QString());
-        QCOMPARE(keyFor(QStringLiteral("https://unknown.test/x")), QString());
-        QCOMPARE(novels::Registry::forUrl(QStringLiteral("https://novelas.test/libro"))->key(), QStringLiteral("novelas"));
-    }
 
     void challengeDetection() {
         Response page;
@@ -247,139 +190,12 @@ private slots:
         QVERIFY(page.isChallenge());
     }
 
-    void leerCapitulo() {
-        const QString base = QStringLiteral("https://www.leercapitulo.co");
-        const auto results = comics::LeerCapituloSource::parseSearch(fixture("leercapitulo-search.html"), base);
-        QCOMPARE(results.size(), 1);
-        QCOMPARE(results[0].title, QStringLiteral("Level Up Alone"));
-        QCOMPARE(results[0].url, QStringLiteral("https://www.leercapitulo.co/manga/0wdem0o1jg/level-up-alone/"));
-        QCOMPARE(results[0].cover, QStringLiteral("https://www.leercapitulo.co/covers/95/be.jpg?v1"));
-        QCOMPARE(results[0].type, QStringLiteral("Manhwa"));
 
-        const QString series = base + QStringLiteral("/manga/0rradr8n/fin/");
-        const auto chapters = comics::LeerCapituloSource::parseChapters(fixture("leercapitulo-chapters.html"), series);
-        QCOMPARE(chapters.size(), 3);
-        QCOMPARE(chapters[0].number, QStringLiteral("1"));
-        QCOMPARE(chapters[1].number, QStringLiteral("53.5"));
-        QCOMPARE(chapters[2].url, QStringLiteral("https://www.leercapitulo.co/leer/0rradr8n/fin/54/"));
-        QCOMPARE(chapters[2].released, QStringLiteral("2026-10-19"));
 
-        const auto panels = comics::LeerCapituloSource::parsePanels(fixture("leercapitulo-pages.html"), base + QStringLiteral("/leer/x/y/1/"));
-        QCOMPARE(panels.size(), 2);
-        QCOMPARE(panels[1].url, QStringLiteral("https://img.test/a/2.webp"));
-    }
 
-    void mangaverse() {
-        const QString base = QStringLiteral("https://www.mangaoni.com/es");
-        const auto cards = comics::MangaverseSource::parseCards(fixture("mangaverse-search.html"), base, QStringLiteral("ES"));
-        QCOMPARE(cards.size(), 1);
-        QCOMPARE(cards[0].title, QStringLiteral("Solo Leveling"));
-        QCOMPARE(cards[0].cover, QStringLiteral("https://www.mangaoni.com/wp-content/uploads/c.jpg"));
-        QCOMPARE(comics::MangaverseSource::cleanTitle(QStringLiteral("Wind Breaker ES"), QStringLiteral("ES")), QStringLiteral("Wind Breaker"));
-        QCOMPARE(comics::MangaverseSource::cleanTitle(QStringLiteral("Hades"), QStringLiteral("ES")), QStringLiteral("Hades"));
 
-        const auto chapters = comics::MangaverseSource::parseChapters(fixture("mangaverse-chapters.html"), base + QStringLiteral("/manga/sl.html"));
-        QCOMPARE(chapters.size(), 2);
-        QCOMPARE(chapters[0].title, QStringLiteral("Capitulo 201"));
-        QCOMPARE(chapters[0].number, QStringLiteral("201"));
-        QCOMPARE(chapters[1].number, QStringLiteral("200.5"));
-    }
 
-    void inManga() {
-        const auto results = comics::InMangaSource::parseSearch(fixture("inmanga-search.html"), QStringLiteral("https://inmanga.com"));
-        QCOMPARE(results.size(), 1);
-        QCOMPARE(results[0].title, QStringLiteral("One Piece"));
-        QCOMPARE(results[0].url, QStringLiteral("https://inmanga.com/ver/manga/One-Piece/dfc7ecb5-e9b3-4aa5-a61b-a498993cd935"));
-        QCOMPARE(results[0].cover, QStringLiteral("https://cdn1.intomanga.com/i/m/dfc7ecb5/t/o/dfc7ecb5.jpg"));
 
-        // The page picker appears twice; ids are lower-cased into the path.
-        const QByteArray controls = fixture("inmanga-pages.html");
-        const auto pages = comics::InMangaSource::parsePages(controls, QStringLiteral("https://cdn1.intomanga.com"),
-                                                             QStringLiteral("DDAB755F-B5A2"));
-        QCOMPARE(pages.size(), 2);
-        QCOMPARE(pages[0].url, QStringLiteral("https://cdn1.intomanga.com/i/m/dfc7ecb5-aaaa/c/ddab755f-b5a2/o/32dfc965-0001.jpg"));
-        QVERIFY(comics::InMangaSource::parsePages("<select id=\"PageList\"></select>", QStringLiteral("https://x"), QStringLiteral("y")).isEmpty());
-    }
-
-    void manhwaWeb() {
-        // Links can name an older id of the series; chapters use the current one.
-        const auto series = QJsonDocument::fromJson(fixture("manhwaweb-series.json")).object();
-        const auto chapters = comics::ManhwaWebSource::parseChapters(series, QStringLiteral("comic-solo_leveling_169"),
-                                                                     QStringLiteral("https://manhwaweb.com"), QStringLiteral("es"));
-        QCOMPARE(chapters.size(), 2);
-        QCOMPARE(chapters[0].number, QStringLiteral("0.01"));
-        QCOMPARE(chapters[1].url, QStringLiteral("https://manhwaweb.com/leer/comic-solo_leveling_169-1_01"));
-        QCOMPARE(chapters[1].title, QString::fromUtf8("Capítulo 1"));
-        QCOMPARE(chapters[1].released, QStringLiteral("2023-08-07T19:20:00Z"));
-    }
-
-    void naver() {
-        // Paid previews are left out; the episode number is the chapter.
-        const auto page = QJsonDocument::fromJson(fixture("naver-articles.json")).object();
-        const auto chapters = comics::NaverSource::parseChapters(page, QStringLiteral("https://comic.naver.com"));
-        QCOMPARE(chapters.size(), 2);
-        QCOMPARE(chapters[0].number, QStringLiteral("3"));
-        QCOMPARE(chapters[0].released, QStringLiteral("2026-06-09"));
-        QCOMPARE(chapters[1].title, QString::fromUtf8("000. 프롤로그"));
-        QCOMPARE(chapters[1].url, QStringLiteral("https://comic.naver.com/webtoon/detail?titleId=747269&no=1"));
-        QCOMPARE(chapters[1].released, QStringLiteral("2022-04-22"));
-        // The age notice is not a page.
-        const auto panels = comics::NaverSource::parsePanels(fixture("naver-viewer.html"));
-        QCOMPARE(panels.size(), 2);
-        QCOMPARE(panels[1].url, QStringLiteral("https://image-comic.pstatic.net/webtoon/747269/1/IMAG01_2.jpg"));
-    }
-
-    void kakaoPage() {
-        // Free episodes only, without the video teaser; an unnumbered
-        // prologue keeps its place.
-        const auto page = QJsonDocument::fromJson(fixture("kakaopage-products.json")).object().value("result").toObject();
-        auto chapters = comics::KakaoPageSource::parseEpisodes(page.value("list").toArray(), QStringLiteral("https://page.kakao.com"),
-                                                               QStringLiteral("50866481"), QString::fromUtf8("나 혼자만 레벨업"));
-        QCOMPARE(chapters.size(), 2);
-        QCOMPARE(chapters[0].number, QStringLiteral("0.003"));
-        QCOMPARE(chapters[0].title, QString::fromUtf8("프롤로그"));
-        QCOMPARE(chapters[1].number, QStringLiteral("1"));
-        QCOMPARE(chapters[1].title, QString::fromUtf8("1화"));
-        QCOMPARE(chapters[1].url, QStringLiteral("https://page.kakao.com/content/50866481/viewer/50896826"));
-        QCOMPARE(chapters[1].released, QStringLiteral("2018-03-04T21:59:57+09:00"));
-        // AniList's links to the series page open it in "Read from".
-        comics::SourceConfig config;
-        config.key = QStringLiteral("kakaopage");
-        config.base = QStringLiteral("https://page.kakao.com");
-        config.hosts = {QStringLiteral("page.kakao.com")};
-        const comics::KakaoPageSource source(config);
-        QCOMPARE(source.seriesLink(QUrl(QStringLiteral("https://page.kakao.com/content/50866481"))),
-                 QStringLiteral("https://page.kakao.com/content/50866481"));
-        QCOMPARE(source.seriesLink(QUrl(QStringLiteral("https://page.kakao.com/content/50866481/viewer/50896826"))),
-                 QStringLiteral("https://page.kakao.com/content/50866481"));
-        QVERIFY(source.seriesLink(QUrl(QStringLiteral("https://page.kakao.com/menu/10010"))).isEmpty());
-        QVERIFY(source.seriesLink(QUrl(QStringLiteral("https://webtoon.kakao.com/content/x/2320"))).isEmpty());
-    }
-
-    void zonaTmo() {
-        const auto base = QStringLiteral("https://zonatmo.to");
-        // Novels and (by default) doujinshi stay out; other names come along.
-        const auto search = QJsonDocument::fromJson(fixture("zonatmo-search.json")).object();
-        const auto results = comics::ZonaTmoSource::parseSearch(search, base, QStringLiteral("zonatmo"), false);
-        QCOMPARE(results.size(), 1);
-        QCOMPARE(results[0].url, QStringLiteral("https://zonatmo.to/manga/solo-leveling"));
-        QCOMPARE(results[0].cover, QStringLiteral("https://zonatmo.to/wp-content/uploads/2025/11/5c2efcd42cd5e.webp"));
-        QVERIFY(results[0].names.contains(QStringLiteral("I Level Up Alone")));
-        QVERIFY(!results[0].names.contains(QStringLiteral("Solo Leveling")));
-        QCOMPARE(comics::ZonaTmoSource::parseSearch(search, base, QStringLiteral("zonatmo"), true).size(), 2);
-        // One number from two groups says whose each is; a title that only
-        // repeats the number is dropped.
-        const auto rows = QJsonDocument::fromJson(fixture("zonatmo-chapters.json")).array();
-        const auto chapters = comics::ZonaTmoSource::parseChapters(rows, base, QStringLiteral("solo-leveling"), QStringLiteral("es"));
-        QCOMPARE(chapters.size(), 3);
-        QCOMPARE(chapters[0].title, QString::fromUtf8("Capítulo 1: Lectorxd_com"));
-        QCOMPARE(chapters[1].title, QString::fromUtf8("Capítulo 1: Otro Scan"));
-        QCOMPARE(chapters[1].url, QStringLiteral("https://zonatmo.to/manga/solo-leveling/solo-leveling-capitulo-1-2"));
-        QCOMPARE(chapters[1].slug, QStringLiteral("solo-leveling-capitulo-1-2"));
-        QCOMPARE(chapters[2].number, QStringLiteral("200.5"));
-        QCOMPARE(chapters[2].title, QString::fromUtf8("Capítulo 200.5: Epílogo"));
-        QCOMPARE(chapters[2].released, QStringLiteral("2026-06-01T00:00:00Z"));
-    }
 
     // Volumes, chapters and extras from their titles, in the ways Chinese,
     // Japanese, Korean and English sources write them.
@@ -390,186 +206,10 @@ private slots:
         }
     }
 
-    static comics::SourceConfig kaganeConfig(const QString &base) {
-        comics::SourceConfig config;
-        config.key = QStringLiteral("kagane-es");
-        config.label = QStringLiteral("Kagane");
-        config.engine = QStringLiteral("kagane");
-        config.base = base;
-        config.api = base + QStringLiteral("/api/v2");
-        config.hosts = {QUrl(base).host()};
-        config.language = QStringLiteral("es");
-        config.urlTag = QStringLiteral("es");
-        config.options = QJsonObject{{"languages", QJsonArray{"es", "es-419"}}};
-        return config;
-    }
 
-    void kagane() {
-        const comics::KaganeSource source(kaganeConfig(QStringLiteral("https://kagane.si")));
-        const auto results = source.parseSearch(QJsonDocument::fromJson(fixture("kagane-search.json")).object());
-        QCOMPARE(results.size(), 2);
-        // The same series from two uploaders: the fuller first, with its
-        // chapter count for matching ("Read from") and the results.
-        QCOMPARE(results[0].title, QStringLiteral("ONE PIECE"));
-        QCOMPARE(results[0].units, 1170);
-        const auto &first = results[1];
-        QCOMPARE(first.units, 12);
-        QCOMPARE(first.title, QStringLiteral("One Piece"));
-        QCOMPARE(first.url, QStringLiteral("https://kagane.si/series/019c3a10-837e-7d7c-bf6c-006df658a021#es"));
-        // The site's own cover size, not the original.
-        QCOMPARE(first.cover, QStringLiteral("https://kagane.si/api/v2/image/019e2c21-50db-789e-95a9-c20199434cf3/compressed"));
-        QCOMPARE(first.type, QStringLiteral("Manga"));
-        QVERIFY(first.names.contains(QString::fromUtf8("ワンピース")));
 
-        const auto latest = source.parseLatest(QJsonDocument::fromJson(fixture("kagane-latest.json")).object());
-        QCOMPARE(latest.size(), 2);
-        QVERIFY(latest[0].chapterUrl.startsWith(QStringLiteral("https://kagane.si/series/019c340e-2d44-72ea-9ed9-8037f057079a/reader/")));
-        QCOMPARE(latest[0].chapterNumber, QStringLiteral("56"));
 
-        // Rows by the index's own column order; chapters without pages left
-        // out, the site's {notes} dropped, a missing number from sort_no.
-        const auto id = QStringLiteral("019c3a10-837e-7d7c-bf6c-006df658a021");
-        const auto chapters = source.parseChapters(QJsonDocument::fromJson(fixture("kagane-index.json")).object(), id);
-        QCOMPARE(chapters.size(), 4);
-        QCOMPARE(chapters[0].number, QStringLiteral("1"));
-        QCOMPARE(chapters[0].title, QStringLiteral("Chapter 1 - Volume 1 (1r0n)"));
-        QCOMPARE(chapters[0].url, QStringLiteral("https://kagane.si/series/%1/reader/019e2d3b-e841-705c-a47c-c8e4659731d2#es").arg(id));
-        QCOMPARE(chapters[0].scanlator, QStringLiteral("The Hours Between"));
-        QCOMPARE(chapters[0].released, QStringLiteral("2026-05-15T20:02:41Z"));
-        QCOMPARE(chapters[1].number, QStringLiteral("1.5"));
-        QCOMPARE(chapters[1].title, QString::fromUtf8("Capítulo 1.5"));
-        QCOMPARE(chapters[3].number, QStringLiteral("1176"));
 
-        const auto details = source.parseDetails(QJsonDocument::fromJson(fixture("kagane-series.json")).object());
-        QCOMPARE(details.title, QStringLiteral("One Piece"));
-        QCOMPARE(details.cover, QStringLiteral("https://kagane.si/api/v2/image/019e2c21-50db-789e-95a9-c20199434cf3/compressed"));
-        QCOMPARE(details.status, QStringLiteral("Ongoing"));
-        QCOMPARE(details.description, QStringLiteral("Original Webtoon: KakaoPage and more."));
-        QCOMPARE(details.author, QStringLiteral("Eiichiro Oda"));
-        QCOMPARE(details.trackerIds.value("anilist").toInt(), 30013);
-        QCOMPARE(details.trackerIds.value("mal").toInt(), 13);
-        QVERIFY(details.genres.contains(QStringLiteral("Drama")));
-
-        // Pages in page order, on the image host, with their token.
-        const auto book = QStringLiteral("019e2d3b-f83f-7f88-97b6-4fe2caf9ab2e");
-        const auto panels = comics::KaganeSource::parsePanels(QJsonDocument::fromJson(fixture("kagane-book.json")).object(), book);
-        QCOMPARE(panels.size(), 3);
-        QVERIFY(panels[0].url.startsWith(QStringLiteral("https://kstatic.to/api/v2/books/page/%1/d1ad59eb-6c09-585e-8151-4dc61172adb6.jxl?token=").arg(book)));
-        QVERIFY(panels[0].url.endsWith(QStringLiteral("token=test.token%2B%2F%3D")));
-        QCOMPARE(panels[0].width, 1500);
-        QCOMPARE(panels[0].height, 2250);
-    }
-
-    void kaganeRequests() {
-        // A stand-in site: the integrity token is fetched once, a refused
-        // page request gets a fresh one, and search sends the filters.
-        int integrity = 0, books = 0;
-        QByteArray searchBody;
-        Http::setTestHandler([&](const Request &request) -> std::optional<Response> {
-            const auto path = request.url.path();
-            Response response;
-            response.status = 200;
-            response.contentType = "application/json";
-            response.finalUrl = request.url;
-            if (path == QLatin1String("/api/integrity")) {
-                ++integrity;
-                response.body = QStringLiteral(R"({"token":"t%1","exp":%2})").arg(integrity).arg(QDateTime::currentSecsSinceEpoch() + 300).toUtf8();
-            } else if (path.startsWith(QLatin1String("/api/v2/books/"))) {
-                ++books;
-                const auto token = std::find_if(request.headers.begin(), request.headers.end(), [](const auto &h) { return h.first == "x-integrity-token"; });
-                if (books == 2 && token != request.headers.end() && token->second == "t1")
-                    response.status = 401; // as when the token expired early
-                else
-                    response.body = fixture("kagane-book.json");
-            } else if (path == QLatin1String("/api/v2/search/series")) {
-                searchBody = request.body;
-                response.body = fixture("kagane-search.json");
-            } else {
-                response.status = 404;
-            }
-            return response;
-        });
-        comics::KaganeSource source(kaganeConfig(QStringLiteral("https://kagane.test")));
-        const auto chapter = QStringLiteral("https://kagane.test/series/019c3a10-837e-7d7c-bf6c-006df658a021/reader/019e2d3b-f83f-7f88-97b6-4fe2caf9ab2e#es");
-        QCOMPARE(source.panels(chapter).size(), 3);
-        QCOMPARE(source.panels(chapter).size(), 3);
-        QCOMPARE(integrity, 2);
-        QCOMPARE(books, 3);
-        QCOMPARE(source.search(QStringLiteral("one piece")).size(), 2);
-        const auto body = QJsonDocument::fromJson(searchBody).object();
-        QCOMPARE(body.value("title").toString(), QStringLiteral("one piece"));
-        QCOMPARE(body.value("content_lang").toArray(), (QJsonArray{"es", "es-419"}));
-        QCOMPARE(body.value("is_pornographic").toBool(true), false);
-        QVERIFY_THROWS_EXCEPTION(Error, source.panels(QStringLiteral("https://kagane.test/series/nope/reader/x")));
-        Http::setTestHandler({});
-    }
-
-    void olympus() {
-        const auto panels = comics::OlympusSource::parsePanels(fixture("olympus-reader.html"));
-        QCOMPARE(panels.size(), 2);
-        QCOMPARE(panels[0].url, QStringLiteral("https://media.imagesolymp.xyz/comics/5/106167/01.webp"));
-    }
-
-    void wtrLab() {
-        // The site's JSON and page data, through a stand-in site.
-        Http::setTestHandler([](const Request &request) -> std::optional<Response> {
-            const auto path = request.url.path();
-            const char *name = path == QLatin1String("/api/search")             ? "wtrlab-search.json"
-                               : path.startsWith(QLatin1String("/api/chapters/")) ? "wtrlab-chapters.json"
-                               : path.startsWith(QLatin1String("/api/v2/reader/content/")) ? "wtrlab-content.json"
-                               : path == QLatin1String("/api/reader/get")
-                                   ? (request.body.contains("\"chapter_no\":2") ? "wtrlab-locked.json" : "wtrlab-reader.json")
-                               : path.startsWith(QLatin1String("/en/novel/")) ? "wtrlab-novel.html"
-                                                                               : nullptr;
-            Response response;
-            response.status = name ? 200 : 404;
-            response.body = name ? fixture(name) : QByteArray();
-            response.contentType = path.endsWith(QLatin1String("-path")) ? "text/html" : "application/json";
-            response.finalUrl = request.url;
-            return response;
-        });
-        novels::SourceConfig config;
-        config.key = QStringLiteral("wtrlab");
-        config.label = QStringLiteral("WTR-LAB");
-        config.engine = QStringLiteral("wtrlab");
-        config.base = QStringLiteral("https://wtrlab.test");
-        config.hosts = {QStringLiteral("wtrlab.test")};
-        auto source = novels::createSource(config);
-        QVERIFY(source);
-
-        const auto found = source->search(QStringLiteral("test"));
-        QCOMPARE(found.size(), 1);
-        QCOMPARE(found[0].title, QStringLiteral("Test Land: The Test Path"));
-        QCOMPARE(found[0].url, QStringLiteral("https://wtrlab.test/en/novel/42/the-test-path"));
-
-        QList<novels::ChapterRef> chapters;
-        const auto book = source->book(QStringLiteral("https://wtrlab.test/pt/novel/42/the-test-path/chapter-1"), chapters);
-        QCOMPARE(book.url, QStringLiteral("https://wtrlab.test/en/novel/42/the-test-path"));
-        QCOMPARE(book.description, QStringLiteral("A Hero walks."));
-        QCOMPARE(book.status, QStringLiteral("Completed"));
-        QCOMPARE(book.rating, QStringLiteral("4.3"));
-        QCOMPARE(chapters.size(), 2);
-        QCOMPARE(chapters[1].title, QStringLiteral("Chapter 2: Onward"));
-        QCOMPARE(chapters[1].url, QStringLiteral("https://wtrlab.test/en/novel/42/the-test-path/chapter-2"));
-
-        // Glossary terms filled in, empty lines dropped, unknown terms empty,
-        // text escaped for the reader.
-        QString title;
-        const auto blocks = source->chapter(chapters[0].url, title);
-        QCOMPARE(title, QStringLiteral("Chapter 1: A Start"));
-        QCOMPARE(blocks.size(), 2);
-        QCOMPARE(blocks[0].text, QStringLiteral("The young hero met the Sect Master."));
-        QCOMPARE(blocks[1].html, QStringLiteral("&lt;She&gt; said ."));
-
-        // A locked chapter stays locked.
-        try {
-            source->chapter(chapters[1].url, title);
-            QFAIL("a locked chapter loaded");
-        } catch (const Error &e) {
-            QVERIFY(e.message().contains(QStringLiteral("locked")));
-        }
-        Http::setTestHandler({});
-    }
 
     // Search fans out to every source and shows each answer as it arrives;
     // one that hangs is cut off at the deadline instead of holding the rest.
@@ -751,38 +391,18 @@ private slots:
         QCOMPARE(c.number(), 12.5);
     }
 
-    void manifestIsValid() {
+
+    // The published source list holds no sites: reading comes from
+    // extensions and the reader's own files and servers.
+    void manifestHoldsNoSites() {
         QFile file(QStringLiteral(SCANCORE_SOURCE_DIR "/sources/manifest.json"));
         QVERIFY(file.open(QIODevice::ReadOnly));
         const auto doc = QJsonDocument::fromJson(file.readAll()).object();
         QVERIFY(doc.value("version").toInt() >= 1);
-        QSet<QString> keys;
-        for (const auto &section : {QStringLiteral("comics"), QStringLiteral("novels")})
-            for (const auto &value : doc.value(section).toArray()) {
-                const auto o = value.toObject();
-                const auto key = section + o.value("key").toString();
-                QVERIFY2(!keys.contains(key), qPrintable(key));
-                keys.insert(key);
-                QVERIFY(o.value("base").toString().startsWith(QLatin1String("https://")));
-                QVERIFY(!o.value("hosts").toArray().isEmpty());
-                // Optional fields: a short language code, a tag, an app version.
-                static const QRegularExpression code(QStringLiteral("^[a-z]{2,3}(-[a-z0-9]{2,8})?$"));
-                if (o.contains("language"))
-                    QVERIFY2(code.match(o.value("language").toString()).hasMatch(), qPrintable(key));
-                if (o.contains("urlTag"))
-                    QVERIFY2(!o.value("urlTag").toString().isEmpty(), qPrintable(key));
-                if (o.contains("minVersion"))
-                    QVERIFY2(!QVersionNumber::fromString(o.value("minVersion").toString()).isNull(), qPrintable(key));
-                if (section == QLatin1String("comics")) {
-                    comics::SourceConfig config;
-                    config.engine = o.value("engine").toString();
-                    QVERIFY2(comics::createSource(config) != nullptr, qPrintable(config.engine));
-                } else {
-                    novels::SourceConfig config;
-                    config.engine = o.value("engine").toString();
-                    QVERIFY2(novels::createSource(config) != nullptr, qPrintable(config.engine));
-                }
-            }
+        QVERIFY(doc.value("comics").isArray());
+        QVERIFY(doc.value("comics").toArray().isEmpty());
+        QVERIFY(doc.value("novels").toArray().isEmpty());
+        QVERIFY(!doc.contains("anime"));
     }
 
     // Last: it opens a database (for the content language), which the

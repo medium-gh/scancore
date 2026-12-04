@@ -3,7 +3,7 @@ import QtQuick.Controls.Basic
 import Scancore
 
 // Opens a title from the chosen tracker's catalogue: finds it on the
-// built-in sources (under any of its names) and opens it there. It opens
+// installed extensions (under any of its names) and opens it there. It opens
 // straight away when exactly one source in the content language has it, and
 // otherwise asks, content language first. Installed extensions are only
 // asked when the reader picks one under "My extensions": one tap must not
@@ -72,10 +72,9 @@ Dialog {
                         : extensionList
     }
 
-    // The extensions asked beside the built-in sources, without a tap:
-    // pinned ones, those picked here before, then a few in the content
-    // language; eight at most, so one tap does not ask every site (a broken
-    // one is left out).
+    // The extensions asked without a tap: pinned ones, those picked here
+    // before, those in the content language, then the rest; eight at most,
+    // so one tap does not ask every site (a broken one is left out).
     function helperScope() {
         const recentKeys = recent()
         const rows = []
@@ -85,7 +84,7 @@ Dialog {
                     rows.push({ key: s.key, recent: recentKeys.indexOf(s.key),
                                 rank: s.pinned ? 0 : recentKeys.indexOf(s.key) >= 0 ? 1 : s.preferred ? 2 : 3 })
         rows.sort((a, b) => a.rank - b.rank || (a.recent < 0 ? 99 : a.recent) - (b.recent < 0 ? 99 : b.recent))
-        return "with:" + rows.filter(r => r.rank < 3).slice(0, 8).map(r => r.key).join(",")
+        return "with:" + rows.slice(0, 8).map(r => r.key).join(",")
     }
 
     function start(entry, onlyExtensions) {

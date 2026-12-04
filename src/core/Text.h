@@ -49,12 +49,6 @@ QString contentLanguage(const QString &sourceLanguages, const QString &interface
 // The same from the stored settings.
 QString contentLanguage();
 
-// The languages whose built-in sources are on (Settings -> Sources): the
-// stored choice, else the content language alone. Short codes; "*" (every
-// language) without stored settings. A medium with no built-in source in
-// these languages keeps its English ones (the registries see to that).
-QStringList builtinLanguages();
-
 // Where the sentences of a text are, as (start, length), without the spaces
 // around them and without runs of punctuation alone (reading aloud).
 // Follows Unicode's sentence rules, so 。！？ end sentences too.

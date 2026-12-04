@@ -114,7 +114,6 @@ protected:
     SourceConfig m_config;
 };
 
-std::unique_ptr<Source> createSource(const SourceConfig &config);
 
 // Converts a chapter container into reader blocks.
 QList<Block> textBlocks(const HtmlNode &container);

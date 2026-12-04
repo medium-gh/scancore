@@ -234,7 +234,7 @@ ProcessHost::~ProcessHost() = default;
 bool ProcessHost::available() const { return false; }
 void ProcessHost::setLaunch(Launch launch) { m_state->launch = std::move(launch); }
 QString ProcessHost::unavailableReason() const {
-    return QStringLiteral("Extensions need a Java runtime, which this device cannot run. Built-in sources and your own files still work.");
+    return QStringLiteral("Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.");
 }
 void ProcessHost::setIdleTimeout(int) {}
 void ProcessHost::sendLine(const QByteArray &) {}

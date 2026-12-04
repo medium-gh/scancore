@@ -854,58 +854,6 @@ Task *Anime::schedule(qint64 start, qint64 end) {
     });
 }
 
-bool Anime::isEmbedAllowed(const QString &raw) const {
-    const QUrl url(raw);
-    if (url.scheme() != QLatin1String("https"))
-        return false;
-    const auto hosts = Manifest::current().value("anime").toObject().value("reanime").toObject().value("embedHosts").toArray();
-    for (const auto &h : hosts)
-        if (hostMatches(url.host(), h.toString()))
-            return true;
-    return false;
-}
-
-Task *Anime::streams(int anilistId, int episode) {
-    return Task::run([this, anilistId, episode]() -> QVariant {
-        // The built-in player is part of the bundled pack.
-        if (!Manifest::bundledEnabled())
-            return QVariantMap{{"streams", QVariantList()}, {"message", Manifest::bundledReason()}};
-        const auto base = Manifest::current()
-                              .value("anime")
-                              .toObject()
-                              .value("reanime")
-                              .toObject()
-                              .value("base")
-                              .toString(QStringLiteral("https://reanime.to"));
-        const auto response =
-            Http::get(QUrl(QStringLiteral("%1/api/flix/%2/%3").arg(base).arg(anilistId).arg(episode)),
-                      {{"Referer", (base + QLatin1Char('/')).toUtf8()}, {"Accept", "application/json"}}, 12000);
-        if (response.status == 404)
-            return QVariantMap{{"streams", QVariantList()}, {"message", QStringLiteral("This episode is not available yet.")}};
-        if (!response.ok())
-            throw Error(QStringLiteral("The player server responded with HTTP %1.").arg(response.status), response.status);
-        QVariantList streams;
-        QSet<QString> seen;
-        for (const auto &s : response.json().object().value("servers").toArray()) {
-            const auto server = s.toObject();
-            QUrl link(server.value("dataLink").toString());
-            if (link.scheme() != QLatin1String("https") || seen.contains(link.toString()) || !isEmbedAllowed(link.toString()))
-                continue;
-            seen.insert(link.toString());
-            QUrlQuery query(link);
-            query.removeAllQueryItems(QStringLiteral("autoPlay"));
-            query.addQueryItem(QStringLiteral("autoPlay"), QStringLiteral("true"));
-            link.setQuery(query);
-            const auto name = server.value("serverName").toString();
-            streams.append(QVariantMap{{"url", link.toString()},
-                                       {"quality", name.isEmpty() ? QStringLiteral("Server %1").arg(streams.size() + 1) : name},
-                                       {"type", QStringLiteral("embed")}});
-        }
-        return QVariantMap{{"streams", streams},
-                           {"message", streams.isEmpty() ? QStringLiteral("No servers have this episode yet.") : QString()}};
-    });
-}
-
 Task *Anime::skipTimes(int anilistId, int episode, int duration) {
     return Task::run([anilistId, episode, duration]() -> QVariant {
         const auto m = mediaObject(anilistId);

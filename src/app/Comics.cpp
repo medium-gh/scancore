@@ -13,9 +13,6 @@
 #include "extensions/ExtensionSource.h"
 #include "sources/Manifest.h"
 #include "sources/catalogue/Catalogue.h"
-#ifdef SCANCORE_BUNDLED_SOURCES
-#include "sources/bundled/comics/Engines.h"
-#endif
 #include "extensions/AnimeSource.h"
 #include "sources/anime/Registry.h"
 #include "sources/comics/Registry.h"
@@ -403,61 +400,6 @@ QVariantMap Comics::catalogSearch(const QString &media, const QString &query, bo
     return result;
 }
 
-namespace {
-// MangaDex's codes for a content language's names.
-[[maybe_unused]] QStringList dexLanguages(const QString &language) {
-    if (language == QLatin1String("es"))
-        return {QStringLiteral("es"), QStringLiteral("es-la")};
-    if (language == QLatin1String("pt"))
-        return {QStringLiteral("pt-br"), QStringLiteral("pt")};
-    if (language == QLatin1String("zh"))
-        return {QStringLiteral("zh"), QStringLiteral("zh-hk")};
-    return {language};
-}
-
-// The catalogue's names, with the title's names in `language` (from
-// MangaDex) right after the main one: sources in that language that miss
-// the main name are asked for those next. Other languages' names follow,
-// for recognising a match only.
-QStringList withLocalNames(QStringList names, const QVariantMap &item, const QString &language) {
-#ifndef SCANCORE_BUNDLED_SOURCES
-    Q_UNUSED(item)
-    Q_UNUSED(language)
-    return names;
-#else
-    if (names.isEmpty() || language.isEmpty() || language == QLatin1String("en"))
-        return names;
-    auto dex = std::dynamic_pointer_cast<MangaDexSource>(Registry::byKey(QStringLiteral("mangadex")));
-    if (!dex)
-        return names;
-    const auto ids = item.value("ids").toMap();
-    QList<QPair<QString, QString>> other;
-    try {
-        other = dex->otherNames(names.first(), ids.value("anilist").toInt(), ids.value("mal").toInt());
-    } catch (const Error &) {
-        return names;
-    }
-    QStringList local, rest;
-    const auto codes = dexLanguages(language);
-    // Earlier codes' names first ("es" before "es-la").
-    for (const auto &code : codes)
-        for (const auto &[c, name] : other)
-            if (c == code)
-                local.append(name);
-    for (const auto &[c, name] : other)
-        if (!codes.contains(c))
-            rest.append(name);
-    QStringList out{names.first()};
-    out += local;
-    out += names.mid(1);
-    out += rest;
-    out.removeAll(QString());
-    out.removeDuplicates();
-    return out;
-#endif
-}
-} // namespace
-
 QStringList Comics::catalogNames(const QVariantMap &item) {
     const auto entry = catalogue::Entry::fromMap(item);
     QStringList names{entry.title};
@@ -595,7 +537,7 @@ Task *Comics::resolve(const QVariantMap &item, const QString &only, const QStrin
         if (!id.isEmpty())
             if (auto cached = Database::cacheGet(cacheKey))
                 return QJsonDocument::fromJson(*cached).toVariant();
-        const auto names = withLocalNames(catalogNames(item), item, language.isEmpty() ? contentLanguage() : language);
+        const auto names = catalogNames(item);
         if (std::all_of(names.begin(), names.end(), [](const QString &n) { return normalizedTitle(n).isEmpty(); }))
             throw Error(QStringLiteral("This title has no name SCANCORE's sources could list it under."));
         // Where AniList says it can be read, on sources that take such links.

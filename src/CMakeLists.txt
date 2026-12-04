@@ -59,16 +59,6 @@ add_library(scancore_core STATIC
 if(ANDROID)
     target_sources(scancore_core PRIVATE extensions/JniHost.cpp)
 endif()
-# The bundled sources pack: every site engine, removable in one go.
-if(SCANCORE_WITH_BUNDLED_SOURCES)
-    target_sources(scancore_core PRIVATE
-        sources/bundled/comics/ApiEngines.cpp
-        sources/bundled/comics/PageEngines.cpp
-        sources/bundled/comics/EsEngines.cpp
-        sources/bundled/novels/Engines.cpp
-        sources/bundled/novels/WtrLab.cpp)
-    target_compile_definitions(scancore_core PUBLIC SCANCORE_BUNDLED_SOURCES)
-endif()
 target_include_directories(scancore_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # ONNX Runtime's C API, for the optional on-device translation pack.
 target_include_directories(scancore_core SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/onnxruntime)

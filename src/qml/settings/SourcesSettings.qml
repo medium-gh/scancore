@@ -8,39 +8,10 @@ SettingsPane {
     subtitle: qsTr("The sites SCANCORE reads from")
     iconName: "globe"
 
-    property var refreshTask: null
-    // Built-in comic sources only (extensions' have their own page), and
-    // every key for the sources gone from under saved series.
-    readonly property var allComicSources: { App.dependOn(Extensions.revision); return Comics.builtinSources() }
-    readonly property var comicKeys: Comics.sourceKeys()
+    // Every source's key, for the sources gone from under saved series.
+    readonly property var comicKeys: { App.dependOn(Extensions.revision); return Comics.sourceKeys() }
     readonly property var allNovelSources: { App.dependOn(Extensions.novelPackInstalled, Extensions.revision); return Novels.sources() }
-    // Built-in sources only: extensions have their own page (above), and a
-    // row each for hundreds of extension sources made this page crawl.
-    readonly property var comicSources: savedFirst(allComicSources.filter(s => !s.extension), comicCounts)
-    readonly property var novelSources: savedFirst(allNovelSources.filter(s => !s.extended && !s.extension), novelCounts)
     readonly property int extendedCount: allNovelSources.filter(s => s.extended).length
-
-    // A few rows per list until the reader asks for all or searches: every
-    // row is a few dozen items, all made when the page opens.
-    readonly property int collapsedRows: 12
-    property string sourceQuery: ""
-    property bool allComics: false
-    property bool allNovels: false
-    // Sources with saved series first, then those switched on, otherwise in
-    // the registry's order (the sort here is not stable, hence the index).
-    function savedFirst(list, counts) {
-        const rank = (s) => (s.pinned ? -4 : 0) + ((counts[s.key] || 0) > 0 ? 0 : 2) + (s.enabled ? 0 : 1)
-        return list.map((s, i) => ({ s: s, i: i, r: rank(s) }))
-            .sort((a, b) => a.r - b.r || a.i - b.i)
-            .map(x => x.s)
-    }
-    function shown(list, all) {
-        const q = sourceQuery.trim().toLowerCase()
-        if (q.length)
-            return list.filter(s => s.label.toLowerCase().indexOf(q) >= 0 || String(s.base).toLowerCase().indexOf(q) >= 0
-                                    || String(s.languageName || "").toLowerCase().indexOf(q) >= 0)
-        return all ? list : list.slice(0, collapsedRows)
-    }
 
     // Saved series per source, to move them elsewhere.
     readonly property var comicCounts: { App.dependOn(Library.revision); return Library.sourceCounts("comic") }
@@ -66,56 +37,6 @@ SettingsPane {
     }
 
     MigrateDialog { id: migrate }
-
-    function refresh() {
-        refreshTask = App.refreshSources()
-        refreshTask.finished.connect((r) => Router.toast(r.changed ? qsTr("Sources updated to version ") + r.version : qsTr("Sources are up to date"), "success"))
-        refreshTask.failed.connect((error) => Router.toast(error, "error"))
-    }
-
-    component SourceRow: SettingRow {
-        id: sourceRow
-        required property var modelData
-        property string media: "comic"
-        readonly property int saved: (media === "novel" ? pane.novelCounts : pane.comicCounts)[modelData.key] || 0
-        title: modelData.label + (modelData.nsfw ? "  · 18+" : "")
-        description: modelData.base.replace("https://", "") + (modelData.languageName ? " · " + modelData.languageName : "")
-            + (modelData.enabled ? "" : " · " + modelData.disabledReason)
-        Row {
-            spacing: 4
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 8
-                height: 8
-                radius: 4
-                color: modelData.enabled ? Theme.success : Theme.textFaint
-            }
-            Item { width: 6; height: 1 }
-            ScButton {
-                visible: sourceRow.saved > 0
-                anchors.verticalCenter: parent.verticalCenter
-                compact: true
-                variant: "ghost"
-                iconName: "arrow-right-left"
-                text: qsTr("Move %1").arg(sourceRow.saved)
-                onClicked: pane.moveFrom(sourceRow.media, modelData.key, modelData.label)
-            }
-            // Files on this device have no site to check or open.
-            IconButton {
-                visible: !App.mobile && modelData.key !== "local"
-                iconName: "shield-check"
-                tip: qsTr("Pass a browser check for this site")
-                onClicked: Router.openSiteCheck(modelData.base + "/")
-            }
-            IconButton { visible: modelData.key !== "local"; iconName: "external-link"; tip: qsTr("Open site"); onClicked: App.openUrl(modelData.base) }
-            IconButton {
-                iconName: "pin"
-                active: modelData.pinned === true
-                tip: modelData.pinned ? qsTr("Unpin") : qsTr("Pin: it comes first")
-                onClicked: Extensions.setPinned(modelData.key, modelData.pinned !== true)
-            }
-        }
-    }
 
     // Where each page's search looks (the same switch as under its search
     // field), and how several sources' results show.
@@ -151,6 +72,20 @@ SettingsPane {
                 value: App.settings.searchResults === "mixed" ? "mixed" : "sources"
                 onPicked: (v) => App.setSetting("searchResults", v)
             }
+        }
+        SettingRow {
+            iconName: "languages"
+            title: qsTr("Languages for “All sources”")
+            Select {
+                model: [{ value: "", label: qsTr("All languages") }].concat(Comics.languages())
+                value: App.settings.sourceLanguages || ""
+                onPicked: (v) => App.setSetting("sourceLanguages", v)
+            }
+        }
+        SettingRow {
+            iconName: "eye"
+            title: qsTr("Show adult sources")
+            Toggle { checked: App.settings.showNsfwSources === true; onToggled: App.setSetting("showNsfwSources", checked) }
         }
     }
 
@@ -283,71 +218,6 @@ SettingsPane {
         onAccepted: Router.openFile(selectedFile)
     }
 
-    SettingsGroup {
-        title: qsTr("Source list")
-        note: qsTr("Site addresses and availability come from the SCANCORE repository, so a moved or broken site can be fixed without a new release.")
-        SettingRow {
-            iconName: "refresh-cw"
-            title: qsTr("Version ") + App.manifestVersion
-            description: pane.comicSources.length + qsTr(" comic and ") + pane.novelSources.length + qsTr(" novel sources built in.")
-            ScButton {
-                text: qsTr("Check now")
-                loading: pane.refreshTask ? pane.refreshTask.loading : false
-                onClicked: pane.refresh()
-            }
-        }
-        SettingRow {
-            iconName: "globe"
-            title: qsTr("Source languages")
-            description: qsTr("Built-in sources in these languages are on. Series you already read keep opening whatever you choose.")
-        }
-        // Built after the page's first frame: dozens of chips held it back.
-        Loader {
-            x: 16
-            width: parent.width - 32
-            asynchronous: true
-            sourceComponent: languageChips
-        }
-        Component {
-            id: languageChips
-            Flow {
-                width: parent ? parent.width : 0
-                bottomPadding: 14
-                spacing: 8
-                Repeater {
-                    model: { App.dependOn(App.manifestVersion, App.settings.builtinLanguages); return App.builtinLanguages() }
-                    Chip {
-                        required property var modelData
-                        text: modelData.label + " · " + modelData.count
-                        selected: modelData.on
-                        onClicked: {
-                            const on = App.builtinLanguages().filter(l => l.on).map(l => l.value)
-                            const next = modelData.on ? on.filter(v => v !== modelData.value) : on.concat([modelData.value])
-                            // At least one language stays on.
-                            if (next.length > 0) App.setSetting("builtinLanguages", next)
-                        }
-                    }
-                }
-            }
-        }
-        SettingRow {
-            iconName: "languages"
-            title: qsTr("Languages for “All sources”")
-            description: qsTr("Which comic sources “All sources” searches and finds series on. Each source can still be picked on its own.")
-            Select {
-                model: [{ value: "", label: qsTr("All languages") }].concat(Comics.languages())
-                value: App.settings.sourceLanguages || ""
-                onPicked: (v) => App.setSetting("sourceLanguages", v)
-            }
-        }
-        SettingRow {
-            iconName: "eye"
-            title: qsTr("Show adult sources")
-            description: qsTr("Lists sources marked 18+ in the comic source picker.")
-            Toggle { checked: App.settings.showNsfwSources === true; onToggled: App.setSetting("showNsfwSources", checked) }
-        }
-    }
-
     // The Java runtime extensions run in on a computer (phones run them
     // themselves).
     SettingsGroup {
@@ -445,57 +315,5 @@ SettingsPane {
                 }
             }
         }
-    }
-
-    SearchField {
-        width: parent.width
-        placeholderText: qsTr("Find a source")
-        text: pane.sourceQuery
-        onTextChanged: pane.sourceQuery = text
-    }
-
-    SettingsGroup {
-        id: comicGroup
-        readonly property var visibleSources: pane.shown(pane.comicSources, pane.allComics)
-        visible: visibleSources.length > 0
-        title: qsTr("Comics")
-        note: !App.mobile ? "If a site asks for a browser check, the shield opens it inside SCANCORE once; the app then reuses the clearance." : ""
-        Repeater {
-            model: comicGroup.visibleSources
-            SourceRow {}
-        }
-        SettingRow {
-            visible: !pane.sourceQuery.trim().length && pane.comicSources.length > pane.collapsedRows
-            clickable: true
-            title: pane.allComics ? qsTr("Show fewer") : qsTr("Show all %1 comic sources").arg(pane.comicSources.length)
-            onClicked: pane.allComics = !pane.allComics
-        }
-    }
-
-    SettingsGroup {
-        id: novelGroup
-        readonly property var visibleSources: pane.shown(pane.novelSources, pane.allNovels)
-        visible: visibleSources.length > 0
-        title: qsTr("Novels")
-        Repeater {
-            model: novelGroup.visibleSources
-            SourceRow { media: "novel" }
-        }
-        SettingRow {
-            visible: !pane.sourceQuery.trim().length && pane.novelSources.length > pane.collapsedRows
-            clickable: true
-            title: pane.allNovels ? qsTr("Show fewer") : qsTr("Show all %1 novel sources").arg(pane.novelSources.length)
-            onClicked: pane.allNovels = !pane.allNovels
-        }
-    }
-
-    Text {
-        visible: pane.sourceQuery.trim().length > 0 && !comicGroup.visible && !novelGroup.visible
-        width: parent.width
-        text: qsTr("No built-in source matches. Extension sources are on the Extensions page.")
-        color: Theme.textMuted
-        font.family: Theme.fontSans
-        font.pixelSize: Theme.textSm
-        wrapMode: Text.Wrap
     }
 }

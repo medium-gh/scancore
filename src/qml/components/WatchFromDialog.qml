@@ -17,7 +17,6 @@ Dialog {
     property var seasonsOf: null
     readonly property var matches: task && task.ok ? task.result.matches : []
     readonly property var seasons: seasonsTask && seasonsTask.ok ? seasonsTask.result.seasons : []
-    readonly property bool builtIn: Anime.playerEngine !== ""
     readonly property var current: Anime.provider(media.anilistId || 0)
     // The extensions looked in: ticked chips, none = all (starts from
     // Settings → Anime).
@@ -259,13 +258,6 @@ Dialog {
                         highlighted: dialog.current.source === modelData.source
                         onClicked: dialog.choose(modelData)
                     }
-                }
-                Option {
-                    visible: dialog.builtIn
-                    heading: qsTr("Built-in servers")
-                    detail: qsTr("The player SCANCORE has without extensions")
-                    highlighted: !!dialog.current.builtIn
-                    onClicked: dialog.choose({})
                 }
             }
         }

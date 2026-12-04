@@ -222,12 +222,6 @@
   "file": "GPL-3.0-only.txt"
  },
  {
-  "name": "Open extension sources",
-  "use": "Site structure the built-in sources follow",
-  "licence": "Apache-2.0",
-  "file": "Apache-2.0.txt"
- },
- {
   "name": "FreeType",
   "use": "Subtitle fonts in the video player",
   "licence": "FTL",

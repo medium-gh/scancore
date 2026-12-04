@@ -193,9 +193,6 @@ public:
     // Moves `item` right after (or before) its sibling in stacking order,
     // which is also the order Column and Row lay children out in (page
     // sections, PageArranger.qml).
-    // Languages of the built-in sources: [{value, label, count, on}], the
-    // ones that are on first (Settings -> Sources -> Source languages).
-    Q_INVOKABLE QVariantList builtinLanguages() const;
     // The open-source software in the app ({name, use, licence, file}),
     // then each video-player library's own notices when the build has them.
     Q_INVOKABLE QVariantList licences() const;

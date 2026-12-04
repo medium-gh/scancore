@@ -33,8 +33,7 @@ Rectangle {
     readonly property bool hasPrev: index > 0
     readonly property bool hasNext: index < episodes.length - 1
     // An extension's own anime (opened from its source) plays from there;
-    // an AniList anime from the source picked for it, else the built-in
-    // servers ({builtIn: true}).
+    // an AniList anime from the extension picked for it.
     readonly property bool fromSource: Router.extensionAnime(media.source)
     property var provider: fromSource ? { source: media.source, url: media.sourceUrl, sourceLabel: Anime.sourceLabel(media.source) }
                                       : Anime.provider(media.anilistId || 0)
@@ -42,13 +41,10 @@ Rectangle {
     property bool offline: false
     readonly property bool nativeStream: !!provider.source || offline
     readonly property bool hasSources: { App.dependOn(Extensions.revision); return Anime.sources().some(s => s.enabled) }
-    // "Watch from" is asked once, the first time an episode plays here, unless
-    // tracker anime play from the built-in servers (Settings → Anime).
+    // "Watch from" is asked once, the first time an episode plays here.
     property bool asked: false
-    readonly property string trackerPlayer: Anime.playerEngine === "" ? "extensions" : (App.settings.animeTrackerPlayer || "builtin")
     readonly property bool finding: watchFrom.quiet && !!watchFrom.task && watchFrom.task.loading
     readonly property var series: fromSource ? media : Anime.seriesFor(media)
-    property var streamsTask: null
     // Extensions: the episode's videos as its hosters answer, and the one
     // chosen to play (with its headers and tracks).
     property var videosTask: null
@@ -97,7 +93,7 @@ Rectangle {
     // The server chips: ReAnime's servers, or every video of the hosters
     // that answered (and a chip for each hoster that only loads on request).
     readonly property var streams: {
-        if (!nativeStream) return streamsTask && streamsTask.ok ? streamsTask.result.streams : []
+        if (!nativeStream) return []
         const out = []
         for (const h of (videoState ? videoState.hosters : [])) {
             if (h.state === "idle") out.push({ id: h.id, quality: h.name + "…", hoster: h.name, type: "hoster" })
@@ -120,7 +116,7 @@ Rectangle {
             if (keys.length < 4 && keys.indexOf(k) < 0 && all.some(s => s.key === k)) keys.push(k)
         for (const s of all)
             if (keys.length < 4 && keys.indexOf(s.key) < 0) keys.push(s.key)
-        const out = Anime.playerEngine !== "" ? [{ key: "", label: qsTr("Built-in") }] : []
+        const out = []
         for (const k of keys) out.push({ key: k, label: Anime.sourceLabel(k) })
         if (all.length > keys.length) out.push({ key: "more", label: qsTr("More…") })
         return out
@@ -128,12 +124,6 @@ Rectangle {
     function pickSource(key) {
         if (key === "more") return watchFrom.start(media, false)
         if (key === (provider.source || "")) return
-        if (!key) {
-            Anime.setProvider(media.anilistId || 0, {})
-            provider = { builtIn: true }
-            load(index)
-            return
-        }
         watchFrom.startWith(media, [key])
     }
 
@@ -180,7 +170,6 @@ Rectangle {
         resolveTask = null
         hosterTasks = []
         pickGrace.stop()
-        streamsTask = null
         videosTask = null
         const local = Downloads.localVideo(series.id || "", episodes[i].key || "")
         offline = !!local.url
@@ -190,12 +179,12 @@ Rectangle {
             currentUrl = local.url
         } else if (nativeStream)
             videosTask = Anime.videos(provider.source, fromSource ? episodes[i].url : "", fromSource ? "" : provider.url, Number(episodes[i].number))
-        else if (!fromSource && !provider.builtIn && hasSources && !asked && trackerPlayer !== "builtin") {
+        else if (!fromSource && hasSources && !asked) {
             asked = true
-            // Extensions: picks by itself when one clearly has it; ask: shows the choice.
-            watchFrom.start(media, trackerPlayer === "extensions")
-        } else
-            streamsTask = Anime.streams(media.anilistId, episodes[i].number)
+            // Picks by itself when one extension clearly has it, unless
+            // Settings → Anime says to ask.
+            watchFrom.start(media, App.settings.animeTrackerPlayer !== "ask")
+        }
         Presence.show("anime", series.title || "", qsTr("Episode ") + (episodes[i].number || ""))
         if (phone && !landscape) phoneList.positionViewAtIndex(i, ListView.Contain)
     }
@@ -241,18 +230,6 @@ Rectangle {
         if (!phone) return
         if (landscape) Window.window.showFullScreen()
         else Window.window.showNormal()
-    }
-
-    Connections {
-        target: watch.streamsTask
-        function onFinished(result) {
-            // The server picked last time, when this episode has it and it
-            // is not the other audio (Settings → Anime); else the first with
-            // the audio asked for.
-            const preferred = result.streams.find(s => s.quality === App.settings.animeServer && VideoPrefs.audioFit(s.quality) >= 0)
-            const byAudio = VideoPrefs.audio ? result.streams.find(s => VideoPrefs.audioFit(s.quality) > 0) : null
-            if (result.streams.length > 0) watch.currentUrl = (preferred || byAudio || result.streams[0]).url
-        }
     }
 
     function pickServer(stream) {
@@ -521,12 +498,8 @@ Rectangle {
     WatchFromDialog {
         id: watchFrom
         onChosen: (picked) => {
-            watch.provider = picked.source ? picked : { builtIn: true }
-            watch.load(watch.index)
-        }
-        // Not picked: the built-in servers, this time.
-        onDismissed: if (!watch.provider.source && !watch.streamsTask) {
-            watch.provider = { builtIn: true }
+            if (!picked.source) return
+            watch.provider = picked
             watch.load(watch.index)
         }
     }
@@ -924,7 +897,7 @@ Rectangle {
             visible: !player.item || (watch.nativeStream && !watch.currentUrl)
             Spinner {
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: watch.finding || (watch.streamsTask !== null && watch.streamsTask.loading)
+                visible: watch.finding
                          || (watch.videosTask !== null && watch.videosTask.loading) || (watch.resolveTask !== null && watch.resolveTask.loading)
                 size: 30
                 color: "#a1a1aa"
@@ -937,9 +910,8 @@ Rectangle {
                 text: watch.finding ? qsTr("Looking for %1 on your anime sources…").arg(watch.media.title || "")
                     : watch.nativeStream ? (watch.playError || (watch.videosTask && !watch.videosTask.loading
                         ? (watch.videosTask.ok ? (watch.videosTask.result.message || "") : watch.videosTask.error) : ""))
-                    : !watch.streamsTask ? ""
-                    : Anime.playerEngine === "" ? qsTr("This build of SCANCORE has no embedded browser, which the ReAnime player needs.")
-                    : !watch.streamsTask.loading ? (watch.streamsTask.ok ? (watch.streamsTask.result.message || "") : watch.streamsTask.error) : ""
+                    : !watch.hasSources ? qsTr("Add an anime extension to watch.")
+                    : qsTr("Pick an extension to watch from.")
                 color: "#d4d4d8"
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textMd
@@ -948,19 +920,23 @@ Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 8
                 ScButton {
-                    visible: (watch.streamsTask !== null && !watch.streamsTask.loading && watch.streams.length === 0)
-                             || (watch.videosTask !== null && !watch.videosTask.loading && !watch.currentId)
+                    visible: (watch.videosTask !== null && !watch.videosTask.loading && !watch.currentId)
                     text: qsTr("Try again")
                     iconName: "refresh-cw"
                     onClicked: watch.load(watch.index)
                 }
                 ScButton {
                     visible: !watch.fromSource && watch.hasSources && !watch.finding
-                             && ((watch.streamsTask !== null && !watch.streamsTask.loading && watch.streams.length === 0)
-                                 || (watch.videosTask !== null && !watch.videosTask.loading && !watch.currentId))
+                             && (!watch.nativeStream || (watch.videosTask !== null && !watch.videosTask.loading && !watch.currentId))
                     text: qsTr("Watch from…")
                     iconName: "server"
                     onClicked: watchFrom.start(watch.media, false)
+                }
+                ScButton {
+                    visible: !watch.nativeStream && !watch.hasSources
+                    text: qsTr("Extensions")
+                    iconName: "puzzle"
+                    onClicked: Router.openExtensions()
                 }
             }
         }
