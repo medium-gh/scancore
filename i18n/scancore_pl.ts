@@ -5222,6 +5222,10 @@
             <source>Liquid glass over your art</source>
             <translation>Płynne szkło na twoich okładkach</translation>
         </message>
+        <message>
+            <source>Font</source>
+            <translation>Czcionka</translation>
+        </message>
     </context>
     <context>
         <name>KeyRecorder</name>

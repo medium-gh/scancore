@@ -5230,6 +5230,10 @@
             <source>Liquid glass over your art</source>
             <translation>Kaca cair di atas gambar Anda</translation>
         </message>
+        <message>
+            <source>Font</source>
+            <translation>Fon</translation>
+        </message>
     </context>
     <context>
         <name>KeyRecorder</name>

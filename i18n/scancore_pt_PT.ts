@@ -5230,6 +5230,10 @@
             <source>Liquid glass over your art</source>
             <translation>Vidro líquido sobre as suas capas</translation>
         </message>
+        <message>
+            <source>Font</source>
+            <translation>Tipo de letra</translation>
+        </message>
     </context>
     <context>
         <name>KeyRecorder</name>

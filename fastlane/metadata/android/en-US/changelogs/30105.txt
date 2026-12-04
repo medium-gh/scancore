@@ -1,4 +1,5 @@
 • Search your catalogue, every source at once, or just the sources you pick
 • Page translation works into every language and looks drawn onto the page
 • Press and hold a page to magnify where you hold
-• Dialogs fit on phones; filter installed extensions by kind, updates and errors
+• Pick any font for the whole app
+• Opens dark, no flash; dialogs fit on phones

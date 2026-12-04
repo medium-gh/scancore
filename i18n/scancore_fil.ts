@@ -5222,6 +5222,10 @@
             <source>Liquid glass over your art</source>
             <translation>Likidong salamin sa ibabaw ng iyong mga larawan</translation>
         </message>
+        <message>
+            <source>Font</source>
+            <translation>Font</translation>
+        </message>
     </context>
     <context>
         <name>KeyRecorder</name>

@@ -5230,6 +5230,10 @@
             <source>Liquid glass over your art</source>
             <translation>覆蓋在封面之上的液態玻璃</translation>
         </message>
+        <message>
+            <source>Font</source>
+            <translation>字型</translation>
+        </message>
     </context>
     <context>
         <name>KeyRecorder</name>

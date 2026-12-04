@@ -5230,6 +5230,10 @@
             <source>Liquid glass over your art</source>
             <translation>Görsellerinin üzerinde sıvı cam</translation>
         </message>
+        <message>
+            <source>Font</source>
+            <translation>Yazı tipi</translation>
+        </message>
     </context>
     <context>
         <name>KeyRecorder</name>

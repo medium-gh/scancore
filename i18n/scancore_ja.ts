@@ -5230,6 +5230,10 @@
             <source>Liquid glass over your art</source>
             <translation>アートの上に流れるガラス</translation>
         </message>
+        <message>
+            <source>Font</source>
+            <translation>フォント</translation>
+        </message>
     </context>
     <context>
         <name>KeyRecorder</name>

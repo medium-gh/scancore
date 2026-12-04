@@ -5222,6 +5222,10 @@
             <source>Liquid glass over your art</source>
             <translation>กระจกเหลวบนภาพของคุณ</translation>
         </message>
+        <message>
+            <source>Font</source>
+            <translation>ฟอนต์</translation>
+        </message>
     </context>
     <context>
         <name>KeyRecorder</name>

@@ -137,8 +137,11 @@ QtObject {
     }
 
     // Selawik (Microsoft's open Segoe UI stand-in) in the Retro mode.
-    readonly property string fontSans: retro ? "Selawik" : "DM Sans"
-    readonly property string fontDisplay: retro ? "Selawik" : "Space Grotesk"
+    // Settings → Interface → Font: one font for everything, in place of the
+    // app's own pair.
+    readonly property string uiFont: App.settings.uiFont || ""
+    readonly property string fontSans: uiFont !== "" ? uiFont : retro ? "Selawik" : "DM Sans"
+    readonly property string fontDisplay: uiFont !== "" ? uiFont : retro ? "Selawik" : "Space Grotesk"
     readonly property string fontSerif: "Literata"
 
     // Settings → Interface → Corners: square, subtle, default or round.

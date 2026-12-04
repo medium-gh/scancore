@@ -5222,6 +5222,10 @@
             <source>Liquid glass over your art</source>
             <translation>आपकी तस्वीरों पर लिक्विड ग्लास</translation>
         </message>
+        <message>
+            <source>Font</source>
+            <translation>फ़ॉन्ट</translation>
+        </message>
     </context>
     <context>
         <name>KeyRecorder</name>

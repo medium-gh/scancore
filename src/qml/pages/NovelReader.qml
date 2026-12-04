@@ -965,10 +965,10 @@ Rectangle {
         Select {
             width: parent.width
             // The app's own three first, then every font on this device.
-            model: [{ value: "Literata", label: qsTr("Literata (serif)") }, { value: "DM Sans", label: qsTr("DM Sans (sans)") },
-                    { value: "Space Grotesk", label: "Space Grotesk" }]
+            model: [{ value: "Literata", label: qsTr("Literata (serif)"), font: "Literata" }, { value: "DM Sans", label: qsTr("DM Sans (sans)"), font: "DM Sans" },
+                    { value: "Space Grotesk", label: "Space Grotesk", font: "Space Grotesk" }]
                 .concat(Qt.fontFamilies().filter(f => ["Literata", "DM Sans", "Space Grotesk"].indexOf(f) < 0 && !f.startsWith("."))
-                .map(f => ({ value: f, label: f })))
+                .map(f => ({ value: f, label: f, font: f })))
             value: opts.reader.fontFamily
             onPicked: (v) => App.setSetting("novelFont", v)
         }

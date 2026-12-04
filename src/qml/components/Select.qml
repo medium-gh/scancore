@@ -2,7 +2,8 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Scancore
 
-// Dropdown. model: [{value, label}] ; bind `value`, handle `picked`.
+// Dropdown. model: [{value, label, font}] ; bind `value`, handle `picked`.
+// A choice with `font` is shown in that font.
 // On phones the choices open as a sheet from the bottom, titled `title`
 // (or the accessible name).
 ComboBox {
@@ -102,7 +103,7 @@ ComboBox {
                 anchors.verticalCenter: parent.verticalCenter
                 text: option.modelData.label
                 color: Theme.text
-                font.family: Theme.fontSans
+                font.family: option.modelData.font || Theme.fontSans
                 font.pixelSize: control.sheet ? Theme.textMd : Theme.textSm
                 font.weight: option.chosen ? Font.DemiBold : Font.Normal
                 elide: Text.ElideRight

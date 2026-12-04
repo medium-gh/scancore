@@ -381,6 +381,20 @@ SettingsPane {
             }
         }
         SettingRow {
+            iconName: "type"
+            title: qsTr("Font")
+            Select {
+                // The app's own, then every font on this device.
+                readonly property var own: ["DM Sans", "Space Grotesk", "Literata", "Selawik"]
+                model: [{ value: "", label: qsTr("Default") }]
+                    .concat(own.map(f => ({ value: f, label: f, font: f })))
+                    .concat(Qt.fontFamilies().filter(f => own.indexOf(f) < 0 && !f.startsWith(".") && !f.startsWith("@"))
+                    .map(f => ({ value: f, label: f, font: f })))
+                value: Theme.uiFont
+                onPicked: (v) => App.setSetting("uiFont", v)
+            }
+        }
+        SettingRow {
             iconName: "layout-grid"
             title: qsTr("Cover size")
             description: qsTr("How big covers are in grids and rows. Smaller fits more on screen.")
