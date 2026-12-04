@@ -360,6 +360,15 @@ Item {
                                 source: Account.signedIn && url.length > 0 ? (url.startsWith("/") ? Account.site + url : url) : ""
                                 radius: 23
                             }
+                            // With a frame the owner gave: it drawn round them.
+                            ProfileAvatar {
+                                anchors.fill: parent
+                                visible: Account.signedIn && !!Account.user.frame
+                                url: String(Account.user.avatar || "")
+                                name: Account.user.username || Account.user.email || ""
+                                frame: Account.user.frame || ""
+                                tint: Theme.accent
+                            }
                         }
                         Column {
                             x: 74

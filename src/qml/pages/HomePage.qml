@@ -121,25 +121,51 @@ Item {
                     Item {
                         width: parent.width
                         height: Theme.compact ? 70 : 110
+                        // Signed in: the account's picture with its frame;
+                        // a tap opens the account.
+                        ProfileAvatar {
+                            id: homeAvatar
+                            visible: Account.signedIn
+                            x: Theme.gutter + width * 0.2
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: Theme.compact ? 2 : 4
+                            width: Theme.compact ? 46 : 60
+                            height: width
+                            url: String(Account.user.avatar || "")
+                            name: Account.user.username || Account.user.email || ""
+                            frame: Account.user.frame || ""
+                            TapHandler { onTapped: Router.openSettings("account") }
+                            HoverHandler { cursorShape: Qt.PointingHandCursor }
+                        }
                         Column {
                             id: heading
-                            x: Theme.gutter
+                            readonly property real lead: homeAvatar.visible ? homeAvatar.width * 1.3 + 14 : 0
+                            x: Theme.gutter + lead
                             anchors.bottom: parent.bottom
                             spacing: 6
-                            Text {
-                                text: Qt.formatDate(new Date(), "dddd, d MMMM")
-                                color: Theme.textFaint
-                                font.family: Theme.fontSans
-                                font.pixelSize: Theme.textSm
-                                font.weight: Font.Medium
-                                font.capitalization: Font.AllUppercase
-                                font.letterSpacing: 1.2
+                            Row {
+                                spacing: 10
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: Qt.formatDate(new Date(), "dddd, d MMMM")
+                                    color: Theme.textFaint
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: Theme.textSm
+                                    font.weight: Font.Medium
+                                    font.capitalization: Font.AllUppercase
+                                    font.letterSpacing: 1.2
+                                }
+                                TitleChip {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    title: Account.signedIn ? (Account.user.title || "") : ""
+                                    frame: Account.user.frame || ""
+                                }
                             }
                             Text {
                                 id: greetingText
                                 text: page.greeting()
                                 // A long greeting of your own shrinks to fit.
-                                width: Math.min(implicitWidth, page.width - 2 * Theme.gutter)
+                                width: Math.min(implicitWidth, page.width - 2 * Theme.gutter - heading.lead)
                                 fontSizeMode: Text.HorizontalFit
                                 minimumPixelSize: 18
                                 elide: Text.ElideRight

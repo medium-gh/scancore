@@ -315,12 +315,28 @@ Item {
                 }
             }
             Icon {
+                visible: !orbAvatar.visible
                 x: topRow.width - topRow.orbD / 2 - width / 2
                 anchors.verticalCenter: parent.verticalCenter
                 name: "user-round"
                 size: 22
                 color: "white"
             }
+        }
+        // Signed in: the account's picture (or letter) in the orb, with its
+        // frame round it.
+        ProfileAvatar {
+            id: orbAvatar
+            visible: Account.signedIn
+            width: topRow.orbD - 10
+            height: width
+            x: topRow.width - topRow.orbD / 2 - width / 2
+            anchors.verticalCenter: parent.verticalCenter
+            scale: 1 - 0.1 * orbPress.value
+            url: String(Account.user.avatar || "")
+            name: Account.user.username || Account.user.email || ""
+            frame: Account.user.frame || ""
+            tint: Qt.rgba(1, 1, 1, 0.22)
         }
         MouseArea {
             id: searchTap
@@ -339,10 +355,11 @@ Item {
             x: topRow.width - topRow.orbD
             width: topRow.orbD
             height: parent.height
-            onClicked: accountMenu.openAt(orbTap, 0, orbTap.height + 6, [
+            onClicked: accountMenu.openAt(orbTap, 0, orbTap.height + 6, (Account.signedIn
+                ? [{ text: Account.user.username || Account.user.email || "", icon: "user-round", run: () => Router.openSettings("account") }] : []).concat([
                 { text: qsTranslate("HomePage", "Edit page"), icon: "layout-dashboard", run: () => hero.editPage() },
                 { text: qsTranslate("Sidebar", "Settings"), icon: "settings", run: () => Router.go("settings") }
-            ])
+            ]))
         }
         ActionMenu { id: accountMenu }
     }

@@ -111,6 +111,10 @@ Column {
         task.failed.connect((message) => Router.toast(message, "error"))
     }
 
+    // The site's owner (their own comments say so) can give others a title
+    // and a frame, on the website.
+    readonly property bool ownerHere: Account.signedIn && comments.some(c => mine(c) && c.user.isOwner === true)
+
     // The reader's own comments can be edited and deleted; others' reported.
     function mine(c) { return Account.signedIn && !!c.user && c.user.username === (Account.user.username || "") }
     function deleted(c) { return !!c.deletedAt || c.body === "This comment has been deleted" }
@@ -151,8 +155,12 @@ Column {
             // Shown in the reader's language; the site keeps the English.
             const reasons = [[qsTr("Spam"), "Spam"], [qsTr("Abuse or harassment"), "Abuse or harassment"],
                              [qsTr("Unmarked spoilers"), "Spoilers without a warning"], [qsTr("Piracy links"), "Links to pirated copies"]]
-            commentMenu.openAt(anchor, 0, anchor.height, [{ text: qsTr("Report this comment for"), icon: "triangle-alert", enabled: false }]
-                .concat(reasons.map(r => ({ text: r[0], run: () => discussion.report(c, r[1]) }))))
+            const items = [{ text: qsTr("Report this comment for"), icon: "triangle-alert", enabled: false }]
+                .concat(reasons.map(r => ({ text: r[0], run: () => discussion.report(c, r[1]) })))
+            if (discussion.ownerHere && c.user.id)
+                items.unshift({ text: qsTr("Give a title or frame…"), icon: "sparkles",
+                                run: () => Qt.openUrlExternally(Account.site + "/owner/users/" + c.user.id) })
+            commentMenu.openAt(anchor, 0, anchor.height, items)
         }
     }
 
@@ -322,28 +330,12 @@ Column {
             spacing: 6
             Row {
                 spacing: 8
-                Rectangle {
+                ProfileAvatar {
                     width: 26
                     height: 26
-                    radius: 13
-                    color: Theme.surface3
-                    clip: true
-                    Image {
-                        anchors.fill: parent
-                        visible: !!c.user.avatarUrl
-                        source: c.user.avatarUrl ? (/^https?:/.test(c.user.avatarUrl) ? c.user.avatarUrl : Account.site + c.user.avatarUrl) : ""
-                        fillMode: Image.PreserveAspectCrop
-                        asynchronous: true
-                    }
-                    Text {
-                        anchors.centerIn: parent
-                        visible: !c.user.avatarUrl
-                        text: String(c.user.username || "?").charAt(0).toUpperCase()
-                        color: Theme.text
-                        font.family: Theme.fontDisplay
-                        font.pixelSize: 11
-                        font.weight: Font.DemiBold
-                    }
+                    url: c.user.avatarUrl || ""
+                    name: c.user.username || ""
+                    frame: c.user.frame || ""
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
@@ -353,6 +345,11 @@ Column {
                     font.family: Theme.fontSans
                     font.pixelSize: Theme.textSm
                     font.weight: Font.DemiBold
+                }
+                TitleChip {
+                    anchors.verticalCenter: parent.verticalCenter
+                    title: c.user.title || ""
+                    frame: c.user.frame || ""
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
