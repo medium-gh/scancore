@@ -438,7 +438,7 @@ QSize App::androidLaunchSize() const {
 #ifdef Q_OS_ANDROID
     // Android already knows the activity's size in dp while Qt is still
     // setting up the first screen and its density.
-    const auto context = QNativeInterface::QAndroidApplication::context();
+    const QJniObject context = QNativeInterface::QAndroidApplication::context();
     const auto resources = context.callObjectMethod("getResources", "()Landroid/content/res/Resources;");
     const auto config = resources.callObjectMethod("getConfiguration", "()Landroid/content/res/Configuration;");
     if (config.isValid())
