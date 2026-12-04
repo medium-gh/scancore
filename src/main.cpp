@@ -675,9 +675,14 @@ int main(int argc, char *argv[]) {
     // notification shade or split screen): the surface goes soon after,
     // and a frame drawn without it while the keyboard was being put away
     // aborted the app (QTBUG-141579).
-    QObject::connect(&app, &QGuiApplication::applicationStateChanged, &app, [](Qt::ApplicationState state) {
+    // Starting up passes through Inactive too, before the first Active:
+    // nothing to hide then.
+    QObject::connect(&app, &QGuiApplication::applicationStateChanged, &app,
+                     [started = QGuiApplication::applicationState() == Qt::ApplicationActive](Qt::ApplicationState state) mutable {
         static QList<std::pair<QPointer<QQuickWindow>, QWindow::Visibility>> away;
-        if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden || state == Qt::ApplicationInactive) {
+        if (state == Qt::ApplicationActive)
+            started = true;
+        if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden || (state == Qt::ApplicationInactive && started)) {
             const auto windows = QGuiApplication::topLevelWindows();
             for (QWindow *window : windows) {
                 auto *quick = qobject_cast<QQuickWindow *>(window);

@@ -6,8 +6,12 @@ import Scancore
 
 ApplicationWindow {
     id: window
-    width: 1360
-    height: 860
+    // Phones: the screen's size from the start. At a computer's size the
+    // first frame, drawn before Android sizes the window, showed the
+    // computer layout cut off at the side.
+    readonly property bool phoneOs: Qt.platform.os === "android" || Qt.platform.os === "ios"
+    width: phoneOs ? Screen.width : 1360
+    height: phoneOs ? Screen.height : 860
     minimumWidth: 360
     minimumHeight: 560
     // On Windows main.cpp shows it once its first frame is ready, so it does
