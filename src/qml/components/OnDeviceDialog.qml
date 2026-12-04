@@ -95,7 +95,7 @@ Dialog {
             bottomPadding: 12
             Text {
                 width: parent.width
-                text: qsTr("Each language brings what reading its pages and translating them into %1 needs: 140 to 300 MB, or about 650 MB for the many-language model, downloaded once for every language that needs it. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT and M2M-100 do the work.").arg(Qt.locale(Translator.target).nativeLanguageName || Translator.target)
+                text: qsTr("Each language brings what reading its pages and translating them into %1 needs: 140 to 300 MB, or about 650 MB for the many-language model, downloaded once for every language that needs it. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT and M2M-100 do the work.").arg((Customize.languages.find(l => l.value === Translator.target) || { label: Translator.target }).label)
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm

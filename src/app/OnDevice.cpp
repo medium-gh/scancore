@@ -55,11 +55,32 @@ constexpr auto kRuntimeVersion = "1.31.0";
 constexpr auto kNuget = "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.31.0/microsoft.ml.onnxruntime.1.31.0.nupkg";
 [[maybe_unused]] constexpr auto kMaven =
     "https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.31.0/onnxruntime-android-1.31.0.aar";
+#if defined(Q_OS_ANDROID)
+// An ARM build run by an Intel or AMD processor's ARM translation (Android
+// emulators on a PC, Chromebooks): ONNX Runtime finds no ARM processor
+// there and crashes as it starts, so its models are not offered.
+bool armTranslated() {
+    static const bool translated = [] {
+        const auto cpu = QSysInfo::buildCpuArchitecture();
+        if (!cpu.startsWith(QLatin1String("arm")))
+            return false;
+        QFile info(QStringLiteral("/proc/cpuinfo"));
+        if (!info.open(QIODevice::ReadOnly))
+            return false;
+        const auto text = info.readAll();
+        return text.contains("vendor_id") || text.contains("GenuineIntel") || text.contains("AuthenticAMD");
+    }();
+    return translated;
+}
+#endif
+
 Runtime runtimeBuild() {
     // The processor the app was built for (an x64 build on an ARM PC runs
     // as x64 and needs the x64 library).
     const auto cpu = QSysInfo::buildCpuArchitecture();
 #if defined(Q_OS_ANDROID)
+    if (armTranslated())
+        return {};
     // onnxruntime-android-1.31.0.aar (55 MB): only this phone's library
     // comes, 11 to 15 MB.
     if (cpu == QLatin1String("arm64"))

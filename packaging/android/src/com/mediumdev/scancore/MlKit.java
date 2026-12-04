@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory;
 import android.graphics.Rect;
 
 import com.google.android.gms.tasks.Tasks;
+import com.google.mlkit.common.MlKitException;
 import com.google.mlkit.common.model.DownloadConditions;
 import com.google.mlkit.nl.translate.TranslateLanguage;
 import com.google.mlkit.nl.translate.Translation;
@@ -22,6 +23,7 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 
 // On-device page translation on Android (src/app/Translator.cpp): Google's
@@ -42,15 +44,8 @@ public final class MlKit {
         try {
             Bitmap bitmap = BitmapFactory.decodeByteArray(image, 0, image.length);
             if (bitmap == null) return error("The picture could not be read.");
-            TextRecognizer recognizer;
-            switch (base(language)) {
-                case "ko": recognizer = TextRecognition.getClient(new KoreanTextRecognizerOptions.Builder().build()); break;
-                case "ja": recognizer = TextRecognition.getClient(new JapaneseTextRecognizerOptions.Builder().build()); break;
-                case "zh": recognizer = TextRecognition.getClient(new ChineseTextRecognizerOptions.Builder().build()); break;
-                default: recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
-            }
             try {
-                Text text = Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0)), 90, TimeUnit.SECONDS);
+                Text text = read(bitmap, base(language));
                 JSONArray out = new JSONArray();
                 for (Text.TextBlock block : text.getTextBlocks())
                     for (Text.Line line : block.getLines()) {
@@ -66,12 +61,47 @@ public final class MlKit {
                     }
                 return out.toString();
             } finally {
-                recognizer.close();
                 bitmap.recycle();
             }
         } catch (Exception e) {
             return error(message(e));
         }
+    }
+
+    // The first page in a language has Play services fetch that language's
+    // reader, and until it has, reading fails as "unavailable" at once: so
+    // the page waits for it (a few minutes at most) instead.
+    private static final long READER_WAIT_MS = 4 * 60 * 1000;
+
+    private static Text read(Bitmap bitmap, String language) throws Exception {
+        long until = System.currentTimeMillis() + READER_WAIT_MS;
+        while (true) {
+            TextRecognizer recognizer;
+            switch (language) {
+                case "ko": recognizer = TextRecognition.getClient(new KoreanTextRecognizerOptions.Builder().build()); break;
+                case "ja": recognizer = TextRecognition.getClient(new JapaneseTextRecognizerOptions.Builder().build()); break;
+                case "zh": recognizer = TextRecognition.getClient(new ChineseTextRecognizerOptions.Builder().build()); break;
+                default: recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+            }
+            try {
+                return Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0)), 90, TimeUnit.SECONDS);
+            } catch (ExecutionException e) {
+                if (!waitingForModule(e.getCause()))
+                    throw e;
+                if (System.currentTimeMillis() > until)
+                    throw new Exception("Google Play services has not downloaded Android's text reader for this language yet (it needs a Google account and a connection). "
+                                        + "Try again later, or download the language in Settings \u2192 Reading \u2192 Translate on this device.");
+                Thread.sleep(3000);
+            } finally {
+                recognizer.close();
+            }
+        }
+    }
+
+    private static boolean waitingForModule(Throwable t) {
+        if (!(t instanceof MlKitException)) return false;
+        String m = t.getMessage();
+        return ((MlKitException) t).getErrorCode() == MlKitException.UNAVAILABLE || (m != null && m.contains("optional module"));
     }
 
     // ["...", ...] translated, the language's model fetched first if need be.
