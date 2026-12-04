@@ -82,5 +82,85 @@ Name: "{autodesktop}\SCANCORE"; Filename: "{app}\scancore.exe"; Tasks: desktopic
 
 [Run]
 Filename: "{app}\scancore.exe"; Description: "{cm:LaunchProgram,SCANCORE}"; Flags: nowait postinstall skipifsilent
-; In-app updates run the installer silently; start the new version afterwards.
-Filename: "{app}\scancore.exe"; Flags: nowait skipifnotsilent
+; In-app updates run the installer silently; start the new version afterwards,
+; as you, not as the administrator the installer may have become.
+Filename: "{app}\scancore.exe"; Flags: nowait skipifnotsilent runasoriginaluser
+
+[Code]
+// SCANCORE can be installed twice, for you and for everyone, in two folders.
+// An update then went to one copy while your shortcut kept opening the other,
+// so every start offered the same update again. Once this install is done,
+// the other copy goes, unless it is newer. Your library and settings live in
+// AppData, not in either folder, so they stay.
+const
+  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B0C7E9E-2D51-4C1B-9E1B-5C0A3E2D7F41}_is1';
+
+// The next number of a dotted version, taken off its front.
+function TakeNumber(var Version: String): Integer;
+var
+  Dot: Integer;
+begin
+  Dot := Pos('.', Version);
+  if Dot = 0 then begin
+    Result := StrToIntDef(Version, 0);
+    Version := '';
+  end else begin
+    Result := StrToIntDef(Copy(Version, 1, Dot - 1), 0);
+    Delete(Version, 1, Dot);
+  end;
+end;
+
+function NotNewer(Other, Ours: String): Boolean;
+var
+  I, A, B: Integer;
+begin
+  Result := True;
+  for I := 1 to 4 do begin
+    A := TakeNumber(Other);
+    B := TakeNumber(Ours);
+    if A <> B then begin
+      Result := A < B;
+      Exit;
+    end;
+  end;
+end;
+
+procedure RemoveOtherCopy;
+var
+  Root, Code: Integer;
+  Location, Version, Uninstaller: String;
+begin
+  // The copy for everyone can only be removed as an administrator.
+  if IsAdminInstallMode then
+    Root := HKCU
+  else if IsAdmin then
+    Root := HKLM
+  else
+    Exit;
+  if not RegQueryStringValue(Root, UninstallKey, 'InstallLocation', Location) or (Location = '') then
+    Exit;
+  if CompareText(RemoveBackslashUnlessRoot(Location), RemoveBackslashUnlessRoot(ExpandConstant('{app}'))) = 0 then
+    Exit;
+  if not RegQueryStringValue(Root, UninstallKey, 'DisplayVersion', Version) then
+    Version := '0';
+  if not NotNewer(Version, '{#AppVersion}') then
+    Exit;
+  if not RegQueryStringValue(Root, UninstallKey, 'UninstallString', Uninstaller) then
+    Exit;
+  Uninstaller := RemoveQuotes(Uninstaller);
+  if not FileExists(Uninstaller) then
+    Exit;
+  Log('Removing the other copy of SCANCORE ' + Version + ' in ' + Location);
+  if not Exec(Uninstaller, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, Code) then
+    Log('Could not start its uninstaller');
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+// /DOldInstaller (packaging/windows/test-update.ps1) builds it as installers
+// were before 3.0, without this step.
+#ifndef OldInstaller
+  if CurStep = ssPostInstall then
+    RemoveOtherCopy;
+#endif
+end;

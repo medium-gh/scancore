@@ -736,6 +736,10 @@
             <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader repositories, and CloudStream and Echo codes.</source>
             <translation>Tempel tautan dari halaman repositori, atau tautan ke index, repo.json, atau daftar pluginnya; beberapa sekaligus juga bisa. SCANCORE membaca repositori Mihon, Tachiyomi, Aniyomi, CloudStream, Echo, dan LNReader. Kode CloudStream dan Echo juga bisa.</translation>
         </message>
+        <message>
+            <source>Paste a repository link, or several at once.</source>
+            <translation>Tempel tautan repositori, atau beberapa sekaligus.</translation>
+        </message>
     </context>
     <context>
         <name>AddSectionSheet</name>
@@ -11791,6 +11795,10 @@
         <message>
             <source>All in one grid</source>
             <translation>Semua dalam satu kisi</translation>
+        </message>
+        <message>
+            <source>Extensions come from repositories you add. SCANCORE has none of its own.</source>
+            <translation>Ekstensi berasal dari repositori yang Anda tambahkan. SCANCORE tidak punya repositori sendiri.</translation>
         </message>
     </context>
     <context>

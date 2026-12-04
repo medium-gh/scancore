@@ -736,6 +736,10 @@
             <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader repositories, and CloudStream and Echo codes.</source>
             <translation>Dán liên kết từ trang kho, hoặc liên kết tới index, repo.json hay danh sách plugin; dán nhiều cái một lúc cũng được. SCANCORE đọc kho của Mihon, Tachiyomi, Aniyomi, CloudStream, Echo và LNReader. Mã của CloudStream và Echo cũng dùng được.</translation>
         </message>
+        <message>
+            <source>Paste a repository link, or several at once.</source>
+            <translation>Dán liên kết kho, hoặc nhiều liên kết cùng lúc.</translation>
+        </message>
     </context>
     <context>
         <name>AddSectionSheet</name>
@@ -11791,6 +11795,10 @@
         <message>
             <source>All in one grid</source>
             <translation>Tất cả trong một lưới</translation>
+        </message>
+        <message>
+            <source>Extensions come from repositories you add. SCANCORE has none of its own.</source>
+            <translation>Tiện ích mở rộng đến từ các kho bạn thêm. SCANCORE không có kho riêng.</translation>
         </message>
     </context>
     <context>

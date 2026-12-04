@@ -296,6 +296,13 @@ jobs:
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" "/DSourceDir=$PWD\dist\windows" `
             "/O$PWD\dist" packaging\windows\scancore.iss
 
+      # Installs SCANCORE twice and updates it as the app does: the update has
+      # to land in one copy and remove the other (packaging/windows).
+      - name: Updates land in the copy you open
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: packaging\windows\test-update.ps1 -Version $env:VERSION
+
       # ---------------------------------------------------------------- macOS
       - name: macOS disk image
         if: runner.os == 'macOS'

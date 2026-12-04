@@ -736,6 +736,10 @@
             <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader repositories, and CloudStream and Echo codes.</source>
             <translation>貼上儲存庫頁面的連結，或其 index、repo.json、外掛清單的連結；一次貼上多個也可以。SCANCORE 可讀取 Mihon、Tachiyomi、Aniyomi、CloudStream、Echo 和 LNReader 儲存庫。也可以使用 CloudStream 和 Echo 的代碼。</translation>
         </message>
+        <message>
+            <source>Paste a repository link, or several at once.</source>
+            <translation>貼上一個儲存庫連結，也可以一次貼上多個。</translation>
+        </message>
     </context>
     <context>
         <name>AddSectionSheet</name>
@@ -11791,6 +11795,10 @@
         <message>
             <source>All in one grid</source>
             <translation>全部放在一個網格中</translation>
+        </message>
+        <message>
+            <source>Extensions come from repositories you add. SCANCORE has none of its own.</source>
+            <translation>擴充功能來自你加入的儲存庫。SCANCORE 沒有自己的儲存庫。</translation>
         </message>
     </context>
     <context>

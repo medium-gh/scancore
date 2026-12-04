@@ -1183,13 +1183,15 @@ Rectangle {
                     Item {
                         id: devices
                         width: parent.width
-                        height: root.wide ? 210 : (root.low ? 0 : 150)
+                        height: root.wide ? 210 : (root.low ? 0 : 190)
                         visible: height > 0
                         // A laptop and a phone showing the same covers, and the
                         // sync between them.
                         Rectangle {
                             id: laptop
-                            width: Math.min(parent.width * 0.68, 300)
+                            // On a phone the picture fits its own height, so the
+                            // phone in it stays clear of the first perk.
+                            width: Math.min(parent.width * 0.68, root.wide ? 300 : parent.height * 1.2)
                             height: width * 0.62
                             x: parent.width / 2 - width * 0.62
                             anchors.verticalCenter: parent.verticalCenter

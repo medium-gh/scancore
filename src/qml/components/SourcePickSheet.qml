@@ -12,6 +12,9 @@ Dialog {
     property var ticked: []
     property string query: ""
     signal chosen(var keys)
+    // Closing hands focus back to the page's search field; on a phone that
+    // would bring the keyboard back up over the results.
+    onClosed: if (Theme.touch) Qt.callLater(() => Qt.inputMethod.hide())
 
     function start(list, picks) {
         sources = list || []

@@ -85,7 +85,7 @@ Item {
     // All sources whatever the catalogue: with AniList, MyAnimeList or none
     // chosen, a filtered search goes through Comick's (the button was
     // missing then).
-    readonly property bool comick: mode === "catalogue"
+    readonly property bool comick: mode === "catalogue" || (mode === "global" && !catalogueOn)
     readonly property var catalogFilters: comick ? filterSheet.normal(App.settings.comickFilters) : ({})
     readonly property int filterCount: comick ? filterSheet.count(catalogFilters) : 0
     readonly property bool filtering: filterCount > 0

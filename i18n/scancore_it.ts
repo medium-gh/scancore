@@ -736,6 +736,10 @@
             <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader repositories, and CloudStream and Echo codes.</source>
             <translation>Incolla il link dalla pagina del repository, o quello del suo indice, repo.json o elenco di plugin; anche più di uno insieme. SCANCORE legge repository di Mihon, Tachiyomi, Aniyomi, CloudStream, Echo e LNReader. Funzionano anche i codici di CloudStream ed Echo.</translation>
         </message>
+        <message>
+            <source>Paste a repository link, or several at once.</source>
+            <translation>Incolla il link di un repository, o più di uno insieme.</translation>
+        </message>
     </context>
     <context>
         <name>AddSectionSheet</name>
@@ -11791,6 +11795,10 @@
         <message>
             <source>All in one grid</source>
             <translation>Tutto in una griglia</translation>
+        </message>
+        <message>
+            <source>Extensions come from repositories you add. SCANCORE has none of its own.</source>
+            <translation>Le estensioni arrivano dai repository che aggiungi. SCANCORE non ne ha di propri.</translation>
         </message>
     </context>
     <context>

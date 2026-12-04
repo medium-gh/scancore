@@ -77,8 +77,9 @@ Dialog {
 
     parent: Overlay.overlay
     x: Math.round(((parent ? parent.width : 460) - width) / 2)
-    // On a phone with the keyboard up it sits near the top, not under it.
-    y: Math.round(Theme.touch && Qt.inputMethod.visible ? Math.min(24, ((parent ? parent.height : 600) - height) / 2)
+    // On a phone with the keyboard up it sits near the top, not under it,
+    // and below the status bar.
+    y: Math.round(Theme.touch && Qt.inputMethod.visible ? Math.min(24 + (parent ? parent.SafeArea.margins.top : 0), ((parent ? parent.height : 600) - height) / 2)
                                                          : ((parent ? parent.height : 600) - height) / 2)
     width: Math.min(460, (parent ? parent.width : 460) - 32)
     modal: true
@@ -142,7 +143,7 @@ Dialog {
             visible: !dialog.task
             Text {
                 width: parent.width
-                text: qsTr("Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader repositories, and CloudStream and Echo codes.")
+                text: qsTr("Paste a repository link, or several at once.")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm

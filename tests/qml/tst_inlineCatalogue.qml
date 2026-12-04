@@ -37,10 +37,15 @@ Item {
             for (const child of item.children || []) result = result.concat([child], descendants(child))
             return result
         }
+        // "all" is the catalogue, "local" this device's files, any other key
+        // one source picked under Selected.
         function pick(key) {
-            const chips = descendants(page).find(item => typeof item.picked === "function" && item.showLanguage === true)
-            verify(chips !== undefined, "source chips are discoverable")
-            chips.picked(key)
+            if (key === "all" || key === "local") {
+                page.choose(key === "all" ? "catalogue" : "local")
+            } else {
+                App.setSetting("comicSearchPicks", [key])
+                page.choose("picked")
+            }
             wait(10)
         }
         function entries(start, count) {
@@ -208,7 +213,8 @@ Item {
         }
         function test_selectSourceLoadsPopularInline() {
             pick("alpha")
-            compare(App.settings.comicSource, "alpha")
+            compare(App.settings.comicSearch, "picked")
+            compare(page.source, "alpha")
             compare(Comics.calls.length, 1)
             compare(Comics.calls[0].source, "alpha")
             compare(Comics.calls[0].kind, "popular")
