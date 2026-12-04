@@ -10,8 +10,9 @@ ApplicationWindow {
     // first frame, drawn before Android sizes the window, showed the
     // computer layout cut off at the side.
     readonly property bool phoneOs: Qt.platform.os === "android" || Qt.platform.os === "ios"
-    width: phoneOs ? Screen.width : 1360
-    height: phoneOs ? Screen.height : 860
+    readonly property bool androidLaunch: Qt.platform.os === "android" && !App.tv
+    width: androidLaunch ? (App.androidLaunchSize.width > 0 ? App.androidLaunchSize.width : 360) : phoneOs ? Screen.width : 1360
+    height: androidLaunch ? (App.androidLaunchSize.height > 0 ? App.androidLaunchSize.height : 640) : phoneOs ? Screen.height : 860
     minimumWidth: 360
     minimumHeight: 560
     // On Windows main.cpp shows it once its first frame is ready, so it does

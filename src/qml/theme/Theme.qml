@@ -179,7 +179,7 @@ QtObject {
     readonly property real coverScale: ({ small: 0.82, large: 1.22 })[App.settings.coverSize] || 1
 
     // Set by Main.qml: true on phones and very narrow windows.
-    property bool compact: false
+    property bool compact: Qt.platform.os === "android" && !App.tv && App.androidLaunchSize.width < 720
     readonly property bool touch: App.mobile
     readonly property int gutter: compact ? 16 : 32
 
