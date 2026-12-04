@@ -12,6 +12,14 @@ bool writesWithoutSpaces(const QString &language) {
     return base == QLatin1String("zh") || base == QLatin1String("ja") || base == QLatin1String("th");
 }
 
+bool worthTranslating(const QString &text, double score) {
+    // Real lines read at 0.8 and up; marks of the drawing, page numbers and
+    // watermarks at about half that.
+    if (score < 0.6)
+        return false;
+    return std::any_of(text.cbegin(), text.cend(), [](QChar c) { return c.isLetter(); });
+}
+
 namespace {
 
 bool isVertical(const QRectF &box, const QString &text) { return box.height() > box.width() * 1.6 && text.size() > 1; }
@@ -81,10 +89,14 @@ QList<TextBlock> groupLines(const QList<TextLine> &lines, const QString &languag
         TextBlock block;
         block.vertical = columns;
         QStringList parts;
+        QList<double> sizes;
         for (int m : std::as_const(members)) {
             block.box = block.box.isNull() ? lines[m].box : block.box.united(lines[m].box);
             parts.append(lines[m].text.trimmed());
+            sizes.append(columns ? lines[m].box.width() : lines[m].box.height());
         }
+        std::sort(sizes.begin(), sizes.end());
+        block.size = sizes.value(sizes.size() / 2);
         block.text = parts.join(tight ? QString() : QStringLiteral(" "));
         // A word broken at a line's end ("won-" / "der") joins again.
         if (!tight)

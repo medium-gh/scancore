@@ -21,7 +21,20 @@ struct TextBlock {
     QString text;
     // Written top to bottom in columns (Japanese and Chinese manga).
     bool vertical = false;
+    // How tall the original's letters are (a column's width when vertical);
+    // 0 when not known.
+    double size = 0;
+    // Where the translation can go: the open space around the text that
+    // is the colour behind it (the bubble's inside), and that colour and
+    // the text's own ("#rrggbb"); empty when not known (app/Bubbles).
+    QRectF room;
+    QString fill, ink;
 };
+
+// Whether a line read off a page is worth translating: it has letters (not
+// a page number, an arrow or dots) and the reader is fairly sure of it
+// (stray marks of the drawing read as text score low).
+bool worthTranslating(const QString &text, double score);
 
 // Groups lines into blocks: horizontal lines one under the other and
 // overlapping sideways, or vertical columns side by side and overlapping

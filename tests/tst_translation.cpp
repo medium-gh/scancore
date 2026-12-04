@@ -4,6 +4,7 @@
 #include "core/Http.h"
 #include "core/translation/Cloud.h"
 #include "core/translation/Languages.h"
+#include "core/translation/Layout.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -116,6 +117,18 @@ private slots:
         QCOMPARE(sourceFor(QStringLiteral("all"), {QStringLiteral("逃げろ！")}).language, QStringLiteral("ja"));
         QVERIFY(!sourceFor(QStringLiteral("*"), {QStringLiteral("RUN!")}).trusted);
         QCOMPARE(sourceFor(QStringLiteral("es-419"), {QStringLiteral("¡Corre!")}).language, QStringLiteral("es"));
+    }
+
+    void leavesMarksAlone() {
+        // Page numbers, arrows, dots and what the reader is unsure of
+        // (marks of the drawing) are not translated.
+        QVERIFY(worthTranslating(QStringLiteral("어디 가?"), 0.97));
+        QVERIFY(worthTranslating(QStringLiteral("TV"), 0.9));
+        QVERIFY(!worthTranslating(QStringLiteral("2"), 0.95));
+        QVERIFY(!worthTranslating(QStringLiteral("→"), 0.95));
+        QVERIFY(!worthTranslating(QStringLiteral("……"), 0.95));
+        QVERIFY(!worthTranslating(QStringLiteral("在"), 0.16));
+        QVERIFY(!worthTranslating(QStringLiteral("V17.c创源画"), 0.54));
     }
 
     void googleIsAskedInItsCodes() {

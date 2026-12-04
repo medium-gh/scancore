@@ -20,6 +20,24 @@ namespace sc::translation {
 
 namespace {
 
+// A model caught in a loop says the same few pieces again and again ("oh,
+// oh, oh, ..."): once the last one to eight pieces have come three times
+// running, the repeats are dropped and the answer ends there. `fixed` is
+// how many pieces at the start are not the answer's own.
+bool endLoop(std::vector<int64_t> &out, size_t fixed) {
+    const auto size = out.size();
+    for (size_t span = 1; span <= 8 && size >= fixed + 3 * span; ++span)
+        if (std::equal(out.end() - span, out.end(), out.end() - 2 * span) && std::equal(out.end() - span, out.end(), out.end() - 3 * span)) {
+            out.resize(size - 2 * span);
+            return true;
+        }
+    return false;
+}
+
+} // namespace
+
+namespace {
+
 const QString kSpace = QStringLiteral("▁");
 
 QJsonObject readJson(const QString &path) {
@@ -196,6 +214,8 @@ QString Marian::translate(const QString &text, const QString &target) const {
         if (next == m_eos)
             break;
         out.push_back(next);
+        if (endLoop(out, 1))
+            break;
     }
     return decode(QVector<qint64>(out.begin() + 1, out.end()));
 }
@@ -428,13 +448,7 @@ QString M2m100::translate(const QString &text, const QString &from, const QStrin
         if (next == m_eos)
             break;
         out.push_back(next);
-        // A model caught in a loop says the same thing again and again.
-        const auto size = out.size();
-        bool looping = false;
-        for (size_t span = 1; span <= 8 && !looping && size >= 2 + 3 * span; ++span)
-            looping = std::equal(out.end() - span, out.end(), out.end() - 2 * span) &&
-                      std::equal(out.end() - span, out.end(), out.end() - 3 * span);
-        if (looping)
+        if (endLoop(out, 2))
             break;
     }
     return decode(QVector<qint64>(out.begin() + 2, out.end()));

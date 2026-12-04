@@ -1,6 +1,7 @@
 #include "Translator.h"
 
 #include "App.h"
+#include "Bubbles.h"
 #include "OnDevice.h"
 #include "core/Database.h"
 #include "core/Http.h"
@@ -141,7 +142,7 @@ QString hashOf(const QString &text) {
 // Kept translations are asked for under this, so those made before the
 // languages were sorted out (English "translated" into English) are not
 // shown again.
-constexpr auto kCacheVersion = "2";
+constexpr auto kCacheVersion = "3";
 
 // The language's own name ("español"), for the reader.
 QString nameOf(const QString &code) {
@@ -185,11 +186,22 @@ Recognised recognize(const QString &url, const QString &referer, const QString &
     if (const auto cached = Database::cacheGet(key)) {
         const auto o = QJsonDocument::fromJson(*cached).object();
         Recognised r{o.value(QStringLiteral("w")).toInt(), o.value(QStringLiteral("h")).toInt(), {}};
+        const auto rect = [](const QJsonValue &v) {
+            const auto a = v.toArray();
+            return a.size() == 4 ? QRectF(a[0].toDouble(), a[1].toDouble(), a[2].toDouble(), a[3].toDouble()) : QRectF();
+        };
         for (const auto &v : o.value(QStringLiteral("b")).toArray()) {
             const auto b = v.toObject();
-            r.blocks.append({QRectF(b.value(QStringLiteral("x")).toDouble(), b.value(QStringLiteral("y")).toDouble(),
-                                    b.value(QStringLiteral("w")).toDouble(), b.value(QStringLiteral("h")).toDouble()),
-                             b.value(QStringLiteral("t")).toString(), b.value(QStringLiteral("v")).toBool()});
+            TextBlock block;
+            block.box = QRectF(b.value(QStringLiteral("x")).toDouble(), b.value(QStringLiteral("y")).toDouble(), b.value(QStringLiteral("w")).toDouble(),
+                               b.value(QStringLiteral("h")).toDouble());
+            block.text = b.value(QStringLiteral("t")).toString();
+            block.vertical = b.value(QStringLiteral("v")).toBool();
+            block.size = b.value(QStringLiteral("s")).toDouble();
+            block.room = rect(b.value(QStringLiteral("r")));
+            block.fill = b.value(QStringLiteral("f")).toString();
+            block.ink = b.value(QStringLiteral("i")).toString();
+            r.blocks.append(block);
         }
         return r;
     }
@@ -225,7 +237,7 @@ Recognised recognize(const QString &url, const QString &referer, const QString &
             const auto hint = scriptOfLanguage(from) == QLatin1String("latin") ? QString() : from;
             for (auto b : googleVision(part, hint, setting("translateGoogleKey"))) {
                 b.box.translate(0, top);
-                if (b.box.center().y() >= from0 && b.box.center().y() < to0)
+                if (b.box.center().y() >= from0 && b.box.center().y() < to0 && worthTranslating(b.text, 1))
                     blocks.append(b);
             }
         } else if (reader == QLatin1String("local")) {
@@ -245,6 +257,9 @@ Recognised recognize(const QString &url, const QString &referer, const QString &
         if (bottom == height)
             break;
     }
+    // Page numbers, arrows, dots and marks of the drawing read as text stay
+    // as they are.
+    lines.erase(std::remove_if(lines.begin(), lines.end(), [](const TextLine &l) { return !worthTranslating(l.text, l.score); }), lines.end());
     if (!lines.isEmpty()) {
         // Lines join with spaces or without, as the language they are in
         // writes.
@@ -253,10 +268,21 @@ Recognised recognize(const QString &url, const QString &referer, const QString &
             texts.append(l.text);
         blocks = groupLines(lines, sourceFor(from, texts).language);
     }
+    // Each translation drawn as if on the page: its colours and room.
+    fitToPage(image, blocks);
 
     QJsonArray stored;
     for (const auto &b : std::as_const(blocks))
-        stored.append(QJsonObject{{"x", b.box.x()}, {"y", b.box.y()}, {"w", b.box.width()}, {"h", b.box.height()}, {"t", b.text}, {"v", b.vertical}});
+        stored.append(QJsonObject{{"x", b.box.x()},
+                                  {"y", b.box.y()},
+                                  {"w", b.box.width()},
+                                  {"h", b.box.height()},
+                                  {"t", b.text},
+                                  {"v", b.vertical},
+                                  {"s", b.size},
+                                  {"r", QJsonArray{b.room.x(), b.room.y(), b.room.width(), b.room.height()}},
+                                  {"f", b.fill},
+                                  {"i", b.ink}});
     Database::cachePut(key, QJsonDocument(QJsonObject{{"w", image.width()}, {"h", height}, {"b", stored}}).toJson(QJsonDocument::Compact), kMonth);
     return {image.width(), height, blocks};
 }
@@ -540,13 +566,26 @@ Task *Translator::page(const QString &url, const QString &referer, const QString
         QJsonArray out;
         for (int i = 0; i < blocks.size(); ++i) {
             const auto &b = blocks[i];
-            out.append(QJsonObject{{"x", b.box.x() / found.width},
-                                   {"y", b.box.y() / height},
-                                   {"w", b.box.width() / found.width},
-                                   {"h", b.box.height() / height},
-                                   {"text", translated.value(i)},
-                                   {"source", b.text},
-                                   {"vertical", b.vertical}});
+            // Where the translation goes (the bubble's open inside) and
+            // the page's colours there; the text's own box when not known.
+            const auto room = b.room.isEmpty() ? b.box : b.room;
+            QJsonObject block{{"x", b.box.x() / found.width},
+                              {"y", b.box.y() / height},
+                              {"w", b.box.width() / found.width},
+                              {"h", b.box.height() / height},
+                              {"rx", room.x() / found.width},
+                              {"ry", room.y() / height},
+                              {"rw", room.width() / found.width},
+                              {"rh", room.height() / height},
+                              {"size", b.size / height},
+                              {"text", translated.value(i)},
+                              {"source", b.text},
+                              {"vertical", b.vertical}};
+            if (!b.fill.isEmpty())
+                block.insert(QStringLiteral("fill"), b.fill);
+            if (!b.ink.isEmpty())
+                block.insert(QStringLiteral("ink"), b.ink);
+            out.append(block);
         }
         const QJsonObject result{
             {"width", found.width}, {"height", height}, {"blocks", out}, {"engine", reader + QLatin1Char('+') + translator}, {"language", language}};

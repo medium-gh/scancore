@@ -4,6 +4,8 @@
 #include "core/Http.h"
 
 #include <QFile>
+#include <QPainter>
+#include <QRegularExpression>
 #include <QTransform>
 
 #include <algorithm>
@@ -95,6 +97,58 @@ LocalOcr::LocalOcr(const QString &detector, const QString &recognizer, const QSt
 
 LocalOcr::~LocalOcr() = default;
 
+namespace {
+
+// A line the finder took as one that is really several side by side
+// (captions in a row, close enough that their text seemed to run on): cut
+// where the picture is blank for more than most of a line's height, much
+// more than the space between words.
+QList<QRect> splitAtGaps(const QImage &image, const QRect &box) {
+    if (box.width() < box.height() * 3)
+        return {box};
+    const auto gray = image.copy(box).convertToFormat(QImage::Format_Grayscale8);
+    const int w = gray.width(), h = gray.height();
+    int counts[256] = {};
+    for (int x = 0; x < w; ++x)
+        ++counts[gray.constScanLine(0)[x]], ++counts[gray.constScanLine(h - 1)[x]];
+    const int back = int(std::max_element(counts, counts + 256) - counts);
+    QList<bool> blank(w);
+    for (int x = 0; x < w; ++x) {
+        int n = 0;
+        // The middle of the box: it is grown around the text, into the
+        // lines above and below.
+        for (int y = h / 4; y < h - h / 4; ++y)
+            n += std::abs(int(gray.constScanLine(y)[x]) - back) > 80;
+        blank[x] = n == 0;
+    }
+    // About the text's own height (the box is grown to some twice it).
+    const int gap = std::max(4, int(h * 0.45));
+    QList<QRect> out;
+    int start = 0;
+    while (start < w && blank[start])
+        ++start;
+    for (int x = start; x < w;) {
+        if (!blank[x]) {
+            ++x;
+            continue;
+        }
+        int end = x;
+        while (end < w && blank[end])
+            ++end;
+        if (end < w && end - x >= gap) {
+            out.append(QRect(box.left() + start, box.top(), x - start, h));
+            start = end;
+        }
+        x = end;
+    }
+    if (out.isEmpty())
+        return {box};
+    out.append(QRect(box.left() + start, box.top(), w - start, h));
+    return out;
+}
+
+} // namespace
+
 QList<QRect> LocalOcr::find(const QImage &image) const {
     if (image.isNull())
         return {};
@@ -149,18 +203,100 @@ QList<QRect> LocalOcr::find(const QImage &image) const {
         const double grow = double(bw) * bh * kUnclip / (2.0 * (bw + bh));
         QRectF box(x0 - grow, y0 - grow, bw + 2 * grow, bh + 2 * grow);
         box = QRectF(box.x() * back, box.y() * back, box.width() * back, box.height() * back);
-        out.append(box.toAlignedRect().intersected(image.rect()));
+        const auto found = box.toAlignedRect().intersected(image.rect());
+        for (const auto &part : splitAtGaps(image, found))
+            out.append(part);
     }
     return out;
 }
+
+namespace {
+
+// A column of vertical writing (Japanese, Chinese) as a row of upright
+// characters: the column cut where it is blank between characters, each
+// piece set in a square cell, the cells side by side. Small kana and
+// punctuation keep their own cells; a long run with no gap is cut in
+// squares.
+QImage stacked(const QImage &column) {
+    const auto gray = column.convertToFormat(QImage::Format_Grayscale8);
+    const int w = gray.width(), h = gray.height();
+    // The background is the column's edges' commonest shade.
+    int counts[256] = {};
+    for (int y = 0; y < h; ++y) {
+        const uchar *row = gray.constScanLine(y);
+        ++counts[row[0]], ++counts[row[w - 1]];
+    }
+    const int back = int(std::max_element(counts, counts + 256) - counts);
+    QList<int> ink(h);
+    for (int y = 0; y < h; ++y) {
+        const uchar *row = gray.constScanLine(y);
+        int n = 0;
+        for (int x = 0; x < w; ++x)
+            n += std::abs(int(row[x]) - back) > 80;
+        ink[y] = n;
+    }
+    // Pieces: runs of rows with ink.
+    QList<std::pair<int, int>> pieces;
+    for (int y = 0; y < h;) {
+        while (y < h && ink[y] == 0)
+            ++y;
+        const int start = y;
+        while (y < h && ink[y] > 0)
+            ++y;
+        if (y > start)
+            pieces.append({start, y});
+    }
+    // Over-long runs (characters touching) cut into squares.
+    QList<std::pair<int, int>> cells;
+    for (const auto &[a, b] : std::as_const(pieces)) {
+        const int n = std::max(1, int(std::lround(double(b - a) / w)));
+        for (int i = 0; i < n; ++i)
+            cells.append({a + (b - a) * i / n, a + (b - a) * (i + 1) / n});
+    }
+    if (cells.isEmpty())
+        return {};
+    QImage out(w * int(cells.size()), w, QImage::Format_RGB32);
+    out.fill(qRgb(back, back, back));
+    QPainter painter(&out);
+    for (int i = 0; i < cells.size(); ++i) {
+        const auto [a, b] = cells[i];
+        const int height = std::min(w, b - a);
+        // Centred in its cell: a small kana stays small.
+        painter.drawImage(QPoint(i * w, (w - height) / 2), column, QRect(0, a + (b - a - height) / 2, w, height));
+    }
+    return out;
+}
+
+} // namespace
 
 QString LocalOcr::read(const QImage &line, double *score) const {
     if (score)
         *score = 0;
     if (line.isNull() || line.height() < 2)
         return {};
-    // Columns (vertical text) are turned to lie down, as PaddleOCR does.
-    auto crop = line.height() >= line.width() * 1.5 ? line.transformed(QTransform().rotate(-90)) : line;
+    if (line.height() < line.width() * 1.5)
+        return readLying(line, score);
+    // A column: turned to lie down, as PaddleOCR does, and its characters
+    // set upright in a row; what the reader is surer of. Turned, small kana
+    // and the long-vowel mark are often lost; upright, the mark stands as
+    // a bar.
+    double turnedScore = 0, uprightScore = 0;
+    const auto turned = readLying(line.transformed(QTransform().rotate(-90)), &turnedScore);
+    const auto row = stacked(line);
+    auto upright = row.isNull() ? QString() : readLying(row, &uprightScore);
+    upright.replace(QRegularExpression(QStringLiteral("[|｜丨l1I](?=\\S)|(?<=\\S)[|｜丨l1I]")), QStringLiteral("ー"));
+    const bool useUpright = !upright.isEmpty() && uprightScore > turnedScore;
+    if (score)
+        *score = useUpright ? uprightScore : turnedScore;
+    return useUpright ? upright : turned;
+}
+
+QString LocalOcr::readLying(const QImage &line, double *score) const {
+    if (score)
+        *score = 0;
+    if (line.isNull() || line.height() < 2)
+        return {};
+    auto crop = line;
     const int width = std::clamp(int(std::ceil(double(kLineHeight) * crop.width() / crop.height())), 8, 3200);
     crop = crop.scaled(width, kLineHeight, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     static const float mean[3] = {0.5f, 0.5f, 0.5f};

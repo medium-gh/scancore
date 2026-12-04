@@ -317,10 +317,29 @@ std::optional<Route> cheapestRoute(const QString &from, const QString &to) {
     return best;
 }
 
+// The way a language is downloaded for: a model of its own into the target
+// when there is one (it translates better than going through English or
+// the many-language model), else one already there, else the least to
+// fetch.
+std::optional<Route> chosenRoute(const QString &from, const QString &to) {
+    const auto all = routes(from, to);
+    if (!all.isEmpty() && !all.first().m2m && all.first().pairs.size() == 1)
+        return all.first();
+    if (const auto installed = installedRoute(from, to))
+        return installed;
+    return cheapestRoute(from, to);
+}
+
 bool languageInstalled(const QString &language, const QString &target) {
     if (!runtimeInstalled() || !detectorInstalled() || !readerInstalled(scriptOf(language)))
         return false;
     return installedRoute(language, target).has_value();
+}
+
+// Downloaded as well as it can be: by the way it is downloaded for.
+bool languageComplete(const QString &language, const QString &target) {
+    const auto route = chosenRoute(language, target);
+    return languageInstalled(language, target) && route && route->installed();
 }
 
 QString englishName(const QString &code) {
@@ -580,8 +599,7 @@ QVariantList OnDevice::languages(const QString &target) const {
         const auto script = scriptOf(from);
         if (script.isEmpty() || translation::sameLanguage(from, to))
             continue;
-        const auto installed = installedRoute(from, to);
-        const auto route = installed ? installed : cheapestRoute(from, to);
+        const auto route = chosenRoute(from, to);
         if (!route)
             continue;
         int size = route->missing();
@@ -594,7 +612,7 @@ QVariantList OnDevice::languages(const QString &target) const {
         out.append(QVariantMap{{"language", from},
                                {"label", englishName(from)},
                                {"size", size},
-                               {"installed", languageInstalled(from, to)},
+                               {"installed", languageComplete(from, to)},
                                {"through", !route->m2m && route->pairs.size() > 1},
                                {"many", route->m2m}});
     }
@@ -616,7 +634,7 @@ Task *OnDevice::install(const QString &language, const QString &target) {
     const auto from = baseOf(language), to = canonical(target);
     auto *task = Task::run([from, to]() -> QVariant {
         const auto script = scriptOf(from);
-        const auto route = installedRoute(from, to) ? installedRoute(from, to) : cheapestRoute(from, to);
+        const auto route = chosenRoute(from, to);
         if (script.isEmpty() || !route)
             throw Error(QStringLiteral("This language cannot be translated on the computer yet."));
         if (!runtimeInstalled())

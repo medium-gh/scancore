@@ -35,6 +35,8 @@ public:
     QString read(const QImage &line, double *score = nullptr) const;
 
 private:
+    // A line lying down (text left to right), as the reader takes it.
+    QString readLying(const QImage &line, double *score) const;
     std::unique_ptr<onnx::Session> m_detector, m_recognizer;
     QStringList m_characters;
 };
