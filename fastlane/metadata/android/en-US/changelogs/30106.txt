@@ -1,3 +1,7 @@
+• Reading and watching come from extensions
+• No stall switching search modes
+• Search field stays above the keyboard
+• No blank screen coming back to the app
 • Pick any font for the whole app
 • No white flash at start; Android opens dark
 • Windows installs repair themselves and update the copy you run
