@@ -266,7 +266,7 @@ Item {
 
             PageHeader {
                 title: qsTr("Comics")
-                subtitle: page.sources.length + qsTr(" sources · manhwa, manga and webtoons")
+                subtitle: page.sources.length === 1 ? qsTr("1 source") : qsTr("%1 sources").arg(page.sources.length)
                 IconButton {
                     iconName: "layout-dashboard"
                     tip: qsTr("Edit page")

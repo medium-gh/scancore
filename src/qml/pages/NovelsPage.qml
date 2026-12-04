@@ -164,7 +164,7 @@ Item {
 
             PageHeader {
                 title: qsTr("Novels")
-                subtitle: qsTr("Web novels and light novels from ") + page.sources.length + qsTr(" sources")
+                subtitle: page.sources.length === 1 ? qsTr("1 source") : qsTr("%1 sources").arg(page.sources.length)
                 IconButton {
                     iconName: "layout-dashboard"
                     tip: qsTr("Edit page")
