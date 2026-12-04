@@ -13,6 +13,10 @@ Item {
     // Available: one kind (comic, novel, anime) and one repository, or all.
     property string media: ""
     property string repo: ""
+    // Installed: one kind, and those needing something ("updates",
+    // "trust", "errors"), or all.
+    property string installedMedia: ""
+    property string installedState: ""
     property var expanded: ({})
     property var runtimeTask: null
     property var updateTask: null
@@ -45,15 +49,32 @@ Item {
     // of them (installed, or what the repositories offer), and kept in a
     // property they would be converted at every step. Installed ones are
     // found by the extension's name, its sources' names or their sites.
+    // Installed, all of them (brief rows): their kinds and what needs doing.
+    readonly property var installedAll: { App.dependOn(Extensions.revision); return page.tab === "installed" ? Extensions.installedBrief("", "") : [] }
+    readonly property var installedKinds: {
+        const seen = []
+        for (const r of installedAll) if (seen.indexOf(r.media) < 0) seen.push(r.media)
+        return seen
+    }
+    readonly property int needUpdate: installedAll.filter(r => !!r.update).length
+    readonly property int needTrust: installedAll.filter(r => !r.trusted).length
+    readonly property int withErrors: installedAll.filter(r => r.brokenCount > 0 || !!r.problem).length
     function rows() {
-        if (tab === "installed") return Extensions.installedBrief("", query)
+        if (tab === "installed") {
+            let list = Extensions.installedBrief("", query)
+            if (installedMedia) list = list.filter(r => r.media === installedMedia)
+            if (installedState === "updates") list = list.filter(r => !!r.update)
+            else if (installedState === "trust") list = list.filter(r => !r.trusted)
+            else if (installedState === "errors") list = list.filter(r => r.brokenCount > 0 || !!r.problem)
+            return list
+        }
         if (tab === "available") return Extensions.availableRows({ query: query, language: language, media: media, repo: repo })
         return Extensions.repositories()
     }
     // New rows (an extension installed or updated, a search) on the same
     // tab keep the list where it was; another tab starts at the top.
     property string shownTab: ""
-    readonly property var rowsWanted: [tab, query, language, media, repo, Extensions.revision, App.settings.showNsfwSources]
+    readonly property var rowsWanted: [tab, query, language, media, repo, installedMedia, installedState, Extensions.revision, App.settings.showNsfwSources]
     function showRows() {
         const keep = shownTab === tab
         const y = list.contentY
@@ -295,6 +316,53 @@ Item {
                 }
             }
 
+            // Installed: by kind, and what needs doing (each with its count;
+            // a filter left with nothing to show goes).
+            ChipRow {
+                visible: page.tab === "installed" && (page.installedKinds.length > 1 || page.needUpdate + page.needTrust + page.withErrors > 0)
+                width: list.width
+                Chip {
+                    visible: page.installedKinds.length > 1
+                    text: qsTr("All kinds")
+                    selected: page.installedMedia === ""
+                    onClicked: page.installedMedia = ""
+                }
+                Repeater {
+                    model: page.installedKinds.length > 1 ? page.installedKinds : []
+                    Chip {
+                        required property string modelData
+                        text: modelData === "novel" ? qsTr("Novels") : modelData === "anime" ? qsTr("Anime") : modelData === "music" ? qsTr("Music") : qsTr("Comics")
+                        iconName: modelData === "novel" ? "book-text" : modelData === "anime" ? "tv" : modelData === "music" ? "volume-2" : "book-open"
+                        selected: page.installedMedia === modelData
+                        onClicked: page.installedMedia = selected ? "" : modelData
+                    }
+                }
+                Chip {
+                    visible: page.needUpdate > 0 || page.installedState === "updates"
+                    text: qsTr("Updates")
+                    detail: String(page.needUpdate)
+                    iconName: "download"
+                    selected: page.installedState === "updates"
+                    onClicked: page.installedState = selected ? "" : "updates"
+                }
+                Chip {
+                    visible: page.needTrust > 0 || page.installedState === "trust"
+                    text: qsTr("Not trusted")
+                    detail: String(page.needTrust)
+                    iconName: "shield-check"
+                    selected: page.installedState === "trust"
+                    onClicked: page.installedState = selected ? "" : "trust"
+                }
+                Chip {
+                    visible: page.withErrors > 0 || page.installedState === "errors"
+                    text: qsTr("Errors")
+                    detail: String(page.withErrors)
+                    iconName: "circle-alert"
+                    selected: page.installedState === "errors"
+                    onClicked: page.installedState = selected ? "" : "errors"
+                }
+            }
+
             // Available: by kind, repository and 18+.
             ChipRow {
                 visible: page.tab === "available" && page.repositories.length > 0
@@ -528,11 +596,16 @@ Item {
                             font.pixelSize: Theme.textMd
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
-                            width: Math.min(implicitWidth, parent.width - 120)
+                            width: Math.min(implicitWidth, parent.width - (badges.visible ? badges.width + 8 : 0))
                         }
-                        Badge { visible: row.item.nsfw === true; text: "18+"; tint: Theme.danger }
-                        Badge { visible: !row.item.trusted; text: qsTr("Not trusted"); tint: Theme.warning }
-                        Badge { visible: row.broken > 0; text: qsTr("Error"); tint: Theme.danger }
+                        Row {
+                            id: badges
+                            visible: width > 0
+                            spacing: 8
+                            Badge { visible: row.item.nsfw === true; text: "18+"; tint: Theme.danger }
+                            Badge { visible: !row.item.trusted; text: qsTr("Not trusted"); tint: Theme.warning }
+                            Badge { visible: row.broken > 0; text: qsTr("Error"); tint: Theme.danger }
+                        }
                     }
                     Text {
                         width: parent.width
@@ -574,7 +647,9 @@ Item {
                         tip: row.item.pinned ? qsTr("Unpin") : qsTr("Pin: its sources come first")
                         onClicked: Extensions.setExtensionPinned(row.item.id, row.item.pinned !== true)
                     }
+                    // On a phone the row itself opens; the room goes to the name.
                     IconButton {
+                        visible: !Theme.compact
                         iconName: row.open ? "chevron-up" : "chevron-down"
                         tip: row.open ? qsTr("Hide sources") : qsTr("Show sources")
                         onClicked: page.toggle(row.item.id)

@@ -925,6 +925,26 @@
             <source>Genres</source>
             <translation>शैलियाँ</translation>
         </message>
+        <message>
+            <source>Search AniList</source>
+            <translation>AniList में खोजें</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>चुने हुए स्रोतों में खोजें</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>सभी स्रोतों में खोजें</translation>
+        </message>
+        <message>
+            <source>No anime sources yet</source>
+            <translation>अभी कोई एनीमे स्रोत नहीं</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>एक्सटेंशन</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -2811,6 +2831,26 @@
             <source>See all</source>
             <translation>सब देखें</translation>
         </message>
+        <message>
+            <source>Search %1</source>
+            <translation>%1 में खोजें</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>इस डिवाइस पर खोजें</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>चुने हुए स्रोतों में खोजें</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>सभी स्रोतों में खोजें</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>कहाँ खोजें</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -4233,6 +4273,14 @@
         <message>
             <source>Browse</source>
             <translation>ब्राउज़ करें</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>अपडेट</translation>
+        </message>
+        <message>
+            <source>Errors</source>
+            <translation>त्रुटियाँ</translation>
         </message>
     </context>
     <context>
@@ -7472,6 +7520,26 @@
             <source>See all</source>
             <translation>सब देखें</translation>
         </message>
+        <message>
+            <source>Search %1, or paste a book link</source>
+            <translation>%1 में खोजें, या किताब का लिंक चिपकाएँ</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>इस डिवाइस पर खोजें</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>चुने हुए स्रोतों में खोजें</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>सभी स्रोतों में खोजें</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>कहाँ खोजें</translation>
+        </message>
     </context>
     <context>
         <name>NowPlayingPage</name>
@@ -8173,6 +8241,62 @@
         <message>
             <source>Classic</source>
             <translation>क्लासिक</translation>
+        </message>
+        <message>
+            <source>Progress on every device</source>
+            <translation>हर डिवाइस पर आपकी प्रगति</translation>
+        </message>
+        <message>
+            <source>Pick up on your phone where the laptop left off.</source>
+            <translation>लैपटॉप पर जहाँ छोड़ा था, फ़ोन पर वहीं से शुरू करें।</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>दोस्त</translation>
+        </message>
+        <message>
+            <source>See what they read and watch.</source>
+            <translation>देखें कि वे क्या पढ़ और देख रहे हैं।</translation>
+        </message>
+        <message>
+            <source>Shared lists</source>
+            <translation>साझा सूचियाँ</translation>
+        </message>
+        <message>
+            <source>Make lists others can follow.</source>
+            <translation>ऐसी सूचियाँ बनाएँ जिन्हें दूसरे फ़ॉलो कर सकें।</translation>
+        </message>
+        <message>
+            <source>Comments and reactions</source>
+            <translation>टिप्पणियाँ और प्रतिक्रियाएँ</translation>
+        </message>
+        <message>
+            <source>On chapters, episodes and pages.</source>
+            <translation>अध्यायों, एपिसोड और पेजों पर।</translation>
+        </message>
+        <message>
+            <source>Your library, everywhere</source>
+            <translation>आपकी लाइब्रेरी, हर जगह</translation>
+        </message>
+        <message>
+            <source>Your library and progress sync from now on.</source>
+            <translation>अब से आपकी लाइब्रेरी और प्रगति सिंक होती है।</translation>
+        </message>
+        <message>
+            <source>A free scancore.onl account keeps everything in step. Skip it if you like; you can sign in later in Settings.</source>
+            <translation>मुफ़्त scancore.onl खाता सब कुछ एक जैसा रखता है। चाहें तो इसे छोड़ दें; बाद में सेटिंग में साइन इन कर सकते हैं।</translation>
+        </message>
+        <message>
+            <source>Syncing</source>
+            <translation>सिंक हो रहा है</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>खाता</translation>
+        </message>
+        <message>
+            <source>Not signed in</source>
+            <translation>साइन इन नहीं है</translation>
         </message>
     </context>
     <context>
@@ -11025,6 +11149,14 @@
             <source>Retro</source>
             <translation>Retro</translation>
         </message>
+        <message>
+            <source>Sign in or create an account</source>
+            <translation>साइन इन करें या खाता बनाएँ</translation>
+        </message>
+        <message>
+            <source>Sync, friends and shared lists</source>
+            <translation>सिंक, दोस्त और साझा सूचियाँ</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -11604,6 +11736,34 @@
         <message>
             <source>Unpin</source>
             <translation>अनपिन करें</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>खोजें</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>एनीमे</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>ग्लोबल</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>चुने हुए</translation>
+        </message>
+        <message>
+            <source>Results from several sources</source>
+            <translation>कई स्रोतों के नतीजे</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>हर स्रोत की एक पंक्ति</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>सब एक ग्रिड में</translation>
         </message>
     </context>
     <context>
@@ -14333,6 +14493,119 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>इसे बाहर रखने के लिए फिर से क्लिक करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>SearchScope</name>
+        <message>
+            <source>Global</source>
+            <translation>ग्लोबल</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>चुने हुए</translation>
+        </message>
+        <message>
+            <source>On this device</source>
+            <translation>इस डिवाइस पर</translation>
+        </message>
+        <message>
+            <source>Choose sources</source>
+            <translation>स्रोत चुनें</translation>
+        </message>
+        <message>
+            <source>Edit</source>
+            <translation>संपादित करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourcePickSheet</name>
+        <message>
+            <source>Pinned</source>
+            <translation>पिन किए गए</translation>
+        </message>
+        <message>
+            <source>Other</source>
+            <translation>अन्य</translation>
+        </message>
+        <message>
+            <source>Sources to search</source>
+            <translation>खोजने के स्रोत</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>बंद करें</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>सोर्स खोजें</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>सभी</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>कोई नहीं</translation>
+        </message>
+        <message>
+            <source>No source matches.</source>
+            <translation>कोई स्रोत मेल नहीं खाता।</translation>
+        </message>
+        <message>
+            <source>No sources are on yet. Add some under Extensions.</source>
+            <translation>अभी कोई स्रोत चालू नहीं है। एक्सटेंशन में कुछ जोड़ें।</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>रद्द करें</translation>
+        </message>
+        <message>
+            <source>Search 1 source</source>
+            <translation>1 स्रोत में खोजें</translation>
+        </message>
+        <message>
+            <source>Search %1 sources</source>
+            <translation>%1 स्रोतों में खोजें</translation>
+        </message>
+        <message>
+            <source>Pick a source</source>
+            <translation>एक स्रोत चुनें</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceResults</name>
+        <message>
+            <source>1 source</source>
+            <translation>1 स्रोत</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 स्रोत</translation>
+        </message>
+        <message>
+            <source>(%1 searching)</source>
+            <translation>(%1 खोज रहे हैं)</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>हर स्रोत की एक पंक्ति</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>सब एक ग्रिड में</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>और</translation>
+        </message>
+        <message>
+            <source>unavailable</source>
+            <translation>उपलब्ध नहीं</translation>
+        </message>
+        <message>
+            <source>Pass the site&apos;s browser check</source>
+            <translation>साइट की ब्राउज़र जाँच पास करें</translation>
         </message>
     </context>
 </TS>

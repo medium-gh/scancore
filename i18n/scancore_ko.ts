@@ -925,6 +925,26 @@
             <source>Genres</source>
             <translation>장르</translation>
         </message>
+        <message>
+            <source>Search AniList</source>
+            <translation>AniList에서 검색</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>선택한 소스에서 검색</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>모든 소스에서 검색</translation>
+        </message>
+        <message>
+            <source>No anime sources yet</source>
+            <translation>아직 애니메이션 소스가 없습니다</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>확장 프로그램</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -2811,6 +2831,26 @@
             <source>See all</source>
             <translation>모두 보기</translation>
         </message>
+        <message>
+            <source>Search %1</source>
+            <translation>%1에서 검색</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>이 기기에서 검색</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>선택한 소스에서 검색</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>모든 소스에서 검색</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>검색할 곳</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -4241,6 +4281,14 @@
         <message>
             <source>Browse</source>
             <translation>둘러보기</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>업데이트</translation>
+        </message>
+        <message>
+            <source>Errors</source>
+            <translation>오류</translation>
         </message>
     </context>
     <context>
@@ -7480,6 +7528,26 @@
             <source>See all</source>
             <translation>모두 보기</translation>
         </message>
+        <message>
+            <source>Search %1, or paste a book link</source>
+            <translation>%1에서 검색하거나 책 링크 붙여넣기</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>이 기기에서 검색</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>선택한 소스에서 검색</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>모든 소스에서 검색</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>검색할 곳</translation>
+        </message>
     </context>
     <context>
         <name>NowPlayingPage</name>
@@ -8181,6 +8249,62 @@
         <message>
             <source>Classic</source>
             <translation>클래식</translation>
+        </message>
+        <message>
+            <source>Progress on every device</source>
+            <translation>모든 기기에서 이어서</translation>
+        </message>
+        <message>
+            <source>Pick up on your phone where the laptop left off.</source>
+            <translation>노트북에서 멈춘 곳부터 휴대폰에서 이어 보세요.</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>친구</translation>
+        </message>
+        <message>
+            <source>See what they read and watch.</source>
+            <translation>친구들이 무엇을 읽고 보는지 확인하세요.</translation>
+        </message>
+        <message>
+            <source>Shared lists</source>
+            <translation>공유 목록</translation>
+        </message>
+        <message>
+            <source>Make lists others can follow.</source>
+            <translation>다른 사람이 팔로우할 수 있는 목록을 만드세요.</translation>
+        </message>
+        <message>
+            <source>Comments and reactions</source>
+            <translation>댓글과 반응</translation>
+        </message>
+        <message>
+            <source>On chapters, episodes and pages.</source>
+            <translation>챕터, 에피소드, 페이지에.</translation>
+        </message>
+        <message>
+            <source>Your library, everywhere</source>
+            <translation>어디서나 내 서재</translation>
+        </message>
+        <message>
+            <source>Your library and progress sync from now on.</source>
+            <translation>이제부터 서재와 진행 상황이 동기화됩니다.</translation>
+        </message>
+        <message>
+            <source>A free scancore.onl account keeps everything in step. Skip it if you like; you can sign in later in Settings.</source>
+            <translation>무료 scancore.onl 계정으로 모든 것을 똑같이 유지하세요. 건너뛰어도 되며, 나중에 설정에서 로그인할 수 있습니다.</translation>
+        </message>
+        <message>
+            <source>Syncing</source>
+            <translation>동기화 중</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>계정</translation>
+        </message>
+        <message>
+            <source>Not signed in</source>
+            <translation>로그인하지 않음</translation>
         </message>
     </context>
     <context>
@@ -11040,6 +11164,14 @@
             <source>Retro</source>
             <translation>Retro</translation>
         </message>
+        <message>
+            <source>Sign in or create an account</source>
+            <translation>로그인 또는 계정 만들기</translation>
+        </message>
+        <message>
+            <source>Sync, friends and shared lists</source>
+            <translation>동기화, 친구, 공유 목록</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -11619,6 +11751,34 @@
         <message>
             <source>Unpin</source>
             <translation>고정 해제</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>검색</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>애니메이션</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>선택</translation>
+        </message>
+        <message>
+            <source>Results from several sources</source>
+            <translation>여러 소스의 결과</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>소스마다 한 줄</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>하나의 그리드에 모두</translation>
         </message>
     </context>
     <context>
@@ -14341,6 +14501,119 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>다시 클릭하면 제외해요</translation>
+        </message>
+    </context>
+    <context>
+        <name>SearchScope</name>
+        <message>
+            <source>Global</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>선택</translation>
+        </message>
+        <message>
+            <source>On this device</source>
+            <translation>이 기기</translation>
+        </message>
+        <message>
+            <source>Choose sources</source>
+            <translation>소스 선택</translation>
+        </message>
+        <message>
+            <source>Edit</source>
+            <translation>수정</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourcePickSheet</name>
+        <message>
+            <source>Pinned</source>
+            <translation>고정됨</translation>
+        </message>
+        <message>
+            <source>Other</source>
+            <translation>기타</translation>
+        </message>
+        <message>
+            <source>Sources to search</source>
+            <translation>검색할 소스</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>닫기</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>소스 찾기</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>없음</translation>
+        </message>
+        <message>
+            <source>No source matches.</source>
+            <translation>일치하는 소스가 없습니다.</translation>
+        </message>
+        <message>
+            <source>No sources are on yet. Add some under Extensions.</source>
+            <translation>켜진 소스가 아직 없습니다. 확장 프로그램에서 추가하세요.</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>취소</translation>
+        </message>
+        <message>
+            <source>Search 1 source</source>
+            <translation>소스 1개에서 검색</translation>
+        </message>
+        <message>
+            <source>Search %1 sources</source>
+            <translation>소스 %1개에서 검색</translation>
+        </message>
+        <message>
+            <source>Pick a source</source>
+            <translation>소스를 선택하세요</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceResults</name>
+        <message>
+            <source>1 source</source>
+            <translation>소스 1개</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>소스 %1개</translation>
+        </message>
+        <message>
+            <source>(%1 searching)</source>
+            <translation>(%1개 검색 중)</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>소스마다 한 줄</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>하나의 그리드에 모두</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+        <message>
+            <source>unavailable</source>
+            <translation>사용할 수 없음</translation>
+        </message>
+        <message>
+            <source>Pass the site&apos;s browser check</source>
+            <translation>사이트의 브라우저 확인 통과하기</translation>
         </message>
     </context>
 </TS>

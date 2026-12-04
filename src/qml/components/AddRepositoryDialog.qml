@@ -76,7 +76,10 @@ Dialog {
     }
 
     parent: Overlay.overlay
-    anchors.centerIn: parent
+    x: Math.round(((parent ? parent.width : 460) - width) / 2)
+    // On a phone with the keyboard up it sits near the top, not under it.
+    y: Math.round(Theme.touch && Qt.inputMethod.visible ? Math.min(24, ((parent ? parent.height : 600) - height) / 2)
+                                                         : ((parent ? parent.height : 600) - height) / 2)
     width: Math.min(460, (parent ? parent.width : 460) - 32)
     modal: true
     focus: true
@@ -186,7 +189,7 @@ Dialog {
             Text {
                 width: parent.width
                 text: !dialog.preview ? ""
-                    : dialog.preview.count + " " + dialog.kindName(dialog.preview.media, dialog.preview.count)
+                    : Number(dialog.preview.count).toLocaleString(Qt.locale(), "f", 0) + " " + dialog.kindName(dialog.preview.media, dialog.preview.count)
                       + (dialog.preview.languages.length > 1 ? qsTr(" in ") + dialog.preview.languages.length + qsTr(" languages") : "")
                       + "."
                 color: Theme.text
@@ -218,33 +221,26 @@ Dialog {
             }
         }
 
-        // Right-aligned, and onto a second line when they do not fit (on
-        // a phone "Cancel" went off the dialog's left edge).
-        Flow {
-            width: parent.width
-            layoutDirection: Qt.RightToLeft
-            spacing: 8
+        // In a row at the right when they fit, else stacked full width with
+        // the main one on top (on a phone "Cancel" went off the edge).
+        DialogActions {
             // Adding is quick; any installs carry on in the background.
             readonly property int toInstall: dialog.preview && !dialog.preview.added ? dialog.preview.autoInstall.length : 0
             ScButton {
-                visible: parent.toInstall > 0
-                text: qsTr("Add and install %1").arg(parent.toInstall)
-                variant: "primary"
-                loading: dialog.adding && dialog.withInstall
+                text: qsTr("Cancel")
                 enabled: !dialog.adding
-                onClicked: { dialog.withInstall = true; dialog.addTask = Extensions.addRepository(dialog.preview.url, true) }
+                onClicked: dialog.close()
             }
             ScButton {
-                visible: dialog.preview !== null
-                text: parent.toInstall > 0 ? qsTr("Add only") : qsTr("Add")
-                variant: parent.toInstall > 0 ? "secondary" : "primary"
-                loading: dialog.adding && !dialog.withInstall
+                visible: dialog.queue.length > 0
+                text: qsTr("Skip")
                 enabled: !dialog.adding
-                onClicked: { dialog.withInstall = false; dialog.addTask = Extensions.addRepository(dialog.preview.url, false) }
+                onClicked: dialog.next()
             }
             ScButton {
                 visible: dialog.task !== null && !dialog.task.loading && !dialog.task.ok
                 text: qsTr("Try again")
+                variant: "primary"
                 onClicked: dialog.show(dialog.link, dialog.kind)
             }
             ScButton {
@@ -255,15 +251,20 @@ Dialog {
                 onClicked: dialog.check()
             }
             ScButton {
-                visible: dialog.queue.length > 0
-                text: qsTr("Skip")
+                visible: dialog.preview !== null
+                text: parent.parent.toInstall > 0 ? qsTr("Add only") : qsTr("Add")
+                variant: parent.parent.toInstall > 0 ? "secondary" : "primary"
+                loading: dialog.adding && !dialog.withInstall
                 enabled: !dialog.adding
-                onClicked: dialog.next()
+                onClicked: { dialog.withInstall = false; dialog.addTask = Extensions.addRepository(dialog.preview.url, false) }
             }
             ScButton {
-                text: qsTr("Cancel")
+                visible: parent.parent.toInstall > 0
+                text: qsTr("Add and install %1").arg(parent.parent.toInstall)
+                variant: "primary"
+                loading: dialog.adding && dialog.withInstall
                 enabled: !dialog.adding
-                onClicked: dialog.close()
+                onClicked: { dialog.withInstall = true; dialog.addTask = Extensions.addRepository(dialog.preview.url, true) }
             }
         }
     }

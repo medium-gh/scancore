@@ -181,6 +181,16 @@ Rectangle {
         controlsShown = false
     }
     function moveMagnifier(x, y) { if (magnifying && !longPressAtCentre) magnifyAt = Qt.point(x, y) }
+    // Where a finger is on `item` (the strip's screen, or the page) as it
+    // would be with nothing magnified: the magnifier's centre comes from
+    // this. A handler on the list reports its content's coordinates, and
+    // one under the magnifier its scaled ones; either put the lens away
+    // from the finger.
+    function plainPoint(item, sceneX, sceneY) {
+        const p = item.parent.mapFromItem(null, sceneX, sceneY)
+        const z = item === strip ? stripZoom : 1
+        return Qt.point((p.x - item.x) / z, (p.y - item.y) / z)
+    }
 
     // Zoom in the strip: pinch (a touchpad's too), a double tap on phones,
     // or Ctrl + wheel past the window's width. The list is made smaller by
@@ -787,8 +797,9 @@ Rectangle {
                 }
             }
             onLongPressed: {
-                if (reader.longPressZoom && !reader.stripZoomed) reader.startMagnifier(strip, point.position.x, point.position.y)
-                else reader.pageMenu(strip, point.position.x, point.position.y, reader.pageUnder(strip, point.position.x, point.position.y))
+                const p = reader.plainPoint(strip, point.scenePosition.x, point.scenePosition.y)
+                if (reader.longPressZoom && !reader.stripZoomed) reader.startMagnifier(strip, p.x, p.y)
+                else reader.pageMenu(strip, p.x, p.y, reader.pageUnder(strip, p.x, p.y))
             }
         }
         // Right click: this page's menu (mice only; touch taps also fire a
@@ -796,11 +807,18 @@ Rectangle {
         TapHandler {
             acceptedButtons: Qt.RightButton
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-            onTapped: (point) => reader.pageMenu(strip, point.position.x, point.position.y, reader.pageUnder(strip, point.position.x, point.position.y))
+            onTapped: (point) => {
+                const p = reader.plainPoint(strip, point.scenePosition.x, point.scenePosition.y)
+                reader.pageMenu(strip, p.x, p.y, reader.pageUnder(strip, p.x, p.y))
+            }
         }
         // Follows the finger while magnifying, and lets go with it.
         PointHandler {
-            onPointChanged: reader.moveMagnifier(point.position.x, point.position.y)
+            onPointChanged: {
+                if (!reader.magnifying) return
+                const p = reader.plainPoint(strip, point.scenePosition.x, point.scenePosition.y)
+                reader.moveMagnifier(p.x, p.y)
+            }
             onActiveChanged: if (!active) reader.magnifying = false
         }
 
@@ -1323,7 +1341,12 @@ Rectangle {
                 acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                 onTapped: (point) => reader.pageMenu(pageView, point.position.x, point.position.y, reader.pageUnder(pageView, point.position.x, point.position.y))
             }
-            onPositionChanged: (mouse) => reader.moveMagnifier(mouse.x, mouse.y)
+            onPositionChanged: (mouse) => {
+                if (!reader.magnifying) return
+                const at = mapToItem(null, mouse.x, mouse.y)
+                const p = reader.plainPoint(pageView, at.x, at.y)
+                reader.moveMagnifier(p.x, p.y)
+            }
             onReleased: reader.magnifying = false
             onCanceled: reader.magnifying = false
             onWheel: (wheel) => {

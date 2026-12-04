@@ -30,10 +30,23 @@ Item {
             color: Qt.hsla(art.hue[1], 0.7, 0.68, 0.35)
         }
     }
+    // Through SCANCORE's own image loader, as every cover elsewhere: its
+    // disk cache, a browser's user agent and the site's referer (the
+    // catalogue's image host turned Qt's own requests away, which left the
+    // welcome's panels plain). One that stalls is asked again, twice.
+    property int retries: 0
+    onSourceChanged: retries = 0
+    Timer {
+        running: image.status === Image.Loading || (image.status === Image.Error && art.retries < 2)
+        interval: image.status === Image.Error ? 4000 : 15000
+        repeat: false
+        onTriggered: if (art.retries < 2) art.retries++
+    }
     Image {
         id: image
         anchors.fill: parent
-        source: art.source
+        readonly property string address: art.source && art.width > 0 ? App.image(art.source, "") : ""
+        source: art.retries > 0 && address.startsWith("image://remote/") ? address + "~" + art.retries : address
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         smooth: true

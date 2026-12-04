@@ -8,7 +8,21 @@ import Scancore
 Item {
     id: page
     property string query: ""
-    property string source: App.settings.novelSource || "all"
+    // Where search looks (Settings "novelSearch"): the novel catalogue,
+    // every source that is on ("global") or the ones picked ("picked");
+    // "local" lists this device's books.
+    readonly property bool catalogueOn: (App.settings.catalogNovel || "anilist") !== "none"
+        && (App.settings.catalogNovel !== "mal" || Trackers.malAvailable)
+    readonly property string mode: App.settings.novelSource === "local" ? "local"
+        : App.settings.novelSearch === "global" || App.settings.novelSearch === "picked" ? App.settings.novelSearch
+        : catalogueOn ? "catalogue" : "global"
+    readonly property var pickable: allSources.filter(s => s.enabled && s.searchable && s.key !== "local")
+    readonly property var picks: (App.settings.novelSearchPicks || []).filter(k => pickable.some(s => s.key === k))
+    readonly property var pickedRows: picks.map(k => pickable.find(s => s.key === k))
+    readonly property string source: mode === "local" ? "local"
+        : mode === "picked" ? (picks.length === 1 ? picks[0] : picks.length ? "pick:" + picks.join(",") : "")
+        : "all"
+    readonly property bool multiResults: !!found && !catalogResults && source !== "local" && !(mode === "picked" && picks.length === 1)
     property var searchTask: null
     // The results so far: sources answer one by one, so the grid fills
     // while the slower ones are still searching.
@@ -17,9 +31,8 @@ Item {
     property var discoverTask: Novels.discover()
     // "All sources" searches the chosen novel catalogue, then finds the pick
     // on a source.
-    readonly property bool useCatalog: source === "all" && (App.settings.catalogNovel || "anilist") !== "none"
-        && (App.settings.catalogNovel !== "mal" || Trackers.malAvailable)
-    property var feedsTask: useCatalog ? Novels.catalogFeeds(App.settings.showNsfwSources === true) : null
+    readonly property bool useCatalog: mode === "catalogue"
+    property var feedsTask: catalogueOn ? Novels.catalogFeeds(App.settings.showNsfwSources === true) : null
     readonly property var feeds: feedsTask && feedsTask.ok ? feedsTask.result : ({ shelves: [] })
     readonly property string catalogLabel: feedsTask && feedsTask.ok && feedsTask.result.label ? feedsTask.result.label : "AniList"
     property bool catalogFailed: false
@@ -39,7 +52,35 @@ Item {
         editing: page.editing
         defaults: ["recent", "continue", "saved", "trending", "popular", "top", "newest", "completed", "lightnovels"]
     }
-    Component.onCompleted: if (source === "local") run("")
+    Component.onCompleted: {
+        // Before 3.0 one source was picked with novelSource: now Selected.
+        const old = App.settings.novelSource
+        if (old && old !== "all" && old !== "local") {
+            App.setSetting("novelSearchPicks", [old])
+            App.setSetting("novelSearch", "picked")
+            App.setSetting("novelSource", "all")
+        }
+        if (source === "local") run("")
+    }
+    function choose(m) {
+        App.setSetting("novelSource", m === "local" ? "local" : "all")
+        if (m !== "local") App.setSetting("novelSearch", m)
+        if (m === "picked" && page.picks.length === 0) pickSheet.start(page.pickable, [])
+        Qt.callLater(() => page.run(field.text))
+    }
+    SourcePickSheet {
+        id: pickSheet
+        onChosen: (keys) => {
+            App.setSetting("novelSearchPicks", keys)
+            App.setSetting("novelSource", "all")
+            App.setSetting("novelSearch", "picked")
+            Qt.callLater(() => page.run(field.text))
+        }
+    }
+    function openSource(key) {
+        const s = page.allSources.find(x => x.key === key)
+        if (s && s.canBrowse && String(key).startsWith("lnreader:")) Router.openSource(key, page.query ? "search" : "", page.query)
+    }
     readonly property var allSources: { App.dependOn(Extensions.novelPackInstalled, Extensions.revision); return Novels.sources() }
     // Each source's entry in the running search, by key, for the chips.
     readonly property var providerMap: {
@@ -92,7 +133,7 @@ Item {
         // A pasted book link goes to the sources, which open it.
         const link = /^https?:\/\//.test(query)
         searchTask = query.length > 0 && useCatalog && !link ? Novels.catalog(query)
-            : query.length > 0 || source === "local" ? Novels.search(query, source) : null
+            : (query.length > 0 && source !== "") || source === "local" ? Novels.search(query, source) : null
         flick.scrollTo(0)
     }
 
@@ -150,7 +191,9 @@ Item {
                     x: Theme.gutter
                     width: Math.min(parent.width - 2 * Theme.gutter, 760)
                     large: true
-                    placeholderText: qsTr("Search by title, or paste a book link")
+                    placeholderText: page.mode === "catalogue" ? qsTr("Search %1, or paste a book link").arg(page.catalogLabel)
+                        : page.mode === "local" ? qsTr("Search this device")
+                        : page.mode === "picked" ? qsTr("Search your selected sources") : qsTr("Search every source")
                     onSubmitted: (text) => page.run(text)
                     onTextChanged: if (text.length === 0 && page.query.length > 0) page.run("")
                 }
@@ -158,34 +201,16 @@ Item {
             PageSection {
                 arranger: topLayout
                 key: "sources"
-                label: qsTr("Source chips")
-                Column {
-                    width: parent.width
-                    spacing: 10
-                    Select {
-                        visible: page.moreSources.length > 0
-                        x: Theme.gutter
-                        implicitWidth: 220
-                        model: [{ value: "", label: qsTr("More sources (") + page.moreSources.length + ")" }]
-                            .concat(page.moreSources.map(x => ({ value: x.key, label: x.label + (x.language && x.language !== "en" ? " · " + x.language : "") })))
-                        value: page.moreSources.some(x => x.key === page.source) ? page.source : ""
-                        onPicked: (v) => {
-                            if (!v) return
-                            page.source = v
-                            if (page.searching) page.run(page.query)
-                        }
-                    }
-                    SourceChips {
-                        sources: page.sources
-                        current: page.source
-                        providers: page.providerMap
-                        showLanguage: false
-                        onPicked: (key) => {
-                            page.source = key
-                            App.setSetting("novelSource", key)
-                            if (key === "all" || page.searching || key === "local") page.run(page.query)
-                        }
-                    }
+                label: qsTr("Where to search")
+                SearchScope {
+                    catalogLabel: page.catalogueOn ? page.catalogLabel : ""
+                    mode: page.mode
+                    offersLocal: true
+                    picked: page.pickedRows
+                    providers: page.providerMap
+                    onChose: (m) => page.choose(m)
+                    onEditPicks: pickSheet.start(page.pickable, page.picks)
+                    onOpenSource: (key) => page.openSource(key)
                 }
             }
 
@@ -195,7 +220,7 @@ Item {
                 spacing: 18
                 Text {
                     x: Theme.gutter
-                    visible: !!page.found
+                    visible: !!page.found && !page.multiResults
                     text: !page.found ? ""
                         : page.browsingLocal ? page.found.books.length + qsTr(" on this device")
                         : page.catalogResults ? qsTr("%1 titles for “%2” from %3's catalogue").arg(page.found.books.length).arg(page.query).arg(page.catalogLabel)
@@ -210,8 +235,9 @@ Item {
                     x: Theme.gutter
                     width: parent.width - 2 * Theme.gutter
                     spacing: 8
+                    visible: !page.multiResults
                     Repeater {
-                        model: page.found ? page.found.providers.filter(p => p.verifyUrl) : []
+                        model: page.found && !page.multiResults ? page.found.providers.filter(p => p.verifyUrl) : []
                         ScButton {
                             required property var modelData
                             compact: true
@@ -222,8 +248,19 @@ Item {
                     }
                 }
 
+                SourceResults {
+                    visible: page.multiResults
+                    found: page.multiResults ? page.found : null
+                    itemsKey: "books"
+                    loading: !!page.searchTask && page.searchTask.loading
+                    subtitleFor: (it) => it.author || ""
+                    canOpen: (key) => String(key).startsWith("lnreader:")
+                    onOpened: (it, cover) => Router.openSeries(it, cover)
+                    onOpenSource: (key) => page.openSource(key)
+                }
                 CoverGrid {
-                    items: page.found ? page.found.books : []
+                    visible: !page.multiResults
+                    items: page.found && !page.multiResults ? page.found.books : []
                     subtitleFor: (it) => it.catalog
                         ? [it.type, it.status, it.year > 0 ? String(it.year) : ""].filter(s => s).join(" · ")
                         : it.sourceLabel + (it.author ? " · " + it.author : "")
@@ -291,7 +328,7 @@ Item {
                     }
                 }
                 Repeater {
-                    model: page.useCatalog ? page.feeds.shelves : []
+                    model: page.catalogueOn ? page.feeds.shelves : []
                     PageSection {
                         id: feed
                         required property var modelData
@@ -314,7 +351,7 @@ Item {
                     }
                 }
                 Shelf {
-                    visible: page.useCatalog && page.feedsTask !== null && !page.feedsTask.ok
+                    visible: page.catalogueOn && page.feedsTask !== null && !page.feedsTask.ok
                     title: qsTr("Trending this week")
                     loading: page.feedsTask ? page.feedsTask.loading : false
                     error: page.feedsTask && !page.feedsTask.loading ? page.feedsTask.error : ""

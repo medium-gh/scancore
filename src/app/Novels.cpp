@@ -194,7 +194,7 @@ Task *Novels::resolve(const QVariantMap &item, const QString &scope) {
                             s->config().enabled && s->config().searchable && s->key() != QLatin1String("local") &&
                                 !s->config().options.value("extended").toBool()))
                 sources.append(s);
-        if (sources.isEmpty() && !scope.isEmpty() && scope != QLatin1String("extensions"))
+        if (sources.isEmpty() && !scope.isEmpty() && scope != QLatin1String("extensions") && !scope.startsWith(QLatin1String("with:")))
             throw Error(QStringLiteral("That source is unavailable."));
         // Matches show as sources answer, not after the slowest.
         const auto report = [](const QVariantList &sofar) {
@@ -217,11 +217,19 @@ Task *Novels::search(const QString &query, const QString &only) {
                 const auto book = source->book(query, chapters);
                 return QVariantMap{{"books", QVariantList{bookMap(book, source->label())}}, {"providers", QVariantList()}};
             }
+        // "pick:key,key": the sources chosen for a selective search.
+        const bool picked = only.startsWith(QLatin1String("pick:"));
+        const auto pickedList = picked ? only.mid(5).split(QLatin1Char(','), Qt::SkipEmptyParts) : QStringList();
+        const QSet<QString> pickedKeys(pickedList.begin(), pickedList.end());
         QList<std::shared_ptr<Source>> selected;
         for (const auto &s : Registry::all())
             if (s->config().enabled && s->config().searchable &&
-                (only == QLatin1String("all") ? !s->config().options.value("extended").toBool() : s->key() == only))
+                (only == QLatin1String("all") ? !s->config().options.value("extended").toBool()
+                 : picked                     ? pickedKeys.contains(s->key())
+                                              : s->key() == only))
                 selected.append(s);
+        if (selected.isEmpty() && picked)
+            throw Error(QStringLiteral("None of the sources you chose is on. Choose others, or switch them on in Extensions."));
         QList<std::function<QList<Book>()>> jobs;
         for (const auto &s : selected)
             jobs.append([s, query] { return s->search(query); });

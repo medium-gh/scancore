@@ -61,7 +61,10 @@ Item {
         reload()
     }
 
-    Component.onCompleted: reload()
+    Component.onCompleted: {
+        if (query) field.text = query
+        reload()
+    }
     Connections {
         target: page.filtersTask
         function onFinished(list) {

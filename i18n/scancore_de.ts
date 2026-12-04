@@ -925,6 +925,26 @@
             <source>Genres</source>
             <translation>Genres</translation>
         </message>
+        <message>
+            <source>Search AniList</source>
+            <translation>AniList durchsuchen</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Deine gewählten Quellen durchsuchen</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Alle Quellen durchsuchen</translation>
+        </message>
+        <message>
+            <source>No anime sources yet</source>
+            <translation>Noch keine Anime-Quellen</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>Erweiterungen</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -2811,6 +2831,26 @@
             <source>See all</source>
             <translation>Alle ansehen</translation>
         </message>
+        <message>
+            <source>Search %1</source>
+            <translation>%1 durchsuchen</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>Dieses Gerät durchsuchen</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Deine gewählten Quellen durchsuchen</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Alle Quellen durchsuchen</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>Wo suchen</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -4241,6 +4281,14 @@
         <message>
             <source>Browse</source>
             <translation>Entdecken</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>Updates</translation>
+        </message>
+        <message>
+            <source>Errors</source>
+            <translation>Fehler</translation>
         </message>
     </context>
     <context>
@@ -7480,6 +7528,26 @@
             <source>See all</source>
             <translation>Alle ansehen</translation>
         </message>
+        <message>
+            <source>Search %1, or paste a book link</source>
+            <translation>%1 durchsuchen oder Buch-Link einfügen</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>Dieses Gerät durchsuchen</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Deine gewählten Quellen durchsuchen</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Alle Quellen durchsuchen</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>Wo suchen</translation>
+        </message>
     </context>
     <context>
         <name>NowPlayingPage</name>
@@ -8181,6 +8249,62 @@
         <message>
             <source>Classic</source>
             <translation>Klassisch</translation>
+        </message>
+        <message>
+            <source>Progress on every device</source>
+            <translation>Fortschritt auf jedem Gerät</translation>
+        </message>
+        <message>
+            <source>Pick up on your phone where the laptop left off.</source>
+            <translation>Mach auf dem Handy weiter, wo du am Laptop aufgehört hast.</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Freunde</translation>
+        </message>
+        <message>
+            <source>See what they read and watch.</source>
+            <translation>Sieh, was sie lesen und schauen.</translation>
+        </message>
+        <message>
+            <source>Shared lists</source>
+            <translation>Geteilte Listen</translation>
+        </message>
+        <message>
+            <source>Make lists others can follow.</source>
+            <translation>Erstelle Listen, denen andere folgen können.</translation>
+        </message>
+        <message>
+            <source>Comments and reactions</source>
+            <translation>Kommentare und Reaktionen</translation>
+        </message>
+        <message>
+            <source>On chapters, episodes and pages.</source>
+            <translation>Zu Kapiteln, Folgen und Seiten.</translation>
+        </message>
+        <message>
+            <source>Your library, everywhere</source>
+            <translation>Deine Bibliothek, überall</translation>
+        </message>
+        <message>
+            <source>Your library and progress sync from now on.</source>
+            <translation>Deine Bibliothek und dein Fortschritt werden ab jetzt synchronisiert.</translation>
+        </message>
+        <message>
+            <source>A free scancore.onl account keeps everything in step. Skip it if you like; you can sign in later in Settings.</source>
+            <translation>Ein kostenloses scancore.onl-Konto hält alles auf dem gleichen Stand. Du kannst es überspringen und dich später in den Einstellungen anmelden.</translation>
+        </message>
+        <message>
+            <source>Syncing</source>
+            <translation>Wird synchronisiert</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>Konto</translation>
+        </message>
+        <message>
+            <source>Not signed in</source>
+            <translation>Nicht angemeldet</translation>
         </message>
     </context>
     <context>
@@ -11040,6 +11164,14 @@
             <source>Retro</source>
             <translation>Retro</translation>
         </message>
+        <message>
+            <source>Sign in or create an account</source>
+            <translation>Anmelden oder Konto erstellen</translation>
+        </message>
+        <message>
+            <source>Sync, friends and shared lists</source>
+            <translation>Sync, Freunde und geteilte Listen</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -11619,6 +11751,34 @@
         <message>
             <source>Unpin</source>
             <translation>Lösen</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>Suchen</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>Anime</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>Global</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>Auswahl</translation>
+        </message>
+        <message>
+            <source>Results from several sources</source>
+            <translation>Ergebnisse aus mehreren Quellen</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>Eine Reihe pro Quelle</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>Alle in einem Raster</translation>
         </message>
     </context>
     <context>
@@ -14341,6 +14501,119 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>Nochmal klicken, um es auszuschließen</translation>
+        </message>
+    </context>
+    <context>
+        <name>SearchScope</name>
+        <message>
+            <source>Global</source>
+            <translation>Global</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>Auswahl</translation>
+        </message>
+        <message>
+            <source>On this device</source>
+            <translation>Auf diesem Gerät</translation>
+        </message>
+        <message>
+            <source>Choose sources</source>
+            <translation>Quellen wählen</translation>
+        </message>
+        <message>
+            <source>Edit</source>
+            <translation>Bearbeiten</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourcePickSheet</name>
+        <message>
+            <source>Pinned</source>
+            <translation>Angeheftet</translation>
+        </message>
+        <message>
+            <source>Other</source>
+            <translation>Andere</translation>
+        </message>
+        <message>
+            <source>Sources to search</source>
+            <translation>Zu durchsuchende Quellen</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Schließen</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Quelle suchen</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Alle</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Keiner</translation>
+        </message>
+        <message>
+            <source>No source matches.</source>
+            <translation>Keine Quelle passt.</translation>
+        </message>
+        <message>
+            <source>No sources are on yet. Add some under Extensions.</source>
+            <translation>Noch keine Quelle ist an. Füge welche unter Erweiterungen hinzu.</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Abbrechen</translation>
+        </message>
+        <message>
+            <source>Search 1 source</source>
+            <translation>1 Quelle durchsuchen</translation>
+        </message>
+        <message>
+            <source>Search %1 sources</source>
+            <translation>%1 Quellen durchsuchen</translation>
+        </message>
+        <message>
+            <source>Pick a source</source>
+            <translation>Wähle eine Quelle</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceResults</name>
+        <message>
+            <source>1 source</source>
+            <translation>1 Quelle</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 Quellen</translation>
+        </message>
+        <message>
+            <source>(%1 searching)</source>
+            <translation>(%1 suchen noch)</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>Eine Reihe pro Quelle</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>Alle in einem Raster</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Mehr</translation>
+        </message>
+        <message>
+            <source>unavailable</source>
+            <translation>nicht erreichbar</translation>
+        </message>
+        <message>
+            <source>Pass the site&apos;s browser check</source>
+            <translation>Die Browser-Prüfung der Seite bestehen</translation>
         </message>
     </context>
 </TS>

@@ -72,6 +72,22 @@ Dialog {
                         : extensionList
     }
 
+    // The extensions asked beside the built-in sources, without a tap:
+    // pinned ones, those picked here before, then a few in the content
+    // language; eight at most, so one tap does not ask every site (a broken
+    // one is left out).
+    function helperScope() {
+        const recentKeys = recent()
+        const rows = []
+        for (const ext of Extensions.installed(novel ? "lnreader" : "mihon"))
+            for (const s of ext.sources || [])
+                if (s.enabled && !s.blocked && !s.error)
+                    rows.push({ key: s.key, recent: recentKeys.indexOf(s.key),
+                                rank: s.pinned ? 0 : recentKeys.indexOf(s.key) >= 0 ? 1 : s.preferred ? 2 : 3 })
+        rows.sort((a, b) => a.rank - b.rank || (a.recent < 0 ? 99 : a.recent) - (b.recent < 0 ? 99 : b.recent))
+        return "with:" + rows.filter(r => r.rank < 3).slice(0, 8).map(r => r.key).join(",")
+    }
+
     function start(entry, onlyExtensions) {
         item = entry
         language = ""
@@ -85,7 +101,7 @@ Dialog {
             mode = "pick"
         } else {
             mode = "sources"
-            sourcesTask = entry.media === "novel" ? Novels.resolve(entry) : Comics.resolve(entry)
+            sourcesTask = entry.media === "novel" ? Novels.resolve(entry, helperScope()) : Comics.resolve(entry, "", helperScope())
             task = sourcesTask
         }
         open()
@@ -118,7 +134,7 @@ Dialog {
     function lookIn(code) {
         language = code
         choosing = false
-        sourcesTask = Comics.resolve(item, code)
+        sourcesTask = Comics.resolve(item, code, helperScope())
         task = sourcesTask
     }
 

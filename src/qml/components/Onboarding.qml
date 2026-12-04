@@ -3,21 +3,22 @@ import QtQuick.Controls.Basic
 import QtQuick.Dialogs
 import Scancore
 
-// First-run welcome, six steps:
+// First-run welcome, seven steps:
 //   start   the opening (covers drifting behind the mark), then what the
 //           reader reads and watches;
 //   coming  coming from Mihon, Tachiyomi, Komikku, Aniyomi or LNReader:
 //           the backup, the downloads folder and the extensions at once;
 //   look    layout, theme, accent and glass beside a live preview;
 //   reader  a sample chapter to try the reading mode and progress bar on;
-//   extras  trackers, the scancore.onl account and notifications;
+//   account the scancore.onl account, a step of its own (optional: Skip);
+//   extras  trackers and notifications;
 //   done    what was chosen, with ways back, and where to go first.
 // Swipe, the dots, the arrow keys and Back move between steps; a TV's
 // D-pad moves between controls. Settings can show it again.
 Rectangle {
     id: root
     property int step: Math.max(0, Math.min(steps - 1, App.startAction.onboardingStep || 0))
-    readonly property var stepKeys: ["start", "coming", "look", "reader", "extras", "done"]
+    readonly property var stepKeys: ["start", "coming", "look", "reader", "account", "extras", "done"]
     readonly property int steps: stepKeys.length
     signal finished()
 
@@ -290,7 +291,7 @@ Rectangle {
                 visible: active && (Motion.reduced ? opacity > 0.01 : Math.abs(x) < stage.width)
                 enabled: current
                 sourceComponent: ({ start: startStep, coming: comingStep, look: lookStep, reader: readerStep,
-                                    extras: extrasStep, done: doneStep })[modelData]
+                                    account: accountStep, extras: extrasStep, done: doneStep })[modelData]
                 // Slides with the finger and settles; reduce motion fades.
                 x: Motion.reduced ? 0 : (index - root.step) * stage.width + stage.pull
                 opacity: Motion.reduced ? (current ? 1 : 0) : 1
@@ -340,6 +341,7 @@ Rectangle {
         opacity: root.settled ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Motion.slow } }
         readonly property string nextLabel: root.step === 1 && !root.from ? (Theme.retro ? qsTr("not now") : qsTr("Not now"))
+            : root.stepKeys[root.step] === "account" && !Account.signedIn ? (Theme.retro ? qsTr("skip") : qsTr("Skip for now"))
             : Theme.retro ? qsTr("next") : qsTr("Continue")
 
         Rectangle {
@@ -1136,14 +1138,245 @@ Rectangle {
         }
     }
 
-    // ------------------------------------------------------------ 5. extras
+    // ------------------------------------------------------------ 5. account
+    // The scancore.onl account, on a step of its own: what it gives beside
+    // a picture of it, and the form right there. Skipping is one tap, and
+    // everything works without it.
+    Component {
+        id: accountStep
+        Page {
+            id: account
+            columnWidth: Math.min(root.columnWidth, 1000)
+            readonly property var perks: [
+                { icon: "refresh-cw", title: qsTr("Progress on every device"), body: qsTr("Pick up on your phone where the laptop left off.") },
+                { icon: "users", title: qsTr("Friends"), body: qsTr("See what they read and watch.") },
+                { icon: "list-checks", title: qsTr("Shared lists"), body: qsTr("Make lists others can follow.") },
+                { icon: "message-circle", title: qsTr("Comments and reactions"), body: qsTr("On chapters, episodes and pages.") }
+            ]
+            // A sign in carries on to the next step by itself.
+            Timer { id: onward; interval: 1100; onTriggered: if (root.stepKeys[root.step] === "account") root.go(root.step + 1) }
+            Connections {
+                target: Account
+                function onChanged() { if (Account.signedIn && root.stepKeys[root.step] === "account") onward.restart() }
+            }
+
+            Heading {
+                width: parent.width
+                kicker: qsTr("Optional")
+                title: Account.signedIn ? qsTr("You're signed in") : qsTr("Your library, everywhere")
+                body: Account.signedIn ? qsTr("Your library and progress sync from now on.")
+                    : qsTr("A free scancore.onl account keeps everything in step. Skip it if you like; you can sign in later in Settings.")
+            }
+
+            Grid {
+                id: accountGrid
+                width: parent.width
+                columns: root.wide ? 2 : 1
+                columnSpacing: 32
+                rowSpacing: 24
+                readonly property real cell: (width - (columns - 1) * columnSpacing) / columns
+
+                // What it gives: the devices in step, then each perk.
+                Column {
+                    width: accountGrid.cell
+                    spacing: 20
+                    Item {
+                        id: devices
+                        width: parent.width
+                        height: root.wide ? 210 : (root.low ? 0 : 150)
+                        visible: height > 0
+                        // A laptop and a phone showing the same covers, and the
+                        // sync between them.
+                        Rectangle {
+                            id: laptop
+                            width: Math.min(parent.width * 0.68, 300)
+                            height: width * 0.62
+                            x: parent.width / 2 - width * 0.62
+                            anchors.verticalCenter: parent.verticalCenter
+                            radius: Theme.retro ? 0 : 12
+                            color: Theme.surface
+                            border.width: 1
+                            border.color: Theme.borderStrong
+                            Row {
+                                anchors.centerIn: parent
+                                spacing: 8
+                                Repeater {
+                                    model: 3
+                                    WelcomeArt {
+                                        required property int index
+                                        width: (laptop.width - 56) / 3
+                                        height: width * 1.45
+                                        seed: 11 + index
+                                        source: coverSource.pick(11 + index)
+                                    }
+                                }
+                            }
+                        }
+                        Rectangle {
+                            id: phone
+                            width: laptop.width * 0.34
+                            height: width * 2.05
+                            x: laptop.x + laptop.width - width * 0.45
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: height * 0.08
+                            radius: Theme.retro ? 0 : width * 0.16
+                            color: Theme.base
+                            border.width: 2
+                            border.color: Theme.borderStrong
+                            WelcomeArt {
+                                anchors.fill: parent
+                                anchors.margins: 6
+                                corner: Theme.retro ? 0 : phone.radius - 6
+                                seed: 12
+                                source: coverSource.pick(12)
+                            }
+                            // Where you were, on the other device too.
+                            Rectangle {
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 14
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                width: parent.width - 24
+                                height: 4
+                                radius: 2
+                                color: Theme.alpha("#ffffff", 0.35)
+                                Rectangle { width: parent.width * 0.62; height: parent.height; radius: 2; color: Theme.accent }
+                            }
+                        }
+                        Rectangle {
+                            width: 40; height: 40; radius: Theme.retro ? 0 : 20
+                            x: phone.x - width * 0.7
+                            y: laptop.y - height * 0.35
+                            color: Theme.retro ? Theme.tile : Theme.accent
+                            Icon {
+                                anchors.centerIn: parent
+                                name: Account.signedIn ? "check" : "refresh-cw"
+                                size: 18
+                                color: Theme.retro ? Theme.tileInk : Theme.accentInk
+                                RotationAnimation on rotation {
+                                    running: !Account.signedIn && !Motion.reduced && root.stepKeys[root.step] === "account"
+                                    loops: Animation.Infinite
+                                    from: 0; to: 360; duration: 6000
+                                }
+                            }
+                        }
+                    }
+                    Grid {
+                        id: perkGrid
+                        width: parent.width
+                        columns: width >= 420 ? 2 : 1
+                        columnSpacing: 16
+                        rowSpacing: 14
+                        Repeater {
+                            model: account.perks
+                            Row {
+                                required property var modelData
+                                width: (perkGrid.width - (perkGrid.columns - 1) * perkGrid.columnSpacing) / perkGrid.columns
+                                spacing: 12
+                                Rectangle {
+                                    width: 36; height: 36; radius: Theme.retro ? 0 : 10
+                                    color: Theme.retro ? Theme.tile : Theme.alpha(Theme.accent, 0.14)
+                                    Icon { anchors.centerIn: parent; name: modelData.icon; size: 17; color: Theme.retro ? Theme.tileInk : Theme.accent }
+                                }
+                                Column {
+                                    width: parent.width - 48
+                                    spacing: 2
+                                    Text {
+                                        width: parent.width
+                                        text: modelData.title
+                                        color: Theme.text
+                                        font.family: Theme.fontSans
+                                        font.pixelSize: Theme.textMd
+                                        font.weight: Font.DemiBold
+                                        wrapMode: Text.Wrap
+                                    }
+                                    Text {
+                                        width: parent.width
+                                        text: modelData.body
+                                        color: Theme.textMuted
+                                        font.family: Theme.fontSans
+                                        font.pixelSize: Theme.textSm
+                                        wrapMode: Text.Wrap
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // The form, or who is signed in.
+                Rectangle {
+                    width: accountGrid.cell
+                    implicitHeight: formColumn.implicitHeight + 48
+                    height: implicitHeight
+                    radius: Theme.retro ? 0 : Theme.radiusXl
+                    color: Theme.retro ? Theme.surface2 : Theme.surface
+                    border.width: Theme.retro ? 0 : 1
+                    border.color: Theme.border
+                    Column {
+                        id: formColumn
+                        x: 24
+                        y: 24
+                        width: parent.width - 48
+                        spacing: 16
+                        AuthForm {
+                            visible: !Account.signedIn
+                            width: parent.width
+                        }
+                        Row {
+                            visible: Account.signedIn
+                            width: parent.width
+                            spacing: 14
+                            Rectangle {
+                                width: 52; height: 52; radius: Theme.retro ? 0 : 26
+                                color: Theme.retro ? Theme.tile : Theme.accent
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: String(Account.user.username || Account.user.email || "?").charAt(0).toUpperCase()
+                                    color: Theme.retro ? Theme.tileInk : Theme.accentInk
+                                    font.family: Theme.fontDisplay
+                                    font.pixelSize: 22
+                                    font.weight: Font.Bold
+                                }
+                            }
+                            Column {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 66
+                                spacing: 2
+                                Text {
+                                    width: parent.width
+                                    text: Account.user.username || Account.user.email || ""
+                                    elide: Text.ElideRight
+                                    color: Theme.text
+                                    font.family: Theme.fontDisplay
+                                    font.pixelSize: Theme.textLg
+                                    font.weight: Font.DemiBold
+                                }
+                                Row {
+                                    spacing: 6
+                                    Icon { anchors.verticalCenter: parent.verticalCenter; name: "check"; size: 14; color: Theme.success }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: qsTr("Syncing")
+                                        color: Theme.textMuted
+                                        font.family: Theme.fontSans
+                                        font.pixelSize: Theme.textSm
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ 6. extras
     Component {
         id: extrasStep
         Page {
             id: extras
             readonly property var trackers: Trackers.services.filter(t => ["anilist", "mal", "comick"].indexOf(t.key) >= 0)
             readonly property bool allowed: { App.dependOn(Qt.application.state); return Notifications.systemAllowed() }
-            property bool signingIn: false
             Heading {
                 width: parent.width
                 kicker: qsTr("Optional")
@@ -1153,7 +1386,7 @@ Rectangle {
             Grid {
                 id: cards
                 width: parent.width
-                columns: root.wide ? 3 : 1
+                columns: root.wide ? 2 : 1
                 columnSpacing: 16
                 rowSpacing: 16
                 readonly property real cell: (width - (columns - 1) * columnSpacing) / columns
@@ -1187,28 +1420,6 @@ Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 service: modelData.service
                             }
-                        }
-                    }
-                }
-                Card {
-                    width: cards.cell
-                    iconName: "cloud"
-                    title: Account.signedIn ? qsTr("You're signed in") : qsTr("A scancore.onl account")
-                    body: Account.signedIn ? qsTr("Signed in as %1. Your library and progress sync.").arg(Account.user.username || Account.user.email)
-                        : qsTr("Your progress on every device, friends, shared lists and reactions. Everything works without one too.")
-                    ScButton {
-                        visible: !Account.signedIn && !extras.signingIn
-                        variant: "primary"
-                        iconName: "user"
-                        text: qsTr("Sign in or create one")
-                        onClicked: extras.signingIn = true
-                    }
-                    Loader {
-                        width: parent.width
-                        active: extras.signingIn && !Account.signedIn
-                        visible: active
-                        sourceComponent: AuthForm {
-                            onDone: extras.signingIn = false
                         }
                     }
                 }
@@ -1268,7 +1479,7 @@ Rectangle {
         }
     }
 
-    // ------------------------------------------------------------ 6. done
+    // ------------------------------------------------------------ 7. done
     Component {
         id: doneStep
         Page {
@@ -1305,8 +1516,10 @@ Rectangle {
                           value: [App.settings.readerMode === "paged" ? qsTr("Pages") : qsTr("Vertical strip"),
                                   App.settings.readerProgressBar === false ? qsTr("No progress bar")
                                   : ({ segments: qsTr("Pages bar"), line: qsTr("Line"), floating: qsTr("Floating bar") })[App.settings.readerProgressLook || "segments"] || ""].join(" · ") },
-                        { step: 4, icon: "sparkles", label: qsTr("Extras"),
-                          value: [Account.signedIn ? qsTr("Signed in") : "", done.connected.length ? done.connected.join(", ") : "",
+                        { step: 4, icon: "user", label: qsTr("Account"),
+                          value: Account.signedIn ? (Account.user.username || Account.user.email || qsTr("Signed in")) : qsTr("Not signed in") },
+                        { step: 5, icon: "sparkles", label: qsTr("Extras"),
+                          value: [done.connected.length ? done.connected.join(", ") : "",
                                   App.settings.notifyUpdates !== false ? qsTr("Notifications on") : qsTr("Notifications off")].filter(s => s).join(" · ") }]
                     AbstractButton {
                         id: answer

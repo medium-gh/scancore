@@ -925,6 +925,26 @@
             <source>Genres</source>
             <translation>Türler</translation>
         </message>
+        <message>
+            <source>Search AniList</source>
+            <translation>AniList&apos;te ara</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Seçtiğin kaynaklarda ara</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Tüm kaynaklarda ara</translation>
+        </message>
+        <message>
+            <source>No anime sources yet</source>
+            <translation>Henüz anime kaynağı yok</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>Eklentiler</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -2811,6 +2831,26 @@
             <source>See all</source>
             <translation>Tümünü gör</translation>
         </message>
+        <message>
+            <source>Search %1</source>
+            <translation>%1 içinde ara</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>Bu cihazda ara</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Seçtiğin kaynaklarda ara</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Tüm kaynaklarda ara</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>Nerede aranacak</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -4241,6 +4281,14 @@
         <message>
             <source>Browse</source>
             <translation>Keşfet</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>Güncellemeler</translation>
+        </message>
+        <message>
+            <source>Errors</source>
+            <translation>Hatalar</translation>
         </message>
     </context>
     <context>
@@ -7480,6 +7528,26 @@
             <source>See all</source>
             <translation>Tümünü gör</translation>
         </message>
+        <message>
+            <source>Search %1, or paste a book link</source>
+            <translation>%1 içinde ara veya kitap bağlantısı yapıştır</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>Bu cihazda ara</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Seçtiğin kaynaklarda ara</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Tüm kaynaklarda ara</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>Nerede aranacak</translation>
+        </message>
     </context>
     <context>
         <name>NowPlayingPage</name>
@@ -8181,6 +8249,62 @@
         <message>
             <source>Classic</source>
             <translation>Klasik</translation>
+        </message>
+        <message>
+            <source>Progress on every device</source>
+            <translation>Her cihazda ilerlemen</translation>
+        </message>
+        <message>
+            <source>Pick up on your phone where the laptop left off.</source>
+            <translation>Dizüstünde kaldığın yerden telefonda devam et.</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Arkadaşlar</translation>
+        </message>
+        <message>
+            <source>See what they read and watch.</source>
+            <translation>Ne okuyup izlediklerini gör.</translation>
+        </message>
+        <message>
+            <source>Shared lists</source>
+            <translation>Paylaşılan listeler</translation>
+        </message>
+        <message>
+            <source>Make lists others can follow.</source>
+            <translation>Başkalarının takip edebileceği listeler oluştur.</translation>
+        </message>
+        <message>
+            <source>Comments and reactions</source>
+            <translation>Yorumlar ve tepkiler</translation>
+        </message>
+        <message>
+            <source>On chapters, episodes and pages.</source>
+            <translation>Bölümlerde, kısımlarda ve sayfalarda.</translation>
+        </message>
+        <message>
+            <source>Your library, everywhere</source>
+            <translation>Kütüphanen her yerde</translation>
+        </message>
+        <message>
+            <source>Your library and progress sync from now on.</source>
+            <translation>Kütüphanen ve ilerlemen artık eşitleniyor.</translation>
+        </message>
+        <message>
+            <source>A free scancore.onl account keeps everything in step. Skip it if you like; you can sign in later in Settings.</source>
+            <translation>Ücretsiz bir scancore.onl hesabı her şeyi aynı tutar. İstersen atla; daha sonra Ayarlar&apos;dan giriş yapabilirsin.</translation>
+        </message>
+        <message>
+            <source>Syncing</source>
+            <translation>Eşitleniyor</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>Hesap</translation>
+        </message>
+        <message>
+            <source>Not signed in</source>
+            <translation>Giriş yapılmadı</translation>
         </message>
     </context>
     <context>
@@ -11040,6 +11164,14 @@
             <source>Retro</source>
             <translation>Retro</translation>
         </message>
+        <message>
+            <source>Sign in or create an account</source>
+            <translation>Giriş yap veya hesap oluştur</translation>
+        </message>
+        <message>
+            <source>Sync, friends and shared lists</source>
+            <translation>Eşitleme, arkadaşlar ve ortak listeler</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -11619,6 +11751,34 @@
         <message>
             <source>Unpin</source>
             <translation>Sabitlemeyi kaldır</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>Ara</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>Anime</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>Genel</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>Seçili</translation>
+        </message>
+        <message>
+            <source>Results from several sources</source>
+            <translation>Birden çok kaynaktan sonuçlar</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>Kaynak başına bir satır</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>Hepsi tek ızgarada</translation>
         </message>
     </context>
     <context>
@@ -14341,6 +14501,119 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>Hariç tutmak için tekrar tıkla</translation>
+        </message>
+    </context>
+    <context>
+        <name>SearchScope</name>
+        <message>
+            <source>Global</source>
+            <translation>Genel</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>Seçili</translation>
+        </message>
+        <message>
+            <source>On this device</source>
+            <translation>Bu cihazda</translation>
+        </message>
+        <message>
+            <source>Choose sources</source>
+            <translation>Kaynak seç</translation>
+        </message>
+        <message>
+            <source>Edit</source>
+            <translation>Düzenle</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourcePickSheet</name>
+        <message>
+            <source>Pinned</source>
+            <translation>Sabitlenenler</translation>
+        </message>
+        <message>
+            <source>Other</source>
+            <translation>Diğer</translation>
+        </message>
+        <message>
+            <source>Sources to search</source>
+            <translation>Aranacak kaynaklar</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Kapat</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Kaynak bul</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Tümü</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Yok</translation>
+        </message>
+        <message>
+            <source>No source matches.</source>
+            <translation>Eşleşen kaynak yok.</translation>
+        </message>
+        <message>
+            <source>No sources are on yet. Add some under Extensions.</source>
+            <translation>Henüz açık kaynak yok. Eklentiler&apos;den ekle.</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>İptal</translation>
+        </message>
+        <message>
+            <source>Search 1 source</source>
+            <translation>1 kaynakta ara</translation>
+        </message>
+        <message>
+            <source>Search %1 sources</source>
+            <translation>%1 kaynakta ara</translation>
+        </message>
+        <message>
+            <source>Pick a source</source>
+            <translation>Bir kaynak seç</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceResults</name>
+        <message>
+            <source>1 source</source>
+            <translation>1 kaynak</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 kaynak</translation>
+        </message>
+        <message>
+            <source>(%1 searching)</source>
+            <translation>(%1 arıyor)</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>Kaynak başına bir satır</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>Hepsi tek ızgarada</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Diğer</translation>
+        </message>
+        <message>
+            <source>unavailable</source>
+            <translation>kullanılamıyor</translation>
+        </message>
+        <message>
+            <source>Pass the site&apos;s browser check</source>
+            <translation>Sitenin tarayıcı kontrolünden geç</translation>
         </message>
     </context>
 </TS>

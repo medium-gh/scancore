@@ -26,6 +26,8 @@
 #include "StartProgram.h"
 #include <QStandardPaths>
 #include <QDateTime>
+#include <QElapsedTimer>
+#include <algorithm>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -1049,6 +1051,96 @@ Task *Anime::browse(const QString &key, const QString &listing, int page, const 
         if (cached && !items.isEmpty())
             Database::cachePut(cacheKey, QJsonDocument::fromVariant(out).toJson(QJsonDocument::Compact), 900);
         return out;
+    });
+}
+
+Task *Anime::searchSources(const QString &query, const QStringList &keys) {
+    return Task::run([q = query.simplified(), keys]() -> QVariant {
+        if (q.isEmpty())
+            return QVariantMap{{"anime", QVariantList()}, {"providers", QVariantList()}};
+        const QSet<QString> only(keys.begin(), keys.end());
+        QList<std::shared_ptr<ext::AnimeSource>> selected;
+        for (const auto &source : anime::Registry::all())
+            if (source->enabled() && (only.isEmpty() || only.contains(source->key())))
+                selected.append(source);
+        if (selected.isEmpty())
+            throw Error(only.isEmpty() ? QStringLiteral("No anime source is installed yet. Add one under Extensions.")
+                                       : QStringLiteral("None of the sources you chose is on. Choose others, or switch them on in Extensions."));
+        QList<std::function<QList<QVariantMap>()>> jobs;
+        for (const auto &source : selected)
+            jobs.append([source, q] {
+                QList<QVariantMap> items;
+                for (const auto &item : source->browse(QStringLiteral("search"), 1, q, QJsonArray()).items)
+                    items.append(itemMap(*source, item));
+                return items;
+            });
+        // Exact title, then one that starts with the words, then one that
+        // has them all, then the rest; each source's own order within.
+        const auto wanted = normalizedTitle(q);
+        const auto words = wanted.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+        const auto tierOf = [&](const QString &title) {
+            const auto t = normalizedTitle(title);
+            if (t == wanted)
+                return 0;
+            if (t.startsWith(wanted))
+                return 1;
+            return std::all_of(words.begin(), words.end(), [&](const QString &w) { return t.contains(w); }) ? 2 : 3;
+        };
+        struct Ranked {
+            int tier;
+            int order;
+            QVariantMap item;
+        };
+        QList<Ranked> ranked;
+        QList<QVariantMap> providerAt(selected.size());
+        bool anyOk = false;
+        const auto snapshot = [&] {
+            auto order = ranked;
+            std::stable_sort(order.begin(), order.end(), [](const Ranked &a, const Ranked &b) {
+                return a.tier != b.tier ? a.tier < b.tier : a.order < b.order;
+            });
+            QVariantList items;
+            for (const auto &r : order)
+                items.append(r.item);
+            QVariantList providers;
+            int pending = 0;
+            for (int i = 0; i < selected.size(); ++i) {
+                if (providerAt[i].isEmpty()) {
+                    ++pending;
+                    providers.append(QVariantMap{{"source", selected[i]->key()}, {"label", selected[i]->label()}, {"pending", true}});
+                } else {
+                    providers.append(providerAt[i]);
+                }
+            }
+            return QVariantMap{{"anime", items}, {"providers", providers}, {"pending", pending}};
+        };
+        QElapsedTimer sinceReport;
+        sinceReport.start();
+        int answered = 0;
+        parallelEach<QList<QVariantMap>>(jobs, 20000, [&](int i, const Outcome<QList<QVariantMap>> &r) {
+            ++answered;
+            providerAt[i] = QVariantMap{{"source", selected[i]->key()},
+                                        {"label", selected[i]->label()},
+                                        {"ok", r.ok()},
+                                        {"count", r.ok() ? r.value->size() : 0},
+                                        {"error", r.error},
+                                        {"verifyUrl", r.verifyUrl}};
+            if (r.ok()) {
+                anyOk = true;
+                int order = 0;
+                for (const auto &item : *r.value)
+                    ranked.append({tierOf(item.value(QStringLiteral("title")).toString()), order++, item});
+            }
+            if (answered < selected.size() && r.ok() && !r.value->isEmpty() && (answered == 1 || sinceReport.elapsed() > 250)) {
+                Task::report(snapshot());
+                sinceReport.restart();
+            }
+        });
+        if (!anyOk && selected.size() == 1 && !providerAt[0].value(QStringLiteral("error")).toString().isEmpty())
+            throw Error(providerAt[0].value(QStringLiteral("error")).toString(), 0, providerAt[0].value(QStringLiteral("verifyUrl")).toString());
+        if (!anyOk)
+            throw Error(QStringLiteral("Anime sources are unavailable right now. Check your connection and try again."));
+        return snapshot();
     });
 }
 

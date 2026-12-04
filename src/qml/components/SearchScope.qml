@@ -1,0 +1,75 @@
+import QtQuick
+import Scancore
+
+// Where a search looks, under the search field: the page's catalogue
+// (Comick, AniList, MyAnimeList: each title once, opened on your sources),
+// Global (every source that is on) or Selected (the sources you pick, shown
+// as chips with their result counts), and for pages with files of your own,
+// this device. Labels and counts only: what each does shows in the results.
+Column {
+    id: root
+    // The catalogue's name; empty when the page has none.
+    property string catalogLabel: ""
+    // "catalogue", "global", "picked" or "local"
+    property string mode: "catalogue"
+    property bool offersLocal: false
+    // The picked sources as rows ({key, label, language}), and the running
+    // search's entry per source key ({pending, ok, count}).
+    property var picked: []
+    property var providers: ({})
+    signal chose(string mode)
+    signal editPicks()
+    signal openSource(string key)
+
+    width: parent ? parent.width : 400
+    spacing: 10
+
+    readonly property var options: {
+        const wide = !Theme.compact
+        const out = []
+        if (catalogLabel) out.push({ value: "catalogue", label: catalogLabel, icon: wide ? "library" : "" })
+        out.push({ value: "global", label: qsTr("Global"), icon: wide ? "globe" : "" })
+        out.push({ value: "picked", label: qsTr("Selected"), icon: wide ? "list-checks" : "" })
+        if (offersLocal) out.push({ value: "local", icon: "hard-drive", tip: qsTr("On this device") })
+        return out
+    }
+
+    Segmented {
+        x: Theme.gutter
+        width: Theme.compact ? root.width - 2 * Theme.gutter : implicitWidth
+        fill: Theme.compact
+        options: root.options
+        value: root.mode
+        onPicked: (v) => { if (v === root.mode && v === "picked") root.editPicks(); else root.chose(v) }
+    }
+
+    // Selected: the sources, each with its count while a search runs, and
+    // a chip to change them.
+    ChipRow {
+        visible: root.mode === "picked"
+        Chip {
+            visible: root.picked.length === 0
+            text: qsTr("Choose sources")
+            iconName: "plus"
+            selected: true
+            onClicked: root.editPicks()
+        }
+        Repeater {
+            model: root.picked
+            Chip {
+                required property var modelData
+                readonly property var p: root.providers[modelData.key]
+                text: modelData.label + (modelData.language && modelData.language !== "en" && modelData.language !== "*"
+                                         ? " · " + modelData.language.toUpperCase() : "")
+                detail: !p ? "" : p.pending ? "…" : p.ok ? String(p.count) : "!"
+                onClicked: root.openSource(modelData.key)
+            }
+        }
+        Chip {
+            visible: root.picked.length > 0
+            text: qsTr("Edit")
+            iconName: "pencil"
+            onClicked: root.editPicks()
+        }
+    }
+}

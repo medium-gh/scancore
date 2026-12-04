@@ -29,7 +29,7 @@ Item {
         { key: "privacy", file: "PrivacySettings.qml", title: qsTr("Privacy"), subtitle: qsTr("Incognito mode and the app lock"), icon: "lock", tint: "rose",
           keywords: "incognito private history lock pin password fingerprint face biometric security" },
         { key: "sources", file: "SourcesSettings.qml", title: qsTr("Sources"), subtitle: qsTr("The sites SCANCORE reads from"), icon: "globe", tint: "amber",
-          keywords: "sites nsfw manifest novel pack extensions" },
+          keywords: "sites nsfw manifest novel pack extensions search global selected selective catalogue comick anilist pinned" },
         { key: "storage", file: "StorageSettings.qml", title: qsTr("Storage"), subtitle: qsTr("Cache, downloads and backups"), icon: "hard-drive", tint: "mono",
           keywords: "cache downloads folder backup restore export data" },
         { key: "about", file: "AboutSettings.qml", title: qsTr("About"), subtitle: qsTr("Version, updates and help"), icon: "info", tint: "mono",
@@ -369,7 +369,7 @@ Item {
                             Text {
                                 width: parent.width
                                 text: Sync.kind === "webdav" ? qsTr("Syncing with WebDAV") : Sync.kind === "folder" ? qsTr("Syncing with a folder")
-                                    : Account.signedIn ? (Account.user.username || Account.user.email) : qsTr("Set up sync")
+                                    : Account.signedIn ? (Account.user.username || Account.user.email) : qsTr("Sign in or create an account")
                                 color: Theme.text
                                 font.family: Theme.fontSans
                                 font.pixelSize: Theme.textLg
@@ -380,7 +380,7 @@ Item {
                                 width: parent.width
                                 text: Sync.kind !== "" ? (Sync.syncing ? qsTr("Syncing…") : Sync.lastSync ? qsTr("Synced ") + App.relativeTime(Number(Sync.lastSync)) : Sync.location)
                                     : Account.signedIn ? (Account.syncing ? qsTr("Syncing…") : Account.lastSync ? qsTr("Synced ") + App.relativeTime(Number(Account.lastSync)) : String(Account.site).replace(/^https?:\/\//, "") + qsTr(" account"))
-                                    : qsTr("scancore.onl, your server, WebDAV or a folder")
+                                    : qsTr("Sync, friends and shared lists")
                                 color: Theme.textMuted
                                 font.family: Theme.fontSans
                                 font.pixelSize: Theme.textSm

@@ -925,6 +925,26 @@
             <source>Genres</source>
             <translation>類型</translation>
         </message>
+        <message>
+            <source>Search AniList</source>
+            <translation>在 AniList 中搜尋</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>在所選來源中搜尋</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>在所有來源中搜尋</translation>
+        </message>
+        <message>
+            <source>No anime sources yet</source>
+            <translation>還沒有動畫來源</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>擴充功能</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -2811,6 +2831,26 @@
             <source>See all</source>
             <translation>查看全部</translation>
         </message>
+        <message>
+            <source>Search %1</source>
+            <translation>在 %1 中搜尋</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>在此裝置上搜尋</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>在所選來源中搜尋</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>在所有來源中搜尋</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>搜尋範圍</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -4241,6 +4281,14 @@
         <message>
             <source>Browse</source>
             <translation>瀏覽</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>更新</translation>
+        </message>
+        <message>
+            <source>Errors</source>
+            <translation>錯誤</translation>
         </message>
     </context>
     <context>
@@ -7480,6 +7528,26 @@
             <source>See all</source>
             <translation>查看全部</translation>
         </message>
+        <message>
+            <source>Search %1, or paste a book link</source>
+            <translation>在 %1 中搜尋，或貼上書籍連結</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>在此裝置上搜尋</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>在所選來源中搜尋</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>在所有來源中搜尋</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>搜尋範圍</translation>
+        </message>
     </context>
     <context>
         <name>NowPlayingPage</name>
@@ -8181,6 +8249,62 @@
         <message>
             <source>Classic</source>
             <translation>經典</translation>
+        </message>
+        <message>
+            <source>Progress on every device</source>
+            <translation>在每台裝置上接著看</translation>
+        </message>
+        <message>
+            <source>Pick up on your phone where the laptop left off.</source>
+            <translation>在筆電上停在哪裡，就在手機上從哪裡繼續。</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>好友</translation>
+        </message>
+        <message>
+            <source>See what they read and watch.</source>
+            <translation>看看他們在讀什麼、看什麼。</translation>
+        </message>
+        <message>
+            <source>Shared lists</source>
+            <translation>分享的清單</translation>
+        </message>
+        <message>
+            <source>Make lists others can follow.</source>
+            <translation>建立別人可以追蹤的清單。</translation>
+        </message>
+        <message>
+            <source>Comments and reactions</source>
+            <translation>留言和回應</translation>
+        </message>
+        <message>
+            <source>On chapters, episodes and pages.</source>
+            <translation>針對章節、集數和頁面。</translation>
+        </message>
+        <message>
+            <source>Your library, everywhere</source>
+            <translation>你的書庫，隨處可用</translation>
+        </message>
+        <message>
+            <source>Your library and progress sync from now on.</source>
+            <translation>從現在起，你的書庫和進度會同步。</translation>
+        </message>
+        <message>
+            <source>A free scancore.onl account keeps everything in step. Skip it if you like; you can sign in later in Settings.</source>
+            <translation>免費的 scancore.onl 帳號讓一切保持一致。也可以先略過，之後在設定中登入。</translation>
+        </message>
+        <message>
+            <source>Syncing</source>
+            <translation>正在同步</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>賬戶</translation>
+        </message>
+        <message>
+            <source>Not signed in</source>
+            <translation>未登入</translation>
         </message>
     </context>
     <context>
@@ -11040,6 +11164,14 @@
             <source>Retro</source>
             <translation>Retro</translation>
         </message>
+        <message>
+            <source>Sign in or create an account</source>
+            <translation>登入或建立帳號</translation>
+        </message>
+        <message>
+            <source>Sync, friends and shared lists</source>
+            <translation>同步、好友和共享清單</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -11619,6 +11751,34 @@
         <message>
             <source>Unpin</source>
             <translation>取消固定</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>搜尋</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>動畫</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>全域</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>已選</translation>
+        </message>
+        <message>
+            <source>Results from several sources</source>
+            <translation>來自多個來源的結果</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>每個來源一列</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>全部放在一個網格中</translation>
         </message>
     </context>
     <context>
@@ -14341,6 +14501,119 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>再點一次即可排除</translation>
+        </message>
+    </context>
+    <context>
+        <name>SearchScope</name>
+        <message>
+            <source>Global</source>
+            <translation>全域</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>已選</translation>
+        </message>
+        <message>
+            <source>On this device</source>
+            <translation>本裝置上</translation>
+        </message>
+        <message>
+            <source>Choose sources</source>
+            <translation>選擇來源</translation>
+        </message>
+        <message>
+            <source>Edit</source>
+            <translation>編輯</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourcePickSheet</name>
+        <message>
+            <source>Pinned</source>
+            <translation>已釘選</translation>
+        </message>
+        <message>
+            <source>Other</source>
+            <translation>其他</translation>
+        </message>
+        <message>
+            <source>Sources to search</source>
+            <translation>要搜尋的來源</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>關閉</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>尋找來源</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>全部</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>無</translation>
+        </message>
+        <message>
+            <source>No source matches.</source>
+            <translation>沒有相符的來源。</translation>
+        </message>
+        <message>
+            <source>No sources are on yet. Add some under Extensions.</source>
+            <translation>還沒有開啟的來源。請在擴充功能中新增。</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>Search 1 source</source>
+            <translation>在 1 個來源中搜尋</translation>
+        </message>
+        <message>
+            <source>Search %1 sources</source>
+            <translation>在 %1 個來源中搜尋</translation>
+        </message>
+        <message>
+            <source>Pick a source</source>
+            <translation>請選擇一個來源</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceResults</name>
+        <message>
+            <source>1 source</source>
+            <translation>1 個來源</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 個來源</translation>
+        </message>
+        <message>
+            <source>(%1 searching)</source>
+            <translation>（%1 個仍在搜尋）</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>每個來源一列</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>全部放在一個網格中</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>更多</translation>
+        </message>
+        <message>
+            <source>unavailable</source>
+            <translation>無法使用</translation>
+        </message>
+        <message>
+            <source>Pass the site&apos;s browser check</source>
+            <translation>通過該網站的瀏覽器檢查</translation>
         </message>
     </context>
 </TS>

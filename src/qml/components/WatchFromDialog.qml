@@ -270,9 +270,7 @@ Dialog {
             }
         }
 
-        Row {
-            anchors.right: parent.right
-            spacing: 8
+        DialogActions {
             ScButton {
                 visible: !!dialog.seasonsOf
                 text: qsTr("Back")

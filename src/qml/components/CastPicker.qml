@@ -82,11 +82,9 @@ Dialog {
             font.pixelSize: Theme.textSm
             wrapMode: Text.Wrap
         }
-        Row {
-            anchors.right: parent.right
-            spacing: 8
-            ScButton { text: qsTr("Look again"); iconName: "refresh-cw"; enabled: !Cast.searching; onClicked: Cast.search() }
+        DialogActions {
             ScButton { text: qsTr("Close"); variant: "ghost"; onClicked: dialog.close() }
+            ScButton { text: qsTr("Look again"); iconName: "refresh-cw"; enabled: !Cast.searching; onClicked: Cast.search() }
         }
     }
 }

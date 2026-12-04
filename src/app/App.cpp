@@ -235,6 +235,25 @@ const QVariantMap kDefaults{
     // Android: draw at the screen's fastest refresh rate (Platform).
     {"highRefresh", true},
     {"novelSource", "all"},
+    // How each page searches: "catalogue" (the page's catalogue: Comick,
+    // AniList, MyAnimeList; a title opens on your sources), "global" (every
+    // source that is on) or "picked" (the sources in ...SearchPicks).
+    {"comicSearch", "catalogue"},
+    {"novelSearch", "catalogue"},
+    {"animeSearch", "catalogue"},
+    {"comicSearchPicks", QVariantList()},
+    {"novelSearchPicks", QVariantList()},
+    {"animeSearchPicks", QVariantList()},
+    // Several sources' results: a row per source ("sources") or one grid
+    // ("mixed").
+    {"searchResults", "sources"},
+    // The extensions last picked in Read from (JSON lists of source keys):
+    // kept between launches, and asked first.
+    {"readFromExtensions.comic", "[]"},
+    {"readFromExtensions.novel", "[]"},
+    // The welcome's last covers ({comics, anime}: addresses), shown at once
+    // the next time it opens.
+    {"welcomeCovers", QVariantMap()},
 };
 
 } // namespace

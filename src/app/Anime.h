@@ -80,6 +80,11 @@ public:
     Q_INVOKABLE sc::Task *browse(const QString &source, const QString &listing, int page,
                                  const QString &query = QString(), const QVariantList &filters = {});
     Q_INVOKABLE sc::Task *filters(const QString &source);
+    // One search on several sources at once: every enabled one, or only
+    // `keys`. Sources answer one by one (partial results while the rest
+    // search): {anime: [items as browse(), best matches first], providers:
+    // [{source, label, ok, count, error, verifyUrl, pending}], pending}
+    Q_INVOKABLE sc::Task *searchSources(const QString &query, const QStringList &keys = {});
     // An extension's anime: {series: {id, media, source, sourceLabel,
     // sourceUrl, title, cover, description, genres, status, extra:
     // {background, author, seasons}}, episodes: [{key, number, title, url,

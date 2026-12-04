@@ -48,7 +48,7 @@ Column {
 
     function loadRules() {
         rulesTask = Account.signupOptions()
-        rulesTask.finished.connect((rules) => form.signupRules = rules)
+        if (rulesTask) rulesTask.finished.connect((rules) => form.signupRules = rules)
     }
     function go(next) {
         mode = next

@@ -925,6 +925,26 @@
             <source>Genres</source>
             <translation>Жанры</translation>
         </message>
+        <message>
+            <source>Search AniList</source>
+            <translation>Искать в AniList</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Искать в выбранных источниках</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Искать во всех источниках</translation>
+        </message>
+        <message>
+            <source>No anime sources yet</source>
+            <translation>Пока нет источников аниме</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>Расширения</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -2811,6 +2831,26 @@
             <source>See all</source>
             <translation>Смотреть все</translation>
         </message>
+        <message>
+            <source>Search %1</source>
+            <translation>Искать в %1</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>Искать на этом устройстве</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Искать в выбранных источниках</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Искать во всех источниках</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>Где искать</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -4241,6 +4281,14 @@
         <message>
             <source>Browse</source>
             <translation>Обзор</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>Обновления</translation>
+        </message>
+        <message>
+            <source>Errors</source>
+            <translation>Ошибки</translation>
         </message>
     </context>
     <context>
@@ -7480,6 +7528,26 @@
             <source>See all</source>
             <translation>Смотреть все</translation>
         </message>
+        <message>
+            <source>Search %1, or paste a book link</source>
+            <translation>Искать в %1 или вставьте ссылку на книгу</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>Искать на этом устройстве</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Искать в выбранных источниках</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Искать во всех источниках</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>Где искать</translation>
+        </message>
     </context>
     <context>
         <name>NowPlayingPage</name>
@@ -8181,6 +8249,62 @@
         <message>
             <source>Classic</source>
             <translation>Классический</translation>
+        </message>
+        <message>
+            <source>Progress on every device</source>
+            <translation>Прогресс на всех устройствах</translation>
+        </message>
+        <message>
+            <source>Pick up on your phone where the laptop left off.</source>
+            <translation>Продолжайте на телефоне с того места, где остановились на ноутбуке.</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Друзья</translation>
+        </message>
+        <message>
+            <source>See what they read and watch.</source>
+            <translation>Смотрите, что они читают и смотрят.</translation>
+        </message>
+        <message>
+            <source>Shared lists</source>
+            <translation>Общие списки</translation>
+        </message>
+        <message>
+            <source>Make lists others can follow.</source>
+            <translation>Создавайте списки, на которые могут подписаться другие.</translation>
+        </message>
+        <message>
+            <source>Comments and reactions</source>
+            <translation>Комментарии и реакции</translation>
+        </message>
+        <message>
+            <source>On chapters, episodes and pages.</source>
+            <translation>К главам, сериям и страницам.</translation>
+        </message>
+        <message>
+            <source>Your library, everywhere</source>
+            <translation>Ваша библиотека везде</translation>
+        </message>
+        <message>
+            <source>Your library and progress sync from now on.</source>
+            <translation>Теперь ваша библиотека и прогресс синхронизируются.</translation>
+        </message>
+        <message>
+            <source>A free scancore.onl account keeps everything in step. Skip it if you like; you can sign in later in Settings.</source>
+            <translation>Бесплатный аккаунт scancore.onl держит всё в одинаковом виде. Можно пропустить: войти можно позже в Настройках.</translation>
+        </message>
+        <message>
+            <source>Syncing</source>
+            <translation>Синхронизация</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>Аккаунт</translation>
+        </message>
+        <message>
+            <source>Not signed in</source>
+            <translation>Вход не выполнен</translation>
         </message>
     </context>
     <context>
@@ -11040,6 +11164,14 @@
             <source>Retro</source>
             <translation>Retro</translation>
         </message>
+        <message>
+            <source>Sign in or create an account</source>
+            <translation>Войти или создать аккаунт</translation>
+        </message>
+        <message>
+            <source>Sync, friends and shared lists</source>
+            <translation>Синхронизация, друзья и общие списки</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -11619,6 +11751,34 @@
         <message>
             <source>Unpin</source>
             <translation>Открепить</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>Поиск</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>Аниме</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>Везде</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>Выбор</translation>
+        </message>
+        <message>
+            <source>Results from several sources</source>
+            <translation>Результаты из нескольких источников</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>Строка на источник</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>Всё в одной сетке</translation>
         </message>
     </context>
     <context>
@@ -14341,6 +14501,119 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>Нажмите ещё раз, чтобы исключить</translation>
+        </message>
+    </context>
+    <context>
+        <name>SearchScope</name>
+        <message>
+            <source>Global</source>
+            <translation>Везде</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>Выбор</translation>
+        </message>
+        <message>
+            <source>On this device</source>
+            <translation>На этом устройстве</translation>
+        </message>
+        <message>
+            <source>Choose sources</source>
+            <translation>Выбрать источники</translation>
+        </message>
+        <message>
+            <source>Edit</source>
+            <translation>Изменить</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourcePickSheet</name>
+        <message>
+            <source>Pinned</source>
+            <translation>Закреплённые</translation>
+        </message>
+        <message>
+            <source>Other</source>
+            <translation>Другие</translation>
+        </message>
+        <message>
+            <source>Sources to search</source>
+            <translation>Источники для поиска</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Закрыть</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Найти источник</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Все</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Нет</translation>
+        </message>
+        <message>
+            <source>No source matches.</source>
+            <translation>Ни один источник не подходит.</translation>
+        </message>
+        <message>
+            <source>No sources are on yet. Add some under Extensions.</source>
+            <translation>Пока ни один источник не включён. Добавьте их в Расширениях.</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Отмена</translation>
+        </message>
+        <message>
+            <source>Search 1 source</source>
+            <translation>Искать в 1 источнике</translation>
+        </message>
+        <message>
+            <source>Search %1 sources</source>
+            <translation>Искать в источниках: %1</translation>
+        </message>
+        <message>
+            <source>Pick a source</source>
+            <translation>Выберите источник</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceResults</name>
+        <message>
+            <source>1 source</source>
+            <translation>1 источник</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>Источников: %1</translation>
+        </message>
+        <message>
+            <source>(%1 searching)</source>
+            <translation>(ещё ищут: %1)</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>Строка на источник</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>Всё в одной сетке</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Ещё</translation>
+        </message>
+        <message>
+            <source>unavailable</source>
+            <translation>недоступен</translation>
+        </message>
+        <message>
+            <source>Pass the site&apos;s browser check</source>
+            <translation>Пройти проверку браузера на сайте</translation>
         </message>
     </context>
 </TS>

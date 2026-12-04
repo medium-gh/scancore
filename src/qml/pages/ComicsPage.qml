@@ -6,7 +6,22 @@ import Scancore
 Item {
     id: page
     property string query: ""
-    property string source: App.settings.comicSource || "all"
+    // Where search looks (Settings "comicSearch"): the catalogue, every
+    // source that is on ("global") or the ones picked ("picked"); "local"
+    // lists this device's files.
+    readonly property bool catalogueOn: (App.settings.catalogComic || "comick") !== "none"
+        && (App.settings.catalogComic !== "mal" || Trackers.malAvailable)
+    readonly property string mode: App.settings.comicSource === "local" ? "local"
+        : App.settings.comicSearch === "global" || App.settings.comicSearch === "picked" ? App.settings.comicSearch
+        : catalogueOn ? "catalogue" : "global"
+    // The sources picked that are still there and on.
+    readonly property var picks: (App.settings.comicSearchPicks || []).filter(k => sources.some(s => s.key === k))
+    readonly property var pickedRows: picks.map(k => sources.find(s => s.key === k))
+    // The source key the search goes to: "all", "local", one picked site,
+    // several ("pick:a,b"), or "" (Selected with nothing picked yet).
+    readonly property string source: mode === "local" ? "local"
+        : mode === "picked" ? (picks.length === 1 ? picks[0] : picks.length ? "pick:" + picks.join(",") : "")
+        : "all"
     property var searchTask: null
     property var browseTask: null
     property var browseItems: []
@@ -33,18 +48,12 @@ Item {
     // while the slower ones are still searching.
     readonly property var found: browsingSource ? ({ comics: browseItems, providers: [] })
         : !searchTask ? null : searchTask.ok ? searchTask.result : searchTask.loading ? (searchTask.partial || null) : null
-    // Beside a catalogue search: the installed extensions, searched too (the
-    // catalogue does not know their titles), streamed in as they answer.
-    property var extensionTask: null
-    readonly property var extensionFound: !extensionTask ? null : extensionTask.ok ? extensionTask.result
-        : extensionTask.loading ? (extensionTask.partial || null) : null
-    readonly property bool hasExtensions: sources.some(s => String(s.key).startsWith("mihon:"))
     readonly property int stillSearching: found && searchTask && searchTask.loading ? (found.pending || 0) : 0
     property int latestLimit: 36
     property var latestTask: Comics.latest(latestLimit)
     property var historyTask: Library.continueItems("comic", 16)
     // The shelves of the chosen comic catalogue, when search goes through it.
-    property var feedsTask: useCatalog ? Comics.catalogFeeds(App.settings.showNsfwSources === true) : null
+    property var feedsTask: catalogueOn ? Comics.catalogFeeds(App.settings.showNsfwSources === true) : null
     readonly property var feeds: feedsTask && feedsTask.ok ? feedsTask.result : ({ shelves: [] })
     // The catalogue's name, for messages.
     readonly property string catalogLabel: viaComick ? qsTr("Comick")
@@ -68,8 +77,7 @@ Item {
     // Files on this device are listed without a search.
     // "All sources" searches the chosen comic catalogue, then finds the pick
     // on a source.
-    readonly property bool useCatalog: source === "all" && (App.settings.catalogComic || "comick") !== "none"
-        && (App.settings.catalogComic !== "mal" || Trackers.malAvailable)
+    readonly property bool useCatalog: mode === "catalogue"
     // The catalogue could not be reached, so the sources were searched instead.
     property bool catalogFailed: false
     // Comick's own search filters (CatalogueFilters), kept between visits;
@@ -77,7 +85,7 @@ Item {
     // All sources whatever the catalogue: with AniList, MyAnimeList or none
     // chosen, a filtered search goes through Comick's (the button was
     // missing then).
-    readonly property bool comick: source === "all"
+    readonly property bool comick: mode === "catalogue"
     readonly property var catalogFilters: comick ? filterSheet.normal(App.settings.comickFilters) : ({})
     readonly property int filterCount: comick ? filterSheet.count(catalogFilters) : 0
     readonly property bool filtering: filterCount > 0
@@ -87,6 +95,10 @@ Item {
     readonly property bool catalogResults: !!searchTask && searchTask.ok && !catalogFailed && searchCatalog && (query.length > 0 || filtering)
     readonly property bool browsingLocal: source === "local" && query.length === 0
     readonly property bool searching: !editing && (query.length > 0 || filtering || source === "local" || browsingSource)
+    // Several sources' results (Global, Selected, or the catalogue out of
+    // reach): a row per source.
+    readonly property bool multiResults: !!found && !catalogResults && !browsingSource && source !== "local"
+        && !(mode === "picked" && picks.length === 1)
     // Edit page: arrange the sections (PageLayout).
     property bool editing: false
     PageArranger { id: topLayout; page: "comics-top"; column: column; editing: page.editing; defaults: ["search", "sources"] }
@@ -102,7 +114,16 @@ Item {
         defaults: ["recent", "continue", "trending", "ongoing", "newfollow", "popular", "top", "newest",
                    "manhwa", "manga", "manhua", "season", "finished", "completed", "latest"]
     }
-    Component.onCompleted: if (source === "local" || browsingSource || filtering) run("")
+    Component.onCompleted: {
+        // Before 3.0 one site was picked with comicSource: now Selected.
+        const old = App.settings.comicSource
+        if (old && old !== "all" && old !== "local") {
+            App.setSetting("comicSearchPicks", [old])
+            App.setSetting("comicSearch", "picked")
+            App.setSetting("comicSource", "all")
+        }
+        if (source === "local" || browsingSource || filtering) run("")
+    }
 
     function moreSource() {
         if (!browsingSource || (browseTask && browseTask.loading) || !browseHasNext) return
@@ -147,8 +168,7 @@ Item {
         if (query.length > 0) recent.remember(query)
         catalogFailed = false
         searchTask = (query.length > 0 || filtering) && searchCatalog ? Comics.catalog(query, catalogFilters, viaComick ? "comick" : "")
-            : (query.length > 0 && !browsingSource) || source === "local" ? Comics.search(query, source) : null
-        extensionTask = query.length > 0 && searchCatalog && hasExtensions ? Comics.search(query, "extensions") : null
+            : (query.length > 0 && !browsingSource && source !== "") || source === "local" ? Comics.search(query, source) : null
         if (browsingSource) moreSource()
         flick.scrollTo(0)
     }
@@ -158,8 +178,7 @@ Item {
         function onFailed() {
             if (!page.searchCatalog || page.catalogFailed || page.query.length === 0) return
             page.catalogFailed = true
-            // Every source now, extensions included.
-            page.extensionTask = null
+            // Every source now.
             page.searchTask = Comics.search(page.query, "all")
         }
     }
@@ -199,22 +218,34 @@ Item {
         return map
     }
     readonly property var sources: { App.dependOn(Extensions.revision); return Comics.sources().filter(s => s.enabled && (!s.nsfw || App.settings.showNsfwSources)) }
-    // With Comick as the catalogue, "All sources" finds every site's titles
-    // through it, so the sites (still where chapters are read) fold into one
-    // Sources menu instead of a chip each; the one picked keeps its chip.
-    readonly property bool foldSources: (App.settings.catalogComic || "comick") === "comick"
-    function pickSource(key) {
-        // Each site has filters of its own.
-        if (key !== page.source) {
-            page.siteFilterDefaults = []
-            page.siteFilterStates = []
-            page.siteListing = "popular"
-        }
-        page.source = key
-        App.setSetting("comicSource", key)
-        page.run(page.query)
+    // Each site has filters and lists of its own: a new choice starts fresh.
+    function freshSite() {
+        page.siteFilterDefaults = []
+        page.siteFilterStates = []
+        page.siteListing = "popular"
     }
-    ActionMenu { id: sourceMenu; implicitWidth: 280 }
+    function choose(m) {
+        freshSite()
+        App.setSetting("comicSource", m === "local" ? "local" : "all")
+        if (m !== "local") App.setSetting("comicSearch", m)
+        if (m === "picked" && page.picks.length === 0) pickSheet.start(page.pickable, [])
+        Qt.callLater(() => page.run(field.text))
+    }
+    readonly property var pickable: sources.filter(s => s.key !== "local")
+    SourcePickSheet {
+        id: pickSheet
+        onChosen: (keys) => {
+            page.freshSite()
+            App.setSetting("comicSearchPicks", keys)
+            App.setSetting("comicSource", "all")
+            App.setSetting("comicSearch", "picked")
+            Qt.callLater(() => page.run(field.text))
+        }
+    }
+    function openSource(key) {
+        const s = page.sources.find(x => x.key === key)
+        if (s && s.canBrowse) Router.openSource(key, page.query ? "search" : "", page.query)
+    }
 
     SmoothFlickable {
         id: flick
@@ -271,7 +302,9 @@ Item {
                             id: field
                             width: parent.width - (filterButton.visible ? filterButton.width + parent.spacing : 0)
                             large: true
-                            placeholderText: page.useCatalog ? qsTr("Search every manhwa, manga and comic") : qsTr("Search titles across every source")
+                            placeholderText: page.mode === "catalogue" ? qsTr("Search %1").arg(page.catalogLabel)
+                                : page.mode === "local" ? qsTr("Search this device")
+                                : page.mode === "picked" ? qsTr("Search your selected sources") : qsTr("Search every source")
                             onSubmitted: (text) => page.run(text)
                             onTextChanged: if (text.length === 0 && page.query.length > 0) page.run("")
                         }
@@ -336,21 +369,16 @@ Item {
             PageSection {
                 arranger: topLayout
                 key: "sources"
-                label: qsTr("Source chips")
-                SourceChips {
-                    sources: page.foldSources ? page.sources.filter(s => s.key === "local" || s.key === page.source) : page.sources
-                    current: page.source
+                label: qsTr("Where to search")
+                SearchScope {
+                    catalogLabel: page.catalogueOn ? page.catalogLabel : ""
+                    mode: page.mode
+                    offersLocal: true
+                    picked: page.pickedRows
                     providers: page.providerMap
-                    showLanguage: true
-                    moreLabel: page.foldSources ? qsTr("Sources") : ""
-                    onPicked: (key) => page.pickSource(key)
-                    onMore: (chip) => sourceMenu.openAt(chip, 0, chip.height + 4, page.sources.filter(s => s.key !== "local").map(s => {
-                        const p = page.providerMap[s.key]
-                        return { text: (s.language && s.language !== "en" ? s.label + " · " + s.language.toUpperCase() : s.label)
-                                       + (p && p.ok ? "  (" + p.count + ")" : ""),
-                                 checked: s.key === page.source,
-                                 run: () => page.pickSource(s.key) }
-                    }))
+                    onChose: (m) => page.choose(m)
+                    onEditPicks: pickSheet.start(page.pickable, page.picks)
+                    onOpenSource: (key) => page.openSource(key)
                 }
             }
 
@@ -363,7 +391,7 @@ Item {
                 Item {
                     width: parent.width
                     height: 24
-                    visible: !!page.found
+                    visible: !!page.found && !page.multiResults
                     Text {
                         x: Theme.gutter
                         text: !page.found ? ""
@@ -431,9 +459,20 @@ Item {
                     }
                 }
 
+                SourceResults {
+                    visible: page.multiResults
+                    found: page.multiResults ? page.found : null
+                    itemsKey: "comics"
+                    loading: !!page.searchTask && page.searchTask.loading
+                    subtitleFor: (it) => [it.type, it.units ? (it.units === 1 ? qsTr("1 chapter") : qsTr("%1 chapters").arg(it.units)) : ""].filter(s => s).join(" · ")
+                    canOpen: (key) => (page.sources.find(s => s.key === key) || {}).canBrowse === true
+                    onOpened: (it, cover) => Router.openSeries(it, cover)
+                    onOpenSource: (key) => page.openSource(key)
+                }
                 CoverGrid {
+                    visible: !page.multiResults
                     keyboardNavigation: page.browsingSource
-                    items: page.found ? page.found.comics : []
+                    items: page.found && !page.multiResults ? page.found.comics : []
                     subtitleFor: (it) => it.catalog
                         ? [it.type, it.status, it.lastChapter ? qsTr("Ch. ") + it.lastChapter : ""].filter(s => s).join(" · ")
                         : [it.sourceLabel, it.type, it.units ? (it.units === 1 ? qsTr("1 chapter") : qsTr("%1 chapters").arg(it.units)) : ""].filter(s => s).join(" · ")
@@ -444,7 +483,6 @@ Item {
                     width: parent.width
                     task: page.browsingSource ? page.browseTask : page.searchTask
                     empty: (page.browsingSource ? page.browseTask && page.browseTask.ok : page.searchTask && page.searchTask.ok) && !!page.found && page.found.comics.length === 0
-                           && !(page.extensionFound && (page.extensionFound.comics.length > 0 || page.extensionTask.loading))
                     emptyTitle: page.browsingLocal ? qsTr("No comics on this device yet") : qsTr("No comics found")
                     emptyText: page.browsingLocal
                         ? qsTr("Choose the folders that hold your comics in Settings → Sources. Folders of images, CBZ, CBR and PDF files all work.")
@@ -458,44 +496,14 @@ Item {
                     text: qsTr("Show more")
                     onClicked: page.moreSource()
                 }
-                // Your extensions' results, under the catalogue's.
-                Text {
-                    visible: page.catalogResults && !!page.extensionFound
-                    x: Theme.gutter
-                    width: parent.width - 2 * Theme.gutter
-                    topPadding: 8
-                    text: !page.extensionFound ? ""
-                        : qsTr("%1 from your extensions").arg(page.extensionFound.comics.length)
-                          + (page.extensionTask.loading && page.extensionFound.pending
-                             ? " · " + qsTr("%1 still searching").arg(page.extensionFound.pending) : "")
-                    color: Theme.textMuted
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textSm
-                    wrapMode: Text.Wrap
-                }
-                // Extensions that met a browser check while searching: passed
-                // on a tap, not over the page.
-                Flow {
-                    x: Theme.gutter
-                    width: parent.width - 2 * Theme.gutter
-                    spacing: 8
-                    visible: page.catalogResults && !!page.extensionFound
-                    Repeater {
-                        model: page.catalogResults && page.extensionFound ? page.extensionFound.providers.filter(p => p.verifyUrl).slice(0, 6) : []
-                        ScButton {
-                            required property var modelData
-                            compact: true
-                            iconName: "globe"
-                            text: qsTr("Pass %1's browser check").arg(modelData.label)
-                            onClicked: Router.openSiteCheck(modelData.verifyUrl)
-                        }
-                    }
-                }
-                CoverGrid {
-                    visible: page.catalogResults && !!page.extensionFound && page.extensionFound.comics.length > 0
-                    items: visible ? page.extensionFound.comics : []
-                    subtitleFor: (it) => [it.sourceLabel, it.type, it.units ? (it.units === 1 ? qsTr("1 chapter") : qsTr("%1 chapters").arg(it.units)) : ""].filter(s => s).join(" · ")
-                    onOpened: (it, cover) => Router.openSeries(it, cover)
+                // Not in the catalogue: the same words on every source, a tap away.
+                ScButton {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    visible: page.catalogResults && page.query.length > 0
+                    compact: true
+                    iconName: "globe"
+                    text: qsTr("Search every source")
+                    onClicked: page.choose("global")
                 }
                 ScButton {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -540,7 +548,7 @@ Item {
                 // While the catalogue loads (or fails), one shelf shows that.
                 Shelf {
                     width: parent.width
-                    visible: page.useCatalog && !(page.feedsTask && page.feedsTask.ok)
+                    visible: page.catalogueOn && !(page.feedsTask && page.feedsTask.ok)
                     title: qsTr("Trending this week")
                     items: []
                     loading: page.feedsTask ? page.feedsTask.loading : false
@@ -548,7 +556,7 @@ Item {
                     onRetry: page.feedsTask = Comics.catalogFeeds(App.settings.showNsfwSources === true)
                 }
                 Repeater {
-                    model: page.useCatalog ? page.feeds.shelves : []
+                    model: page.catalogueOn ? page.feeds.shelves : []
                     PageSection {
                         id: feed
                         required property var modelData

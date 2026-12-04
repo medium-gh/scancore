@@ -925,6 +925,26 @@
             <source>Genres</source>
             <translation>Mga genre</translation>
         </message>
+        <message>
+            <source>Search AniList</source>
+            <translation>Maghanap sa AniList</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Maghanap sa mga piniling source</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Maghanap sa lahat ng source</translation>
+        </message>
+        <message>
+            <source>No anime sources yet</source>
+            <translation>Wala pang anime source</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>Mga extension</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -2811,6 +2831,26 @@
             <source>See all</source>
             <translation>Tingnan lahat</translation>
         </message>
+        <message>
+            <source>Search %1</source>
+            <translation>Maghanap sa %1</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>Maghanap sa device na ito</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Maghanap sa mga piniling source</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Maghanap sa lahat ng source</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>Saan maghahanap</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -4233,6 +4273,14 @@
         <message>
             <source>Browse</source>
             <translation>Mag-browse</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>Mga update</translation>
+        </message>
+        <message>
+            <source>Errors</source>
+            <translation>Mga error</translation>
         </message>
     </context>
     <context>
@@ -7472,6 +7520,26 @@
             <source>See all</source>
             <translation>Tingnan lahat</translation>
         </message>
+        <message>
+            <source>Search %1, or paste a book link</source>
+            <translation>Maghanap sa %1, o mag-paste ng link ng libro</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>Maghanap sa device na ito</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Maghanap sa mga piniling source</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Maghanap sa lahat ng source</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>Saan maghahanap</translation>
+        </message>
     </context>
     <context>
         <name>NowPlayingPage</name>
@@ -8173,6 +8241,62 @@
         <message>
             <source>Classic</source>
             <translation>Klasiko</translation>
+        </message>
+        <message>
+            <source>Progress on every device</source>
+            <translation>Progreso sa bawat device</translation>
+        </message>
+        <message>
+            <source>Pick up on your phone where the laptop left off.</source>
+            <translation>Ituloy sa phone kung saan ka huminto sa laptop.</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Mga kaibigan</translation>
+        </message>
+        <message>
+            <source>See what they read and watch.</source>
+            <translation>Tingnan kung ano ang binabasa at pinapanood nila.</translation>
+        </message>
+        <message>
+            <source>Shared lists</source>
+            <translation>Mga ibinahaging listahan</translation>
+        </message>
+        <message>
+            <source>Make lists others can follow.</source>
+            <translation>Gumawa ng mga listang masusundan ng iba.</translation>
+        </message>
+        <message>
+            <source>Comments and reactions</source>
+            <translation>Mga komento at reaksyon</translation>
+        </message>
+        <message>
+            <source>On chapters, episodes and pages.</source>
+            <translation>Sa mga kabanata, episode at pahina.</translation>
+        </message>
+        <message>
+            <source>Your library, everywhere</source>
+            <translation>Ang library mo, kahit saan</translation>
+        </message>
+        <message>
+            <source>Your library and progress sync from now on.</source>
+            <translation>Naka-sync na ang library at progreso mo mula ngayon.</translation>
+        </message>
+        <message>
+            <source>A free scancore.onl account keeps everything in step. Skip it if you like; you can sign in later in Settings.</source>
+            <translation>Pinapanatiling magkakatugma ng libreng scancore.onl account ang lahat. Puwede mo itong laktawan at mag-sign in mamaya sa Settings.</translation>
+        </message>
+        <message>
+            <source>Syncing</source>
+            <translation>Nagsi-sync</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>Account</translation>
+        </message>
+        <message>
+            <source>Not signed in</source>
+            <translation>Hindi naka-sign in</translation>
         </message>
     </context>
     <context>
@@ -11025,6 +11149,14 @@
             <source>Retro</source>
             <translation>Retro</translation>
         </message>
+        <message>
+            <source>Sign in or create an account</source>
+            <translation>Mag-sign in o gumawa ng account</translation>
+        </message>
+        <message>
+            <source>Sync, friends and shared lists</source>
+            <translation>Sync, mga kaibigan at shared na listahan</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -11604,6 +11736,34 @@
         <message>
             <source>Unpin</source>
             <translation>I-unpin</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>Maghanap</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>Anime</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>Global</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>Pinili</translation>
+        </message>
+        <message>
+            <source>Results from several sources</source>
+            <translation>Mga resulta mula sa ilang source</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>Isang hilera bawat source</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>Lahat sa isang grid</translation>
         </message>
     </context>
     <context>
@@ -14333,6 +14493,119 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>I-click ulit para hindi isama</translation>
+        </message>
+    </context>
+    <context>
+        <name>SearchScope</name>
+        <message>
+            <source>Global</source>
+            <translation>Global</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>Pinili</translation>
+        </message>
+        <message>
+            <source>On this device</source>
+            <translation>Sa device na ito</translation>
+        </message>
+        <message>
+            <source>Choose sources</source>
+            <translation>Pumili ng mga source</translation>
+        </message>
+        <message>
+            <source>Edit</source>
+            <translation>I-edit</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourcePickSheet</name>
+        <message>
+            <source>Pinned</source>
+            <translation>Naka-pin</translation>
+        </message>
+        <message>
+            <source>Other</source>
+            <translation>Iba pa</translation>
+        </message>
+        <message>
+            <source>Sources to search</source>
+            <translation>Mga source na hahanapan</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Isara</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Maghanap ng source</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Lahat</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Wala</translation>
+        </message>
+        <message>
+            <source>No source matches.</source>
+            <translation>Walang tugmang source.</translation>
+        </message>
+        <message>
+            <source>No sources are on yet. Add some under Extensions.</source>
+            <translation>Wala pang naka-on na source. Magdagdag sa Mga extension.</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Kanselahin</translation>
+        </message>
+        <message>
+            <source>Search 1 source</source>
+            <translation>Maghanap sa 1 source</translation>
+        </message>
+        <message>
+            <source>Search %1 sources</source>
+            <translation>Maghanap sa %1 source</translation>
+        </message>
+        <message>
+            <source>Pick a source</source>
+            <translation>Pumili ng source</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceResults</name>
+        <message>
+            <source>1 source</source>
+            <translation>1 source</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 source</translation>
+        </message>
+        <message>
+            <source>(%1 searching)</source>
+            <translation>(%1 naghahanap)</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>Isang hilera bawat source</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>Lahat sa isang grid</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Higit pa</translation>
+        </message>
+        <message>
+            <source>unavailable</source>
+            <translation>hindi available</translation>
+        </message>
+        <message>
+            <source>Pass the site&apos;s browser check</source>
+            <translation>Pumasa sa browser check ng site</translation>
         </message>
     </context>
 </TS>

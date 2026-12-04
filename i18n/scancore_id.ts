@@ -925,6 +925,26 @@
             <source>Genres</source>
             <translation>Genre</translation>
         </message>
+        <message>
+            <source>Search AniList</source>
+            <translation>Cari di AniList</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Cari di sumber pilihanmu</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Cari di semua sumber</translation>
+        </message>
+        <message>
+            <source>No anime sources yet</source>
+            <translation>Belum ada sumber anime</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>Ekstensi</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -2811,6 +2831,26 @@
             <source>See all</source>
             <translation>Lihat semua</translation>
         </message>
+        <message>
+            <source>Search %1</source>
+            <translation>Cari di %1</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>Cari di perangkat ini</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Cari di sumber pilihanmu</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Cari di semua sumber</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>Tempat mencari</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -4241,6 +4281,14 @@
         <message>
             <source>Browse</source>
             <translation>Jelajahi</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>Pembaruan</translation>
+        </message>
+        <message>
+            <source>Errors</source>
+            <translation>Galat</translation>
         </message>
     </context>
     <context>
@@ -7480,6 +7528,26 @@
             <source>See all</source>
             <translation>Lihat semua</translation>
         </message>
+        <message>
+            <source>Search %1, or paste a book link</source>
+            <translation>Cari di %1, atau tempel tautan buku</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>Cari di perangkat ini</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Cari di sumber pilihanmu</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Cari di semua sumber</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>Tempat mencari</translation>
+        </message>
     </context>
     <context>
         <name>NowPlayingPage</name>
@@ -8181,6 +8249,62 @@
         <message>
             <source>Classic</source>
             <translation>Klasik</translation>
+        </message>
+        <message>
+            <source>Progress on every device</source>
+            <translation>Progres di setiap perangkat</translation>
+        </message>
+        <message>
+            <source>Pick up on your phone where the laptop left off.</source>
+            <translation>Lanjutkan di ponsel dari tempat laptop berhenti.</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Teman</translation>
+        </message>
+        <message>
+            <source>See what they read and watch.</source>
+            <translation>Lihat apa yang mereka baca dan tonton.</translation>
+        </message>
+        <message>
+            <source>Shared lists</source>
+            <translation>Daftar yang dibagikan</translation>
+        </message>
+        <message>
+            <source>Make lists others can follow.</source>
+            <translation>Buat daftar yang bisa diikuti orang lain.</translation>
+        </message>
+        <message>
+            <source>Comments and reactions</source>
+            <translation>Komentar dan reaksi</translation>
+        </message>
+        <message>
+            <source>On chapters, episodes and pages.</source>
+            <translation>Di bab, episode, dan halaman.</translation>
+        </message>
+        <message>
+            <source>Your library, everywhere</source>
+            <translation>Perpustakaanmu, di mana saja</translation>
+        </message>
+        <message>
+            <source>Your library and progress sync from now on.</source>
+            <translation>Perpustakaan dan progresmu tersinkron mulai sekarang.</translation>
+        </message>
+        <message>
+            <source>A free scancore.onl account keeps everything in step. Skip it if you like; you can sign in later in Settings.</source>
+            <translation>Akun scancore.onl gratis menjaga semuanya tetap sama. Lewati saja jika mau; kamu bisa masuk nanti di Pengaturan.</translation>
+        </message>
+        <message>
+            <source>Syncing</source>
+            <translation>Menyinkronkan</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>Akun</translation>
+        </message>
+        <message>
+            <source>Not signed in</source>
+            <translation>Belum masuk</translation>
         </message>
     </context>
     <context>
@@ -11040,6 +11164,14 @@
             <source>Retro</source>
             <translation>Retro</translation>
         </message>
+        <message>
+            <source>Sign in or create an account</source>
+            <translation>Masuk atau buat akun</translation>
+        </message>
+        <message>
+            <source>Sync, friends and shared lists</source>
+            <translation>Sinkron, teman, dan daftar bersama</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -11619,6 +11751,34 @@
         <message>
             <source>Unpin</source>
             <translation>Lepas sematan</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>Cari</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>Anime</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>Global</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>Pilihan</translation>
+        </message>
+        <message>
+            <source>Results from several sources</source>
+            <translation>Hasil dari beberapa sumber</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>Satu baris per sumber</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>Semua dalam satu kisi</translation>
         </message>
     </context>
     <context>
@@ -14341,6 +14501,119 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>Klik lagi untuk mengecualikannya</translation>
+        </message>
+    </context>
+    <context>
+        <name>SearchScope</name>
+        <message>
+            <source>Global</source>
+            <translation>Global</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>Pilihan</translation>
+        </message>
+        <message>
+            <source>On this device</source>
+            <translation>Di perangkat ini</translation>
+        </message>
+        <message>
+            <source>Choose sources</source>
+            <translation>Pilih sumber</translation>
+        </message>
+        <message>
+            <source>Edit</source>
+            <translation>Edit</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourcePickSheet</name>
+        <message>
+            <source>Pinned</source>
+            <translation>Disematkan</translation>
+        </message>
+        <message>
+            <source>Other</source>
+            <translation>Lainnya</translation>
+        </message>
+        <message>
+            <source>Sources to search</source>
+            <translation>Sumber yang dicari</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Tutup</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Cari sumber</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Semua</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Tidak ada</translation>
+        </message>
+        <message>
+            <source>No source matches.</source>
+            <translation>Tidak ada sumber yang cocok.</translation>
+        </message>
+        <message>
+            <source>No sources are on yet. Add some under Extensions.</source>
+            <translation>Belum ada sumber yang aktif. Tambahkan di Ekstensi.</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Batal</translation>
+        </message>
+        <message>
+            <source>Search 1 source</source>
+            <translation>Cari di 1 sumber</translation>
+        </message>
+        <message>
+            <source>Search %1 sources</source>
+            <translation>Cari di %1 sumber</translation>
+        </message>
+        <message>
+            <source>Pick a source</source>
+            <translation>Pilih sumber</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceResults</name>
+        <message>
+            <source>1 source</source>
+            <translation>1 sumber</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 sumber</translation>
+        </message>
+        <message>
+            <source>(%1 searching)</source>
+            <translation>(%1 sedang mencari)</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>Satu baris per sumber</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>Semua dalam satu kisi</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Lainnya</translation>
+        </message>
+        <message>
+            <source>unavailable</source>
+            <translation>tidak tersedia</translation>
+        </message>
+        <message>
+            <source>Pass the site&apos;s browser check</source>
+            <translation>Lewati pemeriksaan browser situs</translation>
         </message>
     </context>
 </TS>

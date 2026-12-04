@@ -188,6 +188,11 @@ Task *Comics::search(const QString &query, const QString &only) {
     // "extensions": the installed extensions' sources only (beside a
     // catalogue search, which has none of them).
     const bool extensionsOnly = only == QLatin1String("extensions");
+    // "pick:key,key": the sources chosen for a selective search, in any
+    // language (they were picked by name).
+    const bool picked = only.startsWith(QLatin1String("pick:"));
+    const auto pickedList = picked ? only.mid(5).split(QLatin1Char(','), Qt::SkipEmptyParts) : QStringList();
+    const QSet<QString> pickedKeys(pickedList.begin(), pickedList.end());
     const auto language = only == QLatin1String("all") || extensionsOnly ? searchLanguage() : QString();
     const auto cacheKey = q.toLower() + QLatin1Char('|') + only + QLatin1Char('|') + language + QLatin1Char('|') + contentLanguage();
     {
@@ -196,7 +201,7 @@ Task *Comics::search(const QString &query, const QString &only) {
             hit && QDateTime::currentSecsSinceEpoch() - g_searchTimes.value(cacheKey) < 180)
             return Task::resolved(*hit);
     }
-    return Task::run([q, only, language, cacheKey, extensionsOnly]() -> QVariant {
+    return Task::run([q, only, language, cacheKey, extensionsOnly, picked, pickedKeys]() -> QVariant {
         // Files on this device are listed without a search.
         if (q.isEmpty() && only != QLatin1String("local"))
             return QVariantMap{{"comics", QVariantList()}, {"providers", QVariantList()}};
@@ -204,10 +209,13 @@ Task *Comics::search(const QString &query, const QString &only) {
         for (const auto &source : Registry::all())
             if (source->enabled() && (only == QLatin1String("all") ? inSearchLanguage(*source, language)
                                       : extensionsOnly ? source->isExtension() && inSearchLanguage(*source, language)
+                                      : picked         ? pickedKeys.contains(source->key())
                                                        : source->key() == only))
                 selected.append(source);
         if (selected.isEmpty() && extensionsOnly)
             return QVariantMap{{"comics", QVariantList()}, {"providers", QVariantList()}};
+        if (selected.isEmpty() && picked)
+            throw Error(QStringLiteral("None of the sources you chose is on. Choose others, or switch them on in Extensions."));
         if (selected.isEmpty())
             throw Error(QStringLiteral("That source is unavailable."));
 
@@ -575,7 +583,7 @@ Task *Comics::resolve(const QVariantMap &item, const QString &only, const QStrin
                 sources.append(source);
                 keys.append(source->key());
             }
-        if (sources.isEmpty() && !scope.isEmpty() && scope != QLatin1String("extensions"))
+        if (sources.isEmpty() && !scope.isEmpty() && scope != QLatin1String("extensions") && !scope.startsWith(QLatin1String("with:")))
             throw Error(QStringLiteral("That source is unavailable."));
         // Matches depend on the sources switched on (extensions come and go)
         // and the language settings.

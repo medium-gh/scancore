@@ -132,9 +132,7 @@ Dialog {
             font.pixelSize: Theme.textSm
             wrapMode: Text.Wrap
         }
-        Row {
-            anchors.right: parent.right
-            spacing: 8
+        DialogActions {
             ScButton { text: qsTr("Close"); variant: "ghost"; onClicked: dialog.close() }
             ScButton {
                 text: qsTr("Save and try")

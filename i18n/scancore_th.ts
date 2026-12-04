@@ -925,6 +925,26 @@
             <source>Genres</source>
             <translation>ประเภท</translation>
         </message>
+        <message>
+            <source>Search AniList</source>
+            <translation>ค้นหาใน AniList</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>ค้นหาในแหล่งที่เลือก</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>ค้นหาในทุกแหล่ง</translation>
+        </message>
+        <message>
+            <source>No anime sources yet</source>
+            <translation>ยังไม่มีแหล่งอนิเมะ</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>ส่วนขยาย</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -2811,6 +2831,26 @@
             <source>See all</source>
             <translation>ดูทั้งหมด</translation>
         </message>
+        <message>
+            <source>Search %1</source>
+            <translation>ค้นหาใน %1</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>ค้นหาในอุปกรณ์นี้</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>ค้นหาในแหล่งที่เลือก</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>ค้นหาในทุกแหล่ง</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>ค้นหาที่ไหน</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -4233,6 +4273,14 @@
         <message>
             <source>Browse</source>
             <translation>เรียกดู</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>การอัปเดต</translation>
+        </message>
+        <message>
+            <source>Errors</source>
+            <translation>ข้อผิดพลาด</translation>
         </message>
     </context>
     <context>
@@ -7472,6 +7520,26 @@
             <source>See all</source>
             <translation>ดูทั้งหมด</translation>
         </message>
+        <message>
+            <source>Search %1, or paste a book link</source>
+            <translation>ค้นหาใน %1 หรือวางลิงก์หนังสือ</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>ค้นหาในอุปกรณ์นี้</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>ค้นหาในแหล่งที่เลือก</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>ค้นหาในทุกแหล่ง</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>ค้นหาที่ไหน</translation>
+        </message>
     </context>
     <context>
         <name>NowPlayingPage</name>
@@ -8173,6 +8241,62 @@
         <message>
             <source>Classic</source>
             <translation>คลาสสิก</translation>
+        </message>
+        <message>
+            <source>Progress on every device</source>
+            <translation>ความคืบหน้าในทุกอุปกรณ์</translation>
+        </message>
+        <message>
+            <source>Pick up on your phone where the laptop left off.</source>
+            <translation>อ่านต่อบนมือถือจากจุดที่ค้างไว้บนแล็ปท็อป</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>เพื่อน</translation>
+        </message>
+        <message>
+            <source>See what they read and watch.</source>
+            <translation>ดูว่าเพื่อนอ่านและดูอะไรอยู่</translation>
+        </message>
+        <message>
+            <source>Shared lists</source>
+            <translation>รายการที่แชร์</translation>
+        </message>
+        <message>
+            <source>Make lists others can follow.</source>
+            <translation>สร้างรายการที่คนอื่นติดตามได้</translation>
+        </message>
+        <message>
+            <source>Comments and reactions</source>
+            <translation>ความคิดเห็นและรีแอคชัน</translation>
+        </message>
+        <message>
+            <source>On chapters, episodes and pages.</source>
+            <translation>ในตอน อีพี และหน้า</translation>
+        </message>
+        <message>
+            <source>Your library, everywhere</source>
+            <translation>คลังของคุณ ได้ทุกที่</translation>
+        </message>
+        <message>
+            <source>Your library and progress sync from now on.</source>
+            <translation>ต่อจากนี้คลังและความคืบหน้าของคุณจะซิงค์กัน</translation>
+        </message>
+        <message>
+            <source>A free scancore.onl account keeps everything in step. Skip it if you like; you can sign in later in Settings.</source>
+            <translation>บัญชี scancore.onl ฟรีช่วยให้ทุกอย่างตรงกันเสมอ จะข้ามไปก่อนก็ได้ แล้วค่อยลงชื่อเข้าใช้ภายหลังในการตั้งค่า</translation>
+        </message>
+        <message>
+            <source>Syncing</source>
+            <translation>กำลังซิงค์</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>บัญชี</translation>
+        </message>
+        <message>
+            <source>Not signed in</source>
+            <translation>ยังไม่ได้ลงชื่อเข้าใช้</translation>
         </message>
     </context>
     <context>
@@ -11025,6 +11149,14 @@
             <source>Retro</source>
             <translation>Retro</translation>
         </message>
+        <message>
+            <source>Sign in or create an account</source>
+            <translation>ลงชื่อเข้าใช้หรือสร้างบัญชี</translation>
+        </message>
+        <message>
+            <source>Sync, friends and shared lists</source>
+            <translation>ซิงค์ เพื่อน และรายการที่แชร์</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -11604,6 +11736,34 @@
         <message>
             <source>Unpin</source>
             <translation>เลิกปักหมุด</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>ค้นหา</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>อนิเมะ</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>ทั้งหมด</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>ที่เลือก</translation>
+        </message>
+        <message>
+            <source>Results from several sources</source>
+            <translation>ผลลัพธ์จากหลายแหล่ง</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>หนึ่งแถวต่อแหล่ง</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>ทั้งหมดในตารางเดียว</translation>
         </message>
     </context>
     <context>
@@ -14333,6 +14493,119 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>คลิกอีกครั้งเพื่อไม่รวม</translation>
+        </message>
+    </context>
+    <context>
+        <name>SearchScope</name>
+        <message>
+            <source>Global</source>
+            <translation>ทั้งหมด</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>ที่เลือก</translation>
+        </message>
+        <message>
+            <source>On this device</source>
+            <translation>บนอุปกรณ์นี้</translation>
+        </message>
+        <message>
+            <source>Choose sources</source>
+            <translation>เลือกแหล่ง</translation>
+        </message>
+        <message>
+            <source>Edit</source>
+            <translation>แก้ไข</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourcePickSheet</name>
+        <message>
+            <source>Pinned</source>
+            <translation>ปักหมุดแล้ว</translation>
+        </message>
+        <message>
+            <source>Other</source>
+            <translation>อื่น ๆ</translation>
+        </message>
+        <message>
+            <source>Sources to search</source>
+            <translation>แหล่งที่จะค้นหา</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>ปิด</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>ค้นหาแหล่ง</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>ทั้งหมด</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>ไม่มี</translation>
+        </message>
+        <message>
+            <source>No source matches.</source>
+            <translation>ไม่มีแหล่งที่ตรงกัน</translation>
+        </message>
+        <message>
+            <source>No sources are on yet. Add some under Extensions.</source>
+            <translation>ยังไม่มีแหล่งที่เปิดอยู่ เพิ่มได้ในส่วนขยาย</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>ยกเลิก</translation>
+        </message>
+        <message>
+            <source>Search 1 source</source>
+            <translation>ค้นหาใน 1 แหล่ง</translation>
+        </message>
+        <message>
+            <source>Search %1 sources</source>
+            <translation>ค้นหาใน %1 แหล่ง</translation>
+        </message>
+        <message>
+            <source>Pick a source</source>
+            <translation>เลือกแหล่ง</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceResults</name>
+        <message>
+            <source>1 source</source>
+            <translation>1 แหล่ง</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 แหล่ง</translation>
+        </message>
+        <message>
+            <source>(%1 searching)</source>
+            <translation>(%1 แหล่งกำลังค้นหา)</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>หนึ่งแถวต่อแหล่ง</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>ทั้งหมดในตารางเดียว</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>เพิ่มเติม</translation>
+        </message>
+        <message>
+            <source>unavailable</source>
+            <translation>ใช้งานไม่ได้</translation>
+        </message>
+        <message>
+            <source>Pass the site&apos;s browser check</source>
+            <translation>ผ่านการตรวจเบราว์เซอร์ของเว็บไซต์</translation>
         </message>
     </context>
 </TS>

@@ -2,8 +2,10 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Scancore
 
-// AniList search with genre, year, format, status and sort filters; or,
-// opened from an anime's studio, everything that studio made.
+// Anime search: AniList's, with genre, year, format, status and sort
+// filters (opened from an anime's studio, everything that studio made); or,
+// Global or Selected (Settings "animeSearch"), the installed anime sources
+// at once, a row per source.
 Item {
     id: page
     property var initialFilters: ({})
@@ -21,10 +23,46 @@ Item {
     property var results: []
     property bool hasNext: false
     property var task: null
+    // Installed anime sources, and where search looks.
+    readonly property var sources: { App.dependOn(Extensions.revision); return Anime.sources().filter(s => s.enabled) }
+    readonly property string mode: byStudio ? "catalogue"
+        : App.settings.animeSearch === "global" || App.settings.animeSearch === "picked" ? App.settings.animeSearch : "catalogue"
+    readonly property var picks: (App.settings.animeSearchPicks || []).filter(k => sources.some(s => s.key === k))
+    readonly property var pickedRows: picks.map(k => sources.find(s => s.key === k))
+    readonly property bool useSources: mode !== "catalogue"
+    property var sourceTask: null
+    readonly property var sourceFound: !sourceTask ? null : sourceTask.ok ? sourceTask.result : sourceTask.loading ? (sourceTask.partial || null) : null
+    readonly property var providerMap: {
+        const map = {}
+        for (const p of (sourceFound && sourceFound.providers) || []) map[p.source] = p
+        return map
+    }
+    function choose(m) {
+        App.setSetting("animeSearch", m)
+        if (m === "picked" && picks.length === 0) pickSheet.start(sources, [])
+        Qt.callLater(() => run(true))
+    }
+    SourcePickSheet {
+        id: pickSheet
+        onChosen: (keys) => {
+            App.setSetting("animeSearchPicks", keys)
+            App.setSetting("animeSearch", "picked")
+            Qt.callLater(() => page.run(true))
+        }
+    }
     readonly property var years: [{ value: 0, label: qsTr("Any") }].concat(
         Array.from({ length: 50 }, (_, i) => ({ value: new Date().getFullYear() + 1 - i, label: String(new Date().getFullYear() + 1 - i) })))
 
     function run(reset) {
+        if (useSources) {
+            task = null
+            results = []
+            hasNext = false
+            const text = q.trim()
+            sourceTask = text.length && sources.length && (mode === "global" || picks.length) ? Anime.searchSources(text, mode === "picked" ? picks : []) : null
+            return
+        }
+        sourceTask = null
         if (reset) {
             pageNumber = 1
             results = []
@@ -50,7 +88,7 @@ Item {
     Timer { id: debounce; interval: 450; onTriggered: page.run(true) }
 
     function loadMore() {
-        if (!hasNext || !task || task.loading) return
+        if (useSources || !hasNext || !task || task.loading) return
         pageNumber += 1
         run(false)
     }
@@ -68,8 +106,19 @@ Item {
 
             PageHeader {
                 title: page.byStudio ? page.studio : qsTr("Browse anime")
-                subtitle: page.byStudio ? qsTr("Anime by this studio") : qsTr("Search AniList by title, genre, year and more")
+                subtitle: page.byStudio ? qsTr("Anime by this studio") : ""
                 showBack: true
+            }
+
+            SearchScope {
+                visible: !page.byStudio
+                catalogLabel: "AniList"
+                mode: page.mode
+                picked: page.pickedRows
+                providers: page.providerMap
+                onChose: (m) => page.choose(m)
+                onEditPicks: pickSheet.start(page.sources, page.picks)
+                onOpenSource: (key) => Router.openSource(key, page.q.trim() ? "search" : "", page.q.trim())
             }
 
             Flow {
@@ -81,10 +130,12 @@ Item {
                     visible: !page.byStudio
                     width: Math.min(360, parent.width)
                     text: page.q
-                    placeholderText: qsTr("Search titles")
+                    placeholderText: page.mode === "catalogue" ? qsTr("Search AniList")
+                        : page.mode === "picked" ? qsTr("Search your selected sources") : qsTr("Search every source")
                     onTextChanged: if (text !== page.q) { page.q = text; debounce.restart() }
                 }
                 Select {
+                    visible: !page.useSources
                     model: [{ value: "", label: qsTr("Best match") }, { value: "POPULARITY_DESC", label: qsTr("Most popular") },
                             { value: "TRENDING_DESC", label: qsTr("Trending") }, { value: "SCORE_DESC", label: qsTr("Highest rated") },
                             { value: "START_DATE_DESC", label: qsTr("Newest") }, { value: "FAVOURITES_DESC", label: qsTr("Most favourited") }].slice(page.byStudio ? 1 : 0)
@@ -93,7 +144,7 @@ Item {
                 }
                 // Genres in one dropdown, not a wall of every genre.
                 MultiSelect {
-                    visible: !page.byStudio
+                    visible: !page.byStudio && !page.useSources
                     placeholder: qsTr("Any genre")
                     title: qsTr("Genres")
                     model: page.byStudio ? [] : Anime.genres()
@@ -101,7 +152,7 @@ Item {
                     onPicked: (chosen) => { page.genres = chosen; page.run(true) }
                 }
                 Select {
-                    visible: !page.byStudio
+                    visible: !page.byStudio && !page.useSources
                     model: [{ value: "", label: qsTr("Any format") }, { value: "TV", label: "TV" }, { value: "MOVIE", label: qsTr("Movie") },
                             { value: "OVA", label: "OVA" }, { value: "ONA", label: "ONA" }, { value: "SPECIAL", label: qsTr("Special") },
                             { value: "TV_SHORT", label: qsTr("TV Short") }]
@@ -109,14 +160,14 @@ Item {
                     onPicked: (v) => { page.format = v; page.run(true) }
                 }
                 Select {
-                    visible: !page.byStudio
+                    visible: !page.byStudio && !page.useSources
                     model: [{ value: "", label: qsTr("Any status") }, { value: "RELEASING", label: qsTr("Airing") },
                             { value: "FINISHED", label: qsTr("Finished") }, { value: "NOT_YET_RELEASED", label: qsTr("Upcoming") }]
                     value: page.status
                     onPicked: (v) => { page.status = v; page.run(true) }
                 }
                 Select {
-                    visible: !page.byStudio
+                    visible: !page.byStudio && !page.useSources
                     implicitWidth: 120
                     model: page.years
                     value: page.yearFrom
@@ -124,7 +175,7 @@ Item {
                     onPicked: (v) => { page.yearFrom = v; page.run(true) }
                 }
                 Select {
-                    visible: !page.byStudio
+                    visible: !page.byStudio && !page.useSources
                     implicitWidth: 120
                     model: page.years
                     value: page.yearTo
@@ -135,7 +186,7 @@ Item {
 
             // The genres picked, each one click from gone.
             Flow {
-                visible: !page.byStudio && page.genres.length > 0
+                visible: !page.byStudio && !page.useSources && page.genres.length > 0
                 x: Theme.gutter
                 width: parent.width - 2 * Theme.gutter
                 spacing: 8
@@ -154,7 +205,49 @@ Item {
                 }
             }
 
+            SourceResults {
+                visible: page.useSources
+                found: page.useSources ? page.sourceFound : null
+                itemsKey: "anime"
+                loading: !!page.sourceTask && page.sourceTask.loading
+                canOpen: (key) => true
+                onOpened: (it, cover) => Router.openSeries(it, cover)
+                onOpenSource: (key) => Router.openSource(key, "search", page.q.trim())
+            }
+            // No anime source to search yet: where to get one.
+            Column {
+                visible: page.useSources && page.sources.length === 0
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(parent.width - 40, 380)
+                topPadding: 60
+                spacing: 14
+                Icon { anchors.horizontalCenter: parent.horizontalCenter; name: "puzzle"; size: 28; color: Theme.textMuted }
+                Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    text: qsTr("No anime sources yet")
+                    color: Theme.text
+                    font.family: Theme.fontDisplay
+                    font.pixelSize: Theme.textLg
+                    font.weight: Font.DemiBold
+                    wrapMode: Text.Wrap
+                }
+                ScButton {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: qsTr("Extensions")
+                    iconName: "puzzle"
+                    onClicked: Router.openExtensions()
+                }
+            }
+            StateView {
+                visible: page.useSources && !!page.sourceTask && !page.sourceTask.loading && !page.sourceTask.ok
+                width: parent.width
+                height: visible ? 300 : 0
+                task: page.useSources ? page.sourceTask : null
+                onRetry: page.run(true)
+            }
             CoverGrid {
+                visible: !page.useSources
                 items: page.results
                 subtitleFor: (it) => [it.format, it.year, it.score ? it.score + "%" : ""].filter(Boolean).join(" · ")
                 onOpened: (it, cover) => Router.openSeries(it, cover)
@@ -172,7 +265,7 @@ Item {
             StateView {
                 width: parent.width
                 height: visible ? (page.results.length ? 90 : 300) : 0
-                task: page.task
+                task: page.useSources ? null : page.task
                 compact: page.results.length > 0
                 empty: page.task && page.task.ok && page.results.length === 0
                 emptyTitle: qsTr("No anime match these filters")

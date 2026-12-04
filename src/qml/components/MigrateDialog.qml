@@ -476,9 +476,7 @@ Dialog {
                 }
             }
 
-            Row {
-                anchors.right: parent.right
-                spacing: 8
+            DialogActions {
                 ScButton {
                     visible: !dialog.batch && !!dialog.preview && !dialog.moving
                     text: qsTr("Back")

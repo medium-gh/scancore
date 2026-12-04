@@ -124,23 +124,20 @@ Dialog {
                 font.pixelSize: Theme.textSm
             }
         }
-        Flow {
-            width: parent.width
-            spacing: 8
-            layoutDirection: Qt.RightToLeft
+        DialogActions {
             ScButton { text: qsTr("Close"); variant: "ghost"; onClicked: dialog.close() }
+            ScButton {
+                visible: dialog.file !== ""
+                text: qsTr("Report on GitHub")
+                iconName: "external-link"
+                onClicked: App.openUrl(App.reportIssueUrl(dialog.text))
+            }
             ScButton {
                 visible: dialog.file !== ""
                 text: App.platform === "android" ? qsTr("Share") : qsTr("Copy")
                 iconName: App.platform === "android" ? "external-link" : "copy"
                 variant: "primary"
                 onClicked: dialog.send(dialog.text, qsTr("SCANCORE crash report"))
-            }
-            ScButton {
-                visible: dialog.file !== ""
-                text: qsTr("Report on GitHub")
-                iconName: "external-link"
-                onClicked: App.openUrl(App.reportIssueUrl(dialog.text))
             }
             ScButton {
                 visible: dialog.file !== "" && !dialog.afterCrash

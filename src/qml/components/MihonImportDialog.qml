@@ -346,10 +346,8 @@ Dialog {
 
         }
     }
-    Row {
+    DialogActions {
         id: buttons
-        anchors.right: parent.right
-        spacing: 8
         ScButton {
             text: qsTr("Cancel")
             enabled: !dialog.busy

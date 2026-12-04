@@ -117,6 +117,43 @@ SettingsPane {
         }
     }
 
+    // Where each page's search looks (the same switch as under its search
+    // field), and how several sources' results show.
+    SettingsGroup {
+        title: qsTr("Search")
+        Repeater {
+            model: [{ key: "comicSearch", title: qsTr("Comics"), icon: "book-open", catalog: "catalogComic", fallback: "comick" },
+                    { key: "novelSearch", title: qsTr("Novels"), icon: "book-text", catalog: "catalogNovel", fallback: "anilist" },
+                    { key: "animeSearch", title: qsTr("Anime"), icon: "tv", catalog: "", fallback: "anilist" }]
+            SettingRow {
+                id: searchRow
+                required property var modelData
+                readonly property string catalogue: modelData.catalog ? (App.settings[modelData.catalog] || modelData.fallback) : "anilist"
+                iconName: modelData.icon
+                title: modelData.title
+                wide: Theme.compact
+                Segmented {
+                    options: (searchRow.catalogue !== "none"
+                              ? [{ value: "catalogue", label: ({ comick: "Comick", anilist: "AniList", mal: "MyAnimeList" })[searchRow.catalogue] || "Comick" }] : [])
+                        .concat([{ value: "global", label: qsTr("Global") }, { value: "picked", label: qsTr("Selected") }])
+                    value: App.settings[searchRow.modelData.key] === "global" || App.settings[searchRow.modelData.key] === "picked"
+                           ? App.settings[searchRow.modelData.key] : (searchRow.catalogue !== "none" ? "catalogue" : "global")
+                    onPicked: (v) => App.setSetting(searchRow.modelData.key, v)
+                }
+            }
+        }
+        SettingRow {
+            iconName: "rows-3"
+            title: qsTr("Results from several sources")
+            Segmented {
+                options: [{ value: "sources", icon: "rows-3", tip: qsTr("A row per source") },
+                          { value: "mixed", icon: "layout-grid", tip: qsTr("All in one grid") }]
+                value: App.settings.searchResults === "mixed" ? "mixed" : "sources"
+                onPicked: (v) => App.setSetting("searchResults", v)
+            }
+        }
+    }
+
     // The reader's own Komga, Kavita, Suwayomi, OPDS and Jellyfin servers.
     ServerDialog { id: serverDialog; onClosed: pane.serversChanged() }
     signal serversChanged()

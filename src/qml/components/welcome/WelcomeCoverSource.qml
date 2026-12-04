@@ -2,28 +2,63 @@ import QtQuick
 import Scancore
 
 // Covers for the welcome: Comick's most followed series rated safe and
-// AniList's trending anime, asked for as the welcome opens. Until (or
-// unless) they come, the welcome draws its own (WelcomeArt).
-QtObject {
+// AniList's trending anime, asked for as the welcome opens. The last ones
+// that came are kept (setting "welcomeCovers"), so the welcome has covers
+// at once the next time, even offline; a list that fails is asked again,
+// three times, waiting longer each time. Until any come, the welcome draws
+// its own (WelcomeArt).
+Item {
     id: source
     property bool active: true
-    property var comicTask: active ? Comics.catalog("", { sort: "user_follow_count", content: { safe: 1 } }) : null
-    property var animeTask: active ? Anime.home() : null
+    property var comicTask: null
+    property var animeTask: null
+    property int comicTries: 0
+    property int animeTries: 0
 
-    readonly property var comics: {
+    function askComics() { comicTask = Comics.catalog("", { sort: "user_follow_count", content: { safe: 1 } }) }
+    function askAnime() { animeTask = Anime.home() }
+    onActiveChanged: if (active) start()
+    Component.onCompleted: if (active) start()
+    function start() {
+        if (!comicTask || (!comicTask.loading && !comicTask.ok)) askComics()
+        if (!animeTask || (!animeTask.loading && !animeTask.ok)) askAnime()
+    }
+    Connections {
+        target: source.comicTask
+        function onFailed() { if (source.comicTries < 3) comicRetry.restart() }
+    }
+    Connections {
+        target: source.animeTask
+        function onFailed() { if (source.animeTries < 3) animeRetry.restart() }
+    }
+    Timer { id: comicRetry; interval: 3000 * (source.comicTries + 1); onTriggered: { source.comicTries++; if (source.active) source.askComics() } }
+    Timer { id: animeRetry; interval: 3000 * (source.animeTries + 1); onTriggered: { source.animeTries++; if (source.active) source.askAnime() } }
+
+    readonly property var kept: App.settings.welcomeCovers || ({})
+    readonly property var freshComics: {
         if (!comicTask || !comicTask.ok) return []
         const out = []
         for (const it of comicTask.result.comics || [])
             if (it.cover && !it.adult) out.push(it.cover)
-        return out
+        return out.slice(0, 40)
     }
-    readonly property var anime: {
+    readonly property var freshAnime: {
         if (!animeTask || !animeTask.ok) return []
         const out = [], seen = new Set()
         for (const key of ["trending", "popular", "top"])
             for (const it of animeTask.result[key] || [])
                 if (it && it.cover && !it.isAdult && !seen.has(it.cover)) { seen.add(it.cover); out.push(it.cover) }
-        return out
+        return out.slice(0, 40)
+    }
+    readonly property var comics: freshComics.length ? freshComics : (kept.comics || [])
+    readonly property var anime: freshAnime.length ? freshAnime : (kept.anime || [])
+    // New lists are kept for next time.
+    onFreshComicsChanged: keep()
+    onFreshAnimeChanged: keep()
+    function keep() {
+        if (!freshComics.length && !freshAnime.length) return
+        App.setSetting("welcomeCovers", { comics: freshComics.length ? freshComics : (kept.comics || []),
+                                          anime: freshAnime.length ? freshAnime : (kept.anime || []) })
     }
     // Comics and anime in turn.
     readonly property var all: {

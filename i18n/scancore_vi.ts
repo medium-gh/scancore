@@ -925,6 +925,26 @@
             <source>Genres</source>
             <translation>Thể loại</translation>
         </message>
+        <message>
+            <source>Search AniList</source>
+            <translation>Tìm trên AniList</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Tìm trong các nguồn đã chọn</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Tìm trong mọi nguồn</translation>
+        </message>
+        <message>
+            <source>No anime sources yet</source>
+            <translation>Chưa có nguồn anime</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>Tiện ích</translation>
+        </message>
     </context>
     <context>
         <name>AnimeDetails</name>
@@ -2811,6 +2831,26 @@
             <source>See all</source>
             <translation>Xem tất cả</translation>
         </message>
+        <message>
+            <source>Search %1</source>
+            <translation>Tìm trên %1</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>Tìm trên thiết bị này</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Tìm trong các nguồn đã chọn</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Tìm trong mọi nguồn</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>Tìm ở đâu</translation>
+        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -4241,6 +4281,14 @@
         <message>
             <source>Browse</source>
             <translation>Duyệt</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>Cập nhật</translation>
+        </message>
+        <message>
+            <source>Errors</source>
+            <translation>Lỗi</translation>
         </message>
     </context>
     <context>
@@ -7480,6 +7528,26 @@
             <source>See all</source>
             <translation>Xem tất cả</translation>
         </message>
+        <message>
+            <source>Search %1, or paste a book link</source>
+            <translation>Tìm trên %1, hoặc dán liên kết sách</translation>
+        </message>
+        <message>
+            <source>Search this device</source>
+            <translation>Tìm trên thiết bị này</translation>
+        </message>
+        <message>
+            <source>Search your selected sources</source>
+            <translation>Tìm trong các nguồn đã chọn</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>Tìm trong mọi nguồn</translation>
+        </message>
+        <message>
+            <source>Where to search</source>
+            <translation>Tìm ở đâu</translation>
+        </message>
     </context>
     <context>
         <name>NowPlayingPage</name>
@@ -8181,6 +8249,62 @@
         <message>
             <source>Classic</source>
             <translation>Cổ điển</translation>
+        </message>
+        <message>
+            <source>Progress on every device</source>
+            <translation>Tiến độ trên mọi thiết bị</translation>
+        </message>
+        <message>
+            <source>Pick up on your phone where the laptop left off.</source>
+            <translation>Đọc tiếp trên điện thoại từ chỗ đã dừng trên laptop.</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Bạn bè</translation>
+        </message>
+        <message>
+            <source>See what they read and watch.</source>
+            <translation>Xem họ đang đọc và xem gì.</translation>
+        </message>
+        <message>
+            <source>Shared lists</source>
+            <translation>Danh sách được chia sẻ</translation>
+        </message>
+        <message>
+            <source>Make lists others can follow.</source>
+            <translation>Tạo danh sách để người khác theo dõi.</translation>
+        </message>
+        <message>
+            <source>Comments and reactions</source>
+            <translation>Bình luận và cảm xúc</translation>
+        </message>
+        <message>
+            <source>On chapters, episodes and pages.</source>
+            <translation>Trên chương, tập và trang.</translation>
+        </message>
+        <message>
+            <source>Your library, everywhere</source>
+            <translation>Thư viện của bạn, ở mọi nơi</translation>
+        </message>
+        <message>
+            <source>Your library and progress sync from now on.</source>
+            <translation>Từ giờ thư viện và tiến độ của bạn được đồng bộ.</translation>
+        </message>
+        <message>
+            <source>A free scancore.onl account keeps everything in step. Skip it if you like; you can sign in later in Settings.</source>
+            <translation>Tài khoản scancore.onl miễn phí giữ mọi thứ khớp nhau. Bạn có thể bỏ qua và đăng nhập sau trong Cài đặt.</translation>
+        </message>
+        <message>
+            <source>Syncing</source>
+            <translation>Đang đồng bộ</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>Tài khoản</translation>
+        </message>
+        <message>
+            <source>Not signed in</source>
+            <translation>Chưa đăng nhập</translation>
         </message>
     </context>
     <context>
@@ -11040,6 +11164,14 @@
             <source>Retro</source>
             <translation>Retro</translation>
         </message>
+        <message>
+            <source>Sign in or create an account</source>
+            <translation>Đăng nhập hoặc tạo tài khoản</translation>
+        </message>
+        <message>
+            <source>Sync, friends and shared lists</source>
+            <translation>Đồng bộ, bạn bè và danh sách chung</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -11619,6 +11751,34 @@
         <message>
             <source>Unpin</source>
             <translation>Bỏ ghim</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>Tìm kiếm</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>Anime</translation>
+        </message>
+        <message>
+            <source>Global</source>
+            <translation>Toàn bộ</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>Đã chọn</translation>
+        </message>
+        <message>
+            <source>Results from several sources</source>
+            <translation>Kết quả từ nhiều nguồn</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>Mỗi nguồn một hàng</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>Tất cả trong một lưới</translation>
         </message>
     </context>
     <context>
@@ -14341,6 +14501,119 @@
         <message>
             <source>Click again to leave one out</source>
             <translation>Bấm lần nữa để loại trừ</translation>
+        </message>
+    </context>
+    <context>
+        <name>SearchScope</name>
+        <message>
+            <source>Global</source>
+            <translation>Toàn bộ</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>Đã chọn</translation>
+        </message>
+        <message>
+            <source>On this device</source>
+            <translation>Trên thiết bị này</translation>
+        </message>
+        <message>
+            <source>Choose sources</source>
+            <translation>Chọn nguồn</translation>
+        </message>
+        <message>
+            <source>Edit</source>
+            <translation>Sửa</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourcePickSheet</name>
+        <message>
+            <source>Pinned</source>
+            <translation>Đã ghim</translation>
+        </message>
+        <message>
+            <source>Other</source>
+            <translation>Khác</translation>
+        </message>
+        <message>
+            <source>Sources to search</source>
+            <translation>Nguồn để tìm</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Đóng</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>Tìm nguồn</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Tất cả</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Không có</translation>
+        </message>
+        <message>
+            <source>No source matches.</source>
+            <translation>Không có nguồn nào khớp.</translation>
+        </message>
+        <message>
+            <source>No sources are on yet. Add some under Extensions.</source>
+            <translation>Chưa có nguồn nào bật. Thêm trong Tiện ích.</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Hủy</translation>
+        </message>
+        <message>
+            <source>Search 1 source</source>
+            <translation>Tìm trong 1 nguồn</translation>
+        </message>
+        <message>
+            <source>Search %1 sources</source>
+            <translation>Tìm trong %1 nguồn</translation>
+        </message>
+        <message>
+            <source>Pick a source</source>
+            <translation>Chọn một nguồn</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceResults</name>
+        <message>
+            <source>1 source</source>
+            <translation>1 nguồn</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 nguồn</translation>
+        </message>
+        <message>
+            <source>(%1 searching)</source>
+            <translation>(%1 đang tìm)</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>Mỗi nguồn một hàng</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>Tất cả trong một lưới</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Thêm</translation>
+        </message>
+        <message>
+            <source>unavailable</source>
+            <translation>không khả dụng</translation>
+        </message>
+        <message>
+            <source>Pass the site&apos;s browser check</source>
+            <translation>Vượt qua kiểm tra trình duyệt của trang</translation>
         </message>
     </context>
 </TS>

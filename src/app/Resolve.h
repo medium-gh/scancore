@@ -18,11 +18,19 @@ namespace sc {
 
 // Which sources a "Read from" lookup asks. No scope: built-in sources only
 // (one tap must not wait on every installed extension), those `builtIn`
-// accepts; "extensions": every extension that is on (moving a series); any
-// other scope: the one source with that key (an extension the reader picked).
+// accepts; "with:key,key": those and a few extensions the reader uses most
+// (pinned, picked before, in their language: the caller names them, a
+// handful, so one tap does not ask every site); "extensions": every
+// extension that is on (moving a series); any other scope: the one source
+// with that key (an extension the reader picked).
 inline bool resolveAsks(const QString &scope, const QString &key, bool enabled, bool extension, bool builtIn) {
     if (scope.isEmpty())
         return !extension && builtIn;
+    if (scope.startsWith(QLatin1String("with:"))) {
+        if (!extension)
+            return builtIn;
+        return enabled && scope.mid(5).split(QLatin1Char(','), Qt::SkipEmptyParts).contains(key);
+    }
     if (scope == QLatin1String("extensions"))
         return enabled && extension;
     return enabled && key == scope;

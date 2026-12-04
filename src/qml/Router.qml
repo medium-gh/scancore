@@ -126,7 +126,13 @@ QtObject {
         return out
     }
     // One source's own popular, latest and filtered lists.
-    function openSource(key, listing) { push("pages/SourcePage.qml", listing ? { sourceKey: key, listing: listing } : { sourceKey: key }) }
+    // With words, it opens on its search for them.
+    function openSource(key, listing, query) {
+        const props = { sourceKey: key }
+        if (listing) props.listing = listing
+        if (query) { props.query = query; props.listing = "search" }
+        push("pages/SourcePage.qml", props)
+    }
     function openExtensions() { push("pages/ExtensionsPage.qml", {}) }
     function openExtensionsDiagnostics() { push("pages/ExtensionsDiagnostics.qml", {}) }
     function toast(message, kind, action) { if (shell) shell.toast(message, kind || "info", action) }
