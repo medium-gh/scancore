@@ -139,9 +139,10 @@ end
 
 def winget(version, setup_sha):
     head = f"PackageIdentifier: MediumDev.Scancore\nPackageVersion: {version}\n"
+    schema = lambda kind: f"# yaml-language-server: $schema=https://aka.ms/winget-manifest.{kind}.1.28.0.schema.json\n\n" + head
     return {
-        "MediumDev.Scancore.yaml": head + "DefaultLocale: en-US\nManifestType: version\nManifestVersion: 1.12.0\n",
-        "MediumDev.Scancore.installer.yaml": head + f"""InstallerLocale: en-US
+        "MediumDev.Scancore.yaml": schema("version") + "DefaultLocale: en-US\nManifestType: version\nManifestVersion: 1.28.0\n",
+        "MediumDev.Scancore.installer.yaml": schema("installer") + f"""InstallerLocale: en-US
 Platform:
   - Windows.Desktop
 MinimumOSVersion: 10.0.0.0
@@ -158,14 +159,14 @@ Installers:
       Silent: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-
       SilentWithProgress: /SILENT /SUPPRESSMSGBOXES /NORESTART /SP-
 ManifestType: installer
-ManifestVersion: 1.12.0
+ManifestVersion: 1.28.0
 """,
-        "MediumDev.Scancore.locale.en-US.yaml": head + f"""PackageLocale: en-US
+        "MediumDev.Scancore.locale.en-US.yaml": schema("defaultLocale") + f"""PackageLocale: en-US
 Publisher: Medium Dev
 PackageName: SCANCORE
 License: MIT
 ShortDescription: Read comics and novels and watch anime in a native app
-Description: Read manga, manhwa, webtoons and web novels, and watch anime from dozens of sites. Your library, history and downloads stay on your device.
+Description: Read manga, manhwa, webtoons and web novels, and watch anime, in one app on Windows, macOS, Linux, Android and iOS. It comes with no sources; you add extensions yourself. Your library, history and downloads stay on your device.
 PackageUrl: https://github.com/{REPO}
 PublisherUrl: https://mediumdev.com
 PublisherSupportUrl: https://github.com/{REPO}/issues
@@ -177,7 +178,7 @@ Tags:
   - novels
   - reader
 ManifestType: defaultLocale
-ManifestVersion: 1.12.0
+ManifestVersion: 1.28.0
 """,
     }
 
