@@ -26,7 +26,7 @@ Before you publish it:
    makepkg -si
    ```
 
-   `makepkg -si` compiles from the tagged source and installs it locally. The package turns off the optional novel-source pack installer. Qt WebEngine is a dependency: Arch's build has the H.264 codec the anime player needs.
+   `makepkg -si` compiles from the tagged source and installs it locally. Qt WebEngine is a dependency: Arch's build has the H.264 codec the anime player needs.
 3. If the local package works, create an empty package named `scancore` at [aur.archlinux.org](https://aur.archlinux.org/), clone its Git URL, copy in `PKGBUILD`, regenerate `.SRCINFO` with `makepkg --printsrcinfo > .SRCINFO`, then commit and push both files.
 4. For future releases, run `update-manifests.py` (or take the files from the release's manifests zip), build and test the package, and push `PKGBUILD` and `.SRCINFO` to the AUR Git repository.
 

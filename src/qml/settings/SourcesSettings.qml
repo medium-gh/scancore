@@ -256,7 +256,7 @@ SettingsPane {
     }
 
     SettingsGroup {
-        visible: !App.mobile
+        visible: !App.mobile && Extensions.novelPackAvailable
         title: qsTr("Extended novel sources")
         SettingRow {
             iconName: "book-text"
@@ -265,8 +265,8 @@ SettingsPane {
                 : qsTr("About 260 more novel sites")
             description: !Extensions.novelPackAvailable ? qsTr("The downloadable Python novel-source pack is turned off in this build.")
                 : Extensions.busyWith === "novels" ? Extensions.status
-                : Extensions.novelPackInstalled ? "From lightnovel-crawler. Pick them from “More sources” on the Novels page; pasted book links from any of them open directly."
-                : qsTr("Uses lightnovel-crawler. Downloads a private copy of Python and the crawler (about 400 MB) into the app data folder.")
+                : Extensions.novelPackInstalled ? qsTr("Pick them from “More sources” on the Novels page; pasted book links from any of them open directly.")
+                : qsTr("Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.")
                   + (Extensions.status ? qsTr(" Last attempt: ") + Extensions.status : "")
             Row {
                 spacing: 8

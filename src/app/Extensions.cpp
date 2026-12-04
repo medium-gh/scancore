@@ -15,6 +15,8 @@
 #include "sources/anime/Registry.h"
 #include "sources/comics/Registry.h"
 #include "sources/novels/LnCrawl.h"
+
+#include <QThreadPool>
 #include "sources/novels/Registry.h"
 
 #include <QTimer>
@@ -109,7 +111,15 @@ std::shared_ptr<ext::ProcessHost> processHost() { return std::dynamic_pointer_ca
 
 } // namespace
 
-Extensions::Extensions(QObject *parent) : QObject(parent) {}
+Extensions::Extensions(QObject *parent) : QObject(parent) {
+#ifdef SCANCORE_DISABLE_NOVEL_PACK
+    // The novel-site pack an earlier version downloaded (Python and the
+    // crawler, about 400 MB) is no use any more: removed in the background.
+    const QString pack = novels::LnCrawlRuntime::root();
+    if (QDir(pack).exists())
+        QThreadPool::globalInstance()->start([pack] { QDir(pack).removeRecursively(); });
+#endif
+}
 
 Extensions *Extensions::instance() {
     static auto *extensions = [] {
