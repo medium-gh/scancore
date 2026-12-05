@@ -7,6 +7,7 @@
 #include "App.h"
 #include "core/Database.h"
 #include "core/Text.h"
+#include "sources/catalogue/Catalogue.h"
 
 #include <algorithm>
 
@@ -947,6 +948,56 @@ void Trackers::signOut(const QString &service) {
     if (service == QLatin1String("mal") || service == QLatin1String("comick") || service == QLatin1String("anilist") || other)
         Database::setPref(QStringLiteral("tracker.") + service, QVariantMap());
     emit changed();
+}
+
+Task *Trackers::comickFor(const QString &seriesId, const QString &title) {
+    return Task::run([seriesId, title]() -> QVariant {
+        if (seriesId.isEmpty())
+            return QString();
+        if (const auto linked = allLinks().value(seriesId).toMap().value("comick").toMap().value("id").toString(); !linked.isEmpty())
+            return linked;
+        if (const auto own = seriesExtra(seriesId).value("hid").toString(); !own.isEmpty())
+            return own;
+        const auto pref = QStringLiteral("comments.comick");
+        const auto known = Database::pref(pref).toMap().value(seriesId).toMap();
+        if (!known.value("hid").toString().isEmpty())
+            return known.value("hid").toString();
+        // A miss waits a week; a catalogue that could not be reached, an hour.
+        const auto wait = known.value("failed").toBool() ? 3600 : 7 * 86400;
+        if (known.contains("at") && Database::now() - known.value("at").toLongLong() < wait)
+            return QString();
+        const auto catalogue = catalogue::byKey(QStringLiteral("comick"));
+        if (!catalogue)
+            return QString();
+        const auto anilistId = anilistIdOf(seriesId);
+        const auto names = lookupTitles(seriesId, title);
+        QVariantMap match;
+        bool failed = false;
+        try {
+            for (const auto &name : names) {
+                QVariantList candidates;
+                for (const auto &entry : catalogue->search(QStringLiteral("comic"), name, true, {})) {
+                    if (anilistId > 0 && entry.ids.value("anilist").toInt() == anilistId) {
+                        match = QVariantMap{{"id", entry.id}};
+                        break;
+                    }
+                    candidates.append(QVariantMap{{"id", entry.id}, {"titles", entry.titles}});
+                }
+                for (int i = 0; match.isEmpty() && i < names.size(); ++i)
+                    match = exactMatch(candidates, names[i]);
+                if (!match.isEmpty())
+                    break;
+            }
+        } catch (...) {
+            failed = true;
+        }
+        const auto hid = match.value("id").toString();
+        QMutexLocker lock(&g_linksMutex);
+        auto all = Database::pref(pref).toMap();
+        all.insert(seriesId, QVariantMap{{"hid", hid}, {"at", Database::now()}, {"failed", failed}});
+        Database::setPref(pref, all);
+        return hid;
+    });
 }
 
 Task *Trackers::search(const QString &service, const QString &media, const QString &title) {

@@ -85,6 +85,7 @@ Column {
     }
 
     onActiveChanged: if (active && state === "loading") load()
+    onComickHidChanged: if (comickHid) load()
     Component.onCompleted: load()
 
     Row {

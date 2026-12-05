@@ -184,9 +184,13 @@ Item {
     readonly property bool grid: (chapterSettings.layout || App.settings.chapterLayout || "list") === "grid"
     readonly property int columns: grid ? Math.max(2, Math.floor((list.width - 2 * Theme.gutter) / 240)) : 1
     readonly property string coverReferer: media === "comic" ? Comics.imageReferer(url) : ""
-    // Comick's catalogue id when the comic was opened from the catalogue; it
-    // ties the series to its comments, reviews and tracking.
-    readonly property string catalogId: (series.extra && series.extra.hid) || summary.hid || ""
+    // Comick's catalogue id: the comic's own when opened from the catalogue,
+    // else its title matched there. It ties the series to its comments and
+    // reviews, shared by every source of it.
+    readonly property string ownCatalogId: (series.extra && series.extra.hid) || summary.hid || ""
+    readonly property var comickTask: media === "comic" && !ownCatalogId && seriesId
+        ? Trackers.comickFor(seriesId, series.title || "") : null
+    readonly property string catalogId: ownCatalogId || (comickTask && comickTask.ok ? comickTask.result : "")
 
     readonly property var resumeInfo: {
         App.dependOn(page.libraryRevision)

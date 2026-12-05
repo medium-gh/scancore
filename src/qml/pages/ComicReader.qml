@@ -2283,7 +2283,11 @@ Rectangle {
         id: comments
         media: "comic"
         title: (reader.series.extra && reader.series.extra.catalogTitle) || reader.series.title || ""
-        comickHid: (reader.series.extra && reader.series.extra.hid) || reader.series.hid || ""
+        readonly property string ownHid: (reader.series.extra && reader.series.extra.hid) || reader.series.hid || ""
+        // A comic from a source without the catalogue's id: its title matched
+        // there, so its comments are those of every source of it.
+        readonly property var matchTask: !ownHid && reader.series.id ? Trackers.comickFor(reader.series.id, reader.series.title || "") : null
+        comickHid: ownHid || (matchTask && matchTask.ok ? matchTask.result : "")
         url: reader.series.sourceUrl || ""
         // The same chapter on any source is one discussion.
         unit: App.chapterNumber(String(reader.unit.number || ""), reader.unit.title || "")

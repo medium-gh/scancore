@@ -89,6 +89,7 @@ QtObject {
 
     onTitleChanged: Qt.callLater(start)
     onUnitChanged: Qt.callLater(start)
+    onComickHidChanged: if (comickHid) Qt.callLater(start)
     onSignedInChanged: Qt.callLater(start)
     onSupportedChanged: Qt.callLater(start)
 }

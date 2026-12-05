@@ -78,6 +78,11 @@ public:
 
     // Titles on a service for linking a series: [{id, title, detail, cover}].
     Q_INVOKABLE sc::Task *search(const QString &service, const QString &media, const QString &title);
+    // A comic's Comick entry (its hid, or ""), so its comments are the ones
+    // every source of it shares: the series' own, its Comick tracker link,
+    // else its titles matched in Comick's catalogue (no sign-in needed;
+    // remembered, and a miss tried again after a week).
+    Q_INVOKABLE sc::Task *comickFor(const QString &seriesId, const QString &title);
     // {anilist: {id, title}, mal: {id, title}, comick: {id, title}} for a
     // series. Comick's ids are short text.
     Q_INVOKABLE QVariantMap links(const QString &seriesId) const;

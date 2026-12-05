@@ -192,6 +192,8 @@ Column {
 
     onActiveChanged: if (active && state === "loading") load()
     onUnitChanged: { thread = null; comments = []; shownRows = 30; load() }
+    // The catalogue entry found after opening: the thread every source shares.
+    onComickHidChanged: if (comickHid) { thread = null; comments = []; shownRows = 30; load() }
     Component.onCompleted: load()
 
     // Composer
