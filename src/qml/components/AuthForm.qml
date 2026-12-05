@@ -205,13 +205,24 @@ Column {
         if (mode === "forgot") return sendReset()
         if (mode === "signup" && signupRules.emailCode === true) return sendSignupCode()
         error = ""
-        task = mode === "signin" ? Account.signIn(email.text, password.text)
-                                 : Account.signUp(email.text, username.text, password.text, needsCode ? code.text : "")
+        const started = mode === "signin" ? Account.signIn(email.text, password.text)
+                                          : Account.signUp(email.text, username.text, password.text, needsCode ? code.text : "")
+        task = started
         task.finished.connect(() => {
             password.text = ""
             form.done()
         })
-        task.failed.connect((message) => form.error = message)
+        task.failed.connect((message) => {
+            // Emailed codes were switched on since the rules were read: the
+            // code goes out now and the form asks for it.
+            if (started.status === 428 && form.mode === "signup") {
+                form.signupRules = Object.assign({}, form.signupRules, { emailCode: true })
+                form.task = null
+                form.sendSignupCode()
+                return
+            }
+            form.error = message
+        })
     }
 
     // A quiet note with an info mark.

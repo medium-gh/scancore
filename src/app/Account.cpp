@@ -537,9 +537,12 @@ QJsonObject postAuth(const QString &path, const QJsonObject &body) {
             message = json.value("problem").toObject().value("message").toString();
         if (response.status == 429)
             message = QStringLiteral("Too many attempts. Wait a few minutes and try again.");
+        // The site began asking for an emailed code at sign-up after the
+        // form read its rules: 428, so the form sends one (AuthForm).
+        const bool codeNeeded = json.value("problem").toObject().value("code").toString() == QLatin1String("EMAIL_CODE_REQUIRED");
         throw Error(message.isEmpty() ? QStringLiteral("%1 responded with HTTP %2.").arg(siteName()).arg(response.status)
                                       : message,
-                    response.status);
+                    codeNeeded ? 428 : response.status);
     }
     return json;
 }
