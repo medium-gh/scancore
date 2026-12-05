@@ -283,13 +283,34 @@ Item {
             PageHeader {
                 title: qsTr("Comics")
                 subtitle: page.sources.length === 1 ? qsTr("1 source") : qsTr("%1 sources").arg(page.sources.length)
+                // Beside the title on phones too, with Extensions as an icon
+                // there: a row of their own under it took too much room.
+                keepBeside: true
                 IconButton {
                     iconName: "layout-dashboard"
                     tip: qsTr("Edit page")
                     active: page.editing
                     onClicked: page.editing = !page.editing
                 }
+                IconButton {
+                    visible: Theme.compact
+                    iconName: "puzzle"
+                    tip: qsTr("Extensions")
+                    onClicked: Router.openExtensions()
+                    // A dot when updates wait.
+                    Rectangle {
+                        visible: Extensions.updateCount > 0
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: 4
+                        width: 8
+                        height: 8
+                        radius: 4
+                        color: Theme.accent
+                    }
+                }
                 ScButton {
+                    visible: !Theme.compact
                     text: qsTr("Extensions")
                     iconName: "puzzle"
                     onClicked: Router.openExtensions()

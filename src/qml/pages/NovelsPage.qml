@@ -178,6 +178,9 @@ Item {
             PageHeader {
                 title: qsTr("Novels")
                 subtitle: page.sources.length === 1 ? qsTr("1 source") : qsTr("%1 sources").arg(page.sources.length)
+                // Beside the title on phones too, with Extensions as an icon
+                // there: a row of their own under it took too much room.
+                keepBeside: true
                 IconButton {
                     iconName: "layout-dashboard"
                     tip: qsTr("Edit page")
@@ -192,7 +195,14 @@ Item {
                     onClicked: bookFile.open()
                 }
                 // Plugins, beside comics' extensions.
+                IconButton {
+                    visible: Theme.compact
+                    iconName: "puzzle"
+                    tip: qsTr("Extensions")
+                    onClicked: Router.openExtensions()
+                }
                 ScButton {
+                    visible: !Theme.compact
                     text: qsTr("Extensions")
                     iconName: "puzzle"
                     onClicked: Router.openExtensions()
