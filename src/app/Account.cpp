@@ -552,7 +552,7 @@ Task *Account::authenticate(const QString &path, const QJsonObject &body) {
         const auto user = result.toMap().value(QStringLiteral("user")).toMap();
         // Keep only what the app shows.
         setUser({{"username", user.value("username")}, {"email", user.value("email")}, {"avatar", user.value("avatarUrl")},
-                 {"title", user.value("title")}, {"frame", user.value("frame")}});
+                 {"title", user.value("title")}, {"frame", user.value("frame")}, {"plus", user.value("plus").toBool()}});
         // Another account's library on this device: asked before anything
         // of it goes into this one.
         const auto owner = Database::pref(QStringLiteral("account.dataOwner")).toString();
@@ -1062,7 +1062,7 @@ Task *Account::sync() {
                 Database::setPref(QStringLiteral("account.dataOwner"), ownerKey());
             const auto user = task->result().toMap().value(QStringLiteral("user")).toMap();
             const QVariantMap fresh{{"username", user.value("username")}, {"email", user.value("email")}, {"avatar", user.value("avatarUrl")},
-                                    {"title", user.value("title")}, {"frame", user.value("frame")}};
+                                    {"title", user.value("title")}, {"frame", user.value("frame")}, {"plus", user.value("plus").toBool()}};
             if (!user.isEmpty() && signedIn() && fresh != m_user)
                 setUser(fresh);
             // What the sync brought in is not a change to send back; without

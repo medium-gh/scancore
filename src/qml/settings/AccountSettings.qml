@@ -148,6 +148,14 @@ SettingsPane {
                     enabled: !Account.syncing
                     onClicked: pane.report(Account.sync())
                 }
+                // Plus is sold on scancore.onl (its /plus page), not in the app.
+                ScButton {
+                    visible: !Account.customSite
+                    text: Account.user.plus ? qsTr("Plus") : qsTr("Upgrade")
+                    iconName: "sparkles"
+                    variant: "ghost"
+                    onClicked: App.openUrl(Account.site + "/plus")
+                }
                 ScButton {
                     text: qsTr("Sign out")
                     iconName: "log-out"

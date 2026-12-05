@@ -175,6 +175,14 @@
     <context>
         <name>AccountSettings</name>
         <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Upgrade</source>
+            <translation>Fazer upgrade</translation>
+        </message>
+        <message>
             <source>Sync</source>
             <translation>Sincronização</translation>
         </message>
