@@ -194,15 +194,19 @@ SettingsPane {
     ConfirmDialog {
         id: deleteConfirm
         heading: qsTr("Delete your account on %1?").arg(pane.host)
-        message: qsTr("Your account goes with its library, reading progress, history, synced devices, lists and follows. Comments stay as “[deleted]”. This cannot be undone. Enter your password to go on.")
+        // An account made with Google has no password: its username is typed.
+        readonly property bool noPassword: Account.user.hasPassword === false
+        message: noPassword
+            ? qsTr("Your account goes with its library, reading progress, history, synced devices, lists and follows. Comments stay as “[deleted]”. This cannot be undone. Type your username to go on.")
+            : qsTr("Your account goes with its library, reading progress, history, synced devices, lists and follows. Comments stay as “[deleted]”. This cannot be undone. Enter your password to go on.")
         asksText: true
-        secret: true
-        placeholder: qsTr("Password")
+        secret: !noPassword
+        placeholder: noPassword ? qsTr("Username") : qsTr("Password")
         onOpened: value = ""
         confirmText: qsTr("Delete account")
         destructive: true
         onConfirmed: {
-            pane.deleting = Account.request("DELETE", "/api/auth/account", { password: value })
+            pane.deleting = Account.request("DELETE", "/api/auth/account", noPassword ? { confirm: value } : { password: value })
             value = ""
             pane.deleting.finished.connect(() => {
                 pane.deleting = null

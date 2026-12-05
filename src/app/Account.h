@@ -55,7 +55,17 @@ public:
     // Creates an account on the site and signs in. `accessCode` is sent when
     // the site asks for one (signupOptions().accessCode).
     Q_INVOKABLE sc::Task *signUp(const QString &email, const QString &username, const QString &password,
-                                 const QString &accessCode = QString());
+                                 const QString &accessCode = QString(), const QString &emailCode = QString());
+    // Sign-up's first step on a site that proves addresses
+    // (signupOptions().emailCode): a 6-digit code to the email, which
+    // signUp() then sends as `emailCode`.
+    Q_INVOKABLE sc::Task *sendSignupCode(const QString &email, const QString &username);
+    // Continue with Google (signupOptions().google): the site's sign-in
+    // opens in the browser. The task's partial is {code, url}: the four
+    // letters the browser page also shows, and the page to open. It
+    // finishes signed in once the browser is done (or fails when that
+    // runs out); cancel() stops waiting.
+    Q_INVOKABLE sc::Task *signInWithBrowser();
     // Emails a link to choose a new password, when the address has an
     // account; the link opens the site's account/recovery page.
     Q_INVOKABLE sc::Task *requestPasswordReset(const QString &email);
@@ -65,7 +75,7 @@ public:
     // Sets the new password and signs the account out everywhere.
     Q_INVOKABLE sc::Task *completePasswordReset(const QString &token, const QString &password);
     // Who may create an account on the current site: {open, accessCode,
-    // codeLength, help, recovery}. scancore.onl may need an access code; a SCANCORE
+    // codeLength, help, recovery, emailCode, google}. scancore.onl may need an access code; a SCANCORE
     // sync server answers open or closed.
     Q_INVOKABLE sc::Task *signupOptions();
     // A JSON request to the account's site with its session (comments and
@@ -100,6 +110,9 @@ private:
 
     sc::Task *authenticate(const QString &path, const QJsonObject &body);
     void setUser(const QVariantMap &user);
+    // Signed in: keeps the account the site sent and syncs (or asks about
+    // another account's library on this device first).
+    void adopt(const QVariantMap &result);
     // A sync soon after a change in the library or progress, but not more
     // than about once a minute.
     void scheduleSync();

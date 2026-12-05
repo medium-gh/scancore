@@ -12,7 +12,10 @@
 
 #include <algorithm>
 
+#include <QCryptographicHash>
 #include <QDateTime>
+#include <QRandomGenerator>
+#include <QThread>
 #include <QHash>
 #include <QSet>
 #include <QUuid>
@@ -548,34 +551,95 @@ Task *Account::authenticate(const QString &path, const QJsonObject &body) {
         CookieJar::shared().save();
         return json.toVariantMap();
     });
-    connect(task, &Task::finished, this, [this](const QVariant &result) {
-        const auto user = result.toMap().value(QStringLiteral("user")).toMap();
-        // Keep only what the app shows.
-        setUser({{"username", user.value("username")}, {"email", user.value("email")}, {"avatar", user.value("avatarUrl")},
-                 {"title", user.value("title")}, {"frame", user.value("frame")}, {"plus", user.value("plus").toBool()}});
-        // Another account's library on this device: asked before anything
-        // of it goes into this one.
-        const auto owner = Database::pref(QStringLiteral("account.dataOwner")).toString();
-        if (!owner.isEmpty() && owner != ownerKey() && hasAccountData()) {
-            m_otherData = owner.section(QLatin1Char('|'), 1);
-            emit changed();
-            return;
-        }
-        Database::setPref(QStringLiteral("account.dataOwner"), ownerKey());
-        sync();
-    });
+    connect(task, &Task::finished, this, [this](const QVariant &result) { adopt(result.toMap()); });
     return task;
+}
+
+// Signed in (password, sign-up or the browser): the account the site sent.
+void Account::adopt(const QVariantMap &result) {
+    const auto user = result.value(QStringLiteral("user")).toMap();
+    // Keep only what the app shows.
+    setUser({{"username", user.value("username")}, {"email", user.value("email")}, {"avatar", user.value("avatarUrl")},
+             {"title", user.value("title")}, {"frame", user.value("frame")}, {"plus", user.value("plus").toBool()},
+             // False for an account made with Google that has no password.
+             {"hasPassword", user.value("hasPassword", true).toBool()}});
+    // Another account's library on this device: asked before anything
+    // of it goes into this one.
+    const auto owner = Database::pref(QStringLiteral("account.dataOwner")).toString();
+    if (!owner.isEmpty() && owner != ownerKey() && hasAccountData()) {
+        m_otherData = owner.section(QLatin1Char('|'), 1);
+        emit changed();
+        return;
+    }
+    Database::setPref(QStringLiteral("account.dataOwner"), ownerKey());
+    sync();
 }
 
 Task *Account::signIn(const QString &email, const QString &password) {
     return authenticate(QStringLiteral("/api/auth/login"), {{"email", email.trimmed()}, {"password", password}});
 }
 
-Task *Account::signUp(const QString &email, const QString &username, const QString &password, const QString &accessCode) {
+Task *Account::signUp(const QString &email, const QString &username, const QString &password, const QString &accessCode,
+                      const QString &emailCode) {
     QJsonObject body{{"email", email.trimmed()}, {"username", username.trimmed()}, {"password", password}};
     if (!accessCode.trimmed().isEmpty())
         body.insert(QStringLiteral("accessCode"), accessCode.trimmed().toUpper());
+    if (!emailCode.trimmed().isEmpty())
+        body.insert(QStringLiteral("emailCode"), emailCode.trimmed());
     return authenticate(QStringLiteral("/api/auth/signup"), body);
+}
+
+Task *Account::sendSignupCode(const QString &email, const QString &username) {
+    const QJsonObject body{{"email", email.trimmed()}, {"username", username.trimmed()}};
+    return Task::run([body]() -> QVariant { return postAuth(QStringLiteral("/api/auth/signup/code"), body).toVariantMap(); });
+}
+
+Task *Account::signInWithBrowser() {
+    auto *task = Task::run([]() -> QVariant {
+        // A secret only this app knows; the site keeps its hash, and answers
+        // with the session only to whoever holds the secret.
+        QByteArray random(32, Qt::Uninitialized);
+        QRandomGenerator::system()->generate(reinterpret_cast<quint32 *>(random.data()),
+                                             reinterpret_cast<quint32 *>(random.data() + random.size()));
+        const auto secret = QString::fromLatin1(random.toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals));
+        const auto hash = QCryptographicHash::hash(secret.toLatin1(), QCryptographicHash::Sha256).toHex();
+        const auto started = postAuth(QStringLiteral("/api/auth/app-sign-in"), {{"secretHash", QString::fromLatin1(hash)}});
+        const auto id = started.value("id").toString();
+        Task::report(QVariantMap{{"code", started.value("code").toString()}, {"url", started.value("url").toString()}});
+        const auto interval = std::clamp(started.value("interval").toInt(2), 1, 10) * 1000;
+        const auto deadline = QDateTime::currentMSecsSinceEpoch() + std::clamp(started.value("expiresIn").toInt(600), 60, 1800) * 1000LL;
+        const auto body = QJsonDocument(QJsonObject{{"id", id}, {"secret", secret}}).toJson(QJsonDocument::Compact);
+        while (QDateTime::currentMSecsSinceEpoch() < deadline) {
+            for (int waited = 0; waited < interval; waited += 100) {
+                if (CancelScope::cancelled())
+                    throw Error(QStringLiteral("Cancelled"), 499);
+                QThread::msleep(100);
+            }
+            Response response;
+            try {
+                response = Http::postJson(QUrl(siteUrl() + QStringLiteral("/api/auth/app-sign-in/poll")), body,
+                                          {{"Accept", "application/json"}});
+            } catch (const Error &) {
+                if (CancelScope::cancelled())
+                    throw;
+                continue; // offline for a moment: ask again
+            }
+            if (response.status == 202 || response.status == 429 || response.status >= 500)
+                continue;
+            const auto json = QJsonDocument::fromJson(response.body).object();
+            if (response.ok()) {
+                CookieJar::shared().save();
+                return json.toVariantMap();
+            }
+            if (response.status == 410)
+                throw Error(QObject::tr("That sign-in expired. Try again."), 410);
+            auto message = json.value("error").toString();
+            throw Error(message.isEmpty() ? QObject::tr("Sign in didn't work. Try again.") : message, response.status);
+        }
+        throw Error(QObject::tr("That sign-in expired. Try again."), 410);
+    });
+    connect(task, &Task::finished, this, [this](const QVariant &result) { adopt(result.toMap()); });
+    return task;
 }
 
 Task *Account::requestPasswordReset(const QString &email) {
@@ -622,7 +686,12 @@ Task *Account::signupOptions() {
             options.insert(QStringLiteral("accessCode"), rules.value("accessCode").toBool());
             options.insert(QStringLiteral("codeLength"), std::clamp(rules.value("accessCodeLength").toInt(6), 4, 12));
             options.insert(QStringLiteral("help"), rules.value("help").toString());
+            // A 6-digit code emailed before the account is made (2026-12).
+            options.insert(QStringLiteral("emailCode"), rules.value("emailCode").toBool());
         }
+        // Continue with Google, through the browser.
+        const auto signIn = capabilities.value("signIn").toObject();
+        options.insert(QStringLiteral("google"), signIn.value("google").toBool() && signIn.value("appBrowser").toBool());
         return options;
     });
 }
@@ -1062,7 +1131,8 @@ Task *Account::sync() {
                 Database::setPref(QStringLiteral("account.dataOwner"), ownerKey());
             const auto user = task->result().toMap().value(QStringLiteral("user")).toMap();
             const QVariantMap fresh{{"username", user.value("username")}, {"email", user.value("email")}, {"avatar", user.value("avatarUrl")},
-                                    {"title", user.value("title")}, {"frame", user.value("frame")}, {"plus", user.value("plus").toBool()}};
+                                    {"title", user.value("title")}, {"frame", user.value("frame")}, {"plus", user.value("plus").toBool()},
+                                    {"hasPassword", user.value("hasPassword", true).toBool()}};
             if (!user.isEmpty() && signedIn() && fresh != m_user)
                 setUser(fresh);
             // What the sync brought in is not a change to send back; without

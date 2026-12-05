@@ -9,7 +9,9 @@ import Scancore
 // Emits done() after a successful sign in or sign up.
 Column {
     id: form
-    property string mode: "signin"           // "signin" | "signup" | "forgot" | "sent" | "newpass" | "done"
+    // "signin" | "signup" | "forgot" | "sent" | "newpass" | "done", and
+    // "verify" (sign-up's emailed code) | "browser" (Continue with Google)
+    property string mode: "signin"
     property var task: null
     property string error: ""
     readonly property bool busy: task !== null && task.loading
@@ -30,13 +32,20 @@ Column {
     readonly property string siteName: String(Account.site).replace(/^https?:\/\//, "").replace(/\/+$/, "")
     // The site's sign-up rules (an access code on scancore.onl, or closed)
     // and whether it resets forgotten passwords by email.
-    property var signupRules: ({ open: true, accessCode: false, codeLength: 6, help: "", recovery: !Account.customSite })
+    property var signupRules: ({ open: true, accessCode: false, codeLength: 6, help: "", recovery: !Account.customSite,
+                                 emailCode: false, google: false })
+    // Continue with Google: the four letters the browser page shows too,
+    // and that page, to open it again.
+    property string browserCode: ""
+    property string browserUrl: ""
     property var rulesTask: null
     readonly property bool recovery: signupRules.recovery === true
     readonly property bool needsCode: mode === "signup" && signupRules.accessCode === true
     readonly property bool signupClosed: mode === "signup" && signupRules.open === false
     readonly property bool canSubmit: mode === "done" ? true
         : mode === "sent" ? !busy && resetCode.complete
+        : mode === "verify" ? !busy && signupCode.complete
+        : mode === "browser" ? false
         : mode === "newpass" ? !busy && passwordOk && resetToken.length > 0
         : !busy && emailOk && (mode === "forgot" ? recovery
         : mode === "signin" ? password.text.length > 0
@@ -126,12 +135,75 @@ Column {
         })
     }
 
+    // Sign-up on a site that proves addresses: a code to the email first,
+    // and the account is made with it (finishSignup).
+    function sendSignupCode() {
+        error = ""
+        task = Account.sendSignupCode(email.text, username.text)
+        task.finished.connect(() => {
+            form.cooldown = 30
+            form.codeWrong = false
+            signupCode.clear()
+            if (form.mode !== "verify") form.go("verify")
+            signupCode.focusInput()
+        })
+        task.failed.connect((message) => form.error = message)
+    }
+
+    function finishSignup(emailCode) {
+        if (busy) return
+        error = ""
+        codeWrong = false
+        task = Account.signUp(email.text, username.text, password.text, needsCode || code.text.length > 0 ? code.text : "", emailCode)
+        task.finished.connect(() => {
+            password.text = ""
+            form.done()
+        })
+        task.failed.connect((message) => {
+            form.error = message
+            // A wrong code is typed again here; anything else (a username
+            // taken meanwhile) goes back to the form.
+            if (/code/i.test(message)) {
+                form.codeWrong = true
+                signupCode.clear()
+                signupCode.focusInput()
+            } else {
+                form.go("signup")
+                form.error = message
+            }
+        })
+    }
+
+    // Continue with Google: the site's page opens in the browser, and the
+    // app waits here until it's done there.
+    function continueInBrowser() {
+        if (busy) return
+        const back = mode
+        error = ""
+        browserCode = ""
+        task = Account.signInWithBrowser()
+        task.progressed.connect((partial) => {
+            if (!partial || !partial.url) return
+            form.browserCode = partial.code
+            form.browserUrl = partial.url
+            form.go("browser")
+            App.openUrl(partial.url)
+        })
+        task.finished.connect(() => form.done())
+        task.failed.connect((message) => {
+            if (form.mode === "browser") form.go(back)
+            if (message !== "Cancelled") form.error = message
+        })
+    }
+
     function submit() {
         if (!canSubmit) return
         if (mode === "done") return go("signin")
         if (mode === "sent") return checkCode(resetCode.text)
+        if (mode === "verify") return finishSignup(signupCode.text)
         if (mode === "newpass") return saveNewPassword()
         if (mode === "forgot") return sendReset()
+        if (mode === "signup" && signupRules.emailCode === true) return sendSignupCode()
         error = ""
         task = mode === "signin" ? Account.signIn(email.text, password.text)
                                  : Account.signUp(email.text, username.text, password.text, needsCode ? code.text : "")
@@ -194,7 +266,8 @@ Column {
                 border.color: form.mode === "done" ? Theme.alpha(Theme.success, 0.3) : Theme.border
                 Icon {
                     anchors.centerIn: parent
-                    name: form.mode === "sent" ? "mail" : form.mode === "done" ? "circle-check" : "key-round"
+                    name: form.mode === "sent" || form.mode === "verify" ? "mail" : form.mode === "done" ? "circle-check"
+                        : form.mode === "browser" ? "external-link" : "key-round"
                     size: 20
                     color: form.mode === "done" ? Theme.success : Theme.text
                 }
@@ -202,7 +275,8 @@ Column {
             Text {
                 width: parent.width
                 topPadding: 4
-                text: form.mode === "sent" ? qsTr("Check your email")
+                text: form.mode === "sent" || form.mode === "verify" ? qsTr("Check your email")
+                    : form.mode === "browser" ? qsTr("Finish in your browser")
                     : form.mode === "newpass" ? qsTr("Choose a new password")
                     : form.mode === "done" ? qsTr("Password updated") : qsTr("Reset your password")
                 color: Theme.text
@@ -216,6 +290,11 @@ Column {
                 text: form.mode === "sent"
                     ? qsTr("If an account uses %1, we sent it a 6-digit code. Enter it here, or open the link in the same email on any device.")
                         .arg("<b>" + email.text.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</b>")
+                    : form.mode === "verify"
+                    ? qsTr("We sent a 6-digit code to %1. Enter it to create your account.")
+                        .arg("<b>" + email.text.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</b>")
+                    : form.mode === "browser"
+                    ? qsTr("Sign in on the page that opened. Go on only if it shows these letters:")
                     : form.mode === "newpass" ? qsTr("Use at least 8 characters. Every device signs out once it's saved.")
                     : form.mode === "done" ? qsTr("Your new password is set, and every device was signed out. Sign in with it now.")
                     : qsTr("Enter the email on your account. We'll send a code to enter here, and a link that works on any device.")
@@ -239,6 +318,34 @@ Column {
             onPicked: (v) => {
                 form.mode = v
                 form.error = ""
+            }
+        }
+    }
+
+    // Continue with Google, when the site offers it.
+    Reveal {
+        open: form.account && form.signupRules.google === true
+        gap: 18
+        Column {
+            width: parent.width
+            spacing: 14
+            ScButton {
+                width: parent.width
+                implicitHeight: 44
+                variant: "secondary"
+                iconName: "external-link"
+                iconAfter: true
+                text: qsTr("Continue with Google")
+                enabled: !form.busy
+                onClicked: form.continueInBrowser()
+            }
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: qsTr("or with email")
+                color: Theme.textFaint
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textXs + 1
             }
         }
     }
@@ -308,6 +415,80 @@ Column {
                 onTextChanged: if (text.length > 0) form.codeWrong = false
                 onCompleted: (code) => form.checkCode(code)
                 onAccepted: form.submit()
+            }
+        }
+    }
+
+    // Sign-up's code from the email.
+    Reveal {
+        open: form.mode === "verify"
+        gap: 20
+        Column {
+            width: parent.width
+            spacing: 8
+            Text {
+                text: qsTr("Code from the email")
+                color: Theme.textMuted
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textSm
+                font.weight: Font.Medium
+            }
+            CodeBoxes {
+                id: signupCode
+                digits: true
+                invalid: form.codeWrong
+                label: qsTr("6-digit code from the email")
+                enabled: !form.busy
+                onTextChanged: if (text.length > 0) form.codeWrong = false
+                onCompleted: (code) => form.finishSignup(code)
+                onAccepted: form.submit()
+            }
+        }
+    }
+
+    // Waiting for the browser: its letters, and a way out.
+    Reveal {
+        open: form.mode === "browser"
+        gap: 18
+        Column {
+            width: parent.width
+            spacing: 16
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: form.browserCode
+                color: Theme.text
+                font.family: Theme.fontDisplay
+                font.pixelSize: 30
+                font.weight: Font.DemiBold
+                font.letterSpacing: 10
+            }
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 8
+                Spinner { size: 16; anchors.verticalCenter: parent.verticalCenter }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Waiting for the browser…")
+                    color: Theme.textMuted
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textSm
+                }
+            }
+            Flow {
+                width: parent.width
+                spacing: 10
+                ScButton {
+                    variant: "secondary"
+                    iconName: "external-link"
+                    text: qsTr("Open the page again")
+                    onClicked: App.openUrl(form.browserUrl)
+                }
+                ScButton {
+                    variant: "plain"
+                    text: qsTr("Cancel")
+                    onClicked: if (form.task) form.task.cancel()
+                }
             }
         }
     }
@@ -495,7 +676,7 @@ Column {
     onErrorChanged: if (error) errorText.text = error
 
     Reveal {
-        open: true
+        open: form.mode !== "browser"
         gap: 20
         ScButton {
             width: parent.width
@@ -504,7 +685,9 @@ Column {
             iconName: "arrow-right"
             iconAfter: true
             text: ({ forgot: qsTr("Send code"), sent: qsTr("Continue"), newpass: qsTr("Save new password"),
-                     done: qsTr("Sign in"), signin: qsTr("Sign in"), signup: qsTr("Create account") })[form.mode]
+                     done: qsTr("Sign in"), signin: qsTr("Sign in"), verify: qsTr("Create account"),
+                     signup: form.signupRules.emailCode === true ? qsTr("Continue") : qsTr("Create account"),
+                     browser: "" })[form.mode]
             loading: form.busy
             enabled: form.canSubmit
             onClicked: form.submit()
@@ -514,7 +697,7 @@ Column {
     // ------------------------------------------------------------ email sent
 
     Reveal {
-        open: form.mode === "sent"
+        open: form.mode === "sent" || form.mode === "verify"
         gap: 16
         Column {
             width: parent.width
@@ -522,7 +705,9 @@ Column {
             Text {
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: qsTr("The code works once and expires in 30 minutes. Nothing there? Look in spam, or send it again.")
+                text: form.mode === "verify"
+                    ? qsTr("The code expires in 15 minutes. Nothing there? Look in spam, or send it again.")
+                    : qsTr("The code works once and expires in 30 minutes. Nothing there? Look in spam, or send it again.")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
@@ -533,22 +718,22 @@ Column {
                 ScButton {
                     variant: "secondary"
                     iconName: "send"
-                    loading: form.busy && form.resetToken === "" && !resetCode.complete
+                    loading: form.busy && form.resetToken === "" && !resetCode.complete && !signupCode.complete
                     enabled: !form.busy && form.cooldown === 0
                     text: form.cooldown > 0 ? qsTr("Send again in %1 s").arg(form.cooldown) : qsTr("Send a new code")
-                    onClicked: form.sendReset()
+                    onClicked: form.mode === "verify" ? form.sendSignupCode() : form.sendReset()
                 }
                 ScButton {
                     variant: "plain"
                     text: qsTr("Use a different email")
-                    onClicked: form.go("forgot")
+                    onClicked: form.go(form.mode === "verify" ? "signup" : "forgot")
                 }
             }
         }
     }
 
     Reveal {
-        open: form.mode === "forgot" || form.mode === "sent"
+        open: form.mode === "forgot" || form.mode === "sent" || form.mode === "verify"
         gap: 14
         ScButton {
             variant: "plain"
