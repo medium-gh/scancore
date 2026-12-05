@@ -2,6 +2,8 @@
 
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QList>
+#include <QNetworkCookie>
 #include <QString>
 #include <QUrl>
 
@@ -12,7 +14,8 @@ namespace sc {
 // Shares the embedded browser's cookies with the app's HTTP client, so a
 // browser check passed in the verification window also lets SCANCORE's own
 // requests through. The browser uses the client's user agent because
-// Cloudflare ties clearance cookies to it. No-op without Qt WebEngine.
+// Cloudflare ties clearance cookies to it. No-op without Qt WebEngine (the
+// system's browser engine hands its cookies over itself, NativeBrowser).
 // Called by each embedded browser view as it is created (App.prepareWeb):
 // the first call starts Chromium, about half a second, so not at start-up.
 void installWebBridge();
@@ -27,6 +30,13 @@ void setSiteCheckOpen(bool open);
 // browser check's own host): a check window stays on its site.
 QString registeredSite(QString host);
 bool sameSite(const QUrl &home, const QUrl &url);
+// An ad or pop-under network's host (never loaded in a site's check).
+bool isAdHost(QString host);
+// Cookies the system's browser engine holds for `url` (a check page,
+// NativeBrowser), saved for SCANCORE's own requests; a clearance the jar did
+// not have is the check passed (setClearanceSeen) when `announce`. Returns
+// whether that clearance came.
+bool noteBrowserCookies(const QUrl &url, const QList<QNetworkCookie> &cookies, bool announce);
 
 // Passes a browser check without the reader, for extensions (the host asks,
 // see host/desktop/AppBrowserCheck.kt): `url` opens in a page nobody sees,
@@ -34,7 +44,8 @@ bool sameSite(const QUrl &home, const QUrl &url);
 // gets the site's cookies (raw Set-Cookie form) once Cloudflare set a
 // clearance, or nothing when the check wants the reader or 30 seconds pass.
 // One check at a time, as each sets the profile's user agent. GUI thread.
-// Without Qt WebEngine `done` gets nothing at once.
+// Windows and macOS use the system's browser engine (NativeBrowser); with
+// neither `done` gets nothing at once.
 void solveBrowserCheck(const QUrl &url, const QString &userAgent, const QJsonObject &headers, std::function<void(const QJsonArray &cookies)> done);
 
 } // namespace sc

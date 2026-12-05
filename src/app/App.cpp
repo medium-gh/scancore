@@ -448,7 +448,15 @@ QSize App::androidLaunchSize() const {
 }
 
 bool App::embeddedBrowser() const {
-#ifdef SCANCORE_HAVE_WEBENGINE
+#if defined(SCANCORE_HAVE_WEBENGINE) || defined(SCANCORE_HAVE_NATIVE_BROWSER)
+    return true;
+#else
+    return false;
+#endif
+}
+
+bool App::nativeBrowser() const {
+#ifdef SCANCORE_HAVE_NATIVE_BROWSER
     return true;
 #else
     return false;

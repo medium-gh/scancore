@@ -32,9 +32,11 @@ class App : public QObject {
     Q_PROPERTY(QString dataFolder READ dataFolder CONSTANT)
     Q_PROPERTY(int manifestVersion READ manifestVersion NOTIFY manifestChanged)
     Q_PROPERTY(bool webEngine READ webEngine CONSTANT)
-    // Qt WebEngine is built in: browser checks and sign-ins open in a page
-    // inside SCANCORE (the system's web view only plays anime).
+    // Browser checks and sign-ins open in a page inside SCANCORE: Qt
+    // WebEngine's (Linux), or the system's browser engine (nativeBrowser:
+    // Windows and macOS, NativeWebView.qml).
     Q_PROPERTY(bool embeddedBrowser READ embeddedBrowser CONSTANT)
+    Q_PROPERTY(bool nativeBrowser READ nativeBrowser CONSTANT)
     // Android: battery optimisation is on for SCANCORE, so the system stops
     // it soon after it leaves the screen. Checked again on every return.
     Q_PROPERTY(bool batteryRestricted READ batteryRestricted NOTIFY batteryChanged)
@@ -62,6 +64,7 @@ public:
     bool mobile() const;
     QSize androidLaunchSize() const;
     bool embeddedBrowser() const;
+    bool nativeBrowser() const;
     QVariantMap settings() const { return m_settings; }
     // Sources the user pinned (setting pinnedSources: their keys) go first
     // in a list of sources, marked "pinned"; the rest keep their order.

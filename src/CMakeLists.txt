@@ -146,6 +146,14 @@ endif()
 if(NOT SCANCORE_WITH_SYSTEM_WEBVIEW)
     list(REMOVE_ITEM SCANCORE_QML qml/components/WebPlayerSystem.qml)
 endif()
+# The system's browser engine in place of Qt WebEngine (Windows, macOS).
+if(SCANCORE_WITH_NATIVE_BROWSER)
+    list(REMOVE_ITEM SCANCORE_QML qml/components/WebPlayer.qml qml/components/WebCheckView.qml qml/components/SignInWebView.qml)
+    set(SCANCORE_NATIVE_BROWSER_SOURCES app/NativeBrowser.cpp app/NativeBrowser.h)
+else()
+    list(REMOVE_ITEM SCANCORE_QML qml/components/NativeWebView.qml)
+    set(SCANCORE_NATIVE_BROWSER_SOURCES)
+endif()
 set_source_files_properties(qml/theme/Theme.qml qml/theme/Motion.qml qml/glass/GlassScene.qml qml/retro/Retro.qml qml/Router.qml qml/Keymap.qml qml/PageLayout.qml qml/VideoPrefs.qml qml/PlayerPage.qml qml/MusicQueue.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
@@ -203,6 +211,7 @@ qt_add_qml_module(scancore
         app/StartProgram.h
         app/Updater.cpp app/Updater.h
         app/WebBridge.cpp app/WebBridge.h
+        ${SCANCORE_NATIVE_BROWSER_SOURCES}
         core/Task.cpp core/Task.h
 )
 
@@ -354,6 +363,17 @@ endif()
 if(SCANCORE_WITH_SYSTEM_WEBVIEW)
     target_link_libraries(scancore PRIVATE Qt6::WebView)
     target_compile_definitions(scancore PRIVATE SCANCORE_HAVE_WEBVIEW)
+endif()
+if(SCANCORE_WITH_NATIVE_BROWSER)
+    target_compile_definitions(scancore PRIVATE SCANCORE_HAVE_NATIVE_BROWSER)
+    if(WIN32)
+        target_sources(scancore PRIVATE app/NativeBrowser_win.cpp)
+        target_link_libraries(scancore PRIVATE scancore_webview2)
+    else()
+        target_sources(scancore PRIVATE app/NativeBrowser_mac.mm)
+        set_source_files_properties(app/NativeBrowser_mac.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
+        target_link_libraries(scancore PRIVATE "-framework WebKit")
+    endif()
 endif()
 if(SCANCORE_WITH_WEBENGINE)
     target_link_libraries(scancore PRIVATE Qt6::WebEngineQuick Qt6::WebEngineCore)

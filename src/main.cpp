@@ -1,6 +1,9 @@
 #include "app/Account.h"
 #include "app/Activity.h"
 #include "app/App.h"
+#ifdef SCANCORE_HAVE_NATIVE_BROWSER
+#include "app/NativeBrowser.h"
+#endif
 #include "app/Profiler.h"
 #include "app/Customize.h"
 #include "app/Extensions.h"
@@ -490,6 +493,12 @@ int main(int argc, char *argv[]) {
     // Http::chromeUserAgent): before anything is requested or the extension
     // host starts with it.
     if (const int major = QByteArray(qWebEngineChromiumVersion()).split('.').value(0).toInt(); major > 0)
+        sc::Http::setUserAgent(sc::Http::chromeUserAgent(major));
+#endif
+#if defined(SCANCORE_HAVE_NATIVE_BROWSER) && defined(Q_OS_WIN)
+    // The system's browser engine's own Chromium version (WebView2's), so
+    // sites see one browser in its checks and in SCANCORE's requests.
+    if (const int major = sc::nativeBrowserVersion().split(QLatin1Char('.')).value(0).toInt(); major > 0)
         sc::Http::setUserAgent(sc::Http::chromeUserAgent(major));
 #endif
 #ifdef SCANCORE_HAVE_WEBVIEW

@@ -84,8 +84,11 @@ Rectangle {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         active: App.embeddedBrowser
-        source: "../components/WebCheckView.qml"
-        onLoaded: item.startUrl = page.url
+        source: App.nativeBrowser ? "../components/NativeWebView.qml" : "../components/WebCheckView.qml"
+        onLoaded: {
+            if (App.nativeBrowser) item.check = true
+            item.startUrl = page.url
+        }
     }
     Text {
         anchors.centerIn: parent

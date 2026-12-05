@@ -314,6 +314,13 @@ jobs:
             New-Item -ItemType Directory -Force dist\windows\plugins\webview | Out-Null
             Copy-Item "$env:QT_ROOT_DIR\plugins\webview\qtwebview_webview2.dll" dist\windows\plugins\webview\
           }
+          # Site checks and sign-ins use WebView2 too (NativeBrowser): nothing
+          # of Qt WebEngine's goes in, though windeployqt finds it through the
+          # Linux build's QML.
+          Get-ChildItem dist\windows -Recurse | Where-Object { $_.Name -match 'webengine' } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item -Force -ErrorAction SilentlyContinue dist\windows\resources\icudtl.dat
+          $left = Get-ChildItem dist\windows -Recurse | Where-Object { $_.Name -match 'webengine' }
+          if ($left) { $left | ForEach-Object { Write-Host $_.FullName }; throw "Qt WebEngine is still in the package" }
           Compress-Archive -Path dist\windows\* -DestinationPath "dist\SCANCORE-$env:VERSION-windows-x64-portable.zip"
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" "/DSourceDir=$PWD\dist\windows" `
             "/O$PWD\dist" packaging\windows\scancore.iss
@@ -360,6 +367,10 @@ jobs:
           if [ -z "${MACOS_CERTIFICATE:-}" ] || [ -z "${APPLE_ID:-}" ]; then
             macdeployqt SCANCORE.app -qmldir=src/qml -always-overwrite \
               -executable=SCANCORE.app/Contents/PlugIns/webview/libqtwebview_darwin.dylib
+          # Site checks and sign-ins use WKWebView too (NativeBrowser): nothing of
+          # Qt WebEngine's goes in, though macdeployqt may find it through the
+          # Linux build's QML.
+          find SCANCORE.app -iname '*webengine*' -prune -exec rm -rf {} +
             # LZMA (ULMO) rather than zlib: a much smaller download, opened by
             # every macOS the app runs on.
             hdiutil create -volname SCANCORE -srcfolder SCANCORE.app -ov -format ULMO SCANCORE.dmg
@@ -379,6 +390,10 @@ jobs:
           IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN" | grep 'Developer ID Application' | head -1 | sed -E 's/.*"(.*)"/\1/')"
           macdeployqt SCANCORE.app -qmldir=src/qml -always-overwrite \
             -executable=SCANCORE.app/Contents/PlugIns/webview/libqtwebview_darwin.dylib
+          # Site checks and sign-ins use WKWebView too (NativeBrowser): nothing of
+          # Qt WebEngine's goes in, though macdeployqt may find it through the
+          # Linux build's QML.
+          find SCANCORE.app -iname '*webengine*' -prune -exec rm -rf {} +
           # Inside out: every library and plug-in, then the app, with the
           # hardened runtime and a secure timestamp.
           find SCANCORE.app/Contents \( -name '*.dylib' -o -name '*.so' \) -type f -print0 | \

@@ -1,8 +1,21 @@
 #include "WebBridge.h"
 
-#ifdef SCANCORE_HAVE_WEBENGINE
 #include "core/Cookies.h"
 #include "core/Http.h"
+
+#include <algorithm>
+
+#ifdef SCANCORE_HAVE_NATIVE_BROWSER
+#include "NativeBrowser.h"
+
+#include <QCoreApplication>
+#include <QPointer>
+#include <QTimer>
+
+#include <deque>
+#endif
+
+#ifdef SCANCORE_HAVE_WEBENGINE
 
 #include <QCoreApplication>
 #include <QNetworkCookie>
@@ -17,7 +30,6 @@
 #include <QWebEngineUrlRequestInterceptor>
 #include <QtWebEngineQuick/QQuickWebEngineProfile>
 
-#include <algorithm>
 #include <atomic>
 #include <deque>
 #endif
@@ -26,6 +38,7 @@ namespace sc {
 
 namespace {
 std::function<void(const QString &)> g_clearanceSeen;
+} // namespace
 
 // Ad and pop-under networks scan sites use (the same list as Android's
 // BrowserCheck.java): never loaded while a site's check is open.
@@ -42,7 +55,30 @@ bool isAdHost(QString host) {
     host = host.toLower();
     return std::any_of(ads.begin(), ads.end(), [&](const QString &ad) { return host == ad || host.endsWith(QLatin1Char('.') + ad); });
 }
-} // namespace
+
+bool noteBrowserCookies(const QUrl &url, const QList<QNetworkCookie> &cookies, bool announce) {
+    // The account's own cookies stay with the account.
+    if (CookieJar::isProtected(url))
+        return false;
+    const auto known = CookieJar::shared().cookiesForUrl(url);
+    bool changed = false;
+    QString cleared;
+    for (auto cookie : cookies) {
+        if (cookie.domain().isEmpty())
+            cookie.setDomain(url.host());
+        if (std::any_of(known.begin(), known.end(), [&](const QNetworkCookie &c) { return c.name() == cookie.name() && c.value() == cookie.value(); }))
+            continue;
+        CookieJar::shared().insertCookie(cookie);
+        changed = true;
+        if (cookie.name() == "cf_clearance")
+            cleared = cookie.domain().startsWith(QLatin1Char('.')) ? cookie.domain().mid(1) : cookie.domain();
+    }
+    if (changed)
+        CookieJar::shared().save();
+    if (!cleared.isEmpty() && announce && g_clearanceSeen)
+        g_clearanceSeen(cleared);
+    return !cleared.isEmpty();
+}
 
 void setClearanceSeen(std::function<void(const QString &domain)> seen) { g_clearanceSeen = std::move(seen); }
 
@@ -126,7 +162,7 @@ void installWebBridge() {
 #endif
 }
 
-#ifdef SCANCORE_HAVE_WEBENGINE
+#if defined(SCANCORE_HAVE_WEBENGINE) || defined(SCANCORE_HAVE_NATIVE_BROWSER)
 namespace {
 
 struct Check {
@@ -156,6 +192,12 @@ bool cookieFor(const QNetworkCookie &cookie, const QString &host) {
     const auto domain = cookie.domain().startsWith(QLatin1Char('.')) ? cookie.domain().mid(1) : cookie.domain();
     return host == domain || host.endsWith(QLatin1Char('.') + domain);
 }
+
+} // namespace
+#endif
+
+#ifdef SCANCORE_HAVE_WEBENGINE
+namespace {
 
 class CheckPage : public QWebEnginePage {
 public:
@@ -262,8 +304,120 @@ private:
 } // namespace
 #endif
 
+#ifdef SCANCORE_HAVE_NATIVE_BROWSER
+namespace {
+
+// The same checks in the system's browser engine: a page nobody sees that
+// reads its cookies twice a second until a clearance comes. In the app's own
+// browser profile: Cloudflare asked a private one for a tap every time.
+class Checks : public QObject {
+public:
+    Checks() : QObject(QCoreApplication::instance()) {
+        m_timeout.setSingleShot(true);
+        connect(&m_timeout, &QTimer::timeout, this, [this] { finish(false); });
+        m_poll.setInterval(500);
+        connect(&m_poll, &QTimer::timeout, this, [this] { poll(); });
+    }
+
+    void add(Check check) {
+        m_queue.push_back(std::move(check));
+        if (!m_page)
+            next();
+    }
+
+private:
+    void next() {
+        if (m_queue.empty())
+            return;
+        m_current = std::move(m_queue.front());
+        m_queue.pop_front();
+        // The challenge's progress, through the engine's own channel.
+        const auto listener = QStringLiteral(R"(
+addEventListener("message", (e) => {
+    const d = e.data;
+    if (d && d.source === "cloudflare-challenge") __scancorePost("scancore-check:" + d.event);
+});
+)");
+        BrowserOptions options;
+        options.hidden = true;
+        options.blockAds = true;
+        options.startScripts = {listener};
+        auto *page = new NativeBrowser(options, this);
+        m_page = page;
+        page->setUserAgent(m_current.userAgent.isEmpty() ? QString::fromUtf8(Http::userAgent()) : m_current.userAgent);
+        connect(page, &NativeBrowser::message, this, [this](const QString &text) {
+            // The widget a tap would pass: here it often passes by itself a
+            // few seconds on, so a little longer, not the whole half minute.
+            if (text == QLatin1String("scancore-check:interactiveBegin") && m_timeout.remainingTime() > kGrace)
+                m_timeout.start(kGrace);
+            else if (text == QLatin1String("scancore-check:fail"))
+                finish(false);
+        });
+        connect(page, &NativeBrowser::errorChanged, this, [this] { finish(false); });
+        connect(page, &NativeBrowser::loadFinished, this, [this, page](bool) {
+            page->runJavaScript(QString::fromUtf8(kIsChallenge), [this, page](const QString &challenge) {
+                // A page without a check: give a clearance on its way a moment.
+                if (m_page == page && challenge.trimmed() != QLatin1String("true"))
+                    QTimer::singleShot(1500, this, [this, page] {
+                        if (m_page == page)
+                            poll(true);
+                    });
+            });
+        });
+        page->load(m_current.url, m_current.headers);
+        m_timeout.start(30000);
+        m_poll.start();
+    }
+
+    // `last`: no clearance now means none.
+    void poll(bool last = false) {
+        if (!m_page)
+            return;
+        QPointer<NativeBrowser> page = m_page;
+        page->cookies(m_current.url, [this, page, last](const QList<QNetworkCookie> &cookies) {
+            if (!page || m_page != page)
+                return;
+            const auto host = m_current.url.host();
+            const bool passed = std::any_of(cookies.begin(), cookies.end(),
+                                            [&](const QNetworkCookie &c) { return c.name() == "cf_clearance" && cookieFor(c, host); });
+            if (passed)
+                noteBrowserCookies(m_current.url, cookies, false);
+            if (passed || last)
+                finish(passed);
+        });
+    }
+
+    void finish(bool passed) {
+        if (!m_page)
+            return;
+        m_timeout.stop();
+        m_poll.stop();
+        m_page->deleteLater();
+        m_page = nullptr;
+        QJsonArray cookies;
+        if (passed)
+            for (const auto &cookie : CookieJar::shared().cookiesForUrl(m_current.url))
+                cookies.append(QString::fromUtf8(cookie.toRawForm()));
+        auto done = std::move(m_current.done);
+        m_current = {};
+        if (done)
+            done(cookies);
+        next();
+    }
+
+    static constexpr int kGrace = 12000;
+    QPointer<NativeBrowser> m_page;
+    std::deque<Check> m_queue;
+    Check m_current;
+    QTimer m_timeout;
+    QTimer m_poll;
+};
+
+} // namespace
+#endif
+
 void solveBrowserCheck(const QUrl &url, const QString &userAgent, const QJsonObject &headers, std::function<void(const QJsonArray &cookies)> done) {
-#ifdef SCANCORE_HAVE_WEBENGINE
+#if defined(SCANCORE_HAVE_WEBENGINE) || defined(SCANCORE_HAVE_NATIVE_BROWSER)
     static Checks *checks = nullptr;
     if (!checks)
         checks = new Checks();

@@ -59,7 +59,7 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        source: "../components/SignInWebView.qml"
+        source: App.nativeBrowser ? "../components/NativeWebView.qml" : "../components/SignInWebView.qml"
         onLoaded: {
             item.visited.connect(page.visited)
             item.startUrl = Trackers.anilistAuthorizeUrl()
