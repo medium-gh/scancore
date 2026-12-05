@@ -79,6 +79,12 @@ class PanelImage : public QQuickItem {
     // The part of the whole picture drawn (fractions): less than all of it
     // with borders cropped or half a spread.
     Q_PROPERTY(QRectF shownRect READ shownRect NOTIFY loaded)
+    // Panel by panel: "ltr" or "rtl" finds the page's panels, in that
+    // reading order; empty finds none.
+    Q_PROPERTY(QString panelOrder READ panelOrder WRITE setPanelOrder NOTIFY sourceChanged)
+    // The panels found (fractions of the picture drawn), in reading order;
+    // none for a page without clear gutters between them.
+    Q_PROPERTY(QVariantList panels READ panels NOTIFY loaded)
 
 public:
     enum Status { Null, Loading, Ready, Error };
@@ -116,6 +122,9 @@ public:
     bool animated() const { return m_frames.size() > 1; }
     bool hidden() const { return m_hidden; }
     QRectF shownRect() const { return m_shownRect; }
+    QString panelOrder() const { return m_panelOrder; }
+    void setPanelOrder(const QString &order);
+    QVariantList panels() const;
 
     Q_INVOKABLE void reload();
 
@@ -190,6 +199,8 @@ private:
     QList<QRectF> m_erase;
     bool m_hidden = false;
     QRectF m_shownRect{0, 0, 1, 1};
+    QString m_panelOrder;
+    QList<QRectF> m_panels;
     void refilter();
 };
 

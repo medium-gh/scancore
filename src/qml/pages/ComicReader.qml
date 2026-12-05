@@ -166,6 +166,9 @@ Rectangle {
                                            opt("readerInvert", false) === true ? "invert" : ""].filter(f => f).join(" ")
     // Pages: a wide spread shown as its two halves, one after the other.
     readonly property bool splitWide: opt("readerSplitWide", false) === true
+    // Pages: one panel at a time, zoomed to fit; turning goes on to the
+    // next panel, then the next page.
+    readonly property bool guided: mode === "paged" && opt("readerGuided", false) === true
     readonly property string tapZones: opt("readerTapZones", "sides")
     readonly property string tapInvert: opt("readerTapInvert", "none")
     readonly property bool stripTaps: opt("readerStripTaps", false) === true
@@ -808,6 +811,7 @@ Rectangle {
     Shortcut { sequences: Keymap.sequences("reader.narrower", reader.keyProfile); enabled: reader.keysHere; onActivated: reader.setOpt("readerWidth", Math.max(360, reader.stripWidth - 80)) }
 
     Shortcut { sequences: Keymap.sequences("reader.auto", reader.keyProfile); enabled: reader.keysHere; onActivated: reader.autoScrolling = !reader.autoScrolling }
+    Shortcut { sequences: Keymap.sequences("reader.guided", reader.keyProfile); enabled: reader.keysHere && reader.mode === "paged"; onActivated: reader.setOpt("readerGuided", !reader.guided) }
     Shortcut { sequences: Keymap.sequences("reader.lens", reader.keyProfile); enabled: reader.keysHere && !App.mobile; onActivated: reader.lensOn = !reader.lensOn }
 
     // Computers: a lens under the mouse (L, or the reader's settings),
@@ -1205,7 +1209,7 @@ Rectangle {
 
         // Two pages side by side in a wide window, when chosen: the cover
         // alone, then pairs, and a landscape page (already a spread) alone.
-        readonly property bool twoUp: reader.opt("readerSpread", "single") === "double" && width > height * 1.15
+        readonly property bool twoUp: reader.opt("readerSpread", "single") === "double" && width > height * 1.15 && !reader.guided
         // Pages found to be landscape once loaded (many sources give no
         // sizes up front); the pages ahead load early, so this is usually
         // known before they are shown.
@@ -1258,10 +1262,75 @@ Rectangle {
         // Turning to one or two pages keeps the same first page in view.
         onTwoUpChanged: page = views[viewOf(page)][0]
 
+        // ---- panel by panel: the page's panels (PanelImage.panels, once it
+        // has loaded), the one in view, and whether the zoom is on it (a
+        // pinch or a double tap leaves it; the next turn comes back).
+        readonly property var guidedPanels: reader.guided && pageImage.status === PanelImage.Ready ? pageImage.panels : []
+        property int panelAt: 0
+        property bool guiding: false
+        // Where a page comes in: its first panel, or its last going back.
+        property bool enterAtEnd: false
+        property string guidedFor: ""
+        function focusPanel(animated) {
+            const r = guidedPanels[panelAt]
+            if (!r) return
+            const pw = r.width * pageImage.width
+            const ph = r.height * pageImage.height
+            const px = pageImage.x + r.x * pageImage.width
+            const py = pageImage.y + r.y * pageImage.height
+            const z = Math.max(1, Math.min(6, Math.min(pageHolder.width / pw, pageHolder.height / ph) * 0.96))
+            zoomAnim.stop()
+            zoomAnim.toScale = z
+            zoomAnim.toX = pageHolder.width / 2 - (px + pw / 2) * z
+            zoomAnim.toY = pageHolder.height / 2 - (py + ph / 2) * z
+            guiding = true
+            if (animated && !Motion.reduced) {
+                zoomAnim.restart()
+            } else {
+                zoomLayer.scale = zoomAnim.toScale
+                zoomLayer.x = zoomAnim.toX
+                zoomLayer.y = zoomAnim.toY
+            }
+        }
+        onGuidedPanelsChanged: {
+            const key = pageImage.source + "|" + half
+            if (guidedPanels.length < 2 || guidedFor === key) return
+            guidedFor = key
+            panelAt = enterAtEnd ? guidedPanels.length - 1 : 0
+            focusPanel(false)
+        }
+        Connections {
+            target: reader
+            function onGuidedChanged() {
+                pageView.guidedFor = ""
+                pageView.enterAtEnd = false
+                if (!reader.guided) pageView.resetZoom()
+            }
+        }
+        onWidthChanged: if (guiding) Qt.callLater(focusPanel, false)
+        onHeightChanged: if (guiding) Qt.callLater(focusPanel, false)
+
         function turn(step) {
+            // (Panels for the page in view only, not the one before it.)
+            if (guidedPanels.length > 1 && guidedFor === pageImage.source + "|" + half) {
+                // Zoomed by hand, or the whole page: back to the panel first.
+                if (!guiding) {
+                    focusPanel(true)
+                    return
+                }
+                const nextPanel = panelAt + step
+                if (nextPanel >= 0 && nextPanel < guidedPanels.length) {
+                    direction = step
+                    panelAt = nextPanel
+                    focusPanel(true)
+                    return
+                }
+            }
+            enterAtEnd = step < 0
             if (split && (step > 0 ? part === 0 : part === 1)) {
                 direction = step
                 part = step > 0 ? 1 : 0
+                if (reader.guided) resetZoom()
                 pageSwap.restart()
                 return
             }
@@ -1299,6 +1368,7 @@ Rectangle {
             zoomLayer.y = Math.min(0, Math.max(pageHolder.height * (1 - zoomLayer.scale), zoomLayer.y))
         }
         function zoomAt(px, py, target) {
+            guiding = false
             const z = Math.max(1, Math.min(4, target))
             const k = z / zoomLayer.scale
             zoomLayer.x = px - (px - zoomLayer.x) * k
@@ -1307,12 +1377,14 @@ Rectangle {
             clampPan()
         }
         function resetZoom() {
+            guiding = false
             zoomAnim.stop()
             zoomLayer.scale = 1
             zoomLayer.x = 0
             zoomLayer.y = 0
         }
         function toggleZoom(px, py) {
+            guiding = false
             const z = zoomed ? 1 : 2.2
             const k = z / zoomLayer.scale
             zoomAnim.toScale = z
@@ -1365,6 +1437,7 @@ Rectangle {
                         filter: reader.imageFilter
                         sharpen: reader.sharpen
                         half: pageView.half
+                        panelOrder: reader.guided ? reader.direction : ""
                         maxDecodeWidth: 2400
                         // A half is half the page's width.
                         onLoaded: pageView.noteShape(pageView.shown[0], half ? sourceWidth * 2 : sourceWidth, sourceHeight)
@@ -1436,6 +1509,23 @@ Rectangle {
                     }
                 }
             }
+            // Panel by panel: the rest of the page, darkened around the panel
+            // in view (following the zoom as it moves).
+            Item {
+                id: panelShade
+                anchors.fill: parent
+                visible: pageView.guiding && box !== null
+                readonly property var box: pageView.guidedPanels[pageView.panelAt] || null
+                readonly property real edgeL: box ? zoomLayer.x + (pageImage.x + box.x * pageImage.width) * zoomLayer.scale : 0
+                readonly property real edgeT: box ? zoomLayer.y + (pageImage.y + box.y * pageImage.height) * zoomLayer.scale : 0
+                readonly property real edgeR: box ? edgeL + box.width * pageImage.width * zoomLayer.scale : width
+                readonly property real edgeB: box ? edgeT + box.height * pageImage.height * zoomLayer.scale : height
+                readonly property color shade: Qt.rgba(0, 0, 0, 0.84)
+                Rectangle { color: panelShade.shade; width: parent.width; height: Math.max(0, panelShade.edgeT) }
+                Rectangle { color: panelShade.shade; y: panelShade.edgeB; width: parent.width; height: Math.max(0, parent.height - panelShade.edgeB) }
+                Rectangle { color: panelShade.shade; y: panelShade.edgeT; height: panelShade.edgeB - panelShade.edgeT; width: Math.max(0, panelShade.edgeL) }
+                Rectangle { color: panelShade.shade; x: panelShade.edgeR; y: panelShade.edgeT; height: panelShade.edgeB - panelShade.edgeT; width: Math.max(0, parent.width - panelShade.edgeR) }
+            }
             Spinner {
                 anchors.centerIn: parent
                 visible: pageImage.status === PanelImage.Loading || secondImage.status === PanelImage.Loading
@@ -1497,7 +1587,7 @@ Rectangle {
             acceptedButtons: Qt.LeftButton
             // The tap zones turn the page (unless zoomed in) or show the
             // controls; a double click on the controls' zone zooms.
-            onClicked: (mouse) => { if (!mouse.wasHeld) reader.act(pageView.zoomed ? "menu" : reader.tapZone(mouse.x, mouse.y, width, height)) }
+            onClicked: (mouse) => { if (!mouse.wasHeld) reader.act(pageView.zoomed && !pageView.guiding ? "menu" : reader.tapZone(mouse.x, mouse.y, width, height)) }
             onDoubleClicked: (mouse) => {
                 if (reader.doubleTapZoom && (pageView.zoomed || reader.tapZone(mouse.x, mouse.y, width, height) === "menu"))
                     pageView.toggleZoom(mouse.x, mouse.y)
@@ -1524,7 +1614,7 @@ Rectangle {
             onWheel: (wheel) => {
                 if (wheel.modifiers & Qt.ControlModifier) {
                     pageView.zoomAt(wheel.x, wheel.y, zoomLayer.scale * (wheel.angleDelta.y > 0 ? 1.2 : 1 / 1.2))
-                } else if (pageView.zoomed) {
+                } else if (pageView.zoomed && !pageView.guiding) {
                     zoomLayer.x += wheel.angleDelta.x / 120 * 90
                     zoomLayer.y += wheel.angleDelta.y / 120 * 90
                     pageView.clampPan()
@@ -1545,7 +1635,7 @@ Rectangle {
             DragHandler {
                 id: pan
                 target: null
-                enabled: pageView.zoomed
+                enabled: pageView.zoomed && !pageView.guiding
                 property point start
                 onActiveChanged: if (active) start = Qt.point(zoomLayer.x, zoomLayer.y)
                 onTranslationChanged: if (active) {
@@ -1561,7 +1651,7 @@ Rectangle {
             DragHandler {
                 id: swipe
                 target: null
-                enabled: !pageView.zoomed && !pinch.active && !reader.magnifying
+                enabled: (!pageView.zoomed || pageView.guiding) && !pinch.active && !reader.magnifying
                 yAxis.enabled: false
                 // A quick flick turns the page however short it is (as
                 // Android's pagers do); a slow drag needs to go further.
@@ -2376,6 +2466,15 @@ Rectangle {
                         onToggled: reader.setOpt("readerSplitWide", checked)
                     }
                     Label { text: qsTr("Split wide pages in two") }
+                }
+                Row {
+                    visible: reader.mode === "paged"
+                    spacing: 10
+                    Toggle {
+                        checked: reader.guided
+                        onToggled: reader.setOpt("readerGuided", checked)
+                    }
+                    Label { text: qsTr("Panel by panel") + reader.keyHint("reader.guided") }
                 }
                 Row {
                     visible: !App.mobile

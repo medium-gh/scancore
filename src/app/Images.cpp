@@ -354,6 +354,131 @@ QImage IconProvider::requestImage(const QString &id, QSize *size, const QSize &r
 
 namespace {
 
+// A page's panels: split again and again along the plain gutters running
+// right across it (rows first, then the columns within a row: how comics
+// are read), on a small grey copy. Fractions of the picture, in reading
+// order; none when fewer than two panels stand out (a splash page, art that
+// bleeds to the edges) or too many (noise, not panels).
+QList<QRectF> findPanels(const QImage &picture, bool rtl) {
+    if (picture.width() < 64 || picture.height() < 64)
+        return {};
+    if (picture.height() > picture.width() * 3.2)
+        return {}; // a long strip, not a page
+    const int w = std::min(picture.width(), 360);
+    const QImage g = (picture.width() > w ? picture.scaledToWidth(w, Qt::SmoothTransformation) : picture)
+                         .convertToFormat(QImage::Format_Grayscale8);
+    const int h = g.height();
+    // The gutters' shade: the commonest around the edge.
+    int hist[256] = {};
+    for (int x = 0; x < w; ++x) {
+        ++hist[g.constScanLine(0)[x]];
+        ++hist[g.constScanLine(h - 1)[x]];
+    }
+    for (int y = 0; y < h; ++y) {
+        ++hist[g.constScanLine(y)[0]];
+        ++hist[g.constScanLine(y)[w - 1]];
+    }
+    int bg = 255;
+    int best = -1;
+    for (int v = 0; v < 256; ++v) {
+        int around = 0;
+        for (int d = -6; d <= 6; ++d)
+            around += (v + d >= 0 && v + d < 256) ? hist[v + d] : 0;
+        if (around > best) {
+            best = around;
+            bg = v;
+        }
+    }
+    const auto plain = [&](int x, int y) { return std::abs(int(g.constScanLine(y)[x]) - bg) <= 30; };
+    // A line across `r` that is (almost) all gutter.
+    const auto emptyRow = [&](const QRect &r, int y) {
+        int other = 0;
+        const int allowed = r.width() / 25;
+        for (int x = r.left(); x <= r.right(); ++x)
+            if (!plain(x, y) && ++other > allowed)
+                return false;
+        return true;
+    };
+    const auto emptyColumn = [&](const QRect &r, int x) {
+        int other = 0;
+        const int allowed = r.height() / 25;
+        for (int y = r.top(); y <= r.bottom(); ++y)
+            if (!plain(x, y) && ++other > allowed)
+                return false;
+        return true;
+    };
+    const auto trim = [&](QRect r) {
+        while (r.height() > 0 && emptyRow(r, r.top()))
+            r.setTop(r.top() + 1);
+        while (r.height() > 0 && emptyRow(r, r.bottom()))
+            r.setBottom(r.bottom() - 1);
+        while (r.width() > 0 && emptyColumn(r, r.left()))
+            r.setLeft(r.left() + 1);
+        while (r.width() > 0 && emptyColumn(r, r.right()))
+            r.setRight(r.right() - 1);
+        return r;
+    };
+    // The parts of `r` (already trimmed) between gutters at least `gap`
+    // lines thick.
+    const int gap = std::max(2, qRound(w * 0.008));
+    const auto bands = [&](const QRect &r, bool rows) {
+        QList<QRect> out;
+        const int from = rows ? r.top() : r.left();
+        const int to = rows ? r.bottom() : r.right();
+        const auto add = [&](int a, int b) {
+            if (b - a >= 3)
+                out.append(rows ? QRect(r.left(), a, r.width(), b - a + 1) : QRect(a, r.top(), b - a + 1, r.height()));
+        };
+        int start = from;
+        int run = 0;
+        for (int i = from; i <= to; ++i) {
+            if (rows ? emptyRow(r, i) : emptyColumn(r, i)) {
+                ++run;
+                continue;
+            }
+            if (run >= gap) {
+                add(start, i - run - 1);
+                start = i;
+            }
+            run = 0;
+        }
+        add(start, to);
+        return out;
+    };
+    QList<QRect> found;
+    std::function<void(QRect, int)> cut = [&](QRect r, int depth) {
+        r = trim(r);
+        if (r.width() < 4 || r.height() < 4)
+            return;
+        if (depth < 8 && found.size() < 40)
+            for (const bool rows : {true, false}) {
+                auto parts = bands(r, rows);
+                if (parts.size() < 2)
+                    continue;
+                if (!rows && rtl)
+                    std::reverse(parts.begin(), parts.end());
+                for (const auto &part : parts)
+                    cut(part, depth + 1);
+                return;
+            }
+        found.append(r);
+    };
+    cut(g.rect(), 0);
+    // Specks (a sound effect, a caption between panels) are no panels.
+    QList<QRectF> out;
+    const double area = double(w) * h;
+    const int pad = std::max(2, qRound(w * 0.012));
+    for (const auto &r : found) {
+        if (double(r.width()) * r.height() < area * 0.012 || r.width() < w * 0.08 || r.height() < h * 0.04)
+            continue;
+        const QRect padded = r.adjusted(-pad, -pad, pad, pad).intersected(g.rect());
+        out.append(QRectF(double(padded.x()) / w, double(padded.y()) / h, double(padded.width()) / w, double(padded.height()) / h));
+    }
+    if (out.size() < 2 || out.size() > 16)
+        return {};
+    return out;
+}
+
 // The page inside a scan's plain margin: the box around everything that
 // differs from its corners, when they share a near-white or near-black
 // colour. Pages without such a margin, or where trimming would take most
@@ -653,6 +778,21 @@ void PanelImage::setHalf(const QString &half) {
     startSoon();
 }
 
+void PanelImage::setPanelOrder(const QString &order) {
+    if (order == m_panelOrder)
+        return;
+    m_panelOrder = order;
+    emit sourceChanged();
+    startSoon();
+}
+
+QVariantList PanelImage::panels() const {
+    QVariantList out;
+    for (const auto &r : m_panels)
+        out.append(r);
+    return out;
+}
+
 void PanelImage::setMipmap(bool mipmap) {
     if (mipmap == m_mipmap)
         return;
@@ -758,7 +898,7 @@ void PanelImage::start(bool keep) {
     QPointer<PanelImage> self(this);
     panelPool().start([self, generation, keep, target, scale, box = m_fitIn, maxWidth = m_maxDecodeWidth, cancel = m_cancel,
                        source = m_source, referer = m_referer, preload = m_preload, zoomed = m_zoom > 1.01, crop = m_cropBorders,
-                       filter = m_filter, half = m_half]() mutable {
+                       filter = m_filter, half = m_half, panelOrder = m_panelOrder]() mutable {
         CancelScope scope(cancel);
         QList<QImage> tiles;
         QList<QImage> frames;
@@ -767,6 +907,7 @@ void PanelImage::start(bool keep) {
         double ratio = 1;
         PageFilter::Match match;
         QRectF shownRect(0, 0, 1, 1);
+        QList<QRectF> panels;
         QSize size;
         QString error;
         bool full = true;
@@ -864,6 +1005,8 @@ void PanelImage::start(bool keep) {
                 };
                 if (raw.isEmpty()) {
                     image = ready(std::move(image));
+                    if (!panelOrder.isEmpty() && !keep)
+                        panels = findPanels(image, panelOrder == QLatin1String("rtl"));
                 } else {
                     image = QImage();
                     for (auto &f : raw)
@@ -888,7 +1031,7 @@ void PanelImage::start(bool keep) {
             ImageCache::forget(source);
         QMetaObject::invokeMethod(
             QCoreApplication::instance(),
-            [self, generation, keep, target, full, zoomed, tiles, size, error, frames, delays, hash, ratio, match, shownRect] {
+            [self, generation, keep, target, full, zoomed, tiles, size, error, frames, delays, hash, ratio, match, shownRect, panels] {
                 if (!self || self->m_generation != generation)
                     return;
                 if (!error.isEmpty()) {
@@ -913,6 +1056,10 @@ void PanelImage::start(bool keep) {
                         emit self->hiddenChanged();
                     }
                 }
+                // Found once a page: a sharper copy keeps them, so they do
+                // not shift while read.
+                if (!keep)
+                    self->m_panels = panels;
                 self->m_frames = frames;
                 self->m_delays = delays;
                 self->m_frame = 0;
