@@ -4,7 +4,7 @@ Downloads for the current version are listed on the [releases page](https://gith
 
 ## 3.1.1 — 2026-12-05
 
-Panel by panel reading, profiles for everyone on one device, editable series details, chapters that stay when a source removes them, preferred scan groups, comments shared by every source of a comic, extensions that set themselves up from your other devices or a shared link, and much smaller downloads.
+Panel by panel reading, profiles for everyone on one device, editable series details, chapters that stay when a source removes them, preferred scan groups, comments shared by every source of a comic, extensions that set themselves up from your other devices or a shared link, much smaller downloads and smooth scrolling on phones.
 
 - **Panel by panel**: in pages, turn it on in the reader's settings (or press G). Each page's panels are found along their gutters and shown one at a time, zoomed to fit with the rest of the page darkened, in the reading direction. Turning goes to the next panel, then the next page; a pinch or double tap frees the zoom until the next turn. A page without clear panels shows whole.
 - **Profiles** (Settings → Profiles): several people on one device, each with their own library, progress, history, settings, sync account and sign-ins.
@@ -14,6 +14,7 @@ Panel by panel reading, profiles for everyone on one device, editable series det
 - **Shared comments**: a comic from any source finds its entry in the public catalogue by title, so comments, reviews and page reactions are the same whichever source you read it from.
 - **Easier extensions**: your repositories and extensions go with your sync, and your other devices offer what they lack (a card on Extensions, and a note when they arrive). Series in your library offer the extensions they come from. Install all sets everything up at once, and Share this setup gives a link that opens the same sheet on any device. An extension that isn't signed asks to be trusted as it installs.
 - **Smaller downloads**: the Android download is about half the size. Windows and macOS pass site checks and sign-ins in the system's own browser engine, as the anime player already did, so they no longer carry a browser of their own; the extensions runtime now comes with the desktop packages instead of downloading with the first extension.
+- **Smooth on phones**: lists no longer stutter as they scroll, in every look. The Glass look's pieces behind each button, card and panel were built and moved on every frame even when the look was off; now they exist only in the Glass look. Covers build less as they scroll in, and the app opens a little sooner on computers.
 - **Plus**: Settings → Account has Upgrade, which opens Plus on scancore.onl.
 - **Wrapped**: opening this year's Wrapped from anywhere counts as seen, so its banner on Home goes away.
 

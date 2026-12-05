@@ -30,9 +30,9 @@ class App : public QObject {
     Q_PROPERTY(bool tv READ tv CONSTANT)
     Q_PROPERTY(QVariantMap settings READ settings NOTIFY settingsChanged)
     Q_PROPERTY(QString dataFolder READ dataFolder CONSTANT)
-    // The system's fixed-width font (Consolas, Menlo, Android's monospace):
-    // "monospace" is no family on Windows or macOS, and looking for it went
-    // through every installed font, half a second as the app started.
+    // The system's fixed-width font (Courier New, Menlo, Android's
+    // monospace): "monospace" is no family on Windows or macOS, and looking
+    // for it went through the installed fonts as the app started.
     Q_PROPERTY(QString monoFont READ monoFont CONSTANT)
     Q_PROPERTY(int manifestVersion READ manifestVersion NOTIFY manifestChanged)
     Q_PROPERTY(bool webEngine READ webEngine CONSTANT)

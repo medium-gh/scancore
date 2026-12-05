@@ -6,3 +6,4 @@
 • Comments shared by every source of a comic
 • Extensions set up from your other devices or a shared link
 • About half the download size
+• Smooth scrolling on phones
