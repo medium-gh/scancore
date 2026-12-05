@@ -13,6 +13,9 @@ Rectangle {
     property var series: ({})
     property var chapters: []
     property int index: 0
+    // Where to open the first chapter ({panel}), a page bookmark's page,
+    // instead of where it was left.
+    property var startAt: null
 
     readonly property var unit: chapters[index] || ({})
     readonly property bool hasPrev: index > 0
@@ -278,12 +281,32 @@ Rectangle {
         const list = [{ text: qsTr("Copy image"), icon: "copy", run: () => pageDo("copy", page) },
                       { text: qsTr("Save image…"), icon: "download", run: () => pageDo("save", page) }]
         if (App.platform === "android") list.push({ text: qsTr("Share…"), icon: "share-2", run: () => pageDo("share", page) })
+        const unit = chapters[page.chapter] || {}
+        if (series.id && unit.key) {
+            const marked = Library.hasPageMark(series.id, unit.key, page.number - 1)
+            list.push({ text: marked ? qsTr("Remove page bookmark") : qsTr("Bookmark this page"), icon: marked ? "bookmark-check" : "bookmark-plus",
+                        run: () => reader.togglePageMark(page) })
+            list.push({ text: qsTr("Use as cover"), icon: "image", run: () => pageDo("cover", page) })
+        }
         // An ad or a group's banner: gone from every chapter (PageFilter).
         if (page.item && page.item.status === PanelImage.Ready && !page.item.hidden) {
             list.push({ text: qsTr("Hide this picture everywhere"), icon: "eye-off", run: () => reader.hidePage(page) })
             list.push({ text: qsTr("Erase part of it…"), icon: "eraser", run: () => eraser.open(page) })
         }
         pageActions.openAt(anchor, x, y, list)
+    }
+    // A page bookmark: the series page's Notes lists them and opens the
+    // chapter at that page.
+    function togglePageMark(page) {
+        const unit = chapters[page.chapter] || {}
+        if (Library.hasPageMark(series.id, unit.key, page.number - 1)) {
+            Library.removePageMark(series.id, unit.key, page.number - 1)
+            Router.toast(qsTr("Page bookmark removed"))
+        } else {
+            Library.addPageMark(series.id, { unitKey: unit.key, unitTitle: unit.title || "", unitNumber: unit.number || "",
+                                             page: page.number - 1, position: { panel: page.number - 1 } })
+            Router.toast(qsTr("Page bookmarked. Find it under Notes on the series' page."), "success")
+        }
     }
     function hidePage(page) {
         const task = PageFilter.hide(page.url, page.referer)
@@ -309,6 +332,9 @@ Rectangle {
             if (reader.pageAction === "copy") {
                 const ok = App.copyImageFile(file.path, file.mime)
                 Router.toast(ok ? qsTr("Page copied") : qsTr("The page could not be copied"), ok ? "success" : "error")
+            } else if (reader.pageAction === "cover") {
+                const ok = Library.setCoverFile(reader.series.id, file.path)
+                Router.toast(ok ? qsTr("Cover changed") : qsTr("That picture could not be read"), ok ? "success" : "error")
             } else if (reader.pageAction === "share") {
                 if (!App.shareFile(file.path, file.mime, reader.pageName(reader.pageTarget, file.suffix)))
                     Router.toast(qsTr("The page could not be shared"), "error")
@@ -511,7 +537,8 @@ Rectangle {
         finished = false
         currentPanel = 0
         const last = Library.progressMap(series.id)[chapters[i].key]
-        resumePosition = last && !last.completed && last.position ? last.position : null
+        resumePosition = startAt ? startAt : last && !last.completed && last.position ? last.position : null
+        startAt = null
         if (nextTask && nextTask.ok && nextTask.done && nextFor === i) task = nextTask
         else task = Comics.panels(chapters[i].url, series.id, chapters[i].key)
         nextTask = null

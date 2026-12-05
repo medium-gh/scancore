@@ -204,10 +204,15 @@ QtObject {
 
     function openComicReader(series, chapters, index) { openReader("pages/ComicReader.qml", series, chapters, index) }
     function openNovelReader(series, chapters, index) { openReader("pages/NovelReader.qml", series, chapters, index) }
-    function openReader(path, series, chapters, index) {
+    // A page bookmark: its chapter, at its page ({panel}) or place ({block}).
+    function openReaderAt(media, series, chapters, index, startAt) {
+        openReader(media === "novel" ? "pages/NovelReader.qml" : "pages/ComicReader.qml", series, chapters, index, startAt)
+    }
+    function openReader(path, series, chapters, index, startAt) {
         if (!shell) return
         const order = readingOrder(series && series.id, chapters, index)
         const props = { series: series, chapters: order.chapters, index: order.index }
+        if (startAt) props.startAt = startAt
         if (toSplit && shell.canSplit) {
             toSplit = false
             shell.openSplit(path, props)

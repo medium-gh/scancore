@@ -31,6 +31,15 @@
 #include <QJsonObject>
 #include <QLocale>
 #include <QNetworkInformation>
+#include <QBuffer>
+#include <QCryptographicHash>
+#include <QDateTime>
+#include <QImageReader>
+#include <QUrl>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QStandardPaths>
 
 namespace sc {
 
@@ -53,6 +62,82 @@ QVariantMap shapeEntry(QVariantMap row) {
     row.insert(QStringLiteral("genres"),
                row.value(QStringLiteral("genres")).toString().split(QStringLiteral(", "), Qt::SkipEmptyParts));
     return row;
+}
+
+// What the user can change about a series (Edit details).
+const char *const kEditable[] = {"title", "description", "author", "status", "genres", "cover"};
+
+// Where the source's own value stays once the user's is shown: "title" →
+// "originalTitle".
+QString originalKey(const QString &key) { return QStringLiteral("original") + key.front().toUpper() + key.mid(1); }
+
+QString coversDir() { return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/covers"); }
+
+// A series' own cover files are "<hash>-<time>.<suffix>": a new one gets a
+// new name, so a picture already drawn is not shown from the image cache.
+QString coverStem(const QString &seriesId) {
+    return QString::fromLatin1(QCryptographicHash::hash(seriesId.toUtf8(), QCryptographicHash::Sha1).toHex().left(24));
+}
+
+bool isEmptyValue(const QVariant &value) {
+    if (value.typeId() == QMetaType::QVariantList || value.typeId() == QMetaType::QStringList)
+        return value.toList().isEmpty();
+    return value.toString().trimmed().isEmpty();
+}
+
+// The user's changes over a row; file is the series' own cover, if any.
+QVariantMap applyEdits(QVariantMap row, const QVariantMap &edits, const QString &file) {
+    if (edits.isEmpty() && file.isEmpty())
+        return row;
+    for (const auto *field : kEditable) {
+        const auto key = QString::fromLatin1(field);
+        auto value = edits.value(key);
+        if (key == QLatin1String("cover") && !file.isEmpty())
+            value = QUrl::fromLocalFile(file).toString();
+        if (isEmptyValue(value))
+            continue;
+        if (const auto original = originalKey(key); !row.contains(original))
+            row.insert(original, row.value(key));
+        if (key == QLatin1String("genres") && value.typeId() == QMetaType::QString)
+            value = value.toString().split(QLatin1Char(','), Qt::SkipEmptyParts);
+        row.insert(key, value);
+    }
+    row.insert(QStringLiteral("edited"), true);
+    return row;
+}
+
+// Every series with details the user changed: {seriesId: edits}. Few rows,
+// read once for a whole list.
+QHash<QString, QVariantMap> allEdits() {
+    QHash<QString, QVariantMap> out;
+    for (const auto &value : Database::query(QStringLiteral("SELECT series_id, value FROM series_settings WHERE value LIKE '%\"edited\"%'"))) {
+        const auto row = value.toMap();
+        const auto edits = parse(row.value(QStringLiteral("value"))).toMap().value(QStringLiteral("edited")).toMap();
+        if (!edits.isEmpty())
+            out.insert(row.value(QStringLiteral("series_id")).toString(), edits);
+    }
+    return out;
+}
+
+// Rows of a list with the user's changes applied (and their own covers).
+QVariantList withAllEdits(const QVariantList &rows) {
+    const auto edits = allEdits();
+    // The series' own covers, listed once: {stem: newest file}.
+    QHash<QString, QString> covers;
+    const QDir dir(coversDir());
+    for (const auto &name : dir.entryList(QDir::Files, QDir::Name))
+        covers.insert(name.section(QLatin1Char('-'), 0, 0), dir.absoluteFilePath(name));
+    if (edits.isEmpty() && covers.isEmpty())
+        return rows;
+    QVariantList out;
+    out.reserve(rows.size());
+    for (const auto &value : rows) {
+        const auto row = value.toMap();
+        const auto id = row.value(QStringLiteral("id")).toString();
+        const auto file = covers.isEmpty() ? QString() : covers.value(coverStem(id));
+        out.append(edits.contains(id) || !file.isEmpty() ? applyEdits(row, edits.value(id), file) : row);
+    }
+    return out;
 }
 
 const QString kEntrySelect = QStringLiteral(R"(
@@ -158,7 +243,15 @@ QString Library::category(const QString &seriesId) const {
     return Database::scalar(QStringLiteral("SELECT category FROM library WHERE series_id = ?"), {seriesId}).toString();
 }
 
-void Library::upsertSeries(const QVariantMap &s) {
+void Library::upsertSeries(const QVariantMap &shownSeries) {
+    // A series as shown (the user's own title or cover over the source's)
+    // stores the source's: the changes stay in its settings.
+    auto s = shownSeries;
+    for (const auto *field : kEditable) {
+        const auto key = QString::fromLatin1(field);
+        if (const auto original = originalKey(key); s.contains(original))
+            s.insert(key, s.value(original));
+    }
     const auto id = s.value(QStringLiteral("id")).toString();
     if (id.isEmpty())
         return;
@@ -536,11 +629,11 @@ Task *Library::entries(const QString &media, bool brief) {
         )"),
                                           {media.isNull() ? QStringLiteral("") : media, media.isNull() ? QStringLiteral("") : media});
         if (brief)
-            return rows;
+            return withAllEdits(rows);
         QVariantList out;
         for (const auto &row : rows)
             out.append(shapeEntry(row.toMap()));
-        return out;
+        return withAllEdits(out);
     });
 }
 
@@ -568,7 +661,7 @@ QVariantList historyRows(const QString &media, int limit, int offset = 0) {
     QVariantList out;
     for (const auto &row : rows)
         out.append(shapeEntry(row.toMap()));
-    return out;
+    return withAllEdits(out);
 }
 
 } // namespace
@@ -857,7 +950,7 @@ QVariantMap Library::seriesRow(const QString &seriesId) const {
                                             "author, status, genres, extra FROM series WHERE id = ?"),
                              {seriesId});
     if (!row.isEmpty())
-        row = shapeEntry(row);
+        row = withEdits(shapeEntry(row), edits(seriesId));
     return row;
 }
 
@@ -904,6 +997,173 @@ void Library::setSeriesSetting(const QString &seriesId, const QString &key, cons
     notifyChanged();
 }
 
+namespace {
+
+void removeCoverFiles(const QString &seriesId) {
+    QDir dir(coversDir());
+    for (const auto &name : dir.entryList({coverStem(seriesId) + QStringLiteral("-*")}, QDir::Files))
+        dir.remove(name);
+}
+
+} // namespace
+
+QString Library::coverFile(const QString &seriesId) {
+    const QDir dir(coversDir());
+    if (seriesId.isEmpty() || !dir.exists())
+        return {};
+    const auto found = dir.entryList({coverStem(seriesId) + QStringLiteral("-*")}, QDir::Files, QDir::Name | QDir::Reversed);
+    return found.isEmpty() ? QString() : dir.absoluteFilePath(found.first());
+}
+
+QVariantMap Library::withEdits(QVariantMap row, const QVariantMap &edits) {
+    const auto file = coverFile(row.value(QStringLiteral("id")).toString());
+    return applyEdits(std::move(row), edits, file);
+}
+
+QVariantMap Library::edits(const QString &seriesId) const {
+    return seriesSettings(seriesId).value(QStringLiteral("edited")).toMap();
+}
+
+void Library::setEdits(const QString &seriesId, const QVariantMap &input) {
+    QVariantMap kept;
+    for (const auto *field : kEditable) {
+        const auto key = QString::fromLatin1(field);
+        auto value = App::plain(input.value(key));
+        if (key == QLatin1String("genres") && value.typeId() == QMetaType::QString) {
+            QStringList genres;
+            for (const auto &g : value.toString().split(QLatin1Char(','), Qt::SkipEmptyParts))
+                if (!g.trimmed().isEmpty())
+                    genres.append(g.trimmed());
+            value = genres;
+        } else if (value.typeId() == QMetaType::QString) {
+            value = value.toString().trimmed();
+        }
+        if (!isEmptyValue(value))
+            kept.insert(key, value);
+    }
+    setSeriesSetting(seriesId, QStringLiteral("edited"), kept.isEmpty() ? QVariant() : QVariant(kept));
+}
+
+bool Library::setCoverFile(const QString &seriesId, const QString &url) {
+    if (seriesId.isEmpty() || url.isEmpty())
+        return false;
+    const QUrl parsed(url);
+    const auto path = parsed.isLocalFile() ? parsed.toLocalFile() : url;
+    QFile in(path);
+    if (!in.open(QIODevice::ReadOnly))
+        return false;
+    const auto data = in.read(30 * 1024 * 1024);
+    // Something an image reader takes, not any file picked by mistake.
+    QBuffer buffer;
+    buffer.setData(data);
+    QImageReader reader(&buffer);
+    const auto format = reader.format();
+    if (format.isEmpty() || !reader.canRead())
+        return false;
+    QDir().mkpath(coversDir());
+    removeCoverFiles(seriesId);
+    QFile out(QStringLiteral("%1/%2-%3.%4").arg(coversDir(), coverStem(seriesId)).arg(QDateTime::currentMSecsSinceEpoch()).arg(QString::fromLatin1(format)));
+    if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size())
+        return false;
+    out.close();
+    notifyChanged();
+    return true;
+}
+
+void Library::clearCoverFile(const QString &seriesId) {
+    removeCoverFiles(seriesId);
+    notifyChanged();
+}
+
+QVariantMap Library::shown(const QVariantMap &series) const {
+    auto row = App::plain(series).toMap();
+    auto id = row.value(QStringLiteral("id")).toString();
+    if (id.isEmpty())
+        return row;
+    // A row that has them already (from the library) starts from the
+    // source's own, so taking a change back shows the source's again.
+    for (auto it = row.begin(); it != row.end();) {
+        if (it.key().startsWith(QLatin1String("original")) && it.key().size() > 8) {
+            const auto key = it.key().mid(8, 1).toLower() + it.key().mid(9);
+            row.insert(key, it.value());
+            it = row.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    row.remove(QStringLiteral("edited"));
+    return withEdits(row, edits(id));
+}
+
+QString Library::note(const QString &seriesId) const {
+    return seriesSettings(seriesId).value(QStringLiteral("note")).toString();
+}
+
+void Library::setNote(const QString &seriesId, const QString &note) {
+    const auto text = note.trimmed();
+    setSeriesSetting(seriesId, QStringLiteral("note"), text.isEmpty() ? QVariant() : QVariant(text));
+}
+
+QVariantList Library::pageMarks(const QString &seriesId) const {
+    return seriesSettings(seriesId).value(QStringLiteral("pageMarks")).toList();
+}
+
+bool Library::hasPageMark(const QString &seriesId, const QString &unitKey, int page) const {
+    for (const auto &value : pageMarks(seriesId)) {
+        const auto m = value.toMap();
+        if (m.value(QStringLiteral("unitKey")).toString() == unitKey && m.value(QStringLiteral("page"), -1).toInt() == page)
+            return true;
+    }
+    return false;
+}
+
+void Library::addPageMark(const QString &seriesId, const QVariantMap &input) {
+    auto mark = App::plain(input).toMap();
+    const auto unitKey = mark.value(QStringLiteral("unitKey")).toString();
+    const int page = mark.value(QStringLiteral("page"), -1).toInt();
+    if (seriesId.isEmpty() || unitKey.isEmpty())
+        return;
+    mark.insert(QStringLiteral("page"), page);
+    mark.insert(QStringLiteral("at"), Database::now());
+    QVariantList marks{mark};
+    for (const auto &value : pageMarks(seriesId)) {
+        const auto m = value.toMap();
+        if (m.value(QStringLiteral("unitKey")).toString() == unitKey && m.value(QStringLiteral("page"), -1).toInt() == page)
+            continue;
+        marks.append(m);
+    }
+    // Enough for any reader; the settings travel whole with every sync.
+    while (marks.size() > 200)
+        marks.removeLast();
+    setSeriesSetting(seriesId, QStringLiteral("pageMarks"), marks);
+}
+
+void Library::removePageMark(const QString &seriesId, const QString &unitKey, int page) {
+    QVariantList marks;
+    for (const auto &value : pageMarks(seriesId)) {
+        const auto m = value.toMap();
+        if (m.value(QStringLiteral("unitKey")).toString() == unitKey && m.value(QStringLiteral("page"), -1).toInt() == page)
+            continue;
+        marks.append(m);
+    }
+    setSeriesSetting(seriesId, QStringLiteral("pageMarks"), marks.isEmpty() ? QVariant() : QVariant(marks));
+}
+
+void Library::setPageMarkNote(const QString &seriesId, const QString &unitKey, int page, const QString &note) {
+    auto marks = pageMarks(seriesId);
+    for (auto &value : marks) {
+        auto m = value.toMap();
+        if (m.value(QStringLiteral("unitKey")).toString() == unitKey && m.value(QStringLiteral("page"), -1).toInt() == page) {
+            if (note.trimmed().isEmpty())
+                m.remove(QStringLiteral("note"));
+            else
+                m.insert(QStringLiteral("note"), note.trimmed());
+            value = m;
+        }
+    }
+    setSeriesSetting(seriesId, QStringLiteral("pageMarks"), marks);
+}
+
 QVariantMap Library::sourceCounts(const QString &media) const {
     QVariantMap out;
     for (const auto &value : Database::query(QStringLiteral("SELECT s.source, COUNT(*) AS n FROM library l JOIN series s ON s.id = l.series_id "
@@ -922,7 +1182,7 @@ QVariantList Library::seriesOn(const QString &media, const QString &source) cons
                                                             "ORDER BY s.title"),
                                              {media, source}))
         out.append(shapeEntry(value.toMap()));
-    return out;
+    return withAllEdits(out);
 }
 
 Task *Library::migrate(const QString &fromId, const QString &toId, const QVariantMap &options) {

@@ -35,6 +35,8 @@ Item {
         return base
     }
     readonly property string seriesId: series.id || (media === "novel" ? Novels.seriesId(url) : Comics.seriesId(url))
+    // With the reader's own title, cover and details over the source's.
+    readonly property var shown: { App.dependOn(page.libraryRevision); return Library.shown(Object.assign({}, series, { id: seriesId })) }
     // Until the site answers, the chapter list saved last time (if any).
     readonly property var storedChapters: Library.storedUnits(seriesId)
     readonly property var chapters: task && task.ok ? task.result.chapters : storedChapters
@@ -252,8 +254,8 @@ Item {
     function openAt(index) {
         if (index < 0 || index >= chapters.length) return
         Library.markSeen(seriesId)
-        if (media === "novel") Router.openNovelReader(series, chapters, index)
-        else Router.openComicReader(series, chapters, index)
+        if (media === "novel") Router.openNovelReader(shown, chapters, index)
+        else Router.openComicReader(shown, chapters, index)
     }
 
     function toggleSave() {
@@ -493,6 +495,7 @@ Item {
     }
 
     ReadFromDialog { id: readFrom }
+    EditDetailsDialog { id: editDetails }
 
     MigrateDialog {
         id: migrate
@@ -582,11 +585,11 @@ Item {
 
             DetailsHeader {
                 id: details
-                series: page.series
+                series: page.shown
                 coverReferer: page.coverReferer
                 kicker: (page.series.sourceLabel || page.series.source || "") + (page.media === "novel" ? qsTr(" · Novel") : qsTr(" · Comic"))
                 meta: [
-                    page.series.status,
+                    page.shown.status,
                     page.chapters.length === 1 ? qsTr("1 chapter") : page.chapters.length ? qsTr("%1 chapters").arg(page.chapters.length) : "",
                     page.series.type,
                     page.series.rating ? "★ " + page.series.rating : "",
@@ -681,6 +684,12 @@ Item {
                                                 extra: page.series.extra || {} }])
                 }
                 IconButton {
+                    iconName: "pencil"
+                    filled: true
+                    tip: qsTr("Edit details")
+                    onClicked: editDetails.start(page.shown, page.seriesId, page.coverReferer)
+                }
+                IconButton {
                     iconName: "refresh-cw"
                     filled: true
                     tip: qsTr("Refresh")
@@ -757,13 +766,15 @@ Item {
                 id: tabRow
                 width: list.width
                 height: 60
-                visible: !page.local
                 Segmented {
                     x: Theme.gutter
                     anchors.verticalCenter: parent.verticalCenter
-                    options: [{ value: "chapters", label: qsTr("Chapters") },
-                              { value: "reviews", label: qsTr("Reviews") },
-                              { value: "discussion", label: qsTr("Discussion") }]
+                    options: page.local
+                        ? [{ value: "chapters", label: qsTr("Chapters") }, { value: "notes", label: qsTr("Notes") }]
+                        : [{ value: "chapters", label: qsTr("Chapters") },
+                           { value: "reviews", label: qsTr("Reviews") },
+                           { value: "discussion", label: qsTr("Discussion") },
+                           { value: "notes", label: qsTr("Notes") }]
                     value: page.tab
                     onPicked: (v) => list.switchTab(v)
                 }
@@ -791,6 +802,18 @@ Item {
                     title: page.series.title || ""
                     comickHid: page.catalogId
                     url: page.url
+                }
+            }
+            Loader {
+                x: Theme.gutter
+                width: list.width - 2 * Theme.gutter
+                active: page.tab === "notes"
+                visible: active
+                sourceComponent: SeriesNotes {
+                    seriesId: page.seriesId
+                    media: page.media
+                    series: Object.assign({}, page.shown, { id: page.seriesId, media: page.media, sourceUrl: page.url })
+                    chapters: page.chapters
                 }
             }
 

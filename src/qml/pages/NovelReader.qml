@@ -12,6 +12,9 @@ Rectangle {
     property var series: ({})
     property var chapters: []
     property int index: 0
+    // Where to open the first chapter ({block}), a page bookmark's place,
+    // instead of where it was left.
+    property var startAt: null
 
     readonly property var unit: chapters[index] || ({})
     readonly property bool hasPrev: index > 0
@@ -149,7 +152,8 @@ Rectangle {
         index = i
         finished = false
         const p = Library.progressMap(series.id)[chapters[i].key]
-        resumePosition = !carried && p && !p.completed && p.position ? p.position : null
+        resumePosition = startAt ? startAt : !carried && p && !p.completed && p.position ? p.position : null
+        startAt = null
         task = next
         flick.positionViewAtBeginning()
         if (!carried) {
@@ -923,6 +927,27 @@ Rectangle {
                 enabled: reader.blocks.length > 0 && !reader.speaking
                 tip: reader.autoScrolling ? qsTr("Stop scrolling") : qsTr("Scroll by itself")
                 onClicked: reader.autoScrolling = !reader.autoScrolling
+            }
+            // A bookmark at the paragraph at the top of the screen (listed
+            // under Notes on the series' page).
+            IconButton {
+                readonly property int block: { App.dependOn(Library.revision, flick.contentY); return reader.blocks.length ? reader.firstVisibleBlock() : -1 }
+                readonly property bool marked: { App.dependOn(Library.revision); return block >= 0 && Library.hasPageMark(reader.series.id, reader.unit.key || "", block) }
+                visible: !!reader.series.id && !!reader.unit.key
+                diameter: novelActions.button
+                iconName: marked ? "bookmark-check" : "bookmark-plus"
+                iconColor: reader.look.text
+                tip: marked ? qsTr("Remove this bookmark") : qsTr("Bookmark this place")
+                onClicked: {
+                    if (block < 0) return
+                    if (marked) {
+                        Library.removePageMark(reader.series.id, reader.unit.key, block)
+                    } else {
+                        Library.addPageMark(reader.series.id, { unitKey: reader.unit.key, unitTitle: reader.unit.title || "", unitNumber: reader.unit.number || "",
+                                                                page: block, position: { block: block }, excerpt: String((reader.blocks[block] || {}).text || "").slice(0, 160) })
+                        Router.toast(qsTr("Bookmarked. Find it under Notes on the series' page."), "success")
+                    }
+                }
             }
             IconButton { diameter: novelActions.button; iconName: "type"; iconColor: reader.look.text; tip: qsTr("Text settings"); onClicked: typePopup.open() }
             IconButton {

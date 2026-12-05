@@ -96,6 +96,34 @@ public:
     Q_INVOKABLE QVariantMap seriesSettings(const QString &seriesId) const;
     Q_INVOKABLE void setSeriesSetting(const QString &seriesId, const QString &key, const QVariant &value);
 
+    // The details the user changed (title, description, author, status,
+    // genres, a cover link): {title, …}, kept in the series' settings so
+    // they sync. An empty value gives back the source's.
+    Q_INVOKABLE QVariantMap edits(const QString &seriesId) const;
+    Q_INVOKABLE void setEdits(const QString &seriesId, const QVariantMap &edits);
+    // A picture on this device as the cover, copied into the app's data
+    // (not synced: other devices show the cover link, or the source's).
+    Q_INVOKABLE bool setCoverFile(const QString &seriesId, const QString &url);
+    Q_INVOKABLE void clearCoverFile(const QString &seriesId);
+    Q_INVOKABLE bool hasCoverFile(const QString &seriesId) const { return !coverFile(seriesId).isEmpty(); }
+    // The series as shown: the user's changes over the source's, which stay
+    // as originalTitle, originalCover and so on.
+    Q_INVOKABLE QVariantMap shown(const QVariantMap &series) const;
+    static QVariantMap withEdits(QVariantMap row, const QVariantMap &edits);
+    static QString coverFile(const QString &seriesId);
+
+    // A note on a series, and pages bookmarked in it: [{unitKey, unitTitle,
+    // unitNumber, page, position, note, at}] newest first; page is the
+    // comic page (0-based), position the novel reader's place. Kept in the
+    // series' settings, so they sync.
+    Q_INVOKABLE QString note(const QString &seriesId) const;
+    Q_INVOKABLE void setNote(const QString &seriesId, const QString &note);
+    Q_INVOKABLE QVariantList pageMarks(const QString &seriesId) const;
+    Q_INVOKABLE bool hasPageMark(const QString &seriesId, const QString &unitKey, int page) const;
+    Q_INVOKABLE void addPageMark(const QString &seriesId, const QVariantMap &mark);
+    Q_INVOKABLE void removePageMark(const QString &seriesId, const QString &unitKey, int page);
+    Q_INVOKABLE void setPageMarkNote(const QString &seriesId, const QString &unitKey, int page, const QString &note);
+
     // How many saved series each source holds: {sourceKey: count}.
     Q_INVOKABLE QVariantMap sourceCounts(const QString &media) const;
     // The saved series on one source, as "Move to another source" takes them.
