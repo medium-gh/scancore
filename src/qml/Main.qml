@@ -879,6 +879,7 @@ ApplicationWindow {
         z: 30
     }
 
+    ProfilePicker {}
     LockScreen {}
 
     ShortcutsSheet {

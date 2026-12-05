@@ -451,6 +451,9 @@ void Customize::restart() {
     auto program = qEnvironmentVariable("APPIMAGE");
     if (program.isEmpty())
         program = QCoreApplication::applicationFilePath();
+    // The new one waits for this one to end (main.cpp), or it would find it
+    // still running and hand itself over to it as it quits.
+    qputenv("SCANCORE_RESTART_AFTER", QByteArray::number(QCoreApplication::applicationPid()));
     startProgram(program, QCoreApplication::arguments().mid(1), [](bool started) {
         if (started)
             QCoreApplication::quit();

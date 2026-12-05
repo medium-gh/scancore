@@ -12,6 +12,8 @@ Item {
     readonly property var allSections: [
         { key: "account", file: "AccountSettings.qml", title: qsTr("Sync"), subtitle: qsTr("scancore.onl, your server, WebDAV or a folder"), icon: "cloud", tint: "sky",
           keywords: "account sign in sign out sync scancore.onl website login server self host own database webdav nextcloud owncloud synology folder syncthing dropbox onedrive devices" },
+        { key: "profiles", file: "ProfilesSettings.qml", title: qsTr("Profiles"), subtitle: qsTr("Several people on one device"), icon: "users", tint: "violet",
+          keywords: "profile profiles family kids children people users switch who is reading separate library" },
         { key: "connections", file: "ConnectionsSettings.qml", title: qsTr("Connections"), subtitle: qsTr("AniList, MyAnimeList, Comick and imports"), icon: "link", tint: "emerald",
           keywords: "anilist myanimelist mal comick tracking tracker list discord rich presence status import mihon tachiyomi tachibk backup export xml bring library" },
         { key: "theme", file: "ThemeSettings.qml", title: qsTr("Theme"), subtitle: qsTr("Colours, background and transparency"), icon: "palette", tint: "violet",

@@ -14,6 +14,7 @@
 #include "core/Database.h"
 #include "core/ListOrder.h"
 #include "core/Migration.h"
+#include "core/Profiles.h"
 #include "core/Parallel.h"
 #include "core/Text.h"
 #include "core/UpdateRules.h"
@@ -71,7 +72,8 @@ const char *const kEditable[] = {"title", "description", "author", "status", "ge
 // "originalTitle".
 QString originalKey(const QString &key) { return QStringLiteral("original") + key.front().toUpper() + key.mid(1); }
 
-QString coversDir() { return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/covers"); }
+// Each profile its own.
+QString coversDir() { return profiles::ownDir() + QStringLiteral("/covers"); }
 
 // A series' own cover files are "<hash>-<time>.<suffix>": a new one gets a
 // new name, so a picture already drawn is not shown from the image cache.

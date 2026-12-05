@@ -1,0 +1,203 @@
+#include "core/Profiles.h"
+
+#include "core/Database.h"
+
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QMutex>
+#include <QRandomGenerator>
+#include <QSaveFile>
+
+namespace sc::profiles {
+namespace {
+
+constexpr auto kDefault = "default";
+QMutex g_lock;
+QString g_dataDir;
+QJsonObject g_state;
+// The profile this run uses: fixed at start, whatever profiles.json says
+// later (a switch is for the next start).
+QString g_active = QString::fromLatin1(kDefault);
+// Started by a switch: the profile was just picked, so not asked again.
+bool g_switched = false;
+
+QString file() { return g_dataDir + QStringLiteral("/profiles.json"); }
+
+void save() {
+    QSaveFile out(file());
+    if (out.open(QIODevice::WriteOnly)) {
+        out.write(QJsonDocument(g_state).toJson(QJsonDocument::Indented));
+        out.commit();
+    }
+}
+
+QJsonArray profilesArray() {
+    auto list = g_state.value(QStringLiteral("profiles")).toArray();
+    // The first profile is always there.
+    bool hasDefault = false;
+    for (const auto &value : list)
+        hasDefault = hasDefault || value.toObject().value(QStringLiteral("id")).toString() == QLatin1String(kDefault);
+    if (!hasDefault)
+        list.prepend(QJsonObject{{"id", kDefault}, {"name", QString()}, {"color", QString()}});
+    return list;
+}
+
+bool exists(const QString &id) {
+    for (const auto &value : profilesArray())
+        if (value.toObject().value(QStringLiteral("id")).toString() == id)
+            return true;
+    return false;
+}
+
+} // namespace
+
+void load(const QString &dataDir) {
+    QMutexLocker locker(&g_lock);
+    g_dataDir = dataDir;
+    QFile in(file());
+    if (in.open(QIODevice::ReadOnly))
+        g_state = QJsonDocument::fromJson(in.readAll()).object();
+    const auto active = g_state.value(QStringLiteral("active")).toString();
+    g_active = !active.isEmpty() && exists(active) ? active : QString::fromLatin1(kDefault);
+    g_switched = g_state.take(QStringLiteral("switched")).toBool();
+    if (g_switched)
+        save();
+}
+
+QString active() {
+    QMutexLocker locker(&g_lock);
+    return g_active;
+}
+
+QString ownDir(const QString &id) {
+    QMutexLocker locker(&g_lock);
+    const auto which = id.isEmpty() ? g_active : id;
+    if (which == QLatin1String(kDefault))
+        return g_dataDir;
+    const auto dir = g_dataDir + QStringLiteral("/profiles/") + which;
+    QDir().mkpath(dir);
+    return dir;
+}
+
+QString databasePath(const QString &id) { return ownDir(id) + QStringLiteral("/scancore.db"); }
+QString cookiesPath(const QString &id) { return ownDir(id) + QStringLiteral("/cookies.txt"); }
+
+QVariantList list() {
+    QMutexLocker locker(&g_lock);
+    QVariantList out;
+    for (const auto &value : profilesArray()) {
+        auto p = value.toObject().toVariantMap();
+        p.insert(QStringLiteral("active"), p.value(QStringLiteral("id")).toString() == g_active);
+        out.append(p);
+    }
+    return out;
+}
+
+QString add(const QString &name, const QString &color) {
+    QMutexLocker locker(&g_lock);
+    const auto id = QStringLiteral("p%1%2").arg(QDateTime::currentSecsSinceEpoch(), 0, 36).arg(QRandomGenerator::global()->bounded(1296), 2, 36, QLatin1Char('0'));
+    auto list = profilesArray();
+    list.append(QJsonObject{{"id", id}, {"name", name.trimmed()}, {"color", color}});
+    g_state.insert(QStringLiteral("profiles"), list);
+    save();
+    return id;
+}
+
+void rename(const QString &id, const QString &name, const QString &color) {
+    QMutexLocker locker(&g_lock);
+    auto list = profilesArray();
+    for (int i = 0; i < list.size(); ++i) {
+        auto p = list[i].toObject();
+        if (p.value(QStringLiteral("id")).toString() != id)
+            continue;
+        p.insert(QStringLiteral("name"), name.trimmed());
+        if (!color.isEmpty())
+            p.insert(QStringLiteral("color"), color);
+        list[i] = p;
+    }
+    g_state.insert(QStringLiteral("profiles"), list);
+    save();
+}
+
+bool remove(const QString &id) {
+    QMutexLocker locker(&g_lock);
+    if (id == g_active || id == QLatin1String(kDefault) || id.isEmpty() || id.contains(QLatin1Char('/')) || id.contains(QLatin1Char('.')))
+        return false;
+    QJsonArray kept;
+    for (const auto &value : profilesArray())
+        if (value.toObject().value(QStringLiteral("id")).toString() != id)
+            kept.append(value);
+    g_state.insert(QStringLiteral("profiles"), kept);
+    if (g_state.value(QStringLiteral("active")).toString() == id)
+        g_state.insert(QStringLiteral("active"), g_active);
+    save();
+    QDir(g_dataDir + QStringLiteral("/profiles/") + id).removeRecursively();
+    return true;
+}
+
+void switchTo(const QString &id) {
+    QMutexLocker locker(&g_lock);
+    if (!exists(id))
+        return;
+    g_state.insert(QStringLiteral("active"), id);
+    if (id != g_active)
+        g_state.insert(QStringLiteral("extensionsFrom"), Database::path());
+    g_state.insert(QStringLiteral("switched"), true);
+    save();
+}
+
+bool askOnStart() {
+    QMutexLocker locker(&g_lock);
+    return g_state.value(QStringLiteral("ask")).toBool();
+}
+
+bool askNow() {
+    QMutexLocker locker(&g_lock);
+    return g_state.value(QStringLiteral("ask")).toBool() && !g_switched && profilesArray().size() > 1;
+}
+
+void setAskOnStart(bool on) {
+    QMutexLocker locker(&g_lock);
+    g_state.insert(QStringLiteral("ask"), on);
+    save();
+}
+
+void carryExtensions() {
+    QString from;
+    {
+        QMutexLocker locker(&g_lock);
+        from = g_state.value(QStringLiteral("extensionsFrom")).toString();
+        if (from.isEmpty())
+            return;
+        g_state.remove(QStringLiteral("extensionsFrom"));
+        save();
+    }
+    if (from == Database::path() || !QFile::exists(from))
+        return;
+    // Both databases come from this version (the other was open until the
+    // restart), so their tables have the same columns.
+    static const QStringList tables{"ext_repos", "ext_installed", "ext_trust", "ext_sources", "ext_prefs"};
+    try {
+        Database::exec(QStringLiteral("ATTACH DATABASE ? AS previous"), {from});
+        try {
+            Database::transaction([&] {
+                for (const auto &table : tables) {
+                    Database::query(QStringLiteral("DELETE FROM main.%1").arg(table));
+                    Database::query(QStringLiteral("INSERT INTO main.%1 SELECT * FROM previous.%1").arg(table));
+                }
+            });
+        } catch (...) {
+            Database::exec(QStringLiteral("DETACH DATABASE previous"));
+            throw;
+        }
+        Database::exec(QStringLiteral("DETACH DATABASE previous"));
+    } catch (const std::exception &) {
+        qWarning("Extensions not carried over from %s", qPrintable(from));
+    }
+}
+
+} // namespace sc::profiles

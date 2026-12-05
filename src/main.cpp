@@ -16,6 +16,7 @@
 #include "app/Updater.h"
 #include "core/Cookies.h"
 #include "core/Database.h"
+#include "core/Profiles.h"
 #include "core/Http.h"
 #include "core/ImageCache.h"
 #include "core/Task.h"
@@ -60,7 +61,8 @@
 #include <dwmapi.h>
 #endif
 #include <QCryptographicHash>
-#if defined(Q_OS_ANDROID)
+#if defined(Q_OS_UNIX)
+#include <signal.h>
 #include <unistd.h>
 #endif
 #include <QDir>
@@ -200,12 +202,35 @@ void moveOldFolders() {
     }
 }
 
+// Started again by the one before (Customize::restart: a language or a
+// profile): that one is quitting, so wait for it to end (10 s at most)
+// before the single-instance check would hand this start over to it.
+void waitForRestartedFrom() {
+    const auto pid = qEnvironmentVariableIntValue("SCANCORE_RESTART_AFTER");
+    qunsetenv("SCANCORE_RESTART_AFTER");
+    if (pid <= 0)
+        return;
+#if defined(Q_OS_WIN)
+    if (const HANDLE process = OpenProcess(SYNCHRONIZE, FALSE, DWORD(pid))) {
+        WaitForSingleObject(process, 10000);
+        CloseHandle(process);
+    }
+#elif defined(Q_OS_UNIX) && !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+    QElapsedTimer waited;
+    waited.start();
+    while (::kill(pid_t(pid), 0) == 0 && waited.elapsed() < 10000)
+        ::usleep(50000);
+#endif
+}
+
 void openStorage() {
     const auto data = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     const auto cache = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
     QDir().mkpath(data);
     QDir().mkpath(cache);
-    const auto db = data + QStringLiteral("/scancore.db");
+    // The profile in use: the first keeps scancore.db in the data folder.
+    profiles::load(data);
+    const auto db = profiles::databasePath();
     // A backup chosen in Settings is swapped in before anything opens the
     // database.
     if (QFile::exists(db + QStringLiteral(".restore"))) {
@@ -225,7 +250,9 @@ void openStorage() {
             Database::exec(QStringLiteral("UPDATE %1 SET %2 = REPLACE(%2, ?, ?) WHERE %2 LIKE ?").arg(QLatin1String(table), QLatin1String(column)),
                            {g_movedFrom + QLatin1Char('/'), g_movedTo + QLatin1Char('/'), QStringLiteral("%") + g_movedFrom + QStringLiteral("/%")});
     }
-    CookieJar::shared().load(data + QStringLiteral("/cookies.txt"));
+    // Switched from another profile: its extensions come along.
+    profiles::carryExtensions();
+    CookieJar::shared().load(profiles::cookiesPath());
     // The size chosen in Settings → Storage (it was always 1 GB before).
     const qint64 cacheMb = std::max<qint64>(128, Database::pref(QStringLiteral("setting.imageCacheMB"), 1024).toLongLong());
     ImageCache::init(cache + QStringLiteral("/images"), cacheMb * 1024 * 1024);
@@ -530,6 +557,7 @@ int main(int argc, char *argv[]) {
             openArguments.append(QUrl::fromUserInput(argument, QDir::currentPath(), QUrl::AssumeLocalFile).toString());
     // Launching again while SCANCORE runs (in the tray, say) brings that one
     // back instead of starting a second copy on the same library.
+    waitForRestartedFrom();
     SingleInstance instance;
     if (instance.forwardToRunning(openArguments))
         return 0;

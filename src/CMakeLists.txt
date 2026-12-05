@@ -3,6 +3,7 @@
 add_library(scancore_core STATIC
     core/Cookies.cpp
     core/Database.cpp
+    core/Profiles.cpp
     core/Html.cpp
     core/Migration.cpp
     core/Http.cpp
@@ -160,6 +161,7 @@ qt_add_qml_module(scancore
         app/App.cpp app/App.h
         app/Comics.cpp app/Comics.h
         app/Customize.cpp app/Customize.h
+        app/Profiles.cpp app/Profiles.h
         app/Downloads.cpp app/Downloads.h
         app/Extensions.cpp app/Extensions.h
         app/Images.cpp app/Images.h
