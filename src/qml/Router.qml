@@ -230,7 +230,12 @@ QtObject {
 
     // SCANCORE Wrapped for a year, as a story over the whole window.
     function openWrapped(year) {
-        if (shell) shell.openImmersive("pages/Wrapped.qml", { year: year })
+        if (!shell) return
+        // Seen, from wherever it was opened (Glass's home has no banner, so
+        // Activity's year card opened it there): Home's banner for that
+        // year goes, in every look.
+        if (year === wrappedYear()) App.setSetting("wrappedDismissed", year)
+        shell.openImmersive("pages/Wrapped.qml", { year: year })
     }
     // The year Wrapped is in season for: December and the first week of
     // January show the year just ending; any other time -1.
