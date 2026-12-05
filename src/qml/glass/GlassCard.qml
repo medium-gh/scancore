@@ -15,20 +15,29 @@ Item {
     anchors.fill: parent
     visible: Theme.glass
 
-    LiquidSpring { id: hover; stiffness: 300; damping: 18; target: card.hovered ? 1 : 0 }
+    // Built only in the Glass mode. Every control has one, and hidden in
+    // the other looks its springs and bindings still ran: each scroll
+    // placed every hidden surface again, which made phones stutter.
+    Loader {
+        anchors.fill: parent
+        active: Theme.glass
+        sourceComponent: Item {
+            LiquidSpring { id: hover; stiffness: 300; damping: 18; target: card.hovered ? 1 : 0 }
 
-    GlassSurface {
-        x: -2; y: -2
-        width: card.width + 4
-        height: card.height + 4
-        backdrop: GlassScene.backdropFor(card)
-        shadow: false
-        tint: card.tint - 0.08 * hover.value
-        tintColor: Theme.alpha(Theme.surface, 1)
-        blurPx: 6
-        wave: 3
-        bend: Math.min(10, card.height * 0.2)
-        rimWidth: Math.min(14, card.height * 0.3)
-        shapes: [{ x: 2, y: 2, w: card.width, h: card.height, r: Math.min(card.radius, card.height / 2), lift: 0.3 * hover.value }]
+            GlassSurface {
+                x: -2; y: -2
+                width: card.width + 4
+                height: card.height + 4
+                backdrop: GlassScene.backdropFor(card)
+                shadow: false
+                tint: card.tint - 0.08 * hover.value
+                tintColor: Theme.alpha(Theme.surface, 1)
+                blurPx: 6
+                wave: 3
+                bend: Math.min(10, card.height * 0.2)
+                rimWidth: Math.min(14, card.height * 0.3)
+                shapes: [{ x: 2, y: 2, w: card.width, h: card.height, r: Math.min(card.radius, card.height / 2), lift: 0.3 * hover.value }]
+            }
+        }
     }
 }

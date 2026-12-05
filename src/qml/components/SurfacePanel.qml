@@ -40,36 +40,42 @@ Rectangle {
     Component.onCompleted: { startPour(); if (frosting) GlassScene.frostUsers += 1 }
     Component.onDestruction: if (frosting) GlassScene.frostUsers -= 1
 
-    GlassSurface {
-        id: glassFill
-        visible: Theme.glass
-        // Room for the overshoot.
-        readonly property real m: 10
-        // A sheet's square bottom: its rounding runs on past the bottom edge.
-        readonly property real cornerR: Math.max(panel.radius, panel.topLeftRadius)
-        readonly property real extra: panel.sheetLike ? cornerR : 0
-        x: -m; y: -m
-        width: panel.width + 2 * m
-        height: panel.height + 2 * m + extra
-        backdrop: GlassScene.frosted || GlassScene.backdrop
-        tint: 0.5
-        tintColor: Theme.alpha(panel.fill, 1)
-        blurPx: 3
-        wave: 3
-        readonly property real p: pour.value
-        // The capsule it starts as, about the origin.
-        readonly property real sw: Math.min(panel.width, 140)
-        readonly property real sh: Math.min(panel.height, 44)
-        readonly property real sx: Math.max(0, Math.min(panel.width - sw, panel.origin.x - sw / 2))
-        readonly property real sy: Math.max(0, Math.min(panel.height - sh, panel.origin.y - sh / 2))
-        readonly property real w: Math.max(1, sw + (panel.width - sw) * p)
-        readonly property real h: Math.max(1, sh + (panel.height - sh) * p)
-        shapes: [{
-            x: m + sx * (1 - p) - (p > 1 ? (w - panel.width) / 2 : 0),
-            y: m + sy * (1 - p) - (p > 1 ? (h - panel.height) / 2 : 0),
-            w: w, h: h + extra,
-            r: Math.min(w, h) / 2 * Math.max(0, 1 - p) + Math.min(cornerR, Math.min(w, h) / 2) * Math.min(1, p),
-            lift: Math.min(1, Math.abs(pour.velocity) / 6)
-        }]
+    // Built only in the Glass mode (every menu and dialog has one).
+    Loader {
+        anchors.fill: parent
+        active: Theme.glass
+        sourceComponent: Item {
+            GlassSurface {
+                id: glassFill
+                // Room for the overshoot.
+                readonly property real m: 10
+                // A sheet's square bottom: its rounding runs on past the bottom edge.
+                readonly property real cornerR: Math.max(panel.radius, panel.topLeftRadius)
+                readonly property real extra: panel.sheetLike ? cornerR : 0
+                x: -m; y: -m
+                width: panel.width + 2 * m
+                height: panel.height + 2 * m + extra
+                backdrop: GlassScene.frosted || GlassScene.backdrop
+                tint: 0.5
+                tintColor: Theme.alpha(panel.fill, 1)
+                blurPx: 3
+                wave: 3
+                readonly property real p: pour.value
+                // The capsule it starts as, about the origin.
+                readonly property real sw: Math.min(panel.width, 140)
+                readonly property real sh: Math.min(panel.height, 44)
+                readonly property real sx: Math.max(0, Math.min(panel.width - sw, panel.origin.x - sw / 2))
+                readonly property real sy: Math.max(0, Math.min(panel.height - sh, panel.origin.y - sh / 2))
+                readonly property real w: Math.max(1, sw + (panel.width - sw) * p)
+                readonly property real h: Math.max(1, sh + (panel.height - sh) * p)
+                shapes: [{
+                    x: m + sx * (1 - p) - (p > 1 ? (w - panel.width) / 2 : 0),
+                    y: m + sy * (1 - p) - (p > 1 ? (h - panel.height) / 2 : 0),
+                    w: w, h: h + extra,
+                    r: Math.min(w, h) / 2 * Math.max(0, 1 - p) + Math.min(cornerR, Math.min(w, h) / 2) * Math.min(1, p),
+                    lift: Math.min(1, Math.abs(pour.velocity) / 6)
+                }]
+            }
+        }
     }
 }
