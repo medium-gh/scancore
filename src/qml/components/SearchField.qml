@@ -27,6 +27,9 @@ TextField {
         submitted(text.trim())
         if (Theme.touch) Qt.inputMethod.hide()
     }
+    // A tap asks for the keyboard itself: some phones (a Galaxy A33) kept
+    // it closed when the field took focus inside a scrolling page.
+    onReleased: if (Theme.touch && activeFocus) Qt.inputMethod.show()
     Keys.onEscapePressed: {
         if (text.length > 0) clear()
         else focus = false
