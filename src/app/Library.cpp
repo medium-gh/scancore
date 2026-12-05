@@ -294,28 +294,85 @@ void Library::upsertSeries(const QVariantMap &shownSeries) {
                     genreText, json(s.value(QStringLiteral("extra"))), Database::now()});
 }
 
-void Library::storeUnits(const QString &seriesId, const QVariantList &units) {
+QVariantList Library::storeUnits(const QString &seriesId, const QVariantList &units) {
     if (units.isEmpty())
-        return;
+        return units;
+    QVariantList merged;
     Database::transaction([&] {
+        merged = withKeptUnits(seriesId, units);
         Database::query(QStringLiteral("DELETE FROM units WHERE series_id = ?"), {seriesId});
         int index = 0;
-        for (const auto &value : units) {
+        for (const auto &value : std::as_const(merged)) {
             const auto u = value.toMap();
             Database::query(QStringLiteral("INSERT OR REPLACE INTO units(series_id, unit_key, idx, number, title, url, "
-                                           "released_at, scanlator) VALUES(?, ?, ?, ?, ?, ?, ?, ?)"),
+                                           "released_at, scanlator, removed) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)"),
                             {seriesId, u.value(QStringLiteral("key")).toString(), index++,
                              u.value(QStringLiteral("number")).toString(), u.value(QStringLiteral("title")).toString(),
                              u.value(QStringLiteral("url")).toString(), u.value(QStringLiteral("released")).toString(),
-                             u.value(QStringLiteral("scanlator")).toString()});
+                             u.value(QStringLiteral("scanlator")).toString(),
+                             u.value(QStringLiteral("removed")).toBool() ? 1 : 0});
         }
     });
+    return merged;
+}
+
+// The source's new list, with the chapters it no longer lists that are
+// downloaded or bookmarked here put back where they were (after the
+// chapter they followed), marked removed: a source taking a chapter down
+// does not take away the copy on this device.
+QVariantList Library::withKeptUnits(const QString &seriesId, const QVariantList &units) {
+    // Files on this device: one deleted was meant to go.
+    if (seriesId.section(QLatin1Char(':'), 1, 1) == QLatin1String("local"))
+        return units;
+    QSet<QString> listed;
+    for (const auto &value : units)
+        listed.insert(value.toMap().value(QStringLiteral("key")).toString());
+    QSet<QString> keep;
+    for (const auto &value : Database::query(QStringLiteral("SELECT unit_key FROM downloads WHERE series_id = ? AND status = 'done' "
+                                                            "UNION SELECT unit_key FROM bookmarks WHERE series_id = ?"),
+                                             {seriesId, seriesId}))
+        keep.insert(value.toMap().value(QStringLiteral("unit_key")).toString());
+    keep.subtract(listed);
+    if (keep.isEmpty())
+        return units;
+    // Each kept chapter goes after the last chapter before it that is
+    // still listed ("" for the top).
+    QHash<QString, QVariantList> after;
+    QString anchor;
+    for (const auto &value : cachedUnits(seriesId)) {
+        auto u = value.toMap();
+        const auto key = u.value(QStringLiteral("key")).toString();
+        if (listed.contains(key)) {
+            anchor = key;
+        } else if (keep.contains(key)) {
+            u.insert(QStringLiteral("removed"), true);
+            after[anchor].append(u);
+        }
+    }
+    QVariantList merged = after.value(QString());
+    for (const auto &value : units) {
+        merged.append(value);
+        const auto key = value.toMap().value(QStringLiteral("key")).toString();
+        if (const auto it = after.constFind(key); it != after.constEnd())
+            merged.append(*it);
+    }
+    return merged;
 }
 
 QVariantList Library::cachedUnits(const QString &seriesId) {
-    return Database::query(QStringLiteral("SELECT unit_key AS key, number, title, url, released_at AS released, scanlator "
-                                          "FROM units WHERE series_id = ? ORDER BY idx"),
-                           {seriesId});
+    auto rows = Database::query(QStringLiteral("SELECT unit_key AS key, number, title, url, released_at AS released, scanlator, removed "
+                                               "FROM units WHERE series_id = ? ORDER BY idx"),
+                                {seriesId});
+    // Only the kept ones carry the mark.
+    for (auto &value : rows) {
+        auto u = value.toMap();
+        if (u.value(QStringLiteral("removed")).toInt())
+            u.insert(QStringLiteral("removed"), true);
+        else
+            u.remove(QStringLiteral("removed"));
+        value = u;
+    }
+    return rows;
 }
 
 void Library::save(const QVariantMap &series, const QString &category) {

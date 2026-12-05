@@ -347,8 +347,8 @@ Task *Novels::book(const QString &url, const QVariantMap &summary) {
             series.insert(QStringLiteral("sourceUrl"), url);
             const auto units = unitsFrom(chapters);
             Library::upsertSeries(series);
-            Library::storeUnits(id, units);
-            return QVariantMap{{"series", series}, {"chapters", units}, {"offline", false}};
+            const auto stored = Library::storeUnits(id, units);
+            return QVariantMap{{"series", series}, {"chapters", stored}, {"offline", false}};
         } catch (const Error &e) {
             const auto cached = Library::cachedUnits(id);
             if (cached.isEmpty())

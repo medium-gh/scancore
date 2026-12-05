@@ -247,6 +247,11 @@ const char *const kMigrations[] = {
         PRIMARY KEY (series_id, device)
     );
     )",
+    // 13: chapters a source no longer lists, kept while downloaded or
+    // bookmarked here.
+    R"(
+    ALTER TABLE units ADD COLUMN removed INTEGER NOT NULL DEFAULT 0;
+    )",
 };
 
 // Each thread's own connection, named once per thread and closed when the

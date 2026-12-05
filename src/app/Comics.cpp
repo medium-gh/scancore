@@ -772,8 +772,7 @@ Task *Comics::series(const QString &url, const QVariantMap &summary) {
         if (results[0].ok()) {
             const auto units = results[0].value->toList();
             Library::upsertSeries(series);
-            Library::storeUnits(id, units);
-            result.insert(QStringLiteral("chapters"), units);
+            result.insert(QStringLiteral("chapters"), Library::storeUnits(id, units));
             result.insert(QStringLiteral("offline"), false);
         } else {
             const auto cached = Library::cachedUnits(id);

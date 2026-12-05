@@ -123,6 +123,8 @@ AbstractButton {
                     elide: Text.ElideRight
                     text: {
                         const parts = []
+                        // Taken down by the source; kept as it is downloaded or bookmarked here.
+                        if (row.unit.removed) parts.push(qsTr("Removed from source"))
                         if (row.unit.released) parts.push(App.relativeTime(row.unit.released))
                         if (row.unit.scanlator) parts.push(row.unit.scanlator)
                         if (row.done) parts.push(qsTr("Read"))

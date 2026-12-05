@@ -155,7 +155,10 @@ public:
     // The custom list with this name (case aside), made when there is none
     // (imports from other apps); any thread.
     static QString categoryNamed(const QString &name);
-    static void storeUnits(const QString &seriesId, const QVariantList &units);
+    // Returns the list as stored: with the chapters kept that the source
+    // no longer lists (withKeptUnits).
+    static QVariantList storeUnits(const QString &seriesId, const QVariantList &units);
+    static QVariantList withKeptUnits(const QString &seriesId, const QVariantList &units);
     static QVariantList cachedUnits(const QString &seriesId);
     // History taken out (forget, clearHistory): {scope: when}, scope being a
     // series id, "<media>:*" or "*". Progress saved until then, from sync or
