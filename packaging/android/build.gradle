@@ -99,9 +99,15 @@ android {
         noCompress 'rcc'
     }
 
+    // Native libraries and code compressed in the APK: it is downloaded from
+    // the releases page (and again for every update), where stored ones made
+    // it about twice the size. Android unpacks them once at install.
     packagingOptions {
         jniLibs {
-            useLegacyPackaging = legacyPackaging.toBoolean()
+            useLegacyPackaging = true
+        }
+        dex {
+            useLegacyPackaging = true
         }
     }
 
