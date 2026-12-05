@@ -1,0 +1,8 @@
+• Panel by panel reading (reader settings or G)
+• Profiles for several people on one device
+• Edit a series' title, cover and details
+• Removed chapters stay while downloaded or bookmarked
+• Preferred scan groups per series
+• Comments shared by every source of a comic
+• Extensions set up from your other devices or a shared link
+• About half the download size

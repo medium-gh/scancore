@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.1.1" date="2026-12-05">
+      <description>
+        <p>Panel by panel reading, profiles for everyone on one device, editable series details, chapters that stay when a source removes them, preferred scan groups, comments shared by every source of a comic, extensions that set themselves up from your other devices or a shared link, and much smaller downloads.</p>
+      </description>
+    </release>
     <release version="3.1.0" date="2026-12-04">
       <description>
         <p>Hide or erase ads and banners in pages, animated GIF and WebP pages, avatar frames and titles, time spent in each series, suggestions of what to read next, and sheets on phones that open again.</p>
