@@ -141,6 +141,7 @@ QtObject {
     // app's own pair.
     readonly property string uiFont: App.settings.uiFont || ""
     readonly property string fontSans: uiFont !== "" ? uiFont : retro ? "Selawik" : "DM Sans"
+    readonly property string fontMono: App.monoFont
     readonly property string fontDisplay: uiFont !== "" ? uiFont : retro ? "Selawik" : "Space Grotesk"
     readonly property string fontSerif: "Literata"
 

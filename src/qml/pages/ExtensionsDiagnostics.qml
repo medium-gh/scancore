@@ -197,7 +197,7 @@ Item {
                     bottomPadding: 12
                     text: page.report.log || ""
                     color: Theme.textMuted
-                    font.family: "monospace"
+                    font.family: Theme.fontMono
                     font.pixelSize: Theme.textXs
                     wrapMode: Text.WrapAnywhere
                     textFormat: Text.PlainText

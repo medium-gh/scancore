@@ -157,7 +157,7 @@ Dialog {
                 selectByMouse: true
                 wrapMode: Text.Wrap
                 color: Theme.textMuted
-                font.family: "monospace"
+                font.family: Theme.fontMono
                 font.pixelSize: Theme.textXs + 1
             }
         }

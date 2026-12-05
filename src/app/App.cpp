@@ -27,6 +27,7 @@
 #include "sources/comics/Registry.h"
 #include "sources/novels/Registry.h"
 
+#include <QFontDatabase>
 #include <QJSValue>
 #include <QRegularExpression>
 #include <QSet>
@@ -462,6 +463,8 @@ bool App::nativeBrowser() const {
     return false;
 #endif
 }
+
+QString App::monoFont() const { return QFontDatabase::systemFont(QFontDatabase::FixedFont).family(); }
 
 QString App::dataFolder() const { return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation); }
 int App::manifestVersion() const { return Manifest::version(); }

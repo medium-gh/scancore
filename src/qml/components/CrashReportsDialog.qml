@@ -87,7 +87,7 @@ Dialog {
                     width: parent.width
                     text: dialog.text
                     color: Theme.textMuted
-                    font.family: "monospace"
+                    font.family: Theme.fontMono
                     font.pixelSize: Theme.textXs
                     wrapMode: Text.WrapAnywhere
                 }

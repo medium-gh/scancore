@@ -33,24 +33,28 @@ Item {
         radius: root.radius
         color: root.tint
         visible: !root.ready
-        Text {
+        // The title and the sweep are built only while they show: a list
+        // makes covers as it scrolls, and most arrive already loaded.
+        Loader {
             anchors.fill: parent
             anchors.margins: 12
-            visible: image.status === Image.Error || root.source.length === 0
-            text: root.title
-            textFormat: Text.PlainText
-            color: Theme.textFaint
-            font.family: Theme.fontDisplay
-            font.pixelSize: 13
-            wrapMode: Text.Wrap
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            elide: Text.ElideRight
+            active: image.status === Image.Error || root.source.length === 0
+            sourceComponent: Text {
+                text: root.title
+                textFormat: Text.PlainText
+                color: Theme.textFaint
+                font.family: Theme.fontDisplay
+                font.pixelSize: 13
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+            }
         }
-        Shimmer {
+        Loader {
             anchors.fill: parent
-            radius: root.radius
-            visible: image.status === Image.Loading
+            active: image.status === Image.Loading
+            sourceComponent: Shimmer { radius: root.radius }
         }
     }
 
