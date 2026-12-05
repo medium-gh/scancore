@@ -190,6 +190,9 @@ ApplicationWindow {
                 themeConfirm.open()
             } else if (/\.(cbz|zip|cbr|rar|cb7|7z|cbt|pdf|epub|fb2|mobi|azw|azw3|prc)$/.test(lower)) {
                 Router.openFile(target)
+            } else if (lower.startsWith("scancore://setup")) {
+                // A shared setup: its repositories and extensions.
+                Router.addRepository(target)
             } else if (/^[a-z]+:\/\//.test(lower) && !/^https?:/.test(lower) && Extensions.repositoryLink(target).url) {
                 // A one-tap "add repository" link from a repository's page.
                 Router.addRepository(target)
@@ -206,6 +209,14 @@ ApplicationWindow {
     // Extensions that were installing in the background (adding a repository).
     Connections {
         target: Extensions
+        function onSetupOfferChanged() {
+            const offer = Extensions.setupOffer()
+            const count = (offer.packages || []).length
+            if (!offer.key || count === 0 || !(offer.devices || []).length || App.settings.setupOfferToasted === offer.key) return
+            App.setSetting("setupOfferToasted", offer.key)
+            shell.toast(count === 1 ? qsTr("1 extension from your other devices is not here") : qsTr("%1 extensions from your other devices are not here").arg(count),
+                        "info", { label: qsTr("Review"), run: () => Router.openExtensionSetup(Extensions.setupOffer(), "account") })
+        }
         function onInstallsFinished(installed, failed, firstError) {
             if (installed > 0)
                 shell.toast(installed === 1 ? qsTr("1 extension installed") : qsTr("%1 extensions installed").arg(installed), "success")
@@ -406,6 +417,7 @@ ApplicationWindow {
         }
 
         function addRepository(link) { repositorySheet.start(link) }
+        function openExtensionSetup(offer, from) { setupSheet.start(offer, from) }
         function toast(message, kind, action) { toasts.show(message, kind, action) }
 
         function land(target) { hero.land(target) }
@@ -930,6 +942,7 @@ ApplicationWindow {
         onTriggered: otherDataAsk.open()
     }
     AddRepositoryDialog { id: repositorySheet }
+    ExtensionSetupDialog { id: setupSheet }
     SeriesMenu { id: seriesActions }
     NotificationsPanel { id: notificationsPanel }
     Timer { interval: 1500; running: true; onTriggered: shell.settled = true }

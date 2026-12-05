@@ -221,7 +221,7 @@ SettingsPane {
     // The Java runtime extensions run in on a computer (phones run them
     // themselves).
     SettingsGroup {
-        visible: !App.mobile && Extensions.runtimeAvailable
+        visible: !App.mobile && Extensions.runtimeAvailable && !Extensions.runtimeBundled
         title: qsTr("Extensions")
         SettingRow {
             iconName: "download"

@@ -1,4 +1,5 @@
 #include "Sync.h"
+#include "Extensions.h"
 
 #include "Activity.h"
 #include "App.h"
@@ -319,7 +320,10 @@ QJsonObject Sync::snapshot() {
             {"seriesTime", Activity::seriesForSync()},
             {"moved", QJsonObject::fromVariantMap(migration::moves())},
             // The theme, Glass or Retro, accent and greeting: [{key: value}, changed].
-            {"look", App::lookForSync()}};
+            {"look", App::lookForSync()},
+            // Repositories and extensions, offered on the account's other
+            // devices: {repos, packages}.
+            {"extensions", Extensions::setupForSync()}};
 }
 
 QString Sync::platform() { return platformName(); }
@@ -547,6 +551,8 @@ int Sync::merge(const QJsonObject &s, bool own) {
             ++changes;
         }
     });
+    if (!own)
+        Extensions::noteSetupElsewhere(device, s.value("device").toObject().value("name").toString(), s.value("extensions").toObject());
     Activity::mergeRows(device, s.value("activity").toArray());
     Activity::mergeSeries(device, s.value("seriesTime").toObject());
     // The look: the latest change wins, as a whole.

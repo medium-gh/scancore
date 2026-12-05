@@ -84,6 +84,18 @@ Item {
     }
     onRowsWantedChanged: Qt.callLater(showRows)
     Component.onCompleted: showRows()
+    readonly property var setupOffer: { App.dependOn(Extensions.revision, page.offerRevision); return Extensions.setupOffer() }
+    property int offerRevision: 0
+    Connections {
+        target: Extensions
+        function onSetupOfferChanged() { page.offerRevision++ }
+    }
+    function shareSetup() {
+        const link = Extensions.setupLink()
+        if (App.mobile && App.shareText(link, qsTr("My SCANCORE extensions"))) return
+        App.copy(link)
+        Router.toast(qsTr("Setup link copied. Opening it adds your repositories and extensions."), "success")
+    }
     readonly property bool needsRuntime: !App.mobile && Extensions.runtimeAvailable && !Extensions.runtimeInstalled
 
     function installing(id) { return Extensions.installing.indexOf(id) >= 0 }
@@ -97,7 +109,8 @@ Item {
         // Says where its titles now are, with a way straight there.
         task.finished.connect((r) => {
             if (!r.trusted) {
-                Router.toast(r.name + qsTr(" installed. Trust it under Installed to use it."), "success")
+                trustDialog.item = { kind: r.kind, pkg: r.pkg, name: r.name, signer: r.signer }
+                trustDialog.open()
                 return
             }
             const section = r.kind === "mihon" ? qsTr("Comics")
@@ -170,7 +183,68 @@ Item {
                 subtitle: page.installedCount + (page.installedCount === 1 ? qsTr(" installed") : qsTr(" installed"))
                     + " · " + page.repositories.length + (page.repositories.length === 1 ? qsTr(" repository") : qsTr(" repositories"))
                 ScButton { text: qsTr("Add repository"); iconName: "plus"; variant: "primary"; onClicked: Router.addRepository("") }
+                IconButton {
+                    visible: page.installedCount > 0 || page.repositories.length > 0
+                    iconName: "share-2"; filled: true; tip: qsTr("Share this setup")
+                    onClicked: page.shareSetup()
+                }
                 IconButton { iconName: "gauge"; filled: true; tip: qsTr("Diagnostics"); onClicked: Router.openExtensionsDiagnostics() }
+            }
+
+            // Extensions the account's other devices have, or the library's
+            // series come from, that are not here.
+            Rectangle {
+                visible: (page.setupOffer.packages || []).length > 0 || (page.setupOffer.repos || []).length > 0
+                x: Theme.gutter
+                width: list.width - 2 * Theme.gutter
+                height: visible ? offerRow.implicitHeight + 24 : 0
+                radius: Theme.radiusLg
+                color: Theme.alpha(Theme.accent, 0.08)
+                border.width: 1
+                border.color: Theme.alpha(Theme.accent, 0.3)
+                Row {
+                    id: offerRow
+                    x: 14
+                    y: 12
+                    width: parent.width - 28
+                    spacing: 12
+                    Icon { anchors.verticalCenter: parent.verticalCenter; name: "puzzle"; size: 20; color: Theme.accent }
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - 32 - offerButton.width - 12
+                        spacing: 2
+                        Text {
+                            width: parent.width
+                            readonly property int count: (page.setupOffer.packages || []).length
+                            text: count === 0 ? qsTr("Repositories from your other devices")
+                                : count === 1 ? qsTr("1 extension to set up") : qsTr("%1 extensions to set up").arg(count)
+                            color: Theme.text
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textSm
+                            font.weight: Font.DemiBold
+                            wrapMode: Text.Wrap
+                        }
+                        Text {
+                            width: parent.width
+                            text: [(page.setupOffer.devices || []).length ? qsTr("From %1").arg(page.setupOffer.devices.join(", ")) : "",
+                                   (page.setupOffer.series || 0) > 0 ? qsTr("for %n series in your library", "", page.setupOffer.series) : ""]
+                                  .filter(t => t).join(" · ")
+                            visible: text.length > 0
+                            color: Theme.textMuted
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textXs
+                            wrapMode: Text.Wrap
+                        }
+                    }
+                    ScButton {
+                        id: offerButton
+                        anchors.verticalCenter: parent.verticalCenter
+                        compact: true
+                        variant: "primary"
+                        text: qsTr("Review")
+                        onClicked: Router.openExtensionSetup(page.setupOffer, "account")
+                    }
+                }
             }
 
             // Updates, where they are looked for: what is ready, or when

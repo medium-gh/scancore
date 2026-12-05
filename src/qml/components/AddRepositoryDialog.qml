@@ -46,6 +46,13 @@ Dialog {
     }
 
     function check() {
+        // A shared setup link: its own sheet, with every repository in it.
+        const setup = Extensions.readSetupLink(field.text)
+        if (setup.repos || setup.packages) {
+            dialog.close()
+            Router.openExtensionSetup(setup, "link")
+            return
+        }
         const links = field.text.split(/[\s,]+/).map(t => Extensions.repositoryLink(t)).filter(p => !!p.url)
         if (links.length === 0) {
             Router.toast(qsTr("That is not a repository link."), "error")

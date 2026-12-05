@@ -41,7 +41,9 @@ public:
     // How the runtime is found: an installed Extensions runtime (bin/java,
     // lib/), or a development build of host/desktop with a Java 17+ on
     // PATH or in JAVA_HOME. Empty `java` when there is none.
-    static Launch find(const QString &runtimeDir, const QString &developmentLibDir);
+    // `archive`: where the runtime's class-data archive goes (empty: in the
+    // runtime's folder; a bundled runtime's is read-only).
+    static Launch find(const QString &runtimeDir, const QString &developmentLibDir, const QString &archive = QString());
 
 protected:
     void sendLine(const QByteArray &line) override;

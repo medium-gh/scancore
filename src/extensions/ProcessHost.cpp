@@ -241,7 +241,7 @@ void ProcessHost::sendLine(const QByteArray &) {}
 void ProcessHost::stop() {}
 #endif
 
-ProcessHost::Launch ProcessHost::find(const QString &runtimeDir, const QString &developmentLibDir) {
+ProcessHost::Launch ProcessHost::find(const QString &runtimeDir, const QString &developmentLibDir, const QString &archive) {
     Launch launch;
 #ifdef Q_OS_WIN
     const QString javaName = QStringLiteral("java.exe");
@@ -259,7 +259,7 @@ ProcessHost::Launch ProcessHost::find(const QString &runtimeDir, const QString &
         QFile info(runtimeDir + QStringLiteral("/scancore-runtime.json"));
         if (info.open(QIODevice::ReadOnly) && QJsonDocument::fromJson(info.readAll()).object().value("java").toString().toInt() >= 19)
             launch.jvmArgs = {QStringLiteral("-XX:+AutoCreateSharedArchive"),
-                              QStringLiteral("-XX:SharedArchiveFile=%1/host.jsa").arg(runtimeDir)};
+                              QStringLiteral("-XX:SharedArchiveFile=%1").arg(archive.isEmpty() ? runtimeDir + QStringLiteral("/host.jsa") : archive)};
     } else if (!developmentLibDir.isEmpty() && QFileInfo(developmentLibDir).isDir()) {
         // A development build: any Java 17 or newer.
         auto java = qEnvironmentVariable("JAVA_HOME");

@@ -24,11 +24,15 @@
 #include <QDirIterator>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QFileInfo>
 #include <QProcess>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QSysInfo>
 #include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QJsonArray>
 #include <QLocale>
 #include <QMutex>
@@ -100,7 +104,9 @@ namespace {
 // builds) the host built from host/.
 ext::ProcessHost::Launch hostLaunch() {
     const auto data = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    auto launch = ext::ProcessHost::find(ext::Runtime::dir(), QStringLiteral(SCANCORE_HOST_DEV_LIB));
+    const auto bundled = ext::Runtime::bundledDir();
+    auto launch = ext::ProcessHost::find(ext::Runtime::activeDir(), QStringLiteral(SCANCORE_HOST_DEV_LIB),
+                                         bundled.isEmpty() ? QString() : data + QStringLiteral("/extensions/host.jsa"));
     launch.root = data + QStringLiteral("/extensions/host");
     launch.userAgent = QString::fromUtf8(Http::userAgent());
     launch.appVersion = QCoreApplication::applicationVersion();
@@ -153,7 +159,10 @@ void Extensions::startHost() {
     // A runtime from an older SCANCORE runs an older host (issue #14: lib
     // values it could not read, no anime): the user chose to have one, so
     // its replacement downloads by itself.
-    if (ext::Runtime::outdated()) {
+    // The app carries its runtime: one downloaded before is not needed.
+    if (!ext::Runtime::bundledDir().isEmpty() && QFileInfo::exists(ext::Runtime::dir()))
+        QThreadPool::globalInstance()->start([] { ext::Runtime::remove(); });
+    else if (ext::Runtime::outdated()) {
         auto *update = installRuntime();
         connect(update, &Task::changed, update, [update] {
             if (!update->loading())
@@ -192,6 +201,8 @@ void Extensions::stopHost() {
 }
 
 bool Extensions::runtimeAvailable() const { return !ext::Runtime::platform().isEmpty(); }
+
+bool Extensions::runtimeBundled() const { return !ext::Runtime::bundledDir().isEmpty(); }
 
 bool Extensions::runtimeInstalled() const {
     auto host = ext::host(ext::Kind::Mihon);
@@ -604,6 +615,8 @@ Task *Extensions::addRepository(const QString &url, bool install) {
 
 // Installs a few at a time on worker threads; the page shows how far it got.
 void Extensions::installInBackground(const QList<ext::Package> &packages) {
+    for (const auto &p : packages)
+        ensureRuntime(p.kind);
     if (m_queueBatches++ == 0) {
         m_stopQueue = false;
         m_queueTotal = 0;
@@ -862,6 +875,8 @@ QVariantMap Extensions::availableSummary() const {
 }
 
 Task *Extensions::install(const QString &kind, const QString &pkg) {
+    if (const auto k = ext::kindFrom(kind))
+        ensureRuntime(*k);
     return Task::run([this, kind, pkg]() -> QVariant {
         const auto k = requireKind(kind);
         const auto id = kind + QLatin1Char(':') + pkg;
@@ -874,7 +889,8 @@ Task *Extensions::install(const QString &kind, const QString &pkg) {
                 ? QString()
                 : kind + QLatin1Char(':') + installed.package.sources.first().id;
             return QVariantMap{{"name", installed.package.name}, {"trusted", installed.trusted},
-                               {"kind", kind}, {"source", source}};
+                               {"kind", kind}, {"pkg", pkg}, {"source", source},
+                               {"signer", installed.signers.isEmpty() ? QString() : installed.signers.last().left(16)}};
         } catch (...) {
             setInstalling(id, false);
             throw;
@@ -977,6 +993,206 @@ Task *Extensions::setSourceSetting(const QString &key, const QString &setting, c
         // The source may list other settings now (one switch shows more).
         return source->preferences().toVariantList();
     });
+}
+
+// ---------------------------------------------------------------- setup
+
+namespace {
+
+const auto kElsewherePref = QStringLiteral("ext.elsewhere");
+const auto kDismissedPref = QStringLiteral("ext.setupDismissed");
+
+QString packageId(ext::Kind kind, const QString &pkg) { return ext::kindName(kind) + QLatin1Char(':') + pkg; }
+
+QStringList sortedUnique(QStringList list) {
+    list.removeAll(QString());
+    list.removeDuplicates();
+    list.sort();
+    return list;
+}
+
+} // namespace
+
+QJsonObject Extensions::setupForSync() {
+    QStringList repos;
+    for (const auto &repo : ext::Manager::repositories())
+        repos.append(repo.url);
+    QStringList packages;
+    for (const auto &installed : ext::Manager::installed())
+        packages.append(packageId(installed.package.kind, installed.package.pkg));
+    return {{"repos", QJsonArray::fromStringList(sortedUnique(repos))}, {"packages", QJsonArray::fromStringList(sortedUnique(packages))}};
+}
+
+void Extensions::noteSetupElsewhere(const QString &deviceId, const QString &deviceName, const QJsonObject &setup) {
+    if (deviceId.isEmpty() || !setup.contains(QStringLiteral("repos")))
+        return;
+    auto all = Database::pref(kElsewherePref).toMap();
+    const QVariantMap entry{{"name", deviceName},
+                            {"repos", setup.value("repos").toVariant()},
+                            {"packages", setup.value("packages").toVariant()}};
+    if (all.value(deviceId) == entry)
+        return;
+    all.insert(deviceId, entry);
+    Database::setPref(kElsewherePref, all);
+    QMetaObject::invokeMethod(instance(), [] { emit instance()->setupOfferChanged(); });
+}
+
+QVariantMap Extensions::setupOffer() const {
+    QSet<QString> reposHere;
+    for (const auto &repo : ext::Manager::repositories())
+        reposHere.insert(repo.url);
+    QSet<QString> installedHere;
+    QSet<QString> sourcesHere;
+    for (const auto &installed : ext::Manager::installed()) {
+        installedHere.insert(packageId(installed.package.kind, installed.package.pkg));
+        for (const auto &source : installed.package.sources)
+            sourcesHere.insert(ext::kindName(installed.package.kind) + QLatin1Char(':') + source.id);
+    }
+    QHash<QString, QString> names;
+    QHash<QString, QString> bySource;
+    for (const auto &package : ext::Manager::available()) {
+        const auto id = packageId(package.kind, package.pkg);
+        names.insert(id, package.name);
+        for (const auto &source : package.sources)
+            bySource.insert(ext::kindName(package.kind) + QLatin1Char(':') + source.id, id);
+    }
+    QStringList repos;
+    QStringList packages;
+    QStringList devices;
+    // What the account's other devices have.
+    const auto elsewhere = Database::pref(kElsewherePref).toMap();
+    for (auto it = elsewhere.begin(); it != elsewhere.end(); ++it) {
+        const auto entry = it.value().toMap();
+        bool gives = false;
+        for (const auto &url : entry.value("repos").toStringList())
+            if (!reposHere.contains(url) && !repos.contains(url)) {
+                repos.append(url);
+                gives = true;
+            }
+        for (const auto &id : entry.value("packages").toStringList())
+            if (!installedHere.contains(id) && !packages.contains(id)) {
+                packages.append(id);
+                gives = true;
+            }
+        if (gives && !devices.contains(entry.value("name").toString()))
+            devices.append(entry.value("name").toString());
+    }
+    // What the library's series come from, not installed here.
+    int series = 0;
+    for (const auto &value : Database::query(QStringLiteral(
+             "SELECT source, COUNT(*) AS n FROM series WHERE id IN (SELECT series_id FROM library) GROUP BY source"))) {
+        const auto row = value.toMap();
+        const auto key = row.value("source").toString();
+        const auto kind = key.section(QLatin1Char(':'), 0, 0);
+        if (!ext::kindFrom(kind) || sourcesHere.contains(key) || !bySource.contains(key))
+            continue;
+        series += row.value("n").toInt();
+        if (const auto id = bySource.value(key); !installedHere.contains(id) && !packages.contains(id))
+            packages.append(id);
+    }
+    if (repos.isEmpty() && packages.isEmpty())
+        return {};
+    const auto key = QString::fromLatin1(
+        QCryptographicHash::hash((sortedUnique(repos).join(QLatin1Char('\n')) + QLatin1Char('|') + sortedUnique(packages).join(QLatin1Char('\n'))).toUtf8(),
+                                 QCryptographicHash::Sha1)
+            .toHex());
+    if (Database::pref(kDismissedPref).toString() == key)
+        return {};
+    QVariantList rows;
+    for (const auto &id : packages)
+        rows.append(QVariantMap{{"id", id}, {"name", names.value(id, id.section(QLatin1Char('.'), -1))}});
+    return {{"repos", repos}, {"packages", packages}, {"rows", rows}, {"devices", devices}, {"series", series}, {"key", key}};
+}
+
+void Extensions::dismissSetupOffer(const QString &key) {
+    Database::setPref(kDismissedPref, key);
+    emit setupOfferChanged();
+}
+
+Task *Extensions::applySetup(const QStringList &repos, const QStringList &packages) {
+    return Task::run([this, repos, packages]() -> QVariant {
+        QSet<QString> here;
+        for (const auto &repo : ext::Manager::repositories())
+            here.insert(repo.url);
+        int added = 0;
+        QStringList failed;
+        for (const auto &url : repos) {
+            if (here.contains(url))
+                continue;
+            try {
+                ext::Manager::add(ext::Manager::preview(url));
+                ++added;
+            } catch (const Error &e) {
+                failed.append(e.message());
+            } catch (...) {
+                failed.append(url);
+            }
+        }
+        QList<ext::Package> wanted;
+        QSet<QString> want(packages.begin(), packages.end());
+        for (const auto &package : ext::Manager::available())
+            if (want.remove(packageId(package.kind, package.pkg)) && !ext::Manager::installedPackage(package.kind, package.pkg))
+                wanted.append(package);
+        if (!wanted.isEmpty())
+            QMetaObject::invokeMethod(this, [this, wanted] { installInBackground(wanted); });
+        QMetaObject::invokeMethod(this, [this] {
+            notifyExtensionsChanged();
+            emit setupOfferChanged();
+        });
+        return QVariantMap{{"repos", added}, {"queued", int(wanted.size())}, {"missing", int(want.size())},
+                           {"error", failed.value(0)}};
+    });
+}
+
+// Shared as https://scancore.onl/setup#<data>: the part after # never
+// reaches the site, which only offers to open SCANCORE with it
+// (scancore://setup?d=<data>).
+QString Extensions::setupLink() const {
+    const auto setup = setupForSync();
+    const QJsonObject compact{{"r", setup.value("repos")}, {"p", setup.value("packages")}};
+    const auto data = QJsonDocument(compact).toJson(QJsonDocument::Compact).toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+    return QStringLiteral("https://scancore.onl/setup#") + QString::fromLatin1(data);
+}
+
+QVariantMap Extensions::readSetupLink(const QString &text) const {
+    const auto trimmed = text.trimmed();
+    QString data;
+    static const QRegularExpression web(QStringLiteral(R"(^https?://[^/\s]+/setup/?#([A-Za-z0-9_-]+)$)"));
+    static const QRegularExpression app(QStringLiteral(R"(^scancore://setup/?\?d=([A-Za-z0-9_-]+)$)"), QRegularExpression::CaseInsensitiveOption);
+    if (const auto m = web.match(trimmed); m.hasMatch())
+        data = m.captured(1);
+    else if (const auto m = app.match(trimmed); m.hasMatch())
+        data = m.captured(1);
+    if (data.isEmpty())
+        return {};
+    const auto json = QJsonDocument::fromJson(QByteArray::fromBase64(data.toLatin1(), QByteArray::Base64UrlEncoding)).object();
+    QStringList repos;
+    for (const auto &value : json.value("r").toArray())
+        if (const auto url = value.toString(); url.startsWith(QLatin1String("http")) || !repositoryLink(url).isEmpty())
+            repos.append(url);
+    QStringList packages;
+    QHash<QString, QString> names;
+    for (const auto &package : ext::Manager::available())
+        names.insert(packageId(package.kind, package.pkg), package.name);
+    QVariantList rows;
+    for (const auto &value : json.value("p").toArray()) {
+        const auto id = value.toString();
+        if (!ext::kindFrom(id.section(QLatin1Char(':'), 0, 0)) || id.section(QLatin1Char(':'), 1).isEmpty())
+            continue;
+        packages.append(id);
+        rows.append(QVariantMap{{"id", id}, {"name", names.value(id, id.section(QLatin1Char('.'), -1))}});
+    }
+    if (repos.isEmpty() && packages.isEmpty())
+        return {};
+    return {{"repos", repos}, {"packages", packages}, {"rows", rows}};
+}
+
+// The runtime the extensions run in (desktop), fetched with the first one
+// that needs it rather than as a step of its own.
+void Extensions::ensureRuntime(ext::Kind kind) {
+    if (ext::isPluginKind(kind) || !runtimeAvailable() || runtimeInstalled() || m_busyWith == QLatin1String("runtime"))
+        return;
+    installRuntime();
 }
 
 } // namespace sc

@@ -275,12 +275,34 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+      # The Extensions runtime this version needs, carried in the desktop
+      # packages so extensions run without a download of their own (the
+      # app uses it in place; see Runtime::bundledDir). macOS: Apple
+      # silicon's only, Intel Macs download theirs with the first extension.
+      - name: Extensions runtime
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          HV=$(sed -nE 's/.*HostVersion = "([^"]+)".*/\1/p' src/extensions/Runtime.h)
+          case "$RUNNER_OS" in Windows) PLATFORM=windows-x64 ;; macOS) PLATFORM=macos-arm64 ;; esac
+          NAME="SCANCORE-extensions-runtime-$HV-$PLATFORM.zip"
+          gh release download "extensions-runtime-$HV" --repo "$GITHUB_REPOSITORY" --pattern "$NAME" --pattern "$NAME.sha256" --dir runtime-download
+          EXPECTED=$(cut -d' ' -f1 "runtime-download/$NAME.sha256" | tr 'A-F' 'a-f')
+          ACTUAL=$( (sha256sum "runtime-download/$NAME" 2>/dev/null || shasum -a 256 "runtime-download/$NAME") | cut -d' ' -f1)
+          [ "$EXPECTED" = "$ACTUAL" ] || { echo "::error::$NAME does not match its checksum"; exit 1; }
+          unzip -q "runtime-download/$NAME" -d runtime-unpacked
+          mv runtime-unpacked/scancore-extensions-runtime extensions-runtime
+          printf '%s' "$PLATFORM" > extensions-runtime/scancore-bundled.txt
+          du -sh extensions-runtime
+
       - name: Windows installer
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist\windows | Out-Null
           Copy-Item build\bin\scancore.exe dist\windows\
+          Move-Item extensions-runtime dist\windows\extensions-runtime
           if ($env:MPV_DIR) {
             Copy-Item "$env:MPV_DIR\bin\libmpv-2.dll" dist\windows\
             Copy-Item "$env:MPV_DIR\bin\libavif*.dll" dist\windows\
@@ -332,10 +354,15 @@ jobs:
           # out; listed with -executable so its Qt references are rewritten.
           mkdir -p SCANCORE.app/Contents/PlugIns/webview
           cp "$QT_ROOT_DIR/plugins/webview/libqtwebview_darwin.dylib" SCANCORE.app/Contents/PlugIns/webview/
+          mkdir -p SCANCORE.app/Contents/Resources
+          mv extensions-runtime SCANCORE.app/Contents/Resources/extensions-runtime
           mkdir -p dist
           if [ -z "${MACOS_CERTIFICATE:-}" ] || [ -z "${APPLE_ID:-}" ]; then
-            macdeployqt SCANCORE.app -qmldir=src/qml -dmg -always-overwrite \
+            macdeployqt SCANCORE.app -qmldir=src/qml -always-overwrite \
               -executable=SCANCORE.app/Contents/PlugIns/webview/libqtwebview_darwin.dylib
+            # LZMA (ULMO) rather than zlib: a much smaller download, opened by
+            # every macOS the app runs on.
+            hdiutil create -volname SCANCORE -srcfolder SCANCORE.app -ov -format ULMO SCANCORE.dmg
             mv SCANCORE.dmg "dist/SCANCORE-$VERSION-macos-universal.dmg"
             exit 0
           fi
@@ -358,10 +385,14 @@ jobs:
             xargs -0 codesign --force --timestamp --options runtime --sign "$IDENTITY"
           find SCANCORE.app/Contents/Frameworks -name '*.framework' -maxdepth 1 -print0 | \
             xargs -0 codesign --force --timestamp --options runtime --sign "$IDENTITY"
+          # The Extensions runtime's programs (its Java compiles code as it
+          # runs, which the hardened runtime allows only with these).
+          find SCANCORE.app/Contents/Resources/extensions-runtime -type f \( -path '*/bin/*' -o -name jspawnhelper \) -print0 | \
+            xargs -0 codesign --force --timestamp --options runtime --entitlements packaging/macos/entitlements.plist --sign "$IDENTITY"
           codesign --force --timestamp --options runtime --entitlements packaging/macos/entitlements.plist \
             --sign "$IDENTITY" SCANCORE.app
           codesign --verify --deep --strict SCANCORE.app
-          hdiutil create -volname SCANCORE -srcfolder SCANCORE.app -ov -format UDZO SCANCORE.dmg
+          hdiutil create -volname SCANCORE -srcfolder SCANCORE.app -ov -format ULMO SCANCORE.dmg
           codesign --force --timestamp --sign "$IDENTITY" SCANCORE.dmg
           # Apple checks it; the ticket is stapled so it opens offline too.
           xcrun notarytool submit SCANCORE.dmg --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" \
@@ -526,12 +557,24 @@ jobs:
           cmake --build build --parallel
 
       - name: AppImage
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           DESTDIR=$PWD/AppDir cmake --install build
           if [ -n "${MPV_DIR:-}" ]; then
             mkdir -p AppDir/usr/share/licenses
             cp -r "$MPV_DIR/licenses" AppDir/usr/share/licenses/libmpv
           fi
+          # The Extensions runtime this version needs (Runtime::bundledDir),
+          # so extensions run without a download of their own.
+          HV=$(sed -nE 's/.*HostVersion = "([^"]+)".*/\1/p' src/extensions/Runtime.h)
+          NAME="SCANCORE-extensions-runtime-$HV-linux-x64.zip"
+          gh release download "extensions-runtime-$HV" --repo "$GITHUB_REPOSITORY" --pattern "$NAME" --pattern "$NAME.sha256" --dir runtime-download
+          (cd runtime-download && sha256sum -c <(echo "$(cut -d' ' -f1 "$NAME.sha256")  $NAME"))
+          unzip -q "runtime-download/$NAME" -d runtime-unpacked
+          mkdir -p AppDir/usr/share/scancore
+          mv runtime-unpacked/scancore-extensions-runtime AppDir/usr/share/scancore/extensions-runtime
+          printf 'linux-x64' > AppDir/usr/share/scancore/extensions-runtime/scancore-bundled.txt
           wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
           wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
           chmod +x linuxdeploy*.AppImage

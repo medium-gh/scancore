@@ -1,5 +1,7 @@
 #include "Runtime.h"
 
+#include <QCoreApplication>
+
 #include "core/Http.h"
 
 #include <QBuffer>
@@ -73,6 +75,31 @@ QString Runtime::platform() {
     return arch == QLatin1String("x64") ? QStringLiteral("linux-x64") : QString();
 #endif
 #endif
+}
+
+QString Runtime::bundledDir() {
+    static const QString found = [] {
+        const auto app = QCoreApplication::applicationDirPath();
+        const QStringList candidates{app + QStringLiteral("/extensions-runtime"),
+                                     app + QStringLiteral("/../Resources/extensions-runtime"),
+                                     app + QStringLiteral("/../share/scancore/extensions-runtime")};
+        for (const auto &candidate : candidates) {
+            const auto path = QDir::cleanPath(candidate);
+            QFile marker(path + QStringLiteral("/scancore-bundled.txt"));
+            // The packages write the system the runtime is for: a Mac's
+            // universal app carries Apple silicon's only.
+            if (hostVersionIn(path) == QLatin1String(HostVersion) && marker.open(QIODevice::ReadOnly) &&
+                QString::fromUtf8(marker.readAll()).trimmed() == platform())
+                return path;
+        }
+        return QString();
+    }();
+    return found;
+}
+
+QString Runtime::activeDir() {
+    const auto bundled = bundledDir();
+    return bundled.isEmpty() ? dir() : bundled;
 }
 
 bool Runtime::installed() { return !dir().isEmpty() && hostVersionIn(dir()) == QLatin1String(HostVersion); }

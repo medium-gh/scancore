@@ -2,6 +2,7 @@
 
 #include "core/Task.h"
 
+#include <QJsonObject>
 #include <QObject>
 #include <QQmlEngine>
 #include <QSet>
@@ -10,6 +11,7 @@
 
 namespace sc::ext {
 struct Package;
+enum class Kind;
 }
 
 namespace sc {
@@ -26,6 +28,8 @@ class Extensions : public QObject {
     Q_PROPERTY(bool novelPackInstalled READ novelPackInstalled NOTIFY changed)
     // A runtime exists for this computer (desktop, x64 or Apple arm64).
     Q_PROPERTY(bool runtimeAvailable READ runtimeAvailable CONSTANT)
+    // It came with the app (desktop packages): nothing to download or remove.
+    Q_PROPERTY(bool runtimeBundled READ runtimeBundled CONSTANT)
     // Extensions can run: the runtime is installed (or a development host
     // is built in).
     Q_PROPERTY(bool runtimeInstalled READ runtimeInstalled NOTIFY changed)
@@ -53,6 +57,7 @@ public:
     bool novelPackAvailable() const;
     bool novelPackInstalled() const;
     bool runtimeAvailable() const;
+    bool runtimeBundled() const;
     bool runtimeInstalled() const;
     bool busy() const { return m_busy; }
     QString busyWith() const { return m_busy ? m_busyWith : QString(); }
@@ -131,6 +136,26 @@ public:
     // Installs every update (trusted signers only): {installed}.
     Q_INVOKABLE sc::Task *updateAll();
 
+    // ---- the setup, following the account and given by link
+    // This device's repositories and extensions, in its sync snapshot:
+    // {repos: [url], packages: ["kind:pkg"]}.
+    static QJsonObject setupForSync();
+    // Another device's, from its snapshot (offered, never installed by itself).
+    static void noteSetupElsewhere(const QString &deviceId, const QString &deviceName, const QJsonObject &setup);
+    // What could be set up here: the repositories and extensions the
+    // account's other devices have, and extensions series in the library
+    // come from: {repos, packages, rows: [{id, name}], devices: [name],
+    // series: n, key}; empty when there is nothing (or it was put aside).
+    Q_INVOKABLE QVariantMap setupOffer() const;
+    Q_INVOKABLE void dismissSetupOffer(const QString &key);
+    // Adds the repositories, then installs the extensions in the
+    // background: {repos, queued, missing, error}.
+    Q_INVOKABLE sc::Task *applySetup(const QStringList &repos, const QStringList &packages);
+    // This setup as a link to give someone, and one read back: {repos,
+    // packages, rows} or empty when the text is no setup link.
+    Q_INVOKABLE QString setupLink() const;
+    Q_INVOKABLE QVariantMap readSetupLink(const QString &text) const;
+
     Q_INVOKABLE void setSourceEnabled(const QString &key, bool enabled);
     // Pinned sources come first wherever sources are listed (App::
     // pinnedFirst); an extension's pin is all of its sources'.
@@ -156,6 +181,8 @@ signals:
     void queueChanged();
     // The background installs are done (or stopped).
     void installsFinished(int installed, int failed, const QString &firstError);
+    // Another device's setup arrived, or one was applied or put aside.
+    void setupOfferChanged();
 
 private:
     QVariantList installedRows(const QString &kind, bool brief, const QString &query = QString()) const;
@@ -168,6 +195,7 @@ private:
     void setInstalling(const QString &id, bool on);
     QSet<QString> m_installing;
     void installInBackground(const QList<ext::Package> &packages);
+    void ensureRuntime(ext::Kind kind);
     void queueProgress();
     std::atomic<int> m_queueTotal{0};
     std::atomic<int> m_queueDone{0};

@@ -87,12 +87,19 @@ QtObject {
     }
     property string settingsJump: ""
     // The "Add repository" sheet, for a link or (empty) to paste one.
-    function addRepository(link) { if (shell) shell.addRepository(link || "") }
+    function addRepository(link) {
+        if (!shell) return
+        // A shared setup (several repositories and extensions) has its own sheet.
+        const setup = link ? Extensions.readSetupLink(link) : null
+        if (setup && (setup.repos || setup.packages)) shell.openExtensionSetup(setup, "link")
+        else shell.addRepository(link || "")
+    }
+    function openExtensionSetup(offer, from) { if (shell) shell.openExtensionSetup(offer, from) }
     // A repository link pasted into a search box opens the "Add repository"
     // sheet instead of searching for it. Returns whether it did.
     function takeRepositoryLink(text) {
         const t = String(text).trim()
-        if (!/^(scancore|tachiyomi|mihon|aniyomi|lnreader|cloudstreamrepo):\/\//i.test(t)
+        if (!/^(scancore|tachiyomi|mihon|aniyomi|lnreader|cloudstreamrepo):\/\//i.test(t) && !/^https?:\/\/\S+\/setup\/?#/i.test(t)
                 && !/^https?:\/\/\S+\/(index\.min\.json|repo\.json|plugins\.min\.json|plugins\.json)$/i.test(t))
             return false
         addRepository(t)

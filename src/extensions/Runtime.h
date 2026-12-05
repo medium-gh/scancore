@@ -24,6 +24,12 @@ public:
     // no runtime (Android, other CPUs).
     static QString platform();
     static bool installed();
+    // The runtime the desktop packages carry (beside the program, in the
+    // app's Resources, or in share/scancore), used where it is; empty when
+    // there is none for this host version and system.
+    static QString bundledDir();
+    // The one extensions run in: the bundled one, else the downloaded one.
+    static QString activeDir();
     // A runtime for another host version is installed: it still runs, and
     // the app replaces it with its own.
     static bool outdated();
