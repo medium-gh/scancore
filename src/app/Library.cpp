@@ -930,6 +930,7 @@ void Library::saveProgress(const QVariantMap &series, const QVariantMap &unit, c
                    {Database::now(), seriesId});
     // Finished just now, by reading or watching (not marked by hand).
     if (completed && !wasCompleted) {
+        markCopiesRead(seriesId, {key});
         Activity::unitFinished(seriesId.section(QLatin1Char(':'), 0, 0));
         Trackers::unitFinished(seriesId);
         // The reader's own server is told too.
@@ -971,9 +972,58 @@ void Library::markUnits(const QVariantMap &series, const QVariantList &units, bo
         }
     });
     // Marked as read by hand: lists on AniList and MyAnimeList follow.
-    if (completed)
+    if (completed) {
+        QStringList keys;
+        for (const auto &value : units)
+            keys.append(value.toMap().value(QStringLiteral("key")).toString());
+        markCopiesRead(seriesId, keys);
         Trackers::unitFinished(seriesId);
+    }
     notifyChanged();
+}
+
+// The same chapter by other groups (sites that list each chapter once per
+// group) counts as read too, so it does not wait unread. Only copies by a
+// different group: a source numbering each volume from 1 again lists its
+// chapter 1s by the same group (or none).
+void Library::markCopiesRead(const QString &seriesId, const QStringList &keys) {
+    if (seriesId.isEmpty() || keys.isEmpty())
+        return;
+    const auto units = Database::query(QStringLiteral("SELECT unit_key, number, title, url, scanlator FROM units WHERE series_id = ?"),
+                                       {seriesId});
+    if (units.size() < 2)
+        return;
+    const QSet<QString> done(keys.begin(), keys.end());
+    QList<std::pair<double, QString>> read;   // number, group
+    for (const auto &value : units) {
+        const auto u = value.toMap();
+        bool ok = false;
+        const double number = u.value(QStringLiteral("number")).toString().toDouble(&ok);
+        if (ok && done.contains(u.value(QStringLiteral("unit_key")).toString()))
+            read.append({number, u.value(QStringLiteral("scanlator")).toString()});
+    }
+    if (read.isEmpty())
+        return;
+    Database::transaction([&] {
+        for (const auto &value : units) {
+            const auto u = value.toMap();
+            const auto key = u.value(QStringLiteral("unit_key")).toString();
+            bool ok = false;
+            const double number = u.value(QStringLiteral("number")).toString().toDouble(&ok);
+            if (!ok || done.contains(key))
+                continue;
+            const auto group = u.value(QStringLiteral("scanlator")).toString();
+            if (!std::any_of(read.begin(), read.end(), [&](const auto &r) { return r.first == number && r.second != group; }))
+                continue;
+            Database::query(QStringLiteral(R"(
+                INSERT INTO progress(series_id, unit_key, unit_title, unit_number, unit_url, percent, completed, updated_at)
+                VALUES(?, ?, ?, ?, ?, 1, 1, ?)
+                ON CONFLICT(series_id, unit_key) DO UPDATE SET completed = 1, percent = 1
+            )"),
+                            {seriesId, key, u.value(QStringLiteral("title")).toString(), u.value(QStringLiteral("number")).toString(),
+                             u.value(QStringLiteral("url")).toString(), Database::now() - 1});
+        }
+    });
 }
 
 QVariantMap Library::progressMap(const QString &seriesId) const {

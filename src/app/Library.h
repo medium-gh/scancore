@@ -183,6 +183,7 @@ signals:
 private:
     void saveProgress(const QVariantMap &series, const QVariantMap &unit, const QVariantMap &position, double percent,
                       bool completed);
+    static void markCopiesRead(const QString &seriesId, const QStringList &keys);
     // Private so QML uses create(): Qt builds its own instance of a
     // singleton it can default-construct, and C++ and QML would then
     // work on different objects.

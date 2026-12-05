@@ -191,11 +191,17 @@ QtObject {
             if (isFinite(number)) (copies[number] = copies[number] || []).push(i)
         }
         const reading = group(index)
+        // The reader's own order of groups (the series' Preferred groups)
+        // comes first; groups not in it after, as before.
+        const order = settings.groupOrder || []
+        const rank = name => { const at = order.indexOf(name); return at < 0 ? order.length : at }
         const skip = {}
         for (const number in copies) {
             const names = Array.from(new Set(copies[number].map(group)))
             if (names.length < 2) continue
-            const own = names.indexOf(reading) >= 0 ? reading : names.sort((a, b) => counts[b] - counts[a])[0]
+            // The chapter opened is read in its own group's copy.
+            const own = copies[number].indexOf(index) >= 0 ? reading
+                : names.sort((a, b) => rank(a) - rank(b) || (b === reading) - (a === reading) || counts[b] - counts[a])[0]
             for (const i of copies[number]) if (group(i) !== own) skip[i] = true
         }
         const out = kept.filter(i => !skip[i])

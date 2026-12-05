@@ -148,6 +148,19 @@ Item {
         return Object.keys(counts).sort((a, b) => counts[b] - counts[a])
     }
     function setChapterSetting(key, value) { Library.setSeriesSetting(seriesId, key, value) }
+    // The groups in the reader's preferred order (Router.readingOrder):
+    // those put in order first, then the rest, most chapters first.
+    readonly property var groupOrder: {
+        const own = (chapterSettings.groupOrder || []).filter(s => scanlators.indexOf(s) >= 0)
+        return own.concat(scanlators.filter(s => own.indexOf(s) < 0))
+    }
+    function moveGroup(at, by) {
+        const next = groupOrder.slice()
+        const to = at + by
+        if (to < 0 || to >= next.length) return
+        next.splice(to, 0, next.splice(at, 1)[0])
+        setChapterSetting("groupOrder", next.slice(0, Math.max(to, at) + 1))
+    }
     // Volumes, chapters and extras, told apart by their titles: tabs above
     // the list when there is more than one kind.
     readonly property var unitParts: chapters.length ? App.chapterParts(chapters.map(c => c.title || "")) : []
@@ -469,6 +482,71 @@ Item {
                             const next = page.hiddenScanlators.filter(s => s !== modelData)
                             if (checked) next.push(modelData)
                             page.setChapterSetting("hiddenScanlators", next.length ? next : null)
+                        }
+                    }
+                }
+            }
+            // Which group's copy the reader goes on with when a chapter is
+            // out by more than one.
+            Text {
+                visible: page.scanlators.length > 1
+                topPadding: 8
+                width: parent.width
+                text: qsTr("Preferred groups")
+                color: Theme.textMuted
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textXs
+            }
+            Text {
+                visible: page.scanlators.length > 1
+                width: parent.width
+                text: qsTr("When a chapter is out by more than one group, the reader goes on with the highest here.")
+                color: Theme.textFaint
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textXs
+                wrapMode: Text.Wrap
+            }
+            Column {
+                visible: page.scanlators.length > 1
+                width: parent.width
+                Repeater {
+                    model: page.groupOrder.slice(0, 12)
+                    delegate: Item {
+                        required property string modelData
+                        required property int index
+                        width: parent.width
+                        height: 36
+                        Text {
+                            anchors.left: parent.left
+                            anchors.right: moveButtons.left
+                            anchors.rightMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: (parent.index + 1) + ".  " + parent.modelData
+                            color: Theme.text
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textSm
+                            elide: Text.ElideRight
+                        }
+                        Row {
+                            id: moveButtons
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            IconButton {
+                                diameter: 30
+                                iconName: "chevron-up"
+                                enabled: parent.parent.index > 0
+                                opacity: enabled ? 1 : 0.35
+                                tip: qsTr("Higher")
+                                onClicked: page.moveGroup(parent.parent.index, -1)
+                            }
+                            IconButton {
+                                diameter: 30
+                                iconName: "chevron-down"
+                                enabled: parent.parent.index < Math.min(12, page.groupOrder.length) - 1
+                                opacity: enabled ? 1 : 0.35
+                                tip: qsTr("Lower")
+                                onClicked: page.moveGroup(parent.parent.index, 1)
+                            }
                         }
                     }
                 }
