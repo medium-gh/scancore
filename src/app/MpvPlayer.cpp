@@ -31,6 +31,7 @@
 #include <atomic>
 #include <clocale>
 #include <cmath>
+#include <tuple>
 
 #ifdef SCANCORE_HAVE_MPV
 #include <mpv/client.h>
@@ -126,7 +127,7 @@ QVariant toVariant(const mpv_node &node) {
     }
 }
 
-void command(mpv_handle *mpv, const QStringList &args) {
+int command(mpv_handle *mpv, const QStringList &args, quint64 reply = 0) {
     QList<QByteArray> utf8;
     for (const auto &a : args)
         utf8.append(a.toUtf8());
@@ -134,8 +135,13 @@ void command(mpv_handle *mpv, const QStringList &args) {
     for (const auto &a : utf8)
         argv.append(a.constData());
     argv.append(nullptr);
-    mpv_command_async(mpv, 0, argv.data());
+    return mpv_command_async(mpv, reply, argv.data());
 }
+
+// Three replies per load. Each new source invalidates the previous replies.
+constexpr int AudioAdded = 1;
+constexpr int AudioTracks = 2;
+constexpr int RepliesPerLoad = 3;
 
 // Never a synchronous call from the interface thread while a video is open:
 // mpv may be waiting on the render thread (a new video size, another
@@ -437,6 +443,12 @@ void MpvPlayer::setSource(const QString &source) {
     if (source == m_source)
         return;
     m_source = source;
+#ifdef SCANCORE_HAVE_MPV
+    m_loadRequest += RepliesPerLoad;
+    m_requestedEntry = 0;
+    m_fileReady = false;
+    m_pendingAudioAdds = 0;
+#endif
     emit sourceChanged();
     // Headers and options usually change with it: load once they all have.
     if (!m_loadQueued) {
@@ -584,8 +596,11 @@ void MpvPlayer::load() {
     setString(mpv, "start", m_startAt > 0 ? QString::number(m_startAt) : QStringLiteral("none"));
     // Audio in the language asked for (a dub, or the original), when the
     // stream has several; the source's own aid still wins.
-    if (!m_options.contains(QLatin1String("aid")))
-        setString(mpv, "alang", m_audioLanguages);
+    const auto sourceAudio = m_options.value(QStringLiteral("aid"), QStringLiteral("auto")).toString();
+    m_allowAudioFallback = !m_audioOff && sourceAudio == QLatin1String("auto");
+    if (m_audioOff)
+        setString(mpv, "aid", QStringLiteral("no"));
+    setString(mpv, "alang", m_manualAudioLanguage.isEmpty() ? m_audioLanguages : m_manualAudioLanguage);
     // The last video's end paused mpv (keep-open); the next one plays.
     setString(mpv, "pause", QStringLiteral("no"));
     m_buffering = true;
@@ -600,7 +615,75 @@ void MpvPlayer::load() {
             headers.append({it.key().toUtf8(), it.value().toString().toUtf8()});
         target = video::StreamRelay::wrap(url, headers).toString(QUrl::FullyEncoded);
     }
-    command(mpv, {QStringLiteral("loadfile"), target, QStringLiteral("replace")});
+    if (command(mpv, {QStringLiteral("loadfile"), target, QStringLiteral("replace")}, m_loadRequest) < 0)
+        setError(QStringLiteral("The video could not be opened."));
+#endif
+}
+
+void MpvPlayer::fileLoaded() {
+#ifdef SCANCORE_HAVE_MPV
+    if (!m_fileReady || !m_requestedEntry || m_startedEntry != m_requestedEntry || m_loaded)
+        return;
+
+    auto *mpv = m_core->mpv;
+    const int shown = m_options.contains(QLatin1String("sid")) ? 0 : subtitleIndex();
+    for (int i = 0; i < m_subtitles.size(); ++i) {
+        const auto t = m_subtitles[i].toMap();
+        const auto lang = t.value("lang").toString();
+        command(mpv, {QStringLiteral("sub-add"), t.value("url").toString(), i == shown ? QStringLiteral("select") : QStringLiteral("auto"),
+                      lang, lang});
+    }
+    for (const auto &a : std::as_const(m_audio)) {
+        const auto t = a.toMap();
+        const auto lang = t.value("lang").toString();
+        if (command(mpv, {QStringLiteral("audio-add"), t.value("url").toString(), QStringLiteral("auto"), lang, lang},
+                    m_loadRequest + AudioAdded) >= 0)
+            ++m_pendingAudioAdds;
+    }
+    m_loaded = true;
+    emit loadedChanged();
+#endif
+}
+
+void MpvPlayer::selectExternalAudio(const QVariantList &tracks) {
+#ifdef SCANCORE_HAVE_MPV
+    if (!m_allowAudioFallback || !m_requestedEntry || m_startedEntry != m_requestedEntry)
+        return;
+    m_allowAudioFallback = false;
+    QVariantList candidates;
+    for (const auto &item : tracks) {
+        const auto track = item.toMap();
+        if (track.value("type") != QLatin1String("audio"))
+            continue;
+        // Leave the file's existing selection in place.
+        if (track.value("selected").toBool())
+            return;
+        if (track.value("external").toBool() && track.value("id").toInt() > 0 && !track.value("codec").toString().isEmpty())
+            candidates.append(track);
+    }
+    if (candidates.isEmpty())
+        return;
+    const auto preferredLanguages = m_manualAudioLanguage.isEmpty() ? m_audioLanguages : m_manualAudioLanguage;
+    const auto preferences = preferredLanguages.toLower().split(QLatin1Char(','), Qt::SkipEmptyParts);
+    const auto rank = [&](const QVariant &item) {
+        const auto track = item.toMap();
+        const auto lang = track.value("lang").toString().toLower();
+        const auto match = preferences.indexOf(lang);
+        const auto filename = track.value("external-filename").toString();
+        qsizetype sourceOrder = m_audio.size();
+        for (qsizetype i = 0; i < m_audio.size(); ++i) {
+            if (m_audio[i].toMap().value("url").toString() == filename) {
+                sourceOrder = i;
+                break;
+            }
+        }
+        return std::tuple{match < 0 ? preferences.size() : match, sourceOrder, track.value("id").toInt()};
+    };
+    const auto best = std::min_element(candidates.cbegin(), candidates.cend(),
+                                       [&](const QVariant &a, const QVariant &b) { return rank(a) < rank(b); });
+    setString(m_core->mpv, "aid", best->toMap().value("id").toString());
+#else
+    Q_UNUSED(tracks)
 #endif
 }
 
@@ -694,27 +777,49 @@ void MpvPlayer::drainEvents() {
             }
             break;
         }
-        case MPV_EVENT_FILE_LOADED: {
-            m_loaded = true;
-            emit loadedChanged();
-            // External tracks. The one that fits the viewer's last pick is
-            // shown (subtitleChoice), not whichever the source lists first:
-            // some list them in a new order for each episode.
-            const int shown = m_options.contains(QLatin1String("sid")) ? 0 : subtitleIndex();
-            for (int i = 0; i < m_subtitles.size(); ++i) {
-                const auto t = m_subtitles[i].toMap();
-                command(mpv, {QStringLiteral("sub-add"), t.value("url").toString(), i == shown ? QStringLiteral("select") : QStringLiteral("auto"),
-                              t.value("lang").toString(), t.value("lang").toString()});
+        case MPV_EVENT_START_FILE:
+            m_startedEntry = static_cast<mpv_event_start_file *>(event->data)->playlist_entry_id;
+            m_fileReady = false;
+            break;
+        case MPV_EVENT_FILE_LOADED:
+            m_fileReady = true;
+            fileLoaded();
+            break;
+        case MPV_EVENT_COMMAND_REPLY:
+            if (event->reply_userdata == m_loadRequest) {
+                if (event->error < 0) {
+                    setError(QStringLiteral("The video could not be opened."));
+                    break;
+                }
+                const auto result = toVariant(static_cast<mpv_event_command *>(event->data)->result).toMap();
+                m_requestedEntry = result.value("playlist_entry_id").toLongLong();
+                fileLoaded();
+            } else if (event->reply_userdata == m_loadRequest + AudioAdded && m_pendingAudioAdds > 0) {
+                if (event->error < 0)
+                    qWarning("mpv: external audio track could not be opened (%s)", mpv_error_string(event->error));
+                // mpv's auto flag adds a track without selecting it. Resolve once
+                // all additions have settled, using a fresh snapshot of the tracks.
+                if (--m_pendingAudioAdds == 0 && m_allowAudioFallback)
+                    mpv_get_property_async(mpv, m_loadRequest + AudioTracks, "track-list", MPV_FORMAT_NODE);
             }
-            for (const auto &a : m_audio) {
-                const auto t = a.toMap();
-                command(mpv, {QStringLiteral("audio-add"), t.value("url").toString(), QStringLiteral("auto"), t.value("lang").toString(),
-                              t.value("lang").toString()});
-            }
+            break;
+        case MPV_EVENT_GET_PROPERTY_REPLY: {
+            if (event->reply_userdata != m_loadRequest + AudioTracks || event->error < 0)
+                break;
+            const auto *p = static_cast<mpv_event_property *>(event->data);
+            if (p->format == MPV_FORMAT_NODE && p->data)
+                selectExternalAudio(toVariant(*static_cast<mpv_node *>(p->data)).toList());
             break;
         }
         case MPV_EVENT_END_FILE: {
             const auto *end = static_cast<mpv_event_end_file *>(event->data);
+            if (end->playlist_entry_id != m_requestedEntry)
+                break;
+            if (end->reason == MPV_END_FILE_REASON_REDIRECT) {
+                m_requestedEntry = end->playlist_insert_id;
+                break;
+            }
+            m_allowAudioFallback = false;
             if (end->reason == MPV_END_FILE_REASON_ERROR) {
                 setError(QStringLiteral("The video could not be played (%1).").arg(QString::fromUtf8(mpv_error_string(end->error))));
             }
@@ -722,7 +827,15 @@ void MpvPlayer::drainEvents() {
         }
         case MPV_EVENT_LOG_MESSAGE: {
             const auto *log = static_cast<mpv_event_log_message *>(event->data);
-            qWarning("mpv [%s] %s", log->prefix, QByteArray(log->text).trimmed().constData());
+            // mpv messages may contain media URLs or HTTP headers. Raw logs
+            // are only useful for explicit diagnostics with local fixtures.
+            const bool localAudio = std::all_of(m_audio.cbegin(), m_audio.cend(), [](const QVariant &track) {
+                return QUrl(track.toMap().value("url").toString()).isLocalFile();
+            });
+            if (qEnvironmentVariableIsSet("SCANCORE_MPV_LOG") && QUrl(m_source).isLocalFile() && localAudio)
+                qWarning("mpv [%s] %s", log->prefix, QByteArray(log->text).trimmed().constData());
+            else
+                qWarning("mpv [%s] %s", log->prefix, log->level);
             break;
         }
         default: break;
@@ -897,6 +1010,18 @@ void MpvPlayer::setTrack(const QString &type, int id) {
     const char *name = type == QLatin1String("audio") ? "aid" : type == QLatin1String("video") ? "vid" : "sid";
     if (!m_core->mpv)
         return;
+    if (type == QLatin1String("audio")) {
+        m_audioOff = id <= 0;
+        m_allowAudioFallback = false;
+        m_manualAudioLanguage.clear();
+        for (const auto &item : std::as_const(m_tracks)) {
+            const auto track = item.toMap();
+            if (track.value("type") == QLatin1String("audio") && track.value("id").toInt() == id) {
+                m_manualAudioLanguage = track.value("lang").toString();
+                break;
+            }
+        }
+    }
     setString(m_core->mpv, name, id > 0 ? QString::number(id) : QStringLiteral("no"));
     if (type != QLatin1String("video"))
         return;
@@ -911,7 +1036,7 @@ void MpvPlayer::setTrack(const QString &type, int id) {
             audio = m;
     }
     const auto bitrate = video.value("bitrate").toLongLong();
-    if (bitrate <= 0 || audio.isEmpty() || audio.value("bitrate").toLongLong() == bitrate)
+    if (bitrate <= 0 || audio.isEmpty() || audio.value("external").toBool() || audio.value("bitrate").toLongLong() == bitrate)
         return;
     for (const auto &t : std::as_const(m_tracks)) {
         const auto m = t.toMap();

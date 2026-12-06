@@ -7,10 +7,13 @@
 #include "app/MpvPlayer.h"
 
 #include <QElapsedTimer>
+#include <QDataStream>
+#include <QFile>
 #include <QGuiApplication>
 #include <QQuickWindow>
 #include <QRandomGenerator>
 #include <QSGRendererInterface>
+#include <QTemporaryDir>
 #include <QTimer>
 #include <QtTest>
 
@@ -22,6 +25,74 @@ class PlayerTests : public QObject {
     Q_OBJECT
 
 private slots:
+    void externalAudioAfterVideoLoads() {
+        if (!MpvPlayer::supported())
+            QSKIP("built without libmpv");
+        QQuickWindow window;
+        window.resize(320, 180);
+        window.show();
+        if (!QTest::qWaitForWindowExposed(&window) || window.rendererInterface()->graphicsApi() != QSGRendererInterface::OpenGL)
+            QSKIP("no OpenGL scene here");
+
+        QTemporaryDir media;
+        QVERIFY(media.isValid());
+        QFile wave(media.filePath("tone.wav"));
+        QVERIFY(wave.open(QIODevice::WriteOnly));
+        QDataStream out(&wave);
+        out.setByteOrder(QDataStream::LittleEndian);
+        constexpr quint32 rate = 48000;
+        constexpr quint32 frames = 3 * rate;
+        out.writeRawData("RIFF", 4);
+        out << quint32(36 + 4 * frames);
+        out.writeRawData("WAVEfmt ", 8);
+        out << quint32(16) << quint16(1) << quint16(2) << rate << quint32(4 * rate) << quint16(4) << quint16(16);
+        out.writeRawData("data", 4);
+        out << quint32(4 * frames);
+        for (quint32 i = 0; i < frames; ++i) {
+            const qint16 sample = i % 100 < 50 ? 1000 : -1000;
+            out << sample << sample;
+        }
+        QCOMPARE(out.status(), QDataStream::Ok);
+        wave.close();
+        QFile second(media.filePath("second.wav"));
+        QVERIFY(wave.copy(second.fileName()));
+
+        auto *player = new MpvPlayer(window.contentItem());
+        player->setSize(QSizeF(320, 180));
+        player->setAudioLanguages(QStringLiteral("jpn,eng"));
+        player->setAudio(QVariantList{
+            QVariantMap{{"url", QUrl::fromLocalFile(media.filePath("missing.wav")).toString()}, {"lang", "jpn"}},
+            QVariantMap{{"url", QUrl::fromLocalFile(wave.fileName()).toString()}, {"lang", "eng"}},
+            QVariantMap{{"url", QUrl::fromLocalFile(second.fileName()).toString()}, {"lang", "jpn"}},
+        });
+        const auto selectedAudio = [player] {
+            for (const auto &track : player->tracks()) {
+                const auto t = track.toMap();
+                if (t.value("type") == QStringLiteral("audio") && t.value("selected").toBool())
+                    return t.value("lang").toString();
+            }
+            return QString();
+        };
+        const auto video = [](const QString &name) {
+            return QUrl::fromLocalFile(QStringLiteral(SCANCORE_SOURCE_DIR "/tests/fixtures/video/") + name).toString();
+        };
+        player->setSource(video(QStringLiteral("a.mp4")));
+        QTRY_COMPARE_WITH_TIMEOUT(selectedAudio(), QStringLiteral("jpn"), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(player->position() > 0.3, 5000);
+
+        player->setOptions({{"aid", "no"}});
+        player->setSource(video(QStringLiteral("b.mp4")));
+        QTRY_VERIFY_WITH_TIMEOUT(player->loaded() && player->position() > 0.3, 5000);
+        QTRY_COMPARE_WITH_TIMEOUT(selectedAudio(), QString(), 5000);
+
+        player->setOptions({});
+        player->setAudio({QVariantMap{{"url", QUrl::fromLocalFile(wave.fileName()).toString()}, {"lang", "eng"}}});
+        player->setSource(video(QStringLiteral("a.mp4")));
+        QTRY_COMPARE_WITH_TIMEOUT(selectedAudio(), QStringLiteral("eng"), 5000);
+        player->setTrack(QStringLiteral("audio"), 0);
+        QTRY_COMPARE_WITH_TIMEOUT(selectedAudio(), QString(), 5000);
+    }
+
     void nextEpisodeKeepsDrawing() {
         if (!MpvPlayer::supported())
             QSKIP("built without libmpv");
@@ -83,6 +154,8 @@ private slots:
 };
 
 int main(int argc, char **argv) {
+    if (!qEnvironmentVariableIsSet("SCANCORE_MPV_OPTIONS"))
+        qputenv("SCANCORE_MPV_OPTIONS", "ao=null");
     QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
     QGuiApplication app(argc, argv);
     PlayerTests tests;

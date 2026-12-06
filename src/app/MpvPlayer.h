@@ -172,6 +172,8 @@ signals:
 private:
     void load();
     void drainEvents();
+    void fileLoaded();
+    void selectExternalAudio(const QVariantList &tracks);
     // Anime4K's shaders for the look's "sharpen".
     void applySharpen();
     void setError(const QString &error);
@@ -203,6 +205,14 @@ private:
     bool m_cachePause = false;
     bool m_seeking = false;
     bool m_loaded = false;
+    quint64 m_loadRequest = 100;
+    qint64 m_requestedEntry = 0;
+    qint64 m_startedEntry = 0;
+    bool m_fileReady = false;
+    int m_pendingAudioAdds = 0;
+    bool m_allowAudioFallback = false;
+    bool m_audioOff = false;
+    QString m_manualAudioLanguage;
     bool m_ended = false;
     double m_volume = 100;
     bool m_muted = false;

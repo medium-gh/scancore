@@ -82,11 +82,12 @@ Item {
             out.push({ key: "quality", icon: "sliders-horizontal", label: qsTr("Quality"), value: now ? now.label : "", choices: choices })
         }
         const audio = mpv.tracks.filter(t => t.type === "audio")
-        if (audio.length > 1) {
+        if (audio.length > 0) {
             const name = (t) => t.title || t.lang || qsTr("Track ") + t.id
             const now = audio.find(t => t.selected)
             out.push({ key: "audio", icon: "languages", label: qsTr("Audio"), value: now ? name(now) : "",
-                       choices: audio.map(t => ({ label: name(t), selected: t.selected, pick: () => mpv.setTrack("audio", t.id) })) })
+                       choices: [{ label: qsTr("Off"), selected: !now, pick: () => mpv.setTrack("audio", 0) }]
+                           .concat(audio.map(t => ({ label: name(t), selected: t.selected, pick: () => mpv.setTrack("audio", t.id) }))) })
         }
         const subs = mpv.tracks.filter(t => t.type === "sub")
         if (subs.length > 0) {
