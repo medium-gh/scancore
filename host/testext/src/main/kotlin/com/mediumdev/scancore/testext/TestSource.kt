@@ -176,6 +176,12 @@ class TestSource :
 
     override fun imageUrlParse(response: Response) = baseUrl + response.obj()["image"]!!.jsonPrimitive.content
 
+    override fun imageRequest(page: Page): Request {
+        // Some sources need a chapter-specific address alongside the image URL.
+        check(page.url.isNotEmpty()) { "The page has no chapter image address." }
+        return super.imageRequest(page)
+    }
+
     override fun getFilterList() = FilterList(Filter.Header("Filters"), GenreFilter(), AdultFilter())
 
     class GenreFilter : Filter.Select<String>("Genre", arrayOf("All", "Action", "Drama"))

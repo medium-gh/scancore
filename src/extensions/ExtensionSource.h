@@ -15,7 +15,7 @@ namespace sc::ext {
 //   details {source, url}                  -> {title, cover, description, author, artist, genres, status}
 //   chapters {source, url}                 -> [{url, name, number, uploaded, scanlator}]
 //   pages   {source, url, name?}           -> [{index, url, imageUrl}]
-//   fetchImage {source, page, target}      -> writes the image to `target`
+//   fetchImage {source, page, target, cover?} -> writes the image to `target`
 //   filters / preferences {source}          -> [...]; setPreference {source, key, value}
 // Every call also names the extension (pkg, apk, signer), so the host
 // loads it on first use. Pages are "extimage:<key>:<page>" panels: the image
@@ -45,7 +45,7 @@ public:
     static QList<comics::Panel> parsePages(const QString &key, const QJsonArray &pages);
     static QString statusName(int status);
     // Writes the image of an extimage: panel to `path` (ImageCache).
-    void fetchImage(const QJsonObject &page, const QString &path);
+    void fetchImage(const QJsonObject &page, const QString &path, bool cover = false);
     // Lets the image cache fetch extimage: panels.
     static void installImageWriter();
     // After a browser check passed in SCANCORE's window: gives the site's

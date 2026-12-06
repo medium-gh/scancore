@@ -151,8 +151,8 @@ QList<comics::Panel> ExtensionSource::panels(const QString &chapterUrl, const QS
     return parsePages(key(), call(QStringLiteral("pages"), {{"url", unwrap(chapterUrl)}, {"name", chapterName}}).toArray());
 }
 
-void ExtensionSource::fetchImage(const QJsonObject &page, const QString &path) {
-    call(QStringLiteral("fetchImage"), {{"page", page}, {"target", path}});
+void ExtensionSource::fetchImage(const QJsonObject &page, const QString &path, bool cover) {
+    call(QStringLiteral("fetchImage"), {{"page", page}, {"target", path}, {"cover", cover}});
 }
 
 void ExtensionSource::installImageWriter() {
@@ -176,7 +176,7 @@ void ExtensionSource::installImageWriter() {
         auto source = std::dynamic_pointer_cast<ExtensionSource>(comics::Registry::byKey(key));
         if (!source)
             throw Error(QStringLiteral("The extension for this image is not installed."), 404);
-        source->fetchImage(QJsonObject{{"index", 0}, {"url", QString()}, {"imageUrl", url}}, path);
+        source->fetchImage(QJsonObject{{"imageUrl", url}}, path, true);
     });
 }
 

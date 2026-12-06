@@ -243,6 +243,21 @@ class HostTest {
         assertEquals(File(fixtures, "image.png").readBytes().toList(), target.readBytes().toList())
     }
 
+    @Test
+    fun fetchesCoversThroughTheSourceClient() {
+        val popular = call("popular", mapOf("page" to 1)).jsonObject
+        val comic = popular.getValue("items").jsonArray.first().jsonObject
+        val target = Files.createTempFile("comic-cover", ".img").toFile()
+        try {
+            val page = buildJsonObject { put("imageUrl", comic.getValue("cover")) }
+            val result = call("fetchImage", mapOf("page" to page, "cover" to JsonPrimitive(true), "target" to target.path)).jsonObject
+            assertEquals("image/png", result.text("contentType"))
+            assertEquals(File(fixtures, "image.png").readBytes().toList(), target.readBytes().toList())
+        } finally {
+            target.delete()
+        }
+    }
+
     // The series page asks for details and chapters at once; a source that
     // refuses two updates of one series at a time (Keiyoushi's) still
     // answers both, from one update.

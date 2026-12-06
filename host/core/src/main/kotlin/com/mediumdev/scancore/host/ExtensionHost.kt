@@ -5,8 +5,10 @@ import androidx.preference.PreferenceScreen
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.ConfigurableAnimeSource
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
+import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.HostNetwork
 import eu.kanade.tachiyomi.network.MemoryCookieJar
+import eu.kanade.tachiyomi.network.await
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.source.Source
@@ -424,7 +426,14 @@ class ExtensionHost(
     ): JsonElement {
         val http = source as? HttpSource ?: throw HostError("${source.name} has no images.", 501)
         val target = File(params.string("target"))
-        var page = Codec.page(params["page"]?.jsonObject ?: JsonObject(emptyMap()))
+        val page = Codec.page(params["page"]?.jsonObject ?: JsonObject(emptyMap()))
+        if (params["cover"] == JsonPrimitive(true)) {
+            // A catalogue cover already has its address. A chapter image
+            // hook may require metadata that only getPageList provides.
+            val url = page.imageUrl?.toHttpUrlOrNull()
+                ?: throw HostError("The cover has no valid image address.", 400)
+            return http.client.newCall(GET(url.toString(), http.headers)).await().use { writeImage(it, target) }
+        }
         if (page.imageUrl.isNullOrEmpty()) page.imageUrl = http.getImageUrl(page)
         return http.getImage(page).use { writeImage(it, target) }
     }
