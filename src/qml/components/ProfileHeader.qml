@@ -8,24 +8,35 @@ Column {
     readonly property color shade: Theme.accents[user.bannerGradient]?.[Theme.dark ? "dark" : "light"] || Theme.accent
     spacing: 12
 
-    // Covers use a single decoded frame. A profile can play the WebP the
-    // site sends, with the same rounded crop as a cover.
     component ProfileImage: Item {
+        id: picture
         required property string path
         required property real radius
-        readonly property bool ready: movie.status === AnimatedImage.Ready
+        readonly property string address: path.startsWith("/") ? Account.site + path : path
+        readonly property bool ready: still.ready
+        readonly property bool playAnimation: ready && visible && !Motion.reduced
+        property var animationTask: playAnimation ? App.cachedAnimation(address) : null
+
+        // The first frame uses the same disk cache as the homepage avatar.
+        // The animation reads that file once it is available.
+        Cover {
+            id: still
+            anchors.fill: parent
+            source: picture.address
+            radius: picture.radius
+            visible: ready && movie.status !== AnimatedImage.Ready
+            retryOnError: true
+        }
         AnimatedImage {
             id: movie
             visible: false
-            source: parent.path.startsWith("/") ? Account.site + parent.path : parent.path
-            // Network streams cannot rewind to replay an animation.
-            cache: true
-            playing: !Motion.reduced
+            source: picture.animationTask && picture.animationTask.ok ? picture.animationTask.result : ""
+            cache: false
             paused: !parent.visible || Qt.application.state !== Qt.ApplicationActive
         }
         ShaderEffect {
             anchors.fill: parent
-            visible: parent.ready
+            visible: movie.status === AnimatedImage.Ready
             readonly property real aspect: movie.implicitWidth / Math.max(movie.implicitHeight, 1)
             readonly property real target: width / Math.max(height, 1)
             property variant source: movie

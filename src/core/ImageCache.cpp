@@ -135,6 +135,14 @@ void ImageCache::setKeptCovers(std::function<QStringList()> urls) {
 
 void ImageCache::setBudget(qint64 bytes) { g_budget = bytes; }
 
+QString ImageCache::cachedPath(const QString &url) {
+    const auto kept = keptPathFor(url);
+    if (QFileInfo::exists(kept))
+        return kept;
+    const auto cached = pathFor(url);
+    return QFileInfo::exists(cached) ? cached : QString();
+}
+
 void ImageCache::setSchemeWriter(const QString &scheme, Writer writer) {
     QMutexLocker lock(&g_writersMutex);
     g_writers.insert(scheme, std::move(writer));

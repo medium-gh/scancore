@@ -13,6 +13,7 @@ Item {
     property int radius: Theme.radiusMd
     property real zoom: 1
     property color tint: Theme.surface2
+    property bool retryOnError: false
     readonly property bool ready: image.status === Image.Ready
     readonly property bool failed: image.status === Image.Error
     // A cover still loading after a while (a request an extension's site
@@ -22,8 +23,8 @@ Item {
     property int retries: 0
     onSourceChanged: retries = 0
     Timer {
-        running: image.status === Image.Loading && root.retries < 3
-        interval: 20000 * (root.retries + 1)
+        running: (image.status === Image.Loading || (root.retryOnError && root.failed)) && root.retries < 3
+        interval: (root.failed ? 1000 : 20000) * (root.retries + 1)
         onTriggered: root.retries++
     }
 

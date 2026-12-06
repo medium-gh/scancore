@@ -47,7 +47,7 @@ Item {
         sourceComponent: avatar.customPicture || still
         Component {
             id: still
-            Cover { source: avatar.address; radius: width / 2; visible: ready }
+            Cover { source: avatar.address; radius: width / 2; visible: ready; retryOnError: true }
         }
     }
 

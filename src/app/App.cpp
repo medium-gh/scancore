@@ -613,6 +613,16 @@ QString App::image(const QString &url, const QString &referer) const {
     return RemoteImageProvider::encode(url, referer);
 }
 
+Task *App::cachedAnimation(const QString &url) const {
+    return Task::run([url]() -> QVariant {
+        const auto path = ImageCache::cachedPath(url);
+        if (path.isEmpty())
+            return QString();
+        QImageReader reader(path);
+        return reader.supportsAnimation() && reader.imageCount() > 1 ? QUrl::fromLocalFile(path).toString() : QString();
+    });
+}
+
 QString App::icon(const QString &name, const QString &color) const {
     return QStringLiteral("image://icon/%1?color=%2").arg(name, QString::fromUtf8(QUrl::toPercentEncoding(color)));
 }

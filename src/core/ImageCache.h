@@ -24,6 +24,7 @@ public:
     static void setKeptCovers(std::function<QStringList()> urls);
     // Blocking; returns the image bytes from disk or the network.
     static QByteArray fetch(const QString &url, const QString &referer);
+    static QString cachedPath(const QString &url);
     // Drops what is kept for `url` (it could not be decoded), so the next
     // fetch downloads it again.
     static void forget(const QString &url);

@@ -792,7 +792,10 @@ Task *Account::request(const QString &method, const QString &path, const QVarian
                                     "libraryVisibility", "friendRequests"})
                 if (user.contains(QLatin1String(key)))
                     updated.insert(QLatin1String(key), user.value(QLatin1String(key)));
-            updated.insert("avatar", user.value("avatarUrl"));
+            if (user.contains("avatarUrl"))
+                updated.insert("avatar", user.value("avatarUrl"));
+            else if (user.contains("avatar"))
+                updated.insert("avatar", user.value("avatar"));
             if (updated != m_user)
                 setUser(updated);
         });
