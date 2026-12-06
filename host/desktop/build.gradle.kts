@@ -51,8 +51,11 @@ tasks.test {
     dependsOn(":cloudstream:runtimeJars", ":echo:runtimeJars", ":testext:cs3", ":testext:eapk")
     systemProperty("scancore.testcs.cs3", project(":testext").layout.buildDirectory.file("cs3/testcs.cs3").get().asFile.path)
     systemProperty("scancore.testecho.eapk", project(":testext").layout.buildDirectory.file("eapk/testecho.eapk").get().asFile.path)
-    systemProperty("scancore.echo.lib", project(":echo").layout.buildDirectory.dir("runtime-jars").get().asFile.path)
-    systemProperty("scancore.cloudstream.lib", project(":cloudstream").layout.buildDirectory.dir("runtime-jars").get().asFile.path)
+    val echoRuntime = project(":echo").layout.buildDirectory.dir("runtime-jars")
+    val cloudStreamRuntime = project(":cloudstream").layout.buildDirectory.dir("runtime-jars")
+    inputs.files(echoRuntime, cloudStreamRuntime)
+    systemProperty("scancore.echo.lib", echoRuntime.get().asFile.path)
+    systemProperty("scancore.cloudstream.lib", cloudStreamRuntime.get().asFile.path)
     providers.gradleProperty("cloudstream.live").orNull?.let { systemProperty("scancore.cloudstream.live", it) }
     testLogging {
         events("passed", "skipped", "failed")
