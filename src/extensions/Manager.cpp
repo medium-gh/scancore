@@ -1157,7 +1157,7 @@ void Manager::recordSourceResult(const QString &key, const QString &error) {
 }
 
 QString Manager::sourceError(const QString &key) {
-    return reading([&](const State &s) { return s.errors.value(key); });
+    return extensionErrorText(reading([&](const State &s) { return s.errors.value(key); }));
 }
 
 QString Manager::preference(const QString &sourceKey, const QString &key) {

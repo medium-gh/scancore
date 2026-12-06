@@ -152,6 +152,13 @@ class ExtensionTests : public QObject {
     std::unique_ptr<FixtureServer> m_server;
 
 private slots:
+    void runtimeErrorsUseFeatureNames() {
+        QCOMPARE(extensionErrorText(QStringLiteral("CloudStream support is not downloaded yet")),
+                 QStringLiteral("Open Extensions to download video support."));
+        QCOMPARE(extensionErrorText(QStringLiteral("Class com.lagradost.cloudstream3.plugins.Plugin does not have member field 'int $stable'")),
+                 QStringLiteral("This extension is incompatible with the installed video runtime."));
+        QCOMPARE(extensionErrorText(QStringLiteral("Request timed out")), QStringLiteral("Request timed out"));
+    }
     void interactiveCheckKeepsExtensionAgent() {
         BrowserCheckTestHost host;
         const QJsonObject params{{"url", "https://agent-fixture.test/check"}, {"userAgent", "Source-specific UA"}};

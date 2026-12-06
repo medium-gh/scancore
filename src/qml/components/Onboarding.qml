@@ -78,6 +78,7 @@ Rectangle {
 
     // ------------------------------------------------------------ coming from
     property string from: ""
+    readonly property string backupLabel: from === "lnreader" ? qsTr("Novel backup") : qsTr("Comic and anime backup")
     property var importTask: null
     readonly property var importResult: importTask && importTask.ok ? importTask.result : null
     readonly property var preview: mihonImport.preview
@@ -100,8 +101,8 @@ Rectangle {
         id: backupDialog
         fileMode: FileDialog.OpenFile
         nameFilters: root.from === "lnreader"
-            ? [qsTr("LNReader backup (*.zip)"), qsTr("All files (*)")]
-            : [qsTr("Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)"), qsTr("All files (*)")]
+            ? [qsTr("Novel backup (*.zip)"), qsTr("All files (*)")]
+            : [qsTr("Comic and anime backup (*.tachibk *.proto.gz)"), qsTr("All files (*)")]
         onAccepted: {
             root.importTask = null
             if (root.from === "lnreader") root.importTask = Importer.importLNReader(selectedFile)
@@ -674,8 +675,7 @@ Rectangle {
         id: comingStep
         Page {
             id: coming
-            readonly property bool mihonLike: ["mihon", "tachiyomi", "komikku", "aniyomi"].indexOf(root.from) >= 0
-            readonly property string appName: ({ mihon: "Mihon", tachiyomi: "Tachiyomi", komikku: "Komikku", aniyomi: "Aniyomi", lnreader: "LNReader" })[root.from] || ""
+            readonly property bool comicBackup: root.from === "mihon"
             readonly property bool previewing: mihonImport.task !== null && mihonImport.task.loading
             readonly property bool importing: root.importTask !== null && root.importTask.loading
             Heading {
@@ -689,8 +689,9 @@ Rectangle {
                 width: parent.width
                 spacing: 8
                 Repeater {
-                    model: [{ key: "mihon", label: "Mihon" }, { key: "tachiyomi", label: "Tachiyomi" }, { key: "komikku", label: "Komikku" },
-                            { key: "aniyomi", label: "Aniyomi" }, { key: "lnreader", label: "LNReader" }, { key: "new", label: qsTr("I'm new here") }]
+                    model: [{ key: "mihon", label: qsTr("Comic and anime backup") },
+                            { key: "lnreader", label: qsTr("Novel backup") },
+                            { key: "new", label: qsTr("I'm new here") }]
                     Chip {
                         required property var modelData
                         text: modelData.label
@@ -718,7 +719,7 @@ Rectangle {
                     spacing: 14
                     Text {
                         width: parent.width
-                        text: root.from === "new" ? qsTr("Welcome aboard") : qsTr("From %1").arg(coming.appName)
+                        text: root.from === "new" ? qsTr("Welcome aboard") : root.backupLabel
                         color: Theme.text
                         font.family: Theme.fontDisplay
                         font.pixelSize: Theme.retro ? 28 : Theme.textXl
@@ -726,10 +727,10 @@ Rectangle {
                         font.capitalization: Theme.retro ? Font.AllLowercase : Font.MixedCase
                     }
                     Text {
-                        visible: coming.mihonLike || root.from === "lnreader"
+                        visible: coming.comicBackup || root.from === "lnreader"
                         width: parent.width
-                        text: root.from === "lnreader" ? qsTr("In LNReader: More → Backup → Create backup. Then choose the file here.")
-                            : qsTr("In %1: More → Settings → Backup and restore → Create backup. Then choose the file here.").arg(coming.appName)
+                        text: root.from === "lnreader" ? qsTr("Choose a .zip backup.")
+                            : qsTr("Choose a .tachibk or .proto.gz file.")
                         color: Theme.textFaint
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textSm
@@ -750,7 +751,7 @@ Rectangle {
                                 text: coming.importing ? qsTr("Bringing your library over…")
                                     : root.importResult ? root.importSummary(root.importResult)
                                     : coming.previewing ? qsTr("Reading the backup…")
-                                    : root.preview && coming.mihonLike ? qsTr("%1 comics and %2 anime · %3 extensions to install")
+                                    : root.preview && coming.comicBackup ? qsTr("%1 comics and %2 anime · %3 extensions to install")
                                         .arg(root.preview.comics).arg(root.preview.anime).arg(root.preview.extensions.length)
                                     : qsTr("Your series, lists, progress and trackers.")
                                 color: root.importResult ? Theme.success : Theme.text
@@ -771,7 +772,7 @@ Rectangle {
                     }
                     // Mihon's downloads, read where they are.
                     Row {
-                        visible: ["mihon", "tachiyomi", "komikku"].indexOf(root.from) >= 0
+                        visible: coming.comicBackup
                         width: parent.width
                         spacing: 12
                         Column {
@@ -800,7 +801,7 @@ Rectangle {
                     }
                     // Extensions come with the backup.
                     Text {
-                        visible: coming.mihonLike
+                        visible: coming.comicBackup
                         width: parent.width
                         text: qsTr("The extensions and repositories your series came from are offered with the backup, so they open on the same sources.")
                         color: Theme.textMuted
@@ -1510,7 +1511,7 @@ Rectangle {
                         { step: 0, icon: "layers", label: qsTr("Reading and watching"), value: root.media.concat(root.music ? ["music"] : []).map(m => done.mediaNames[m]).join(", ") },
                         { step: 1, icon: "download", label: qsTr("Coming from"),
                           value: root.importResult ? root.importSummary(root.importResult)
-                               : root.from === "new" || !root.from ? qsTr("Starting fresh") : ({ mihon: "Mihon", tachiyomi: "Tachiyomi", komikku: "Komikku", aniyomi: "Aniyomi", lnreader: "LNReader" })[root.from] },
+                               : root.from === "new" || !root.from ? qsTr("Starting fresh") : root.backupLabel },
                         { step: 2, icon: "palette", label: qsTr("Look"),
                           value: [Theme.retro ? qsTr("Retro tiles") : Theme.glass ? qsTr("Glass") : qsTr("Classic"),
                                   ({ system: qsTr("System"), light: qsTr("Light"), dark: qsTr("Dark"), black: qsTr("Black") })[App.settings.theme || "system"] || ""].filter(s => s).join(" · ") },

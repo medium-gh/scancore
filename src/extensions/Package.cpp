@@ -7,6 +7,22 @@
 
 namespace sc::ext {
 
+// Previously installed hosts and cached source failures can still use
+// implementation names in their messages.
+QString extensionErrorText(const QString &message) {
+    if (message.contains(QLatin1String("com.lagradost.cloudstream3.plugins.Plugin")) && message.contains(QLatin1String("$stable")))
+        return QStringLiteral("This extension is incompatible with the installed video runtime.");
+    if (message.contains(QLatin1String("CloudStream support is not downloaded yet")))
+        return QStringLiteral("Open Extensions to download video support.");
+    if (message.contains(QLatin1String("Echo support is not downloaded yet")))
+        return QStringLiteral("Open Extensions to download music support.");
+    if (message.contains(QLatin1String("is not a CloudStream plugin")))
+        return QStringLiteral("Choose a compatible video extension.");
+    if (message.contains(QLatin1String("is not an Echo extension")) || message.contains(QLatin1String("is not an Echo music extension")))
+        return QStringLiteral("Choose a compatible music extension.");
+    return message;
+}
+
 QString kindName(Kind kind) {
     switch (kind) {
     case Kind::Mihon: return QStringLiteral("mihon");

@@ -250,8 +250,8 @@ void Runtime::installPluginRuntime(const QString &name, const QString &label) {
 #endif
 }
 
-void Runtime::installCloudStream() { installPluginRuntime(QStringLiteral("cloudstream"), QStringLiteral("CloudStream")); }
-void Runtime::installEcho() { installPluginRuntime(QStringLiteral("echo"), QStringLiteral("Echo")); }
+void Runtime::installCloudStream() { installPluginRuntime(QStringLiteral("cloudstream"), QStringLiteral("Video extension")); }
+void Runtime::installEcho() { installPluginRuntime(QStringLiteral("echo"), QStringLiteral("Music extension")); }
 
 void Runtime::remove() {
     if (!dir().isEmpty())

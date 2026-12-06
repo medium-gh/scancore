@@ -132,7 +132,7 @@ Item {
             PageHeader {
                 title: qsTr("Downloads")
                 subtitle: (page.savedCount - page.linkedCount) + qsTr(" saved · ") + page.sizeText
-                    + (page.linkedCount > 0 ? " · " + qsTr("%1 in Mihon's folder").arg(page.linkedCount) : "")
+                    + (page.linkedCount > 0 ? " · " + qsTr("%1 linked").arg(page.linkedCount) : "")
                 Row {
                     spacing: 8
                     ScButton { visible: page.failedCount > 0; text: qsTr("Retry failed"); iconName: "refresh-cw"; onClicked: Downloads.retryFailed() }
@@ -383,7 +383,7 @@ Item {
                                     : row.count.done + qsTr(" of ") + row.count.total + qsTr(" pages"))
                                 : row.modelData.status === "queued" ? qsTr("Waiting")
                                 : row.modelData.status === "failed" ? (row.modelData.error || qsTr("Failed"))
-                                : row.modelData.linked ? qsTr("In Mihon's folder")
+                                : row.modelData.linked ? qsTr("Linked folder")
                                 : qsTr("Saved ") + App.relativeTime(row.modelData.createdAt)
                             color: row.modelData.status === "failed" ? Theme.danger : Theme.textMuted
                             font.family: Theme.fontSans
@@ -417,7 +417,7 @@ Item {
                     IconButton {
                         visible: !!row.modelData.linked
                         iconName: "x"
-                        tip: qsTr("Stop reading these from Mihon's folder (the files stay)")
+                        tip: qsTr("Unlink downloads and keep the files")
                         onClicked: Downloads.unlinkSeries(row.modelData.seriesId)
                     }
                 }

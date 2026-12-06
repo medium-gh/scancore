@@ -29,7 +29,7 @@ SettingsPane {
             const parts = [r.imported === 1 ? qsTr("1 series added") : r.imported + qsTr(" series added")]
             if (r.progress > 0) parts.push(r.progress + (r.progress === 1 ? qsTr(" chapter or episode") : qsTr(" chapters and episodes")) + qsTr(" marked"))
             if (r.unmatched > 0) parts.push(r.unmatched + qsTr(" waiting to be found"))
-            if (r.downloadsLinked > 0) parts.push(qsTr("%1 downloaded chapters read from Mihon's folder").arg(r.downloadsLinked))
+            if (r.downloadsLinked > 0) parts.push(qsTr("%1 downloaded chapters linked").arg(r.downloadsLinked))
             if (r.extensionsInstalled > 0) parts.push(qsTr("%1 extensions installed").arg(r.extensionsInstalled))
             if (r.inSeveral > 0) parts.push(qsTr("%1 were in several lists and are in the first").arg(r.inSeveral))
             if (r.hiddenLists > 0) parts.push(qsTr("%1 hidden lists stay hidden").arg(r.hiddenLists))
@@ -124,8 +124,8 @@ SettingsPane {
         note: qsTr("Anime come in with the episodes you watched. Comics and novels come in with the chapters you read when one of your sources has them; the others wait below until they are found.")
         SettingRow {
             iconName: "book-open"
-            title: qsTr("Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup")
-            description: qsTr("A .tachibk file from More → Backup and restore (Komikku: More → Data and storage). Series from an extension you have here come back exactly as they were.")
+            title: qsTr("Comic and anime backup")
+            description: qsTr("Choose a .tachibk or .proto.gz file.")
             ScButton {
                 text: qsTr("Choose file")
                 iconName: "folder-open"
@@ -136,7 +136,7 @@ SettingsPane {
         }
         SettingRow {
             iconName: "download"
-            title: qsTr("Chapters Mihon downloaded")
+            title: qsTr("Downloaded chapters")
             description: mihonFolder.summary
             Row {
                 spacing: 8
@@ -158,8 +158,8 @@ SettingsPane {
         }
         SettingRow {
             iconName: "book-text"
-            title: qsTr("LNReader backup")
-            description: qsTr("A backup .zip from LNReader's More → Backup. Novels from a plugin you have here come back exactly as they were.")
+            title: qsTr("Novel backup")
+            description: qsTr("Choose a .zip backup.")
             ScButton {
                 text: qsTr("Choose file")
                 iconName: "folder-open"
@@ -170,8 +170,8 @@ SettingsPane {
         }
         SettingRow {
             iconName: "download"
-            title: qsTr("Back up for Mihon")
-            description: qsTr("Saves the comics you read from extensions as a .tachibk file Mihon or Tachiyomi can restore.")
+            title: qsTr("Export comics")
+            description: qsTr("Save comics from extensions as a .tachibk file.")
             ScButton {
                 text: qsTr("Save file")
                 iconName: "download"
@@ -240,7 +240,7 @@ SettingsPane {
     FileDialog {
         id: mihonDialog
         fileMode: FileDialog.OpenFile
-        nameFilters: [qsTr("Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("Comic and anime backup (*.tachibk *.proto.gz)"), qsTr("All files (*)")]
         onAccepted: {
             mihonImport.start(selectedFile)
             pane.importTask = mihonImport.task
@@ -255,7 +255,7 @@ SettingsPane {
     FileDialog {
         id: lnreaderDialog
         fileMode: FileDialog.OpenFile
-        nameFilters: [qsTr("LNReader backup (*.zip)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("Novel backup (*.zip)"), qsTr("All files (*)")]
         onAccepted: pane.imported(Importer.importLNReader(selectedFile), "lnreader")
     }
     FileDialog {
@@ -263,7 +263,7 @@ SettingsPane {
         fileMode: FileDialog.SaveFile
         defaultSuffix: "tachibk"
         currentFile: "scancore.tachibk"
-        nameFilters: [qsTr("Mihon or Tachiyomi backup (*.tachibk *.proto.gz)")]
+        nameFilters: [qsTr("Comic backup (*.tachibk *.proto.gz)")]
         onAccepted: {
             pane.exportTask = Importer.exportMihon(selectedFile)
             pane.exportTask.finished.connect((r) => Router.toast(qsTr("Saved %1 series").arg(r.exported)

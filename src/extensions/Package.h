@@ -37,6 +37,7 @@ QString echoSourceId(const QString &pkg);
 QString kindName(Kind kind);           // "mihon", "aniyomi", "lnreader", "music"
 std::optional<Kind> kindFrom(const QString &name);
 QString kindMedia(Kind kind);          // "comic", "anime", "novel", "music"
+QString extensionErrorText(const QString &message);
 
 enum class ContentWarning { Safe = 0, Mixed = 1, Nsfw = 2 };
 

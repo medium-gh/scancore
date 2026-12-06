@@ -657,10 +657,6 @@
             <translation>Magdagdag ng repository</translation>
         </message>
         <message>
-            <source>Paste the link from the repository's page. SCANCORE reads Mihon, Tachiyomi, Aniyomi and LNReader repositories.</source>
-            <translation>I-paste ang link mula sa pahina ng repository. Nababasa ng SCANCORE ang mga repository ng Mihon, Tachiyomi, Aniyomi at LNReader.</translation>
-        </message>
-        <message>
             <source>Repository link</source>
             <translation>Link ng repository</translation>
         </message>
@@ -725,10 +721,6 @@
             <translation>(%1 sa %2)</translation>
         </message>
         <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi and LNReader repositories.</source>
-            <translation>I-paste ang link mula sa pahina ng repository, o ang link sa index, repo.json o plugin list nito; gumagana rin ang ilan nang sabay. Nababasa ng SCANCORE ang mga repository ng Mihon, Tachiyomi, Aniyomi at LNReader.</translation>
-        </message>
-        <message>
             <source>Skip</source>
             <translation>Laktawan</translation>
         </message>
@@ -739,14 +731,6 @@
         <message>
             <source>music extensions</source>
             <translation>mga music extension</translation>
-        </message>
-        <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream and LNReader repositories, and CloudStream repository codes.</source>
-            <translation>I-paste ang link mula sa pahina ng repository, o ang link sa index, repo.json o plugin list nito; gumagana rin ang ilan nang sabay. Nababasa ng SCANCORE ang mga repository ng Mihon, Tachiyomi, Aniyomi, CloudStream at LNReader. Gumagana rin ang mga code ng repository ng CloudStream.</translation>
-        </message>
-        <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader repositories, and CloudStream and Echo codes.</source>
-            <translation>I-paste ang link mula sa pahina ng repository, o ang link sa index, repo.json o plugin list nito; gumagana rin ang ilan nang sabay. Nababasa ng SCANCORE ang mga repository ng Mihon, Tachiyomi, Aniyomi, CloudStream, Echo at LNReader. Gumagana rin ang mga code ng CloudStream at Echo.</translation>
         </message>
         <message>
             <source>Paste a repository link, or several at once.</source>
@@ -3260,32 +3244,12 @@
             <translation>Pumapasok ang anime kasama ang mga episode na napanood mo. Pumapasok ang komiks at nobela kasama ang mga kabanatang nabasa mo kapag mayroon ang isa sa mga source mo; naghihintay sa ibaba ang iba hanggang mahanap.</translation>
         </message>
         <message>
-            <source>Mihon, Tachiyomi or Aniyomi backup</source>
-            <translation>Backup ng Mihon, Tachiyomi o Aniyomi</translation>
-        </message>
-        <message>
             <source>A .tachibk file from More → Backup and restore. Series from an extension you have here come back exactly as they were.</source>
             <translation>Isang .tachibk file mula sa More → Backup and restore. Bumabalik nang eksakto ang mga serye mula sa extension na mayroon ka rito.</translation>
         </message>
         <message>
             <source>Choose file</source>
             <translation>Pumili ng file</translation>
-        </message>
-        <message>
-            <source>LNReader backup</source>
-            <translation>Backup ng LNReader</translation>
-        </message>
-        <message>
-            <source>A backup .zip from LNReader's More → Backup. Novels from a plugin you have here come back exactly as they were.</source>
-            <translation>Isang backup na .zip mula sa More → Backup ng LNReader. Bumabalik nang eksakto ang mga nobela mula sa plugin na mayroon ka rito.</translation>
-        </message>
-        <message>
-            <source>Back up for Mihon</source>
-            <translation>Mag-backup para sa Mihon</translation>
-        </message>
-        <message>
-            <source>Saves the comics you read from extensions as a .tachibk file Mihon or Tachiyomi can restore.</source>
-            <translation>Sine-save ang mga komiks na binasa mo mula sa extension bilang .tachibk file na maibabalik ng Mihon o Tachiyomi.</translation>
         </message>
         <message>
             <source>Save file</source>
@@ -3324,20 +3288,8 @@
             <translation>Export page</translation>
         </message>
         <message>
-            <source>Mihon, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Backup ng Mihon, Tachiyomi o Aniyomi (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
             <source>All files (*)</source>
             <translation>Lahat ng file (*)</translation>
-        </message>
-        <message>
-            <source>LNReader backup (*.zip)</source>
-            <translation>Backup ng LNReader (*.zip)</translation>
-        </message>
-        <message>
-            <source>Mihon or Tachiyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Backup ng Mihon o Tachiyomi (*.tachibk *.proto.gz)</translation>
         </message>
         <message>
             <source>Saved %1 series</source>
@@ -3472,26 +3424,6 @@
             <translation>%1 naka-save na search ang maiiwan sa kabilang app</translation>
         </message>
         <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup</source>
-            <translation>Backup ng Mihon, Komikku, TachiyomiSY, Tachiyomi o Aniyomi</translation>
-        </message>
-        <message>
-            <source>A .tachibk file from More → Backup and restore (Komikku: More → Data and storage). Series from an extension you have here come back exactly as they were.</source>
-            <translation>Isang .tachibk file mula sa More → Backup and restore (Komikku: More → Data and storage). Babalik nang eksakto ang mga serye mula sa extension na mayroon ka rito.</translation>
-        </message>
-        <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Backup ng Mihon, Komikku, TachiyomiSY, Tachiyomi o Aniyomi (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
-            <source>%1 downloaded chapters read from Mihon's folder</source>
-            <translation>%1 na-download na kabanata na binabasa mula sa folder ng Mihon</translation>
-        </message>
-        <message>
-            <source>Chapters Mihon downloaded</source>
-            <translation>Mga kabanatang na-download sa Mihon</translation>
-        </message>
-        <message>
             <source>Look again</source>
             <translation>Maghanap ulit</translation>
         </message>
@@ -3518,6 +3450,50 @@
         <message>
             <source>Show %1 more</source>
             <translation>Ipakita ang %1 pa</translation>
+        </message>
+        <message>
+            <source>%1 downloaded chapters linked</source>
+            <translation>%1 na-download na kabanata ang naiugnay</translation>
+        </message>
+        <message>
+            <source>Choose a .tachibk or .proto.gz file.</source>
+            <translation>Pumili ng .tachibk o .proto.gz na file.</translation>
+        </message>
+        <message>
+            <source>Choose a .zip backup.</source>
+            <translation>Pumili ng .zip na backup.</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup</source>
+            <translation>Backup ng komiks at anime</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
+            <translation>Backup ng komiks at anime (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Comic backup (*.tachibk *.proto.gz)</source>
+            <translation>Backup ng komiks (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Downloaded chapters</source>
+            <translation>Mga na-download na kabanata</translation>
+        </message>
+        <message>
+            <source>Export comics</source>
+            <translation>I-export ang komiks</translation>
+        </message>
+        <message>
+            <source>Novel backup</source>
+            <translation>Backup ng nobela</translation>
+        </message>
+        <message>
+            <source>Novel backup (*.zip)</source>
+            <translation>Backup ng nobela (*.zip)</translation>
+        </message>
+        <message>
+            <source>Save comics from extensions as a .tachibk file.</source>
+            <translation>I-save ang komiks mula sa mga extension bilang .tachibk na file.</translation>
         </message>
     </context>
     <context>
@@ -3914,20 +3890,8 @@
             <translation>Burahin</translation>
         </message>
         <message>
-            <source>%1 in Mihon's folder</source>
-            <translation>%1 sa folder ng Mihon</translation>
-        </message>
-        <message>
             <source>%1 chapters</source>
             <translation>%1 kabanata</translation>
-        </message>
-        <message>
-            <source>In Mihon's folder</source>
-            <translation>Nasa folder ng Mihon</translation>
-        </message>
-        <message>
-            <source>Stop reading these from Mihon's folder (the files stay)</source>
-            <translation>Ihinto ang pagbasa ng mga ito mula sa folder ng Mihon (mananatili ang mga file)</translation>
         </message>
         <message>
             <source>Delete %1 downloads?</source>
@@ -3964,6 +3928,18 @@
         <message>
             <source>Delete all</source>
             <translation>Burahin lahat</translation>
+        </message>
+        <message>
+            <source>%1 linked</source>
+            <translation>%1 ang naka-link</translation>
+        </message>
+        <message>
+            <source>Linked folder</source>
+            <translation>Naka-link na folder</translation>
+        </message>
+        <message>
+            <source>Unlink downloads and keep the files</source>
+            <translation>Alisin ang link ng mga download at panatilihin ang mga file</translation>
         </message>
     </context>
     <context>
@@ -4048,10 +4024,6 @@
             <translation>Mga extension library na sinusuportahan</translation>
         </message>
         <message>
-            <source>Mihon %1 · Aniyomi %2</source>
-            <translation>Mihon %1 · Aniyomi %2</translation>
-        </message>
-        <message>
             <source>This device</source>
             <translation>Ang device na ito</translation>
         </message>
@@ -4102,6 +4074,10 @@
         <message>
             <source>The end of extensions/host.log.</source>
             <translation>Ang dulo ng extensions/host.log.</translation>
+        </message>
+        <message>
+            <source>Comics %1 · Anime %2</source>
+            <translation>Komiks %1 · Anime %2</translation>
         </message>
     </context>
     <context>
@@ -6433,10 +6409,6 @@
             <translation>Iyong mga listahan</translation>
         </message>
         <message>
-            <source>Lists of your own sit beside Reading, Plan to read, On hold, Completed and Dropped, for comics, novels and anime. Mihon and LNReader backups bring theirs along. Long-press or right-click one in the library to change it there.</source>
-            <translation>Katabi ng Binabasa, Babasahin, Naka-hold, Tapos na at Itinigil ang sarili mong mga listahan, para sa comics, nobela at anime. Dala ng mga backup ng Mihon at LNReader ang kanila. Pindutin nang matagal o i-right-click ang isa sa library para baguhin ito roon.</translation>
-        </message>
-        <message>
             <source>Move up</source>
             <translation>Iakyat</translation>
         </message>
@@ -6471,10 +6443,6 @@
         <message>
             <source>The list a comic, novel or anime goes on when you add it to your library. Its page can still move it to another.</source>
             <translation>Ang listahang pupuntahan ng isang comic, nobela o anime kapag idinagdag mo ito sa iyong library. Maaari pa rin itong ilipat sa iba mula sa pahina nito.</translation>
-        </message>
-        <message>
-            <source>Rename, reorder or hide any list, and add your own. A hidden list's series stay on it and under All. Reading, Plan to read, On hold, Completed and Dropped keep their meaning for trackers and backups whatever they are called. Mihon and LNReader backups bring their lists along.</source>
-            <translation>Palitan ang pangalan, ayusin, o itago ang anumang listahan, at magdagdag ng sarili mo. Nananatili roon at sa Lahat ang mga serye ng nakatagong listahan. Pinapanatili ng Pagbabasa, Balak basahin, Naka-hold, Natapos at Itinigil ang kahulugan nila para sa mga tracker at backup, anuman ang pangalan nila. Dala ng mga backup ng Mihon at LNReader ang mga listahan nila.</translation>
         </message>
         <message>
             <source>Hidden from the library</source>
@@ -6523,6 +6491,10 @@
         <message>
             <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
             <translation>Ang mga awtomatikong pagsusuri ay sumusunod sa kung gaano kadalas lumalabas ang bawat series, at tinitingnan ang bawat series kahit isang beses kada apat na linggo. Tinitingnan lahat kapag manwal na sinuri.</translation>
+        </message>
+        <message>
+            <source>Rename, reorder or hide any list, and add your own. A hidden list's series stay on it and under All. Reading, Plan to read, On hold, Completed and Dropped keep their meaning for trackers and backups whatever they are called.</source>
+            <translation>Palitan ang pangalan, ayusin, o itago ang anumang listahan, at magdagdag ng sarili mo. Nananatili roon at sa Lahat ang mga serye ng nakatagong listahan. Pinapanatili ng Pagbabasa, Balak basahin, Naka-hold, Natapos at Itinigil ang kahulugan nila para sa mga tracker at backup, anuman ang pangalan nila.</translation>
         </message>
     </context>
     <context>
@@ -6803,51 +6775,39 @@
     <context>
         <name>MihonFolderPicker</name>
         <message>
-            <source>Looking through Mihon's downloads…</source>
-            <translation>Tinitingnan ang mga download ng Mihon…</translation>
-        </message>
-        <message>
-            <source>Choose Mihon's storage folder, or the downloads folder in it. Its chapters then open offline from your library, with your progress. Nothing is copied.</source>
-            <translation>Piliin ang storage folder ng Mihon, o ang downloads folder sa loob nito. Bubukas ang mga kabanata nito nang offline mula sa library mo, kasama ang progreso mo. Walang kinokopya.</translation>
-        </message>
-        <message>
-            <source>%1 chapters of %2 series open offline from Mihon's folder</source>
-            <translation>%1 kabanata ng %2 serye ang bumubukas na offline mula sa folder ng Mihon</translation>
-        </message>
-        <message>
             <source>%1 series not in your library are under On this device</source>
             <translation>%1 serye na wala sa library mo ay nasa Sa device na ito</translation>
         </message>
         <message>
-            <source>Mihon's storage folder</source>
-            <translation>Storage folder ng Mihon</translation>
+            <source>%1 chapters from %2 series available offline</source>
+            <translation>%1 kabanata mula sa %2 serye ang mababasa offline</translation>
         </message>
         <message>
-            <source>No Mihon downloads in that folder. Choose the folder Mihon keeps its data in (Mihon: More → Settings → Data and storage → Storage location), or the downloads folder inside it.</source>
-            <translation>Walang download ng Mihon sa folder na iyon. Piliin ang folder kung saan nakatago ang data ng Mihon (Mihon: More → Settings → Data and storage → Storage location), o ang downloads folder sa loob nito.</translation>
+            <source>Choose a storage or downloads folder to read chapters offline without copying them.</source>
+            <translation>Pumili ng folder ng imbakan o mga download para mabasa ang mga kabanata offline nang hindi kinokopya ang mga ito.</translation>
         </message>
         <message>
-            <source>%1 chapters of %2 series from Mihon now open offline</source>
-            <translation>%1 kabanata ng %2 serye mula sa Mihon ang bumubukas na offline</translation>
+            <source>Downloads folder</source>
+            <translation>Folder ng mga download</translation>
         </message>
         <message>
-            <source>Mihon's downloads are under On this device. Import a Mihon backup to link them to your library.</source>
-            <translation>Nasa Sa device na ito ang mga download ng Mihon. Mag-import ng backup ng Mihon para maiugnay ang mga ito sa library mo.</translation>
+            <source>Import a backup to link these downloads to your library.</source>
+            <translation>Mag-import ng backup para maiugnay ang mga download na ito sa iyong aklatan.</translation>
+        </message>
+        <message>
+            <source>Looking through the folder…</source>
+            <translation>Tinitingnan ang folder…</translation>
+        </message>
+        <message>
+            <source>No compatible downloads found. Choose the storage folder or its downloads folder.</source>
+            <translation>Walang katugmang download. Piliin ang folder ng imbakan o ang folder ng mga download sa loob nito.</translation>
         </message>
     </context>
     <context>
         <name>MihonImportDialog</name>
         <message>
-            <source>Bring back everything from Mihon</source>
-            <translation>Ibalik ang lahat mula sa Mihon</translation>
-        </message>
-        <message>
             <source>%1 comics and %2 anime.</source>
             <translation>%1 komiks at %2 anime.</translation>
-        </message>
-        <message>
-            <source>Your lists come along in Mihon's order: %1.</source>
-            <translation>Darating ang iyong mga listahan sa ayos ng Mihon: %1.</translation>
         </message>
         <message>
             <source>Repositories in the backup</source>
@@ -6936,6 +6896,22 @@
         <message>
             <source>Install the %1 extensions you had in %2</source>
             <translation>I-install ang %1 extension na nasa %2 mo</translation>
+        </message>
+        <message>
+            <source>Downloaded chapters</source>
+            <translation>Mga na-download na kabanata</translation>
+        </message>
+        <message>
+            <source>Install extensions</source>
+            <translation>Mag-install ng mga extension</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>Mga listahan</translation>
+        </message>
+        <message>
+            <source>Restore library</source>
+            <translation>Ibalik ang aklatan</translation>
         </message>
     </context>
     <context>
@@ -7971,10 +7947,6 @@
             <translation>May link ka ng repository?</translation>
         </message>
         <message>
-            <source>SCANCORE runs extensions made for Mihon and Tachiyomi. Paste a repository link and SCANCORE shows what it holds before adding anything. Extensions are other people's code, so you choose whether to trust each one.</source>
-            <translation>Nagpapatakbo ang SCANCORE ng mga extension na ginawa para sa Mihon at Tachiyomi. Mag-paste ng link ng repository at ipapakita ng SCANCORE ang laman nito bago magdagdag ng anuman. Code ng ibang tao ang mga extension, kaya ikaw ang pipili kung alin ang pagkakatiwalaan.</translation>
-        </message>
-        <message>
             <source>Repository link</source>
             <translation>Link ng repository</translation>
         </message>
@@ -8191,16 +8163,8 @@
             <translation>%1 ang naghihintay na mahanap</translation>
         </message>
         <message>
-            <source>LNReader backup (*.zip)</source>
-            <translation>Backup ng LNReader (*.zip)</translation>
-        </message>
-        <message>
             <source>All files (*)</source>
             <translation>Lahat ng file (*)</translation>
-        </message>
-        <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Backup ng Mihon, Komikku, TachiyomiSY, Tachiyomi o Aniyomi (*.tachibk *.proto.gz)</translation>
         </message>
         <message>
             <source>skip</source>
@@ -8285,10 +8249,6 @@
         <message>
             <source>From %1</source>
             <translation>Mula sa %1</translation>
-        </message>
-        <message>
-            <source>In LNReader: More → Backup → Create backup. Then choose the file here.</source>
-            <translation>Sa LNReader: More → Backup → Create backup. Pagkatapos piliin ang file dito.</translation>
         </message>
         <message>
             <source>In %1: More → Settings → Backup and restore → Create backup. Then choose the file here.</source>
@@ -8549,6 +8509,30 @@
         <message>
             <source>Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.</source>
             <translation>Galing sa mga extension ang pagbabasa at panonood. I-paste dito ang link ng repository, o magdagdag mamaya sa pahina ng Extensions.</translation>
+        </message>
+        <message>
+            <source>Choose a .tachibk or .proto.gz file.</source>
+            <translation>Pumili ng .tachibk o .proto.gz na file.</translation>
+        </message>
+        <message>
+            <source>Choose a .zip backup.</source>
+            <translation>Pumili ng .zip na backup.</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup</source>
+            <translation>Backup ng komiks at anime</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
+            <translation>Backup ng komiks at anime (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Novel backup</source>
+            <translation>Backup ng nobela</translation>
+        </message>
+        <message>
+            <source>Novel backup (*.zip)</source>
+            <translation>Backup ng nobela (*.zip)</translation>
         </message>
     </context>
     <context>
@@ -11802,10 +11786,6 @@
             <translation>Mga extension</translation>
         </message>
         <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>Nagpapatakbo ang SCANCORE ng mga extension ng Mihon, Tachiyomi, Aniyomi at LNReader mula sa mga repository na idinagdag mo. Wala itong sariling repository.</translation>
-        </message>
-        <message>
             <source> installed from </source>
             <translation> na-install mula sa </translation>
         </message>
@@ -12054,14 +12034,6 @@
             <translation>Buksan</translation>
         </message>
         <message>
-            <source>Mihon's storage folder works too: the chapters it downloaded open from your library.</source>
-            <translation>Puwede rin ang storage folder ng Mihon: bumubukas mula sa library mo ang mga kabanatang na-download nito.</translation>
-        </message>
-        <message>
-            <source>Mihon's downloads · </source>
-            <translation>Mga download ng Mihon · </translation>
-        </message>
-        <message>
             <source>Your servers</source>
             <translation>Your servers</translation>
         </message>
@@ -12100,14 +12072,6 @@
         <message>
             <source>Comics and books (*.cbz *.zip *.cbr *.rar *.cb7 *.7z *.pdf *.epub *.fb2 *.mobi *.azw3)</source>
             <translation>Mga komiks at libro (*.cbz *.zip *.cbr *.rar *.cb7 *.7z *.pdf *.epub *.fb2 *.mobi *.azw3)</translation>
-        </message>
-        <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi, CloudStream and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>Nagpapatakbo ang SCANCORE ng mga extension ng Mihon, Tachiyomi, Aniyomi, CloudStream at LNReader mula sa mga repository na idinagdag mo. Wala itong sariling repository.</translation>
-        </message>
-        <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>Nagpapatakbo ang SCANCORE ng mga extension ng Mihon, Tachiyomi, Aniyomi, CloudStream, Echo at LNReader mula sa mga repository na idinagdag mo. Wala itong sariling repository.</translation>
         </message>
         <message>
             <source>Pin: it comes first</source>
@@ -12156,6 +12120,14 @@
         <message>
             <source>Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.</source>
             <translation>Nagda-download ng sariling kopya ng Python at isang crawler (mga 400 MB) sa folder ng data ng app.</translation>
+        </message>
+        <message>
+            <source>Choose a storage or downloads folder to read chapters offline without copying them.</source>
+            <translation>Pumili ng folder ng imbakan o mga download para mabasa ang mga kabanata offline nang hindi kinokopya ang mga ito.</translation>
+        </message>
+        <message>
+            <source>Linked folder</source>
+            <translation>Naka-link na folder</translation>
         </message>
     </context>
     <context>

@@ -439,7 +439,7 @@ MihonBackup parseMihonBackup(const QByteArray &data) {
         }
     }
     if (backup.bad())
-        throw Error(QStringLiteral("This is not a Mihon, Tachiyomi or Aniyomi backup, or it is damaged."));
+        throw Error(QStringLiteral("Choose a valid comic or anime backup (.tachibk or .proto.gz)."));
     // SCANCORE's list for one of the backup's, or "custom:<name>"; empty for
     // Default (no list: reading).
     const auto listFor = [](const QString &name) {
@@ -570,7 +570,7 @@ QList<Item> parseLNReader(const QByteArray &zip) {
         out.append(item);
     }
     if (!any)
-        throw Error(QStringLiteral("This is not an LNReader backup."));
+        throw Error(QStringLiteral("Choose a valid novel backup (.zip)."));
     return out;
 }
 

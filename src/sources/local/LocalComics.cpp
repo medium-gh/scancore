@@ -119,7 +119,7 @@ public:
                 summary.url = urlFor(path);
                 if (!downloads || out.size() < 80)
                     summary.cover = cover(path);
-                summary.type = downloads ? QStringLiteral("Mihon") : QFileInfo(path).isDir() ? QStringLiteral("Folder") : QFileInfo(path).suffix().toUpper();
+                summary.type = downloads ? QStringLiteral("Downloads") : QFileInfo(path).isDir() ? QStringLiteral("Folder") : QFileInfo(path).suffix().toUpper();
                 summary.source = key();
                 out.append(summary);
             }

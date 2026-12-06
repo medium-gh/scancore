@@ -1,4 +1,5 @@
 #include "LineHost.h"
+#include "Package.h"
 
 #include "core/Http.h"
 
@@ -95,7 +96,7 @@ QJsonValue LineHost::call(const QString &method, const QJsonObject &params) {
             std::lock_guard agents(g_mutex);
             g_agents.insert(QUrl(e.value(QStringLiteral("verifyUrl")).toString()).host(), agent);
         }
-        throw Error(e.value(QStringLiteral("message")).toString(QStringLiteral("The extension failed.")),
+        throw Error(extensionErrorText(e.value(QStringLiteral("message")).toString(QStringLiteral("The extension failed."))),
                     e.value(QStringLiteral("status")).toInt(), e.value(QStringLiteral("verifyUrl")).toString());
     }
     return reply.value(QStringLiteral("result"));

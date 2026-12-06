@@ -657,10 +657,6 @@
             <translation>Thêm kho</translation>
         </message>
         <message>
-            <source>Paste the link from the repository&apos;s page. SCANCORE reads Mihon, Tachiyomi, Aniyomi and LNReader repositories.</source>
-            <translation>Dán liên kết từ trang của kho. SCANCORE đọc được kho của Mihon, Tachiyomi, Aniyomi và LNReader.</translation>
-        </message>
-        <message>
             <source>Repository link</source>
             <translation>Liên kết kho</translation>
         </message>
@@ -725,10 +721,6 @@
             <translation>(%1/%2)</translation>
         </message>
         <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi and LNReader repositories.</source>
-            <translation>Dán liên kết từ trang kho, hoặc liên kết tới index, repo.json hay danh sách plugin; dán nhiều cái một lúc cũng được. SCANCORE đọc kho của Mihon, Tachiyomi, Aniyomi và LNReader.</translation>
-        </message>
-        <message>
             <source>Skip</source>
             <translation>Bỏ qua</translation>
         </message>
@@ -739,14 +731,6 @@
         <message>
             <source>music extensions</source>
             <translation>tiện ích âm nhạc</translation>
-        </message>
-        <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream and LNReader repositories, and CloudStream repository codes.</source>
-            <translation>Dán liên kết từ trang kho, hoặc liên kết tới index, repo.json hay danh sách plugin; dán nhiều cái một lúc cũng được. SCANCORE đọc kho của Mihon, Tachiyomi, Aniyomi, CloudStream và LNReader. Mã kho CloudStream cũng dùng được.</translation>
-        </message>
-        <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader repositories, and CloudStream and Echo codes.</source>
-            <translation>Dán liên kết từ trang kho, hoặc liên kết tới index, repo.json hay danh sách plugin; dán nhiều cái một lúc cũng được. SCANCORE đọc kho của Mihon, Tachiyomi, Aniyomi, CloudStream, Echo và LNReader. Mã của CloudStream và Echo cũng dùng được.</translation>
         </message>
         <message>
             <source>Paste a repository link, or several at once.</source>
@@ -3264,14 +3248,6 @@
             <translation>Chọn tệp</translation>
         </message>
         <message>
-            <source>Back up for Mihon</source>
-            <translation>Sao lưu cho Mihon</translation>
-        </message>
-        <message>
-            <source>Saves the comics you read from extensions as a .tachibk file Mihon or Tachiyomi can restore.</source>
-            <translation>Lưu truyện bạn đọc từ tiện ích mở rộng thành tệp .tachibk mà Mihon hoặc Tachiyomi có thể khôi phục.</translation>
-        </message>
-        <message>
             <source>Save file</source>
             <translation>Lưu tệp</translation>
         </message>
@@ -3308,36 +3284,12 @@
             <translation>Trang xuất</translation>
         </message>
         <message>
-            <source>Mihon or Tachiyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Bản sao lưu Mihon hoặc Tachiyomi (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
             <source>All files (*)</source>
             <translation>Mọi tệp (*)</translation>
         </message>
         <message>
-            <source>Mihon, Tachiyomi or Aniyomi backup</source>
-            <translation>Bản sao lưu Mihon, Tachiyomi hoặc Aniyomi</translation>
-        </message>
-        <message>
             <source>A .tachibk file from More → Backup and restore. Series from an extension you have here come back exactly as they were.</source>
             <translation>Tệp .tachibk từ Thêm → Sao lưu và khôi phục. Các bộ từ tiện ích bạn có ở đây sẽ trở lại y như cũ.</translation>
-        </message>
-        <message>
-            <source>LNReader backup</source>
-            <translation>Bản sao lưu LNReader</translation>
-        </message>
-        <message>
-            <source>A backup .zip from LNReader&apos;s More → Backup. Novels from a plugin you have here come back exactly as they were.</source>
-            <translation>Tệp .zip sao lưu từ Thêm → Sao lưu trong LNReader. Các tiểu thuyết từ plugin bạn có ở đây sẽ trở lại y như cũ.</translation>
-        </message>
-        <message>
-            <source>Mihon, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Bản sao lưu Mihon, Tachiyomi hoặc Aniyomi (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
-            <source>LNReader backup (*.zip)</source>
-            <translation>Bản sao lưu LNReader (*.zip)</translation>
         </message>
         <message>
             <source>Saved %1 series</source>
@@ -3472,26 +3424,6 @@
             <translation>%1 tìm kiếm đã lưu vẫn ở ứng dụng kia</translation>
         </message>
         <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup</source>
-            <translation>Bản sao lưu Mihon, Komikku, TachiyomiSY, Tachiyomi hoặc Aniyomi</translation>
-        </message>
-        <message>
-            <source>A .tachibk file from More → Backup and restore (Komikku: More → Data and storage). Series from an extension you have here come back exactly as they were.</source>
-            <translation>Một tệp .tachibk từ Thêm → Sao lưu và khôi phục (Komikku: Thêm → Dữ liệu và bộ nhớ). Truyện từ tiện ích bạn có ở đây trở lại đúng như cũ.</translation>
-        </message>
-        <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Bản sao lưu Mihon, Komikku, TachiyomiSY, Tachiyomi hoặc Aniyomi (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
-            <source>%1 downloaded chapters read from Mihon's folder</source>
-            <translation>%1 chương đã tải đọc từ thư mục của Mihon</translation>
-        </message>
-        <message>
-            <source>Chapters Mihon downloaded</source>
-            <translation>Chương đã tải trong Mihon</translation>
-        </message>
-        <message>
             <source>Look again</source>
             <translation>Tìm lại</translation>
         </message>
@@ -3518,6 +3450,50 @@
         <message>
             <source>Show %1 more</source>
             <translation>Hiện thêm %1</translation>
+        </message>
+        <message>
+            <source>%1 downloaded chapters linked</source>
+            <translation>Đã liên kết %1 chương đã tải</translation>
+        </message>
+        <message>
+            <source>Choose a .tachibk or .proto.gz file.</source>
+            <translation>Chọn tệp .tachibk hoặc .proto.gz.</translation>
+        </message>
+        <message>
+            <source>Choose a .zip backup.</source>
+            <translation>Chọn bản sao lưu .zip.</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup</source>
+            <translation>Bản sao lưu truyện tranh và anime</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
+            <translation>Bản sao lưu truyện tranh và anime (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Comic backup (*.tachibk *.proto.gz)</source>
+            <translation>Bản sao lưu truyện tranh (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Downloaded chapters</source>
+            <translation>Chương đã tải xuống</translation>
+        </message>
+        <message>
+            <source>Export comics</source>
+            <translation>Xuất truyện tranh</translation>
+        </message>
+        <message>
+            <source>Novel backup</source>
+            <translation>Bản sao lưu tiểu thuyết</translation>
+        </message>
+        <message>
+            <source>Novel backup (*.zip)</source>
+            <translation>Bản sao lưu tiểu thuyết (*.zip)</translation>
+        </message>
+        <message>
+            <source>Save comics from extensions as a .tachibk file.</source>
+            <translation>Lưu truyện tranh từ tiện ích thành tệp .tachibk.</translation>
         </message>
     </context>
     <context>
@@ -3922,20 +3898,8 @@
             <translation>Xóa</translation>
         </message>
         <message>
-            <source>%1 in Mihon's folder</source>
-            <translation>%1 trong thư mục của Mihon</translation>
-        </message>
-        <message>
             <source>%1 chapters</source>
             <translation>%1 chương</translation>
-        </message>
-        <message>
-            <source>In Mihon's folder</source>
-            <translation>Trong thư mục của Mihon</translation>
-        </message>
-        <message>
-            <source>Stop reading these from Mihon's folder (the files stay)</source>
-            <translation>Ngừng đọc các chương này từ thư mục của Mihon (tệp vẫn còn)</translation>
         </message>
         <message>
             <source>Delete %1 downloads?</source>
@@ -3972,6 +3936,18 @@
         <message>
             <source>Delete all</source>
             <translation>Xóa tất cả</translation>
+        </message>
+        <message>
+            <source>%1 linked</source>
+            <translation>Đã liên kết %1</translation>
+        </message>
+        <message>
+            <source>Linked folder</source>
+            <translation>Thư mục đã liên kết</translation>
+        </message>
+        <message>
+            <source>Unlink downloads and keep the files</source>
+            <translation>Hủy liên kết bản tải xuống và giữ lại tệp</translation>
         </message>
     </context>
     <context>
@@ -4056,10 +4032,6 @@
             <translation>Thư viện tiện ích được hỗ trợ</translation>
         </message>
         <message>
-            <source>Mihon %1 · Aniyomi %2</source>
-            <translation>Mihon %1 · Aniyomi %2</translation>
-        </message>
-        <message>
             <source>This device</source>
             <translation>Thiết bị này</translation>
         </message>
@@ -4110,6 +4082,10 @@
         <message>
             <source>The end of extensions/host.log.</source>
             <translation>Phần cuối của extensions/host.log.</translation>
+        </message>
+        <message>
+            <source>Comics %1 · Anime %2</source>
+            <translation>Truyện tranh %1 · Anime %2</translation>
         </message>
     </context>
     <context>
@@ -6441,10 +6417,6 @@
             <translation>Danh sách của bạn</translation>
         </message>
         <message>
-            <source>Lists of your own sit beside Reading, Plan to read, On hold, Completed and Dropped, for comics, novels and anime. Mihon and LNReader backups bring theirs along. Long-press or right-click one in the library to change it there.</source>
-            <translation>Danh sách riêng của bạn nằm cạnh Đang đọc, Sẽ đọc, Tạm dừng, Đã xong và Bỏ dở, cho truyện tranh, tiểu thuyết và anime. Bản sao lưu Mihon và LNReader mang theo danh sách của chúng. Nhấn giữ hoặc nhấp chuột phải vào một danh sách trong thư viện để thay đổi.</translation>
-        </message>
-        <message>
             <source>Move up</source>
             <translation>Lên trên</translation>
         </message>
@@ -6479,10 +6451,6 @@
         <message>
             <source>The list a comic, novel or anime goes on when you add it to your library. Its page can still move it to another.</source>
             <translation>Danh sách mà truyện tranh, tiểu thuyết hoặc anime được đưa vào khi bạn thêm vào thư viện. Bạn vẫn có thể chuyển sang danh sách khác từ trang của nó.</translation>
-        </message>
-        <message>
-            <source>Rename, reorder or hide any list, and add your own. A hidden list's series stay on it and under All. Reading, Plan to read, On hold, Completed and Dropped keep their meaning for trackers and backups whatever they are called. Mihon and LNReader backups bring their lists along.</source>
-            <translation>Đổi tên, sắp xếp lại hoặc ẩn bất kỳ danh sách nào, và thêm danh sách riêng. Truyện của danh sách ẩn vẫn ở đó và trong Tất cả. Đọc, Dự định đọc, Tạm hoãn, Hoàn thành và Bỏ dở giữ nguyên ý nghĩa với trình theo dõi và bản sao lưu dù đặt tên gì. Bản sao lưu Mihon và LNReader mang theo danh sách.</translation>
         </message>
         <message>
             <source>Hidden from the library</source>
@@ -6531,6 +6499,10 @@
         <message>
             <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
             <translation>Kiểm tra tự động dựa theo mức độ ra chương của từng truyện, và xem mọi truyện ít nhất bốn tuần một lần. Kiểm tra thủ công sẽ xem tất cả.</translation>
+        </message>
+        <message>
+            <source>Rename, reorder or hide any list, and add your own. A hidden list's series stay on it and under All. Reading, Plan to read, On hold, Completed and Dropped keep their meaning for trackers and backups whatever they are called.</source>
+            <translation>Đổi tên, sắp xếp lại hoặc ẩn bất kỳ danh sách nào, và thêm danh sách riêng. Truyện của danh sách ẩn vẫn ở đó và trong Tất cả. Đọc, Dự định đọc, Tạm hoãn, Hoàn thành và Bỏ dở giữ nguyên ý nghĩa với trình theo dõi và bản sao lưu dù đặt tên gì.</translation>
         </message>
     </context>
     <context>
@@ -6811,51 +6783,39 @@
     <context>
         <name>MihonFolderPicker</name>
         <message>
-            <source>Looking through Mihon's downloads…</source>
-            <translation>Đang xem các bản tải của Mihon…</translation>
-        </message>
-        <message>
-            <source>Choose Mihon's storage folder, or the downloads folder in it. Its chapters then open offline from your library, with your progress. Nothing is copied.</source>
-            <translation>Chọn thư mục lưu trữ của Mihon, hoặc thư mục downloads bên trong. Các chương sẽ mở ngoại tuyến từ thư viện của bạn, kèm tiến độ. Không sao chép gì cả.</translation>
-        </message>
-        <message>
-            <source>%1 chapters of %2 series open offline from Mihon's folder</source>
-            <translation>%1 chương của %2 bộ mở ngoại tuyến từ thư mục của Mihon</translation>
-        </message>
-        <message>
             <source>%1 series not in your library are under On this device</source>
             <translation>%1 bộ không có trong thư viện nằm ở Trên thiết bị này</translation>
         </message>
         <message>
-            <source>Mihon's storage folder</source>
-            <translation>Thư mục lưu trữ của Mihon</translation>
+            <source>%1 chapters from %2 series available offline</source>
+            <translation>Có thể đọc ngoại tuyến %1 chương của %2 bộ</translation>
         </message>
         <message>
-            <source>No Mihon downloads in that folder. Choose the folder Mihon keeps its data in (Mihon: More → Settings → Data and storage → Storage location), or the downloads folder inside it.</source>
-            <translation>Không có bản tải Mihon trong thư mục đó. Chọn thư mục Mihon lưu dữ liệu (Mihon: Thêm → Cài đặt → Dữ liệu và bộ nhớ → Vị trí lưu trữ), hoặc thư mục downloads bên trong.</translation>
+            <source>Choose a storage or downloads folder to read chapters offline without copying them.</source>
+            <translation>Chọn thư mục lưu trữ hoặc tải xuống để đọc các chương ngoại tuyến mà không cần sao chép.</translation>
         </message>
         <message>
-            <source>%1 chapters of %2 series from Mihon now open offline</source>
-            <translation>%1 chương của %2 bộ từ Mihon giờ mở ngoại tuyến</translation>
+            <source>Downloads folder</source>
+            <translation>Thư mục tải xuống</translation>
         </message>
         <message>
-            <source>Mihon's downloads are under On this device. Import a Mihon backup to link them to your library.</source>
-            <translation>Bản tải của Mihon nằm ở Trên thiết bị này. Nhập bản sao lưu Mihon để liên kết chúng với thư viện.</translation>
+            <source>Import a backup to link these downloads to your library.</source>
+            <translation>Nhập bản sao lưu để liên kết các bản tải xuống này với thư viện.</translation>
+        </message>
+        <message>
+            <source>Looking through the folder…</source>
+            <translation>Đang xem thư mục…</translation>
+        </message>
+        <message>
+            <source>No compatible downloads found. Choose the storage folder or its downloads folder.</source>
+            <translation>Không tìm thấy bản tải xuống tương thích. Chọn thư mục lưu trữ hoặc thư mục tải xuống bên trong.</translation>
         </message>
     </context>
     <context>
         <name>MihonImportDialog</name>
         <message>
-            <source>Bring back everything from Mihon</source>
-            <translation>Mang mọi thứ về từ Mihon</translation>
-        </message>
-        <message>
             <source>%1 comics and %2 anime.</source>
             <translation>%1 truyện tranh và %2 anime.</translation>
-        </message>
-        <message>
-            <source>Your lists come along in Mihon's order: %1.</source>
-            <translation>Danh sách của bạn đến theo thứ tự trong Mihon: %1.</translation>
         </message>
         <message>
             <source>Repositories in the backup</source>
@@ -6944,6 +6904,22 @@
         <message>
             <source>Install the %1 extensions you had in %2</source>
             <translation>Cài %1 tiện ích mở rộng bạn có trong %2</translation>
+        </message>
+        <message>
+            <source>Downloaded chapters</source>
+            <translation>Chương đã tải xuống</translation>
+        </message>
+        <message>
+            <source>Install extensions</source>
+            <translation>Cài đặt tiện ích</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>Danh sách</translation>
+        </message>
+        <message>
+            <source>Restore library</source>
+            <translation>Khôi phục thư viện</translation>
         </message>
     </context>
     <context>
@@ -7979,10 +7955,6 @@
             <translation>Có liên kết kho?</translation>
         </message>
         <message>
-            <source>SCANCORE runs extensions made for Mihon and Tachiyomi. Paste a repository link and SCANCORE shows what it holds before adding anything. Extensions are other people&apos;s code, so you choose whether to trust each one.</source>
-            <translation>SCANCORE chạy các tiện ích làm cho Mihon và Tachiyomi. Dán liên kết kho và SCANCORE sẽ cho bạn xem bên trong có gì trước khi thêm. Tiện ích là mã của người khác, nên bạn tự quyết có tin cậy từng cái hay không.</translation>
-        </message>
-        <message>
             <source>Repository link</source>
             <translation>Liên kết kho</translation>
         </message>
@@ -8199,16 +8171,8 @@
             <translation>%1 bộ đang chờ được tìm thấy</translation>
         </message>
         <message>
-            <source>LNReader backup (*.zip)</source>
-            <translation>Bản sao lưu LNReader (*.zip)</translation>
-        </message>
-        <message>
             <source>All files (*)</source>
             <translation>Mọi tệp (*)</translation>
-        </message>
-        <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Bản sao lưu Mihon, Komikku, TachiyomiSY, Tachiyomi hoặc Aniyomi (*.tachibk *.proto.gz)</translation>
         </message>
         <message>
             <source>skip</source>
@@ -8293,10 +8257,6 @@
         <message>
             <source>From %1</source>
             <translation>Từ %1</translation>
-        </message>
-        <message>
-            <source>In LNReader: More → Backup → Create backup. Then choose the file here.</source>
-            <translation>Trong LNReader: Thêm → Sao lưu → Tạo bản sao lưu. Rồi chọn tệp ở đây.</translation>
         </message>
         <message>
             <source>In %1: More → Settings → Backup and restore → Create backup. Then choose the file here.</source>
@@ -8557,6 +8517,30 @@
         <message>
             <source>Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.</source>
             <translation>Nội dung đọc và xem đến từ tiện ích mở rộng. Dán liên kết kho tại đây, hoặc thêm sau ở trang Tiện ích mở rộng.</translation>
+        </message>
+        <message>
+            <source>Choose a .tachibk or .proto.gz file.</source>
+            <translation>Chọn tệp .tachibk hoặc .proto.gz.</translation>
+        </message>
+        <message>
+            <source>Choose a .zip backup.</source>
+            <translation>Chọn bản sao lưu .zip.</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup</source>
+            <translation>Bản sao lưu truyện tranh và anime</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
+            <translation>Bản sao lưu truyện tranh và anime (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Novel backup</source>
+            <translation>Bản sao lưu tiểu thuyết</translation>
+        </message>
+        <message>
+            <source>Novel backup (*.zip)</source>
+            <translation>Bản sao lưu tiểu thuyết (*.zip)</translation>
         </message>
     </context>
     <context>
@@ -11817,10 +11801,6 @@
             <translation>Tiện ích</translation>
         </message>
         <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>SCANCORE chạy các tiện ích Mihon, Tachiyomi, Aniyomi và LNReader từ các kho bạn thêm. Nó không có kho riêng.</translation>
-        </message>
-        <message>
             <source> installed from </source>
             <translation> đã cài từ </translation>
         </message>
@@ -12069,14 +12049,6 @@
             <translation>Mở</translation>
         </message>
         <message>
-            <source>Mihon's storage folder works too: the chapters it downloaded open from your library.</source>
-            <translation>Thư mục lưu trữ của Mihon cũng được: các chương đã tải mở từ thư viện của bạn.</translation>
-        </message>
-        <message>
-            <source>Mihon's downloads · </source>
-            <translation>Bản tải của Mihon · </translation>
-        </message>
-        <message>
             <source>Your servers</source>
             <translation>Máy chủ của bạn</translation>
         </message>
@@ -12115,14 +12087,6 @@
         <message>
             <source>Comics and books (*.cbz *.zip *.cbr *.rar *.cb7 *.7z *.pdf *.epub *.fb2 *.mobi *.azw3)</source>
             <translation>Truyện tranh và sách (*.cbz *.zip *.cbr *.rar *.cb7 *.7z *.pdf *.epub *.fb2 *.mobi *.azw3)</translation>
-        </message>
-        <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi, CloudStream and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>SCANCORE chạy các tiện ích Mihon, Tachiyomi, Aniyomi, CloudStream và LNReader từ các kho bạn thêm. Nó không có kho riêng.</translation>
-        </message>
-        <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>SCANCORE chạy các tiện ích Mihon, Tachiyomi, Aniyomi, CloudStream, Echo và LNReader từ các kho bạn thêm. Nó không có kho riêng.</translation>
         </message>
         <message>
             <source>Pin: it comes first</source>
@@ -12171,6 +12135,14 @@
         <message>
             <source>Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.</source>
             <translation>Tải một bản Python riêng và một trình thu thập (khoảng 400 MB) vào thư mục dữ liệu của ứng dụng.</translation>
+        </message>
+        <message>
+            <source>Choose a storage or downloads folder to read chapters offline without copying them.</source>
+            <translation>Chọn thư mục lưu trữ hoặc tải xuống để đọc các chương ngoại tuyến mà không cần sao chép.</translation>
+        </message>
+        <message>
+            <source>Linked folder</source>
+            <translation>Thư mục đã liên kết</translation>
         </message>
     </context>
     <context>

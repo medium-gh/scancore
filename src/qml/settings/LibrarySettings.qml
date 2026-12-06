@@ -91,7 +91,7 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Lists")
-        note: qsTr("Rename, reorder or hide any list, and add your own. A hidden list's series stay on it and under All. Reading, Plan to read, On hold, Completed and Dropped keep their meaning for trackers and backups whatever they are called. Mihon and LNReader backups bring their lists along.")
+        note: qsTr("Rename, reorder or hide any list, and add your own. A hidden list's series stay on it and under All. Reading, Plan to read, On hold, Completed and Dropped keep their meaning for trackers and backups whatever they are called.")
         // Mihon's default category.
         SettingRow {
             iconName: "bookmark-plus"

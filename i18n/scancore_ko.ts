@@ -657,10 +657,6 @@
             <translation>저장소 추가</translation>
         </message>
         <message>
-            <source>Paste the link from the repository&apos;s page. SCANCORE reads Mihon, Tachiyomi, Aniyomi and LNReader repositories.</source>
-            <translation>저장소 페이지의 링크를 붙여 넣으세요. SCANCORE는 Mihon, Tachiyomi, Aniyomi, LNReader 저장소를 읽습니다.</translation>
-        </message>
-        <message>
             <source>Repository link</source>
             <translation>저장소 링크</translation>
         </message>
@@ -725,10 +721,6 @@
             <translation>(%1/%2)</translation>
         </message>
         <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi and LNReader repositories.</source>
-            <translation>저장소 페이지의 링크, 또는 index, repo.json, 플러그인 목록 링크를 붙여 넣으세요. 여러 개를 한 번에 넣어도 돼요. SCANCORE는 Mihon, Tachiyomi, Aniyomi, LNReader 저장소를 읽을 수 있어요.</translation>
-        </message>
-        <message>
             <source>Skip</source>
             <translation>건너뛰기</translation>
         </message>
@@ -739,14 +731,6 @@
         <message>
             <source>music extensions</source>
             <translation>음악 확장</translation>
-        </message>
-        <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream and LNReader repositories, and CloudStream repository codes.</source>
-            <translation>저장소 페이지의 링크, 또는 index, repo.json, 플러그인 목록 링크를 붙여 넣으세요. 여러 개를 한 번에 넣어도 돼요. SCANCORE는 Mihon, Tachiyomi, Aniyomi, CloudStream, LNReader 저장소를 읽을 수 있어요. CloudStream 저장소 코드도 돼요.</translation>
-        </message>
-        <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader repositories, and CloudStream and Echo codes.</source>
-            <translation>저장소 페이지의 링크, 또는 index, repo.json, 플러그인 목록 링크를 붙여 넣으세요. 여러 개를 한 번에 넣어도 돼요. SCANCORE는 Mihon, Tachiyomi, Aniyomi, CloudStream, Echo, LNReader 저장소를 읽을 수 있어요. CloudStream과 Echo 코드도 돼요.</translation>
         </message>
         <message>
             <source>Paste a repository link, or several at once.</source>
@@ -3264,14 +3248,6 @@
             <translation>파일 선택</translation>
         </message>
         <message>
-            <source>Back up for Mihon</source>
-            <translation>Mihon용 백업</translation>
-        </message>
-        <message>
-            <source>Saves the comics you read from extensions as a .tachibk file Mihon or Tachiyomi can restore.</source>
-            <translation>확장 프로그램으로 읽는 만화를 Mihon이나 Tachiyomi에서 복원할 수 있는 .tachibk 파일로 저장합니다.</translation>
-        </message>
-        <message>
             <source>Save file</source>
             <translation>파일 저장</translation>
         </message>
@@ -3308,36 +3284,12 @@
             <translation>내보내기 페이지</translation>
         </message>
         <message>
-            <source>Mihon or Tachiyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Mihon 또는 Tachiyomi 백업 (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
             <source>All files (*)</source>
             <translation>모든 파일 (*)</translation>
         </message>
         <message>
-            <source>Mihon, Tachiyomi or Aniyomi backup</source>
-            <translation>Mihon, Tachiyomi 또는 Aniyomi 백업</translation>
-        </message>
-        <message>
             <source>A .tachibk file from More → Backup and restore. Series from an extension you have here come back exactly as they were.</source>
             <translation>더 보기 → 백업 및 복원에서 만든 .tachibk 파일입니다. 여기 있는 확장 프로그램의 시리즈는 그대로 돌아옵니다.</translation>
-        </message>
-        <message>
-            <source>LNReader backup</source>
-            <translation>LNReader 백업</translation>
-        </message>
-        <message>
-            <source>A backup .zip from LNReader&apos;s More → Backup. Novels from a plugin you have here come back exactly as they were.</source>
-            <translation>LNReader의 더 보기 → 백업에서 만든 .zip 파일입니다. 여기 있는 플러그인의 소설은 그대로 돌아옵니다.</translation>
-        </message>
-        <message>
-            <source>Mihon, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Mihon, Tachiyomi 또는 Aniyomi 백업 (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
-            <source>LNReader backup (*.zip)</source>
-            <translation>LNReader 백업 (*.zip)</translation>
         </message>
         <message>
             <source>Saved %1 series</source>
@@ -3472,26 +3424,6 @@
             <translation>저장한 검색 %1개는 다른 앱에 남습니다</translation>
         </message>
         <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup</source>
-            <translation>Mihon, Komikku, TachiyomiSY, Tachiyomi 또는 Aniyomi 백업</translation>
-        </message>
-        <message>
-            <source>A .tachibk file from More → Backup and restore (Komikku: More → Data and storage). Series from an extension you have here come back exactly as they were.</source>
-            <translation>더보기 → 백업 및 복원의 .tachibk 파일 (Komikku: 더보기 → 데이터 및 저장공간). 여기에 있는 확장 프로그램의 작품은 그대로 돌아옵니다.</translation>
-        </message>
-        <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Mihon, Komikku, TachiyomiSY, Tachiyomi 또는 Aniyomi 백업 (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
-            <source>%1 downloaded chapters read from Mihon's folder</source>
-            <translation>Mihon 폴더에서 읽는 다운로드한 챕터 %1개</translation>
-        </message>
-        <message>
-            <source>Chapters Mihon downloaded</source>
-            <translation>Mihon에서 다운로드한 챕터</translation>
-        </message>
-        <message>
             <source>Look again</source>
             <translation>다시 찾기</translation>
         </message>
@@ -3518,6 +3450,50 @@
         <message>
             <source>Show %1 more</source>
             <translation>%1개 더 보기</translation>
+        </message>
+        <message>
+            <source>%1 downloaded chapters linked</source>
+            <translation>다운로드한 화 %1개를 연결했습니다</translation>
+        </message>
+        <message>
+            <source>Choose a .tachibk or .proto.gz file.</source>
+            <translation>.tachibk 또는 .proto.gz 파일을 선택하세요.</translation>
+        </message>
+        <message>
+            <source>Choose a .zip backup.</source>
+            <translation>.zip 백업을 선택하세요.</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup</source>
+            <translation>만화 및 애니메이션 백업</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
+            <translation>만화 및 애니메이션 백업 (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Comic backup (*.tachibk *.proto.gz)</source>
+            <translation>만화 백업 (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Downloaded chapters</source>
+            <translation>다운로드한 챕터</translation>
+        </message>
+        <message>
+            <source>Export comics</source>
+            <translation>만화 내보내기</translation>
+        </message>
+        <message>
+            <source>Novel backup</source>
+            <translation>소설 백업</translation>
+        </message>
+        <message>
+            <source>Novel backup (*.zip)</source>
+            <translation>소설 백업 (*.zip)</translation>
+        </message>
+        <message>
+            <source>Save comics from extensions as a .tachibk file.</source>
+            <translation>확장 기능의 만화를 .tachibk 파일로 저장합니다.</translation>
         </message>
     </context>
     <context>
@@ -3922,20 +3898,8 @@
             <translation>지우기</translation>
         </message>
         <message>
-            <source>%1 in Mihon's folder</source>
-            <translation>Mihon 폴더에 %1개</translation>
-        </message>
-        <message>
             <source>%1 chapters</source>
             <translation>챕터 %1개</translation>
-        </message>
-        <message>
-            <source>In Mihon's folder</source>
-            <translation>Mihon 폴더에 있음</translation>
-        </message>
-        <message>
-            <source>Stop reading these from Mihon's folder (the files stay)</source>
-            <translation>Mihon 폴더에서 그만 읽기(파일은 남아요)</translation>
         </message>
         <message>
             <source>Delete %1 downloads?</source>
@@ -3972,6 +3936,18 @@
         <message>
             <source>Delete all</source>
             <translation>모두 삭제</translation>
+        </message>
+        <message>
+            <source>%1 linked</source>
+            <translation>%1개 연결됨</translation>
+        </message>
+        <message>
+            <source>Linked folder</source>
+            <translation>연결된 폴더</translation>
+        </message>
+        <message>
+            <source>Unlink downloads and keep the files</source>
+            <translation>다운로드 연결 해제 및 파일 유지</translation>
         </message>
     </context>
     <context>
@@ -4056,10 +4032,6 @@
             <translation>지원하는 확장 프로그램 라이브러리</translation>
         </message>
         <message>
-            <source>Mihon %1 · Aniyomi %2</source>
-            <translation>Mihon %1 · Aniyomi %2</translation>
-        </message>
-        <message>
             <source>This device</source>
             <translation>이 기기</translation>
         </message>
@@ -4110,6 +4082,10 @@
         <message>
             <source>The end of extensions/host.log.</source>
             <translation>extensions/host.log의 끝부분.</translation>
+        </message>
+        <message>
+            <source>Comics %1 · Anime %2</source>
+            <translation>만화 %1 · 애니메이션 %2</translation>
         </message>
     </context>
     <context>
@@ -6441,10 +6417,6 @@
             <translation>내 목록</translation>
         </message>
         <message>
-            <source>Lists of your own sit beside Reading, Plan to read, On hold, Completed and Dropped, for comics, novels and anime. Mihon and LNReader backups bring theirs along. Long-press or right-click one in the library to change it there.</source>
-            <translation>나만의 목록은 읽는 중, 읽을 예정, 보류, 완료, 중단과 함께 만화, 소설, 애니메이션에 쓸 수 있습니다. Mihon과 LNReader 백업은 자체 목록도 가져옵니다. 라이브러리에서 목록을 길게 누르거나 마우스 오른쪽 버튼으로 클릭해 바꿀 수 있습니다.</translation>
-        </message>
-        <message>
             <source>Move up</source>
             <translation>위로 이동</translation>
         </message>
@@ -6479,10 +6451,6 @@
         <message>
             <source>The list a comic, novel or anime goes on when you add it to your library. Its page can still move it to another.</source>
             <translation>만화, 소설, 애니메이션을 라이브러리에 추가할 때 들어가는 목록입니다. 작품 페이지에서 다른 목록으로 옮길 수도 있습니다.</translation>
-        </message>
-        <message>
-            <source>Rename, reorder or hide any list, and add your own. A hidden list's series stay on it and under All. Reading, Plan to read, On hold, Completed and Dropped keep their meaning for trackers and backups whatever they are called. Mihon and LNReader backups bring their lists along.</source>
-            <translation>모든 목록의 이름을 바꾸거나 순서를 바꾸거나 숨길 수 있고, 직접 목록을 추가할 수 있습니다. 숨긴 목록의 작품은 그 목록과 전체에 그대로 있습니다. 읽기, 읽을 예정, 보류, 완료, 중단은 이름이 무엇이든 트래커와 백업에서 같은 의미를 유지합니다. Mihon과 LNReader 백업은 목록도 함께 가져옵니다.</translation>
         </message>
         <message>
             <source>Hidden from the library</source>
@@ -6531,6 +6499,10 @@
         <message>
             <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
             <translation>자동 확인은 작품마다 연재 주기에 맞추고, 모든 작품을 최소 4주에 한 번은 확인해요. 직접 확인하면 모두 확인해요.</translation>
+        </message>
+        <message>
+            <source>Rename, reorder or hide any list, and add your own. A hidden list's series stay on it and under All. Reading, Plan to read, On hold, Completed and Dropped keep their meaning for trackers and backups whatever they are called.</source>
+            <translation>모든 목록의 이름을 바꾸거나 순서를 바꾸거나 숨길 수 있고, 직접 목록을 추가할 수 있습니다. 숨긴 목록의 작품은 그 목록과 전체에 그대로 있습니다. 읽기, 읽을 예정, 보류, 완료, 중단은 이름이 무엇이든 트래커와 백업에서 같은 의미를 유지합니다.</translation>
         </message>
     </context>
     <context>
@@ -6811,51 +6783,39 @@
     <context>
         <name>MihonFolderPicker</name>
         <message>
-            <source>Looking through Mihon's downloads…</source>
-            <translation>Mihon 다운로드를 살펴보는 중…</translation>
-        </message>
-        <message>
-            <source>Choose Mihon's storage folder, or the downloads folder in it. Its chapters then open offline from your library, with your progress. Nothing is copied.</source>
-            <translation>Mihon의 저장 폴더나 그 안의 downloads 폴더를 고르세요. 그러면 챕터가 라이브러리에서 진행 상황과 함께 오프라인으로 열려요. 아무것도 복사하지 않아요.</translation>
-        </message>
-        <message>
-            <source>%1 chapters of %2 series open offline from Mihon's folder</source>
-            <translation>%2개 시리즈 %1개 챕터를 Mihon 폴더에서 오프라인으로 열 수 있어요</translation>
-        </message>
-        <message>
             <source>%1 series not in your library are under On this device</source>
             <translation>라이브러리에 없는 시리즈 %1개는 이 기기에 있어요</translation>
         </message>
         <message>
-            <source>Mihon's storage folder</source>
-            <translation>Mihon 저장 폴더</translation>
+            <source>%1 chapters from %2 series available offline</source>
+            <translation>%2개 시리즈의 %1개 장을 오프라인에서 볼 수 있습니다</translation>
         </message>
         <message>
-            <source>No Mihon downloads in that folder. Choose the folder Mihon keeps its data in (Mihon: More → Settings → Data and storage → Storage location), or the downloads folder inside it.</source>
-            <translation>그 폴더에 Mihon 다운로드가 없어요. Mihon이 데이터를 두는 폴더(Mihon: 더 보기 → 설정 → 데이터 및 저장소 → 저장 위치)나 그 안의 downloads 폴더를 고르세요.</translation>
+            <source>Choose a storage or downloads folder to read chapters offline without copying them.</source>
+            <translation>저장 폴더나 다운로드 폴더를 선택하면 복사하지 않고 오프라인에서 볼 수 있습니다.</translation>
         </message>
         <message>
-            <source>%1 chapters of %2 series from Mihon now open offline</source>
-            <translation>Mihon의 %2개 시리즈 %1개 챕터를 이제 오프라인으로 열 수 있어요</translation>
+            <source>Downloads folder</source>
+            <translation>다운로드 폴더</translation>
         </message>
         <message>
-            <source>Mihon's downloads are under On this device. Import a Mihon backup to link them to your library.</source>
-            <translation>Mihon 다운로드는 이 기기에 있어요. Mihon 백업을 가져오면 라이브러리와 연결돼요.</translation>
+            <source>Import a backup to link these downloads to your library.</source>
+            <translation>백업을 가져와 이 다운로드를 라이브러리에 연결하세요.</translation>
+        </message>
+        <message>
+            <source>Looking through the folder…</source>
+            <translation>폴더를 살펴보는 중…</translation>
+        </message>
+        <message>
+            <source>No compatible downloads found. Choose the storage folder or its downloads folder.</source>
+            <translation>호환되는 다운로드가 없습니다. 저장 폴더 또는 그 안의 다운로드 폴더를 선택하세요.</translation>
         </message>
     </context>
     <context>
         <name>MihonImportDialog</name>
         <message>
-            <source>Bring back everything from Mihon</source>
-            <translation>Mihon에서 모두 가져오기</translation>
-        </message>
-        <message>
             <source>%1 comics and %2 anime.</source>
             <translation>만화 %1개와 애니 %2개.</translation>
-        </message>
-        <message>
-            <source>Your lists come along in Mihon's order: %1.</source>
-            <translation>목록은 Mihon 순서대로 옵니다: %1.</translation>
         </message>
         <message>
             <source>Repositories in the backup</source>
@@ -6944,6 +6904,22 @@
         <message>
             <source>Install the %1 extensions you had in %2</source>
             <translation>%2에 있던 확장 프로그램 %1개 설치</translation>
+        </message>
+        <message>
+            <source>Downloaded chapters</source>
+            <translation>다운로드한 챕터</translation>
+        </message>
+        <message>
+            <source>Install extensions</source>
+            <translation>확장 기능 설치</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>목록</translation>
+        </message>
+        <message>
+            <source>Restore library</source>
+            <translation>라이브러리 복원</translation>
         </message>
     </context>
     <context>
@@ -7979,10 +7955,6 @@
             <translation>저장소 링크가 있나요?</translation>
         </message>
         <message>
-            <source>SCANCORE runs extensions made for Mihon and Tachiyomi. Paste a repository link and SCANCORE shows what it holds before adding anything. Extensions are other people&apos;s code, so you choose whether to trust each one.</source>
-            <translation>SCANCORE는 Mihon과 Tachiyomi용 확장 프로그램을 실행합니다. 저장소 링크를 붙여 넣으면 무엇이 있는지 먼저 보여 줍니다. 확장 프로그램은 다른 사람의 코드이므로 각각 신뢰할지 직접 고르세요.</translation>
-        </message>
-        <message>
             <source>Repository link</source>
             <translation>저장소 링크</translation>
         </message>
@@ -8199,16 +8171,8 @@
             <translation>%1개가 찾아지기를 기다립니다</translation>
         </message>
         <message>
-            <source>LNReader backup (*.zip)</source>
-            <translation>LNReader 백업 (*.zip)</translation>
-        </message>
-        <message>
             <source>All files (*)</source>
             <translation>모든 파일 (*)</translation>
-        </message>
-        <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Mihon, Komikku, TachiyomiSY, Tachiyomi 또는 Aniyomi 백업 (*.tachibk *.proto.gz)</translation>
         </message>
         <message>
             <source>skip</source>
@@ -8293,10 +8257,6 @@
         <message>
             <source>From %1</source>
             <translation>%1에서</translation>
-        </message>
-        <message>
-            <source>In LNReader: More → Backup → Create backup. Then choose the file here.</source>
-            <translation>LNReader에서: 더보기 → 백업 → 백업 만들기. 그다음 여기서 파일을 선택하세요.</translation>
         </message>
         <message>
             <source>In %1: More → Settings → Backup and restore → Create backup. Then choose the file here.</source>
@@ -8557,6 +8517,30 @@
         <message>
             <source>Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.</source>
             <translation>읽고 보는 콘텐츠는 확장 프로그램에서 옵니다. 여기에 저장소 링크를 붙여 넣거나 나중에 확장 프로그램 페이지에서 추가하세요.</translation>
+        </message>
+        <message>
+            <source>Choose a .tachibk or .proto.gz file.</source>
+            <translation>.tachibk 또는 .proto.gz 파일을 선택하세요.</translation>
+        </message>
+        <message>
+            <source>Choose a .zip backup.</source>
+            <translation>.zip 백업을 선택하세요.</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup</source>
+            <translation>만화 및 애니메이션 백업</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
+            <translation>만화 및 애니메이션 백업 (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Novel backup</source>
+            <translation>소설 백업</translation>
+        </message>
+        <message>
+            <source>Novel backup (*.zip)</source>
+            <translation>소설 백업 (*.zip)</translation>
         </message>
     </context>
     <context>
@@ -11817,10 +11801,6 @@
             <translation>확장 프로그램</translation>
         </message>
         <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>SCANCORE는 추가한 저장소의 Mihon, Tachiyomi, Aniyomi, LNReader 확장 프로그램을 실행합니다. 자체 저장소는 없습니다.</translation>
-        </message>
-        <message>
             <source> installed from </source>
             <translation>개 설치됨 · 출처: </translation>
         </message>
@@ -12069,14 +12049,6 @@
             <translation>열기</translation>
         </message>
         <message>
-            <source>Mihon's storage folder works too: the chapters it downloaded open from your library.</source>
-            <translation>Mihon 저장 폴더도 돼요: 다운로드한 챕터가 라이브러리에서 열려요.</translation>
-        </message>
-        <message>
-            <source>Mihon's downloads · </source>
-            <translation>Mihon 다운로드 · </translation>
-        </message>
-        <message>
             <source>Your servers</source>
             <translation>내 서버</translation>
         </message>
@@ -12115,14 +12087,6 @@
         <message>
             <source>Comics and books (*.cbz *.zip *.cbr *.rar *.cb7 *.7z *.pdf *.epub *.fb2 *.mobi *.azw3)</source>
             <translation>만화와 책 (*.cbz *.zip *.cbr *.rar *.cb7 *.7z *.pdf *.epub *.fb2 *.mobi *.azw3)</translation>
-        </message>
-        <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi, CloudStream and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>SCANCORE는 추가한 저장소의 Mihon, Tachiyomi, Aniyomi, CloudStream, LNReader 확장 프로그램을 실행합니다. 자체 저장소는 없습니다.</translation>
-        </message>
-        <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>SCANCORE는 추가한 저장소의 Mihon, Tachiyomi, Aniyomi, CloudStream, Echo, LNReader 확장 프로그램을 실행합니다. 자체 저장소는 없습니다.</translation>
         </message>
         <message>
             <source>Pin: it comes first</source>
@@ -12171,6 +12135,14 @@
         <message>
             <source>Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.</source>
             <translation>Python 전용 사본과 크롤러(약 400MB)를 앱 데이터 폴더에 다운로드합니다.</translation>
+        </message>
+        <message>
+            <source>Choose a storage or downloads folder to read chapters offline without copying them.</source>
+            <translation>저장 폴더나 다운로드 폴더를 선택하면 복사하지 않고 오프라인에서 볼 수 있습니다.</translation>
+        </message>
+        <message>
+            <source>Linked folder</source>
+            <translation>연결된 폴더</translation>
         </message>
     </context>
     <context>

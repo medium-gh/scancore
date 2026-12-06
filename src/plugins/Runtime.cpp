@@ -655,7 +655,7 @@ void Engine::load() {
     const auto needs = music ? QStringList{QStringLiteral("searchSongs"), QStringLiteral("streamOf")} : QStringList{QStringLiteral("parseNovel")};
     for (const auto &method : needs)
         if (!m_instance.isObject() || !m_instance.property(method).isCallable())
-            throw Error(music ? QStringLiteral("That file is not a SCANCORE music plugin.") : QStringLiteral("That file is not an LNReader plugin."), 501);
+            throw Error(music ? QStringLiteral("That file is not a SCANCORE music plugin.") : QStringLiteral("Choose a compatible novel plugin."), 501);
     m_loaded = true;
 }
 

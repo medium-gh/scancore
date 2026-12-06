@@ -657,10 +657,6 @@
             <translation>Tambahkan repositori</translation>
         </message>
         <message>
-            <source>Paste the link from the repository&apos;s page. SCANCORE reads Mihon, Tachiyomi, Aniyomi and LNReader repositories.</source>
-            <translation>Tempel tautan dari halaman repositori. SCANCORE membaca repositori Mihon, Tachiyomi, Aniyomi, dan LNReader.</translation>
-        </message>
-        <message>
             <source>Repository link</source>
             <translation>Tautan repositori</translation>
         </message>
@@ -725,10 +721,6 @@
             <translation>(%1 dari %2)</translation>
         </message>
         <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi and LNReader repositories.</source>
-            <translation>Tempel tautan dari halaman repositori, atau tautan ke index, repo.json, atau daftar pluginnya; beberapa sekaligus juga bisa. SCANCORE membaca repositori Mihon, Tachiyomi, Aniyomi, dan LNReader.</translation>
-        </message>
-        <message>
             <source>Skip</source>
             <translation>Lewati</translation>
         </message>
@@ -739,14 +731,6 @@
         <message>
             <source>music extensions</source>
             <translation>ekstensi musik</translation>
-        </message>
-        <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream and LNReader repositories, and CloudStream repository codes.</source>
-            <translation>Tempel tautan dari halaman repositori, atau tautan ke index, repo.json, atau daftar pluginnya; beberapa sekaligus juga bisa. SCANCORE membaca repositori Mihon, Tachiyomi, Aniyomi, CloudStream, dan LNReader. Kode repositori CloudStream juga bisa.</translation>
-        </message>
-        <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader repositories, and CloudStream and Echo codes.</source>
-            <translation>Tempel tautan dari halaman repositori, atau tautan ke index, repo.json, atau daftar pluginnya; beberapa sekaligus juga bisa. SCANCORE membaca repositori Mihon, Tachiyomi, Aniyomi, CloudStream, Echo, dan LNReader. Kode CloudStream dan Echo juga bisa.</translation>
         </message>
         <message>
             <source>Paste a repository link, or several at once.</source>
@@ -3264,14 +3248,6 @@
             <translation>Pilih file</translation>
         </message>
         <message>
-            <source>Back up for Mihon</source>
-            <translation>Cadangan untuk Mihon</translation>
-        </message>
-        <message>
-            <source>Saves the comics you read from extensions as a .tachibk file Mihon or Tachiyomi can restore.</source>
-            <translation>Menyimpan komik yang kamu baca dari ekstensi sebagai file .tachibk yang bisa dipulihkan Mihon atau Tachiyomi.</translation>
-        </message>
-        <message>
             <source>Save file</source>
             <translation>Simpan file</translation>
         </message>
@@ -3308,36 +3284,12 @@
             <translation>Halaman ekspor</translation>
         </message>
         <message>
-            <source>Mihon or Tachiyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Cadangan Mihon atau Tachiyomi (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
             <source>All files (*)</source>
             <translation>Semua file (*)</translation>
         </message>
         <message>
-            <source>Mihon, Tachiyomi or Aniyomi backup</source>
-            <translation>Cadangan Mihon, Tachiyomi, atau Aniyomi</translation>
-        </message>
-        <message>
             <source>A .tachibk file from More → Backup and restore. Series from an extension you have here come back exactly as they were.</source>
             <translation>File .tachibk dari Lainnya → Cadangkan dan pulihkan. Seri dari ekstensi yang Anda miliki di sini kembali persis seperti semula.</translation>
-        </message>
-        <message>
-            <source>LNReader backup</source>
-            <translation>Cadangan LNReader</translation>
-        </message>
-        <message>
-            <source>A backup .zip from LNReader&apos;s More → Backup. Novels from a plugin you have here come back exactly as they were.</source>
-            <translation>File cadangan .zip dari Lainnya → Cadangkan di LNReader. Novel dari plugin yang Anda miliki di sini kembali persis seperti semula.</translation>
-        </message>
-        <message>
-            <source>Mihon, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Cadangan Mihon, Tachiyomi, atau Aniyomi (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
-            <source>LNReader backup (*.zip)</source>
-            <translation>Cadangan LNReader (*.zip)</translation>
         </message>
         <message>
             <source>Saved %1 series</source>
@@ -3472,26 +3424,6 @@
             <translation>%1 pencarian tersimpan tetap di aplikasi lain</translation>
         </message>
         <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup</source>
-            <translation>Cadangan Mihon, Komikku, TachiyomiSY, Tachiyomi atau Aniyomi</translation>
-        </message>
-        <message>
-            <source>A .tachibk file from More → Backup and restore (Komikku: More → Data and storage). Series from an extension you have here come back exactly as they were.</source>
-            <translation>File .tachibk dari Lainnya → Cadangkan dan pulihkan (Komikku: Lainnya → Data dan penyimpanan). Seri dari ekstensi yang kamu punya di sini kembali persis seperti semula.</translation>
-        </message>
-        <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Cadangan Mihon, Komikku, TachiyomiSY, Tachiyomi atau Aniyomi (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
-            <source>%1 downloaded chapters read from Mihon's folder</source>
-            <translation>%1 bab unduhan dibaca dari folder Mihon</translation>
-        </message>
-        <message>
-            <source>Chapters Mihon downloaded</source>
-            <translation>Bab yang diunduh di Mihon</translation>
-        </message>
-        <message>
             <source>Look again</source>
             <translation>Cari lagi</translation>
         </message>
@@ -3518,6 +3450,50 @@
         <message>
             <source>Show %1 more</source>
             <translation>Tampilkan %1 lagi</translation>
+        </message>
+        <message>
+            <source>%1 downloaded chapters linked</source>
+            <translation>%1 bab unduhan ditautkan</translation>
+        </message>
+        <message>
+            <source>Choose a .tachibk or .proto.gz file.</source>
+            <translation>Pilih berkas .tachibk atau .proto.gz.</translation>
+        </message>
+        <message>
+            <source>Choose a .zip backup.</source>
+            <translation>Pilih cadangan .zip.</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup</source>
+            <translation>Cadangan komik dan anime</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
+            <translation>Cadangan komik dan anime (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Comic backup (*.tachibk *.proto.gz)</source>
+            <translation>Cadangan komik (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Downloaded chapters</source>
+            <translation>Bab yang diunduh</translation>
+        </message>
+        <message>
+            <source>Export comics</source>
+            <translation>Ekspor komik</translation>
+        </message>
+        <message>
+            <source>Novel backup</source>
+            <translation>Cadangan novel</translation>
+        </message>
+        <message>
+            <source>Novel backup (*.zip)</source>
+            <translation>Cadangan novel (*.zip)</translation>
+        </message>
+        <message>
+            <source>Save comics from extensions as a .tachibk file.</source>
+            <translation>Simpan komik dari ekstensi sebagai berkas .tachibk.</translation>
         </message>
     </context>
     <context>
@@ -3922,20 +3898,8 @@
             <translation>Hapus</translation>
         </message>
         <message>
-            <source>%1 in Mihon's folder</source>
-            <translation>%1 di folder Mihon</translation>
-        </message>
-        <message>
             <source>%1 chapters</source>
             <translation>%1 bab</translation>
-        </message>
-        <message>
-            <source>In Mihon's folder</source>
-            <translation>Di folder Mihon</translation>
-        </message>
-        <message>
-            <source>Stop reading these from Mihon's folder (the files stay)</source>
-            <translation>Berhenti membaca ini dari folder Mihon (berkasnya tetap ada)</translation>
         </message>
         <message>
             <source>Delete %1 downloads?</source>
@@ -3972,6 +3936,18 @@
         <message>
             <source>Delete all</source>
             <translation>Hapus semua</translation>
+        </message>
+        <message>
+            <source>%1 linked</source>
+            <translation>%1 tertaut</translation>
+        </message>
+        <message>
+            <source>Linked folder</source>
+            <translation>Folder tertaut</translation>
+        </message>
+        <message>
+            <source>Unlink downloads and keep the files</source>
+            <translation>Lepas tautan unduhan dan simpan berkasnya</translation>
         </message>
     </context>
     <context>
@@ -4056,10 +4032,6 @@
             <translation>Pustaka ekstensi yang didukung</translation>
         </message>
         <message>
-            <source>Mihon %1 · Aniyomi %2</source>
-            <translation>Mihon %1 · Aniyomi %2</translation>
-        </message>
-        <message>
             <source>This device</source>
             <translation>Perangkat ini</translation>
         </message>
@@ -4110,6 +4082,10 @@
         <message>
             <source>The end of extensions/host.log.</source>
             <translation>Akhir extensions/host.log.</translation>
+        </message>
+        <message>
+            <source>Comics %1 · Anime %2</source>
+            <translation>Komik %1 · Anime %2</translation>
         </message>
     </context>
     <context>
@@ -6441,10 +6417,6 @@
             <translation>Daftar Anda</translation>
         </message>
         <message>
-            <source>Lists of your own sit beside Reading, Plan to read, On hold, Completed and Dropped, for comics, novels and anime. Mihon and LNReader backups bring theirs along. Long-press or right-click one in the library to change it there.</source>
-            <translation>Daftar Anda sendiri ada di samping Dibaca, Rencana dibaca, Ditunda, Selesai, dan Dihentikan, untuk komik, novel, dan anime. Cadangan Mihon dan LNReader membawa daftarnya. Tekan lama atau klik kanan salah satunya di pustaka untuk mengubahnya.</translation>
-        </message>
-        <message>
             <source>Move up</source>
             <translation>Naikkan</translation>
         </message>
@@ -6479,10 +6451,6 @@
         <message>
             <source>The list a comic, novel or anime goes on when you add it to your library. Its page can still move it to another.</source>
             <translation>Daftar tempat komik, novel, atau anime masuk saat kamu menambahkannya ke perpustakaan. Halamannya tetap bisa memindahkannya ke daftar lain.</translation>
-        </message>
-        <message>
-            <source>Rename, reorder or hide any list, and add your own. A hidden list's series stay on it and under All. Reading, Plan to read, On hold, Completed and Dropped keep their meaning for trackers and backups whatever they are called. Mihon and LNReader backups bring their lists along.</source>
-            <translation>Ganti nama, urutkan ulang, atau sembunyikan daftar mana pun, dan tambahkan milikmu sendiri. Seri dari daftar tersembunyi tetap di sana dan di Semua. Membaca, Rencana dibaca, Ditunda, Selesai, dan Dihentikan tetap bermakna sama untuk pelacak dan cadangan, apa pun namanya. Cadangan Mihon dan LNReader membawa daftarnya.</translation>
         </message>
         <message>
             <source>Hidden from the library</source>
@@ -6531,6 +6499,10 @@
         <message>
             <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
             <translation>Pemeriksaan otomatis mengikuti seberapa sering tiap seri rilis, dan memeriksa setiap seri setidaknya setiap empat minggu. Memeriksa manual akan melihat semuanya.</translation>
+        </message>
+        <message>
+            <source>Rename, reorder or hide any list, and add your own. A hidden list's series stay on it and under All. Reading, Plan to read, On hold, Completed and Dropped keep their meaning for trackers and backups whatever they are called.</source>
+            <translation>Ganti nama, urutkan ulang, atau sembunyikan daftar mana pun, dan tambahkan milikmu sendiri. Seri dari daftar tersembunyi tetap di sana dan di Semua. Membaca, Rencana dibaca, Ditunda, Selesai, dan Dihentikan tetap bermakna sama untuk pelacak dan cadangan, apa pun namanya.</translation>
         </message>
     </context>
     <context>
@@ -6811,51 +6783,39 @@
     <context>
         <name>MihonFolderPicker</name>
         <message>
-            <source>Looking through Mihon's downloads…</source>
-            <translation>Memeriksa unduhan Mihon…</translation>
-        </message>
-        <message>
-            <source>Choose Mihon's storage folder, or the downloads folder in it. Its chapters then open offline from your library, with your progress. Nothing is copied.</source>
-            <translation>Pilih folder penyimpanan Mihon, atau folder unduhan di dalamnya. Babnya lalu terbuka offline dari pustakamu, dengan progresmu. Tidak ada yang disalin.</translation>
-        </message>
-        <message>
-            <source>%1 chapters of %2 series open offline from Mihon's folder</source>
-            <translation>%1 bab dari %2 seri terbuka offline dari folder Mihon</translation>
-        </message>
-        <message>
             <source>%1 series not in your library are under On this device</source>
             <translation>%1 seri yang tidak ada di pustakamu ada di Di perangkat ini</translation>
         </message>
         <message>
-            <source>Mihon's storage folder</source>
-            <translation>Folder penyimpanan Mihon</translation>
+            <source>%1 chapters from %2 series available offline</source>
+            <translation>%1 bab dari %2 seri tersedia luring</translation>
         </message>
         <message>
-            <source>No Mihon downloads in that folder. Choose the folder Mihon keeps its data in (Mihon: More → Settings → Data and storage → Storage location), or the downloads folder inside it.</source>
-            <translation>Tidak ada unduhan Mihon di folder itu. Pilih folder tempat Mihon menyimpan datanya (Mihon: Lainnya → Setelan → Data dan penyimpanan → Lokasi penyimpanan), atau folder unduhan di dalamnya.</translation>
+            <source>Choose a storage or downloads folder to read chapters offline without copying them.</source>
+            <translation>Pilih folder penyimpanan atau unduhan untuk membaca bab secara luring tanpa menyalinnya.</translation>
         </message>
         <message>
-            <source>%1 chapters of %2 series from Mihon now open offline</source>
-            <translation>%1 bab dari %2 seri dari Mihon kini terbuka offline</translation>
+            <source>Downloads folder</source>
+            <translation>Folder unduhan</translation>
         </message>
         <message>
-            <source>Mihon's downloads are under On this device. Import a Mihon backup to link them to your library.</source>
-            <translation>Unduhan Mihon ada di Di perangkat ini. Impor cadangan Mihon untuk menautkannya ke pustakamu.</translation>
+            <source>Import a backup to link these downloads to your library.</source>
+            <translation>Impor cadangan untuk menautkan unduhan ini ke pustaka Anda.</translation>
+        </message>
+        <message>
+            <source>Looking through the folder…</source>
+            <translation>Memeriksa folder…</translation>
+        </message>
+        <message>
+            <source>No compatible downloads found. Choose the storage folder or its downloads folder.</source>
+            <translation>Tidak ada unduhan yang cocok. Pilih folder penyimpanan atau folder unduhan di dalamnya.</translation>
         </message>
     </context>
     <context>
         <name>MihonImportDialog</name>
         <message>
-            <source>Bring back everything from Mihon</source>
-            <translation>Bawa kembali semuanya dari Mihon</translation>
-        </message>
-        <message>
             <source>%1 comics and %2 anime.</source>
             <translation>%1 komik dan %2 anime.</translation>
-        </message>
-        <message>
-            <source>Your lists come along in Mihon's order: %1.</source>
-            <translation>Daftarmu ikut dalam urutan Mihon: %1.</translation>
         </message>
         <message>
             <source>Repositories in the backup</source>
@@ -6944,6 +6904,22 @@
         <message>
             <source>Install the %1 extensions you had in %2</source>
             <translation>Pasang %1 ekstensi yang Anda punya di %2</translation>
+        </message>
+        <message>
+            <source>Downloaded chapters</source>
+            <translation>Bab yang diunduh</translation>
+        </message>
+        <message>
+            <source>Install extensions</source>
+            <translation>Pasang ekstensi</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>Daftar</translation>
+        </message>
+        <message>
+            <source>Restore library</source>
+            <translation>Pulihkan pustaka</translation>
         </message>
     </context>
     <context>
@@ -7991,10 +7967,6 @@
             <translation>Punya tautan repositori?</translation>
         </message>
         <message>
-            <source>SCANCORE runs extensions made for Mihon and Tachiyomi. Paste a repository link and SCANCORE shows what it holds before adding anything. Extensions are other people&apos;s code, so you choose whether to trust each one.</source>
-            <translation>SCANCORE menjalankan ekstensi yang dibuat untuk Mihon dan Tachiyomi. Tempel tautan repositori dan SCANCORE menampilkan isinya sebelum menambahkan apa pun. Ekstensi adalah kode buatan orang lain, jadi Anda yang memutuskan apakah memercayai masing-masing.</translation>
-        </message>
-        <message>
             <source>Repository link</source>
             <translation>Tautan repositori</translation>
         </message>
@@ -8199,16 +8171,8 @@
             <translation>%1 menunggu ditemukan</translation>
         </message>
         <message>
-            <source>LNReader backup (*.zip)</source>
-            <translation>Cadangan LNReader (*.zip)</translation>
-        </message>
-        <message>
             <source>All files (*)</source>
             <translation>Semua file (*)</translation>
-        </message>
-        <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Cadangan Mihon, Komikku, TachiyomiSY, Tachiyomi atau Aniyomi (*.tachibk *.proto.gz)</translation>
         </message>
         <message>
             <source>skip</source>
@@ -8293,10 +8257,6 @@
         <message>
             <source>From %1</source>
             <translation>Dari %1</translation>
-        </message>
-        <message>
-            <source>In LNReader: More → Backup → Create backup. Then choose the file here.</source>
-            <translation>Di LNReader: Lainnya → Cadangan → Buat cadangan. Lalu pilih filenya di sini.</translation>
         </message>
         <message>
             <source>In %1: More → Settings → Backup and restore → Create backup. Then choose the file here.</source>
@@ -8557,6 +8517,30 @@
         <message>
             <source>Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.</source>
             <translation>Membaca dan menonton berasal dari ekstensi. Tempel tautan repositori di sini, atau tambahkan nanti di halaman Ekstensi.</translation>
+        </message>
+        <message>
+            <source>Choose a .tachibk or .proto.gz file.</source>
+            <translation>Pilih berkas .tachibk atau .proto.gz.</translation>
+        </message>
+        <message>
+            <source>Choose a .zip backup.</source>
+            <translation>Pilih cadangan .zip.</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup</source>
+            <translation>Cadangan komik dan anime</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
+            <translation>Cadangan komik dan anime (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Novel backup</source>
+            <translation>Cadangan novel</translation>
+        </message>
+        <message>
+            <source>Novel backup (*.zip)</source>
+            <translation>Cadangan novel (*.zip)</translation>
         </message>
     </context>
     <context>
@@ -11813,10 +11797,6 @@
             <translation>Buka situs</translation>
         </message>
         <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>SCANCORE menjalankan ekstensi Mihon, Tachiyomi, Aniyomi, dan LNReader dari repositori yang Anda tambahkan. SCANCORE tidak punya repositori sendiri.</translation>
-        </message>
-        <message>
             <source> installed from </source>
             <translation> terpasang dari </translation>
         </message>
@@ -12069,14 +12049,6 @@
             <translation>Buka</translation>
         </message>
         <message>
-            <source>Mihon's storage folder works too: the chapters it downloaded open from your library.</source>
-            <translation>Folder penyimpanan Mihon juga bisa: bab yang diunduhnya terbuka dari pustakamu.</translation>
-        </message>
-        <message>
-            <source>Mihon's downloads · </source>
-            <translation>Unduhan Mihon · </translation>
-        </message>
-        <message>
             <source>Your servers</source>
             <translation>Server Anda</translation>
         </message>
@@ -12115,14 +12087,6 @@
         <message>
             <source>Comics and books (*.cbz *.zip *.cbr *.rar *.cb7 *.7z *.pdf *.epub *.fb2 *.mobi *.azw3)</source>
             <translation>Komik dan buku (*.cbz *.zip *.cbr *.rar *.cb7 *.7z *.pdf *.epub *.fb2 *.mobi *.azw3)</translation>
-        </message>
-        <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi, CloudStream and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>SCANCORE menjalankan ekstensi Mihon, Tachiyomi, Aniyomi, CloudStream, dan LNReader dari repositori yang Anda tambahkan. SCANCORE tidak punya repositori sendiri.</translation>
-        </message>
-        <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>SCANCORE menjalankan ekstensi Mihon, Tachiyomi, Aniyomi, CloudStream, Echo, dan LNReader dari repositori yang Anda tambahkan. SCANCORE tidak punya repositori sendiri.</translation>
         </message>
         <message>
             <source>Pin: it comes first</source>
@@ -12171,6 +12135,14 @@
         <message>
             <source>Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.</source>
             <translation>Mengunduh salinan pribadi Python dan crawler (sekitar 400 MB) ke folder data aplikasi.</translation>
+        </message>
+        <message>
+            <source>Choose a storage or downloads folder to read chapters offline without copying them.</source>
+            <translation>Pilih folder penyimpanan atau unduhan untuk membaca bab secara luring tanpa menyalinnya.</translation>
+        </message>
+        <message>
+            <source>Linked folder</source>
+            <translation>Folder tertaut</translation>
         </message>
     </context>
     <context>

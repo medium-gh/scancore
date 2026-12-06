@@ -926,17 +926,8 @@ Task *Importer::previewMihon(const QUrl &file) {
             extensions.append(QVariantMap{{"kind", ext::kindName(package.kind)}, {"pkg", package.pkg}, {"name", package.name}, {"series", count}});
         std::sort(extensions.begin(), extensions.end(),
                   [](const QVariant &a, const QVariant &b) { return a.toMap().value("series").toInt() > b.toMap().value("series").toInt(); });
-        // Komikku and TachiyomiSY write the same backups with more in
-        // them; their file names say which app made them.
-        const auto name = file.fileName().toLower();
-        const auto app = name.contains(QLatin1String("komikku")) ? QStringLiteral("Komikku")
-                         : name.contains(QLatin1String(".sy_")) || name.contains(QLatin1String("tachiyomisy")) ? QStringLiteral("TachiyomiSY")
-                         : name.contains(QLatin1String("aniyomi")) ? QStringLiteral("Aniyomi")
-                         : name.contains(QLatin1String("tachiyomi")) ? QStringLiteral("Tachiyomi")
-                                                                     : QStringLiteral("Mihon");
         return QVariantMap{{"comics", comics},
                            {"anime", anime},
-                           {"app", app},
                            {"lists", backup.lists},
                            {"repositories", repos},
                            {"extensions", extensions},
@@ -1215,7 +1206,7 @@ Task *Importer::exportMihon(const QUrl &file) {
             ++exported;
         }
         if (exported == 0)
-            throw Error(QStringLiteral("No comics from extensions to export. Mihon cannot open series from SCANCORE's built-in sources."));
+            throw Error(QStringLiteral("This backup format only supports comics from extensions. There are none to export."));
         for (int c = 0; c < lists.size(); ++c) {
             ProtoWriter category;
             category.requiredText(1, lists[c].second);

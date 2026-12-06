@@ -125,7 +125,7 @@ Item {
                     visible: !!page.report.host
                     iconName: "layers"
                     title: qsTr("Extension libraries it takes")
-                    description: page.report.host ? qsTr("Mihon %1 · Aniyomi %2").arg(Array.from(page.report.host.libs || []).join(", "))
+                    description: page.report.host ? qsTr("Comics %1 · Anime %2").arg(Array.from(page.report.host.libs || []).join(", "))
                                                         .arg(Array.from(page.report.host.animeLibs || []).join(", ")) : ""
                 }
                 SettingRow {

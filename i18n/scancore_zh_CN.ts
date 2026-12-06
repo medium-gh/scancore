@@ -657,10 +657,6 @@
             <translation>添加仓库</translation>
         </message>
         <message>
-            <source>Paste the link from the repository&apos;s page. SCANCORE reads Mihon, Tachiyomi, Aniyomi and LNReader repositories.</source>
-            <translation>粘贴仓库页面上的链接。SCANCORE 可以读取 Mihon、Tachiyomi、Aniyomi 和 LNReader 仓库。</translation>
-        </message>
-        <message>
             <source>Repository link</source>
             <translation>仓库链接</translation>
         </message>
@@ -725,10 +721,6 @@
             <translation>（%1/%2）</translation>
         </message>
         <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi and LNReader repositories.</source>
-            <translation>粘贴仓库页面的链接，或其 index、repo.json、插件列表的链接；一次粘贴多个也可以。SCANCORE 可读取 Mihon、Tachiyomi、Aniyomi 和 LNReader 仓库。</translation>
-        </message>
-        <message>
             <source>Skip</source>
             <translation>跳过</translation>
         </message>
@@ -739,14 +731,6 @@
         <message>
             <source>music extensions</source>
             <translation>音乐扩展</translation>
-        </message>
-        <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream and LNReader repositories, and CloudStream repository codes.</source>
-            <translation>粘贴仓库页面的链接，或其 index、repo.json、插件列表的链接；一次粘贴多个也可以。SCANCORE 可读取 Mihon、Tachiyomi、Aniyomi、CloudStream 和 LNReader 仓库。也可以使用 CloudStream 仓库代码。</translation>
-        </message>
-        <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader repositories, and CloudStream and Echo codes.</source>
-            <translation>粘贴仓库页面的链接，或其 index、repo.json、插件列表的链接；一次粘贴多个也可以。SCANCORE 可读取 Mihon、Tachiyomi、Aniyomi、CloudStream、Echo 和 LNReader 仓库。也可以使用 CloudStream 和 Echo 的代码。</translation>
         </message>
         <message>
             <source>Paste a repository link, or several at once.</source>
@@ -3264,14 +3248,6 @@
             <translation>选择文件</translation>
         </message>
         <message>
-            <source>Back up for Mihon</source>
-            <translation>备份到 Mihon</translation>
-        </message>
-        <message>
-            <source>Saves the comics you read from extensions as a .tachibk file Mihon or Tachiyomi can restore.</source>
-            <translation>将你通过扩展阅读的漫画保存为 Mihon 或 Tachiyomi 可恢复的 .tachibk 文件。</translation>
-        </message>
-        <message>
             <source>Save file</source>
             <translation>保存文件</translation>
         </message>
@@ -3308,36 +3284,12 @@
             <translation>导出页面</translation>
         </message>
         <message>
-            <source>Mihon or Tachiyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Mihon 或 Tachiyomi 备份 (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
             <source>All files (*)</source>
             <translation>所有文件 (*)</translation>
         </message>
         <message>
-            <source>Mihon, Tachiyomi or Aniyomi backup</source>
-            <translation>Mihon、Tachiyomi 或 Aniyomi 备份</translation>
-        </message>
-        <message>
             <source>A .tachibk file from More → Backup and restore. Series from an extension you have here come back exactly as they were.</source>
             <translation>来自“更多 → 备份与恢复”的 .tachibk 文件。来自你在这里已有扩展的系列会原样恢复。</translation>
-        </message>
-        <message>
-            <source>LNReader backup</source>
-            <translation>LNReader 备份</translation>
-        </message>
-        <message>
-            <source>A backup .zip from LNReader&apos;s More → Backup. Novels from a plugin you have here come back exactly as they were.</source>
-            <translation>来自 LNReader“更多 → 备份”的 .zip 备份。来自你在这里已有插件的小说会原样恢复。</translation>
-        </message>
-        <message>
-            <source>Mihon, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Mihon、Tachiyomi 或 Aniyomi 备份 (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
-            <source>LNReader backup (*.zip)</source>
-            <translation>LNReader 备份 (*.zip)</translation>
         </message>
         <message>
             <source>Saved %1 series</source>
@@ -3472,26 +3424,6 @@
             <translation>%1 个已保存的搜索留在原应用中</translation>
         </message>
         <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup</source>
-            <translation>Mihon、Komikku、TachiyomiSY、Tachiyomi 或 Aniyomi 备份</translation>
-        </message>
-        <message>
-            <source>A .tachibk file from More → Backup and restore (Komikku: More → Data and storage). Series from an extension you have here come back exactly as they were.</source>
-            <translation>来自 更多 → 备份与恢复 的 .tachibk 文件（Komikku：更多 → 数据与存储）。这里已有扩展的作品会原样恢复。</translation>
-        </message>
-        <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Mihon、Komikku、TachiyomiSY、Tachiyomi 或 Aniyomi 备份 (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
-            <source>%1 downloaded chapters read from Mihon's folder</source>
-            <translation>从 Mihon 文件夹读取的 %1 个已下载章节</translation>
-        </message>
-        <message>
-            <source>Chapters Mihon downloaded</source>
-            <translation>Mihon 下载的章节</translation>
-        </message>
-        <message>
             <source>Look again</source>
             <translation>重新查找</translation>
         </message>
@@ -3518,6 +3450,50 @@
         <message>
             <source>Show %1 more</source>
             <translation>再显示 %1 个</translation>
+        </message>
+        <message>
+            <source>%1 downloaded chapters linked</source>
+            <translation>已关联 %1 个已下载章节</translation>
+        </message>
+        <message>
+            <source>Choose a .tachibk or .proto.gz file.</source>
+            <translation>选择 .tachibk 或 .proto.gz 文件。</translation>
+        </message>
+        <message>
+            <source>Choose a .zip backup.</source>
+            <translation>选择 .zip 备份。</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup</source>
+            <translation>漫画和动画备份</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
+            <translation>漫画和动画备份 (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Comic backup (*.tachibk *.proto.gz)</source>
+            <translation>漫画备份 (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Downloaded chapters</source>
+            <translation>已下载的章节</translation>
+        </message>
+        <message>
+            <source>Export comics</source>
+            <translation>导出漫画</translation>
+        </message>
+        <message>
+            <source>Novel backup</source>
+            <translation>小说备份</translation>
+        </message>
+        <message>
+            <source>Novel backup (*.zip)</source>
+            <translation>小说备份 (*.zip)</translation>
+        </message>
+        <message>
+            <source>Save comics from extensions as a .tachibk file.</source>
+            <translation>将扩展中的漫画保存为 .tachibk 文件。</translation>
         </message>
     </context>
     <context>
@@ -3922,20 +3898,8 @@
             <translation>删除</translation>
         </message>
         <message>
-            <source>%1 in Mihon's folder</source>
-            <translation>Mihon 文件夹中 %1 章</translation>
-        </message>
-        <message>
             <source>%1 chapters</source>
             <translation>%1 章</translation>
-        </message>
-        <message>
-            <source>In Mihon's folder</source>
-            <translation>在 Mihon 文件夹中</translation>
-        </message>
-        <message>
-            <source>Stop reading these from Mihon's folder (the files stay)</source>
-            <translation>不再从 Mihon 文件夹读取这些（文件会保留）</translation>
         </message>
         <message>
             <source>Delete %1 downloads?</source>
@@ -3972,6 +3936,18 @@
         <message>
             <source>Delete all</source>
             <translation>全部删除</translation>
+        </message>
+        <message>
+            <source>%1 linked</source>
+            <translation>已关联 %1 项</translation>
+        </message>
+        <message>
+            <source>Linked folder</source>
+            <translation>已关联文件夹</translation>
+        </message>
+        <message>
+            <source>Unlink downloads and keep the files</source>
+            <translation>解除下载关联并保留文件</translation>
         </message>
     </context>
     <context>
@@ -4056,10 +4032,6 @@
             <translation>支持的扩展库</translation>
         </message>
         <message>
-            <source>Mihon %1 · Aniyomi %2</source>
-            <translation>Mihon %1 · Aniyomi %2</translation>
-        </message>
-        <message>
             <source>This device</source>
             <translation>此设备</translation>
         </message>
@@ -4110,6 +4082,10 @@
         <message>
             <source>The end of extensions/host.log.</source>
             <translation>extensions/host.log 的末尾。</translation>
+        </message>
+        <message>
+            <source>Comics %1 · Anime %2</source>
+            <translation>漫画 %1 · 动画 %2</translation>
         </message>
     </context>
     <context>
@@ -6441,10 +6417,6 @@
             <translation>我的列表</translation>
         </message>
         <message>
-            <source>Lists of your own sit beside Reading, Plan to read, On hold, Completed and Dropped, for comics, novels and anime. Mihon and LNReader backups bring theirs along. Long-press or right-click one in the library to change it there.</source>
-            <translation>自建列表与“在读”“想读”“搁置”“已完成”“已弃”并列，适用于漫画、小说和动画。Mihon 和 LNReader 备份会带上它们自己的列表。在书库中长按或右键点击列表即可修改。</translation>
-        </message>
-        <message>
             <source>Move up</source>
             <translation>上移</translation>
         </message>
@@ -6479,10 +6451,6 @@
         <message>
             <source>The list a comic, novel or anime goes on when you add it to your library. Its page can still move it to another.</source>
             <translation>将漫画、小说或动画加入书库时它所在的列表。之后仍可在其页面中移到其他列表。</translation>
-        </message>
-        <message>
-            <source>Rename, reorder or hide any list, and add your own. A hidden list's series stay on it and under All. Reading, Plan to read, On hold, Completed and Dropped keep their meaning for trackers and backups whatever they are called. Mihon and LNReader backups bring their lists along.</source>
-            <translation>可重命名、排序或隐藏任意列表，也可添加自己的列表。隐藏列表中的作品仍在该列表和“全部”中。阅读、想读、搁置、已完成和已弃无论叫什么名字，对追踪和备份的含义都不变。Mihon 和 LNReader 备份会带上它们的列表。</translation>
         </message>
         <message>
             <source>Hidden from the library</source>
@@ -6531,6 +6499,10 @@
         <message>
             <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
             <translation>自动检查按各系列的更新频率进行，并至少每四周检查一次每个系列。手动检查会检查全部。</translation>
+        </message>
+        <message>
+            <source>Rename, reorder or hide any list, and add your own. A hidden list's series stay on it and under All. Reading, Plan to read, On hold, Completed and Dropped keep their meaning for trackers and backups whatever they are called.</source>
+            <translation>可重命名、排序或隐藏任意列表，也可添加自己的列表。隐藏列表中的作品仍在该列表和“全部”中。阅读、想读、搁置、已完成和已弃无论叫什么名字，对追踪和备份的含义都不变。</translation>
         </message>
     </context>
     <context>
@@ -6811,51 +6783,39 @@
     <context>
         <name>MihonFolderPicker</name>
         <message>
-            <source>Looking through Mihon's downloads…</source>
-            <translation>正在查看 Mihon 的下载…</translation>
-        </message>
-        <message>
-            <source>Choose Mihon's storage folder, or the downloads folder in it. Its chapters then open offline from your library, with your progress. Nothing is copied.</source>
-            <translation>选择 Mihon 的存储文件夹，或其中的 downloads 文件夹。之后其章节会从书库离线打开，并保留你的进度。不会复制任何文件。</translation>
-        </message>
-        <message>
-            <source>%1 chapters of %2 series open offline from Mihon's folder</source>
-            <translation>%2 部作品共 %1 章可从 Mihon 的文件夹离线打开</translation>
-        </message>
-        <message>
             <source>%1 series not in your library are under On this device</source>
             <translation>不在书库中的 %1 部作品位于“本设备上”</translation>
         </message>
         <message>
-            <source>Mihon's storage folder</source>
-            <translation>Mihon 的存储文件夹</translation>
+            <source>%1 chapters from %2 series available offline</source>
+            <translation>可离线阅读 %2 部作品的 %1 个章节</translation>
         </message>
         <message>
-            <source>No Mihon downloads in that folder. Choose the folder Mihon keeps its data in (Mihon: More → Settings → Data and storage → Storage location), or the downloads folder inside it.</source>
-            <translation>该文件夹中没有 Mihon 的下载。请选择 Mihon 存放数据的文件夹（Mihon：更多 → 设置 → 数据和存储 → 存储位置），或其中的 downloads 文件夹。</translation>
+            <source>Choose a storage or downloads folder to read chapters offline without copying them.</source>
+            <translation>选择存储或下载文件夹，无需复制即可离线阅读章节。</translation>
         </message>
         <message>
-            <source>%1 chapters of %2 series from Mihon now open offline</source>
-            <translation>来自 Mihon 的 %2 部作品共 %1 章现可离线打开</translation>
+            <source>Downloads folder</source>
+            <translation>下载文件夹</translation>
         </message>
         <message>
-            <source>Mihon's downloads are under On this device. Import a Mihon backup to link them to your library.</source>
-            <translation>Mihon 的下载位于“本设备上”。导入 Mihon 备份即可关联到你的书库。</translation>
+            <source>Import a backup to link these downloads to your library.</source>
+            <translation>导入备份，将这些下载关联到书库。</translation>
+        </message>
+        <message>
+            <source>Looking through the folder…</source>
+            <translation>正在查看文件夹…</translation>
+        </message>
+        <message>
+            <source>No compatible downloads found. Choose the storage folder or its downloads folder.</source>
+            <translation>未找到兼容的下载。请选择存储文件夹或其中的下载文件夹。</translation>
         </message>
     </context>
     <context>
         <name>MihonImportDialog</name>
         <message>
-            <source>Bring back everything from Mihon</source>
-            <translation>从 Mihon 取回一切</translation>
-        </message>
-        <message>
             <source>%1 comics and %2 anime.</source>
             <translation>%1 部漫画和 %2 部动画。</translation>
-        </message>
-        <message>
-            <source>Your lists come along in Mihon's order: %1.</source>
-            <translation>你的列表按 Mihon 中的顺序导入：%1。</translation>
         </message>
         <message>
             <source>Repositories in the backup</source>
@@ -6944,6 +6904,22 @@
         <message>
             <source>Install the %1 extensions you had in %2</source>
             <translation>安装你在 %2 中的 %1 个扩展</translation>
+        </message>
+        <message>
+            <source>Downloaded chapters</source>
+            <translation>已下载的章节</translation>
+        </message>
+        <message>
+            <source>Install extensions</source>
+            <translation>安装扩展</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>列表</translation>
+        </message>
+        <message>
+            <source>Restore library</source>
+            <translation>恢复书库</translation>
         </message>
     </context>
     <context>
@@ -7979,10 +7955,6 @@
             <translation>有仓库链接吗？</translation>
         </message>
         <message>
-            <source>SCANCORE runs extensions made for Mihon and Tachiyomi. Paste a repository link and SCANCORE shows what it holds before adding anything. Extensions are other people&apos;s code, so you choose whether to trust each one.</source>
-            <translation>SCANCORE 可以运行为 Mihon 和 Tachiyomi 制作的扩展。粘贴仓库链接后，SCANCORE 会先显示其中的内容再添加。扩展是别人的代码，所以由你决定是否信任每一个。</translation>
-        </message>
-        <message>
             <source>Repository link</source>
             <translation>仓库链接</translation>
         </message>
@@ -8199,16 +8171,8 @@
             <translation>%1 部等待被找到</translation>
         </message>
         <message>
-            <source>LNReader backup (*.zip)</source>
-            <translation>LNReader 备份 (*.zip)</translation>
-        </message>
-        <message>
             <source>All files (*)</source>
             <translation>所有文件 (*)</translation>
-        </message>
-        <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Mihon、Komikku、TachiyomiSY、Tachiyomi 或 Aniyomi 备份 (*.tachibk *.proto.gz)</translation>
         </message>
         <message>
             <source>skip</source>
@@ -8293,10 +8257,6 @@
         <message>
             <source>From %1</source>
             <translation>来自 %1</translation>
-        </message>
-        <message>
-            <source>In LNReader: More → Backup → Create backup. Then choose the file here.</source>
-            <translation>在 LNReader 中:更多 → 备份 → 创建备份。然后在这里选择文件。</translation>
         </message>
         <message>
             <source>In %1: More → Settings → Backup and restore → Create backup. Then choose the file here.</source>
@@ -8557,6 +8517,30 @@
         <message>
             <source>Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.</source>
             <translation>阅读和观看内容来自扩展。在此粘贴仓库链接，或稍后在扩展页面添加。</translation>
+        </message>
+        <message>
+            <source>Choose a .tachibk or .proto.gz file.</source>
+            <translation>选择 .tachibk 或 .proto.gz 文件。</translation>
+        </message>
+        <message>
+            <source>Choose a .zip backup.</source>
+            <translation>选择 .zip 备份。</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup</source>
+            <translation>漫画和动画备份</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
+            <translation>漫画和动画备份 (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Novel backup</source>
+            <translation>小说备份</translation>
+        </message>
+        <message>
+            <source>Novel backup (*.zip)</source>
+            <translation>小说备份 (*.zip)</translation>
         </message>
     </context>
     <context>
@@ -11817,10 +11801,6 @@
             <translation>扩展</translation>
         </message>
         <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>SCANCORE 运行你添加的仓库中的 Mihon、Tachiyomi、Aniyomi 和 LNReader 扩展。它没有自己的仓库。</translation>
-        </message>
-        <message>
             <source> installed from </source>
             <translation> 个已安装，来自 </translation>
         </message>
@@ -12069,14 +12049,6 @@
             <translation>打开</translation>
         </message>
         <message>
-            <source>Mihon's storage folder works too: the chapters it downloaded open from your library.</source>
-            <translation>选择 Mihon 的存储文件夹也可以：它下载的章节会从你的书库打开。</translation>
-        </message>
-        <message>
-            <source>Mihon's downloads · </source>
-            <translation>Mihon 的下载 · </translation>
-        </message>
-        <message>
             <source>Your servers</source>
             <translation>我的服务器</translation>
         </message>
@@ -12115,14 +12087,6 @@
         <message>
             <source>Comics and books (*.cbz *.zip *.cbr *.rar *.cb7 *.7z *.pdf *.epub *.fb2 *.mobi *.azw3)</source>
             <translation>漫画和书籍 (*.cbz *.zip *.cbr *.rar *.cb7 *.7z *.pdf *.epub *.fb2 *.mobi *.azw3)</translation>
-        </message>
-        <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi, CloudStream and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>SCANCORE 运行你添加的仓库中的 Mihon、Tachiyomi、Aniyomi、CloudStream 和 LNReader 扩展。它没有自己的仓库。</translation>
-        </message>
-        <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>SCANCORE 运行你添加的仓库中的 Mihon、Tachiyomi、Aniyomi、CloudStream、Echo 和 LNReader 扩展。它没有自己的仓库。</translation>
         </message>
         <message>
             <source>Pin: it comes first</source>
@@ -12171,6 +12135,14 @@
         <message>
             <source>Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.</source>
             <translation>将专用的 Python 副本和爬虫（约 400 MB）下载到应用的数据文件夹。</translation>
+        </message>
+        <message>
+            <source>Choose a storage or downloads folder to read chapters offline without copying them.</source>
+            <translation>选择存储或下载文件夹，无需复制即可离线阅读章节。</translation>
+        </message>
+        <message>
+            <source>Linked folder</source>
+            <translation>已关联文件夹</translation>
         </message>
     </context>
     <context>

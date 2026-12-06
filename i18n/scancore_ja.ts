@@ -657,10 +657,6 @@
             <translation>リポジトリを追加</translation>
         </message>
         <message>
-            <source>Paste the link from the repository&apos;s page. SCANCORE reads Mihon, Tachiyomi, Aniyomi and LNReader repositories.</source>
-            <translation>リポジトリのページにあるリンクを貼り付けてください。SCANCORE は Mihon、Tachiyomi、Aniyomi、LNReader のリポジトリを読み込めます。</translation>
-        </message>
-        <message>
             <source>Repository link</source>
             <translation>リポジトリのリンク</translation>
         </message>
@@ -725,10 +721,6 @@
             <translation>(%1 / %2)</translation>
         </message>
         <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi and LNReader repositories.</source>
-            <translation>リポジトリのページのリンク、またはその index、repo.json、プラグイン一覧へのリンクを貼り付けてください。複数まとめても使えます。SCANCORE は Mihon、Tachiyomi、Aniyomi、LNReader のリポジトリを読み込めます。</translation>
-        </message>
-        <message>
             <source>Skip</source>
             <translation>スキップ</translation>
         </message>
@@ -739,14 +731,6 @@
         <message>
             <source>music extensions</source>
             <translation>音楽拡張機能</translation>
-        </message>
-        <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream and LNReader repositories, and CloudStream repository codes.</source>
-            <translation>リポジトリのページのリンク、またはその index、repo.json、プラグイン一覧へのリンクを貼り付けてください。複数まとめても使えます。SCANCORE は Mihon、Tachiyomi、Aniyomi、CloudStream、LNReader のリポジトリを読み込めます。CloudStream のリポジトリコードも使えます。</translation>
-        </message>
-        <message>
-            <source>Paste the link from the repository's page, or the link to its index, repo.json or plugin list; several at once work too. SCANCORE reads Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader repositories, and CloudStream and Echo codes.</source>
-            <translation>リポジトリのページのリンク、またはその index、repo.json、プラグイン一覧へのリンクを貼り付けてください。複数まとめても使えます。SCANCORE は Mihon、Tachiyomi、Aniyomi、CloudStream、Echo、LNReader のリポジトリを読み込めます。CloudStream と Echo のコードも使えます。</translation>
         </message>
         <message>
             <source>Paste a repository link, or several at once.</source>
@@ -3264,14 +3248,6 @@
             <translation>ファイルを選択</translation>
         </message>
         <message>
-            <source>Back up for Mihon</source>
-            <translation>Mihon 用にバックアップ</translation>
-        </message>
-        <message>
-            <source>Saves the comics you read from extensions as a .tachibk file Mihon or Tachiyomi can restore.</source>
-            <translation>拡張機能で読んでいるマンガを、Mihon や Tachiyomi で復元できる .tachibk ファイルとして保存します。</translation>
-        </message>
-        <message>
             <source>Save file</source>
             <translation>ファイルを保存</translation>
         </message>
@@ -3308,36 +3284,12 @@
             <translation>エクスポートページ</translation>
         </message>
         <message>
-            <source>Mihon or Tachiyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Mihon または Tachiyomi のバックアップ (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
             <source>All files (*)</source>
             <translation>すべてのファイル (*)</translation>
         </message>
         <message>
-            <source>Mihon, Tachiyomi or Aniyomi backup</source>
-            <translation>Mihon・Tachiyomi・Aniyomiのバックアップ</translation>
-        </message>
-        <message>
             <source>A .tachibk file from More → Backup and restore. Series from an extension you have here come back exactly as they were.</source>
             <translation>「その他 → バックアップと復元」で作った.tachibkファイル。ここにある拡張機能のシリーズは元どおりに戻ります。</translation>
-        </message>
-        <message>
-            <source>LNReader backup</source>
-            <translation>LNReaderのバックアップ</translation>
-        </message>
-        <message>
-            <source>A backup .zip from LNReader&apos;s More → Backup. Novels from a plugin you have here come back exactly as they were.</source>
-            <translation>LNReaderの「その他 → バックアップ」で作った.zipファイル。ここにあるプラグインの小説は元どおりに戻ります。</translation>
-        </message>
-        <message>
-            <source>Mihon, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Mihon・Tachiyomi・Aniyomiのバックアップ (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
-            <source>LNReader backup (*.zip)</source>
-            <translation>LNReaderのバックアップ (*.zip)</translation>
         </message>
         <message>
             <source>Saved %1 series</source>
@@ -3472,26 +3424,6 @@
             <translation>保存した検索 %1 件は元のアプリに残ります</translation>
         </message>
         <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup</source>
-            <translation>Mihon・Komikku・TachiyomiSY・Tachiyomi・Aniyomi のバックアップ</translation>
-        </message>
-        <message>
-            <source>A .tachibk file from More → Backup and restore (Komikku: More → Data and storage). Series from an extension you have here come back exactly as they were.</source>
-            <translation>「その他 → バックアップと復元」の .tachibk ファイル（Komikku：「その他 → データとストレージ」）。ここにある拡張機能の作品は元のまま戻ります。</translation>
-        </message>
-        <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Mihon・Komikku・TachiyomiSY・Tachiyomi・Aniyomi のバックアップ (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
-            <source>%1 downloaded chapters read from Mihon's folder</source>
-            <translation>Mihon のフォルダーから読む %1 話のダウンロード</translation>
-        </message>
-        <message>
-            <source>Chapters Mihon downloaded</source>
-            <translation>Mihon でダウンロードした話</translation>
-        </message>
-        <message>
             <source>Look again</source>
             <translation>もう一度探す</translation>
         </message>
@@ -3518,6 +3450,50 @@
         <message>
             <source>Show %1 more</source>
             <translation>さらに %1 件表示</translation>
+        </message>
+        <message>
+            <source>%1 downloaded chapters linked</source>
+            <translation>ダウンロード済みの %1 話を関連付けました</translation>
+        </message>
+        <message>
+            <source>Choose a .tachibk or .proto.gz file.</source>
+            <translation>.tachibk または .proto.gz ファイルを選んでください。</translation>
+        </message>
+        <message>
+            <source>Choose a .zip backup.</source>
+            <translation>.zip バックアップを選んでください。</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup</source>
+            <translation>漫画・アニメのバックアップ</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
+            <translation>漫画・アニメのバックアップ (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Comic backup (*.tachibk *.proto.gz)</source>
+            <translation>漫画のバックアップ (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Downloaded chapters</source>
+            <translation>ダウンロードした章</translation>
+        </message>
+        <message>
+            <source>Export comics</source>
+            <translation>漫画を書き出す</translation>
+        </message>
+        <message>
+            <source>Novel backup</source>
+            <translation>小説のバックアップ</translation>
+        </message>
+        <message>
+            <source>Novel backup (*.zip)</source>
+            <translation>小説のバックアップ (*.zip)</translation>
+        </message>
+        <message>
+            <source>Save comics from extensions as a .tachibk file.</source>
+            <translation>拡張機能の漫画を .tachibk ファイルに保存します。</translation>
         </message>
     </context>
     <context>
@@ -3922,20 +3898,8 @@
             <translation>削除</translation>
         </message>
         <message>
-            <source>%1 in Mihon's folder</source>
-            <translation>Mihon のフォルダーに %1 話</translation>
-        </message>
-        <message>
             <source>%1 chapters</source>
             <translation>%1チャプター</translation>
-        </message>
-        <message>
-            <source>In Mihon's folder</source>
-            <translation>Mihon のフォルダー内</translation>
-        </message>
-        <message>
-            <source>Stop reading these from Mihon's folder (the files stay)</source>
-            <translation>Mihon のフォルダーから読むのをやめる（ファイルは残ります）</translation>
         </message>
         <message>
             <source>Delete %1 downloads?</source>
@@ -3972,6 +3936,18 @@
         <message>
             <source>Delete all</source>
             <translation>すべて削除</translation>
+        </message>
+        <message>
+            <source>%1 linked</source>
+            <translation>%1 件を関連付け済み</translation>
+        </message>
+        <message>
+            <source>Linked folder</source>
+            <translation>関連付けたフォルダー</translation>
+        </message>
+        <message>
+            <source>Unlink downloads and keep the files</source>
+            <translation>ファイルを残してダウンロードの関連付けを解除</translation>
         </message>
     </context>
     <context>
@@ -4056,10 +4032,6 @@
             <translation>対応する拡張機能ライブラリ</translation>
         </message>
         <message>
-            <source>Mihon %1 · Aniyomi %2</source>
-            <translation>Mihon %1 · Aniyomi %2</translation>
-        </message>
-        <message>
             <source>This device</source>
             <translation>この端末</translation>
         </message>
@@ -4110,6 +4082,10 @@
         <message>
             <source>The end of extensions/host.log.</source>
             <translation>extensions/host.log の末尾。</translation>
+        </message>
+        <message>
+            <source>Comics %1 · Anime %2</source>
+            <translation>コミック %1 · アニメ %2</translation>
         </message>
     </context>
     <context>
@@ -6441,10 +6417,6 @@
             <translation>自分のリスト</translation>
         </message>
         <message>
-            <source>Lists of your own sit beside Reading, Plan to read, On hold, Completed and Dropped, for comics, novels and anime. Mihon and LNReader backups bring theirs along. Long-press or right-click one in the library to change it there.</source>
-            <translation>自分のリストは「読書中」「読む予定」「保留」「完了」「中断」と並んで、コミック・小説・アニメで使えます。Mihon と LNReader のバックアップは独自のリストも引き継ぎます。ライブラリでリストを長押しまたは右クリックすると変更できます。</translation>
-        </message>
-        <message>
             <source>Move up</source>
             <translation>上へ移動</translation>
         </message>
@@ -6479,10 +6451,6 @@
         <message>
             <source>The list a comic, novel or anime goes on when you add it to your library. Its page can still move it to another.</source>
             <translation>コミック、小説、アニメをライブラリに追加したときに入るリストです。作品のページから別のリストに移すこともできます。</translation>
-        </message>
-        <message>
-            <source>Rename, reorder or hide any list, and add your own. A hidden list's series stay on it and under All. Reading, Plan to read, On hold, Completed and Dropped keep their meaning for trackers and backups whatever they are called. Mihon and LNReader backups bring their lists along.</source>
-            <translation>どのリストも名前の変更・並べ替え・非表示ができ、自分のリストも追加できます。非表示リストの作品はそのリストと「すべて」に残ります。読書・読む予定・保留・完了・中断は、名前を変えてもトラッカーやバックアップでの意味は変わりません。Mihon と LNReader のバックアップはリストも持ってきます。</translation>
         </message>
         <message>
             <source>Hidden from the library</source>
@@ -6531,6 +6499,10 @@
         <message>
             <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
             <translation>自動チェックは作品ごとの更新ペースに合わせ、どの作品も少なくとも4週間に1回は確認します。手動でのチェックではすべて確認します。</translation>
+        </message>
+        <message>
+            <source>Rename, reorder or hide any list, and add your own. A hidden list's series stay on it and under All. Reading, Plan to read, On hold, Completed and Dropped keep their meaning for trackers and backups whatever they are called.</source>
+            <translation>どのリストも名前の変更・並べ替え・非表示ができ、自分のリストも追加できます。非表示リストの作品はそのリストと「すべて」に残ります。読書・読む予定・保留・完了・中断は、名前を変えてもトラッカーやバックアップでの意味は変わりません。</translation>
         </message>
     </context>
     <context>
@@ -6811,51 +6783,39 @@
     <context>
         <name>MihonFolderPicker</name>
         <message>
-            <source>Looking through Mihon's downloads…</source>
-            <translation>Mihon のダウンロードを確認中…</translation>
-        </message>
-        <message>
-            <source>Choose Mihon's storage folder, or the downloads folder in it. Its chapters then open offline from your library, with your progress. Nothing is copied.</source>
-            <translation>Mihon のストレージフォルダー、またはその中の downloads フォルダーを選んでください。そのチャプターがライブラリから進捗付きでオフラインで開けます。コピーはしません。</translation>
-        </message>
-        <message>
-            <source>%1 chapters of %2 series open offline from Mihon's folder</source>
-            <translation>%2 シリーズ、%1 話が Mihon のフォルダーからオフラインで開けます</translation>
-        </message>
-        <message>
             <source>%1 series not in your library are under On this device</source>
             <translation>ライブラリにない %1 シリーズは「このデバイス」にあります</translation>
         </message>
         <message>
-            <source>Mihon's storage folder</source>
-            <translation>Mihon のストレージフォルダー</translation>
+            <source>%1 chapters from %2 series available offline</source>
+            <translation>%2 作品の %1 章をオフラインで読めます</translation>
         </message>
         <message>
-            <source>No Mihon downloads in that folder. Choose the folder Mihon keeps its data in (Mihon: More → Settings → Data and storage → Storage location), or the downloads folder inside it.</source>
-            <translation>そのフォルダーに Mihon のダウンロードはありません。Mihon がデータを保存するフォルダー（Mihon：もっと見る → 設定 → データとストレージ → 保存場所）、またはその中の downloads フォルダーを選んでください。</translation>
+            <source>Choose a storage or downloads folder to read chapters offline without copying them.</source>
+            <translation>保存フォルダーまたはダウンロードフォルダーを選ぶと、コピーせずに章をオフラインで読めます。</translation>
         </message>
         <message>
-            <source>%1 chapters of %2 series from Mihon now open offline</source>
-            <translation>Mihon の %2 シリーズ、%1 話がオフラインで開けるようになりました</translation>
+            <source>Downloads folder</source>
+            <translation>ダウンロードフォルダ</translation>
         </message>
         <message>
-            <source>Mihon's downloads are under On this device. Import a Mihon backup to link them to your library.</source>
-            <translation>Mihon のダウンロードは「このデバイス」にあります。Mihon のバックアップをインポートするとライブラリに結び付きます。</translation>
+            <source>Import a backup to link these downloads to your library.</source>
+            <translation>バックアップを読み込むと、これらのダウンロードをライブラリに関連付けられます。</translation>
+        </message>
+        <message>
+            <source>Looking through the folder…</source>
+            <translation>フォルダーを確認中…</translation>
+        </message>
+        <message>
+            <source>No compatible downloads found. Choose the storage folder or its downloads folder.</source>
+            <translation>対応するダウンロードが見つかりません。保存フォルダーか、その中のダウンロードフォルダーを選んでください。</translation>
         </message>
     </context>
     <context>
         <name>MihonImportDialog</name>
         <message>
-            <source>Bring back everything from Mihon</source>
-            <translation>Mihonからすべて取り戻す</translation>
-        </message>
-        <message>
             <source>%1 comics and %2 anime.</source>
             <translation>コミック%1件とアニメ%2件。</translation>
-        </message>
-        <message>
-            <source>Your lists come along in Mihon's order: %1.</source>
-            <translation>リストはMihonの順番で取り込まれます：%1。</translation>
         </message>
         <message>
             <source>Repositories in the backup</source>
@@ -6944,6 +6904,22 @@
         <message>
             <source>Install the %1 extensions you had in %2</source>
             <translation>%2 にあった %1 個の拡張機能をインストール</translation>
+        </message>
+        <message>
+            <source>Downloaded chapters</source>
+            <translation>ダウンロードした章</translation>
+        </message>
+        <message>
+            <source>Install extensions</source>
+            <translation>拡張機能をインストール</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>リスト</translation>
+        </message>
+        <message>
+            <source>Restore library</source>
+            <translation>ライブラリを復元</translation>
         </message>
     </context>
     <context>
@@ -7979,10 +7955,6 @@
             <translation>リポジトリのリンクはありますか？</translation>
         </message>
         <message>
-            <source>SCANCORE runs extensions made for Mihon and Tachiyomi. Paste a repository link and SCANCORE shows what it holds before adding anything. Extensions are other people&apos;s code, so you choose whether to trust each one.</source>
-            <translation>SCANCORE は Mihon と Tachiyomi 向けの拡張機能を動かせます。リポジトリのリンクを貼り付けると、追加する前に中身を表示します。拡張機能は他の人のコードなので、信頼するかどうかは一つずつ選べます。</translation>
-        </message>
-        <message>
             <source>Repository link</source>
             <translation>リポジトリのリンク</translation>
         </message>
@@ -8199,16 +8171,8 @@
             <translation>%1 作品が見つかるのを待っています</translation>
         </message>
         <message>
-            <source>LNReader backup (*.zip)</source>
-            <translation>LNReaderのバックアップ (*.zip)</translation>
-        </message>
-        <message>
             <source>All files (*)</source>
             <translation>すべてのファイル (*)</translation>
-        </message>
-        <message>
-            <source>Mihon, Komikku, TachiyomiSY, Tachiyomi or Aniyomi backup (*.tachibk *.proto.gz)</source>
-            <translation>Mihon・Komikku・TachiyomiSY・Tachiyomi・Aniyomi のバックアップ (*.tachibk *.proto.gz)</translation>
         </message>
         <message>
             <source>skip</source>
@@ -8293,10 +8257,6 @@
         <message>
             <source>From %1</source>
             <translation>%1 から</translation>
-        </message>
-        <message>
-            <source>In LNReader: More → Backup → Create backup. Then choose the file here.</source>
-            <translation>LNReader で:その他 → バックアップ → バックアップを作成。そのファイルをここで選んでください。</translation>
         </message>
         <message>
             <source>In %1: More → Settings → Backup and restore → Create backup. Then choose the file here.</source>
@@ -8557,6 +8517,30 @@
         <message>
             <source>Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.</source>
             <translation>読む・観るコンテンツは拡張機能から取得します。ここにリポジトリのリンクを貼り付けるか、あとで拡張機能ページで追加してください。</translation>
+        </message>
+        <message>
+            <source>Choose a .tachibk or .proto.gz file.</source>
+            <translation>.tachibk または .proto.gz ファイルを選んでください。</translation>
+        </message>
+        <message>
+            <source>Choose a .zip backup.</source>
+            <translation>.zip バックアップを選んでください。</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup</source>
+            <translation>漫画・アニメのバックアップ</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
+            <translation>漫画・アニメのバックアップ (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Novel backup</source>
+            <translation>小説のバックアップ</translation>
+        </message>
+        <message>
+            <source>Novel backup (*.zip)</source>
+            <translation>小説のバックアップ (*.zip)</translation>
         </message>
     </context>
     <context>
@@ -11817,10 +11801,6 @@
             <translation>拡張機能</translation>
         </message>
         <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>SCANCORE は追加したリポジトリの Mihon、Tachiyomi、Aniyomi、LNReader の拡張機能を動かします。独自のリポジトリはありません。</translation>
-        </message>
-        <message>
             <source> installed from </source>
             <translation> 件インストール · 提供元: </translation>
         </message>
@@ -12069,14 +12049,6 @@
             <translation>開く</translation>
         </message>
         <message>
-            <source>Mihon's storage folder works too: the chapters it downloaded open from your library.</source>
-            <translation>Mihon のストレージフォルダーでも大丈夫です：ダウンロード済みのチャプターがライブラリから開けます。</translation>
-        </message>
-        <message>
-            <source>Mihon's downloads · </source>
-            <translation>Mihon のダウンロード · </translation>
-        </message>
-        <message>
             <source>Your servers</source>
             <translation>自分のサーバー</translation>
         </message>
@@ -12115,14 +12087,6 @@
         <message>
             <source>Comics and books (*.cbz *.zip *.cbr *.rar *.cb7 *.7z *.pdf *.epub *.fb2 *.mobi *.azw3)</source>
             <translation>コミックと本 (*.cbz *.zip *.cbr *.rar *.cb7 *.7z *.pdf *.epub *.fb2 *.mobi *.azw3)</translation>
-        </message>
-        <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi, CloudStream and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>SCANCORE は追加したリポジトリの Mihon、Tachiyomi、Aniyomi、CloudStream、LNReader の拡張機能を動かします。独自のリポジトリはありません。</translation>
-        </message>
-        <message>
-            <source>SCANCORE runs Mihon, Tachiyomi, Aniyomi, CloudStream, Echo and LNReader extensions from repositories you add. It has no repository of its own.</source>
-            <translation>SCANCORE は追加したリポジトリの Mihon、Tachiyomi、Aniyomi、CloudStream、Echo、LNReader の拡張機能を動かします。独自のリポジトリはありません。</translation>
         </message>
         <message>
             <source>Pin: it comes first</source>
@@ -12171,6 +12135,14 @@
         <message>
             <source>Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.</source>
             <translation>Python の専用コピーとクローラー（約400 MB）をアプリのデータフォルダーにダウンロードします。</translation>
+        </message>
+        <message>
+            <source>Choose a storage or downloads folder to read chapters offline without copying them.</source>
+            <translation>保存フォルダーまたはダウンロードフォルダーを選ぶと、コピーせずに章をオフラインで読めます。</translation>
+        </message>
+        <message>
+            <source>Linked folder</source>
+            <translation>関連付けたフォルダー</translation>
         </message>
     </context>
     <context>

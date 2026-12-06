@@ -175,7 +175,7 @@ SettingsPane {
         title: qsTr("On this device")
         note: qsTr("Each folder or file in these folders is a series: folders of images, CBZ, CBR, 7z and PDF files for comics, and EPUB, FB2 and MOBI books for novels. ")
             + qsTr("Comics and Novels list them under On this device. CBR and 7z files need 7-Zip, unrar or bsdtar installed.")
-            + " " + qsTr("Mihon's storage folder works too: the chapters it downloaded open from your library.")
+            + " " + qsTr("Choose a storage or downloads folder to read chapters offline without copying them.")
         Repeater {
             model: pane.folders
             SettingRow {
@@ -185,7 +185,7 @@ SettingsPane {
                 title: (/^content:/.test(modelData) ? decodeURIComponent(modelData.replace(/^.*\/(tree|document)\//, "")).replace(/^[^:]*:/, "")
                                                     : modelData).replace(/^.*[\/\\]/, "") || modelData
                 // Mihon's folder: its chapters count as downloads (Downloads.relinkMihon).
-                description: (Downloads.mihon.roots || {})[modelData] ? qsTr("Mihon's downloads · ") + modelData : modelData
+                description: (Downloads.mihon.roots || {})[modelData] ? qsTr("Linked folder") + " · " + modelData : modelData
                 IconButton {
                     iconName: "x"
                     tip: qsTr("Stop listing this folder")

@@ -113,7 +113,7 @@ Dialog {
 
             Text {
                 width: parent.width
-                text: qsTr("Bring back everything from %1").arg(dialog.preview ? dialog.preview.app : "Mihon")
+                text: qsTr("Restore library")
                 color: Theme.text
                 font.family: Theme.fontDisplay
                 font.pixelSize: Theme.textLg
@@ -125,7 +125,7 @@ Dialog {
                 visible: dialog.preview !== null
                 text: !dialog.preview ? ""
                     : qsTr("%1 comics and %2 anime.").arg(dialog.preview.comics).arg(dialog.preview.anime)
-                      + (dialog.preview.lists.length > 0 ? " " + qsTr("Your lists come along in %1's order: %2.").arg(dialog.preview.app).arg(dialog.preview.lists.join(", ")) : "")
+                      + (dialog.preview.lists.length > 0 ? " " + qsTr("Lists") + " · " + dialog.preview.lists.join(", ") : "")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
@@ -255,10 +255,7 @@ Dialog {
                     Text {
                         width: parent.width
                         readonly property int count: dialog.otherExtensions.length
-                        readonly property string app: dialog.preview ? dialog.preview.app : "Mihon"
-                        text: dialog.extensions.length > 0
-                              ? (count === 1 ? qsTr("Also the other extension you had in %1").arg(app) : qsTr("Also the %1 other extensions you had in %2").arg(count).arg(app))
-                              : (count === 1 ? qsTr("Install the extension you had in %1").arg(app) : qsTr("Install the %1 extensions you had in %2").arg(count).arg(app))
+                        text: qsTr("Install extensions") + " (" + count + ")"
                         color: Theme.text
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textSm
@@ -305,7 +302,7 @@ Dialog {
                     spacing: 2
                     Text {
                         width: parent.width
-                        text: qsTr("Chapters %1 downloaded").arg(dialog.preview ? dialog.preview.app : "Mihon")
+                        text: qsTr("Downloaded chapters")
                         color: Theme.text
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textSm
