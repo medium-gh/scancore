@@ -15339,4 +15339,115 @@
             <translation>ออกจากระบบต่อไป</translation>
         </message>
     </context>
+    <context>
+        <name>PublicProfile</name>
+        <message>
+            <source>Activity</source>
+            <translation>กิจกรรม</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>รายการ</translation>
+        </message>
+        <message>
+            <source>Reading</source>
+            <translation>การอ่าน</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>แชร์โปรไฟล์</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>คัดลอกแล้ว</translation>
+        </message>
+        <message>
+            <source>Spam</source>
+            <translation>สแปม</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>เพิ่มเติม</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>ลองใหม่</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>เพื่อน</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>ยังไม่มี</translation>
+        </message>
+        <message>
+            <source>Read</source>
+            <translation>อ่านแล้ว</translation>
+        </message>
+        <message>
+            <source>Reported</source>
+            <translation>รายงานแล้ว</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>เลิกเป็นเพื่อน</translation>
+        </message>
+        <message>
+            <source>Block</source>
+            <translation>บล็อก</translation>
+        </message>
+        <message>
+            <source>Report</source>
+            <translation>รายงาน</translation>
+        </message>
+        <message>
+            <source>Harassment</source>
+            <translation>การคุกคาม</translation>
+        </message>
+        <message>
+            <source>Inappropriate content</source>
+            <translation>เนื้อหาไม่เหมาะสม</translation>
+        </message>
+        <message>
+            <source>Profile</source>
+            <translation>โปรไฟล์</translation>
+        </message>
+        <message>
+            <source>Profile not found</source>
+            <translation>ไม่พบโปรไฟล์</translation>
+        </message>
+        <message>
+            <source>Joined %1</source>
+            <translation>เข้าร่วม %1</translation>
+        </message>
+        <message>
+            <source>%1 series · %2 chapters · %3 h this year</source>
+            <translation>%1 เรื่อง · %2 ตอน · ปีนี้ %3 ชม.</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>เพิ่มเพื่อน</translation>
+        </message>
+        <message>
+            <source>Requested</source>
+            <translation>ส่งคำขอแล้ว</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>ยอมรับ</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>ปฏิเสธ</translation>
+        </message>
+        <message>
+            <source>Some sections are private.</source>
+            <translation>บางส่วนเป็นส่วนตัว</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>ดูแล้ว</translation>
+        </message>
+    </context>
 </TS>

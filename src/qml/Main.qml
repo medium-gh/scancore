@@ -179,6 +179,7 @@ ApplicationWindow {
     Connections {
         target: App
         function onOpenRequested(target) {
+            if (Router.takeProfileLink(target)) return
             const lower = String(target).toLowerCase()
             // The home-screen widget's rows: that series, where it was left.
             if (lower.startsWith("scancore://continue/")) {

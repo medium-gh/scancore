@@ -15347,4 +15347,115 @@
             <translation>Tetap keluar</translation>
         </message>
     </context>
+    <context>
+        <name>PublicProfile</name>
+        <message>
+            <source>Activity</source>
+            <translation>Aktivitas</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>Daftar</translation>
+        </message>
+        <message>
+            <source>Reading</source>
+            <translation>Membaca</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>Bagikan profil</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>Disalin</translation>
+        </message>
+        <message>
+            <source>Spam</source>
+            <translation>Spam</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Lainnya</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>Coba lagi</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Teman</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>Belum ada</translation>
+        </message>
+        <message>
+            <source>Read</source>
+            <translation>Baca</translation>
+        </message>
+        <message>
+            <source>Reported</source>
+            <translation>Dilaporkan</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>Hapus pertemanan</translation>
+        </message>
+        <message>
+            <source>Block</source>
+            <translation>Blokir</translation>
+        </message>
+        <message>
+            <source>Report</source>
+            <translation>Laporkan</translation>
+        </message>
+        <message>
+            <source>Harassment</source>
+            <translation>Pelecehan</translation>
+        </message>
+        <message>
+            <source>Inappropriate content</source>
+            <translation>Konten tidak pantas</translation>
+        </message>
+        <message>
+            <source>Profile</source>
+            <translation>Profil</translation>
+        </message>
+        <message>
+            <source>Profile not found</source>
+            <translation>Profil tidak ditemukan</translation>
+        </message>
+        <message>
+            <source>Joined %1</source>
+            <translation>Bergabung %1</translation>
+        </message>
+        <message>
+            <source>%1 series · %2 chapters · %3 h this year</source>
+            <translation>%1 seri · %2 bab · %3 jam tahun ini</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>Tambah teman</translation>
+        </message>
+        <message>
+            <source>Requested</source>
+            <translation>Terkirim</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Terima</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Tolak</translation>
+        </message>
+        <message>
+            <source>Some sections are private.</source>
+            <translation>Beberapa bagian bersifat pribadi.</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Ditonton</translation>
+        </message>
+    </context>
 </TS>

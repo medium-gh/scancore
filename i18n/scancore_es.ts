@@ -15347,4 +15347,115 @@
             <translation>Cerrar sesión de todos modos</translation>
         </message>
     </context>
+    <context>
+        <name>PublicProfile</name>
+        <message>
+            <source>Activity</source>
+            <translation>Actividad</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>Listas</translation>
+        </message>
+        <message>
+            <source>Reading</source>
+            <translation>Lectura</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>Compartir perfil</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>Copiado</translation>
+        </message>
+        <message>
+            <source>Spam</source>
+            <translation>Spam</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Más</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>Reintentar</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Amigos</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>Aún nada</translation>
+        </message>
+        <message>
+            <source>Read</source>
+            <translation>Leer</translation>
+        </message>
+        <message>
+            <source>Reported</source>
+            <translation>Denunciado</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>Eliminar amistad</translation>
+        </message>
+        <message>
+            <source>Block</source>
+            <translation>Bloquear</translation>
+        </message>
+        <message>
+            <source>Report</source>
+            <translation>Denunciar</translation>
+        </message>
+        <message>
+            <source>Harassment</source>
+            <translation>Acoso</translation>
+        </message>
+        <message>
+            <source>Inappropriate content</source>
+            <translation>Contenido inapropiado</translation>
+        </message>
+        <message>
+            <source>Profile</source>
+            <translation>Perfil</translation>
+        </message>
+        <message>
+            <source>Profile not found</source>
+            <translation>Perfil no encontrado</translation>
+        </message>
+        <message>
+            <source>Joined %1</source>
+            <translation>Desde %1</translation>
+        </message>
+        <message>
+            <source>%1 series · %2 chapters · %3 h this year</source>
+            <translation>%1 series · %2 capítulos · %3 h este año</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>Añadir amigo</translation>
+        </message>
+        <message>
+            <source>Requested</source>
+            <translation>Solicitud enviada</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Aceptar</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Rechazar</translation>
+        </message>
+        <message>
+            <source>Some sections are private.</source>
+            <translation>Algunas secciones son privadas.</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Visto</translation>
+        </message>
+    </context>
 </TS>

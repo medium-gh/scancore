@@ -15347,4 +15347,115 @@
             <translation>Yine de çıkış yap</translation>
         </message>
     </context>
+    <context>
+        <name>PublicProfile</name>
+        <message>
+            <source>Activity</source>
+            <translation>Etkinlik</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>Listeler</translation>
+        </message>
+        <message>
+            <source>Reading</source>
+            <translation>Okuma</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>Profili paylaş</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>Kopyalandı</translation>
+        </message>
+        <message>
+            <source>Spam</source>
+            <translation>Spam</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Diğer</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>Yeniden dene</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Arkadaşlar</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>Henüz bir şey yok</translation>
+        </message>
+        <message>
+            <source>Read</source>
+            <translation>Okundu</translation>
+        </message>
+        <message>
+            <source>Reported</source>
+            <translation>Bildirildi</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>Arkadaşlıktan çıkar</translation>
+        </message>
+        <message>
+            <source>Block</source>
+            <translation>Engelle</translation>
+        </message>
+        <message>
+            <source>Report</source>
+            <translation>Bildir</translation>
+        </message>
+        <message>
+            <source>Harassment</source>
+            <translation>Taciz</translation>
+        </message>
+        <message>
+            <source>Inappropriate content</source>
+            <translation>Uygunsuz içerik</translation>
+        </message>
+        <message>
+            <source>Profile</source>
+            <translation>Profil</translation>
+        </message>
+        <message>
+            <source>Profile not found</source>
+            <translation>Profil bulunamadı</translation>
+        </message>
+        <message>
+            <source>Joined %1</source>
+            <translation>Katılım %1</translation>
+        </message>
+        <message>
+            <source>%1 series · %2 chapters · %3 h this year</source>
+            <translation>%1 seri · %2 bölüm · bu yıl %3 sa.</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>Arkadaş ekle</translation>
+        </message>
+        <message>
+            <source>Requested</source>
+            <translation>İstek gönderildi</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Kabul et</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Reddet</translation>
+        </message>
+        <message>
+            <source>Some sections are private.</source>
+            <translation>Bazı bölümler gizlidir.</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>İzlendi</translation>
+        </message>
+    </context>
 </TS>

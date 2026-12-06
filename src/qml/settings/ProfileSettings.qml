@@ -107,7 +107,7 @@ SettingsPane {
                     width: parent.width
                     spacing: 8
                     ScButton { text: qsTr("Edit profile"); variant: "primary"; onClicked: pane.editor = "profile" }
-                    ScButton { text: qsTr("View profile"); onClicked: App.openUrl(Account.site + "/u/" + pane.user.username) }
+                    ScButton { text: qsTr("View profile"); onClicked: Router.openProfile(pane.user.username) }
                     ScButton { text: qsTr("Share profile"); variant: "ghost"; iconName: "share-2"; onClicked: { App.copy(Account.site + "/u/" + pane.user.username); Router.toast(qsTr("Copied"), "success") } }
                 }
             }

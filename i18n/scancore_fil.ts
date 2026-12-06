@@ -15339,4 +15339,115 @@
             <translation>Mag-sign out pa rin</translation>
         </message>
     </context>
+    <context>
+        <name>PublicProfile</name>
+        <message>
+            <source>Activity</source>
+            <translation>Aktibidad</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>Mga listahan</translation>
+        </message>
+        <message>
+            <source>Reading</source>
+            <translation>Pagbabasa</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>Ibahagi ang profile</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>Nakopya</translation>
+        </message>
+        <message>
+            <source>Spam</source>
+            <translation>Spam</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Higit pa</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>Subukan ulit</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Mga kaibigan</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>Wala pa</translation>
+        </message>
+        <message>
+            <source>Read</source>
+            <translation>Nabasa na</translation>
+        </message>
+        <message>
+            <source>Reported</source>
+            <translation>Naiulat</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>Alisin sa mga kaibigan</translation>
+        </message>
+        <message>
+            <source>Block</source>
+            <translation>I-block</translation>
+        </message>
+        <message>
+            <source>Report</source>
+            <translation>Iulat</translation>
+        </message>
+        <message>
+            <source>Harassment</source>
+            <translation>Panliligalig</translation>
+        </message>
+        <message>
+            <source>Inappropriate content</source>
+            <translation>Hindi angkop na nilalaman</translation>
+        </message>
+        <message>
+            <source>Profile</source>
+            <translation>Profile</translation>
+        </message>
+        <message>
+            <source>Profile not found</source>
+            <translation>Hindi nakita ang profile</translation>
+        </message>
+        <message>
+            <source>Joined %1</source>
+            <translation>Sumali noong %1</translation>
+        </message>
+        <message>
+            <source>%1 series · %2 chapters · %3 h this year</source>
+            <translation>%1 serye · %2 kabanata · %3 oras ngayong taon</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>Idagdag na kaibigan</translation>
+        </message>
+        <message>
+            <source>Requested</source>
+            <translation>Naipadala</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Tanggapin</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Tanggihan</translation>
+        </message>
+        <message>
+            <source>Some sections are private.</source>
+            <translation>Pribado ang ilang bahagi.</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Napanood</translation>
+        </message>
+    </context>
 </TS>

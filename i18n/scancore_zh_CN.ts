@@ -15347,4 +15347,115 @@
             <translation>仍然退出登录</translation>
         </message>
     </context>
+    <context>
+        <name>PublicProfile</name>
+        <message>
+            <source>Activity</source>
+            <translation>动态</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>列表</translation>
+        </message>
+        <message>
+            <source>Reading</source>
+            <translation>阅读</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>分享个人资料</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>已复制</translation>
+        </message>
+        <message>
+            <source>Spam</source>
+            <translation>垃圾内容</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>更多</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>重试</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>好友</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>暂无</translation>
+        </message>
+        <message>
+            <source>Read</source>
+            <translation>已读</translation>
+        </message>
+        <message>
+            <source>Reported</source>
+            <translation>已举报</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>删除好友</translation>
+        </message>
+        <message>
+            <source>Block</source>
+            <translation>屏蔽</translation>
+        </message>
+        <message>
+            <source>Report</source>
+            <translation>举报</translation>
+        </message>
+        <message>
+            <source>Harassment</source>
+            <translation>骚扰</translation>
+        </message>
+        <message>
+            <source>Inappropriate content</source>
+            <translation>不当内容</translation>
+        </message>
+        <message>
+            <source>Profile</source>
+            <translation>个人资料</translation>
+        </message>
+        <message>
+            <source>Profile not found</source>
+            <translation>未找到个人资料</translation>
+        </message>
+        <message>
+            <source>Joined %1</source>
+            <translation>加入于 %1</translation>
+        </message>
+        <message>
+            <source>%1 series · %2 chapters · %3 h this year</source>
+            <translation>%1 部作品 · %2 章 · 今年 %3 小时</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>添加好友</translation>
+        </message>
+        <message>
+            <source>Requested</source>
+            <translation>已请求</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>接受</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>拒绝</translation>
+        </message>
+        <message>
+            <source>Some sections are private.</source>
+            <translation>部分内容不公开。</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>已观看</translation>
+        </message>
+    </context>
 </TS>

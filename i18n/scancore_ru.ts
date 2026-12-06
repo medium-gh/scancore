@@ -15347,4 +15347,115 @@
             <translation>Всё равно выйти</translation>
         </message>
     </context>
+    <context>
+        <name>PublicProfile</name>
+        <message>
+            <source>Activity</source>
+            <translation>Активность</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>Списки</translation>
+        </message>
+        <message>
+            <source>Reading</source>
+            <translation>Чтение</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>Поделиться профилем</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>Скопировано</translation>
+        </message>
+        <message>
+            <source>Spam</source>
+            <translation>Спам</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Ещё</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>Повторить</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Друзья</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>Пока ничего</translation>
+        </message>
+        <message>
+            <source>Read</source>
+            <translation>Прочитано</translation>
+        </message>
+        <message>
+            <source>Reported</source>
+            <translation>Жалоба отправлена</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>Удалить из друзей</translation>
+        </message>
+        <message>
+            <source>Block</source>
+            <translation>Заблокировать</translation>
+        </message>
+        <message>
+            <source>Report</source>
+            <translation>Пожаловаться</translation>
+        </message>
+        <message>
+            <source>Harassment</source>
+            <translation>Травля</translation>
+        </message>
+        <message>
+            <source>Inappropriate content</source>
+            <translation>Недопустимый контент</translation>
+        </message>
+        <message>
+            <source>Profile</source>
+            <translation>Профиль</translation>
+        </message>
+        <message>
+            <source>Profile not found</source>
+            <translation>Профиль не найден</translation>
+        </message>
+        <message>
+            <source>Joined %1</source>
+            <translation>С нами с %1</translation>
+        </message>
+        <message>
+            <source>%1 series · %2 chapters · %3 h this year</source>
+            <translation>Серий: %1 · Глав: %2 · %3 ч за год</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>Добавить в друзья</translation>
+        </message>
+        <message>
+            <source>Requested</source>
+            <translation>Заявка отправлена</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Принять</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Отклонить</translation>
+        </message>
+        <message>
+            <source>Some sections are private.</source>
+            <translation>Часть разделов скрыта.</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Просмотрено</translation>
+        </message>
+    </context>
 </TS>

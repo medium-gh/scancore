@@ -15347,4 +15347,115 @@
             <translation>それでもサインアウト</translation>
         </message>
     </context>
+    <context>
+        <name>PublicProfile</name>
+        <message>
+            <source>Activity</source>
+            <translation>アクティビティ</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>リスト</translation>
+        </message>
+        <message>
+            <source>Reading</source>
+            <translation>読書</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>プロフィールを共有</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>コピーしました</translation>
+        </message>
+        <message>
+            <source>Spam</source>
+            <translation>スパム</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>もっと見る</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>再試行</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>友達</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>まだありません</translation>
+        </message>
+        <message>
+            <source>Read</source>
+            <translation>既読</translation>
+        </message>
+        <message>
+            <source>Reported</source>
+            <translation>報告しました</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>友達から削除</translation>
+        </message>
+        <message>
+            <source>Block</source>
+            <translation>ブロック</translation>
+        </message>
+        <message>
+            <source>Report</source>
+            <translation>報告</translation>
+        </message>
+        <message>
+            <source>Harassment</source>
+            <translation>嫌がらせ</translation>
+        </message>
+        <message>
+            <source>Inappropriate content</source>
+            <translation>不適切な内容</translation>
+        </message>
+        <message>
+            <source>Profile</source>
+            <translation>プロフィール</translation>
+        </message>
+        <message>
+            <source>Profile not found</source>
+            <translation>プロフィールが見つかりません</translation>
+        </message>
+        <message>
+            <source>Joined %1</source>
+            <translation>%1 に登録</translation>
+        </message>
+        <message>
+            <source>%1 series · %2 chapters · %3 h this year</source>
+            <translation>%1 作品 · %2 話 · 今年 %3 時間</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>友達に追加</translation>
+        </message>
+        <message>
+            <source>Requested</source>
+            <translation>申請済み</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>承認</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>拒否</translation>
+        </message>
+        <message>
+            <source>Some sections are private.</source>
+            <translation>一部の項目は非公開です。</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>視聴済み</translation>
+        </message>
+    </context>
 </TS>

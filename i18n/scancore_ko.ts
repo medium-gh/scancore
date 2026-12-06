@@ -15347,4 +15347,115 @@
             <translation>그래도 로그아웃</translation>
         </message>
     </context>
+    <context>
+        <name>PublicProfile</name>
+        <message>
+            <source>Activity</source>
+            <translation>활동</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>목록</translation>
+        </message>
+        <message>
+            <source>Reading</source>
+            <translation>읽기</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>프로필 공유</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>복사됨</translation>
+        </message>
+        <message>
+            <source>Spam</source>
+            <translation>스팸</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>다시 시도</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>친구</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>아직 없음</translation>
+        </message>
+        <message>
+            <source>Read</source>
+            <translation>읽음</translation>
+        </message>
+        <message>
+            <source>Reported</source>
+            <translation>신고함</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>친구 삭제</translation>
+        </message>
+        <message>
+            <source>Block</source>
+            <translation>차단</translation>
+        </message>
+        <message>
+            <source>Report</source>
+            <translation>신고</translation>
+        </message>
+        <message>
+            <source>Harassment</source>
+            <translation>괴롭힘</translation>
+        </message>
+        <message>
+            <source>Inappropriate content</source>
+            <translation>부적절한 콘텐츠</translation>
+        </message>
+        <message>
+            <source>Profile</source>
+            <translation>프로필</translation>
+        </message>
+        <message>
+            <source>Profile not found</source>
+            <translation>프로필을 찾을 수 없습니다</translation>
+        </message>
+        <message>
+            <source>Joined %1</source>
+            <translation>%1 가입</translation>
+        </message>
+        <message>
+            <source>%1 series · %2 chapters · %3 h this year</source>
+            <translation>시리즈 %1개 · %2화 · 올해 %3시간</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>친구 추가</translation>
+        </message>
+        <message>
+            <source>Requested</source>
+            <translation>요청함</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>수락</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>거절</translation>
+        </message>
+        <message>
+            <source>Some sections are private.</source>
+            <translation>일부 항목은 비공개입니다.</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>시청함</translation>
+        </message>
+    </context>
 </TS>

@@ -15347,4 +15347,115 @@
             <translation>Vẫn đăng xuất</translation>
         </message>
     </context>
+    <context>
+        <name>PublicProfile</name>
+        <message>
+            <source>Activity</source>
+            <translation>Hoạt động</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>Danh sách</translation>
+        </message>
+        <message>
+            <source>Reading</source>
+            <translation>Đọc</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>Chia sẻ hồ sơ</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>Đã sao chép</translation>
+        </message>
+        <message>
+            <source>Spam</source>
+            <translation>Thư rác</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Thêm</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>Thử lại</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Bạn bè</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>Chưa có gì</translation>
+        </message>
+        <message>
+            <source>Read</source>
+            <translation>Đã đọc</translation>
+        </message>
+        <message>
+            <source>Reported</source>
+            <translation>Đã báo cáo</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>Hủy kết bạn</translation>
+        </message>
+        <message>
+            <source>Block</source>
+            <translation>Chặn</translation>
+        </message>
+        <message>
+            <source>Report</source>
+            <translation>Báo cáo</translation>
+        </message>
+        <message>
+            <source>Harassment</source>
+            <translation>Quấy rối</translation>
+        </message>
+        <message>
+            <source>Inappropriate content</source>
+            <translation>Nội dung không phù hợp</translation>
+        </message>
+        <message>
+            <source>Profile</source>
+            <translation>Hồ sơ</translation>
+        </message>
+        <message>
+            <source>Profile not found</source>
+            <translation>Không tìm thấy hồ sơ</translation>
+        </message>
+        <message>
+            <source>Joined %1</source>
+            <translation>Tham gia %1</translation>
+        </message>
+        <message>
+            <source>%1 series · %2 chapters · %3 h this year</source>
+            <translation>%1 bộ · %2 chương · %3 giờ năm nay</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>Kết bạn</translation>
+        </message>
+        <message>
+            <source>Requested</source>
+            <translation>Đã gửi</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Chấp nhận</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Từ chối</translation>
+        </message>
+        <message>
+            <source>Some sections are private.</source>
+            <translation>Một số mục ở chế độ riêng tư.</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Đã xem</translation>
+        </message>
+    </context>
 </TS>

@@ -20,6 +20,8 @@ Item {
     property var pending: []
     // A shared list opened by its code: {code, title, owner, items}.
     property var opened: null
+    property string listCodeToOpen: ""
+    Component.onCompleted: if (listCodeToOpen) openList(listCodeToOpen)
 
     function reload() {
         friendsTask = Account.request("GET", "/api/app/friends")
@@ -165,6 +167,8 @@ Item {
                     model: page.people.received.slice(0, 50)
                     delegate: SettingRow {
                         required property var modelData
+                        clickable: true
+                        onClicked: Router.openProfile(modelData.username)
                         title: modelData.displayName || "@" + modelData.username
                         description: modelData.displayName ? "@" + modelData.username : qsTr("Added you")
                         ScButton { text: qsTr("Add back"); onClicked: page.send("POST", "/api/app/friends", { username: modelData.username }) }
@@ -180,6 +184,8 @@ Item {
                     model: page.people.friends.slice(0, 100)
                     delegate: SettingRow {
                         required property var modelData
+                        clickable: true
+                        onClicked: Router.openProfile(modelData.username)
                         title: modelData.displayName || "@" + modelData.username
                         description: modelData.displayName ? "@" + modelData.username : ""
                         ScButton { text: qsTr("Remove"); variant: "ghost"; onClicked: page.send("DELETE", "/api/app/friends?user=" + modelData.id) }
@@ -189,6 +195,8 @@ Item {
                     model: page.people.sent.slice(0, 50)
                     delegate: SettingRow {
                         required property var modelData
+                        clickable: true
+                        onClicked: Router.openProfile(modelData.username)
                         title: modelData.displayName || "@" + modelData.username
                         description: qsTr("Waiting for them to add you")
                         ScButton { text: qsTr("Cancel"); variant: "ghost"; onClicked: page.send("DELETE", "/api/app/friends?user=" + modelData.id) }
@@ -205,6 +213,8 @@ Item {
                     delegate: SettingRow {
                         required property var modelData
                         iconName: modelData.type === "watched" ? "tv" : modelData.type === "shared" ? "share-2" : "book-open"
+                        clickable: true
+                        onClicked: Router.openProfile(modelData.user.username)
                         title: page.line(modelData)
                         description: page.when(modelData.at) + (modelData.payload && modelData.payload.source ? " · " + modelData.payload.source : "")
                         ScButton {

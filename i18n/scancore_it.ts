@@ -15347,4 +15347,115 @@
             <translation>Esci comunque</translation>
         </message>
     </context>
+    <context>
+        <name>PublicProfile</name>
+        <message>
+            <source>Activity</source>
+            <translation>Attività</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>Elenchi</translation>
+        </message>
+        <message>
+            <source>Reading</source>
+            <translation>Lettura</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>Condividi profilo</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>Copiato</translation>
+        </message>
+        <message>
+            <source>Spam</source>
+            <translation>Spam</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Altro</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>Riprova</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Amici</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>Ancora niente</translation>
+        </message>
+        <message>
+            <source>Read</source>
+            <translation>Letto</translation>
+        </message>
+        <message>
+            <source>Reported</source>
+            <translation>Segnalato</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>Rimuovi amico</translation>
+        </message>
+        <message>
+            <source>Block</source>
+            <translation>Blocca</translation>
+        </message>
+        <message>
+            <source>Report</source>
+            <translation>Segnala</translation>
+        </message>
+        <message>
+            <source>Harassment</source>
+            <translation>Molestie</translation>
+        </message>
+        <message>
+            <source>Inappropriate content</source>
+            <translation>Contenuti inappropriati</translation>
+        </message>
+        <message>
+            <source>Profile</source>
+            <translation>Profilo</translation>
+        </message>
+        <message>
+            <source>Profile not found</source>
+            <translation>Profilo non trovato</translation>
+        </message>
+        <message>
+            <source>Joined %1</source>
+            <translation>Dal %1</translation>
+        </message>
+        <message>
+            <source>%1 series · %2 chapters · %3 h this year</source>
+            <translation>%1 serie · %2 capitoli · %3 h quest’anno</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>Aggiungi amico</translation>
+        </message>
+        <message>
+            <source>Requested</source>
+            <translation>Richiesta inviata</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Accetta</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Rifiuta</translation>
+        </message>
+        <message>
+            <source>Some sections are private.</source>
+            <translation>Alcune sezioni sono private.</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Visto</translation>
+        </message>
+    </context>
 </TS>

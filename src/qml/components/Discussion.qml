@@ -337,11 +337,15 @@ Column {
                     height: 26
                     url: c.user.avatarUrl || ""
                     name: c.user.username || ""
+                    TapHandler { onTapped: Router.openProfile(c.user.username) }
                     frame: c.user.frame || ""
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: c.user.username
+                    activeFocusOnTab: true
+                    Keys.onReturnPressed: Router.openProfile(c.user.username)
+                    TapHandler { onTapped: Router.openProfile(c.user.username) }
                     textFormat: Text.PlainText
                     color: Theme.text
                     font.family: Theme.fontSans

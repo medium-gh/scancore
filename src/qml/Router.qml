@@ -79,6 +79,19 @@ QtObject {
         openSeries({ media: media, sourceUrl: address, source: "local", title: name.replace(/(\.fb2)?\.[^.]+$/i, "").replace(/_/g, " ") }, null)
     }
     // Settings, at one category.
+    function openProfile(username) {
+        if (username && username !== "[deleted]") push("pages/PublicProfile.qml", { username })
+    }
+    function takeProfileLink(text) {
+        const raw = String(text).trim()
+        const path = raw.startsWith(Account.site + "/") ? raw.slice(Account.site.length)
+            : raw.replace(/^scancore:\/\//i, "/").replace(/^https:\/\/scancore\.onl\//i, "/")
+        const match = /^\/(u|lists)\/([a-z0-9_]+)\/?(?:[?#].*)?$/i.exec(path)
+        if (!match) return false
+        if (match[1] === "u") openProfile(match[2])
+        else push("pages/FriendsPage.qml", { listCodeToOpen: match[2] })
+        return true
+    }
     function openSettings(category) {
         App.setSetting("settingsCategory", category)
         // Phones list the categories first; the page opens that one.
@@ -98,6 +111,7 @@ QtObject {
     // A repository link pasted into a search box opens the "Add repository"
     // sheet instead of searching for it. Returns whether it did.
     function takeRepositoryLink(text) {
+        if (takeProfileLink(text)) return true
         const t = String(text).trim()
         if (!/^(scancore|tachiyomi|mihon|aniyomi|lnreader|cloudstreamrepo):\/\//i.test(t) && !/^https?:\/\/\S+\/setup\/?#/i.test(t)
                 && !/^https?:\/\/\S+\/(index\.min\.json|repo\.json|plugins\.min\.json|plugins\.json)$/i.test(t))

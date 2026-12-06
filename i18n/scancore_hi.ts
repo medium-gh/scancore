@@ -15339,4 +15339,115 @@
             <translation>फिर भी साइन आउट करें</translation>
         </message>
     </context>
+    <context>
+        <name>PublicProfile</name>
+        <message>
+            <source>Activity</source>
+            <translation>गतिविधि</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>सूचियां</translation>
+        </message>
+        <message>
+            <source>Reading</source>
+            <translation>पढ़ना</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>प्रोफ़ाइल साझा करें</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>कॉपी किया गया</translation>
+        </message>
+        <message>
+            <source>Spam</source>
+            <translation>स्पैम</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>और</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>फिर कोशिश करें</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>दोस्त</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>अभी कुछ नहीं</translation>
+        </message>
+        <message>
+            <source>Read</source>
+            <translation>पढ़ा हुआ</translation>
+        </message>
+        <message>
+            <source>Reported</source>
+            <translation>रिपोर्ट किया गया</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>दोस्ती हटाएँ</translation>
+        </message>
+        <message>
+            <source>Block</source>
+            <translation>ब्लॉक करें</translation>
+        </message>
+        <message>
+            <source>Report</source>
+            <translation>रिपोर्ट करें</translation>
+        </message>
+        <message>
+            <source>Harassment</source>
+            <translation>उत्पीड़न</translation>
+        </message>
+        <message>
+            <source>Inappropriate content</source>
+            <translation>अनुचित सामग्री</translation>
+        </message>
+        <message>
+            <source>Profile</source>
+            <translation>प्रोफ़ाइल</translation>
+        </message>
+        <message>
+            <source>Profile not found</source>
+            <translation>प्रोफ़ाइल नहीं मिली</translation>
+        </message>
+        <message>
+            <source>Joined %1</source>
+            <translation>%1 से सदस्य</translation>
+        </message>
+        <message>
+            <source>%1 series · %2 chapters · %3 h this year</source>
+            <translation>%1 सीरीज़ · %2 अध्याय · इस वर्ष %3 घंटे</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>दोस्त बनाएँ</translation>
+        </message>
+        <message>
+            <source>Requested</source>
+            <translation>अनुरोध भेजा</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>स्वीकार करें</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>अस्वीकार करें</translation>
+        </message>
+        <message>
+            <source>Some sections are private.</source>
+            <translation>कुछ हिस्से निजी हैं।</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>देखा गया</translation>
+        </message>
+    </context>
 </TS>
