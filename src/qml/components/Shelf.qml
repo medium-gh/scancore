@@ -39,6 +39,30 @@ Column {
     width: parent ? parent.width : 800
     visible: hasContent
 
+    // Horizontal lists create their first delegates even far below the
+    // page. On phones, populate the row as it approaches the viewport.
+    // Keep it populated afterwards so its sideways position survives.
+    readonly property Flickable pageView: {
+        for (let p = parent; p; p = p.parent)
+            if (p instanceof Flickable) return p as Flickable
+        return null
+    }
+    property bool rowVisited: false
+    readonly property bool nearPage: {
+        if (rowVisited || !Theme.touch || !pageView) return true
+        if (!visible) return false
+        let top = 0
+        for (let p = shelf; p && p !== pageView.contentItem; p = p.parent)
+            top += p.y
+        return top < pageView.contentY + pageView.height * 1.5
+            && top + height > pageView.contentY - pageView.height * 0.5
+    }
+    function rememberRow() {
+        if (nearPage && visible && pageView && pageView.height > 0) rowVisited = true
+    }
+    onNearPageChanged: if (nearPage) Qt.callLater(rememberRow)
+    Component.onCompleted: Qt.callLater(rememberRow)
+
     Item {
         width: parent.width
         height: 30
@@ -147,11 +171,12 @@ Column {
             rightMargin: Theme.gutter
             spacing: 18
             clip: true
-            model: shelf.grid ? [] : shelf.shownItems
+            model: !shelf.grid && shelf.visible && (!Theme.touch || !shelf.pageView || shelf.rowVisited)
+                ? shelf.shownItems : []
             boundsBehavior: Flickable.StopAtBounds
             flickDeceleration: Motion.flickDeceleration
             reuseItems: true
-            cacheBuffer: 600
+            cacheBuffer: Theme.touch ? shelf.cardWidth * 2 : 600
             // Covers that scroll into view later appear at once; the
             // staggered entrance is for the first screenful.
             property bool scrolled: false
@@ -288,7 +313,8 @@ Column {
             x: Theme.gutter
             spacing: 18
             Repeater {
-                model: 8
+                model: shelf.visible && shelf.loading && shelf.nearPage
+                    ? Math.min(8, Math.ceil(shelf.width / (shelf.cardWidth + 18)) + 1) : 0
                 Column {
                     spacing: 10
                     Shimmer { width: shelf.cardWidth; height: shelf.cardWidth * shelf.coverRatio }
