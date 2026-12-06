@@ -7,6 +7,13 @@ import android.content.res.Resources
 // Settings screens (openSettings) are Android views, which SCANCORE does not
 // show; resources are not loaded.
 abstract class Plugin : BasePlugin() {
+    companion object {
+        // Compose's unstable class flag in the upstream Android build. Plugins
+        // compiled against it may read the field directly in their initializer.
+        @JvmField
+        val `$stable`: Int = 8
+    }
+
     /**
      * Called when your Plugin is loaded
      * @param context Context

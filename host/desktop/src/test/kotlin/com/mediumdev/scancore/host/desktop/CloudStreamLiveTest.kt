@@ -9,48 +9,63 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.io.File
-import java.nio.file.Files
 
 // Real CloudStream plugins against their real sites, by hand only:
 //   ./gradlew :desktop:test --tests '*CloudStreamLiveTest*' -Pcloudstream.live=<folder of .cs3 files>
-// Prints what each one gives for its main page, a search, the first title's
-// episodes and the first episode's videos.
+// Use only a directory of trusted packages in an isolated test environment.
 class CloudStreamLiveTest {
+    @get:Rule
+    val temporary = TemporaryFolder()
+
     @Test
     fun plugins() {
-        val dir = File(System.getProperty("scancore.cloudstream.live", ""))
-        assumeTrue("No live plugin folder", dir.isDirectory)
-        val root = Files.createTempDirectory("cs-live").toFile()
-        val (host, _) = setUp(root, null, "test")
-        for (file in dir.listFiles { f -> f.name.endsWith(".cs3") }!!.sortedBy { it.name }) {
+        val dir = System.getProperty("scancore.cloudstream.live")?.let(::File)
+        assumeTrue("No live plugin folder", dir != null)
+        val files = requireNotNull(dir).listFiles { f -> f.isFile && f.extension == "cs3" }.orEmpty().sortedBy { it.name }
+        assertTrue("The live fixture folder has no plugin packages", files.isNotEmpty())
+        val (host, _) = setUp(temporary.newFolder(), null, "test")
+        val failures = mutableListOf<String>()
+        for ((index, file) in files.withIndex()) {
             val pkg = file.nameWithoutExtension
             val base = buildJsonObject { put("pkg", pkg); put("apk", file.path) }
-            fun call(method: String, extra: JsonObject = JsonObject(emptyMap())) = runBlocking { host.handle(method, JsonObject(base + extra)) }
+            var step = "load"
+            fun call(method: String, vararg fields: Pair<String, JsonPrimitive>) = runBlocking {
+                step = method
+                host.handle(method, JsonObject(base + fields))
+            }
             try {
                 val sources = call("load").jsonArray
-                val source = sources[0].jsonObject["id"]!!.jsonPrimitive.content
-                val withSource = { extra: Map<String, kotlinx.serialization.json.JsonElement> -> JsonObject(extra + ("source" to JsonPrimitive(source))) }
-                println("== $pkg: ${sources[0]}")
-                val popular = call("popular", withSource(mapOf("page" to JsonPrimitive(1)))).jsonObject
-                val items = popular["items"]!!.jsonArray
-                println("   popular: ${items.size} ${items.take(2)}")
-                val first = items.firstOrNull()?.jsonObject ?: continue
-                val url = first["url"]!!.jsonPrimitive.content
-                val details = call("details", withSource(mapOf("url" to JsonPrimitive(url)))).jsonObject
-                println("   details: ${details["title"]} ${details["description"].toString().take(80)}")
-                val episodes = call("episodes", withSource(mapOf("url" to JsonPrimitive(url)))).jsonArray
-                println("   episodes: ${episodes.size} ${episodes.take(2).map { it.jsonObject["name"] }}")
-                val episode = episodes.lastOrNull()?.jsonObject ?: continue
-                val hosters = call("hosters", withSource(mapOf("url" to episode["url"]!!, "name" to episode["name"]!!))).jsonArray
-                println("   hosters: ${hosters.map { h -> h.jsonObject["name"].toString() + " x" + (h.jsonObject["videos"] as? JsonArray)?.size }}")
-                (hosters.firstOrNull()?.jsonObject?.get("videos") as? JsonArray)?.firstOrNull()?.let { println("   video: $it".take(400)) }
+                val source = "source" to sources.first().jsonObject.getValue("id").jsonPrimitive
+                check(source.second.content.isNotBlank())
+                val popular = call("popular", source, "page" to JsonPrimitive(1)).jsonObject
+                val first = popular.getValue("items").jsonArray.first().jsonObject
+                val url = "url" to first.getValue("url").jsonPrimitive
+                val details = call("details", source, url).jsonObject
+                val title = details.getValue("title").jsonPrimitive
+                check(title.content.isNotBlank())
+                val search = call("search", source, "query" to title, "page" to JsonPrimitive(1)).jsonObject
+                check(search.getValue("items").jsonArray.isNotEmpty())
+                val episode = call("episodes", source, url).jsonArray.last().jsonObject
+                val hosters = call("hosters", source, "url" to episode.getValue("url").jsonPrimitive,
+                    "name" to episode.getValue("name").jsonPrimitive).jsonArray
+                check(hosters.any { hoster ->
+                    (hoster.jsonObject["videos"] as? JsonArray)?.any { video ->
+                        val address = video.jsonObject["url"]?.jsonPrimitive?.content.orEmpty()
+                        address.startsWith("https://") || address.startsWith("http://")
+                    } == true
+                })
             } catch (e: Exception) {
-                println("   FAILED: ${e.message}")
-                e.printStackTrace()
+                failures.add("Package ${index + 1} at $step: ${e.javaClass.simpleName}")
+            } catch (e: LinkageError) {
+                failures.add("Package ${index + 1} at $step: ${e.javaClass.simpleName}")
             }
         }
+        assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
 }
