@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.2.0" date="2026-12-06">
+      <description>
+        <p>Share reader profiles, manage friends and privacy, and open installed anime sources with the correct support files on Android.</p>
+      </description>
+    </release>
     <release version="3.1.1" date="2026-12-05">
       <description>
         <p>Panel by panel reading, profiles for everyone on one device, editable series details, chapters that stay when a source removes them, preferred scan groups, comments shared by every source of a comic, extensions that set themselves up from your other devices or a shared link, much smaller downloads and smooth scrolling on phones.</p>

@@ -2,13 +2,17 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
-## Unreleased
+## 3.2.0 — 2026-12-06
 
 Profiles, friends and account settings are available across the app and website.
 
 - **Profile cards.** Choose a gradient, add a bio and links, and share your profile. Plus members can use an image or animated banner.
 - **Friends and privacy.** Find readers by username, manage requests and blocks, and choose who can see your profile, reading activity and library.
 - **Account settings.** Edit your profile, crop images, review signed-in devices and manage sign-in methods from one place.
+- **Android extensions.** Opening an installed anime source now downloads missing support files and uses the installed version.
+- **Phone navigation.** Tapping a search field opens the Android keyboard. Comics and Novels keep their page actions beside the title.
+
+Android TV support is planned for 3.3.
 
 ## 3.1.1 — 2026-12-05
 
