@@ -466,6 +466,10 @@
             <source>Your account is deleted.</source>
             <translation>你的账户已删除。</translation>
         </message>
+        <message>
+            <source>Sign in</source>
+            <translation>登录</translation>
+        </message>
     </context>
     <context>
         <name>ActivityPage</name>
@@ -4666,6 +4670,18 @@
         <message>
             <source>Stop sharing</source>
             <translation>停止分享</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>登录</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>设置</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>账户</translation>
         </message>
     </context>
     <context>
@@ -11460,6 +11476,14 @@
             <source>Sync, friends and shared lists</source>
             <translation>同步、好友和共享列表</translation>
         </message>
+        <message>
+            <source>Account</source>
+            <translation>账户</translation>
+        </message>
+        <message>
+            <source>Profile, privacy and security</source>
+            <translation>个人资料、隐私与安全</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -14978,6 +15002,349 @@
         <message>
             <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
             <translation>要将%1翻译为%2，请在 设置 → 阅读 → 在这台电脑上翻译 中下载%1。</translation>
+        </message>
+    </context>
+    <context>
+        <name>Account</name>
+        <message>
+            <source>Choose an image under 5 MB.</source>
+            <translation>请选择小于 5 MB 的图片。</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>无法裁剪图片。</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileHeader</name>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+    </context>
+    <context>
+        <name>ImageCrop</name>
+        <message>
+            <source>Zoom</source>
+            <translation>缩放</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>无法裁剪图片。</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileEditor</name>
+        <message>
+            <source>Animated images require Plus.</source>
+            <translation>使用动图需要 Plus。</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>已保存</translation>
+        </message>
+        <message>
+            <source>Crop</source>
+            <translation>裁剪</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>编辑个人资料</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>修改密码</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>已屏蔽的用户</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>已登录的设备</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>任何人都不允许</translation>
+        </message>
+        <message>
+            <source>Website</source>
+            <translation>网站</translation>
+        </message>
+        <message>
+            <source>App</source>
+            <translation>应用</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>取消屏蔽</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>此设备</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>退出登录</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>关闭</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>完成</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>保存</translation>
+        </message>
+        <message>
+            <source>Current password</source>
+            <translation>当前密码</translation>
+        </message>
+        <message>
+            <source>New password</source>
+            <translation>新密码</translation>
+        </message>
+        <message>
+            <source>Avatar</source>
+            <translation>头像</translation>
+        </message>
+        <message>
+            <source>Banner</source>
+            <translation>横幅</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>移除</translation>
+        </message>
+        <message>
+            <source>Display name</source>
+            <translation>显示名称</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>用户名</translation>
+        </message>
+        <message>
+            <source>Pronouns</source>
+            <translation>代词</translation>
+        </message>
+        <message>
+            <source>Bio</source>
+            <translation>简介</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>关联</translation>
+        </message>
+        <message>
+            <source>Discard changes?</source>
+            <translation>放弃更改？</translation>
+        </message>
+        <message>
+            <source>Discard</source>
+            <translation>放弃</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Gradient</source>
+            <translation>渐变</translation>
+        </message>
+        <message>
+            <source>Username is already taken.</source>
+            <translation>用户名已被使用。</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileSettings</name>
+        <message>
+            <source>Account</source>
+            <translation>账户</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>已保存</translation>
+        </message>
+        <message>
+            <source>Sync with </source>
+            <translation>同步到 </translation>
+        </message>
+        <message>
+            <source>Keep your library, progress and activity the same on every device</source>
+            <translation>让每台设备上的书库、进度和动态保持一致</translation>
+        </message>
+        <message>
+            <source> and on the website. Everything works without an account.</source>
+            <translation>，以及网站上。没有账号也能使用全部功能。</translation>
+        </message>
+        <message>
+            <source>Signed in</source>
+            <translation>已登录</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>编辑个人资料</translation>
+        </message>
+        <message>
+            <source>View profile</source>
+            <translation>查看个人资料</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>分享个人资料</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>已复制</translation>
+        </message>
+        <message>
+            <source>Privacy</source>
+            <translation>隐私</translation>
+        </message>
+        <message>
+            <source>Who can see my profile</source>
+            <translation>谁能查看我的个人资料</translation>
+        </message>
+        <message>
+            <source>Who can see my activity</source>
+            <translation>谁能查看我的动态</translation>
+        </message>
+        <message>
+            <source>Who can see my library</source>
+            <translation>谁能查看我的书架</translation>
+        </message>
+        <message>
+            <source>Who can send friend requests</source>
+            <translation>谁能发送好友请求</translation>
+        </message>
+        <message>
+            <source>Everyone</source>
+            <translation>所有人</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>好友</translation>
+        </message>
+        <message>
+            <source>Only me</source>
+            <translation>仅自己</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>任何人都不允许</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>已屏蔽的用户</translation>
+        </message>
+        <message>
+            <source>Sign-in &amp; security</source>
+            <translation>登录与安全</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>修改密码</translation>
+        </message>
+        <message>
+            <source>Sign-in methods</source>
+            <translation>登录方式</translation>
+        </message>
+        <message>
+            <source>Google</source>
+            <translation>Google</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>取消关联</translation>
+        </message>
+        <message>
+            <source>Manage</source>
+            <translation>管理</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>已登录的设备</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Free</source>
+            <translation>免费</translation>
+        </message>
+        <message>
+            <source>Danger zone</source>
+            <translation>危险操作</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>退出登录</translation>
+        </message>
+        <message>
+            <source>Delete account…</source>
+            <translation>删除账户…</translation>
+        </message>
+        <message>
+            <source>Delete your account on %1?</source>
+            <translation>删除你在 %1 的账户？</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and library.</source>
+            <translation>此操作会永久删除你的账号和书架。</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>用户名</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>密码</translation>
+        </message>
+        <message>
+            <source>Delete account</source>
+            <translation>删除账户</translation>
+        </message>
+        <message>
+            <source>Your account is deleted.</source>
+            <translation>你的账户已删除。</translation>
+        </message>
+        <message>
+            <source>Sign out of </source>
+            <translation>退出登录 </translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.</source>
+            <translation>你的书架、阅读进度和列表会留在这台设备上并停止同步。之后登录其他账号时，会询问如何处理它们。</translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
+            <translation>你的书架、阅读进度和列表会保留在账号中，并从这台设备上移除。尚未同步的内容会先发送。</translation>
+        </message>
+        <message>
+            <source>Keep them on this device</source>
+            <translation>保留在这台设备上</translation>
+        </message>
+        <message>
+            <source>Some changes have not reached your account</source>
+            <translation>有些更改尚未同步到你的账号</translation>
+        </message>
+        <message>
+            <source>Signing out now removes them from this device too.</source>
+            <translation>现在退出登录也会把它们从这台设备上移除。</translation>
+        </message>
+        <message>
+            <source>Sign out anyway</source>
+            <translation>仍然退出登录</translation>
         </message>
     </context>
 </TS>

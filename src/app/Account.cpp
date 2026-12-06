@@ -12,6 +12,9 @@
 
 #include <algorithm>
 
+#include <QBuffer>
+#include <QFile>
+#include <QImageReader>
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QRandomGenerator>
@@ -699,6 +702,47 @@ Task *Account::signupOptions() {
     });
 }
 
+static QString imagePath(const QUrl &url) {
+    return url.isLocalFile() ? url.toLocalFile() : url.toString();
+}
+
+bool Account::animatedImage(const QUrl &url) const {
+    QImageReader reader(imagePath(url));
+    return reader.supportsAnimation() && reader.imageCount() > 1;
+}
+
+// Fractions of the oriented image keep the crop independent of screen density.
+static void attachImage(Request &request, const QByteArray &field, const QVariantMap &body) {
+    const auto path = imagePath(body.value("image").toUrl());
+    QImageReader reader(path);
+    reader.setAutoTransform(true);
+    QByteArray bytes;
+    if (reader.supportsAnimation() && reader.imageCount() > 1) {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly) || file.size() > 5 * 1024 * 1024)
+            throw Error(Account::tr("Choose an image under 5 MB."));
+        bytes = file.read(5 * 1024 * 1024 + 1);
+    } else {
+        const auto image = reader.read();
+        if (image.isNull())
+            throw Error(reader.errorString());
+        const auto x = qRound(image.width() * body.value("left").toDouble());
+        const auto y = qRound(image.height() * body.value("top").toDouble());
+        const int ratio = field == "banner" ? 3 : 1;
+        const int w = qBound(1, qRound(image.width() * body.value("fraction").toDouble()), image.width());
+        const int h = qMax(1, qRound(double(w) / ratio));
+        const auto crop = image.copy(qBound(0, x, image.width() - w), qBound(0, y, qMax(0, image.height() - h)), w, h);
+        QBuffer buffer(&bytes);
+        buffer.open(QIODevice::WriteOnly);
+        if (!crop.scaledToWidth(ratio == 3 ? 1500 : 512, Qt::SmoothTransformation).save(&buffer, "PNG"))
+            throw Error(Account::tr("Could not crop image."));
+    }
+    const auto boundary = QUuid::createUuid().toString(QUuid::Id128).toLatin1();
+    request.headers = {{"Accept", "application/json"}, {"Content-Type", "multipart/form-data; boundary=" + boundary}};
+    request.body = "--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + field
+        + "\"; filename=\"image\"\r\nContent-Type: application/octet-stream\r\n\r\n" + bytes + "\r\n--" + boundary + "--\r\n";
+}
+
 QVariantMap Account::call(const QByteArray &method, const QString &path, const QVariantMap &body) {
     if (!path.startsWith(QLatin1String("/api/")))
         throw Error(QStringLiteral("Not a site address."));
@@ -706,7 +750,9 @@ QVariantMap Account::call(const QByteArray &method, const QString &path, const Q
     request.url = QUrl(siteUrl() + path);
     request.method = method;
     request.timeoutMs = 20000;
-    if (method != "GET" && method != "DELETE") {
+    if (method == "POST" && (path == "/api/auth/avatar" || path == "/api/auth/banner")) {
+        attachImage(request, path.section('/', -1).toLatin1(), body);
+    } else if (method != "GET" && (method != "DELETE" || !body.isEmpty())) {
         request.headers = apiHeaders();
         request.body = QJsonDocument(QJsonObject::fromVariantMap(body)).toJson(QJsonDocument::Compact);
     } else {
@@ -735,6 +781,22 @@ QVariantMap Account::call(const QByteArray &method, const QString &path, const Q
 
 Task *Account::request(const QString &method, const QString &path, const QVariantMap &body) {
     auto *task = Task::run([method = method.toUpper().toUtf8(), path, body]() -> QVariant { return call(method, path, body); });
+    if (path == "/api/auth/profile" || (path == "/api/auth/settings" && method == "PATCH")) {
+        connect(task, &Task::finished, this, [this, owner = ownerKey()](const QVariant &result) {
+            const auto user = result.toMap().value("user").toMap();
+            if (!signedIn() || owner != ownerKey() || user.isEmpty())
+                return;
+            auto updated = m_user;
+            for (const auto *key : {"username", "displayName", "title", "frame", "plus", "plusUntil", "hasPassword",
+                                    "bio", "links", "pronouns", "bannerUrl", "bannerGradient", "activityVisibility", "profileVisibility",
+                                    "libraryVisibility", "friendRequests"})
+                if (user.contains(QLatin1String(key)))
+                    updated.insert(QLatin1String(key), user.value(QLatin1String(key)));
+            updated.insert("avatar", user.value("avatarUrl"));
+            if (updated != m_user)
+                setUser(updated);
+        });
+    }
     // Signed in here but not on the site (a password reset or sign-out
     // elsewhere ended the session): show it signed out instead of letting
     // every post fail.
@@ -1133,9 +1195,11 @@ Task *Account::sync() {
             if (signedIn() && Database::pref(QStringLiteral("account.dataOwner")).toString().isEmpty())
                 Database::setPref(QStringLiteral("account.dataOwner"), ownerKey());
             const auto user = task->result().toMap().value(QStringLiteral("user")).toMap();
-            const QVariantMap fresh{{"username", user.value("username")}, {"email", user.value("email")}, {"avatar", user.value("avatarUrl")},
+            const QVariantMap sessionFields{{"username", user.value("username")}, {"email", user.value("email")}, {"avatar", user.value("avatarUrl")},
                                     {"title", user.value("title")}, {"frame", user.value("frame")}, {"plus", user.value("plus").toBool()},
                                     {"hasPassword", user.value("hasPassword", true).toBool()}};
+            auto fresh = m_user;
+            fresh.insert(sessionFields);
             if (!user.isEmpty() && signedIn() && fresh != m_user)
                 setUser(fresh);
             // What the sync brought in is not a change to send back; without

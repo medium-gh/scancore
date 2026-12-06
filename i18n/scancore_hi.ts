@@ -466,6 +466,10 @@
             <source>Your account is deleted.</source>
             <translation>आपका खाता हटा दिया गया।</translation>
         </message>
+        <message>
+            <source>Sign in</source>
+            <translation>साइन इन करें</translation>
+        </message>
     </context>
     <context>
         <name>ActivityPage</name>
@@ -4658,6 +4662,18 @@
         <message>
             <source>Stop sharing</source>
             <translation>साझा करना बंद करें</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>साइन इन करें</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>सेटिंग</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>खाता</translation>
         </message>
     </context>
     <context>
@@ -11445,6 +11461,14 @@
             <source>Sync, friends and shared lists</source>
             <translation>सिंक, दोस्त और साझा सूचियाँ</translation>
         </message>
+        <message>
+            <source>Account</source>
+            <translation>खाता</translation>
+        </message>
+        <message>
+            <source>Profile, privacy and security</source>
+            <translation>प्रोफ़ाइल, निजता और सुरक्षा</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -14970,6 +14994,349 @@
         <message>
             <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
             <translation>%1 का %2 में अनुवाद करने के लिए, सेटिंग → पढ़ना → इस कंप्यूटर पर अनुवाद करें में %1 डाउनलोड करें।</translation>
+        </message>
+    </context>
+    <context>
+        <name>Account</name>
+        <message>
+            <source>Choose an image under 5 MB.</source>
+            <translation>5 MB से छोटी तस्वीर चुनें।</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>तस्वीर काटी नहीं जा सकी।</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileHeader</name>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+    </context>
+    <context>
+        <name>ImageCrop</name>
+        <message>
+            <source>Zoom</source>
+            <translation>ज़ूम</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>तस्वीर काटी नहीं जा सकी।</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileEditor</name>
+        <message>
+            <source>Animated images require Plus.</source>
+            <translation>एनिमेटेड तस्वीरों के लिए Plus चाहिए।</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>सहेजा गया</translation>
+        </message>
+        <message>
+            <source>Crop</source>
+            <translation>काटें</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>प्रोफ़ाइल बदलें</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>पासवर्ड बदलें</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>ब्लॉक किए गए लोग</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>साइन इन किए गए डिवाइस</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>कोई नहीं</translation>
+        </message>
+        <message>
+            <source>Website</source>
+            <translation>वेबसाइट</translation>
+        </message>
+        <message>
+            <source>App</source>
+            <translation>ऐप</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>अनब्लॉक करें</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>यह डिवाइस</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>साइन आउट</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>रद्द करें</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>बंद करें</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>हो गया</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>सहेजें</translation>
+        </message>
+        <message>
+            <source>Current password</source>
+            <translation>मौजूदा पासवर्ड</translation>
+        </message>
+        <message>
+            <source>New password</source>
+            <translation>नया पासवर्ड</translation>
+        </message>
+        <message>
+            <source>Avatar</source>
+            <translation>अवतार</translation>
+        </message>
+        <message>
+            <source>Banner</source>
+            <translation>बैनर</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>हटाएँ</translation>
+        </message>
+        <message>
+            <source>Display name</source>
+            <translation>दिखने वाला नाम</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>यूज़रनेम</translation>
+        </message>
+        <message>
+            <source>Pronouns</source>
+            <translation>सर्वनाम</translation>
+        </message>
+        <message>
+            <source>Bio</source>
+            <translation>परिचय</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>जोड़ें</translation>
+        </message>
+        <message>
+            <source>Discard changes?</source>
+            <translation>बदलाव हटाएँ?</translation>
+        </message>
+        <message>
+            <source>Discard</source>
+            <translation>हटाएँ</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Gradient</source>
+            <translation>रंगों का मिश्रण</translation>
+        </message>
+        <message>
+            <source>Username is already taken.</source>
+            <translation>यह उपयोगकर्ता नाम पहले से लिया गया है।</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileSettings</name>
+        <message>
+            <source>Account</source>
+            <translation>खाता</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>सहेजा गया</translation>
+        </message>
+        <message>
+            <source>Sync with </source>
+            <translation>इसके साथ सिंक करें: </translation>
+        </message>
+        <message>
+            <source>Keep your library, progress and activity the same on every device</source>
+            <translation>अपनी लाइब्रेरी, प्रगति और गतिविधि हर डिवाइस पर एक जैसी रखें</translation>
+        </message>
+        <message>
+            <source> and on the website. Everything works without an account.</source>
+            <translation> और वेबसाइट पर भी। खाते के बिना भी सब कुछ काम करता है।</translation>
+        </message>
+        <message>
+            <source>Signed in</source>
+            <translation>साइन इन है</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>प्रोफ़ाइल बदलें</translation>
+        </message>
+        <message>
+            <source>View profile</source>
+            <translation>प्रोफ़ाइल देखें</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>प्रोफ़ाइल साझा करें</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>कॉपी किया गया</translation>
+        </message>
+        <message>
+            <source>Privacy</source>
+            <translation>गोपनीयता</translation>
+        </message>
+        <message>
+            <source>Who can see my profile</source>
+            <translation>मेरी प्रोफ़ाइल कौन देख सकता है</translation>
+        </message>
+        <message>
+            <source>Who can see my activity</source>
+            <translation>मेरी गतिविधि कौन देख सकता है</translation>
+        </message>
+        <message>
+            <source>Who can see my library</source>
+            <translation>मेरी लाइब्रेरी कौन देख सकता है</translation>
+        </message>
+        <message>
+            <source>Who can send friend requests</source>
+            <translation>दोस्ती का अनुरोध कौन भेज सकता है</translation>
+        </message>
+        <message>
+            <source>Everyone</source>
+            <translation>सभी</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>दोस्त</translation>
+        </message>
+        <message>
+            <source>Only me</source>
+            <translation>सिर्फ़ मैं</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>कोई नहीं</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>ब्लॉक किए गए लोग</translation>
+        </message>
+        <message>
+            <source>Sign-in &amp; security</source>
+            <translation>साइन इन और सुरक्षा</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>पासवर्ड बदलें</translation>
+        </message>
+        <message>
+            <source>Sign-in methods</source>
+            <translation>साइन इन के तरीके</translation>
+        </message>
+        <message>
+            <source>Google</source>
+            <translation>Google</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>अलग करें</translation>
+        </message>
+        <message>
+            <source>Manage</source>
+            <translation>प्रबंधित करें</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>साइन इन किए गए डिवाइस</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Free</source>
+            <translation>मुफ़्त</translation>
+        </message>
+        <message>
+            <source>Danger zone</source>
+            <translation>जोखिम भरे विकल्प</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>साइन आउट</translation>
+        </message>
+        <message>
+            <source>Delete account…</source>
+            <translation>खाता हटाएँ…</translation>
+        </message>
+        <message>
+            <source>Delete your account on %1?</source>
+            <translation>%1 पर अपना खाता हटाएँ?</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and library.</source>
+            <translation>आपका खाता और लाइब्रेरी हमेशा के लिए मिट जाएँगे।</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>यूज़रनेम</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>पासवर्ड</translation>
+        </message>
+        <message>
+            <source>Delete account</source>
+            <translation>खाता हटाएँ</translation>
+        </message>
+        <message>
+            <source>Your account is deleted.</source>
+            <translation>आपका खाता हटा दिया गया।</translation>
+        </message>
+        <message>
+            <source>Sign out of </source>
+            <translation>साइन आउट करें: </translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.</source>
+            <translation>आपकी लाइब्रेरी, पढ़ने की प्रगति और सूचियाँ इसी डिवाइस पर रहेंगी और सिंक होना बंद हो जाएँगी। बाद में किसी दूसरे खाते में साइन इन करने पर पूछा जाएगा कि इनका क्या करना है।</translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
+            <translation>आपकी लाइब्रेरी, पढ़ने की प्रगति और सूचियाँ आपके खाते में रहेंगी और इस डिवाइस से हट जाएँगी। जो अभी सिंक नहीं हुआ है, वह पहले भेज दिया जाएगा।</translation>
+        </message>
+        <message>
+            <source>Keep them on this device</source>
+            <translation>इन्हें इस डिवाइस पर रखें</translation>
+        </message>
+        <message>
+            <source>Some changes have not reached your account</source>
+            <translation>कुछ बदलाव अभी आपके खाते तक नहीं पहुँचे हैं</translation>
+        </message>
+        <message>
+            <source>Signing out now removes them from this device too.</source>
+            <translation>अभी साइन आउट करने पर वे इस डिवाइस से भी हट जाएँगे।</translation>
+        </message>
+        <message>
+            <source>Sign out anyway</source>
+            <translation>फिर भी साइन आउट करें</translation>
         </message>
     </context>
 </TS>

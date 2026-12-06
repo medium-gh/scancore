@@ -466,6 +466,10 @@
             <source>Your account is deleted.</source>
             <translation>ลบบัญชีของคุณแล้ว</translation>
         </message>
+        <message>
+            <source>Sign in</source>
+            <translation>ลงชื่อเข้าใช้</translation>
+        </message>
     </context>
     <context>
         <name>ActivityPage</name>
@@ -4658,6 +4662,18 @@
         <message>
             <source>Stop sharing</source>
             <translation>หยุดแชร์</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>ลงชื่อเข้าใช้</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>การตั้งค่า</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>บัญชี</translation>
         </message>
     </context>
     <context>
@@ -11445,6 +11461,14 @@
             <source>Sync, friends and shared lists</source>
             <translation>ซิงค์ เพื่อน และรายการที่แชร์</translation>
         </message>
+        <message>
+            <source>Account</source>
+            <translation>บัญชี</translation>
+        </message>
+        <message>
+            <source>Profile, privacy and security</source>
+            <translation>โปรไฟล์ ความเป็นส่วนตัว และความปลอดภัย</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -14970,6 +14994,349 @@
         <message>
             <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
             <translation>หากต้องการแปล%1เป็น%2 ให้ดาวน์โหลด%1ใน การตั้งค่า → การอ่าน → แปลบนคอมพิวเตอร์เครื่องนี้</translation>
+        </message>
+    </context>
+    <context>
+        <name>Account</name>
+        <message>
+            <source>Choose an image under 5 MB.</source>
+            <translation>เลือกรูปภาพขนาดไม่เกิน 5 MB</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>ครอบตัดรูปภาพไม่ได้</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileHeader</name>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+    </context>
+    <context>
+        <name>ImageCrop</name>
+        <message>
+            <source>Zoom</source>
+            <translation>ซูม</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>ครอบตัดรูปภาพไม่ได้</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileEditor</name>
+        <message>
+            <source>Animated images require Plus.</source>
+            <translation>ภาพเคลื่อนไหวต้องใช้ Plus</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>บันทึกแล้ว</translation>
+        </message>
+        <message>
+            <source>Crop</source>
+            <translation>ครอบตัด</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>แก้ไขโปรไฟล์</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>เปลี่ยนรหัสผ่าน</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>คนที่บล็อก</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>อุปกรณ์ที่เข้าสู่ระบบ</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>ไม่มีใคร</translation>
+        </message>
+        <message>
+            <source>Website</source>
+            <translation>เว็บไซต์</translation>
+        </message>
+        <message>
+            <source>App</source>
+            <translation>แอป</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>เลิกบล็อก</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>อุปกรณ์นี้</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>ออกจากระบบ</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>ยกเลิก</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>ปิด</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>เสร็จ</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>บันทึก</translation>
+        </message>
+        <message>
+            <source>Current password</source>
+            <translation>รหัสผ่านปัจจุบัน</translation>
+        </message>
+        <message>
+            <source>New password</source>
+            <translation>รหัสผ่านใหม่</translation>
+        </message>
+        <message>
+            <source>Avatar</source>
+            <translation>รูปโปรไฟล์</translation>
+        </message>
+        <message>
+            <source>Banner</source>
+            <translation>แบนเนอร์</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>นำออก</translation>
+        </message>
+        <message>
+            <source>Display name</source>
+            <translation>ชื่อที่แสดง</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>ชื่อผู้ใช้</translation>
+        </message>
+        <message>
+            <source>Pronouns</source>
+            <translation>สรรพนาม</translation>
+        </message>
+        <message>
+            <source>Bio</source>
+            <translation>ประวัติย่อ</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>เชื่อม</translation>
+        </message>
+        <message>
+            <source>Discard changes?</source>
+            <translation>ทิ้งการเปลี่ยนแปลงไหม</translation>
+        </message>
+        <message>
+            <source>Discard</source>
+            <translation>ทิ้ง</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Gradient</source>
+            <translation>ไล่สี</translation>
+        </message>
+        <message>
+            <source>Username is already taken.</source>
+            <translation>ชื่อผู้ใช้นี้ถูกใช้แล้ว</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileSettings</name>
+        <message>
+            <source>Account</source>
+            <translation>บัญชี</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>บันทึกแล้ว</translation>
+        </message>
+        <message>
+            <source>Sync with </source>
+            <translation>ซิงค์กับ </translation>
+        </message>
+        <message>
+            <source>Keep your library, progress and activity the same on every device</source>
+            <translation>ให้คลัง ความคืบหน้า และกิจกรรมเหมือนกันบนทุกอุปกรณ์</translation>
+        </message>
+        <message>
+            <source> and on the website. Everything works without an account.</source>
+            <translation> และบนเว็บไซต์ ทุกอย่างใช้ได้โดยไม่ต้องมีบัญชี</translation>
+        </message>
+        <message>
+            <source>Signed in</source>
+            <translation>ลงชื่อเข้าใช้แล้ว</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>แก้ไขโปรไฟล์</translation>
+        </message>
+        <message>
+            <source>View profile</source>
+            <translation>ดูโปรไฟล์</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>แชร์โปรไฟล์</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>คัดลอกแล้ว</translation>
+        </message>
+        <message>
+            <source>Privacy</source>
+            <translation>ความเป็นส่วนตัว</translation>
+        </message>
+        <message>
+            <source>Who can see my profile</source>
+            <translation>ใครเห็นโปรไฟล์ของฉันได้บ้าง</translation>
+        </message>
+        <message>
+            <source>Who can see my activity</source>
+            <translation>ใครเห็นกิจกรรมของฉันได้บ้าง</translation>
+        </message>
+        <message>
+            <source>Who can see my library</source>
+            <translation>ใครเห็นคลังของฉันได้บ้าง</translation>
+        </message>
+        <message>
+            <source>Who can send friend requests</source>
+            <translation>ใครส่งคำขอเป็นเพื่อนได้บ้าง</translation>
+        </message>
+        <message>
+            <source>Everyone</source>
+            <translation>ทุกคน</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>เพื่อน</translation>
+        </message>
+        <message>
+            <source>Only me</source>
+            <translation>ฉันเท่านั้น</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>ไม่มีใคร</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>คนที่บล็อก</translation>
+        </message>
+        <message>
+            <source>Sign-in &amp; security</source>
+            <translation>การเข้าสู่ระบบและความปลอดภัย</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>เปลี่ยนรหัสผ่าน</translation>
+        </message>
+        <message>
+            <source>Sign-in methods</source>
+            <translation>วิธีเข้าสู่ระบบ</translation>
+        </message>
+        <message>
+            <source>Google</source>
+            <translation>Google</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>เลิกเชื่อม</translation>
+        </message>
+        <message>
+            <source>Manage</source>
+            <translation>จัดการ</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>อุปกรณ์ที่เข้าสู่ระบบ</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Free</source>
+            <translation>ฟรี</translation>
+        </message>
+        <message>
+            <source>Danger zone</source>
+            <translation>ส่วนที่ต้องระวัง</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>ออกจากระบบ</translation>
+        </message>
+        <message>
+            <source>Delete account…</source>
+            <translation>ลบบัญชี…</translation>
+        </message>
+        <message>
+            <source>Delete your account on %1?</source>
+            <translation>ลบบัญชีของคุณบน %1 หรือไม่</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and library.</source>
+            <translation>บัญชีและคลังของคุณจะถูกลบอย่างถาวร</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>ชื่อผู้ใช้</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>รหัสผ่าน</translation>
+        </message>
+        <message>
+            <source>Delete account</source>
+            <translation>ลบบัญชี</translation>
+        </message>
+        <message>
+            <source>Your account is deleted.</source>
+            <translation>ลบบัญชีของคุณแล้ว</translation>
+        </message>
+        <message>
+            <source>Sign out of </source>
+            <translation>ออกจากระบบ </translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.</source>
+            <translation>คลัง ความคืบหน้าการอ่าน และรายการของคุณจะอยู่ในอุปกรณ์นี้และหยุดซิงค์ หากภายหลังลงชื่อเข้าใช้บัญชีอื่น จะมีการถามว่าจะทำอย่างไรกับข้อมูลเหล่านี้</translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
+            <translation>คลัง ความคืบหน้าการอ่าน และรายการของคุณจะอยู่ในบัญชีและถูกนำออกจากอุปกรณ์นี้ สิ่งที่ยังไม่ได้ซิงค์จะถูกส่งก่อน</translation>
+        </message>
+        <message>
+            <source>Keep them on this device</source>
+            <translation>เก็บไว้ในอุปกรณ์นี้</translation>
+        </message>
+        <message>
+            <source>Some changes have not reached your account</source>
+            <translation>มีการเปลี่ยนแปลงบางอย่างที่ยังไม่ถึงบัญชีของคุณ</translation>
+        </message>
+        <message>
+            <source>Signing out now removes them from this device too.</source>
+            <translation>หากออกจากระบบตอนนี้ ข้อมูลเหล่านั้นจะถูกนำออกจากอุปกรณ์นี้ด้วย</translation>
+        </message>
+        <message>
+            <source>Sign out anyway</source>
+            <translation>ออกจากระบบต่อไป</translation>
         </message>
     </context>
 </TS>

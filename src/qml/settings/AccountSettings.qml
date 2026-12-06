@@ -148,112 +148,8 @@ SettingsPane {
                     enabled: !Account.syncing
                     onClicked: pane.report(Account.sync())
                 }
-                // Plus is sold on scancore.onl (its /plus page), not in the app.
-                ScButton {
-                    visible: !Account.customSite
-                    text: Account.user.plus ? qsTr("Plus") : qsTr("Upgrade")
-                    iconName: "sparkles"
-                    variant: "ghost"
-                    onClicked: App.openUrl(Account.site + "/plus")
-                }
-                ScButton {
-                    text: qsTr("Sign out")
-                    iconName: "log-out"
-                    variant: "ghost"
-                    loading: pane.signingOut !== null
-                    enabled: pane.signingOut === null
-                    onClicked: signOutConfirm.open()
-                }
             }
         }
-    }
-
-    // Deleting the account on the site (when it can), with its password;
-    // then this device signs out and lets go of the account's data.
-    property bool canDelete: false
-    property var deleting: null
-    function checkDeletion() {
-        if (!Account.signedIn) { canDelete = false; return }
-        const t = Account.signupOptions()
-        t.finished.connect((options) => { pane.canDelete = !!(options && options.accountDeletion) })
-    }
-    Component.onCompleted: checkDeletion()
-    Connections {
-        target: Account
-        function onChanged() { pane.checkDeletion() }
-    }
-    ScButton {
-        visible: Account.signedIn && pane.canDelete
-        text: qsTr("Delete account…")
-        iconName: "trash-2"
-        variant: "ghost"
-        loading: pane.deleting !== null
-        enabled: pane.deleting === null
-        onClicked: deleteConfirm.open()
-    }
-    ConfirmDialog {
-        id: deleteConfirm
-        heading: qsTr("Delete your account on %1?").arg(pane.host)
-        // An account made with Google has no password: its username is typed.
-        readonly property bool noPassword: Account.user.hasPassword === false
-        message: noPassword
-            ? qsTr("Your account goes with its library, reading progress, history, synced devices, lists and follows. Comments stay as “[deleted]”. This cannot be undone. Type your username to go on.")
-            : qsTr("Your account goes with its library, reading progress, history, synced devices, lists and follows. Comments stay as “[deleted]”. This cannot be undone. Enter your password to go on.")
-        asksText: true
-        secret: !noPassword
-        placeholder: noPassword ? qsTr("Username") : qsTr("Password")
-        onOpened: value = ""
-        confirmText: qsTr("Delete account")
-        destructive: true
-        onConfirmed: {
-            pane.deleting = Account.request("DELETE", "/api/auth/account", noPassword ? { confirm: value } : { password: value })
-            value = ""
-            pane.deleting.finished.connect(() => {
-                pane.deleting = null
-                Account.signOut(false)
-                Router.toast(qsTr("Your account is deleted."), "success")
-            })
-            pane.deleting.failed.connect((error) => { pane.deleting = null; Router.toast(error, "error") })
-        }
-    }
-
-    // Signing out takes the account's library, progress and lists off this
-    // device (they stay in the account), after a last sync so nothing
-    // unsent is lost; or keeps them here.
-    ConfirmDialog {
-        id: signOutConfirm
-        heading: qsTr("Sign out of ") + pane.host + "?"
-        message: optionOn ? qsTr("Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.")
-                          : qsTr("Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.")
-        option: qsTr("Keep them on this device")
-        onOpened: optionOn = false
-        confirmText: qsTr("Sign out")
-        destructive: true
-        onConfirmed: {
-            if (optionOn) { Account.signOut(true); return }
-            pane.lastSync(Account.syncing)
-        }
-    }
-    // A sync already running may have started before the latest changes:
-    // it ends first, then one more sends everything.
-    function lastSync(again) {
-        signingOut = Account.sync()
-        signingOut.finished.connect(() => {
-            if (again) { pane.lastSync(false); return }
-            pane.signingOut = null
-            Account.signOut(false)
-        })
-        signingOut.failed.connect((error) => { pane.signingOut = null; pane.unsentError = error; unsentConfirm.open() })
-    }
-    property var signingOut: null
-    property string unsentError: ""
-    ConfirmDialog {
-        id: unsentConfirm
-        heading: qsTr("Some changes have not reached your account")
-        message: pane.unsentError + "\n\n" + qsTr("Signing out now removes them from this device too.")
-        confirmText: qsTr("Sign out anyway")
-        destructive: true
-        onConfirmed: Account.signOut(false)
     }
 
     // Your own website: its address first.
@@ -290,7 +186,8 @@ SettingsPane {
                 problem: ""
                 onAccepted: useSite.clicked()
             }
-            Row {
+            Flow {
+                width: parent.width
                 spacing: 8
                 ScButton {
                     id: useSite
@@ -319,61 +216,12 @@ SettingsPane {
         }
     }
 
-    // Signed out: what an account is for, then the form.
-    Rectangle {
-        visible: !Account.signedIn && Sync.kind === ""
-            && ((pane.view === "scancore" && !Account.customSite) || (pane.view === "server" && Account.customSite))
+    Loader {
         width: parent.width
-        height: signIn.height + 40
-        radius: Theme.radiusLg
-        color: Theme.surface
-        border.width: 1
-        border.color: Theme.border
-
-        Column {
-            id: signIn
-            x: 20
-            y: 20
-            width: parent.width - 40
-            spacing: 18
-            Row {
-                spacing: 14
-                width: parent.width
-                Rectangle {
-                    width: 44
-                    height: 44
-                    radius: 13
-                    color: Theme.alpha(Theme.accent, 0.12)
-                    Icon { anchors.centerIn: parent; name: Account.customSite ? "server" : "cloud"; size: 20; color: Theme.accent }
-                }
-                Column {
-                    width: parent.width - 58
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 3
-                    Text {
-                        width: parent.width
-                        text: qsTr("Sync with ") + pane.host
-                        color: Theme.text
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textLg
-                        font.weight: Font.DemiBold
-                        elide: Text.ElideRight
-                    }
-                    Text {
-                        width: parent.width
-                        wrapMode: Text.Wrap
-                        text: qsTr("Keep your library, progress and activity the same on every device")
-                            + (Account.customSite ? "." : qsTr(" and on the website. Everything works without an account."))
-                        color: Theme.textMuted
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textSm
-                    }
-                }
-            }
-            AuthForm {
-                width: Math.min(parent.width, 420)
-                onDone: Router.toast(qsTr("Signed in"), "success")
-            }
+        active: !Account.signedIn && Sync.kind === "" && (pane.view === "scancore" || pane.view === "server")
+        sourceComponent: ScButton {
+            text: qsTr("Sign in")
+            onClicked: Router.openSettings("account")
         }
     }
 

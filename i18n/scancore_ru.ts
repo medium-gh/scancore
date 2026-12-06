@@ -466,6 +466,10 @@
             <source>Your account is deleted.</source>
             <translation>Ваш аккаунт удалён.</translation>
         </message>
+        <message>
+            <source>Sign in</source>
+            <translation>Войти</translation>
+        </message>
     </context>
     <context>
         <name>ActivityPage</name>
@@ -4666,6 +4670,18 @@
         <message>
             <source>Stop sharing</source>
             <translation>Больше не делиться</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>Войти</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>Настройки</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>Аккаунт</translation>
         </message>
     </context>
     <context>
@@ -11460,6 +11476,14 @@
             <source>Sync, friends and shared lists</source>
             <translation>Синхронизация, друзья и общие списки</translation>
         </message>
+        <message>
+            <source>Account</source>
+            <translation>Аккаунт</translation>
+        </message>
+        <message>
+            <source>Profile, privacy and security</source>
+            <translation>Профиль, приватность и безопасность</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -14978,6 +15002,349 @@
         <message>
             <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
             <translation>Чтобы переводить с языка %1 на %2, загрузите %1 в Настройки → Чтение → Переводить на этом компьютере.</translation>
+        </message>
+    </context>
+    <context>
+        <name>Account</name>
+        <message>
+            <source>Choose an image under 5 MB.</source>
+            <translation>Выберите изображение меньше 5 МБ.</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>Не удалось обрезать изображение.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileHeader</name>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+    </context>
+    <context>
+        <name>ImageCrop</name>
+        <message>
+            <source>Zoom</source>
+            <translation>Масштаб</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>Не удалось обрезать изображение.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileEditor</name>
+        <message>
+            <source>Animated images require Plus.</source>
+            <translation>Для анимации нужен Plus.</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Сохранено</translation>
+        </message>
+        <message>
+            <source>Crop</source>
+            <translation>Обрезать</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>Изменить профиль</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>Изменить пароль</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>Заблокированные</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>Устройства с активным сеансом</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>Никто</translation>
+        </message>
+        <message>
+            <source>Website</source>
+            <translation>Сайт</translation>
+        </message>
+        <message>
+            <source>App</source>
+            <translation>Приложение</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>Разблокировать</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>Это устройство</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>Выйти</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Отмена</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Закрыть</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>Готово</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Сохранить</translation>
+        </message>
+        <message>
+            <source>Current password</source>
+            <translation>Текущий пароль</translation>
+        </message>
+        <message>
+            <source>New password</source>
+            <translation>Новый пароль</translation>
+        </message>
+        <message>
+            <source>Avatar</source>
+            <translation>Аватар</translation>
+        </message>
+        <message>
+            <source>Banner</source>
+            <translation>Обложка</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Убрать</translation>
+        </message>
+        <message>
+            <source>Display name</source>
+            <translation>Отображаемое имя</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Имя пользователя</translation>
+        </message>
+        <message>
+            <source>Pronouns</source>
+            <translation>Местоимения</translation>
+        </message>
+        <message>
+            <source>Bio</source>
+            <translation>О себе</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>Связать</translation>
+        </message>
+        <message>
+            <source>Discard changes?</source>
+            <translation>Отменить изменения?</translation>
+        </message>
+        <message>
+            <source>Discard</source>
+            <translation>Отменить</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Gradient</source>
+            <translation>Градиент</translation>
+        </message>
+        <message>
+            <source>Username is already taken.</source>
+            <translation>Это имя пользователя уже занято.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileSettings</name>
+        <message>
+            <source>Account</source>
+            <translation>Аккаунт</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Сохранено</translation>
+        </message>
+        <message>
+            <source>Sync with </source>
+            <translation>Синхронизация с </translation>
+        </message>
+        <message>
+            <source>Keep your library, progress and activity the same on every device</source>
+            <translation>Библиотека, прогресс и активность одинаковы на всех устройствах</translation>
+        </message>
+        <message>
+            <source> and on the website. Everything works without an account.</source>
+            <translation> и на сайте. Всё работает и без аккаунта.</translation>
+        </message>
+        <message>
+            <source>Signed in</source>
+            <translation>Вход выполнен</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>Изменить профиль</translation>
+        </message>
+        <message>
+            <source>View profile</source>
+            <translation>Открыть профиль</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>Поделиться профилем</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>Скопировано</translation>
+        </message>
+        <message>
+            <source>Privacy</source>
+            <translation>Конфиденциальность</translation>
+        </message>
+        <message>
+            <source>Who can see my profile</source>
+            <translation>Кто видит мой профиль</translation>
+        </message>
+        <message>
+            <source>Who can see my activity</source>
+            <translation>Кто видит мою активность</translation>
+        </message>
+        <message>
+            <source>Who can see my library</source>
+            <translation>Кто видит мою библиотеку</translation>
+        </message>
+        <message>
+            <source>Who can send friend requests</source>
+            <translation>Кто может отправлять заявки в друзья</translation>
+        </message>
+        <message>
+            <source>Everyone</source>
+            <translation>Все</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Друзья</translation>
+        </message>
+        <message>
+            <source>Only me</source>
+            <translation>Только я</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>Никто</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>Заблокированные</translation>
+        </message>
+        <message>
+            <source>Sign-in &amp; security</source>
+            <translation>Вход и безопасность</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>Изменить пароль</translation>
+        </message>
+        <message>
+            <source>Sign-in methods</source>
+            <translation>Способы входа</translation>
+        </message>
+        <message>
+            <source>Google</source>
+            <translation>Google</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>Отвязать</translation>
+        </message>
+        <message>
+            <source>Manage</source>
+            <translation>Управление</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>Устройства с активным сеансом</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Free</source>
+            <translation>Бесплатно</translation>
+        </message>
+        <message>
+            <source>Danger zone</source>
+            <translation>Опасная зона</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>Выйти</translation>
+        </message>
+        <message>
+            <source>Delete account…</source>
+            <translation>Удалить аккаунт…</translation>
+        </message>
+        <message>
+            <source>Delete your account on %1?</source>
+            <translation>Удалить ваш аккаунт на %1?</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and library.</source>
+            <translation>Аккаунт и библиотека будут удалены навсегда.</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Имя пользователя</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>Пароль</translation>
+        </message>
+        <message>
+            <source>Delete account</source>
+            <translation>Удалить аккаунт</translation>
+        </message>
+        <message>
+            <source>Your account is deleted.</source>
+            <translation>Ваш аккаунт удалён.</translation>
+        </message>
+        <message>
+            <source>Sign out of </source>
+            <translation>Выйти из </translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.</source>
+            <translation>Ваша библиотека, прогресс чтения и списки останутся на этом устройстве и перестанут синхронизироваться. Если позже вы войдёте в другой аккаунт, мы спросим, что с ними сделать.</translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
+            <translation>Ваша библиотека, прогресс чтения и списки останутся в аккаунте и будут удалены с этого устройства. Всё несинхронизированное будет сначала отправлено.</translation>
+        </message>
+        <message>
+            <source>Keep them on this device</source>
+            <translation>Оставить на этом устройстве</translation>
+        </message>
+        <message>
+            <source>Some changes have not reached your account</source>
+            <translation>Некоторые изменения не попали в ваш аккаунт</translation>
+        </message>
+        <message>
+            <source>Signing out now removes them from this device too.</source>
+            <translation>Если выйти сейчас, они будут удалены и с этого устройства.</translation>
+        </message>
+        <message>
+            <source>Sign out anyway</source>
+            <translation>Всё равно выйти</translation>
         </message>
     </context>
 </TS>

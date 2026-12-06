@@ -10,8 +10,10 @@ Item {
 
     // keywords: what the category list's search also finds it by.
     readonly property var allSections: [
-        { key: "account", file: "AccountSettings.qml", title: qsTr("Sync"), subtitle: qsTr("scancore.onl, your server, WebDAV or a folder"), icon: "cloud", tint: "sky",
-          keywords: "account sign in sign out sync scancore.onl website login server self host own database webdav nextcloud owncloud synology folder syncthing dropbox onedrive devices" },
+        { key: "account", file: "ProfileSettings.qml", title: qsTr("Account"), subtitle: qsTr("Profile, privacy and security"), icon: "user-round", tint: "violet",
+          keywords: "account sign in login password username privacy block plus sign out delete avatar banner" },
+        { key: "sync", file: "AccountSettings.qml", title: qsTr("Sync"), subtitle: qsTr("scancore.onl, your server, WebDAV or a folder"), icon: "cloud", tint: "sky",
+          keywords: "sync scancore.onl website login server self host own database webdav nextcloud owncloud synology folder syncthing dropbox onedrive devices" },
         { key: "profiles", file: "ProfilesSettings.qml", title: qsTr("Profiles"), subtitle: qsTr("Several people on one device"), icon: "users", tint: "violet",
           keywords: "profile profiles family kids children people users switch who is reading separate library" },
         { key: "connections", file: "ConnectionsSettings.qml", title: qsTr("Connections"), subtitle: qsTr("AniList, MyAnimeList, Comick and imports"), icon: "link", tint: "emerald",
@@ -132,7 +134,7 @@ Item {
         Item {
             id: wide
             readonly property int navWidth: width >= 1000 ? 240 : 204
-            property string currentKey: page.sectionFor(App.settings.settingsCategory) ? App.settings.settingsCategory : "account"
+            readonly property string currentKey: page.sectionFor(App.settings.settingsCategory) ? App.settings.settingsCategory : "account"
             readonly property var current: page.sectionFor(currentKey) || page.sections[0]
             property string query: ""
             readonly property var matches: {
@@ -143,7 +145,6 @@ Item {
 
             function show(key) {
                 if (key === currentKey) return
-                currentKey = key
                 App.setSetting("settingsCategory", key)
             }
 
@@ -410,7 +411,7 @@ Item {
                 }
 
                 Repeater {
-                    model: [["theme", "interface", "keyboard"], ["reading", "anime", "library"], ["connections", "sources", "storage"], ["privacy", "about"]]
+                    model: [["sync", "profiles"], ["theme", "interface", "keyboard"], ["reading", "anime", "library"], ["connections", "sources", "storage"], ["privacy", "about"]]
                     SettingsGroup {
                         required property var modelData
                         Repeater {

@@ -466,6 +466,10 @@
             <source>Your account is deleted.</source>
             <translation>アカウントを削除しました。</translation>
         </message>
+        <message>
+            <source>Sign in</source>
+            <translation>ログイン</translation>
+        </message>
     </context>
     <context>
         <name>ActivityPage</name>
@@ -4666,6 +4670,18 @@
         <message>
             <source>Stop sharing</source>
             <translation>共有をやめる</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>ログイン</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>設定</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>アカウント</translation>
         </message>
     </context>
     <context>
@@ -11460,6 +11476,14 @@
             <source>Sync, friends and shared lists</source>
             <translation>同期、友達、共有リスト</translation>
         </message>
+        <message>
+            <source>Account</source>
+            <translation>アカウント</translation>
+        </message>
+        <message>
+            <source>Profile, privacy and security</source>
+            <translation>プロフィール、プライバシーとセキュリティ</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -14978,6 +15002,349 @@
         <message>
             <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
             <translation>%1 を %2 に翻訳するには、設定 → 読書 → このコンピューターで翻訳 で %1 をダウンロードしてください。</translation>
+        </message>
+    </context>
+    <context>
+        <name>Account</name>
+        <message>
+            <source>Choose an image under 5 MB.</source>
+            <translation>5 MB 未満の画像を選んでください。</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>画像を切り抜けませんでした。</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileHeader</name>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+    </context>
+    <context>
+        <name>ImageCrop</name>
+        <message>
+            <source>Zoom</source>
+            <translation>ズーム</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>画像を切り抜けませんでした。</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileEditor</name>
+        <message>
+            <source>Animated images require Plus.</source>
+            <translation>アニメーション画像には Plus が必要です。</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>保存しました</translation>
+        </message>
+        <message>
+            <source>Crop</source>
+            <translation>切り抜き</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>プロフィールを編集</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>パスワードを変更</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>ブロック中のユーザー</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>ログイン中の端末</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>誰も許可しない</translation>
+        </message>
+        <message>
+            <source>Website</source>
+            <translation>ウェブサイト</translation>
+        </message>
+        <message>
+            <source>App</source>
+            <translation>アプリ</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>ブロック解除</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>この端末</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>ログアウト</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>キャンセル</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>閉じる</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>完了</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>保存</translation>
+        </message>
+        <message>
+            <source>Current password</source>
+            <translation>現在のパスワード</translation>
+        </message>
+        <message>
+            <source>New password</source>
+            <translation>新しいパスワード</translation>
+        </message>
+        <message>
+            <source>Avatar</source>
+            <translation>アバター</translation>
+        </message>
+        <message>
+            <source>Banner</source>
+            <translation>バナー</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>削除</translation>
+        </message>
+        <message>
+            <source>Display name</source>
+            <translation>表示名</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>ユーザー名</translation>
+        </message>
+        <message>
+            <source>Pronouns</source>
+            <translation>代名詞</translation>
+        </message>
+        <message>
+            <source>Bio</source>
+            <translation>自己紹介</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>紐付け</translation>
+        </message>
+        <message>
+            <source>Discard changes?</source>
+            <translation>変更を破棄しますか？</translation>
+        </message>
+        <message>
+            <source>Discard</source>
+            <translation>破棄</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Gradient</source>
+            <translation>グラデーション</translation>
+        </message>
+        <message>
+            <source>Username is already taken.</source>
+            <translation>このユーザー名は使用されています。</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileSettings</name>
+        <message>
+            <source>Account</source>
+            <translation>アカウント</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>保存しました</translation>
+        </message>
+        <message>
+            <source>Sync with </source>
+            <translation>同期先: </translation>
+        </message>
+        <message>
+            <source>Keep your library, progress and activity the same on every device</source>
+            <translation>すべてのデバイスでライブラリ、進行状況、アクティビティを同じに保つ</translation>
+        </message>
+        <message>
+            <source> and on the website. Everything works without an account.</source>
+            <translation> とウェブサイトで。アカウントなしでもすべて使えます。</translation>
+        </message>
+        <message>
+            <source>Signed in</source>
+            <translation>ログイン済み</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>プロフィールを編集</translation>
+        </message>
+        <message>
+            <source>View profile</source>
+            <translation>プロフィールを見る</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>プロフィールを共有</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>コピーしました</translation>
+        </message>
+        <message>
+            <source>Privacy</source>
+            <translation>プライバシー</translation>
+        </message>
+        <message>
+            <source>Who can see my profile</source>
+            <translation>プロフィールの公開範囲</translation>
+        </message>
+        <message>
+            <source>Who can see my activity</source>
+            <translation>アクティビティの公開範囲</translation>
+        </message>
+        <message>
+            <source>Who can see my library</source>
+            <translation>ライブラリの公開範囲</translation>
+        </message>
+        <message>
+            <source>Who can send friend requests</source>
+            <translation>友達リクエストを送れる人</translation>
+        </message>
+        <message>
+            <source>Everyone</source>
+            <translation>全員</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>友達</translation>
+        </message>
+        <message>
+            <source>Only me</source>
+            <translation>自分のみ</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>誰も許可しない</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>ブロック中のユーザー</translation>
+        </message>
+        <message>
+            <source>Sign-in &amp; security</source>
+            <translation>ログインとセキュリティ</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>パスワードを変更</translation>
+        </message>
+        <message>
+            <source>Sign-in methods</source>
+            <translation>ログイン方法</translation>
+        </message>
+        <message>
+            <source>Google</source>
+            <translation>Google</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>紐付けを解除</translation>
+        </message>
+        <message>
+            <source>Manage</source>
+            <translation>管理</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>ログイン中の端末</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Free</source>
+            <translation>無料</translation>
+        </message>
+        <message>
+            <source>Danger zone</source>
+            <translation>重要な操作</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>ログアウト</translation>
+        </message>
+        <message>
+            <source>Delete account…</source>
+            <translation>アカウントを削除…</translation>
+        </message>
+        <message>
+            <source>Delete your account on %1?</source>
+            <translation>%1 のアカウントを削除しますか？</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and library.</source>
+            <translation>アカウントとライブラリが完全に削除されます。</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>ユーザー名</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>パスワード</translation>
+        </message>
+        <message>
+            <source>Delete account</source>
+            <translation>アカウントを削除</translation>
+        </message>
+        <message>
+            <source>Your account is deleted.</source>
+            <translation>アカウントを削除しました。</translation>
+        </message>
+        <message>
+            <source>Sign out of </source>
+            <translation>ログアウト: </translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.</source>
+            <translation>ライブラリ、読書の進み具合、リストはこの端末に残り、同期は止まります。あとで別のアカウントにサインインすると、どうするか確認されます。</translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
+            <translation>ライブラリ、読書の進み具合、リストはアカウントに残り、この端末からは消えます。まだ同期していない分は先に送られます。</translation>
+        </message>
+        <message>
+            <source>Keep them on this device</source>
+            <translation>この端末に残す</translation>
+        </message>
+        <message>
+            <source>Some changes have not reached your account</source>
+            <translation>アカウントに届いていない変更があります</translation>
+        </message>
+        <message>
+            <source>Signing out now removes them from this device too.</source>
+            <translation>今サインアウトすると、それらはこの端末からも消えます。</translation>
+        </message>
+        <message>
+            <source>Sign out anyway</source>
+            <translation>それでもサインアウト</translation>
         </message>
     </context>
 </TS>

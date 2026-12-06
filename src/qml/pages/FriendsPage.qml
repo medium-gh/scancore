@@ -123,7 +123,7 @@ Item {
                 visible: !Account.signedIn
                 x: Theme.gutter
                 width: parent.width - 2 * Theme.gutter
-                text: qsTr("Sign in (Settings → Sync) to add friends, see what they read and share lists.")
+                text: qsTr("Sign in") + " · " + qsTr("Settings") + " → " + qsTr("Account")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
@@ -133,15 +133,6 @@ Item {
             SettingsGroup {
                 visible: Account.signedIn
                 title: qsTr("You")
-                SettingRow {
-                    iconName: "users"
-                    title: qsTr("Share what I read and watch")
-                    description: qsTr("Your friends see the series you read and watch, and the lists you share. Off: they see nothing.")
-                    Toggle {
-                        checked: page.people.shareActivity === true
-                        onToggled: page.send("PATCH", "/api/app/friends", { shareActivity: checked })
-                    }
-                }
                 SettingRow {
                     iconName: "users"
                     title: qsTr("Add a friend")

@@ -466,6 +466,10 @@
             <source>Your account is deleted.</source>
             <translation>Tu cuenta se ha eliminado.</translation>
         </message>
+        <message>
+            <source>Sign in</source>
+            <translation>Iniciar sesión</translation>
+        </message>
     </context>
     <context>
         <name>ActivityPage</name>
@@ -4666,6 +4670,18 @@
         <message>
             <source>Stop sharing</source>
             <translation>Dejar de compartir</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>Iniciar sesión</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>Ajustes</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>Cuenta</translation>
         </message>
     </context>
     <context>
@@ -11460,6 +11476,14 @@
             <source>Sync, friends and shared lists</source>
             <translation>Sincronización, amigos y listas compartidas</translation>
         </message>
+        <message>
+            <source>Account</source>
+            <translation>Cuenta</translation>
+        </message>
+        <message>
+            <source>Profile, privacy and security</source>
+            <translation>Perfil, privacidad y seguridad</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -14978,6 +15002,349 @@
         <message>
             <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
             <translation>Para traducir del %1 al %2, descarga %1 en Ajustes → Lectura → Traducir en este ordenador.</translation>
+        </message>
+    </context>
+    <context>
+        <name>Account</name>
+        <message>
+            <source>Choose an image under 5 MB.</source>
+            <translation>Elige una imagen de menos de 5 MB.</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>No se pudo recortar la imagen.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileHeader</name>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+    </context>
+    <context>
+        <name>ImageCrop</name>
+        <message>
+            <source>Zoom</source>
+            <translation>Zoom</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>No se pudo recortar la imagen.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileEditor</name>
+        <message>
+            <source>Animated images require Plus.</source>
+            <translation>Las imágenes animadas requieren Plus.</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Guardado</translation>
+        </message>
+        <message>
+            <source>Crop</source>
+            <translation>Recortar</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>Editar perfil</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>Cambiar contraseña</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>Personas bloqueadas</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>Dispositivos conectados</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>Nadie</translation>
+        </message>
+        <message>
+            <source>Website</source>
+            <translation>Sitio web</translation>
+        </message>
+        <message>
+            <source>App</source>
+            <translation>App</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>Desbloquear</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>Este dispositivo</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>Cerrar sesión</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Cancelar</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Cerrar</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>Listo</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Guardar</translation>
+        </message>
+        <message>
+            <source>Current password</source>
+            <translation>Contraseña actual</translation>
+        </message>
+        <message>
+            <source>New password</source>
+            <translation>Contraseña nueva</translation>
+        </message>
+        <message>
+            <source>Avatar</source>
+            <translation>Avatar</translation>
+        </message>
+        <message>
+            <source>Banner</source>
+            <translation>Portada</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Quitar</translation>
+        </message>
+        <message>
+            <source>Display name</source>
+            <translation>Nombre visible</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Nombre de usuario</translation>
+        </message>
+        <message>
+            <source>Pronouns</source>
+            <translation>Pronombres</translation>
+        </message>
+        <message>
+            <source>Bio</source>
+            <translation>Biografía</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>Vincular</translation>
+        </message>
+        <message>
+            <source>Discard changes?</source>
+            <translation>¿Descartar cambios?</translation>
+        </message>
+        <message>
+            <source>Discard</source>
+            <translation>Descartar</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Gradient</source>
+            <translation>Degradado</translation>
+        </message>
+        <message>
+            <source>Username is already taken.</source>
+            <translation>El nombre de usuario ya está en uso.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileSettings</name>
+        <message>
+            <source>Account</source>
+            <translation>Cuenta</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Guardado</translation>
+        </message>
+        <message>
+            <source>Sync with </source>
+            <translation>Sincronizar con </translation>
+        </message>
+        <message>
+            <source>Keep your library, progress and activity the same on every device</source>
+            <translation>Mantén tu biblioteca, progreso y actividad iguales en todos tus dispositivos</translation>
+        </message>
+        <message>
+            <source> and on the website. Everything works without an account.</source>
+            <translation> y en el sitio web. Todo funciona sin cuenta.</translation>
+        </message>
+        <message>
+            <source>Signed in</source>
+            <translation>Sesión iniciada</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>Editar perfil</translation>
+        </message>
+        <message>
+            <source>View profile</source>
+            <translation>Ver perfil</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>Compartir perfil</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>Copiado</translation>
+        </message>
+        <message>
+            <source>Privacy</source>
+            <translation>Privacidad</translation>
+        </message>
+        <message>
+            <source>Who can see my profile</source>
+            <translation>Quién puede ver mi perfil</translation>
+        </message>
+        <message>
+            <source>Who can see my activity</source>
+            <translation>Quién puede ver mi actividad</translation>
+        </message>
+        <message>
+            <source>Who can see my library</source>
+            <translation>Quién puede ver mi biblioteca</translation>
+        </message>
+        <message>
+            <source>Who can send friend requests</source>
+            <translation>Quién puede enviar solicitudes de amistad</translation>
+        </message>
+        <message>
+            <source>Everyone</source>
+            <translation>Todos</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Amigos</translation>
+        </message>
+        <message>
+            <source>Only me</source>
+            <translation>Solo yo</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>Nadie</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>Personas bloqueadas</translation>
+        </message>
+        <message>
+            <source>Sign-in &amp; security</source>
+            <translation>Acceso y seguridad</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>Cambiar contraseña</translation>
+        </message>
+        <message>
+            <source>Sign-in methods</source>
+            <translation>Métodos de acceso</translation>
+        </message>
+        <message>
+            <source>Google</source>
+            <translation>Google</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>Desvincular</translation>
+        </message>
+        <message>
+            <source>Manage</source>
+            <translation>Gestionar</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>Dispositivos conectados</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Free</source>
+            <translation>Gratis</translation>
+        </message>
+        <message>
+            <source>Danger zone</source>
+            <translation>Zona de peligro</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>Cerrar sesión</translation>
+        </message>
+        <message>
+            <source>Delete account…</source>
+            <translation>Eliminar cuenta…</translation>
+        </message>
+        <message>
+            <source>Delete your account on %1?</source>
+            <translation>¿Eliminar tu cuenta en %1?</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and library.</source>
+            <translation>Se eliminarán tu cuenta y tu biblioteca de forma permanente.</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Nombre de usuario</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>Contraseña</translation>
+        </message>
+        <message>
+            <source>Delete account</source>
+            <translation>Eliminar cuenta</translation>
+        </message>
+        <message>
+            <source>Your account is deleted.</source>
+            <translation>Tu cuenta se ha eliminado.</translation>
+        </message>
+        <message>
+            <source>Sign out of </source>
+            <translation>¿Cerrar sesión en </translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.</source>
+            <translation>Tu biblioteca, tu progreso de lectura y tus listas se quedan en este dispositivo y dejan de sincronizarse. Si luego inicias sesión con otra cuenta, se te preguntará qué hacer con ellos.</translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
+            <translation>Tu biblioteca, tu progreso de lectura y tus listas se quedan en tu cuenta y salen de este dispositivo. Lo que aún no se haya sincronizado se envía antes.</translation>
+        </message>
+        <message>
+            <source>Keep them on this device</source>
+            <translation>Conservarlos en este dispositivo</translation>
+        </message>
+        <message>
+            <source>Some changes have not reached your account</source>
+            <translation>Algunos cambios no han llegado a tu cuenta</translation>
+        </message>
+        <message>
+            <source>Signing out now removes them from this device too.</source>
+            <translation>Si cierras sesión ahora, también se eliminarán de este dispositivo.</translation>
+        </message>
+        <message>
+            <source>Sign out anyway</source>
+            <translation>Cerrar sesión de todos modos</translation>
         </message>
     </context>
 </TS>

@@ -466,6 +466,10 @@
             <source>Your account is deleted.</source>
             <translation>Hesabın silindi.</translation>
         </message>
+        <message>
+            <source>Sign in</source>
+            <translation>Oturum aç</translation>
+        </message>
     </context>
     <context>
         <name>ActivityPage</name>
@@ -4666,6 +4670,18 @@
         <message>
             <source>Stop sharing</source>
             <translation>Paylaşmayı durdur</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>Oturum aç</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>Ayarlar</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>Hesap</translation>
         </message>
     </context>
     <context>
@@ -11460,6 +11476,14 @@
             <source>Sync, friends and shared lists</source>
             <translation>Eşitleme, arkadaşlar ve ortak listeler</translation>
         </message>
+        <message>
+            <source>Account</source>
+            <translation>Hesap</translation>
+        </message>
+        <message>
+            <source>Profile, privacy and security</source>
+            <translation>Profil, gizlilik ve güvenlik</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -14978,6 +15002,349 @@
         <message>
             <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
             <translation>%1 dilini %2 diline çevirmek için Ayarlar → Okuma → Bu bilgisayarda çevir bölümünden %1 indir.</translation>
+        </message>
+    </context>
+    <context>
+        <name>Account</name>
+        <message>
+            <source>Choose an image under 5 MB.</source>
+            <translation>5 MB altında bir resim seçin.</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>Resim kırpılamadı.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileHeader</name>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+    </context>
+    <context>
+        <name>ImageCrop</name>
+        <message>
+            <source>Zoom</source>
+            <translation>Yakınlaştır</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>Resim kırpılamadı.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileEditor</name>
+        <message>
+            <source>Animated images require Plus.</source>
+            <translation>Hareketli resimler Plus gerektirir.</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Kaydedildi</translation>
+        </message>
+        <message>
+            <source>Crop</source>
+            <translation>Kırp</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>Profili düzenle</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>Şifreyi değiştir</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>Engellenen kişiler</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>Oturum açılan cihazlar</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>Hiç kimse</translation>
+        </message>
+        <message>
+            <source>Website</source>
+            <translation>Web sitesi</translation>
+        </message>
+        <message>
+            <source>App</source>
+            <translation>Uygulama</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>Engeli kaldır</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>Bu cihaz</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>Oturumu kapat</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>İptal</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Kapat</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>Tamam</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Kaydet</translation>
+        </message>
+        <message>
+            <source>Current password</source>
+            <translation>Geçerli şifre</translation>
+        </message>
+        <message>
+            <source>New password</source>
+            <translation>Yeni parola</translation>
+        </message>
+        <message>
+            <source>Avatar</source>
+            <translation>Avatar</translation>
+        </message>
+        <message>
+            <source>Banner</source>
+            <translation>Kapak</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Kaldır</translation>
+        </message>
+        <message>
+            <source>Display name</source>
+            <translation>Görünen ad</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Kullanıcı adı</translation>
+        </message>
+        <message>
+            <source>Pronouns</source>
+            <translation>Zamirler</translation>
+        </message>
+        <message>
+            <source>Bio</source>
+            <translation>Hakkımda</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>Bağla</translation>
+        </message>
+        <message>
+            <source>Discard changes?</source>
+            <translation>Değişiklikler silinsin mi?</translation>
+        </message>
+        <message>
+            <source>Discard</source>
+            <translation>Vazgeç</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Gradient</source>
+            <translation>Renk geçişi</translation>
+        </message>
+        <message>
+            <source>Username is already taken.</source>
+            <translation>Kullanıcı adı alınmış.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileSettings</name>
+        <message>
+            <source>Account</source>
+            <translation>Hesap</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Kaydedildi</translation>
+        </message>
+        <message>
+            <source>Sync with </source>
+            <translation>Şununla eşitle: </translation>
+        </message>
+        <message>
+            <source>Keep your library, progress and activity the same on every device</source>
+            <translation>Kitaplığını, ilerlemeni ve etkinliğini her cihazda aynı tut</translation>
+        </message>
+        <message>
+            <source> and on the website. Everything works without an account.</source>
+            <translation> ve web sitesinde. Her şey hesapsız da çalışır.</translation>
+        </message>
+        <message>
+            <source>Signed in</source>
+            <translation>Oturum açıldı</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>Profili düzenle</translation>
+        </message>
+        <message>
+            <source>View profile</source>
+            <translation>Profili gör</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>Profili paylaş</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>Kopyalandı</translation>
+        </message>
+        <message>
+            <source>Privacy</source>
+            <translation>Gizlilik</translation>
+        </message>
+        <message>
+            <source>Who can see my profile</source>
+            <translation>Profilimi kimler görebilir</translation>
+        </message>
+        <message>
+            <source>Who can see my activity</source>
+            <translation>Etkinliğimi kimler görebilir</translation>
+        </message>
+        <message>
+            <source>Who can see my library</source>
+            <translation>Kitaplığımı kimler görebilir</translation>
+        </message>
+        <message>
+            <source>Who can send friend requests</source>
+            <translation>Kimler arkadaşlık isteği gönderebilir</translation>
+        </message>
+        <message>
+            <source>Everyone</source>
+            <translation>Herkes</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Arkadaşlar</translation>
+        </message>
+        <message>
+            <source>Only me</source>
+            <translation>Yalnızca ben</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>Hiç kimse</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>Engellenen kişiler</translation>
+        </message>
+        <message>
+            <source>Sign-in &amp; security</source>
+            <translation>Giriş ve güvenlik</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>Şifreyi değiştir</translation>
+        </message>
+        <message>
+            <source>Sign-in methods</source>
+            <translation>Giriş yöntemleri</translation>
+        </message>
+        <message>
+            <source>Google</source>
+            <translation>Google</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>Bağlantıyı kaldır</translation>
+        </message>
+        <message>
+            <source>Manage</source>
+            <translation>Yönet</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>Oturum açılan cihazlar</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Free</source>
+            <translation>Ücretsiz</translation>
+        </message>
+        <message>
+            <source>Danger zone</source>
+            <translation>Tehlikeli bölge</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>Oturumu kapat</translation>
+        </message>
+        <message>
+            <source>Delete account…</source>
+            <translation>Hesabı sil…</translation>
+        </message>
+        <message>
+            <source>Delete your account on %1?</source>
+            <translation>%1 üzerindeki hesabın silinsin mi?</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and library.</source>
+            <translation>Hesabınız ve kitaplığınız kalıcı olarak silinecek.</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Kullanıcı adı</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>Parola</translation>
+        </message>
+        <message>
+            <source>Delete account</source>
+            <translation>Hesabı sil</translation>
+        </message>
+        <message>
+            <source>Your account is deleted.</source>
+            <translation>Hesabın silindi.</translation>
+        </message>
+        <message>
+            <source>Sign out of </source>
+            <translation>Oturumu kapat: </translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.</source>
+            <translation>Kitaplığın, okuma ilerlemen ve listelerin bu cihazda kalır ve eşitlenmez. Daha sonra başka bir hesaba giriş yaparsan bunlarla ne yapılacağı sorulur.</translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
+            <translation>Kitaplığın, okuma ilerlemen ve listelerin hesabında kalır ve bu cihazdan kaldırılır. Henüz eşitlenmeyenler önce gönderilir.</translation>
+        </message>
+        <message>
+            <source>Keep them on this device</source>
+            <translation>Bu cihazda tut</translation>
+        </message>
+        <message>
+            <source>Some changes have not reached your account</source>
+            <translation>Bazı değişiklikler hesabına ulaşmadı</translation>
+        </message>
+        <message>
+            <source>Signing out now removes them from this device too.</source>
+            <translation>Şimdi çıkış yaparsan bunlar bu cihazdan da kaldırılır.</translation>
+        </message>
+        <message>
+            <source>Sign out anyway</source>
+            <translation>Yine de çıkış yap</translation>
         </message>
     </context>
 </TS>

@@ -466,6 +466,10 @@
             <source>Your account is deleted.</source>
             <translation>Nabura na ang account mo.</translation>
         </message>
+        <message>
+            <source>Sign in</source>
+            <translation>Mag-sign in</translation>
+        </message>
     </context>
     <context>
         <name>ActivityPage</name>
@@ -4658,6 +4662,18 @@
         <message>
             <source>Stop sharing</source>
             <translation>Itigil ang pagbabahagi</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>Mag-sign in</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>Settings</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>Account</translation>
         </message>
     </context>
     <context>
@@ -11445,6 +11461,14 @@
             <source>Sync, friends and shared lists</source>
             <translation>Sync, mga kaibigan at shared na listahan</translation>
         </message>
+        <message>
+            <source>Account</source>
+            <translation>Account</translation>
+        </message>
+        <message>
+            <source>Profile, privacy and security</source>
+            <translation>Profile, privacy at seguridad</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -14970,6 +14994,349 @@
         <message>
             <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
             <translation>Para isalin ang %1 sa %2, i-download ang %1 sa Settings → Pagbabasa → Isalin sa computer na ito.</translation>
+        </message>
+    </context>
+    <context>
+        <name>Account</name>
+        <message>
+            <source>Choose an image under 5 MB.</source>
+            <translation>Pumili ng larawang wala pang 5 MB.</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>Hindi ma-crop ang larawan.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileHeader</name>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+    </context>
+    <context>
+        <name>ImageCrop</name>
+        <message>
+            <source>Zoom</source>
+            <translation>Mag-zoom</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>Hindi ma-crop ang larawan.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileEditor</name>
+        <message>
+            <source>Animated images require Plus.</source>
+            <translation>Kailangan ng Plus para sa mga gumagalaw na larawan.</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Na-save</translation>
+        </message>
+        <message>
+            <source>Crop</source>
+            <translation>I-crop</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>I-edit ang profile</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>Palitan ang password</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>Mga naka-block</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>Mga device na naka-sign in</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>Wala</translation>
+        </message>
+        <message>
+            <source>Website</source>
+            <translation>Website</translation>
+        </message>
+        <message>
+            <source>App</source>
+            <translation>App</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>I-unblock</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>Ang device na ito</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>Mag-sign out</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Kanselahin</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Isara</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>Tapos</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>I-save</translation>
+        </message>
+        <message>
+            <source>Current password</source>
+            <translation>Kasalukuyang password</translation>
+        </message>
+        <message>
+            <source>New password</source>
+            <translation>Bagong password</translation>
+        </message>
+        <message>
+            <source>Avatar</source>
+            <translation>Avatar</translation>
+        </message>
+        <message>
+            <source>Banner</source>
+            <translation>Banner</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Alisin</translation>
+        </message>
+        <message>
+            <source>Display name</source>
+            <translation>Pangalang ipinapakita</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Username</translation>
+        </message>
+        <message>
+            <source>Pronouns</source>
+            <translation>Mga panghalip</translation>
+        </message>
+        <message>
+            <source>Bio</source>
+            <translation>Tungkol sa akin</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>I-link</translation>
+        </message>
+        <message>
+            <source>Discard changes?</source>
+            <translation>Itapon ang mga pagbabago?</translation>
+        </message>
+        <message>
+            <source>Discard</source>
+            <translation>Itapon</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Gradient</source>
+            <translation>Gradient</translation>
+        </message>
+        <message>
+            <source>Username is already taken.</source>
+            <translation>Ginagamit na ang username.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileSettings</name>
+        <message>
+            <source>Account</source>
+            <translation>Account</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Na-save</translation>
+        </message>
+        <message>
+            <source>Sync with </source>
+            <translation>I-sync sa </translation>
+        </message>
+        <message>
+            <source>Keep your library, progress and activity the same on every device</source>
+            <translation>Panatilihing pareho ang library, progreso at aktibidad mo sa bawat device</translation>
+        </message>
+        <message>
+            <source> and on the website. Everything works without an account.</source>
+            <translation> at sa website. Gumagana ang lahat kahit walang account.</translation>
+        </message>
+        <message>
+            <source>Signed in</source>
+            <translation>Naka-sign in</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>I-edit ang profile</translation>
+        </message>
+        <message>
+            <source>View profile</source>
+            <translation>Tingnan ang profile</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>Ibahagi ang profile</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>Nakopya</translation>
+        </message>
+        <message>
+            <source>Privacy</source>
+            <translation>Privacy</translation>
+        </message>
+        <message>
+            <source>Who can see my profile</source>
+            <translation>Sino ang makakakita ng profile ko</translation>
+        </message>
+        <message>
+            <source>Who can see my activity</source>
+            <translation>Sino ang makakakita ng aktibidad ko</translation>
+        </message>
+        <message>
+            <source>Who can see my library</source>
+            <translation>Sino ang makakakita ng library ko</translation>
+        </message>
+        <message>
+            <source>Who can send friend requests</source>
+            <translation>Sino ang puwedeng magpadala ng friend request</translation>
+        </message>
+        <message>
+            <source>Everyone</source>
+            <translation>Lahat</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Mga kaibigan</translation>
+        </message>
+        <message>
+            <source>Only me</source>
+            <translation>Ako lang</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>Wala</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>Mga naka-block</translation>
+        </message>
+        <message>
+            <source>Sign-in &amp; security</source>
+            <translation>Pag-sign in at seguridad</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>Palitan ang password</translation>
+        </message>
+        <message>
+            <source>Sign-in methods</source>
+            <translation>Mga paraan ng pag-sign in</translation>
+        </message>
+        <message>
+            <source>Google</source>
+            <translation>Google</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>I-unlink</translation>
+        </message>
+        <message>
+            <source>Manage</source>
+            <translation>Pamahalaan</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>Mga device na naka-sign in</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Free</source>
+            <translation>Libre</translation>
+        </message>
+        <message>
+            <source>Danger zone</source>
+            <translation>Mga sensitibong aksyon</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>Mag-sign out</translation>
+        </message>
+        <message>
+            <source>Delete account…</source>
+            <translation>Burahin ang account…</translation>
+        </message>
+        <message>
+            <source>Delete your account on %1?</source>
+            <translation>Burahin ang account mo sa %1?</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and library.</source>
+            <translation>Permanenteng mabubura ang account at library mo.</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Username</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>Password</translation>
+        </message>
+        <message>
+            <source>Delete account</source>
+            <translation>Burahin ang account</translation>
+        </message>
+        <message>
+            <source>Your account is deleted.</source>
+            <translation>Nabura na ang account mo.</translation>
+        </message>
+        <message>
+            <source>Sign out of </source>
+            <translation>Mag-sign out sa </translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.</source>
+            <translation>Mananatili sa device na ito ang library, progreso sa pagbasa at mga listahan mo at hindi na magsi-sync. Kapag nag-sign in ka sa ibang account mamaya, tatanungin ka kung ano ang gagawin sa mga ito.</translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
+            <translation>Mananatili sa account mo ang library, progreso sa pagbasa at mga listahan mo at aalisin sa device na ito. Ipapadala muna ang anumang hindi pa naka-sync.</translation>
+        </message>
+        <message>
+            <source>Keep them on this device</source>
+            <translation>Itago sa device na ito</translation>
+        </message>
+        <message>
+            <source>Some changes have not reached your account</source>
+            <translation>May mga pagbabagong hindi pa umaabot sa account mo</translation>
+        </message>
+        <message>
+            <source>Signing out now removes them from this device too.</source>
+            <translation>Kapag nag-sign out ka ngayon, aalisin din ang mga ito sa device na ito.</translation>
+        </message>
+        <message>
+            <source>Sign out anyway</source>
+            <translation>Mag-sign out pa rin</translation>
         </message>
     </context>
 </TS>

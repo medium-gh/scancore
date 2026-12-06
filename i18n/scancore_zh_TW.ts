@@ -466,6 +466,10 @@
             <source>Your account is deleted.</source>
             <translation>你的帳號已刪除。</translation>
         </message>
+        <message>
+            <source>Sign in</source>
+            <translation>登入</translation>
+        </message>
     </context>
     <context>
         <name>ActivityPage</name>
@@ -4666,6 +4670,18 @@
         <message>
             <source>Stop sharing</source>
             <translation>停止分享</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>登入</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>設定</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>賬戶</translation>
         </message>
     </context>
     <context>
@@ -11460,6 +11476,14 @@
             <source>Sync, friends and shared lists</source>
             <translation>同步、好友和共享清單</translation>
         </message>
+        <message>
+            <source>Account</source>
+            <translation>賬戶</translation>
+        </message>
+        <message>
+            <source>Profile, privacy and security</source>
+            <translation>個人檔案、隱私與安全性</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -14978,6 +15002,349 @@
         <message>
             <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
             <translation>要將%1翻譯成%2，請在 設定 → 閱讀 → 在這台電腦上翻譯 中下載%1。</translation>
+        </message>
+    </context>
+    <context>
+        <name>Account</name>
+        <message>
+            <source>Choose an image under 5 MB.</source>
+            <translation>請選擇小於 5 MB 的圖片。</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>無法裁切圖片。</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileHeader</name>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+    </context>
+    <context>
+        <name>ImageCrop</name>
+        <message>
+            <source>Zoom</source>
+            <translation>縮放</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>無法裁切圖片。</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileEditor</name>
+        <message>
+            <source>Animated images require Plus.</source>
+            <translation>使用動圖需要 Plus。</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>已儲存</translation>
+        </message>
+        <message>
+            <source>Crop</source>
+            <translation>裁切</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>編輯個人檔案</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>變更密碼</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>已封鎖的使用者</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>已登入的裝置</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>不允許任何人</translation>
+        </message>
+        <message>
+            <source>Website</source>
+            <translation>網站</translation>
+        </message>
+        <message>
+            <source>App</source>
+            <translation>應用</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>解除封鎖</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>此裝置</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>退出登入</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>關閉</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>完成</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>儲存</translation>
+        </message>
+        <message>
+            <source>Current password</source>
+            <translation>目前密碼</translation>
+        </message>
+        <message>
+            <source>New password</source>
+            <translation>新密碼</translation>
+        </message>
+        <message>
+            <source>Avatar</source>
+            <translation>大頭貼</translation>
+        </message>
+        <message>
+            <source>Banner</source>
+            <translation>橫幅</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>移除</translation>
+        </message>
+        <message>
+            <source>Display name</source>
+            <translation>顯示名稱</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>使用者名稱</translation>
+        </message>
+        <message>
+            <source>Pronouns</source>
+            <translation>代名詞</translation>
+        </message>
+        <message>
+            <source>Bio</source>
+            <translation>簡介</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>關聯</translation>
+        </message>
+        <message>
+            <source>Discard changes?</source>
+            <translation>捨棄變更？</translation>
+        </message>
+        <message>
+            <source>Discard</source>
+            <translation>捨棄</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Gradient</source>
+            <translation>漸層</translation>
+        </message>
+        <message>
+            <source>Username is already taken.</source>
+            <translation>使用者名稱已被使用。</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileSettings</name>
+        <message>
+            <source>Account</source>
+            <translation>賬戶</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>已儲存</translation>
+        </message>
+        <message>
+            <source>Sync with </source>
+            <translation>同步到 </translation>
+        </message>
+        <message>
+            <source>Keep your library, progress and activity the same on every device</source>
+            <translation>讓每台裝置上的書庫、進度和動態保持一致</translation>
+        </message>
+        <message>
+            <source> and on the website. Everything works without an account.</source>
+            <translation>，以及網站上。沒有賬號也能使用全部功能。</translation>
+        </message>
+        <message>
+            <source>Signed in</source>
+            <translation>已登入</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>編輯個人檔案</translation>
+        </message>
+        <message>
+            <source>View profile</source>
+            <translation>查看個人檔案</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>分享個人檔案</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>已複製</translation>
+        </message>
+        <message>
+            <source>Privacy</source>
+            <translation>隱私</translation>
+        </message>
+        <message>
+            <source>Who can see my profile</source>
+            <translation>誰能查看我的個人檔案</translation>
+        </message>
+        <message>
+            <source>Who can see my activity</source>
+            <translation>誰能查看我的動態</translation>
+        </message>
+        <message>
+            <source>Who can see my library</source>
+            <translation>誰能查看我的書櫃</translation>
+        </message>
+        <message>
+            <source>Who can send friend requests</source>
+            <translation>誰能傳送好友邀請</translation>
+        </message>
+        <message>
+            <source>Everyone</source>
+            <translation>所有人</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>好友</translation>
+        </message>
+        <message>
+            <source>Only me</source>
+            <translation>只有我</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>不允許任何人</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>已封鎖的使用者</translation>
+        </message>
+        <message>
+            <source>Sign-in &amp; security</source>
+            <translation>登入與安全性</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>變更密碼</translation>
+        </message>
+        <message>
+            <source>Sign-in methods</source>
+            <translation>登入方式</translation>
+        </message>
+        <message>
+            <source>Google</source>
+            <translation>Google</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>取消關聯</translation>
+        </message>
+        <message>
+            <source>Manage</source>
+            <translation>管理</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>已登入的裝置</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Free</source>
+            <translation>免費</translation>
+        </message>
+        <message>
+            <source>Danger zone</source>
+            <translation>危險操作</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>退出登入</translation>
+        </message>
+        <message>
+            <source>Delete account…</source>
+            <translation>刪除帳號…</translation>
+        </message>
+        <message>
+            <source>Delete your account on %1?</source>
+            <translation>刪除你在 %1 的帳號？</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and library.</source>
+            <translation>此操作會永久刪除你的帳號和書櫃。</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>使用者名稱</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>密碼</translation>
+        </message>
+        <message>
+            <source>Delete account</source>
+            <translation>刪除帳號</translation>
+        </message>
+        <message>
+            <source>Your account is deleted.</source>
+            <translation>你的帳號已刪除。</translation>
+        </message>
+        <message>
+            <source>Sign out of </source>
+            <translation>退出登入 </translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.</source>
+            <translation>你的書架、閱讀進度和清單會留在這台裝置上並停止同步。之後登入其他帳號時，會詢問如何處理它們。</translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
+            <translation>你的書架、閱讀進度和清單會保留在帳號中，並從這台裝置上移除。尚未同步的內容會先傳送。</translation>
+        </message>
+        <message>
+            <source>Keep them on this device</source>
+            <translation>保留在這台裝置上</translation>
+        </message>
+        <message>
+            <source>Some changes have not reached your account</source>
+            <translation>有些變更尚未同步到你的帳號</translation>
+        </message>
+        <message>
+            <source>Signing out now removes them from this device too.</source>
+            <translation>現在登出也會把它們從這台裝置上移除。</translation>
+        </message>
+        <message>
+            <source>Sign out anyway</source>
+            <translation>仍然登出</translation>
         </message>
     </context>
 </TS>

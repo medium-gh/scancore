@@ -466,6 +466,10 @@
             <source>Your account is deleted.</source>
             <translation>Akunmu sudah dihapus.</translation>
         </message>
+        <message>
+            <source>Sign in</source>
+            <translation>Masuk</translation>
+        </message>
     </context>
     <context>
         <name>ActivityPage</name>
@@ -4666,6 +4670,18 @@
         <message>
             <source>Stop sharing</source>
             <translation>Berhenti membagikan</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>Masuk</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>Pengaturan</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>Akun</translation>
         </message>
     </context>
     <context>
@@ -11460,6 +11476,14 @@
             <source>Sync, friends and shared lists</source>
             <translation>Sinkron, teman, dan daftar bersama</translation>
         </message>
+        <message>
+            <source>Account</source>
+            <translation>Akun</translation>
+        </message>
+        <message>
+            <source>Profile, privacy and security</source>
+            <translation>Profil, privasi dan keamanan</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -14978,6 +15002,349 @@
         <message>
             <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
             <translation>Untuk menerjemahkan %1 ke %2, unduh %1 di Pengaturan → Membaca → Terjemahkan di komputer ini.</translation>
+        </message>
+    </context>
+    <context>
+        <name>Account</name>
+        <message>
+            <source>Choose an image under 5 MB.</source>
+            <translation>Pilih gambar di bawah 5 MB.</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>Gambar gagal dipotong.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileHeader</name>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+    </context>
+    <context>
+        <name>ImageCrop</name>
+        <message>
+            <source>Zoom</source>
+            <translation>Perbesar</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>Gambar gagal dipotong.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileEditor</name>
+        <message>
+            <source>Animated images require Plus.</source>
+            <translation>Gambar animasi memerlukan Plus.</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Tersimpan</translation>
+        </message>
+        <message>
+            <source>Crop</source>
+            <translation>Potong</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>Edit profil</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>Ubah kata sandi</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>Orang yang diblokir</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>Perangkat yang masuk</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>Tidak ada</translation>
+        </message>
+        <message>
+            <source>Website</source>
+            <translation>Situs web</translation>
+        </message>
+        <message>
+            <source>App</source>
+            <translation>Aplikasi</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>Buka blokir</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>Perangkat ini</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>Keluar</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Batal</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Tutup</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>Selesai</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Simpan</translation>
+        </message>
+        <message>
+            <source>Current password</source>
+            <translation>Kata sandi saat ini</translation>
+        </message>
+        <message>
+            <source>New password</source>
+            <translation>Kata sandi baru</translation>
+        </message>
+        <message>
+            <source>Avatar</source>
+            <translation>Avatar</translation>
+        </message>
+        <message>
+            <source>Banner</source>
+            <translation>Spanduk</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Hapus</translation>
+        </message>
+        <message>
+            <source>Display name</source>
+            <translation>Nama tampilan</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Nama pengguna</translation>
+        </message>
+        <message>
+            <source>Pronouns</source>
+            <translation>Kata ganti</translation>
+        </message>
+        <message>
+            <source>Bio</source>
+            <translation>Bio</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>Tautkan</translation>
+        </message>
+        <message>
+            <source>Discard changes?</source>
+            <translation>Buang perubahan?</translation>
+        </message>
+        <message>
+            <source>Discard</source>
+            <translation>Buang</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Gradient</source>
+            <translation>Gradien</translation>
+        </message>
+        <message>
+            <source>Username is already taken.</source>
+            <translation>Nama pengguna sudah dipakai.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileSettings</name>
+        <message>
+            <source>Account</source>
+            <translation>Akun</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Tersimpan</translation>
+        </message>
+        <message>
+            <source>Sync with </source>
+            <translation>Sinkronkan dengan </translation>
+        </message>
+        <message>
+            <source>Keep your library, progress and activity the same on every device</source>
+            <translation>Jaga pustaka, progres, dan aktivitas tetap sama di setiap perangkat</translation>
+        </message>
+        <message>
+            <source> and on the website. Everything works without an account.</source>
+            <translation> dan di situs web. Semuanya berfungsi tanpa akun.</translation>
+        </message>
+        <message>
+            <source>Signed in</source>
+            <translation>Sudah masuk</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>Edit profil</translation>
+        </message>
+        <message>
+            <source>View profile</source>
+            <translation>Lihat profil</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>Bagikan profil</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>Disalin</translation>
+        </message>
+        <message>
+            <source>Privacy</source>
+            <translation>Privasi</translation>
+        </message>
+        <message>
+            <source>Who can see my profile</source>
+            <translation>Siapa yang dapat melihat profil saya</translation>
+        </message>
+        <message>
+            <source>Who can see my activity</source>
+            <translation>Siapa yang dapat melihat aktivitas saya</translation>
+        </message>
+        <message>
+            <source>Who can see my library</source>
+            <translation>Siapa yang dapat melihat koleksi saya</translation>
+        </message>
+        <message>
+            <source>Who can send friend requests</source>
+            <translation>Siapa yang dapat mengirim permintaan pertemanan</translation>
+        </message>
+        <message>
+            <source>Everyone</source>
+            <translation>Semua orang</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Teman</translation>
+        </message>
+        <message>
+            <source>Only me</source>
+            <translation>Hanya saya</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>Tidak ada</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>Orang yang diblokir</translation>
+        </message>
+        <message>
+            <source>Sign-in &amp; security</source>
+            <translation>Masuk dan keamanan</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>Ubah kata sandi</translation>
+        </message>
+        <message>
+            <source>Sign-in methods</source>
+            <translation>Metode masuk</translation>
+        </message>
+        <message>
+            <source>Google</source>
+            <translation>Google</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>Lepas tautan</translation>
+        </message>
+        <message>
+            <source>Manage</source>
+            <translation>Kelola</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>Perangkat yang masuk</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Free</source>
+            <translation>Gratis</translation>
+        </message>
+        <message>
+            <source>Danger zone</source>
+            <translation>Zona bahaya</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>Keluar</translation>
+        </message>
+        <message>
+            <source>Delete account…</source>
+            <translation>Hapus akun…</translation>
+        </message>
+        <message>
+            <source>Delete your account on %1?</source>
+            <translation>Hapus akunmu di %1?</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and library.</source>
+            <translation>Akun dan koleksi Anda akan dihapus permanen.</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Nama pengguna</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>Kata sandi</translation>
+        </message>
+        <message>
+            <source>Delete account</source>
+            <translation>Hapus akun</translation>
+        </message>
+        <message>
+            <source>Your account is deleted.</source>
+            <translation>Akunmu sudah dihapus.</translation>
+        </message>
+        <message>
+            <source>Sign out of </source>
+            <translation>Keluar dari </translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.</source>
+            <translation>Pustaka, progres membaca, dan daftar Anda tetap di perangkat ini dan berhenti disinkronkan. Jika nanti masuk ke akun lain, Anda akan ditanya apa yang dilakukan dengannya.</translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
+            <translation>Pustaka, progres membaca, dan daftar Anda tetap di akun Anda dan dihapus dari perangkat ini. Yang belum tersinkron dikirim lebih dulu.</translation>
+        </message>
+        <message>
+            <source>Keep them on this device</source>
+            <translation>Simpan di perangkat ini</translation>
+        </message>
+        <message>
+            <source>Some changes have not reached your account</source>
+            <translation>Beberapa perubahan belum sampai ke akun Anda</translation>
+        </message>
+        <message>
+            <source>Signing out now removes them from this device too.</source>
+            <translation>Keluar sekarang juga akan menghapusnya dari perangkat ini.</translation>
+        </message>
+        <message>
+            <source>Sign out anyway</source>
+            <translation>Tetap keluar</translation>
         </message>
     </context>
 </TS>

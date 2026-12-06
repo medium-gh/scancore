@@ -466,6 +466,10 @@
             <source>Your account is deleted.</source>
             <translation>계정이 삭제되었습니다.</translation>
         </message>
+        <message>
+            <source>Sign in</source>
+            <translation>로그인</translation>
+        </message>
     </context>
     <context>
         <name>ActivityPage</name>
@@ -4666,6 +4670,18 @@
         <message>
             <source>Stop sharing</source>
             <translation>공유 중지</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>로그인</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>설정</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>계정</translation>
         </message>
     </context>
     <context>
@@ -11460,6 +11476,14 @@
             <source>Sync, friends and shared lists</source>
             <translation>동기화, 친구, 공유 목록</translation>
         </message>
+        <message>
+            <source>Account</source>
+            <translation>계정</translation>
+        </message>
+        <message>
+            <source>Profile, privacy and security</source>
+            <translation>프로필, 개인정보 및 보안</translation>
+        </message>
     </context>
     <context>
         <name>ShortcutsSheet</name>
@@ -14978,6 +15002,349 @@
         <message>
             <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
             <translation>%1을(를) %2(으)로 번역하려면 설정 → 읽기 → 이 컴퓨터에서 번역에서 %1을(를) 다운로드하세요.</translation>
+        </message>
+    </context>
+    <context>
+        <name>Account</name>
+        <message>
+            <source>Choose an image under 5 MB.</source>
+            <translation>5MB 미만의 이미지를 선택하세요.</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>이미지를 자르지 못했습니다.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileHeader</name>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+    </context>
+    <context>
+        <name>ImageCrop</name>
+        <message>
+            <source>Zoom</source>
+            <translation>확대/축소</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>이미지를 자르지 못했습니다.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileEditor</name>
+        <message>
+            <source>Animated images require Plus.</source>
+            <translation>움직이는 이미지는 Plus가 필요합니다.</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>저장됨</translation>
+        </message>
+        <message>
+            <source>Crop</source>
+            <translation>자르기</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>프로필 편집</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>비밀번호 변경</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>차단한 사용자</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>로그인한 기기</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>아무도 없음</translation>
+        </message>
+        <message>
+            <source>Website</source>
+            <translation>웹사이트</translation>
+        </message>
+        <message>
+            <source>App</source>
+            <translation>앱</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>차단 해제</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>이 기기</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>로그아웃</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>취소</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>닫기</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>완료</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>저장</translation>
+        </message>
+        <message>
+            <source>Current password</source>
+            <translation>현재 비밀번호</translation>
+        </message>
+        <message>
+            <source>New password</source>
+            <translation>새 비밀번호</translation>
+        </message>
+        <message>
+            <source>Avatar</source>
+            <translation>아바타</translation>
+        </message>
+        <message>
+            <source>Banner</source>
+            <translation>배너</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
+        </message>
+        <message>
+            <source>Display name</source>
+            <translation>표시 이름</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>사용자 이름</translation>
+        </message>
+        <message>
+            <source>Pronouns</source>
+            <translation>대명사</translation>
+        </message>
+        <message>
+            <source>Bio</source>
+            <translation>소개</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>연결</translation>
+        </message>
+        <message>
+            <source>Discard changes?</source>
+            <translation>변경 사항을 버릴까요?</translation>
+        </message>
+        <message>
+            <source>Discard</source>
+            <translation>버리기</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Gradient</source>
+            <translation>그라데이션</translation>
+        </message>
+        <message>
+            <source>Username is already taken.</source>
+            <translation>이미 사용 중인 사용자 이름입니다.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileSettings</name>
+        <message>
+            <source>Account</source>
+            <translation>계정</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>저장됨</translation>
+        </message>
+        <message>
+            <source>Sync with </source>
+            <translation>동기화: </translation>
+        </message>
+        <message>
+            <source>Keep your library, progress and activity the same on every device</source>
+            <translation>모든 기기에서 라이브러리, 진행 상황, 활동을 똑같이 유지</translation>
+        </message>
+        <message>
+            <source> and on the website. Everything works without an account.</source>
+            <translation> 및 웹사이트에서. 계정 없이도 모든 기능이 작동합니다.</translation>
+        </message>
+        <message>
+            <source>Signed in</source>
+            <translation>로그인됨</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>프로필 편집</translation>
+        </message>
+        <message>
+            <source>View profile</source>
+            <translation>프로필 보기</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>프로필 공유</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>복사됨</translation>
+        </message>
+        <message>
+            <source>Privacy</source>
+            <translation>개인정보 보호</translation>
+        </message>
+        <message>
+            <source>Who can see my profile</source>
+            <translation>내 프로필 공개 범위</translation>
+        </message>
+        <message>
+            <source>Who can see my activity</source>
+            <translation>내 활동 공개 범위</translation>
+        </message>
+        <message>
+            <source>Who can see my library</source>
+            <translation>내 서재 공개 범위</translation>
+        </message>
+        <message>
+            <source>Who can send friend requests</source>
+            <translation>친구 요청을 보낼 수 있는 사람</translation>
+        </message>
+        <message>
+            <source>Everyone</source>
+            <translation>모두</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>친구</translation>
+        </message>
+        <message>
+            <source>Only me</source>
+            <translation>나만</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>아무도 없음</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>차단한 사용자</translation>
+        </message>
+        <message>
+            <source>Sign-in &amp; security</source>
+            <translation>로그인 및 보안</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>비밀번호 변경</translation>
+        </message>
+        <message>
+            <source>Sign-in methods</source>
+            <translation>로그인 방법</translation>
+        </message>
+        <message>
+            <source>Google</source>
+            <translation>Google</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>연결 해제</translation>
+        </message>
+        <message>
+            <source>Manage</source>
+            <translation>관리</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>로그인한 기기</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Free</source>
+            <translation>무료</translation>
+        </message>
+        <message>
+            <source>Danger zone</source>
+            <translation>주의가 필요한 작업</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>로그아웃</translation>
+        </message>
+        <message>
+            <source>Delete account…</source>
+            <translation>계정 삭제…</translation>
+        </message>
+        <message>
+            <source>Delete your account on %1?</source>
+            <translation>%1의 계정을 삭제할까요?</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and library.</source>
+            <translation>계정과 서재가 영구 삭제됩니다.</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>사용자 이름</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>비밀번호</translation>
+        </message>
+        <message>
+            <source>Delete account</source>
+            <translation>계정 삭제</translation>
+        </message>
+        <message>
+            <source>Your account is deleted.</source>
+            <translation>계정이 삭제되었습니다.</translation>
+        </message>
+        <message>
+            <source>Sign out of </source>
+            <translation>로그아웃: </translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.</source>
+            <translation>라이브러리, 읽기 진행 상황, 목록은 이 기기에 남고 동기화가 멈춥니다. 나중에 다른 계정으로 로그인하면 어떻게 할지 묻습니다.</translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
+            <translation>라이브러리, 읽기 진행 상황, 목록은 계정에 남고 이 기기에서 지워집니다. 아직 동기화되지 않은 내용은 먼저 보냅니다.</translation>
+        </message>
+        <message>
+            <source>Keep them on this device</source>
+            <translation>이 기기에 유지</translation>
+        </message>
+        <message>
+            <source>Some changes have not reached your account</source>
+            <translation>계정에 반영되지 않은 변경 사항이 있습니다</translation>
+        </message>
+        <message>
+            <source>Signing out now removes them from this device too.</source>
+            <translation>지금 로그아웃하면 이 기기에서도 지워집니다.</translation>
+        </message>
+        <message>
+            <source>Sign out anyway</source>
+            <translation>그래도 로그아웃</translation>
         </message>
     </context>
 </TS>
