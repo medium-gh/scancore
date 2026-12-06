@@ -294,7 +294,7 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
             auto source = comics::Registry::forUrl(unitUrl);
             if (!source)
                 throw Error(QStringLiteral("This source is no longer available."));
-            const auto panels = source->panels(unitUrl);
+            const auto panels = source->panels(unitUrl, row.value(QStringLiteral("unit_title")).toString());
             if (panels.isEmpty())
                 throw Error(QStringLiteral("This chapter has no readable pages."));
             const bool upscale = wantsUpscale(seriesId);

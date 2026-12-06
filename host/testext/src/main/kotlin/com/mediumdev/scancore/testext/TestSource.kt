@@ -164,6 +164,7 @@ class TestSource :
         }
 
     override fun pageListRequest(chapter: SChapter) = GET("$baseUrl${chapter.url}/pages", headers)
+        .newBuilder().header("X-Test-Chapter", chapter.name).build()
 
     override fun pageListParse(response: Response): List<Page> =
         response.obj()["pages"]!!.jsonArray.mapIndexed { i, p ->

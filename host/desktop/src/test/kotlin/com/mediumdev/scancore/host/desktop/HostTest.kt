@@ -62,7 +62,8 @@ class HostTest {
                         path == "/search" -> 200 to "search.json"
                         path == "/series/1" -> 200 to "series-1.json"
                         path == "/series/1/chapters" -> 200 to "chapters.json"
-                        path == "/chapter/2/pages" -> 200 to "pages.json"
+                        path == "/chapter/2/pages" && exchange.requestHeaders.getFirst("X-Test-Chapter") in listOf("", "Chapter 2") -> 200 to "pages.json"
+                        path == "/chapter/1/pages" && exchange.requestHeaders.getFirst("X-Test-Chapter") == "Chapter 1" -> 200 to "pages.json"
                         path == "/page/2" -> 200 to "page-2.json"
                         path == "/anime/popular" -> 200 to "anime/popular.json"
                         path == "/anime/search" -> 200 to "anime/search.json"
@@ -230,6 +231,9 @@ class HostTest {
         assertEquals(2, pages.size)
         assertTrue(pages[0].jsonObject["imageUrl"]!!.jsonPrimitive.content.endsWith("/img/1.png"))
         assertEquals("", pages[1].jsonObject["imageUrl"]!!.jsonPrimitive.content)
+        val first = chapters[1].jsonObject
+        val namedPages = call("pages", mapOf("url" to first.text("url"), "name" to first.text("name"))).jsonArray
+        assertEquals(2, namedPages.size)
 
         // The second page needs a request for its image; the image comes
         // through the extension's client straight into the given file.

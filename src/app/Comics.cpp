@@ -786,8 +786,8 @@ Task *Comics::series(const QString &url, const QVariantMap &summary) {
     });
 }
 
-Task *Comics::panels(const QString &chapterUrl, const QString &seriesId, const QString &unitKey) {
-    return Task::run([chapterUrl, seriesId, unitKey]() -> QVariant {
+Task *Comics::panels(const QString &chapterUrl, const QString &seriesId, const QString &unitKey, const QString &chapterName) {
+    return Task::run([chapterUrl, seriesId, unitKey, chapterName]() -> QVariant {
         // Downloaded chapters are read from disk, online or not.
         if (!seriesId.isEmpty()) {
             const auto local = Downloads::localPanels(seriesId, unitKey.isEmpty() ? chapterUrl : unitKey);
@@ -795,7 +795,7 @@ Task *Comics::panels(const QString &chapterUrl, const QString &seriesId, const Q
                 return QVariantMap{{"panels", local}, {"referer", QString()}, {"offline", true}};
         }
         auto source = requireSource(chapterUrl);
-        const auto panels = source->panels(chapterUrl);
+        const auto panels = source->panels(chapterUrl, chapterName);
         if (panels.isEmpty())
             throw Error(QStringLiteral("This chapter has no readable pages on %1. It may be locked or removed.")
                             .arg(source->label()));

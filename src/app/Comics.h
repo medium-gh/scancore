@@ -82,7 +82,7 @@ public:
     Q_INVOKABLE sc::Task *series(const QString &url, const QVariantMap &summary = {});
     // {panels: [{url, width, height}], referer, offline}
     Q_INVOKABLE sc::Task *panels(const QString &chapterUrl, const QString &seriesId = QString(),
-                                 const QString &unitKey = QString());
+                                 const QString &unitKey = QString(), const QString &chapterName = QString());
     // One source by itself, a page at a time: "popular", "latest" or
     // "search" (with `query` and the states of its filters).
     // {items: [...], hasNextPage}

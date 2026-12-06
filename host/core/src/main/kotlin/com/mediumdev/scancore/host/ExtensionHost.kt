@@ -337,9 +337,11 @@ class ExtensionHost(
     private fun chapter(
         source: Source,
         url: String,
+        name: String?,
     ): SChapter =
         SChapter.create().also {
             it.url = url
+            it.name = name.orEmpty()
             memos.chapter(source.id, url)?.let { memo -> it.memo = memo }
         }
 
@@ -378,10 +380,12 @@ class ExtensionHost(
                     for (c in update.chapters) if (c.memo.isNotEmpty()) memos.putChapter(source.id, c.url, c.memo)
                     Codec.chapters(update.chapters)
                 }
-            "pages" ->
-                checkInWebView(source, { (it as HttpSource).getChapterUrl(chapter(source, params.string("url"))) }) {
-                    Codec.pages(source.getPageList(chapter(source, params.string("url"))))
+            "pages" -> {
+                val chapter = chapter(source, params.string("url"), params.optString("name"))
+                checkInWebView(source, { (it as HttpSource).getChapterUrl(chapter) }) {
+                    Codec.pages(source.getPageList(chapter))
                 }
+            }
             "imageUrl" -> {
                 val http = source as? HttpSource ?: throw HostError("${source.name} has no image addresses.", 501)
                 JsonPrimitive(http.getImageUrl(Codec.page(params["page"]?.jsonObject ?: JsonObject(emptyMap()))))

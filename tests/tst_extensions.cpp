@@ -532,7 +532,8 @@ private slots:
 
         host->answers.insert("pages", QJsonArray{QJsonObject{{"index", 0}, {"url", ""}, {"imageUrl", "https://img.test/0.jpg"}},
                                                  QJsonObject{{"index", 1}, {"url", "/p/1"}, {"imageUrl", ""}}});
-        const auto panels = source.panels(QStringLiteral("mihon:77:/c/2"));
+        const auto panels = source.panels(QStringLiteral("mihon:77:/c/2"), QStringLiteral("Chapter 2"));
+        QCOMPARE(host->last.value("name").toString(), QStringLiteral("Chapter 2"));
         QCOMPARE(panels.size(), 2);
         // Every page goes through the host, which fetches it into the cache.
         QVERIFY(panels[1].url.startsWith(QLatin1String("extimage:mihon:77:")));

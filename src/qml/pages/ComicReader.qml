@@ -543,7 +543,7 @@ Rectangle {
         resumePosition = startAt ? startAt : last && !last.completed && last.position ? last.position : null
         startAt = null
         if (nextTask && nextTask.ok && nextTask.done && nextFor === i) task = nextTask
-        else task = Comics.panels(chapters[i].url, series.id, chapters[i].key)
+        else task = Comics.panels(chapters[i].url, series.id, chapters[i].key, chapters[i].title || "")
         nextTask = null
         chapterTasks = ({ [i]: task })
         stripFill()
@@ -634,7 +634,8 @@ Rectangle {
     function prefetchNext() {
         if (!hasNext || nextFor === index + 1) return
         nextFor = index + 1
-        nextTask = Comics.panels(chapters[index + 1].url, series.id, chapters[index + 1].key)
+        const chapter = chapters[index + 1]
+        nextTask = Comics.panels(chapter.url, series.id, chapter.key, chapter.title || "")
         chapterTasks = Object.assign({}, chapterTasks, { [index + 1]: nextTask })
     }
     Connections {

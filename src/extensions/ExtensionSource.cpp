@@ -144,7 +144,11 @@ QList<comics::Panel> ExtensionSource::parsePages(const QString &key, const QJson
 }
 
 QList<comics::Panel> ExtensionSource::panels(const QString &chapterUrl) {
-    return parsePages(key(), call(QStringLiteral("pages"), {{"url", unwrap(chapterUrl)}}).toArray());
+    return panels(chapterUrl, {});
+}
+
+QList<comics::Panel> ExtensionSource::panels(const QString &chapterUrl, const QString &chapterName) {
+    return parsePages(key(), call(QStringLiteral("pages"), {{"url", unwrap(chapterUrl)}, {"name", chapterName}}).toArray());
 }
 
 void ExtensionSource::fetchImage(const QJsonObject &page, const QString &path) {

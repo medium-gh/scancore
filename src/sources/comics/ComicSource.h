@@ -124,6 +124,7 @@ public:
     virtual QList<Summary> search(const QString &query) = 0;
     virtual QList<Chapter> chapters(const QString &seriesUrl) = 0;
     virtual QList<Panel> panels(const QString &chapterUrl) = 0;
+    virtual QList<Panel> panels(const QString &chapterUrl, const QString &) { return panels(chapterUrl); }
     virtual std::optional<Details> details(const QString &) { return std::nullopt; }
     virtual QList<LatestItem> latest(int) { return {}; }
     virtual bool hasLatest() const { return false; }

@@ -14,7 +14,7 @@ namespace sc::ext {
 //   latest  {source, page}                 -> the same
 //   details {source, url}                  -> {title, cover, description, author, artist, genres, status}
 //   chapters {source, url}                 -> [{url, name, number, uploaded, scanlator}]
-//   pages   {source, url}                  -> [{index, url, imageUrl}]
+//   pages   {source, url, name?}           -> [{index, url, imageUrl}]
 //   fetchImage {source, page, target}      -> writes the image to `target`
 //   filters / preferences {source}          -> [...]; setPreference {source, key, value}
 // Every call also names the extension (pkg, apk, signer), so the host
@@ -29,6 +29,7 @@ public:
     QList<comics::Summary> search(const QString &query) override;
     QList<comics::Chapter> chapters(const QString &seriesUrl) override;
     QList<comics::Panel> panels(const QString &chapterUrl) override;
+    QList<comics::Panel> panels(const QString &chapterUrl, const QString &chapterName) override;
     std::optional<comics::Details> details(const QString &seriesUrl) override;
     QString imageReferer() const override;
     // A series' page on its site: the source's base joined with the path.
