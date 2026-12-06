@@ -1,0 +1,3 @@
+Choose Shows in Anime settings to browse films and series from your video sources.
+Search extensions by package ID. Repositories can now supply multiple lists.
+Playback picks available external audio when no track is active.

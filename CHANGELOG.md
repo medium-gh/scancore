@@ -2,6 +2,13 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.2.1 — 2026-12-06
+
+- **Video playback.** Updated the Windows extension runtime for compiled video extensions. Playback now selects available external audio when no track is active, while respecting audio-off and language preferences.
+- **Extension discovery.** Repositories can supply multiple lists. A failed refresh keeps saved results where available, and a failed update keeps the installed extension. Search also finds packages by their identifiers.
+- **Shows.** Choose Shows under Settings → Anime to browse films and series from enabled sources. Films have one playback action, and series can show a season selector. Choose Anime to switch back.
+- **On phones.** Catalogue covers load as they approach the screen.
+
 ## 3.2.0 — 2026-12-06
 
 Profiles, friends and account settings are available across the app and website.
