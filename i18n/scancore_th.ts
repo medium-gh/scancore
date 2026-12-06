@@ -4675,6 +4675,74 @@
             <source>Account</source>
             <translation>บัญชี</translation>
         </message>
+        <message>
+            <source>Refresh</source>
+            <translation>รีเฟรช</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>ค้นหา</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>ชื่อผู้ใช้</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>ค้นหา</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>ยอมรับ</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>เพิ่มเพื่อน</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>ปฏิเสธ</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>เพิ่มเติม</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>เลิกเป็นเพื่อน</translation>
+        </message>
+        <message>
+            <source>Activity</source>
+            <translation>กิจกรรม</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>ยังไม่มี</translation>
+        </message>
+        <message>
+            <source>Requests</source>
+            <translation>คำขอ</translation>
+        </message>
+        <message>
+            <source>Sent</source>
+            <translation>ส่งแล้ว</translation>
+        </message>
+        <message>
+            <source>Search by username</source>
+            <translation>ค้นหาด้วยชื่อผู้ใช้</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>กำลังค้นหา…</translation>
+        </message>
+        <message>
+            <source>%1 chapters read</source>
+            <translation>อ่าน %1 ตอน</translation>
+        </message>
+        <message>
+            <source>%1 episodes watched</source>
+            <translation>ดู %1 ตอน</translation>
+        </message>
     </context>
     <context>
         <name>GlassTabBar</name>

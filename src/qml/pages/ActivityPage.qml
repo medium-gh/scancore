@@ -172,7 +172,13 @@ Item {
                 title: qsTr("Activity")
                 subtitle: qsTr("Your reading and watching, on every device you sync")
                 ScButton {
-                    text: qsTr("Friends")
+                    text: qsTr("Friends") + (Account.signedIn && Router.friendRequests ? " · " + Router.friendRequests : "")
+                    onVisibleChanged: if (visible && Account.signedIn) refreshRequests()
+                    Component.onCompleted: if (visible && Account.signedIn) refreshRequests()
+                    function refreshRequests() {
+                        const account = Account.user.email
+                        Account.request("GET", "/api/app/friends").finished.connect(r => { if (Account.user.email === account) Router.friendRequests = r.received.length })
+                    }
                     iconName: "users"
                     variant: "ghost"
                     onClicked: Router.push("pages/FriendsPage.qml", {})

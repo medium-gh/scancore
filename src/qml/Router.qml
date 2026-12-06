@@ -6,6 +6,7 @@ import Scancore
 // the shell on startup.
 QtObject {
     property var shell: null
+    property int friendRequests: 0
     property string section: "home"
 
     function go(name) { if (shell) shell.goSection(name) }

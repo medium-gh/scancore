@@ -4683,6 +4683,74 @@
             <source>Account</source>
             <translation>アカウント</translation>
         </message>
+        <message>
+            <source>Refresh</source>
+            <translation>更新</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>検索</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>ユーザー名</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>検索</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>承認</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>友達に追加</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>拒否</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>もっと見る</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>友達から削除</translation>
+        </message>
+        <message>
+            <source>Activity</source>
+            <translation>アクティビティ</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>まだありません</translation>
+        </message>
+        <message>
+            <source>Requests</source>
+            <translation>リクエスト</translation>
+        </message>
+        <message>
+            <source>Sent</source>
+            <translation>送信済み</translation>
+        </message>
+        <message>
+            <source>Search by username</source>
+            <translation>ユーザー名で検索</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>検索中…</translation>
+        </message>
+        <message>
+            <source>%1 chapters read</source>
+            <translation>%1 話を読了</translation>
+        </message>
+        <message>
+            <source>%1 episodes watched</source>
+            <translation>%1 話を視聴</translation>
+        </message>
     </context>
     <context>
         <name>GlassTabBar</name>

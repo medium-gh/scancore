@@ -4683,6 +4683,74 @@
             <source>Account</source>
             <translation>Аккаунт</translation>
         </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Обновить</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>Найти</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Имя пользователя</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>Поиск</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Принять</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>Добавить в друзья</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Отклонить</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Ещё</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>Удалить из друзей</translation>
+        </message>
+        <message>
+            <source>Activity</source>
+            <translation>Активность</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>Пока ничего</translation>
+        </message>
+        <message>
+            <source>Requests</source>
+            <translation>Заявки</translation>
+        </message>
+        <message>
+            <source>Sent</source>
+            <translation>Исходящие</translation>
+        </message>
+        <message>
+            <source>Search by username</source>
+            <translation>Поиск по имени пользователя</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Поиск…</translation>
+        </message>
+        <message>
+            <source>%1 chapters read</source>
+            <translation>Прочитано глав: %1</translation>
+        </message>
+        <message>
+            <source>%1 episodes watched</source>
+            <translation>Просмотрено серий: %1</translation>
+        </message>
     </context>
     <context>
         <name>GlassTabBar</name>

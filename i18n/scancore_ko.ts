@@ -4683,6 +4683,74 @@
             <source>Account</source>
             <translation>계정</translation>
         </message>
+        <message>
+            <source>Refresh</source>
+            <translation>새로 고침</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>찾기</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>사용자 이름</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>검색</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>수락</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>친구 추가</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>거절</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>친구 삭제</translation>
+        </message>
+        <message>
+            <source>Activity</source>
+            <translation>활동</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>아직 없음</translation>
+        </message>
+        <message>
+            <source>Requests</source>
+            <translation>요청</translation>
+        </message>
+        <message>
+            <source>Sent</source>
+            <translation>보낸 요청</translation>
+        </message>
+        <message>
+            <source>Search by username</source>
+            <translation>사용자 이름으로 검색</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>검색 중…</translation>
+        </message>
+        <message>
+            <source>%1 chapters read</source>
+            <translation>%1화 읽음</translation>
+        </message>
+        <message>
+            <source>%1 episodes watched</source>
+            <translation>%1화 시청</translation>
+        </message>
     </context>
     <context>
         <name>GlassTabBar</name>

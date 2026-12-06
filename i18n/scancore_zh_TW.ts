@@ -4683,6 +4683,74 @@
             <source>Account</source>
             <translation>賬戶</translation>
         </message>
+        <message>
+            <source>Refresh</source>
+            <translation>重新整理</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>尋找</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>使用者名稱</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>搜尋</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>接受</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>加入好友</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>拒絕</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>更多</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>刪除好友</translation>
+        </message>
+        <message>
+            <source>Activity</source>
+            <translation>動態</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>暫無</translation>
+        </message>
+        <message>
+            <source>Requests</source>
+            <translation>邀請</translation>
+        </message>
+        <message>
+            <source>Sent</source>
+            <translation>已送出</translation>
+        </message>
+        <message>
+            <source>Search by username</source>
+            <translation>依使用者名稱搜尋</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>搜尋中…</translation>
+        </message>
+        <message>
+            <source>%1 chapters read</source>
+            <translation>已讀 %1 章</translation>
+        </message>
+        <message>
+            <source>%1 episodes watched</source>
+            <translation>已看 %1 集</translation>
+        </message>
     </context>
     <context>
         <name>GlassTabBar</name>

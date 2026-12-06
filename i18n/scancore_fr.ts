@@ -4683,6 +4683,74 @@
             <source>Account</source>
             <translation>Compte</translation>
         </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Actualiser</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>Chercher</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Nom d’utilisateur</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>Rechercher</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Accepter</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>Ajouter en ami</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Refuser</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>Retirer des amis</translation>
+        </message>
+        <message>
+            <source>Activity</source>
+            <translation>Activité</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>Rien pour l’instant</translation>
+        </message>
+        <message>
+            <source>Requests</source>
+            <translation>Demandes</translation>
+        </message>
+        <message>
+            <source>Sent</source>
+            <translation>Envoyées</translation>
+        </message>
+        <message>
+            <source>Search by username</source>
+            <translation>Rechercher un nom d’utilisateur</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Recherche…</translation>
+        </message>
+        <message>
+            <source>%1 chapters read</source>
+            <translation>%1 chapitres lus</translation>
+        </message>
+        <message>
+            <source>%1 episodes watched</source>
+            <translation>%1 épisodes vus</translation>
+        </message>
     </context>
     <context>
         <name>GlassTabBar</name>

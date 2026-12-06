@@ -4683,6 +4683,74 @@
             <source>Account</source>
             <translation>Akun</translation>
         </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Segarkan</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>Cari</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Nama pengguna</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>Cari</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Terima</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>Tambah teman</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Tolak</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Lainnya</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>Hapus pertemanan</translation>
+        </message>
+        <message>
+            <source>Activity</source>
+            <translation>Aktivitas</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>Belum ada</translation>
+        </message>
+        <message>
+            <source>Requests</source>
+            <translation>Permintaan</translation>
+        </message>
+        <message>
+            <source>Sent</source>
+            <translation>Terkirim</translation>
+        </message>
+        <message>
+            <source>Search by username</source>
+            <translation>Cari nama pengguna</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Mencari…</translation>
+        </message>
+        <message>
+            <source>%1 chapters read</source>
+            <translation>%1 bab dibaca</translation>
+        </message>
+        <message>
+            <source>%1 episodes watched</source>
+            <translation>%1 episode ditonton</translation>
+        </message>
     </context>
     <context>
         <name>GlassTabBar</name>

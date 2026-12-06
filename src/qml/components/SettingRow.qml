@@ -97,6 +97,8 @@ Item {
 
     Item {
         id: holder
+        // Keep embedded buttons reachable above the full-row click target.
+        z: 1
         // Under the text; one wider than the text column starts under the
         // icon instead, so it stays inside the card.
         x: !row.stacked ? parent.width - width - row.pad - row.trailing

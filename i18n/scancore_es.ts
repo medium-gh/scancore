@@ -4683,6 +4683,74 @@
             <source>Account</source>
             <translation>Cuenta</translation>
         </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Actualizar</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>Buscar</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Nombre de usuario</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>Buscar</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Aceptar</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>Añadir amigo</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Rechazar</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Más</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>Eliminar amistad</translation>
+        </message>
+        <message>
+            <source>Activity</source>
+            <translation>Actividad</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>Aún nada</translation>
+        </message>
+        <message>
+            <source>Requests</source>
+            <translation>Solicitudes</translation>
+        </message>
+        <message>
+            <source>Sent</source>
+            <translation>Enviadas</translation>
+        </message>
+        <message>
+            <source>Search by username</source>
+            <translation>Buscar por nombre de usuario</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Buscando…</translation>
+        </message>
+        <message>
+            <source>%1 chapters read</source>
+            <translation>%1 capítulos leídos</translation>
+        </message>
+        <message>
+            <source>%1 episodes watched</source>
+            <translation>%1 episodios vistos</translation>
+        </message>
     </context>
     <context>
         <name>GlassTabBar</name>

@@ -4675,6 +4675,74 @@
             <source>Account</source>
             <translation>खाता</translation>
         </message>
+        <message>
+            <source>Refresh</source>
+            <translation>रीफ़्रेश करें</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>खोजें</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>यूज़रनेम</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>खोजें</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>स्वीकार करें</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>दोस्त बनाएँ</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>अस्वीकार करें</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>और</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>दोस्ती हटाएँ</translation>
+        </message>
+        <message>
+            <source>Activity</source>
+            <translation>गतिविधि</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>अभी कुछ नहीं</translation>
+        </message>
+        <message>
+            <source>Requests</source>
+            <translation>अनुरोध</translation>
+        </message>
+        <message>
+            <source>Sent</source>
+            <translation>भेजे गए</translation>
+        </message>
+        <message>
+            <source>Search by username</source>
+            <translation>उपयोगकर्ता नाम से खोजें</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>खोज जारी है…</translation>
+        </message>
+        <message>
+            <source>%1 chapters read</source>
+            <translation>%1 अध्याय पढ़े</translation>
+        </message>
+        <message>
+            <source>%1 episodes watched</source>
+            <translation>%1 एपिसोड देखे</translation>
+        </message>
     </context>
     <context>
         <name>GlassTabBar</name>

@@ -4683,6 +4683,74 @@
             <source>Account</source>
             <translation>Tài khoản</translation>
         </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Làm mới</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>Tìm</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Tên người dùng</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>Tìm kiếm</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Chấp nhận</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>Kết bạn</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Từ chối</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Thêm</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>Hủy kết bạn</translation>
+        </message>
+        <message>
+            <source>Activity</source>
+            <translation>Hoạt động</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>Chưa có gì</translation>
+        </message>
+        <message>
+            <source>Requests</source>
+            <translation>Lời mời</translation>
+        </message>
+        <message>
+            <source>Sent</source>
+            <translation>Đã gửi</translation>
+        </message>
+        <message>
+            <source>Search by username</source>
+            <translation>Tìm theo tên người dùng</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Đang tìm…</translation>
+        </message>
+        <message>
+            <source>%1 chapters read</source>
+            <translation>Đã đọc %1 chương</translation>
+        </message>
+        <message>
+            <source>%1 episodes watched</source>
+            <translation>Đã xem %1 tập</translation>
+        </message>
     </context>
     <context>
         <name>GlassTabBar</name>

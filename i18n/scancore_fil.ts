@@ -4675,6 +4675,74 @@
             <source>Account</source>
             <translation>Account</translation>
         </message>
+        <message>
+            <source>Refresh</source>
+            <translation>I-refresh</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>Hanapin</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Username</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>Maghanap</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Tanggapin</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>Idagdag na kaibigan</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Tanggihan</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Higit pa</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>Alisin sa mga kaibigan</translation>
+        </message>
+        <message>
+            <source>Activity</source>
+            <translation>Aktibidad</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>Wala pa</translation>
+        </message>
+        <message>
+            <source>Requests</source>
+            <translation>Mga hiling</translation>
+        </message>
+        <message>
+            <source>Sent</source>
+            <translation>Ipinadala</translation>
+        </message>
+        <message>
+            <source>Search by username</source>
+            <translation>Maghanap gamit ang username</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Naghahanap…</translation>
+        </message>
+        <message>
+            <source>%1 chapters read</source>
+            <translation>%1 kabanata ang nabasa</translation>
+        </message>
+        <message>
+            <source>%1 episodes watched</source>
+            <translation>%1 episode ang napanood</translation>
+        </message>
     </context>
     <context>
         <name>GlassTabBar</name>

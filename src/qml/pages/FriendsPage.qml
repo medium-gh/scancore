@@ -2,44 +2,107 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Scancore
 
-// Friends on the account's site (scancore.onl): following each other by
-// username makes friends; what friends read and watch shows here once they
-// share it; a library list can be shared by link, and a shared list opened
-// and added to the library whole. All through the site's /api/app/friends,
-// /api/app/activity and /api/app/lists.
 Item {
     id: page
-
-    property var friendsTask: Account.signedIn ? Account.request("GET", "/api/app/friends") : null
-    property var feedTask: Account.signedIn ? Account.request("GET", "/api/app/activity") : null
-    property var listsTask: Account.signedIn ? Account.request("GET", "/api/app/lists") : null
-    readonly property var people: friendsTask && friendsTask.ok ? friendsTask.result : ({ shareActivity: false, friends: [], sent: [], received: [] })
-    readonly property var events: feedTask && feedTask.ok ? feedTask.result.events : []
-    readonly property var myLists: listsTask && listsTask.ok ? listsTask.result.lists : []
-    // Requests in flight, held so they are not collected before they answer.
+    objectName: "friendsPage"
+    property bool signedIn: Account.signedIn
+    property string tab: "received"
+    property var people: ({friends: [], received: [], sent: []})
+    property var events: []
+    property var myLists: []
+    property var matches: []
     property var pending: []
-    // A shared list opened by its code: {code, title, owner, items}.
     property var opened: null
     property string listCodeToOpen: ""
-    Component.onCompleted: if (listCodeToOpen) openList(listCodeToOpen)
-
-    function reload() {
-        friendsTask = Account.request("GET", "/api/app/friends")
-        feedTask = Account.request("GET", "/api/app/activity")
-        listsTask = Account.request("GET", "/api/app/lists")
+    property string filter: ""
+    property string query: ""
+    property string problem: ""
+    property bool searching: false
+    property int generation: 0
+    property int revision: 0
+    readonly property var displayed: tab === "find" ? matches : tab === "friends"
+        ? people.friends.filter(p => [p.username, p.displayName].join(" ").toLowerCase().includes(filter.toLowerCase()))
+        : people[tab] || []
+    readonly property var rows: {
+        const result = displayed.map(person => ({kind:"person", person}))
+        if (!displayed.length) result.push({kind:"empty"})
+        result.push({kind:"activity"})
+        const days = new Map()
+        for (const event of events) {
+            const day = new Date(event.at).toLocaleDateString(Qt.locale(), Locale.ShortFormat)
+            const key = event.user.id + day
+            if (!days.has(key)) days.set(key, {person:event.user, day, series:new Map()})
+            const group = days.get(key)
+            const item = event.payload || {}
+            const series = JSON.stringify([event.type, item.source, item.sourceUrl, item.title])
+            if (!group.series.has(series)) group.series.set(series, {kind:"event", person:event.user, type:event.type, item, count:0})
+            group.series.get(series).count += Number(item.count || 1)
+        }
+        for (const group of days.values()) {
+            result.push({kind:"day", person:group.person, day:group.day})
+            for (const event of group.series.values()) result.push(event)
+        }
+        if (!days.size) result.push({kind:"quiet"})
+        result.push({kind:"lists"})
+        for (const list of myLists) result.push({kind:"list", list})
+        return result
     }
-    function send(method, path, body, done) {
+    Component.onCompleted: {
+        mounted = true
+        reload()
+        if (listCodeToOpen) openList(listCodeToOpen)
+    }
+    function fetchData(method, path, body, done) {
         const task = Account.request(method, path, body || {})
         pending = pending.concat([task])
-        task.finished.connect((result) => {
-            page.pending = page.pending.filter(t => t !== task)
-            if (done) done(result)
-            page.reload()
-        })
-        task.failed.connect((error) => {
-            page.pending = page.pending.filter(t => t !== task)
-            Router.toast(error, "error")
-        })
+        task.finished.connect(r => { pending = pending.filter(t => t !== task); done(r) })
+        task.failed.connect(e => { pending = pending.filter(t => t !== task); page.problem = e })
+    }
+    function reload() {
+        if (!signedIn) return
+        problem = ""
+        const version = ++revision
+        fetchData("GET", "/api/app/friends", {}, r => { if (signedIn && version === revision) { people = r; Router.friendRequests = r.received.length } })
+        fetchData("GET", "/api/app/activity", {}, r => { if (version === revision) events = r.events })
+        fetchData("GET", "/api/app/lists", {}, r => { if (version === revision) myLists = r.lists })
+        if (tab === "find") search()
+    }
+    function send(method,path,body,done) {
+        fetchData(method,path,body,r => { if (done) done(r); reload() })
+    }
+    function search() {
+        const text = query.trim()
+        const version = ++generation
+        searching = false
+        if (text.length < 2) { matches = []; return }
+        searching = true
+        const task = Account.request("GET", "/api/app/friends/search?q=" + encodeURIComponent(text))
+        task.finished.connect(r => { if (version === generation) { matches = r.people; searching = false } })
+        task.failed.connect(e => { if (version === generation) { problem = e; searching = false } })
+    }
+    property bool mounted: false
+    onSignedInChanged: {
+        if (!mounted) return
+        if (signedIn) Qt.callLater(reload)
+        else {
+            ++generation
+            ++revision
+            Router.friendRequests = 0
+            people = {friends:[], received:[], sent:[]}
+            events = []; matches = []; myLists = []; opened = null
+        }
+    }
+    onQueryChanged: { ++generation; matches = []; debounce.restart() }
+    Timer { id: debounce; interval: 350; onTriggered: page.search() }
+    function relation(person) {
+        return tab === "received" ? "incoming" : tab === "sent" ? "requested" : tab === "friends" ? "friends" : person.relationship
+    }
+    function act(person, action) {
+        const base = "/api/app/friends/"
+        if (action === "none") send("POST", base + "requests", {username:person.username})
+        else if (action === "friends") send("DELETE", base + person.id)
+        else if (action === "requested") send("DELETE", base + "requests/" + person.id)
+        else send("POST", base + "requests/" + person.id + "/" + action)
     }
     function linkFor(code) { return String(Account.site).replace(/\/$/, "") + "/lists/" + code }
 
@@ -49,15 +112,6 @@ Item {
         if (minutes < 1440) return qsTr("%1 h ago").arg(Math.round(minutes / 60))
         return qsTr("%1 days ago").arg(Math.round(minutes / 1440))
     }
-    function line(e) {
-        const p = e.payload || {}
-        const who = e.user.displayName || "@" + e.user.username
-        if (e.type === "shared") return qsTr("%1 shared a list: %2").arg(who).arg(p.title)
-        const what = p.title + (p.unit ? " · " + p.unit : "")
-        return e.type === "watched" ? qsTr("%1 watched %2").arg(who).arg(what)
-                                    : qsTr("%1 read %2").arg(who).arg(what)
-    }
-
     // A library list, as the site keeps it.
     function shareList(category) {
         const task = Library.entries("", true)
@@ -105,132 +159,144 @@ Item {
                      : qsTr("%1 added to your library.").arg(added), "success")
     }
 
-    SmoothFlickable {
-        id: flick
-        anchors.fill: parent
-        contentHeight: column.height + 48
 
-        Column {
-            id: column
-            width: flick.width
-            spacing: 18
-
-            PageHeader {
-                title: qsTr("Friends")
-                subtitle: qsTr("Follow each other on %1 to be friends").arg(String(Account.site).replace(/^https?:\/\//, ""))
-                showBack: true
-            }
-
-            Text {
-                visible: !Account.signedIn
-                x: Theme.gutter
-                width: parent.width - 2 * Theme.gutter
-                text: qsTr("Sign in") + " · " + qsTr("Settings") + " → " + qsTr("Account")
-                color: Theme.textMuted
-                font.family: Theme.fontSans
-                font.pixelSize: Theme.textSm
-                wrapMode: Text.Wrap
-            }
-
-            SettingsGroup {
-                visible: Account.signedIn
-                title: qsTr("You")
-                SettingRow {
-                    iconName: "users"
-                    title: qsTr("Add a friend")
-                    description: qsTr("Their username; when they add you too, you are friends. You are @%1.").arg(Account.user.username || "")
-                    Row {
-                        spacing: 8
-                        InlineField {
-                            id: username
-                            width: 180
-                            placeholderText: qsTr("username")
-                            onAccepted: addButton.clicked()
-                        }
-                        ScButton {
-                            id: addButton
-                            text: qsTr("Add")
-                            enabled: username.text.trim().length > 0
-                            onClicked: page.send("POST", "/api/app/friends", { username: username.text }, (p) => {
-                                Router.toast(qsTr("You follow @%1.").arg(p.username), "success")
-                                username.text = ""
-                            })
-                        }
+    PageHeader {
+        id: heading
+        title: qsTr("Friends")
+        showBack: true
+        keepBeside: true
+        Loader {
+            active: page.signedIn
+            sourceComponent: IconButton { iconName: "refresh-cw"; tip: qsTr("Refresh"); onClicked: page.reload() }
+        }
+    }
+    Loader {
+        active: !page.signedIn
+        anchors.top: heading.bottom
+        x: Theme.gutter
+        sourceComponent: ScButton { text: qsTr("Sign in"); onClicked: Router.openSettings("account") }
+    }
+    Loader {
+        active: page.signedIn || !!page.opened
+        anchors.top: heading.bottom
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(800, parent.width - Theme.gutter * 2)
+        sourceComponent: Item {
+            Column {
+                id: filters
+                width: parent.width
+                spacing: 12
+                Segmented {
+                    width: parent.width
+                    fill: true
+                    options: [{value:"received",label:qsTr("Requests")}, {value:"friends",label:qsTr("Friends")}, {value:"sent",label:qsTr("Sent")}, {value:"find",label:qsTr("Find")}]
+                    value: page.tab
+                    onPicked: v => page.tab = v
+                }
+                Loader {
+                    width: parent.width
+                    active: page.tab === "friends" || page.tab === "find"
+                    visible: active
+                    sourceComponent: SearchField {
+                        text: page.tab === "friends" ? page.filter : page.query
+                        placeholderText: page.tab === "find" ? qsTr("Username") : qsTr("Search")
+                        onTextEdited: if (page.tab === "friends") page.filter = text; else page.query = text
+                        onSubmitted: if (page.tab === "find") { debounce.stop(); page.search() }
                     }
                 }
-            }
-
-            SettingsGroup {
-                visible: page.people.received.length > 0
-                title: qsTr("Asking to be friends")
-                Repeater {
-                    model: page.people.received.slice(0, 50)
-                    delegate: SettingRow {
-                        required property var modelData
-                        clickable: true
-                        onClicked: Router.openProfile(modelData.username)
-                        title: modelData.displayName || "@" + modelData.username
-                        description: modelData.displayName ? "@" + modelData.username : qsTr("Added you")
-                        ScButton { text: qsTr("Add back"); onClicked: page.send("POST", "/api/app/friends", { username: modelData.username }) }
-                    }
+                Loader {
+                    active: !!page.problem
+                    visible: active
+                    width: parent.width
+                    sourceComponent: SettingRow { title: page.problem; clickable: true; onClicked: page.reload() }
                 }
             }
-
-            SettingsGroup {
-                visible: Account.signedIn
-                title: qsTr("Friends")
-                note: page.people.friends.length === 0 ? qsTr("No friends yet.") : ""
-                Repeater {
-                    model: page.people.friends.slice(0, 100)
-                    delegate: SettingRow {
-                        required property var modelData
+            ListView {
+            anchors.top: filters.bottom
+            anchors.topMargin: 6
+            anchors.bottom: parent.bottom
+            width: parent.width
+            id: list
+            clip: true
+            spacing: 6
+            bottomMargin: GlassScene.clearance + 36
+            model: page.signedIn ? page.rows : [{kind:"lists"}]
+            property bool pulled: false
+            boundsBehavior: Theme.touch ? Flickable.DragAndOvershootBounds : Flickable.StopAtBounds
+            onContentYChanged: if (dragging && contentY < originY - 55) pulled = true
+            onDraggingChanged: if (!dragging && pulled) { pulled = false; page.reload() }
+            delegate: Loader {
+                id: row
+                required property var modelData
+                width: list.width
+                sourceComponent: ({person:personRow, empty:emptyRow, activity:sectionTitle, quiet:emptyRow, day:dayRow, event:eventRow, lists:listsGroup, list:listRow})[modelData.kind]
+                Component {
+                    id: personRow
+                    SettingRow {
+                        id: card
+                        readonly property var person: row.modelData.person
+                        readonly property string rel: page.relation(person)
+                        title: person.displayName || person.username
+                        description: "@" + person.username + (person.bio ? " · " + person.bio : "")
                         clickable: true
-                        onClicked: Router.openProfile(modelData.username)
-                        title: modelData.displayName || "@" + modelData.username
-                        description: modelData.displayName ? "@" + modelData.username : ""
-                        ScButton { text: qsTr("Remove"); variant: "ghost"; onClicked: page.send("DELETE", "/api/app/friends?user=" + modelData.id) }
-                    }
-                }
-                Repeater {
-                    model: page.people.sent.slice(0, 50)
-                    delegate: SettingRow {
-                        required property var modelData
-                        clickable: true
-                        onClicked: Router.openProfile(modelData.username)
-                        title: modelData.displayName || "@" + modelData.username
-                        description: qsTr("Waiting for them to add you")
-                        ScButton { text: qsTr("Cancel"); variant: "ghost"; onClicked: page.send("DELETE", "/api/app/friends?user=" + modelData.id) }
-                    }
-                }
-            }
-
-            SettingsGroup {
-                visible: Account.signedIn
-                title: qsTr("What friends read")
-                note: page.events.length === 0 ? qsTr("Nothing yet: friends show here once they share what they read.") : ""
-                Repeater {
-                    model: page.events.slice(0, 100)
-                    delegate: SettingRow {
-                        required property var modelData
-                        iconName: modelData.type === "watched" ? "tv" : modelData.type === "shared" ? "share-2" : "book-open"
-                        clickable: true
-                        onClicked: Router.openProfile(modelData.user.username)
-                        title: page.line(modelData)
-                        description: page.when(modelData.at) + (modelData.payload && modelData.payload.source ? " · " + modelData.payload.source : "")
-                        ScButton {
-                            visible: !!(modelData.payload && modelData.payload.sourceUrl)
-                            text: qsTr("Open")
-                            variant: "ghost"
-                            onClicked: Router.openSeries({ media: modelData.payload.media, sourceUrl: modelData.payload.sourceUrl,
-                                                           title: modelData.payload.title, cover: modelData.payload.cover || "" })
+                        onClicked: Router.openProfile(person.username)
+                        Row {
+                            spacing: 6
+                            ProfileAvatar { width: 32; height: width; url: card.person.avatarUrl || ""; name: card.person.username }
+                            Loader {
+                                active: card.rel !== "friends" && (card.rel !== "none" || card.person.canRequest !== false)
+                                sourceComponent: ScButton {
+                                    compact: true
+                                    text: card.rel === "incoming" ? qsTr("Accept") : card.rel === "requested" ? qsTr("Cancel") : qsTr("Add friend")
+                                    onClicked: page.act(card.person,card.rel === "incoming" ? "accept" : card.rel)
+                                }
+                            }
+                            Loader { active: card.rel === "incoming"; sourceComponent: ScButton { compact: true; text: qsTr("Decline"); onClicked: page.act(card.person,"decline") } }
+                            Loader { active: card.rel === "friends"; sourceComponent: IconButton {
+                                iconName: "ellipsis"; tip: qsTr("More")
+                                onClicked: { menu.active = true; menu.item.openAt(this,0,height,[{text:qsTr("Unfriend"),danger:true,run:()=>page.act(card.person,"friends")}]) }
+                            } }
                         }
                     }
                 }
-            }
-
-            SettingsGroup {
-                visible: Account.signedIn
-                title: qsTr("Shared lists")
+                Component {
+                    id: sectionTitle
+                    Text { text: qsTr("Activity"); topPadding: 18; bottomPadding: 4; color: Theme.text; font.family: Theme.fontDisplay; font.pixelSize: Theme.textXl; font.bold: true }
+                }
+                Component {
+                    id: emptyRow
+                    Text {
+                        verticalAlignment: Text.AlignVCenter
+                        padding: 10
+                        text: row.modelData.kind === "empty" && page.tab === "find" && !page.query ? qsTr("Search by username") : page.searching && page.tab === "find" ? qsTr("Searching…") : qsTr("Nothing yet")
+                        font.family: Theme.fontSans
+                        color: Theme.textMuted
+                    }
+                }
+                Component {
+                    id: dayRow
+                    ScButton {
+                        text: (row.modelData.person.displayName || row.modelData.person.username) + " · " + row.modelData.day
+                        variant: "plain"; compact: true
+                        onClicked: Router.openProfile(row.modelData.person.username)
+                    }
+                }
+                Component {
+                    id: eventRow
+                    SettingRow {
+                        title: row.modelData.item.title || ""
+                        description: row.modelData.type === "read" ? qsTr("%1 chapters read").arg(row.modelData.count)
+                            : row.modelData.type === "watched" ? qsTr("%1 episodes watched").arg(row.modelData.count) : qsTr("Shared lists")
+                        clickable: true
+                        onClicked: row.modelData.item.sourceUrl ? Router.openSeries(row.modelData.item) : Router.openProfile(row.modelData.person.username)
+                        Loader { active: !!row.modelData.item.cover; sourceComponent: Cover { width: 42; height: 58; source: row.modelData.item.cover } }
+                    }
+                }
+                Component {
+                    id: listsGroup
+                    SettingsGroup {
+                        title: qsTr("Shared lists")
                 SettingRow {
                     iconName: "share-2"
                     title: qsTr("Share a list from your library")
@@ -267,24 +333,24 @@ Item {
                                                    .arg(page.opened.items.slice(0, 4).map(i => i.title).join(", ") + (page.opened.items.length > 4 ? "…" : "")) : ""
                     ScButton { text: qsTr("Add all to my library"); variant: "primary"; onClicked: page.addAll() }
                 }
-                Repeater {
-                    model: page.myLists
-                    delegate: SettingRow {
-                        required property var modelData
-                        title: modelData.title
-                        description: qsTr("%1 series · shared %2").arg(modelData.count).arg(page.when(modelData.at))
+
+                    }
+                }
+                Component {
+                    id: listRow
+                    SettingRow {
+                        title: row.modelData.list.title
+                        description: qsTr("%1 series · shared %2").arg(row.modelData.list.count).arg(page.when(row.modelData.list.at))
                         Row {
-                            spacing: 8
-                            ScButton {
-                                text: qsTr("Copy link")
-                                variant: "ghost"
-                                onClicked: { App.copy(page.linkFor(modelData.code)); Router.toast(qsTr("Link copied"), "success") }
-                            }
-                            ScButton { text: qsTr("Stop sharing"); variant: "ghost"; onClicked: page.send("DELETE", "/api/app/lists?code=" + modelData.code) }
+                            spacing: 6
+                            ScButton { compact: true; text: qsTr("Copy link"); onClicked: { App.copy(page.linkFor(row.modelData.list.code)); Router.toast(qsTr("Link copied"),"success") } }
+                            ScButton { compact: true; text: qsTr("Stop sharing"); onClicked: page.send("DELETE","/api/app/lists?code=" + row.modelData.list.code) }
                         }
                     }
                 }
             }
+            }
         }
     }
+    Loader { id: menu; active: false; sourceComponent: ActionMenu { onClosed: menu.active = false } }
 }

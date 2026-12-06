@@ -4683,6 +4683,74 @@
             <source>Account</source>
             <translation>Hesap</translation>
         </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Yenile</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>Bul</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Kullanıcı adı</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>Ara</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Kabul et</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>Arkadaş ekle</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Reddet</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Diğer</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>Arkadaşlıktan çıkar</translation>
+        </message>
+        <message>
+            <source>Activity</source>
+            <translation>Etkinlik</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>Henüz bir şey yok</translation>
+        </message>
+        <message>
+            <source>Requests</source>
+            <translation>İstekler</translation>
+        </message>
+        <message>
+            <source>Sent</source>
+            <translation>Gönderilen</translation>
+        </message>
+        <message>
+            <source>Search by username</source>
+            <translation>Kullanıcı adına göre ara</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Aranıyor…</translation>
+        </message>
+        <message>
+            <source>%1 chapters read</source>
+            <translation>%1 bölüm okundu</translation>
+        </message>
+        <message>
+            <source>%1 episodes watched</source>
+            <translation>%1 bölüm izlendi</translation>
+        </message>
     </context>
     <context>
         <name>GlassTabBar</name>
