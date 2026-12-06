@@ -15498,4 +15498,39 @@
             <translation>Ditonton</translation>
         </message>
     </context>
+<context>
+    <name>ShowsPage</name>
+    <message>
+        <source>Shows</source>
+        <translation>Tayangan</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>Film</translation>
+    </message>
+    <message>
+        <source>TV series</source>
+        <translation>Serial TV</translation>
+    </message>
+    <message>
+        <source>Search shows</source>
+        <translation>Cari tayangan</translation>
+    </message>
+    <message>
+        <source>No compatible video sources</source>
+        <translation>Tidak ada sumber video yang kompatibel</translation>
+    </message>
+    <message>
+        <source>Video section</source>
+        <translation>Bagian video</translation>
+    </message>
+    <message>
+        <source>Specials</source>
+        <translation>Episode spesial</translation>
+    </message>
+    <message>
+        <source>All seasons</source>
+        <translation>Semua musim</translation>
+    </message>
+</context>
 </TS>

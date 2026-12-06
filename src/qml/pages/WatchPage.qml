@@ -144,7 +144,11 @@ Rectangle {
         return App.settings.autoSkip === true
     }
     readonly property bool showSkip: activeSkip !== null && !skipsItself(activeSkip)
-    readonly property string episodeLine: qsTr("Episode ") + (episode.number || "") + (episode.title && !String(episode.title).startsWith("Episode") ? " · " + episode.title : "")
+    readonly property string mediaKind: media.mediaKind || (media.extra || {}).mediaKind || ""
+    readonly property bool film: mediaKind === "movie" || media.single === true || (media.extra || {}).single === true
+    readonly property bool publishAnimeActivity: mediaKind !== "movie" && mediaKind !== "series"
+    readonly property string episodeLine: film ? "" : qsTr("Episode ") + (episode.episode ?? episode.number ?? "")
+        + (episode.title && !String(episode.title).startsWith("Episode") ? " · " + episode.title : "")
         + (offline ? qsTr(" · Downloaded") : "") + (App.settings.incognito === true ? qsTr(" · Incognito") : "")
 
     color: "#000000"
@@ -185,7 +189,8 @@ Rectangle {
             // Settings → Anime says to ask.
             watchFrom.start(media, App.settings.animeTrackerPlayer !== "ask")
         }
-        Presence.show("anime", series.title || "", qsTr("Episode ") + (episodes[i].number || ""))
+        if (publishAnimeActivity)
+            Presence.show("anime", series.title || "", episodeLine)
         if (phone && !landscape) phoneList.positionViewAtIndex(i, ListView.Contain)
     }
 
@@ -207,7 +212,8 @@ Rectangle {
         load(index)
         if (phone && landscape) Window.window.showFullScreen()
         wake()
-        Activity.setMedia("anime", watch.series.id || "")
+        if (publishAnimeActivity)
+            Activity.setMedia("anime", watch.series.id || "")
         Party.watching = media.anilistId || 0
     }
     // However the player is closed (Back, Esc, the arrow), leave full screen.
@@ -375,7 +381,7 @@ Rectangle {
                                            && !(offline && App.platform === "android")
     function openOutside(p) {
         const video = Object.assign({}, currentVideo, { url: currentUrl })
-        if (Anime.openExternally(p.id, video, (series.title || "") + " · " + qsTr("Episode ") + (episode.number || ""), position)) {
+        if (Anime.openExternally(p.id, video, [series.title, episodeLine].filter(Boolean).join(" · "), position)) {
             saveProgress(true)
             if (player.item && player.item.player) player.item.player.paused = true
             // The stream reaches the other player through SCANCORE.
@@ -461,7 +467,7 @@ Rectangle {
     function castCurrent() {
         if (!castDevice || !currentUrl) return
         Cast.play(castDevice, Object.assign({}, currentVideo, { url: currentUrl }),
-                  (series.title || "") + " · " + qsTr("Episode ") + (episode.number || ""), series.cover || media.cover || "",
+                  [series.title, episodeLine].filter(Boolean).join(" · "), series.cover || media.cover || "",
                   position > 5 ? position : resumeAt)
     }
     onCurrentUrlChanged: {
@@ -538,7 +544,7 @@ Rectangle {
         if (total > 0) duration = total
         // Moving forward: the episode is playing, which counts as watching
         // time on the Activity page.
-        if (seconds > position && seconds - position < 5) Activity.playing()
+        if (publishAnimeActivity && seconds > position && seconds - position < 5) Activity.playing()
         position = seconds
         saveProgress(false)
         reportParty()
@@ -831,7 +837,7 @@ Rectangle {
             anchors.fill: parent
             z: 3
             visible: watch.casting
-            title: qsTr("Episode ") + (watch.episode.number || "")
+            title: watch.film ? (watch.series.title || "") : qsTr("Episode ") + (watch.episode.episode ?? watch.episode.number ?? "")
             hasNext: watch.hasNext
             onStopRequested: watch.stopCasting()
             onNextRequested: watch.load(watch.index + 1)
@@ -1152,7 +1158,7 @@ Rectangle {
                 spacing: 6
                 IconButton { iconName: "skip-back"; iconColor: "white"; enabled: watch.hasPrev; tip: qsTr("Previous episode") + watch.keyHint("player.prev"); onClicked: watch.load(watch.index - 1) }
                 IconButton { iconName: "skip-forward"; iconColor: "white"; enabled: watch.hasNext; tip: qsTr("Next episode") + watch.keyHint("player.next"); onClicked: watch.load(watch.index + 1) }
-                IconButton { iconName: "list"; iconColor: "white"; active: watch.sideOpen; tip: qsTr("Episodes"); onClicked: watch.sideOpen = !watch.sideOpen }
+                IconButton { visible: !watch.film; iconName: "list"; iconColor: "white"; active: watch.sideOpen; tip: qsTr("Episodes"); onClicked: watch.sideOpen = !watch.sideOpen }
                 IconButton {
                     visible: !watch.fromSource && (watch.hasSources || watch.nativeStream)
                     iconName: "server"
@@ -1589,6 +1595,6 @@ Rectangle {
         anilistId: watch.media.anilistId || 0
         title: watch.media.title || watch.series.title || ""
         unit: String(watch.episode.number || "")
-        label: qsTr("Episode ") + (watch.episode.number || "")
+        label: watch.episodeLine
     }
 }

@@ -15,11 +15,14 @@ Item {
     // "popular", "latest" or "search"
     property string listing: "popular"
     property string query: ""
+    property string mediaKind: ""
     property var filterDefaults: []
     property var filterStates: []
     readonly property int filterCount: filterDefaults.length ? filterSheet.changes(filterStates, filterDefaults) : 0
 
     property var items: []
+    readonly property var shownItems: mediaKind
+        ? items.filter(it => it.mediaKind === mediaKind || (mediaKind === "movie" && it.single === true)) : items
     property int pageNumber: 0
     property bool hasNext: true
     property var task: null
@@ -29,6 +32,7 @@ Item {
 
     function reload() {
         generation += 1
+        if (task && task.loading) task.cancel()
         items = []
         pageNumber = 0
         hasNext = true
@@ -148,15 +152,15 @@ Item {
             }
 
             CoverGrid {
-                items: page.items
+                items: page.shownItems
                 onOpened: (it, cover) => Router.openSeries(it, cover)
             }
 
             StateView {
                 width: parent.width
-                visible: page.items.length === 0
+                visible: page.shownItems.length === 0
                 task: page.task
-                empty: page.task !== null && page.task.ok && page.items.length === 0
+                empty: page.task !== null && page.task.ok && page.shownItems.length === 0
                 emptyTitle: qsTr("Nothing here")
                 emptyText: page.listing === "search" ? qsTr("Try other words or fewer filters.") : qsTr("The source listed nothing.")
                 emptyIcon: "search"
@@ -169,6 +173,12 @@ Item {
                 height: 60
                 visible: page.items.length > 0 && (page.hasNext || (page.task && !page.task.ok && !page.task.loading))
                 Spinner { anchors.centerIn: parent; size: 20; visible: page.task !== null && page.task.loading }
+                ScButton {
+                    anchors.centerIn: parent
+                    visible: !!page.mediaKind && page.hasNext && page.task && page.task.ok && page.shownItems.length === 0
+                    text: qsTranslate("AnimeBrowse", "Load more")
+                    onClicked: page.more()
+                }
                 ScButton {
                     anchors.centerIn: parent
                     visible: page.task !== null && !page.task.loading && !page.task.ok

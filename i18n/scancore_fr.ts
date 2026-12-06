@@ -15498,4 +15498,39 @@
             <translation>Vu</translation>
         </message>
     </context>
+<context>
+    <name>ShowsPage</name>
+    <message>
+        <source>Shows</source>
+        <translation>Séries et films</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>Films</translation>
+    </message>
+    <message>
+        <source>TV series</source>
+        <translation>Séries TV</translation>
+    </message>
+    <message>
+        <source>Search shows</source>
+        <translation>Rechercher des séries et des films</translation>
+    </message>
+    <message>
+        <source>No compatible video sources</source>
+        <translation>Aucune source vidéo compatible</translation>
+    </message>
+    <message>
+        <source>Video section</source>
+        <translation>Section vidéo</translation>
+    </message>
+    <message>
+        <source>Specials</source>
+        <translation>Épisodes spéciaux</translation>
+    </message>
+    <message>
+        <source>All seasons</source>
+        <translation>Toutes les saisons</translation>
+    </message>
+</context>
 </TS>

@@ -196,7 +196,7 @@ Item {
                                 onClicked: Router.go("novels")
                             }
                             ScButton {
-                                text: qsTr("Anime")
+                                text: App.settings.videoSection === "shows" ? qsTranslate("ShowsPage", "Shows") : qsTr("Anime")
                                 iconName: "tv"
                                 onClicked: Router.go("anime")
                             }

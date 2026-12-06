@@ -15490,4 +15490,39 @@
             <translation>ดูแล้ว</translation>
         </message>
     </context>
+<context>
+    <name>ShowsPage</name>
+    <message>
+        <source>Shows</source>
+        <translation>รายการ</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>ภาพยนตร์</translation>
+    </message>
+    <message>
+        <source>TV series</source>
+        <translation>ซีรีส์ทีวี</translation>
+    </message>
+    <message>
+        <source>Search shows</source>
+        <translation>ค้นหารายการ</translation>
+    </message>
+    <message>
+        <source>No compatible video sources</source>
+        <translation>ไม่มีแหล่งวิดีโอที่รองรับ</translation>
+    </message>
+    <message>
+        <source>Video section</source>
+        <translation>ส่วนวิดีโอ</translation>
+    </message>
+    <message>
+        <source>Specials</source>
+        <translation>ตอนพิเศษ</translation>
+    </message>
+    <message>
+        <source>All seasons</source>
+        <translation>ทุกซีซัน</translation>
+    </message>
+</context>
 </TS>

@@ -15498,4 +15498,39 @@
             <translation>Angesehen</translation>
         </message>
     </context>
+<context>
+    <name>ShowsPage</name>
+    <message>
+        <source>Shows</source>
+        <translation>Serien und Filme</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>Filme</translation>
+    </message>
+    <message>
+        <source>TV series</source>
+        <translation>Fernsehserien</translation>
+    </message>
+    <message>
+        <source>Search shows</source>
+        <translation>Serien und Filme suchen</translation>
+    </message>
+    <message>
+        <source>No compatible video sources</source>
+        <translation>Keine kompatiblen Videoquellen</translation>
+    </message>
+    <message>
+        <source>Video section</source>
+        <translation>Videobereich</translation>
+    </message>
+    <message>
+        <source>Specials</source>
+        <translation>Spezialfolgen</translation>
+    </message>
+    <message>
+        <source>All seasons</source>
+        <translation>Alle Staffeln</translation>
+    </message>
+</context>
 </TS>

@@ -7,6 +7,19 @@ SettingsPane {
     iconName: "tv"
 
     SettingsGroup {
+        title: qsTranslate("InterfaceSettings", "Navigation")
+        SettingRow {
+            iconName: "tv"
+            title: qsTranslate("ShowsPage", "Video section")
+            Segmented {
+                options: [{ value: "anime", label: qsTr("Anime") }, { value: "shows", label: qsTranslate("ShowsPage", "Shows") }]
+                value: App.settings.videoSection === "shows" ? "shows" : "anime"
+                onPicked: (v) => App.setSetting("videoSection", v)
+            }
+        }
+    }
+
+    SettingsGroup {
         title: qsTr("Player")
         note: qsTr("Episodes resume where you stopped. Skip times come from AniSkip when someone has submitted them.")
         SettingRow {

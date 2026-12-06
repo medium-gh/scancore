@@ -15490,4 +15490,39 @@
             <translation>Napanood</translation>
         </message>
     </context>
+<context>
+    <name>ShowsPage</name>
+    <message>
+        <source>Shows</source>
+        <translation>Mga Palabas</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>Mga Pelikula</translation>
+    </message>
+    <message>
+        <source>TV series</source>
+        <translation>Mga Serye sa TV</translation>
+    </message>
+    <message>
+        <source>Search shows</source>
+        <translation>Maghanap ng palabas</translation>
+    </message>
+    <message>
+        <source>No compatible video sources</source>
+        <translation>Walang tugmang mapagkukunan ng video</translation>
+    </message>
+    <message>
+        <source>Video section</source>
+        <translation>Seksyon ng video</translation>
+    </message>
+    <message>
+        <source>Specials</source>
+        <translation>Mga espesyal</translation>
+    </message>
+    <message>
+        <source>All seasons</source>
+        <translation>Lahat ng season</translation>
+    </message>
+</context>
 </TS>

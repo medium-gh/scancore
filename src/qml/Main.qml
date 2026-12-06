@@ -597,7 +597,7 @@ ApplicationWindow {
                                     case "home": return "pages/HomePage.qml"
                                     case "comics": return "pages/ComicsPage.qml"
                                     case "novels": return "pages/NovelsPage.qml"
-                                    case "anime": return "pages/AnimePage.qml"
+                                    case "anime": return "pages/VideoSectionPage.qml"
                                     // Retro: a hub like Windows Phone's music one.
                                     case "music": return Theme.retro ? "retro/RetroMusic.qml" : "pages/MusicPage.qml"
                                     case "library": return "pages/LibraryPage.qml"

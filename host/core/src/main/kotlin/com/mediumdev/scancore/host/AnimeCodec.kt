@@ -12,6 +12,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -34,6 +35,18 @@ object AnimeCodec {
 
     fun fetchType(anime: SAnime) = if (anime.fetch_type == FetchType.Seasons) "seasons" else "episodes"
 
+    private fun JsonObjectBuilder.sourceMetadata(anime: SAnime) {
+        if (anime is SourceTitle) {
+            put("mediaKind", anime.kind)
+            put("provider", anime.provider)
+            put("language", anime.language)
+            if (anime.single) put("single", true)
+            anime.year?.let { put("year", it) }
+            if (anime.externalIds.isNotEmpty())
+                put("externalIds", buildJsonObject { anime.externalIds.forEach { (service, id) -> put(service, id) } })
+        }
+    }
+
     // A listing item, or a season of an anime.
     private fun item(
         anime: SAnime,
@@ -43,6 +56,7 @@ object AnimeCodec {
         put("title", anime.title)
         put("cover", link(anime.thumbnail_url, base))
         put("fetchType", fetchType(anime))
+        sourceMetadata(anime)
         if (anime.season_number >= 0) put("season", anime.season_number)
     }
 
@@ -74,6 +88,7 @@ object AnimeCodec {
             put("status", anime.status)
             put("genres", buildJsonArray { anime.getGenres()?.forEach { add(JsonPrimitive(it)) } })
             put("fetchType", fetchType(anime))
+            sourceMetadata(anime)
         }
 
     fun episodes(list: List<SEpisode>): JsonArray =
@@ -89,6 +104,11 @@ object AnimeCodec {
                         put("filler", episode.fillermark)
                         put("summary", episode.summary)
                         put("preview", episode.preview_url)
+                        if (episode is SourceEpisode) {
+                            episode.season?.let { put("season", it) }
+                            episode.episode?.let { put("episode", it) }
+                            episode.language?.let { put("language", it) }
+                        }
                     },
                 )
             }
@@ -116,7 +136,7 @@ object AnimeCodec {
                 buildJsonObject { (video.headers ?: fallbackHeaders)?.forEach { (name, value) -> put(name, value) } },
             )
             put("subtitles", tracks(video.subtitleTracks.map { it.url to it.lang }))
-            put("audio", tracks(video.audioTracks.map { it.url to it.lang }))
+            put("audio", tracks(video.audioTracks.map { (link(it.url, video.videoUrl) ?: it.url) to it.lang }))
             put(
                 "timestamps",
                 buildJsonArray {

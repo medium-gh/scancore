@@ -15498,4 +15498,39 @@
             <translation>Просмотрено</translation>
         </message>
     </context>
+<context>
+    <name>ShowsPage</name>
+    <message>
+        <source>Shows</source>
+        <translation>Сериалы и фильмы</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>Фильмы</translation>
+    </message>
+    <message>
+        <source>TV series</source>
+        <translation>Телесериалы</translation>
+    </message>
+    <message>
+        <source>Search shows</source>
+        <translation>Поиск сериалов и фильмов</translation>
+    </message>
+    <message>
+        <source>No compatible video sources</source>
+        <translation>Нет совместимых источников видео</translation>
+    </message>
+    <message>
+        <source>Video section</source>
+        <translation>Раздел видео</translation>
+    </message>
+    <message>
+        <source>Specials</source>
+        <translation>Спецвыпуски</translation>
+    </message>
+    <message>
+        <source>All seasons</source>
+        <translation>Все сезоны</translation>
+    </message>
+</context>
 </TS>

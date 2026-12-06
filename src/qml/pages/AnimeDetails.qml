@@ -33,6 +33,13 @@ Item {
     readonly property string seriesId: fromSource ? (summary.id || media.id || "") : Anime.seriesId(anilistId)
     readonly property var episodes: !episodesTask || !episodesTask.ok ? [] : fromSource ? episodesTask.result.episodes : episodesTask.result
     readonly property var seasons: fromSource && episodesTask && episodesTask.ok ? episodesTask.result.seasons : []
+    readonly property string mediaKind: media.mediaKind || (media.extra || {}).mediaKind || ""
+    readonly property bool film: fromSource && (mediaKind === "movie" || media.single === true || (media.extra || {}).single === true)
+    readonly property var seasonNumbers: Array.from(new Set(episodes
+        .filter(ep => ep.season !== undefined && ep.season !== null).map(ep => Number(ep.season)))).sort((a, b) => a - b)
+    property int shownSeason: -1
+    onShownSeasonChanged: range = 0
+    readonly property var seasonEpisodes: shownSeason < 0 ? episodes : episodes.filter(ep => ep.season === shownSeason)
     readonly property bool hasSources: { App.dependOn(Extensions.revision); return Anime.sources().some(s => s.enabled) }
     // The library as of when this page was last in sight: while a reader or
     // the player sits on top, progress saves every few seconds and would
@@ -84,7 +91,8 @@ Item {
     property int range: 0
     readonly property int rangeSize: 100
     readonly property var visibleEpisodes: {
-        const list = descending ? episodes.slice().reverse() : episodes
+        if (film) return []
+        const list = descending ? seasonEpisodes.slice().reverse() : seasonEpisodes
         return list.slice(range * rangeSize, (range + 1) * rangeSize)
     }
     onEpisodesChanged: {
@@ -95,6 +103,11 @@ Item {
 
     readonly property var resumeInfo: {
         App.dependOn(page.libraryRevision)
+        if (film) {
+            const playback = Library.lastProgress(seriesId)
+            return { index: 0, label: playback && !playback.completed && playback.percent > 0
+                ? qsTranslate("ResumeCard", "Continue") : qsTranslate("NativePlayer", "Play"), detail: "" }
+        }
         if (episodes.length === 0) return { index: 0, label: qsTr("Watch"), detail: "" }
         const last = Library.lastProgress(seriesId)
         if (last && last.unitKey) {
@@ -297,8 +310,8 @@ Item {
                 parent: page.wide ? side.contentItem : headerSlot
                 stacked: Theme.compact || page.wide
                 series: Object.assign({}, page.media, { author: page.fromSource ? ((page.media.extra || {}).author || "") : (page.media.studios || []).join(", ") })
-                kicker: qsTr("Anime") + (page.fromSource ? " · " + (page.media.sourceLabel || "") : page.media.format ? " · " + page.media.format : "")
-                meta: page.fromSource ? [page.media.status, page.seasons.length === 1 ? qsTr("1 season") : page.seasons.length ? qsTr("%1 seasons").arg(page.seasons.length) : page.episodes.length === 1 ? qsTr("1 episode") : page.episodes.length ? qsTr("%1 episodes").arg(page.episodes.length) : ""] : [
+                kicker: page.fromSource ? (page.media.sourceLabel || "") : qsTr("Anime") + (page.media.format ? " · " + page.media.format : "")
+                meta: page.film ? [page.media.year || ""] : page.fromSource ? [page.media.status, page.media.year || "", page.seasons.length === 1 ? qsTr("1 season") : page.seasons.length ? qsTr("%1 seasons").arg(page.seasons.length) : page.episodes.length === 1 ? qsTr("1 episode") : page.episodes.length ? qsTr("%1 episodes").arg(page.episodes.length) : ""] : [
                     page.media.status,
                     page.media.year,
                     page.media.episodes === 1 ? qsTr("1 episode") : page.media.episodes ? qsTr("%1 episodes").arg(page.media.episodes) : (page.media.released ? page.media.released + qsTr(" episodes so far") : ""),
@@ -355,13 +368,20 @@ Item {
                     onClicked: App.openUrl("https://anilist.co/anime/" + page.anilistId)
                 }
                 IconButton {
-                    visible: Trackers.anyConnected
+                    visible: Trackers.anyConnected && page.mediaKind !== "movie" && page.mediaKind !== "series"
                     iconName: "link"
                     filled: true
                     tip: qsTr("Tracking")
                     onClicked: tracking.open()
                 }
                 // Retro: a tile for it on the hub.
+                IconButton {
+                    visible: page.film && page.canDownload && page.episodes.length > 0
+                    iconName: "download"
+                    filled: true
+                    tip: qsTr("Download")
+                    onClicked: page.download(page.episodes)
+                }
                 IconButton {
                     readonly property bool pinned: Retro.isPinned(page.seriesId)
                     visible: Theme.retro && page.seriesId.length > 0
@@ -446,7 +466,7 @@ Item {
             Item {
                 width: parent.width
                 height: 34
-                visible: page.tab === "episodes" && page.episodes.length > 0
+                visible: !page.film && page.tab === "episodes" && page.episodes.length > 0
                 Text {
                     x: Theme.gutter
                     anchors.verticalCenter: parent.verticalCenter
@@ -500,6 +520,24 @@ Item {
             }
 
             // What to do with the episodes picked.
+            ChipRow {
+                width: parent.width
+                visible: !page.film && page.tab === "episodes" && (page.seasonNumbers.length > 1 || page.seasonNumbers.includes(0))
+                Chip {
+                    text: qsTranslate("ShowsPage", "All seasons")
+                    selected: page.shownSeason === -1
+                    onClicked: page.shownSeason = -1
+                }
+                Repeater {
+                    model: page.seasonNumbers
+                    Chip {
+                        required property int modelData
+                        text: modelData === 0 ? qsTranslate("ShowsPage", "Specials") : qsTr("Season %1").arg(modelData)
+                        selected: page.shownSeason === modelData
+                        onClicked: page.shownSeason = modelData
+                    }
+                }
+            }
             Flow {
                 visible: page.selecting && page.tab === "episodes"
                 x: Theme.gutter
@@ -570,13 +608,13 @@ Item {
                 x: Theme.gutter
                 width: parent.width - 2 * Theme.gutter
                 spacing: 8
-                visible: page.tab === "episodes" && page.episodes.length > page.rangeSize
+                visible: !page.film && page.tab === "episodes" && page.seasonEpisodes.length > page.rangeSize
                 Repeater {
-                    model: Math.ceil(page.episodes.length / page.rangeSize)
+                    model: Math.ceil(page.seasonEpisodes.length / page.rangeSize)
                     Chip {
                         required property int index
-                        readonly property int first: page.descending ? page.episodes.length - index * page.rangeSize : index * page.rangeSize + 1
-                        readonly property int last: page.descending ? Math.max(1, first - page.rangeSize + 1) : Math.min(page.episodes.length, first + page.rangeSize - 1)
+                        readonly property int first: page.descending ? page.seasonEpisodes.length - index * page.rangeSize : index * page.rangeSize + 1
+                        readonly property int last: page.descending ? Math.max(1, first - page.rangeSize + 1) : Math.min(page.seasonEpisodes.length, first + page.rangeSize - 1)
                         text: first + "–" + last
                         selected: page.range === index
                         onClicked: page.range = index

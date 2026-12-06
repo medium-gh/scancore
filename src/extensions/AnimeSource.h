@@ -18,6 +18,11 @@ struct AnimeItem {
     // The anime is split into seasons, each an anime of its own.
     bool seasons = false;
     double season = -1;
+    QString mediaKind;
+    QString provider;
+    QString language;
+    int year = 0;
+    bool single = false;
 };
 
 struct AnimeListing {
@@ -66,6 +71,7 @@ public:
     // Why it cannot run (untrusted, lib version); empty when it can.
     QString blocked() const { return m_entry.blocked; }
     const Config &config() const { return m_config; }
+    const QStringList &mediaTypes() const { return m_entry.mediaTypes; }
 
     QList<AnimeItem> search(const QString &query);
     // "popular", "latest" or "search" (with the query and filter states).

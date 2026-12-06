@@ -15498,4 +15498,39 @@
             <translation>Đã xem</translation>
         </message>
     </context>
+<context>
+    <name>ShowsPage</name>
+    <message>
+        <source>Shows</source>
+        <translation>Chương trình</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>Phim lẻ</translation>
+    </message>
+    <message>
+        <source>TV series</source>
+        <translation>Phim bộ</translation>
+    </message>
+    <message>
+        <source>Search shows</source>
+        <translation>Tìm chương trình</translation>
+    </message>
+    <message>
+        <source>No compatible video sources</source>
+        <translation>Không có nguồn video tương thích</translation>
+    </message>
+    <message>
+        <source>Video section</source>
+        <translation>Mục video</translation>
+    </message>
+    <message>
+        <source>Specials</source>
+        <translation>Tập đặc biệt</translation>
+    </message>
+    <message>
+        <source>All seasons</source>
+        <translation>Tất cả các mùa</translation>
+    </message>
+</context>
 </TS>

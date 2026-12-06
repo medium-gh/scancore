@@ -82,6 +82,7 @@
 #include <QQuickWindow>
 #include <QStandardPaths>
 #include <QTimer>
+#include <QUuid>
 
 #include <cstdio>
 #include <cstdlib>
@@ -535,10 +536,15 @@ int main(int argc, char *argv[]) {
     // Development hook: SCANCORE_TEST_PROFILE=1 keeps every file in Qt's test
     // folders (on Windows %APPDATA%\qttest and %LOCALAPPDATA%\qttest), which
     // XDG_* variables do on Linux, so tests never open the real library.
-    if (qEnvironmentVariableIsSet("SCANCORE_TEST_PROFILE"))
+    const auto testProfile = qEnvironmentVariable("SCANCORE_TEST_PROFILE");
+    const auto testId = QUuid::fromString(testProfile);
+    if (!testProfile.isEmpty())
         QStandardPaths::setTestModeEnabled(true);
+    if (!testId.isNull())
+        Application::setApplicationName(QStringLiteral("SCANCORE ") + testId.toString(QUuid::Id128));
     Application::setDesktopFileName(QStringLiteral("com.mediumdev.scancore"));
-    moveOldFolders();
+    if (testId.isNull())
+        moveOldFolders();
     // Crash reports (Settings → About), and the recent log they carry.
     sc::crashlog::install();
     // Development hook: SCANCORE_CRASH_TEST=segv|abort|throw crashes on

@@ -494,6 +494,7 @@ class HostTest {
         method: String,
         extra: Map<String, String> = emptyMap(),
         page: String? = null,
+        filters: JsonArray? = null,
     ) = runBlocking {
         host.handle(
             method,
@@ -503,6 +504,7 @@ class HostTest {
                 put("source", com.mediumdev.scancore.host.CloudStream.sourceId("TestCloudStream").toString())
                 for ((k, v) in extra) put(k, v)
                 page?.let { put("page", buildJsonObject { put("imageUrl", it) }) }
+                filters?.let { put("filters", it) }
             },
         )
     }
@@ -529,9 +531,12 @@ class HostTest {
         val details = csCall("details", mapOf("url" to first.text("url"))).jsonObject
         assertEquals("First Show", details.text("title"))
         assertEquals("A test show.", details.text("description"))
+        assertEquals("series", details.text("mediaKind"))
         // Two seasons: numbered on, newest first, "S2 E1" in the name.
         val episodes = csCall("episodes", mapOf("url" to first.text("url"))).jsonArray.map { it.jsonObject }
         assertEquals(listOf("S2 E1 · Return", "S1 E2", "S1 E1 · Pilot"), episodes.map { it.text("name") })
+        assertEquals(listOf(2, 1, 1), episodes.map { it.getValue("season").jsonPrimitive.int })
+        assertEquals(listOf(1, 2, 1), episodes.map { it.getValue("episode").jsonPrimitive.int })
         assertTrue(episodes.last().text("url").endsWith("/s1e1"))
 
         // One hoster per extractor, best first; torrents left out.
@@ -548,6 +553,28 @@ class HostTest {
         val cover = csCall("fetchImage", mapOf("target" to target.path), page = first.text("cover")).toString()
         target.delete()
         assertTrue(cover, cover.isNotEmpty())
+    }
+
+    @Test
+    fun filmUsesTheSelectedProviderOnASharedHost() {
+        assumeTrue("No test CloudStream plugin (no Android SDK)", cs3.isFile)
+        val filters = csCall("filters").jsonArray.toMutableList()
+        filters[0] = JsonObject(filters[0].jsonObject + ("state" to JsonPrimitive(1)))
+        val search = csCall("search", mapOf("query" to "film"), filters = JsonArray(filters)).jsonObject
+        val film = search.getValue("items").jsonArray.single().jsonObject
+        assertEquals("movie", film.text("mediaKind"))
+        assertTrue(film.text("url").startsWith("scancore:provider:"))
+        val series = csCall("popular").jsonObject.getValue("items").jsonArray.first().jsonObject
+        assertEquals(series.text("url"), film.text("url").substringAfterLast('|'))
+        val details = csCall("details", mapOf("url" to film.text("url"))).jsonObject
+        assertEquals(film.text("provider"), details.text("provider"))
+        assertEquals("Fixture Film", details.text("title"))
+        assertEquals(2026, details.getValue("year").jsonPrimitive.int)
+        assertEquals("true", details.text("single"))
+        val unit = csCall("episodes", mapOf("url" to film.text("url"))).jsonArray.single().jsonObject
+        assertTrue("Film has no season", !unit.containsKey("season"))
+        val hosters = csCall("hosters", mapOf("url" to unit.text("url"), "name" to unit.text("name"))).jsonArray
+        assertEquals("Cinema", hosters.single().jsonObject.text("name"))
     }
 
     // ------------------------------------------------------------ Echo

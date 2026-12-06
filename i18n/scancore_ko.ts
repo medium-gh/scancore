@@ -15498,4 +15498,39 @@
             <translation>시청함</translation>
         </message>
     </context>
+<context>
+    <name>ShowsPage</name>
+    <message>
+        <source>Shows</source>
+        <translation>영상 작품</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>영화</translation>
+    </message>
+    <message>
+        <source>TV series</source>
+        <translation>TV 시리즈</translation>
+    </message>
+    <message>
+        <source>Search shows</source>
+        <translation>영상 작품 검색</translation>
+    </message>
+    <message>
+        <source>No compatible video sources</source>
+        <translation>호환되는 동영상 소스가 없습니다</translation>
+    </message>
+    <message>
+        <source>Video section</source>
+        <translation>동영상 섹션</translation>
+    </message>
+    <message>
+        <source>Specials</source>
+        <translation>특별편</translation>
+    </message>
+    <message>
+        <source>All seasons</source>
+        <translation>모든 시즌</translation>
+    </message>
+</context>
 </TS>

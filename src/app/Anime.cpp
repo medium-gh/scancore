@@ -915,7 +915,12 @@ QVariantMap itemMap(const ext::AnimeSource &source, const ext::AnimeItem &item) 
             {"cover", item.cover},
             {"referer", source.imageReferer()},
             {"seasons", item.seasons},
-            {"season", item.season}};
+            {"season", item.season},
+            {"mediaKind", item.mediaKind},
+            {"provider", item.provider},
+            {"language", item.language},
+            {"year", item.year},
+            {"single", item.single}};
 }
 
 // An anime's episodes on a source, oldest first; kept half an hour so the
@@ -943,6 +948,9 @@ QVariantList episodeUnits(const QJsonArray &episodes) {
                          {"filler", e.value("filler").toBool()},
                          {"overview", e.value("summary").toString()},
                          {"image", e.value("preview").toString()}};
+        for (const auto *field : {"season", "episode", "language"})
+            if (e.contains(QLatin1String(field)))
+                unit.insert(QLatin1String(field), e.value(QLatin1String(field)).toVariant());
         if (const auto uploaded = qint64(e.value("uploaded").toDouble()); uploaded > 0)
             unit.insert("released", QDateTime::fromMSecsSinceEpoch(uploaded, QTimeZone::UTC).toString(Qt::ISODate));
         out.append(unit);
@@ -970,6 +978,7 @@ QVariantList Anime::sources() const {
                                {"language", source->config().language},
                                {"languageName", languageName(source->config().language)},
                                {"base", source->baseUrl()},
+                               {"mediaTypes", source->mediaTypes()},
                                {"canBrowse", true},
                                {"browseLatest", true},
                                {"extension", !source->isServer()}});
@@ -1148,6 +1157,13 @@ Task *Anime::sourceAnime(const QString &url, const QVariantMap &summary) {
         extra.insert("background", details.value("background"));
         extra.insert("author", details.value("author"));
         extra.insert("seasons", split);
+        for (const auto *field : {"mediaKind", "provider", "language", "year", "single", "externalIds"}) {
+            const auto value = details.value(QLatin1String(field), summary.value(QLatin1String(field)));
+            if (value.isValid()) {
+                extra.insert(QLatin1String(field), value);
+                series.insert(QLatin1String(field), value);
+            }
+        }
         series.insert("extra", extra);
         return QVariantMap{{"series", series}, {"episodes", units}, {"seasons", seasonList}};
     });
@@ -1169,7 +1185,7 @@ Task *Anime::watchFrom(const QVariantMap &media, const QStringList &only) {
             return QVariantMap{{"matches", QVariantList()}, {"contentLanguage", contentLanguage()}};
         const auto id = media.value("anilistId").toInt();
         const auto sourcesHash = QCryptographicHash::hash(keys.join(QLatin1Char(',')).toUtf8(), QCryptographicHash::Md5).toHex().left(12);
-        const auto cacheKey = QStringLiteral("resolve:anime:%1:%2:%3:%4").arg(QString::fromLatin1(sourcesHash), language, contentLanguage()).arg(id);
+        const auto cacheKey = QStringLiteral("resolve:anime:v2:%1:%2:%3:%4").arg(QString::fromLatin1(sourcesHash), language, contentLanguage()).arg(id);
         if (id)
             if (auto cached = Database::cacheGet(cacheKey))
                 return QJsonDocument::fromJson(*cached).toVariant();

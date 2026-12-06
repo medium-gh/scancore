@@ -67,7 +67,8 @@ Popup {
                        label: entry.title, detail: entry.unitTitle || "", cover: entry.cover, run: () => Router.resume(entry) })
         }
         const pages = [["home", "Home", "house"], ["comics", qsTr("Comics"), "book-open"], ["novels", qsTr("Novels"), "book-text"],
-                       ["anime", qsTr("Anime"), "tv"], ["library", qsTr("Library"), "library"], ["history", qsTr("History"), "history"],
+                       ["anime", App.settings.videoSection === "shows" ? qsTranslate("ShowsPage", "Shows") : qsTr("Anime"), "tv"],
+                       ["library", qsTr("Library"), "library"], ["history", qsTr("History"), "history"],
                        ["activity", qsTr("Activity"), "activity"], ["feed", qsTr("Feed"), "rss"], ["latest", qsTr("Latest"), "flame"],
                        ["downloads", qsTr("Downloads"), "download"], ["settings", qsTr("Settings"), "settings"]]
         for (const [key, label, icon] of pages)

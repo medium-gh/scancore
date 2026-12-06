@@ -5,6 +5,10 @@ import com.lagradost.cloudstream3.DubStatus
 import com.lagradost.cloudstream3.Episode
 import com.lagradost.cloudstream3.LiveStreamLoadResponse
 import com.lagradost.cloudstream3.LoadResponse
+import com.lagradost.cloudstream3.LoadResponse.Companion.getAniListId
+import com.lagradost.cloudstream3.LoadResponse.Companion.getImdbId
+import com.lagradost.cloudstream3.LoadResponse.Companion.getMalId
+import com.lagradost.cloudstream3.LoadResponse.Companion.getTMDbId
 import com.lagradost.cloudstream3.MainAPI
 import com.lagradost.cloudstream3.MainPageRequest
 import com.lagradost.cloudstream3.MovieLoadResponse
@@ -12,12 +16,15 @@ import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.ShowStatus
 import com.lagradost.cloudstream3.SubtitleFile
 import com.lagradost.cloudstream3.TorrentLoadResponse
+import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.TvSeriesLoadResponse
 import com.lagradost.cloudstream3.USER_AGENT
 import com.lagradost.cloudstream3.utils.ExtractorLink
 import com.lagradost.cloudstream3.utils.ExtractorLinkType
 import com.mediumdev.scancore.host.HostError
 import com.mediumdev.scancore.host.PluginAnimeSource
+import com.mediumdev.scancore.host.SourceEpisode
+import com.mediumdev.scancore.host.SourceTitle
 import eu.kanade.tachiyomi.animesource.AnimeCatalogueSource
 import eu.kanade.tachiyomi.animesource.model.AnimeFilter
 import eu.kanade.tachiyomi.animesource.model.AnimeFilterList
@@ -31,11 +38,13 @@ import eu.kanade.tachiyomi.animesource.model.Video
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Headers.Companion.toHeaders
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import rx.Observable
 import java.util.concurrent.ConcurrentHashMap
+import java.util.UUID
 
 // A CloudStream plugin as an Aniyomi anime source, so SCANCORE browses,
 // searches and plays it like any other: its main page's sections are the
@@ -51,6 +60,48 @@ class CloudStreamSource(
     private val client: () -> OkHttpClient,
 ) : AnimeCatalogueSource, PluginAnimeSource {
     private val main = providers.first()
+    private val providerKeys = run {
+        val counts = providers.groupingBy { it.javaClass.name }.eachCount()
+        providers.associateWith { api ->
+            val type = api.javaClass.name
+            val identity = if (counts.getValue(type) == 1) type else "$type:${api.name}:${api.mainUrl}"
+            UUID.nameUUIDFromBytes(identity.toByteArray(Charsets.UTF_8)).toString()
+        }
+    }
+
+    private fun mediaKind(type: TvType?) = when (type) {
+        TvType.Movie -> "movie"
+        TvType.TvSeries, TvType.Cartoon, TvType.AsianDrama -> "series"
+        TvType.Anime, TvType.AnimeMovie, TvType.OVA -> "anime"
+        else -> ""
+    }
+
+    private fun externalIds(response: LoadResponse) = buildMap {
+        response.getImdbId()?.takeIf { it.matches(Regex("tt[0-9]{1,16}")) }?.let { put("imdb", it) }
+        mapOf("tmdb" to response.getTMDbId(), "anilist" to response.getAniListId(), "mal" to response.getMalId())
+            .forEach { (service, raw) ->
+                raw?.toLongOrNull()?.takeIf { it > 0 }?.let { put(service, it.toString()) }
+            }
+    }
+
+    // Keep the primary site's existing IDs. Other sites in the same package
+    // need a stable discriminator because they can share titles, URLs and hosts.
+    private fun address(api: MainAPI, value: String, unit: String = ""): String {
+        if (api === main && unit.isEmpty()) return value
+        return "scancore:provider:${providerKeys.getValue(api)}|$unit|$value"
+    }
+
+    private fun addressParts(address: String): Pair<MainAPI, String> {
+        val prefix = "scancore:provider:"
+        if (address.startsWith(prefix)) {
+            val parts = address.removePrefix(prefix).split('|', limit = 3)
+            val api = providerKeys.entries.firstOrNull { it.value == parts.first() }?.key
+            if (api == null || parts.size != 3) throw HostError("This site's provider is unavailable.", 404)
+            return api to parts[2]
+        }
+        val host = address.toHttpUrlOrNull()?.host
+        return (providers.firstOrNull { host != null && it.mainUrl.toHttpUrlOrNull()?.host == host } ?: main) to address
+    }
 
     override val name = if (providers.size == 1) main.name else pluginName
     override val lang = main.lang.ifEmpty { "all" }
@@ -103,7 +154,7 @@ class CloudStreamSource(
         val api = providers.getOrNull(chosen(filters, "Site")) ?: main
         if (query.isBlank()) return section(api, chosen(filters, "Section"), page)
         val found = api.search(query, page) ?: return AnimesPage(emptyList(), false)
-        return AnimesPage(animes(found.items), found.hasNext)
+        return AnimesPage(animes(api, found.items), found.hasNext)
     }
 
     private suspend fun section(
@@ -113,14 +164,14 @@ class CloudStreamSource(
     ): AnimesPage {
         val section = sections(api).getOrNull(index) ?: return AnimesPage(emptyList(), false)
         val response = api.getMainPage(page, MainPageRequest(section.name, section.data, section.horizontalImages)) ?: return AnimesPage(emptyList(), false)
-        return AnimesPage(animes(response.items.flatMap { it.list }), response.hasNext)
+        return AnimesPage(animes(api, response.items.flatMap { it.list }), response.hasNext)
     }
 
-    private fun animes(list: List<SearchResponse>): List<SAnime> =
+    private fun animes(api: MainAPI, list: List<SearchResponse>): List<SAnime> =
         list.distinctBy { it.url }.map { r ->
             r.posterUrl?.let { url -> r.posterHeaders?.takeIf { it.isNotEmpty() }?.let { posterHeaders[url] = it } }
-            SAnime.create().apply {
-                url = r.url
+            SourceTitle(mediaKind(r.type), providerKeys.getValue(api), null, api.lang, r.type == TvType.Movie || r.type == TvType.AnimeMovie).apply {
+                url = address(api, r.url)
                 title = r.name
                 thumbnail_url = r.posterUrl
             }
@@ -132,8 +183,8 @@ class CloudStreamSource(
         synchronized(loaded) {
             loaded[url]?.let { (at, response) -> if (System.currentTimeMillis() - at < LOAD_KEEP_MS) return response }
         }
-        val api = providers.firstOrNull { url.contains(it.mainUrl.substringAfter("://").substringBefore('/')) } ?: main
-        val response = api.load(url) ?: throw HostError("$name found nothing at that address.", 404)
+        val (api, siteUrl) = addressParts(url)
+        val response = api.load(siteUrl) ?: throw HostError("$name found nothing at that address.", 404)
         response.posterUrl?.let { poster -> response.posterHeaders?.takeIf { it.isNotEmpty() }?.let { posterHeaders[poster] = it } }
         synchronized(loaded) { loaded[url] = System.currentTimeMillis() to response }
         return response
@@ -147,22 +198,24 @@ class CloudStreamSource(
     ): SAnimeEpisodeUpdate {
         val response = load(anime.url)
         val details = if (fetchDetails) details(anime.url, response) else anime
-        return SAnimeEpisodeUpdate(details, if (fetchEpisodes) episodes(response) else episodes)
+        return SAnimeEpisodeUpdate(details, if (fetchEpisodes) episodes(addressParts(anime.url).first, response) else episodes)
     }
 
     override suspend fun getAnimeDetails(anime: SAnime): SAnime = details(anime.url, load(anime.url))
 
-    override suspend fun getEpisodeList(anime: SAnime): List<SEpisode> = episodes(load(anime.url))
+    override suspend fun getEpisodeList(anime: SAnime): List<SEpisode> = episodes(addressParts(anime.url).first, load(anime.url))
 
     private fun details(
         address: String,
         r: LoadResponse,
-    ) = SAnime.create().apply {
+    ) = addressParts(address).first.let { api ->
+        SourceTitle(mediaKind(r.type), providerKeys.getValue(api), r.year, api.lang, r is MovieLoadResponse, externalIds(r))
+    }.apply {
         url = address
         title = r.name
         thumbnail_url = r.posterUrl
         background_url = r.backgroundPosterUrl
-        description = listOfNotNull(r.plot, r.year?.toString()?.let { "($it)" }).joinToString("\n\n").ifEmpty { null }
+        description = r.plot
         genre = r.tags?.joinToString(", ")
         artist = r.actors?.take(6)?.joinToString(", ") { it.actor.name }
         status =
@@ -176,11 +229,11 @@ class CloudStreamSource(
 
     // Newest first, as Aniyomi's sources give them. Several seasons are
     // numbered on from one to the next, with "S2 E1" in the name.
-    private fun episodes(r: LoadResponse): List<SEpisode> {
+    private fun episodes(api: MainAPI, r: LoadResponse): List<SEpisode> {
         val single = { data: String ->
             listOf(
                 SEpisode.create().apply {
-                    url = data
+                    url = address(api, data)
                     name = r.name
                     episode_number = 1f
                 },
@@ -200,7 +253,11 @@ class CloudStreamSource(
             }
         val seasons = list.mapNotNull { it.first.season }.toSet().size > 1
         val sorted = list.sortedWith(compareBy({ it.first.season ?: 0 }, { it.first.episode ?: Int.MAX_VALUE }))
-        return sorted.mapIndexed { index, (e, dub) -> episode(e, dub, dubs, seasons, index) }.reversed()
+        val repeated = list.groupingBy { it.first.data }.eachCount()
+        return sorted.mapIndexed { index, (e, dub) ->
+            val unit = if (repeated.getValue(e.data) > 1) "${e.season},${e.episode},$dub,$index" else ""
+            episode(e, dub, dubs, seasons, index, address(api, e.data, unit))
+        }.reversed()
     }
 
     private fun episode(
@@ -209,8 +266,9 @@ class CloudStreamSource(
         dubs: Boolean,
         seasons: Boolean,
         index: Int,
-    ) = SEpisode.create().apply {
-        url = e.data
+        address: String,
+    ) = SourceEpisode(e.season, e.episode, dub?.name).apply {
+        url = address
         val number = e.episode ?: (index + 1)
         val label = if (seasons) "S${e.season ?: 1} E$number" else "Episode $number"
         name = e.name?.takeIf { it.isNotBlank() }?.let { if (seasons) "$label · $it" else it } ?: label
@@ -232,12 +290,10 @@ class CloudStreamSource(
     override suspend fun getHosterList(episode: SEpisode): List<Hoster> {
         val links = mutableListOf<ExtractorLink>()
         val subtitles = mutableListOf<SubtitleFile>()
-        // The provider the episode came from: the one whose site its
-        // address names, else the first.
-        val api = providers.firstOrNull { episode.url.contains(it.mainUrl.substringAfter("://").substringBefore('/')) } ?: main
+        val (api, data) = addressParts(episode.url)
         val done =
             withTimeoutOrNull(LINKS_TIMEOUT_MS) {
-                api.loadLinks(episode.url, false, { synchronized(subtitles) { subtitles += it } }, { synchronized(links) { links += it } })
+                api.loadLinks(data, false, { synchronized(subtitles) { subtitles += it } }, { synchronized(links) { links += it } })
             }
         val found = synchronized(links) { links.toList() }
         val tracks = synchronized(subtitles) { subtitles.distinctBy { it.url }.map { Track(it.url, it.lang) } }

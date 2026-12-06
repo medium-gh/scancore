@@ -45,6 +45,11 @@ AnimeItem AnimeSource::item(const QJsonObject &o) const {
     a.cover = o.value("cover").toString();
     a.seasons = o.value("fetchType").toString() == QLatin1String("seasons");
     a.season = o.value("season").toDouble(-1);
+    a.mediaKind = o.value("mediaKind").toString();
+    a.provider = o.value("provider").toString();
+    a.language = o.value("language").toString();
+    a.year = o.value("year").toInt();
+    a.single = o.value("single").toBool();
     return a;
 }
 
@@ -130,7 +135,9 @@ void AnimeSource::fetchImage(const QString &url, const QString &path) {
 }
 
 QString AnimeSource::webUrl(const QString &url) const {
-    const auto path = unwrap(url);
+    auto path = unwrap(url);
+    if (m_entry.kind == Kind::CloudStream && path.startsWith(QLatin1String("scancore:provider:")))
+        path = path.section(QLatin1Char('|'), 2);
     if (path.startsWith(QLatin1String("http")))
         return path;
     const auto base = m_entry.baseUrl.endsWith(QLatin1Char('/')) ? m_entry.baseUrl : m_entry.baseUrl + QLatin1Char('/');

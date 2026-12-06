@@ -34,7 +34,7 @@ QtObject {
         case "library": return qsTr("Library")
         case "comics": return qsTr("Comics")
         case "novels": return qsTr("Novels")
-        case "anime": return qsTr("Anime")
+        case "anime": return App.settings.videoSection === "shows" ? qsTranslate("ShowsPage", "Shows") : qsTr("Anime")
         case "music": return qsTr("Music")
         }
         return key

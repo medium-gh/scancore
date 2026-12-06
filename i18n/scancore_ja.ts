@@ -15498,4 +15498,39 @@
             <translation>視聴済み</translation>
         </message>
     </context>
+<context>
+    <name>ShowsPage</name>
+    <message>
+        <source>Shows</source>
+        <translation>映像作品</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>映画</translation>
+    </message>
+    <message>
+        <source>TV series</source>
+        <translation>テレビシリーズ</translation>
+    </message>
+    <message>
+        <source>Search shows</source>
+        <translation>映像作品を検索</translation>
+    </message>
+    <message>
+        <source>No compatible video sources</source>
+        <translation>対応する動画ソースがありません</translation>
+    </message>
+    <message>
+        <source>Video section</source>
+        <translation>動画セクション</translation>
+    </message>
+    <message>
+        <source>Specials</source>
+        <translation>特別編</translation>
+    </message>
+    <message>
+        <source>All seasons</source>
+        <translation>すべてのシーズン</translation>
+    </message>
+</context>
 </TS>

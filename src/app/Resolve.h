@@ -133,6 +133,10 @@ QVariantList resolveAcross(const QList<SourcePtr> &sources, const QStringList &t
                         quiet.emplace(siteOf(source));
                     Hit hits;
                     for (const auto &item : source->search(name)) {
+                            if constexpr (requires { item.mediaKind; }) {
+                                if (!item.mediaKind.isEmpty() && item.mediaKind != QLatin1String("anime"))
+                                    continue;
+                            }
                         QStringList hit{item.title, item.url, item.cover, QStringLiteral("0")};
                         if constexpr (HasUnitCount<std::decay_t<decltype(item)>>)
                             hit[3] = QString::number(item.units);

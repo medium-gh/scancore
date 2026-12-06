@@ -15490,4 +15490,39 @@
             <translation>Obejrzano</translation>
         </message>
     </context>
+<context>
+    <name>ShowsPage</name>
+    <message>
+        <source>Shows</source>
+        <translation>Seriale i filmy</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>Filmy</translation>
+    </message>
+    <message>
+        <source>TV series</source>
+        <translation>Seriale TV</translation>
+    </message>
+    <message>
+        <source>Search shows</source>
+        <translation>Szukaj seriali i filmów</translation>
+    </message>
+    <message>
+        <source>No compatible video sources</source>
+        <translation>Brak zgodnych źródeł wideo</translation>
+    </message>
+    <message>
+        <source>Video section</source>
+        <translation>Sekcja wideo</translation>
+    </message>
+    <message>
+        <source>Specials</source>
+        <translation>Odcinki specjalne</translation>
+    </message>
+    <message>
+        <source>All seasons</source>
+        <translation>Wszystkie sezony</translation>
+    </message>
+</context>
 </TS>

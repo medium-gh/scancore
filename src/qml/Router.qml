@@ -150,10 +150,11 @@ QtObject {
     }
     // One source's own popular, latest and filtered lists.
     // With words, it opens on its search for them.
-    function openSource(key, listing, query) {
+    function openSource(key, listing, query, mediaKind) {
         const props = { sourceKey: key }
         if (listing) props.listing = listing
         if (query) { props.query = query; props.listing = "search" }
+        if (mediaKind) props.mediaKind = mediaKind
         push("pages/SourcePage.qml", props)
     }
     function openExtensions() { push("pages/ExtensionsPage.qml", {}) }

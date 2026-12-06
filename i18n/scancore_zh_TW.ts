@@ -15498,4 +15498,39 @@
             <translation>已觀看</translation>
         </message>
     </context>
+<context>
+    <name>ShowsPage</name>
+    <message>
+        <source>Shows</source>
+        <translation>影視</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>電影</translation>
+    </message>
+    <message>
+        <source>TV series</source>
+        <translation>電視劇</translation>
+    </message>
+    <message>
+        <source>Search shows</source>
+        <translation>搜尋影視</translation>
+    </message>
+    <message>
+        <source>No compatible video sources</source>
+        <translation>沒有相容的影片來源</translation>
+    </message>
+    <message>
+        <source>Video section</source>
+        <translation>影片區</translation>
+    </message>
+    <message>
+        <source>Specials</source>
+        <translation>特別篇</translation>
+    </message>
+    <message>
+        <source>All seasons</source>
+        <translation>所有季</translation>
+    </message>
+</context>
 </TS>

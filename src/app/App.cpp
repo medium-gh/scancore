@@ -245,6 +245,7 @@ const QVariantMap kDefaults{
     {"comicSearchPicks", QVariantList()},
     {"novelSearchPicks", QVariantList()},
     {"animeSearchPicks", QVariantList()},
+    {"videoSection", QStringLiteral("anime")},
     // Several sources' results: a row per source ("sources") or one grid
     // ("mixed").
     {"searchResults", "sources"},
@@ -522,7 +523,7 @@ namespace {
 const QStringList &lookKeys() {
     static const QStringList keys{"theme", "accent", "customAccent", "customTheme", "uiMode", "roundness",
                                   "coverSize", "motionSpeed", "reducedMotion", "retroCase", "retroTitle",
-                                  "retroTitleColor", "retroLiveTiles", "homeGreeting", "homeName"};
+                                  "retroTitleColor", "retroLiveTiles", "homeGreeting", "homeName", "videoSection"};
     return keys;
 }
 constexpr auto kLookChangedPref = "sync.lookChangedAt";

@@ -15490,4 +15490,39 @@
             <translation>देखा गया</translation>
         </message>
     </context>
+<context>
+    <name>ShowsPage</name>
+    <message>
+        <source>Shows</source>
+        <translation>शो</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>फ़िल्में</translation>
+    </message>
+    <message>
+        <source>TV series</source>
+        <translation>टीवी सीरीज़</translation>
+    </message>
+    <message>
+        <source>Search shows</source>
+        <translation>शो खोजें</translation>
+    </message>
+    <message>
+        <source>No compatible video sources</source>
+        <translation>कोई संगत वीडियो स्रोत नहीं</translation>
+    </message>
+    <message>
+        <source>Video section</source>
+        <translation>वीडियो अनुभाग</translation>
+    </message>
+    <message>
+        <source>Specials</source>
+        <translation>विशेष एपिसोड</translation>
+    </message>
+    <message>
+        <source>All seasons</source>
+        <translation>सभी सीज़न</translation>
+    </message>
+</context>
 </TS>

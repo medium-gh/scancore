@@ -1,6 +1,8 @@
 package com.mediumdev.scancore.host
 
 import eu.kanade.tachiyomi.animesource.AnimeSource
+import eu.kanade.tachiyomi.animesource.model.SAnime
+import eu.kanade.tachiyomi.animesource.model.SEpisode
 import okhttp3.OkHttpClient
 import okhttp3.Response
 import java.io.File
@@ -36,6 +38,21 @@ interface PluginAnimeSource : AnimeSource {
 
     suspend fun fetchCover(url: String): Response
 }
+
+class SourceTitle(
+    val kind: String,
+    val provider: String,
+    val year: Int?,
+    val language: String,
+    val single: Boolean,
+    val externalIds: Map<String, String> = emptyMap(),
+) : SAnime by SAnime.create()
+
+class SourceEpisode(
+    val season: Int?,
+    val episode: Int?,
+    val language: String?,
+) : SEpisode by SEpisode.create()
 
 object CloudStream {
     private const val RUNTIME_CLASS = "com.mediumdev.scancore.host.cloudstream.Runtime"

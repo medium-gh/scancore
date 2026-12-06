@@ -15498,4 +15498,39 @@
             <translation>İzlendi</translation>
         </message>
     </context>
+<context>
+    <name>ShowsPage</name>
+    <message>
+        <source>Shows</source>
+        <translation>Diziler ve filmler</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>Filmler</translation>
+    </message>
+    <message>
+        <source>TV series</source>
+        <translation>TV dizileri</translation>
+    </message>
+    <message>
+        <source>Search shows</source>
+        <translation>Dizi ve film ara</translation>
+    </message>
+    <message>
+        <source>No compatible video sources</source>
+        <translation>Uyumlu video kaynağı yok</translation>
+    </message>
+    <message>
+        <source>Video section</source>
+        <translation>Video bölümü</translation>
+    </message>
+    <message>
+        <source>Specials</source>
+        <translation>Özel bölümler</translation>
+    </message>
+    <message>
+        <source>All seasons</source>
+        <translation>Tüm sezonlar</translation>
+    </message>
+</context>
 </TS>

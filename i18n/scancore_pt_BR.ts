@@ -15498,4 +15498,39 @@
             <translation>Assistido</translation>
         </message>
     </context>
+<context>
+    <name>ShowsPage</name>
+    <message>
+        <source>Shows</source>
+        <translation>Séries e filmes</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>Filmes</translation>
+    </message>
+    <message>
+        <source>TV series</source>
+        <translation>Séries de TV</translation>
+    </message>
+    <message>
+        <source>Search shows</source>
+        <translation>Buscar séries e filmes</translation>
+    </message>
+    <message>
+        <source>No compatible video sources</source>
+        <translation>Nenhuma fonte de vídeo compatível</translation>
+    </message>
+    <message>
+        <source>Video section</source>
+        <translation>Seção de vídeo</translation>
+    </message>
+    <message>
+        <source>Specials</source>
+        <translation>Especiais</translation>
+    </message>
+    <message>
+        <source>All seasons</source>
+        <translation>Todas as temporadas</translation>
+    </message>
+</context>
 </TS>

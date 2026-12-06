@@ -15498,4 +15498,39 @@
             <translation>已观看</translation>
         </message>
     </context>
+<context>
+    <name>ShowsPage</name>
+    <message>
+        <source>Shows</source>
+        <translation>影视</translation>
+    </message>
+    <message>
+        <source>Movies</source>
+        <translation>电影</translation>
+    </message>
+    <message>
+        <source>TV series</source>
+        <translation>电视剧</translation>
+    </message>
+    <message>
+        <source>Search shows</source>
+        <translation>搜索影视</translation>
+    </message>
+    <message>
+        <source>No compatible video sources</source>
+        <translation>没有兼容的视频源</translation>
+    </message>
+    <message>
+        <source>Video section</source>
+        <translation>视频栏目</translation>
+    </message>
+    <message>
+        <source>Specials</source>
+        <translation>特别篇</translation>
+    </message>
+    <message>
+        <source>All seasons</source>
+        <translation>所有季</translation>
+    </message>
+</context>
 </TS>
