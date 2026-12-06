@@ -207,6 +207,8 @@ QString Runtime::echoPath() { return pluginRuntimePath(QStringLiteral("echo")); 
 
 void Runtime::installPluginRuntime(const QString &name, const QString &label) {
 #if defined(Q_OS_ANDROID)
+    static QMutex installMutex;
+    QMutexLocker installLock(&installMutex);
     const auto path = pluginRuntimePath(name);
     if (QFileInfo::exists(path))
         return;
@@ -229,16 +231,19 @@ void Runtime::installPluginRuntime(const QString &name, const QString &label) {
     if (QCryptographicHash::hash(jar.body, QCryptographicHash::Sha256).toHex() != checksum.body.trimmed().split(' ').value(0).toLower())
         throw Error(QStringLiteral("The download was damaged. Try again."));
     QDir().mkpath(QFileInfo(path).absolutePath());
-    // Older versions' runtimes go.
-    for (const auto &old : QDir(QFileInfo(path).absolutePath()).entryInfoList(QDir::Files)) {
-        QFile::setPermissions(old.absoluteFilePath(), QFile::ReadOwner | QFile::WriteOwner);
-        QFile::remove(old.absoluteFilePath());
-    }
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly) || file.write(jar.body) != jar.body.size() || !file.commit())
         throw Error(QStringLiteral("Could not write to the app data folder."));
     // Code is loaded from read-only files (Android 14 refuses writable ones).
     QFile::setPermissions(path, QFile::ReadOwner | QFile::ReadGroup | QFile::ReadOther);
+    const QDir folder = QFileInfo(path).absoluteDir();
+    const auto pattern = name + QStringLiteral("-runtime-*.jar");
+    for (const auto &old : folder.entryInfoList({pattern}, QDir::Files)) {
+        if (old.absoluteFilePath() != path) {
+            QFile::setPermissions(old.absoluteFilePath(), QFile::ReadOwner | QFile::WriteOwner);
+            QFile::remove(old.absoluteFilePath());
+        }
+    }
 #else
     Q_UNUSED(name)
     Q_UNUSED(label)

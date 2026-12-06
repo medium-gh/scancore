@@ -39,6 +39,8 @@ object Bridge {
         root: String,
         userAgent: String,
         appVersion: String,
+        cloudStreamJar: String,
+        echoJar: String,
     ) {
         if (server != null) return
         val app = context.applicationContext as Application
@@ -62,8 +64,8 @@ object Bridge {
         // CloudStream's and Echo's runtimes, which SCANCORE downloads beside
         // the host's folder (extensions/<name>-runtime) with the first
         // extension of theirs; their classes load once they are there.
-        CloudStream.runtimeClasses = pluginClasses(app, File(folder.parentFile, "cloudstream-runtime/cloudstream-runtime-$PLUGIN_RUNTIME.jar"))
-        Echo.runtimeClasses = pluginClasses(app, File(folder.parentFile, "echo-runtime/echo-runtime-$PLUGIN_RUNTIME.jar"))
+        CloudStream.runtimeClasses = pluginClasses(app, File(cloudStreamJar))
+        Echo.runtimeClasses = pluginClasses(app, File(echoJar))
         val host = ExtensionHost(AndroidLoader(app), MemoStore(File(folder, "memos.json")), HOST_VERSION, AndroidSettings(app))
         server = RpcServer({ method, params -> handle(host, method, params) }).also {
             HostNetwork.readerBrowserCheck = com.mediumdev.scancore.host.ReaderBrowserCheck(it)
@@ -125,8 +127,4 @@ object Bridge {
     }
 
     const val HOST_VERSION = "1"
-
-    // The CloudStream and Echo runtimes this host loads: the desktop host's
-    // version (ext::Runtime::HostVersion), whose release has them.
-    const val PLUGIN_RUNTIME = "9"
 }

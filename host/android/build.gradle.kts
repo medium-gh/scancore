@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "com.mediumdev.scancore.host.android"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 0 } }
     defaultConfig {
         minSdk = 28
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -51,7 +51,9 @@ dependencies {
 // assets.
 val testAssets = layout.buildDirectory.dir("generated/testAssets")
 val copyTestAssets by tasks.registering(Copy::class) {
-    dependsOn(":testext:apk")
+    dependsOn(":testext:apk", ":testext:cs3", ":cloudstream:androidRuntime")
+    from(project(":testext").layout.buildDirectory.file("cs3/testcs.cs3"))
+    from(project(":cloudstream").layout.buildDirectory.file("android/cloudstream-runtime-android.jar"))
     from(project(":testext").layout.buildDirectory.dir("apk")) { include("testext.apk", "signer.txt") }
     from(project(":testext").layout.buildDirectory.dir("animeapk")) {
         include("testanime.apk", "signer.txt")

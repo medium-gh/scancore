@@ -1,4 +1,5 @@
 #include "JniHost.h"
+#include "Runtime.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -69,10 +70,13 @@ QJsonValue JniHost::call(const QString &method, const QJsonObject &params) {
         QDir().mkpath(launch.root);
         QJniObject context = QNativeInterface::QAndroidApplication::context();
         QJniObject::callStaticMethod<void>(kBridge, "start",
-                                           "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+                                           "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;"
+                                           "Ljava/lang/String;Ljava/lang/String;)V",
                                            context.object(), QJniObject::fromString(launch.root).object<jstring>(),
                                            QJniObject::fromString(launch.userAgent).object<jstring>(),
-                                           QJniObject::fromString(launch.appVersion).object<jstring>());
+                                           QJniObject::fromString(launch.appVersion).object<jstring>(),
+                                           QJniObject::fromString(Runtime::cloudStreamPath()).object<jstring>(),
+                                           QJniObject::fromString(Runtime::echoPath()).object<jstring>());
         QJniEnvironment env;
         m_state->ok = !env.checkAndClearExceptions();
         // Extensions send the web view's user agent; the check window for
@@ -82,6 +86,12 @@ QJsonValue JniHost::call(const QString &method, const QJsonObject &params) {
     });
     if (!m_state->ok)
         throw Error(QStringLiteral("The extension host could not start."), 503);
+    // An already-installed source can outlive its runtime after an app update.
+    const auto apk = params.value(QStringLiteral("apk")).toString();
+    if (apk.endsWith(QLatin1String(".cs3"), Qt::CaseInsensitive))
+        Runtime::installCloudStream();
+    else if (apk.endsWith(QLatin1String(".eapk"), Qt::CaseInsensitive))
+        Runtime::installEcho();
     return LineHost::call(method, params);
 }
 
