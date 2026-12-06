@@ -54,7 +54,7 @@
   <releases>
     <release version="3.2.1" date="2026-12-06">
       <description>
-        <p>Fix video playback, improve extension discovery, and add optional Shows browsing.</p>
+        <p>Fixes for video playback, comic extensions, and profile pictures, plus an optional Shows catalogue.</p>
       </description>
     </release>
     <release version="3.2.0" date="2026-12-06">
