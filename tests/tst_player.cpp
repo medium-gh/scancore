@@ -8,6 +8,7 @@
 
 #include <QElapsedTimer>
 #include <QDataStream>
+#include <QDir>
 #include <QFile>
 #include <QGuiApplication>
 #include <QQuickWindow>
@@ -25,6 +26,44 @@ class PlayerTests : public QObject {
     Q_OBJECT
 
 private slots:
+    void generatedHlsAndEmbeddedAudio() {
+        const auto fixture = qEnvironmentVariable("SCANCORE_PLAYER_HLS_FIXTURE");
+        if (fixture.isEmpty())
+            QSKIP("generated HLS and AAC fixture not configured");
+        if (!MpvPlayer::supported())
+            QSKIP("built without libmpv");
+        QQuickWindow window;
+        window.resize(320, 180);
+        window.show();
+        if (!QTest::qWaitForWindowExposed(&window) || window.rendererInterface()->graphicsApi() != QSGRendererInterface::OpenGL)
+            QSKIP("no OpenGL scene here");
+
+        auto *player = new MpvPlayer(window.contentItem());
+        player->setSize(QSizeF(320, 180));
+        const auto track = [player](const QString &type, bool selected) {
+            for (const auto &item : player->tracks()) {
+                const auto info = item.toMap();
+                if (info.value("type").toString() == type && info.value("selected").toBool() == selected)
+                    return info;
+            }
+            return QVariantMap();
+        };
+        const auto file = [&fixture](const QString &name) { return QUrl::fromLocalFile(QDir(fixture).filePath(name)).toString(); };
+        player->setSource(file(QStringLiteral("master.m3u8")));
+        QTRY_VERIFY_WITH_TIMEOUT(!track("audio", true).isEmpty() && !track("video", false).isEmpty(), 5000);
+        const int alternate = track("video", false).value("id").toInt();
+        player->setTrack("video", alternate);
+        QTRY_COMPARE_WITH_TIMEOUT(track("video", true).value("id").toInt(), alternate, 5000);
+        QVERIFY(!track("audio", true).isEmpty());
+        QTRY_VERIFY_WITH_TIMEOUT(player->position() > 0.3, 5000);
+
+        player->setAudio({QVariantMap{{"url", file(QStringLiteral("audio0.ts"))}, {"lang", "eng"}}});
+        player->setSource(file(QStringLiteral("embedded.mp4")));
+        QTRY_VERIFY_WITH_TIMEOUT(track("audio", false).value("external").toBool(), 5000);
+        QVERIFY(!track("audio", true).isEmpty());
+        QVERIFY(!track("audio", true).value("external").toBool());
+    }
+
     void externalAudioAfterVideoLoads() {
         if (!MpvPlayer::supported())
             QSKIP("built without libmpv");
