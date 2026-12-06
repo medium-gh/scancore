@@ -4,8 +4,13 @@ Downloads for the current version are listed on the [releases page](https://gith
 
 ## 3.2.1 — 2026-12-06
 
+Fixes for video playback, comic extensions, and profile pictures, plus an optional Shows catalogue.
+
 - **Video playback.** Updated the Windows extension runtime for compiled video extensions. Playback now selects available external audio when no track is active, while respecting audio-off and language preferences.
 - **Extension discovery.** Repositories can supply multiple lists. A failed refresh keeps saved results where available, and a failed update keeps the installed extension. Search also finds packages by their identifiers.
+- **Comic extensions.** The reader passes chapter names to extensions such as XOXO Comics, and MangaDex covers load through the source's image client.
+- **Novel extensions.** Royal Road's shelf offers a browser check and retries once it finishes.
+- **Profile pictures.** Account settings and profile pages reuse cached images and retry failed downloads.
 - **Shows.** Choose Shows under Settings → Anime to browse films and series from enabled sources. Films have one playback action, and series can show a season selector. Choose Anime to switch back.
 - **On phones.** Catalogue covers load as they approach the screen.
 
