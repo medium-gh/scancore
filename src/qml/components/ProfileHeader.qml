@@ -8,6 +8,35 @@ Column {
     readonly property color shade: Theme.accents[user.bannerGradient]?.[Theme.dark ? "dark" : "light"] || Theme.accent
     spacing: 12
 
+    // Covers use a single decoded frame. A profile can play the WebP the
+    // site sends, with the same rounded crop as a cover.
+    component ProfileImage: Item {
+        required property string path
+        required property real radius
+        readonly property bool ready: movie.status === AnimatedImage.Ready
+        AnimatedImage {
+            id: movie
+            visible: false
+            source: parent.path.startsWith("/") ? Account.site + parent.path : parent.path
+            // Network streams cannot rewind to replay an animation.
+            cache: true
+            playing: !Motion.reduced
+            paused: !parent.visible || Qt.application.state !== Qt.ApplicationActive
+        }
+        ShaderEffect {
+            anchors.fill: parent
+            visible: parent.ready
+            readonly property real aspect: movie.implicitWidth / Math.max(movie.implicitHeight, 1)
+            readonly property real target: width / Math.max(height, 1)
+            property variant source: movie
+            property size size: Qt.size(width, height)
+            property size crop: aspect > target ? Qt.size(target / aspect, 1) : Qt.size(1, aspect / target)
+            property real radius: parent.radius
+            property real zoom: 1
+            fragmentShader: "qrc:/shaders/cover.frag.qsb"
+        }
+    }
+
     Item {
         width: parent.width
         height: banner.height + 42
@@ -24,9 +53,8 @@ Column {
             Loader {
                 anchors.fill: parent
                 active: !!header.user.plus && !!(header.user.banner || header.user.bannerUrl)
-                sourceComponent: Cover {
-                    readonly property string path: header.user.banner || header.user.bannerUrl || ""
-                    source: path.startsWith("/") ? Account.site + path : path
+                sourceComponent: ProfileImage {
+                    path: header.user.banner || header.user.bannerUrl || ""
                     radius: Theme.radiusLg
                 }
             }
@@ -45,6 +73,11 @@ Column {
                 name: header.user.displayName || header.user.username || ""
                 url: header.user.avatar || header.user.avatarUrl || ""
                 frame: header.user.frame || ""
+                customPicture: header.user.plus ? plusPicture : null
+                Component {
+                    id: plusPicture
+                    ProfileImage { path: header.user.avatar || header.user.avatarUrl || ""; radius: width / 2 }
+                }
             }
         }
     }

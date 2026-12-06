@@ -15,6 +15,7 @@ Item {
     property string frame
     property color tint: Theme.surface3
     property bool animate: true
+    property Component customPicture: null
 
     readonly property var kinds: ["aurora", "inferno", "frost", "neon", "galaxy", "sakura", "royal", "glitch", "void", "wraith"]
     readonly property int kind: kinds.indexOf(frame)
@@ -29,7 +30,7 @@ Item {
         anchors.fill: parent
         radius: width / 2
         color: avatar.tint
-        visible: !picture.ready
+        visible: !picture.item?.ready
         Text {
             anchors.centerIn: parent
             text: String(avatar.name || "?").charAt(0).toUpperCase()
@@ -39,12 +40,15 @@ Item {
             font.weight: Font.DemiBold
         }
     }
-    Cover {
+    Loader {
         id: picture
         anchors.fill: parent
-        visible: avatar.address.length > 0 && ready
-        source: avatar.address
-        radius: width / 2
+        active: !!avatar.address
+        sourceComponent: avatar.customPicture || still
+        Component {
+            id: still
+            Cover { source: avatar.address; radius: width / 2; visible: ready }
+        }
     }
 
     ShaderEffect {
