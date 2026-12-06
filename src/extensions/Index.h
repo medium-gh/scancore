@@ -24,6 +24,7 @@ struct IndexDocument {
     // A document to read next: repo.json for a legacy index, index_v2 or a
     // store's extension list.
     QString follow;
+    QStringList pluginLists;
     QList<Package> packages;
     bool hasPackages = false;
 };

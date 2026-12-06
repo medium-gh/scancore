@@ -376,6 +376,7 @@ Item {
                     width: parent.width
                     spacing: 10
                     SearchField {
+                        id: extensionSearch
                         width: parent.width - (languagePick.visible ? languagePick.width + 10 : 0)
                         placeholderText: page.tab === "installed" ? qsTr("Find an installed extension or site") : qsTr("Find an extension")
                         onTextChanged: page.query = text
@@ -441,6 +442,17 @@ Item {
             ChipRow {
                 visible: page.tab === "available" && page.repositories.length > 0
                 width: list.width
+                Chip {
+                    visible: !!(page.query || page.language || page.media || page.repo)
+                    text: qsTranslate("SeriesPage", "Clear filters")
+                    onClicked: {
+                        extensionSearch.clear()
+                        page.query = ""
+                        page.language = ""
+                        page.media = ""
+                        page.repo = ""
+                    }
+                }
                 Chip {
                     visible: page.repoMedia.length > 1
                     text: qsTr("All kinds")

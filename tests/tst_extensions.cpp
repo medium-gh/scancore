@@ -794,6 +794,56 @@ private slots:
         Manager::removeRepository(preview.repo.url);
     }
 
+    void cloudStreamRefreshesEveryList() {
+        const auto url = QStringLiteral("https://repo.test/multi/repo.json");
+        const auto preview = Manager::preview(url);
+        QCOMPARE(preview.packages.size(), 3);
+        QCOMPARE(preview.packages[0].pkg, QStringLiteral("Duplicate"));
+        QCOMPARE(preview.packages[0].versionCode, 2);
+        QCOMPARE(preview.packages[1].fileUrl, QStringLiteral("https://repo.test/Film.cs3"));
+        QVERIFY(!preview.packages[1].torrent);
+        QCOMPARE(preview.packages[2].fileUrl, QStringLiteral("https://repo.test/multi/lists/Series.cs3"));
+        QCOMPARE(preview.packages[2].lang, QStringLiteral("es"));
+        Manager::add(preview);
+        QVERIFY(!Manager::refresh(url));
+        Manager::reload();
+        QVERIFY(!Manager::refresh(url));
+
+        m_server->serve("multi/lists/two.json", "[");
+        QVERIFY(Manager::refresh(url));
+        QCOMPARE(Manager::available(Kind::CloudStream).size(), 3);
+        QVERIFY(!Manager::repositoryStatus().last().error.isEmpty());
+
+        m_server->serve("multi/lists/two.json", fixture("multi/conflict.json"));
+        QVERIFY(Manager::refresh(url));
+        QCOMPARE(Manager::available(Kind::CloudStream).size(), 1);
+        QCOMPARE(Manager::available(Kind::CloudStream).first().pkg, QStringLiteral("Film"));
+
+        m_server->serve("multi/repo.json", fixture("multi/empty.json"));
+        QVERIFY(Manager::refresh(url));
+        QVERIFY(Manager::available(Kind::CloudStream).isEmpty());
+        QVERIFY(!Manager::refresh(url));
+        Manager::removeRepository(url);
+    }
+
+    void failedReplacementKeepsExtension() {
+        const auto preview = Manager::preview(QStringLiteral("https://repo.test/cloudstream/repo.json"));
+        Manager::add(preview);
+        const auto pkg = QStringLiteral("DailymotionProvider");
+        const auto installed = Manager::install(Kind::CloudStream, pkg);
+        Database::exec(QStringLiteral("CREATE TEMP TRIGGER fail_extension_update BEFORE UPDATE ON ext_installed "
+                                     "BEGIN SELECT RAISE(ABORT, 'fixture write failure'); END"));
+        QVERIFY_THROWS_EXCEPTION(Error, Manager::install(Kind::CloudStream, pkg));
+        Database::exec(QStringLiteral("DROP TRIGGER fail_extension_update"));
+        Manager::reload();
+        QCOMPARE(Manager::installedPackage(Kind::CloudStream, pkg)->path, installed.path);
+        QVERIFY(QFile::exists(installed.path));
+        QCOMPARE(Manager::install(Kind::CloudStream, pkg).trusted, true);
+        QVERIFY(!QFile::exists(installed.path));
+        Manager::uninstall(Kind::CloudStream, pkg);
+        Manager::removeRepository(preview.repo.url);
+    }
+
     // An Echo list: each extension's latest release (not a pre-release) is
     // its file and version; installed as an .eapk with its author's key,
     // which an update must keep; its source is a music one.

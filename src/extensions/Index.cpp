@@ -6,7 +6,9 @@
 
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QRegularExpression>
 #include <QVersionNumber>
+#include <QtEndian>
 
 namespace sc::ext {
 
@@ -289,14 +291,22 @@ QList<Package> pluginList(const QJsonArray &rows, const QUrl &from) {
 // apiVersion, language, tvTypes, iconUrl, status, ...}]. Plugins marked down
 // (status 0) are left out.
 QList<Package> cloudStreamList(const QJsonArray &array, const QUrl &from) {
+    static const QRegularExpression packageId(QStringLiteral(R"(^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,127}$)"));
     QList<Package> out;
     for (const auto &value : array) {
         const auto o = value.toObject();
         Package p;
         p.kind = Kind::CloudStream;
         p.pkg = o.value("internalName").toString();
-        if (p.pkg.isEmpty() || o.value("url").toString().isEmpty() || o.value("status").toInt(1) == 0)
+        const auto status = o.value("status").toVariant().toInt();
+        if (!packageId.match(p.pkg).hasMatch() || p.pkg.endsWith(QLatin1Char('.')) ||
+            (o.contains("status") && status <= 0))
             continue;
+        p.fileUrl = resolved(from, o.value("url").toString());
+        if (const QUrl url(p.fileUrl); !url.isValid() || url.host().isEmpty() || !url.userInfo().isEmpty() ||
+            (url.scheme() != QLatin1String("https") && url.scheme() != QLatin1String("http")))
+            continue;
+        p.indexUrl = from.toString();
         p.name = o.value("name").toString(p.pkg);
         p.versionCode = o.value("version").toVariant().toLongLong();
         p.versionName = QString::number(p.versionCode);
@@ -309,8 +319,12 @@ QList<Package> cloudStreamList(const QJsonArray &array, const QUrl &from) {
             types.append(t.toString());
         p.warning = types.contains(QStringLiteral("NSFW")) ? ContentWarning::Nsfw : ContentWarning::Safe;
         p.torrent = !types.isEmpty() && std::all_of(types.begin(), types.end(), [](const QString &t) { return t == QLatin1String("Torrent"); });
-        p.fileUrl = resolved(from, o.value("url").toString());
-        p.iconUrl = o.value("iconUrl").toString().replace(QLatin1String("%size%"), QLatin1String("128"));
+        types.removeAll(QString());
+        types.removeDuplicates();
+        p.mediaTypes = types;
+        p.iconUrl = resolved(from, o.value("iconUrl").toString().replace(QLatin1String("%size%"), QLatin1String("128")));
+        if (const QUrl icon(p.iconUrl); icon.scheme() != QLatin1String("https") && icon.scheme() != QLatin1String("http"))
+            p.iconUrl.clear();
         p.sources.append({cloudStreamSourceId(p.pkg), p.name, p.lang, QString()});
         out.append(p);
     }
@@ -349,16 +363,29 @@ Kind kindForLib(const QString &lib) {
 
 IndexDocument parseIndex(QByteArray body, const QUrl &from, std::optional<Kind> hint) {
     IndexDocument doc;
-    if (body.startsWith("\x1f\x8b"))
+    if (body.startsWith("\x1f\x8b")) {
+        const quint32 maxSize = hint == Kind::CloudStream ? 4 * 1024 * 1024 : 64 * 1024 * 1024;
+        if (body.size() < 18 || qFromLittleEndian<quint32>(body.constData() + body.size() - 4) > maxSize)
+            return doc;
         body = local::gunzip(body);
+    }
     const auto trimmed = body.trimmed();
     if (trimmed.startsWith('[')) {
-        const auto array = QJsonDocument::fromJson(quoteLargeIds(trimmed)).array();
+        const auto parsed = QJsonDocument::fromJson(quoteLargeIds(trimmed));
+        if (!parsed.isArray())
+            return doc;
+        const auto array = parsed.array();
         const auto first = array.isEmpty() ? QJsonObject() : array.first().toObject();
-        if (first.contains("internalName") || (array.isEmpty() && hint == Kind::CloudStream)) {
+        if (hint == Kind::CloudStream || std::any_of(array.begin(), array.end(), [](const QJsonValue &row) {
+                return row.toObject().contains("internalName");
+            })) {
             doc.type = IndexDocument::Type::PluginList;
             doc.packages = cloudStreamList(array, from);
-            doc.hasPackages = true;
+            doc.hasPackages = array.isEmpty() || !doc.packages.isEmpty() ||
+                std::all_of(array.begin(), array.end(), [](const QJsonValue &row) {
+                    const auto object = row.toObject();
+                    return object.contains("internalName") && object.contains("url") && object.value("status").toInt(-1) == 0;
+                });
             Repository r;
             r.kind = Kind::CloudStream;
             r.url = from.toString();
@@ -415,8 +442,7 @@ IndexDocument parseIndex(QByteArray body, const QUrl &from, std::optional<Kind> 
             }
             return doc;
         }
-        // CloudStream's repo.json: its name and the plugin lists it has
-        // (the first is read).
+        // CloudStream's repo.json: its name and the plugin lists it has.
         if (o.value("pluginLists").isArray()) {
             doc.type = IndexDocument::Type::CloudStreamRepo;
             Repository r;
@@ -424,14 +450,19 @@ IndexDocument parseIndex(QByteArray body, const QUrl &from, std::optional<Kind> 
             r.url = from.toString();
             r.name = o.value("name").toString(from.host());
             r.badge = r.name;
-            r.listUrl = resolved(from, o.value("pluginLists").toArray().first().toString());
+            for (const auto &link : o.value("pluginLists").toArray()) {
+                const auto url = QUrl(resolved(from, link.toString())).adjusted(QUrl::RemoveFragment | QUrl::NormalizePathSegments).toString();
+                if (!doc.pluginLists.contains(url))
+                    doc.pluginLists.append(url);
+            }
+            r.listUrl = doc.pluginLists.value(0);
             doc.repo = r;
             doc.follow = r.listUrl;
             return doc;
         }
         // A plugin list wrapped in an object ({"plugins": [...]}).
         if (o.value("plugins").isArray()) {
-            doc = parseIndex(QJsonDocument(o.value("plugins").toArray()).toJson(QJsonDocument::Compact), from, Kind::LNReader);
+            doc = parseIndex(QJsonDocument(o.value("plugins").toArray()).toJson(QJsonDocument::Compact), from, hint.value_or(Kind::LNReader));
             if (doc.repo && !o.value("name").toString().isEmpty())
                 doc.repo->name = doc.repo->badge = o.value("name").toString();
             return doc;

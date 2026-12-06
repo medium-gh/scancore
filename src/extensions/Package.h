@@ -67,6 +67,8 @@ struct Package {
     QString site;         // LNReader: the site the plugin reads
     bool torrent = false; // Aniyomi: needs a torrent client, which SCANCORE has not
     QList<SourceInfo> sources;
+    QString indexUrl;     // CloudStream list that supplied this package
+    QStringList mediaTypes;
 
     QJsonObject toJson() const;
     static Package fromJson(const QJsonObject &o);

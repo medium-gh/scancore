@@ -24,6 +24,7 @@
 #include <QVersionNumber>
 #include <QSet>
 #include <QUrlQuery>
+#include <QUuid>
 #include <QWaitCondition>
 
 namespace sc::ext {
@@ -36,6 +37,7 @@ struct RepoState {
     QString etag;
     QString modified;
     QString error;
+    QJsonObject indexCache;
 };
 
 struct Trust {
@@ -117,7 +119,9 @@ void ensureLoaded() {
              "SELECT url, info, packages, etag, modified, error FROM ext_repos ORDER BY added_at"))) {
         const auto r = row.toMap();
         RepoState repo;
-        repo.repo = Repository::fromJson(QJsonDocument::fromJson(r.value("info").toByteArray()).object());
+        const auto info = QJsonDocument::fromJson(r.value("info").toByteArray()).object();
+        repo.repo = Repository::fromJson(info);
+        repo.indexCache = info.value("indexCache").toObject();
         repo.repo.url = r.value("url").toString();
         repo.packages = packagesFrom(r.value("packages").toByteArray());
         repo.etag = r.value("etag").toString();
@@ -181,13 +185,19 @@ void changed() {
         callback();
 }
 
-// Whether `repoUrl` may give `installed` its updates: its own repository,
-// or any while that one is no longer added.
+// An unsigned CloudStream extension keeps the repository the user trusted.
 bool updateSource(const State &state, const Installed &installed, const QString &repoUrl) {
     if (installed.repoUrl.isEmpty() || installed.repoUrl == repoUrl)
         return true;
+    if (installed.package.kind == Kind::CloudStream)
+        return false;
     return std::none_of(state.repos.begin(), state.repos.end(),
                         [&](const RepoState &r) { return r.repo.url == installed.repoUrl; });
+}
+
+bool updatePackage(const Installed &installed, const Package &offered) {
+    return installed.package.kind != Kind::CloudStream || installed.package.indexUrl.isEmpty() ||
+           installed.package.indexUrl == offered.indexUrl;
 }
 
 // Signed with a repository's key, or trusted by hand at this version and key.
@@ -205,6 +215,8 @@ bool isTrusted(const State &state, const Installed &i) {
 }
 
 bool allowedHost(const QUrl &url) {
+    if (!url.isValid() || url.host().isEmpty() || !url.userInfo().isEmpty())
+        return false;
     if (url.scheme() == QLatin1String("https"))
         return true;
     // Plain http only for development servers; extension code otherwise
@@ -212,6 +224,16 @@ bool allowedHost(const QUrl &url) {
     const auto host = url.host();
     return url.scheme() == QLatin1String("http") &&
            (host == QLatin1String("localhost") || host == QLatin1String("127.0.0.1") || host.endsWith(QLatin1String(".test")));
+}
+
+bool allowedRedirect(const QUrl &start, const QUrl &target) {
+    if (!allowedHost(target))
+        return false;
+    if (start.scheme() != QLatin1String("https"))
+        return true;
+    const QHostAddress address(target.host());
+    return target.scheme() == QLatin1String("https") && target.host() != QLatin1String("localhost") &&
+           (address.isNull() || !Http::isLocalAddress(address));
 }
 
 // The files a repository folder may hold, most likely first: Mihon and
@@ -349,13 +371,16 @@ QList<QUrl> repositoryCandidates(const QString &text) {
     return out;
 }
 
-Response fetch(const QUrl &url, const QString &etag = {}, const QString &modified = {}) {
+Response fetch(const QUrl &url, const QString &etag = {}, const QString &modified = {}, int maxBytes = 64 * 1024 * 1024) {
     if (!url.isValid() || !allowedHost(url))
         throw Error(QStringLiteral("Repositories must be https links."));
     Request request;
     request.url = url;
     request.timeoutMs = 30000;
-    request.maxBytes = 64 * 1024 * 1024;
+    request.maxBytes = maxBytes;
+    request.guard = [url](const QUrl &target) {
+        return allowedRedirect(url, target) ? QString() : QStringLiteral("The repository redirected to an unsupported address.");
+    };
     request.headers = {{"Accept", "application/json, application/x-protobuf, */*"}};
     if (!etag.isEmpty())
         request.headers.append({"If-None-Match", etag.toUtf8()});
@@ -369,6 +394,104 @@ Response fetch(const QUrl &url, const QString &etag = {}, const QString &modifie
     if (!response.ok())
         throw Error(QStringLiteral("%1 answered HTTP %2.").arg(url.host()).arg(response.status), response.status);
     return response;
+}
+
+QUrl containingUrl(const Response &response, const QUrl &requested) {
+    return response.finalUrl.isValid() && !response.finalUrl.isEmpty() ? response.finalUrl : requested;
+}
+
+void readCloudStreamLists(RepoState &state, const QStringList &links) {
+    constexpr int maxLists = 16;
+    constexpr int perBatch = 4;
+    constexpr int maxListBytes = 4 * 1024 * 1024;
+    if (links.size() > maxLists)
+        throw Error(QStringLiteral("The repository has too many extension lists."));
+
+    auto cached = state.indexCache.value("lists").toObject();
+    // Old releases cached only the first list. Keep those rows until the
+    // corresponding list has been successfully read.
+    if (cached.isEmpty() && !state.packages.isEmpty() && state.repo.listUrl != state.repo.url) {
+        cached.insert(state.repo.listUrl, QJsonObject{{"packages", packagesJson(state.packages)}});
+    }
+    QJsonObject lists;
+    int failed = 0;
+    for (int start = 0; start < links.size(); start += perBatch) {
+        QList<std::function<QJsonObject()>> jobs;
+        for (const auto &link : links.mid(start, perBatch)) {
+            jobs.append([link, manifest = QUrl(state.repo.url), previous = cached.value(link).toObject()] {
+                const QUrl url(link);
+                if (!allowedRedirect(manifest, url))
+                    throw Error(QStringLiteral("An extension list has an unsupported address."));
+                const auto reply = fetch(url, previous.value("etag").toString(), previous.value("modified").toString(), maxListBytes);
+                if (reply.status == 304 && previous.contains("packages"))
+                    return previous;
+                const auto from = containingUrl(reply, url);
+                auto doc = parseIndex(reply.body, from, Kind::CloudStream);
+                if (!doc.hasPackages || doc.type != IndexDocument::Type::PluginList)
+                    throw Error(QStringLiteral("An extension list could not be read."));
+                doc.packages.removeIf([&](const Package &p) { return !allowedRedirect(from, QUrl(p.fileUrl)); });
+                for (auto &p : doc.packages)
+                    p.indexUrl = link;
+                return QJsonObject{{"packages", packagesJson(doc.packages)},
+                                   {"etag", QString::fromUtf8(reply.header("ETag"))},
+                                   {"modified", QString::fromUtf8(reply.header("Last-Modified"))}};
+            });
+        }
+        const auto results = parallel<QJsonObject>(jobs);
+        for (int i = 0; i < results.size(); ++i) {
+            const auto &link = links[start + i];
+            if (results[i].ok())
+                lists.insert(link, *results[i].value);
+            else {
+                ++failed;
+                if (cached.contains(link))
+                    lists.insert(link, cached.value(link));
+            }
+        }
+    }
+    if (CancelScope::cancelled())
+        throw Error(QStringLiteral("Cancelled"), 499);
+    if (failed && lists.isEmpty())
+        throw Error(QStringLiteral("The repository's extension lists could not be read."));
+
+    QMap<QString, Package> entries;
+    QSet<QString> conflicts;
+    for (const auto &link : links) {
+        for (const auto &value : lists.value(link).toObject().value("packages").toArray()) {
+            auto p = Package::fromJson(value.toObject());
+            p.indexUrl = link;
+            const auto key = p.pkg.toCaseFolded();
+            auto at = entries.find(key);
+            if (at == entries.end()) {
+                entries.insert(key, p);
+                continue;
+            }
+            // An unsigned list must not replace another list's URL under an
+            // existing ID. Case collisions also share a folder on Windows.
+            if (at->pkg != p.pkg || at->fileUrl != p.fileUrl) {
+                conflicts.insert(key);
+                continue;
+            }
+            const auto warning = std::max(at->warning, p.warning);
+            const bool torrent = at->torrent || p.torrent;
+            if (p.versionCode > at->versionCode) {
+                p.indexUrl = at->indexUrl;
+                *at = p;
+            }
+            at->warning = warning;
+            at->torrent = torrent;
+        }
+    }
+    for (const auto &id : conflicts)
+        entries.remove(id);
+    state.packages = entries.values();
+    state.repo.listUrl = links.value(0);
+    state.indexCache.insert("links", QJsonArray::fromStringList(links));
+    state.indexCache.insert("lists", lists);
+    state.error = failed ? QStringLiteral("Some extension lists could not be refreshed. Saved results are shown where available.") : QString();
+    if (!conflicts.isEmpty())
+        state.error += (state.error.isEmpty() ? QString() : QStringLiteral(" ")) +
+                       QStringLiteral("Extensions with conflicting package identifiers were hidden.");
 }
 
 // Echo's lists name no file or version: each extension's latest GitHub
@@ -458,12 +581,20 @@ RepoState read(const QUrl &start, std::optional<Kind> hint) {
     QString listEtag, listModified;
     for (int step = 0; step < 4 && next.isValid(); ++step) {
         const auto response = fetch(next);
-        const auto doc = parseIndex(response.body, next, hint);
+        const auto doc = parseIndex(response.body, containingUrl(response, next), hint);
         if (doc.type == IndexDocument::Type::Unknown)
             throw Error(step == 0 ? QStringLiteral("That link is not an extension or plugin repository.")
                                   : QStringLiteral("The repository's files could not be read."));
         if (doc.repo && !repo)
             repo = doc.repo;
+        if (doc.type == IndexDocument::Type::CloudStreamRepo) {
+            state.repo = *doc.repo;
+            state.repo.url = next.toString();
+            readCloudStreamLists(state, doc.pluginLists);
+            state.etag = QString::fromUtf8(response.header("ETag"));
+            state.modified = QString::fromUtf8(response.header("Last-Modified"));
+            return state;
+        }
         if (doc.hasPackages && (!packages || doc.type == IndexDocument::Type::ExtensionList ||
                                 doc.type == IndexDocument::Type::Store)) {
             packages = doc.packages;
@@ -507,16 +638,19 @@ RepoState read(const QUrl &start, std::optional<Kind> hint) {
 }
 
 void storeRepo(const RepoState &r, bool fresh) {
+    auto info = r.repo.toJson();
+    if (!r.indexCache.isEmpty())
+        info.insert("indexCache", r.indexCache);
     if (fresh)
-        Database::exec(QStringLiteral("INSERT INTO ext_repos(url, kind, info, packages, etag, modified, refreshed_at, added_at) "
-                                      "VALUES(?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(url) DO UPDATE SET kind = excluded.kind, "
+        Database::exec(QStringLiteral("INSERT INTO ext_repos(url, kind, info, packages, etag, modified, refreshed_at, added_at, error) "
+                                      "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(url) DO UPDATE SET kind = excluded.kind, "
                                       "info = excluded.info, packages = excluded.packages, etag = excluded.etag, "
-                                      "modified = excluded.modified, refreshed_at = excluded.refreshed_at, error = NULL"),
-                       {r.repo.url, kindName(r.repo.kind), compact(r.repo.toJson()), compact(packagesJson(r.packages)),
-                        r.etag, r.modified, Database::now(), Database::now()});
+                                      "modified = excluded.modified, refreshed_at = excluded.refreshed_at, error = excluded.error"),
+                       {r.repo.url, kindName(r.repo.kind), compact(info), compact(packagesJson(r.packages)), r.etag, r.modified,
+                        Database::now(), Database::now(), r.error});
     else
-        Database::exec(QStringLiteral("UPDATE ext_repos SET packages = ?, etag = ?, modified = ?, refreshed_at = ?, error = ? WHERE url = ?"),
-                       {compact(packagesJson(r.packages)), r.etag, r.modified, Database::now(),
+        Database::exec(QStringLiteral("UPDATE ext_repos SET info = ?, packages = ?, etag = ?, modified = ?, refreshed_at = ?, error = ? WHERE url = ?"),
+                       {compact(info), compact(packagesJson(r.packages)), r.etag, r.modified, Database::now(),
                         r.error.isEmpty() ? QVariant() : QVariant(r.error), r.repo.url});
 }
 
@@ -611,10 +745,15 @@ RepositoryPreview Manager::preview(const QString &original, std::optional<Kind> 
         QList<std::function<int()>> checks;
         for (const auto &candidate : std::as_const(candidates))
             checks.append([candidate] {
+                if (!allowedHost(candidate))
+                    return 404;
                 Request request;
                 request.url = candidate;
                 request.method = "HEAD";
                 request.timeoutMs = 15000;
+                request.guard = [candidate](const QUrl &target) {
+                    return allowedRedirect(candidate, target) ? QString() : QStringLiteral("Unsupported repository address.");
+                };
                 return Http::send(request).status;
             });
         const auto answers = parallel<int>(checks);
@@ -658,16 +797,22 @@ RepositoryPreview Manager::preview(const QString &original, std::optional<Kind> 
     RepositoryPreview preview;
     preview.repo = state.repo;
     preview.packages = state.packages;
+    preview.indexCache = state.indexCache;
+    preview.refreshError = state.error;
     preview.autoInstall = autoInstallSelection(state.packages, contentLanguage(),
                                                Database::pref(QStringLiteral("setting.showNsfwSources"), false).toBool());
-    preview.repo.listUrl = state.repo.listUrl.isEmpty() ? state.repo.url : state.repo.listUrl;
+    if (preview.indexCache.isEmpty() && preview.repo.listUrl.isEmpty())
+        preview.repo.listUrl = state.repo.url;
     return preview;
 }
 
 Repository Manager::add(const RepositoryPreview &preview) {
+    BusyPackage busy(QStringLiteral("repo:") + preview.repo.url);
     RepoState state;
     state.repo = preview.repo;
     state.packages = preview.packages;
+    state.indexCache = preview.indexCache;
+    state.error = preview.refreshError;
     storeRepo(state, true);
     writing([&](State &s) {
         s.repos.erase(std::remove_if(s.repos.begin(), s.repos.end(), [&](const RepoState &r) { return r.repo.url == state.repo.url; }),
@@ -680,6 +825,7 @@ Repository Manager::add(const RepositoryPreview &preview) {
 }
 
 void Manager::removeRepository(const QString &url) {
+    BusyPackage busy(QStringLiteral("repo:") + url);
     Database::exec(QStringLiteral("DELETE FROM ext_repos WHERE url = ?"), {url});
     writing([&](State &s) {
         s.repos.erase(std::remove_if(s.repos.begin(), s.repos.end(), [&](const RepoState &r) { return r.repo.url == url; }),
@@ -739,6 +885,7 @@ std::optional<RepositoryLink> Manager::parseLink(const QString &link) {
 }
 
 bool Manager::refresh(const QString &url) {
+    BusyPackage busy(QStringLiteral("repo:") + url);
     auto current = reading([&](const State &s) -> std::optional<RepoState> {
         for (const auto &r : s.repos)
             if (r.repo.url == url)
@@ -749,29 +896,49 @@ bool Manager::refresh(const QString &url) {
         throw Error(QStringLiteral("That repository is not added."));
     RepoState next = *current;
     try {
-        const QUrl listUrl(current->repo.listUrl.isEmpty() ? current->repo.url : current->repo.listUrl);
-        // Echo's list stays the same when its extensions get new releases.
-        const bool echo = current->repo.kind == Kind::Echo;
-        const auto response = fetch(listUrl, echo ? QString() : current->etag, echo ? QString() : current->modified);
-        if (response.status == 304) {
-            Database::exec(QStringLiteral("UPDATE ext_repos SET refreshed_at = ?, error = NULL WHERE url = ?"), {Database::now(), url});
-            return false;
+        if (current->repo.kind == Kind::CloudStream &&
+            (current->indexCache.contains("links") || current->repo.listUrl != current->repo.url)) {
+            const bool indexed = current->indexCache.contains("links");
+            const auto manifest = fetch(QUrl(url), indexed ? current->etag : QString(), indexed ? current->modified : QString(),
+                                        1024 * 1024);
+            QStringList links;
+            if (manifest.status == 304 && indexed) {
+                for (const auto &link : current->indexCache.value("links").toArray())
+                    links.append(link.toString());
+            } else {
+                const auto doc = parseIndex(manifest.body, containingUrl(manifest, QUrl(url)), Kind::CloudStream);
+                if (doc.type != IndexDocument::Type::CloudStreamRepo)
+                    throw Error(QStringLiteral("The repository's extension manifest could not be read."));
+                links = doc.pluginLists;
+                next.etag = QString::fromUtf8(manifest.header("ETag"));
+                next.modified = QString::fromUtf8(manifest.header("Last-Modified"));
+            }
+            readCloudStreamLists(next, links);
+        } else {
+            const QUrl listUrl(current->repo.listUrl.isEmpty() ? current->repo.url : current->repo.listUrl);
+            // Echo's list stays the same when its extensions get new releases.
+            const bool echo = current->repo.kind == Kind::Echo;
+            const auto response = fetch(listUrl, echo ? QString() : current->etag, echo ? QString() : current->modified);
+            next.error.clear();
+            if (response.status != 304) {
+                const auto doc = parseIndex(response.body, containingUrl(response, listUrl), current->repo.kind);
+                if (!doc.hasPackages)
+                    throw Error(QStringLiteral("The repository's list could not be read."));
+                if (doc.repo && !isUnsignedKind(current->repo.kind) && !doc.repo->signingKey.isEmpty() &&
+                    doc.repo->signingKey != current->repo.signingKey)
+                    throw Error(QStringLiteral("The repository's signing key changed. Remove it and add it again if you trust the new key."));
+                next.packages = doc.packages;
+                for (auto &p : next.packages) {
+                    p.kind = current->repo.kind;
+                    if (p.kind == Kind::CloudStream)
+                        p.indexUrl = listUrl.toString();
+                }
+                if (echo)
+                    resolveEcho(next.packages, current->packages);
+                next.etag = QString::fromUtf8(response.header("ETag"));
+                next.modified = QString::fromUtf8(response.header("Last-Modified"));
+            }
         }
-        const auto doc = parseIndex(response.body, listUrl, current->repo.kind);
-        if (!doc.hasPackages)
-            throw Error(QStringLiteral("The repository's list could not be read."));
-        // A store whose key changed is not taken at its word.
-        if (doc.repo && !isUnsignedKind(current->repo.kind) && !doc.repo->signingKey.isEmpty() &&
-            doc.repo->signingKey != current->repo.signingKey)
-            throw Error(QStringLiteral("The repository's signing key changed. Remove it and add it again if you trust the new key."));
-        next.packages = doc.packages;
-        for (auto &p : next.packages)
-            p.kind = current->repo.kind;
-        if (echo)
-            resolveEcho(next.packages, current->packages);
-        next.etag = QString::fromUtf8(response.header("ETag"));
-        next.modified = QString::fromUtf8(response.header("Last-Modified"));
-        next.error.clear();
     } catch (const Error &e) {
         next.error = e.message();
         storeRepo(next, false);
@@ -783,6 +950,7 @@ bool Manager::refresh(const QString &url) {
         });
         throw;
     }
+    const bool updated = next.error != current->error || packagesJson(next.packages) != packagesJson(current->packages);
     storeRepo(next, false);
     writing([&](State &s) {
         for (auto &r : s.repos)
@@ -790,8 +958,9 @@ bool Manager::refresh(const QString &url) {
                 r = next;
         return 0;
     });
-    changed();
-    return true;
+    if (updated)
+        changed();
+    return updated;
 }
 
 void Manager::refreshAll() {
@@ -815,6 +984,9 @@ QList<Package> Manager::available(std::optional<Kind> kind, QStringList *repos) 
                 continue;
             for (const auto &p : r.packages) {
                 const auto key = id(p.kind, p.pkg);
+                if (const auto installed = s.installed.constFind(key); installed != s.installed.cend() &&
+                    (!updateSource(s, *installed, r.repo.url) || !updatePackage(*installed, p)))
+                    continue;
                 if (const auto i = at.value(key, -1); i >= 0) {
                     if (p.versionCode > out[i].versionCode) {
                         out[i] = p;
@@ -837,10 +1009,11 @@ QString Manager::repositoryOf(Kind kind, const QString &pkg) {
     return reading([&](const State &s) {
         QString best;
         qint64 version = -1;
+        const auto installed = s.installed.value(id(kind, pkg));
         for (const auto &r : s.repos)
-            if (r.repo.kind == kind)
+            if (r.repo.kind == kind && updateSource(s, installed, r.repo.url))
                 for (const auto &p : r.packages)
-                    if (p.pkg == pkg && p.versionCode > version) {
+                    if (p.pkg == pkg && p.versionCode > version && updatePackage(installed, p)) {
                         version = p.versionCode;
                         best = r.repo.url;
                     }
@@ -879,7 +1052,7 @@ Installed Manager::install(Kind kind, const QString &pkg) {
             if (r.repo.kind != kind || !updateSource(s, current, r.repo.url))
                 continue;
             for (const auto &p : r.packages)
-                if (p.pkg == pkg && (!listed || p.versionCode > listed->versionCode)) {
+                if (p.pkg == pkg && updatePackage(current, p) && (!listed || p.versionCode > listed->versionCode)) {
                     listed = p;
                     repoUrl = r.repo.url;
                 }
@@ -897,6 +1070,9 @@ Installed Manager::install(Kind kind, const QString &pkg) {
         throw Error(QStringLiteral("%1 plays torrents, which SCANCORE cannot.").arg(package.name));
     if (g_storage.isEmpty())
         throw Error(QStringLiteral("Extensions have nowhere to be stored."));
+    if (pkg == QLatin1String(".") || pkg == QLatin1String("..") || pkg.contains(QLatin1Char('/')) ||
+        pkg.contains(QLatin1Char('\\')) || pkg.contains(QLatin1Char(':')))
+        throw Error(QStringLiteral("The extension has an invalid package identifier."));
 
     // CloudStream plugins run on a runtime phones download separately.
     if (kind == Kind::CloudStream)
@@ -911,6 +1087,9 @@ Installed Manager::install(Kind kind, const QString &pkg) {
     request.url = fileUrl;
     request.timeoutMs = 60000;
     request.maxBytes = 64 * 1024 * 1024;
+    request.guard = [fileUrl](const QUrl &target) {
+        return allowedRedirect(fileUrl, target) ? QString() : QStringLiteral("The extension download redirected to an unsupported address.");
+    };
     const auto response = Http::send(request);
     if (!response.ok() || response.body.isEmpty())
         throw Error(QStringLiteral("%1 could not be downloaded (HTTP %2).").arg(package.name).arg(response.status), response.status);
@@ -929,22 +1108,26 @@ Installed Manager::install(Kind kind, const QString &pkg) {
                                     .arg(package.name));
     }
 
+    const auto old = installedPackage(kind, pkg);
     const auto folder = QStringLiteral("%1/%2/%3").arg(g_storage, kindName(kind), pkg);
-    QDir().mkpath(folder);
-    const auto path = QStringLiteral("%1/%2.%3").arg(folder).arg(package.versionCode).arg(kind == Kind::CloudStream ? "cs3" : kind == Kind::Echo ? "eapk" : isPluginKind(kind) ? "js" : usesJar(package) ? "jar" : "apk");
+    const auto suffix = kind == Kind::CloudStream ? "cs3" : kind == Kind::Echo ? "eapk" : isPluginKind(kind) ? "js" : usesJar(package) ? "jar" : "apk";
+    const auto path = QStringLiteral("%1/%2-%3.%4").arg(folder).arg(package.versionCode).arg(
+        QUuid::createUuid().toString(QUuid::Id128), QLatin1String(suffix));
+    const auto discard = [](const QString &file) {
+        QFile::setPermissions(file, QFile::ReadOwner | QFile::WriteOwner);
+        QFile::remove(file);
+    };
     {
-        QFile::setPermissions(path, QFile::ReadOwner | QFile::WriteOwner);
+        QDir().mkpath(folder);
         QSaveFile file(path);
         if (!file.open(QIODevice::WriteOnly) || file.write(response.body) != response.body.size() || !file.commit())
             throw Error(QStringLiteral("%1 could not be saved.").arg(package.name));
     }
     // Code is loaded from read-only files (Android 14 refuses writable ones).
-    QFile::setPermissions(path, QFile::ReadOwner | QFile::ReadGroup | QFile::ReadOther);
-    for (const auto &old : QDir(folder).entryInfoList(QDir::Files))
-        if (old.absoluteFilePath() != QFileInfo(path).absoluteFilePath()) {
-            QFile::setPermissions(old.absoluteFilePath(), QFile::ReadOwner | QFile::WriteOwner);
-            QFile::remove(old.absoluteFilePath());
-        }
+    if (!QFile::setPermissions(path, QFile::ReadOwner | QFile::ReadGroup | QFile::ReadOther)) {
+        discard(path);
+        throw Error(QStringLiteral("%1 could not be set to read-only.").arg(package.name));
+    }
 
     Installed installed;
     installed.package = package;
@@ -955,19 +1138,24 @@ Installed Manager::install(Kind kind, const QString &pkg) {
     const auto language = contentLanguage();
     const bool anyInLanguage = std::any_of(package.sources.begin(), package.sources.end(),
                                            [&](const SourceInfo &s) { return inLanguage(s.lang, language); });
-    Database::transaction([&] {
-        Database::query(QStringLiteral("INSERT INTO ext_installed(kind, pkg, package, repo_url, signers, path, installed_at) "
-                                       "VALUES(?, ?, ?, ?, ?, ?, ?) ON CONFLICT(kind, pkg) DO UPDATE SET package = excluded.package, "
-                                       "repo_url = excluded.repo_url, signers = excluded.signers, path = excluded.path, "
-                                       "installed_at = excluded.installed_at"),
-                        {kindName(kind), pkg, compact(package.toJson()), repoUrl, signers.join(QLatin1Char(',')), path,
-                         installed.installedAt});
-        // New sources start on when they are in the content language (all
-        // of them when none is); a source's switch is kept across updates.
-        for (const auto &s : package.sources)
-            Database::query(QStringLiteral("INSERT OR IGNORE INTO ext_sources(key, enabled) VALUES(?, ?)"),
-                            {sourceKey(kind, s.id), !anyInLanguage || inLanguage(s.lang, language)});
-    });
+    try {
+        Database::transaction([&] {
+            Database::query(QStringLiteral("INSERT INTO ext_installed(kind, pkg, package, repo_url, signers, path, installed_at) "
+                                           "VALUES(?, ?, ?, ?, ?, ?, ?) ON CONFLICT(kind, pkg) DO UPDATE SET package = excluded.package, "
+                                           "repo_url = excluded.repo_url, signers = excluded.signers, path = excluded.path, "
+                                           "installed_at = excluded.installed_at"),
+                            {kindName(kind), pkg, compact(package.toJson()), repoUrl, signers.join(QLatin1Char(',')), path,
+                             installed.installedAt});
+            // New sources start on in the content language, or all start on
+            // if none match. Existing switches survive an update.
+            for (const auto &s : package.sources)
+                Database::query(QStringLiteral("INSERT OR IGNORE INTO ext_sources(key, enabled) VALUES(?, ?)"),
+                                {sourceKey(kind, s.id), !anyInLanguage || inLanguage(s.lang, language)});
+        });
+    } catch (...) {
+        discard(path);
+        throw;
+    }
     writing([&](State &s) {
         s.installed.insert(id(kind, pkg), installed);
         for (const auto &source : package.sources) {
@@ -978,19 +1166,21 @@ Installed Manager::install(Kind kind, const QString &pkg) {
         installed.trusted = isTrusted(s, installed);
         return 0;
     });
+    if (old)
+        discard(old->path);
     changed();
     return installed;
 }
 
 void Manager::uninstall(Kind kind, const QString &pkg) {
+    BusyPackage busy(id(kind, pkg));
     const auto old = installedPackage(kind, pkg);
     Database::exec(QStringLiteral("DELETE FROM ext_installed WHERE kind = ? AND pkg = ?"), {kindName(kind), pkg});
     Database::exec(QStringLiteral("DELETE FROM ext_trust WHERE kind = ? AND pkg = ?"), {kindName(kind), pkg});
     if (old) {
-        const auto folder = QFileInfo(old->path).absolutePath();
-        for (const auto &file : QDir(folder).entryInfoList(QDir::Files))
-            QFile::setPermissions(file.absoluteFilePath(), QFile::ReadOwner | QFile::WriteOwner);
-        QDir(folder).removeRecursively();
+        QFile::setPermissions(old->path, QFile::ReadOwner | QFile::WriteOwner);
+        QFile::remove(old->path);
+        QDir().rmdir(QFileInfo(old->path).absolutePath());
     }
     writing([&](State &s) {
         s.installed.remove(id(kind, pkg));
@@ -1018,7 +1208,8 @@ QList<Installed> Manager::installed(std::optional<Kind> kind) {
             for (const auto &p : r.packages) {
                 const auto key = id(p.kind, p.pkg);
                 const auto it = newest.find(key);
-                if (it == newest.end() || !updateSource(s, s.installed.value(key), r.repo.url))
+                if (it == newest.end() || !updateSource(s, s.installed.value(key), r.repo.url) ||
+                    !updatePackage(s.installed.value(key), p))
                     continue;
                 if (!*it || p.versionCode > (*it)->versionCode)
                     *it = &p;
@@ -1115,6 +1306,7 @@ QList<SourceEntry> Manager::sources(std::optional<Kind> kind) {
                 e.signer = i.signers.isEmpty() ? QString() : i.signers.last();
                 e.enabled = s.enabled.value(e.key, true);
                 e.nsfw = i.package.warning == ContentWarning::Nsfw;
+                e.mediaTypes = i.package.mediaTypes;
                 if (!i.trusted)
                     e.blocked = QStringLiteral("%1 is not trusted yet.").arg(i.package.name);
                 else

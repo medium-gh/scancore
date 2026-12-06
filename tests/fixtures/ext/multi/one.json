@@ -1,0 +1,7 @@
+[
+  {"name":"Missing ID"},
+  {"internalName":"Film","url":"../Film.cs3","version":1,"language":"en","tvTypes":["Movie","Torrent"]},
+  {"internalName":"Inactive","url":"Inactive.cs3","status":0},
+  {"internalName":"Unsafe","url":"file:///Unsafe.cs3"},
+  {"internalName":"Duplicate","url":"Duplicate.cs3","version":1}
+]

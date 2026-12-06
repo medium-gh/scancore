@@ -380,10 +380,12 @@ void Database::exec(const QString &sql, const QVariantList &binds) {
 void Database::transaction(const std::function<void()> &work) {
     QMutexLocker lock(&g_writeLock);
     auto db = connection();
-    db.transaction();
+    if (!db.transaction())
+        throw Error(QStringLiteral("The library transaction could not start."));
     try {
         work();
-        db.commit();
+        if (!db.commit())
+            throw Error(QStringLiteral("The library changes could not be saved."));
     } catch (...) {
         db.rollback();
         throw;

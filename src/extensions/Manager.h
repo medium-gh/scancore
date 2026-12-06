@@ -17,6 +17,8 @@ struct RepositoryPreview {
     // Installed right away when the user confirms: extensions in the content
     // language, without adult ones unless they are switched on.
     QList<Package> autoInstall;
+    QJsonObject indexCache;
+    QString refreshError;
 };
 
 struct Installed {
@@ -60,6 +62,7 @@ struct SourceEntry {
     bool nsfw = false;
     // Why it cannot run (untrusted, lib version); empty when it can.
     QString blocked;
+    QStringList mediaTypes;
 };
 
 // Repositories, installs, trust and per-source state, stored in the

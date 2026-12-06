@@ -92,7 +92,9 @@ QJsonObject Package::toJson() const {
             {"iconUrl", iconUrl},
             {"site", site},
             {"torrent", torrent},
-            {"sources", list}};
+            {"sources", list},
+            {"indexUrl", indexUrl},
+            {"mediaTypes", QJsonArray::fromStringList(mediaTypes)}};
 }
 
 Package Package::fromJson(const QJsonObject &o) {
@@ -110,6 +112,9 @@ Package Package::fromJson(const QJsonObject &o) {
     p.iconUrl = o.value("iconUrl").toString();
     p.site = o.value("site").toString();
     p.torrent = o.value("torrent").toBool();
+    p.indexUrl = o.value("indexUrl").toString();
+    for (const auto &type : o.value("mediaTypes").toArray())
+        p.mediaTypes.append(type.toString());
     for (const auto &value : o.value("sources").toArray()) {
         const auto s = value.toObject();
         p.sources.append({s.value("id").toString(), s.value("name").toString(), s.value("lang").toString(),

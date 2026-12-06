@@ -766,7 +766,7 @@ QVariantList Extensions::installedRows(const QString &kind, bool brief, const QS
                 text << s.name << s.baseUrl;
             }
             const auto sourceText = text.join(QLatin1Char(' ')).toLower();
-            if (!q.isEmpty() && !i.package.name.toLower().contains(q) && !sourceText.contains(q))
+            if (!q.isEmpty() && !i.package.name.toLower().contains(q) && !i.package.pkg.toLower().contains(q) && !sourceText.contains(q))
                 continue;
             map.insert(QStringLiteral("sourceCount"), int(own.size()));
             map.insert(QStringLiteral("brokenCount"), broken);
@@ -814,6 +814,10 @@ QVariantList Extensions::available(const QString &kind) const {
     for (int i = 0; i < packages.size(); ++i) {
         const auto &p = packages[i];
         auto map = packageMap(p);
+        QStringList searchText{p.name, p.pkg};
+        for (const auto &source : p.sources)
+            searchText << source.name << source.id << source.baseUrl;
+        map.insert(QStringLiteral("searchText"), searchText.join(QLatin1Char(' ')).toLower());
         map.insert(QStringLiteral("repo"), repos.value(i));
         if (have.contains(map.value(QStringLiteral("id")).toString()) || (!adult && p.warning == ext::ContentWarning::Nsfw))
             continue;
@@ -848,7 +852,7 @@ QVariantList Extensions::availableRows(const QVariantMap &filter) const {
         const auto rowLanguage = map.value(QStringLiteral("languageName")).toString();
         if ((!language.isEmpty() && rowLanguage != language) || (!media.isEmpty() && map.value(QStringLiteral("media")).toString() != media) ||
             (!repo.isEmpty() && map.value(QStringLiteral("repo")).toString() != repo) ||
-            (!q.isEmpty() && !map.value(QStringLiteral("name")).toString().toLower().contains(q)))
+            (!q.isEmpty() && !map.value(QStringLiteral("searchText")).toString().contains(q)))
             continue;
         map.insert(QStringLiteral("heading"), out.isEmpty() || rowLanguage != last);
         last = rowLanguage;
