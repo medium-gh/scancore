@@ -15073,7 +15073,7 @@
         </message>
     </context>
     <context>
-        <name>Account</name>
+        <name>sc::Account</name>
         <message>
             <source>Choose an image under 5 MB.</source>
             <translation>請選擇小於 5 MB 的圖片。</translation>

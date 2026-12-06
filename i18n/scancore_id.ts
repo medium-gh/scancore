@@ -15073,7 +15073,7 @@
         </message>
     </context>
     <context>
-        <name>Account</name>
+        <name>sc::Account</name>
         <message>
             <source>Choose an image under 5 MB.</source>
             <translation>Pilih gambar di bawah 5 MB.</translation>

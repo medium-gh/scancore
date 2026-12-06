@@ -2,6 +2,14 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## Unreleased
+
+Profiles, friends and account settings are available across the app and website.
+
+- **Profile cards.** Choose a gradient, add a bio and links, and share your profile. Plus members can use an image or animated banner.
+- **Friends and privacy.** Find readers by username, manage requests and blocks, and choose who can see your profile, reading activity and library.
+- **Account settings.** Edit your profile, crop images, review signed-in devices and manage sign-in methods from one place.
+
 ## 3.1.1 — 2026-12-05
 
 Panel by panel reading, profiles for everyone on one device, editable series details, chapters that stay when a source removes them, preferred scan groups, comments shared by every source of a comic, extensions that set themselves up from your other devices or a shared link, much smaller downloads and smooth scrolling on phones.

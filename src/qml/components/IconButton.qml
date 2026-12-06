@@ -9,6 +9,7 @@ AbstractButton {
     property int iconSize: 18
     property color iconColor: active || (Theme.glass && glassOrb) ? Theme.text : (hovered ? Theme.text : Theme.textMuted)
     property bool active: false
+    Accessible.name: tip || iconName
     property string tip
     property bool filled: false
     property int diameter: 34

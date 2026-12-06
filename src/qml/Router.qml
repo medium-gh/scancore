@@ -79,12 +79,12 @@ QtObject {
         const media = /\.(epub|fb2|fb2\.zip|mobi|azw|azw3|prc)$/i.test(name) ? "novel" : "comic"
         openSeries({ media: media, sourceUrl: address, source: "local", title: name.replace(/(\.fb2)?\.[^.]+$/i, "").replace(/_/g, " ") }, null)
     }
-    // Settings, at one category.
     function openProfile(username) {
         if (username && username !== "[deleted]") push("pages/PublicProfile.qml", { username })
     }
     function takeProfileLink(text) {
         const raw = String(text).trim()
+        if (!/^(?:https?:\/\/|scancore:\/\/|\/)/i.test(raw)) return false
         const path = raw.startsWith(Account.site + "/") ? raw.slice(Account.site.length)
             : raw.replace(/^scancore:\/\//i, "/").replace(/^https:\/\/scancore\.onl\//i, "/")
         const match = /^\/(u|lists)\/([a-z0-9_]+)\/?(?:[?#].*)?$/i.exec(path)
@@ -93,6 +93,7 @@ QtObject {
         else push("pages/FriendsPage.qml", { listCodeToOpen: match[2] })
         return true
     }
+    // Settings, at one category.
     function openSettings(category) {
         App.setSetting("settingsCategory", category)
         // Phones list the categories first; the page opens that one.

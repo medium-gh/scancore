@@ -18,12 +18,20 @@ Item {
         {value:"library", label:qsTr("Reading")}
     ].filter(t => profile?.[t.value] != null)
     readonly property string selected: tabs.some(t => t.value === tab) ? tab : tabs[0]?.value || ""
+    property bool mounted: false
     function load() {
-        task = Account.request("GET", path)
-        task.finished.connect(r => page.profile = r)
-        task.failed.connect(() => page.profile = null)
+        const request = Account.request("GET", path)
+        task = request
+        request.finished.connect(r => { if (task === request) profile = r })
+        request.failed.connect(() => { if (task === request) profile = null })
     }
-    Component.onCompleted: load()
+    readonly property string viewer: Account.user.username || ""
+    onViewerChanged: {
+        if (!mounted) return
+        profile = null
+        load()
+    }
+    Component.onCompleted: { mounted = true; load() }
     function act(method, endpoint, data) {
         if (busy) return
         busy = true

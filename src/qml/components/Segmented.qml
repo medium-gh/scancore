@@ -50,8 +50,15 @@ Rectangle {
             delegate: Item {
                 required property var modelData
                 required property int index
-                // A TV's remote: each option is a stop; Select picks it.
-                activeFocusOnTab: App.tv
+                activeFocusOnTab: true
+                Accessible.role: Accessible.RadioButton
+                Accessible.name: modelData.label || modelData.tip || ""
+                Accessible.checked: index === root.currentIndex
+                Accessible.onPressAction: tvActivate()
+                Keys.onReturnPressed: tvActivate()
+                Keys.onEnterPressed: tvActivate()
+                Keys.onSpacePressed: tvActivate()
+                Rectangle { anchors.fill: parent; visible: parent.activeFocus; color: "transparent"; radius: root.radius; border.color: Theme.accent; border.width: 2 }
                 function tvActivate() { root.picked(modelData.value) }
                 // Icon-only options ({value, icon, tip}) are square-ish.
                 width: root.fill ? (root.width - 8) / Math.max(1, root.options.length)

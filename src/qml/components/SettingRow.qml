@@ -14,6 +14,14 @@ Item {
     property bool clickable: false
     property bool external: false
     property bool danger: false
+    activeFocusOnTab: clickable
+    Accessible.role: clickable ? Accessible.Button : Accessible.Grouping
+    Accessible.name: title
+    Accessible.description: description
+    Accessible.onPressAction: if (clickable) clicked()
+    Keys.onReturnPressed: event => { event.accepted = clickable; if (clickable) clicked() }
+    Keys.onEnterPressed: event => { event.accepted = clickable; if (clickable) clicked() }
+    Keys.onSpacePressed: event => { event.accepted = clickable; if (clickable) clicked() }
     signal clicked()
     default property alias control: holder.data
 
@@ -47,7 +55,9 @@ Item {
         anchors.margins: 4
         radius: Theme.radiusMd
         color: Theme.alpha(Theme.text, press.pressed ? 0.08 : 0.04)
-        visible: row.clickable && (press.containsMouse || press.pressed)
+        border.width: row.activeFocus ? 2 : 0
+        border.color: Theme.accent
+        visible: row.clickable && (row.activeFocus || press.containsMouse || press.pressed)
     }
 
     Rectangle {
