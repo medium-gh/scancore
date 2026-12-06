@@ -436,6 +436,7 @@ Item {
                         items: extraSection.task && extraSection.task.ok ? extraSection.task.result.items : []
                         loading: extraSection.task ? extraSection.task.loading : false
                         error: extraSection.task && !extraSection.task.loading ? extraSection.task.error : ""
+                        verifyUrl: extraSection.task && !extraSection.task.loading ? extraSection.task.verifyUrl : ""
                         actionText: qsTr("More")
                         onAction: Router.openSource(extraSection.modelData.source)
                         onRetry: extraSection.task = extraSection.service.browse(extraSection.modelData.source, extraSection.modelData.listing, 1)

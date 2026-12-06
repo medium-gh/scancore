@@ -37,6 +37,20 @@ Item {
             compare(list.count, 30)
             compare(list.contentX, 350)
         }
+        function test_browserCheckRetriesOnlyMatchingShelf() {
+            const view = createTemporaryObject(fixture, parent)
+            view.contentY = 2400
+            const shelf = view.shelf
+            const target = "https://www.royalroad.com/"
+            shelf.error = "Browser check required."
+            shelf.verifyUrl = target
+            let retries = 0
+            shelf.retry.connect(() => retries++)
+            App.siteChecked("https://example.com/")
+            compare(retries, 0)
+            App.siteChecked(target)
+            compare(retries, 1)
+        }
         function findList(item) {
             if (item instanceof ListView) return item
             for (const child of item.children) {

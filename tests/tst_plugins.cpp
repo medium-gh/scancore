@@ -4,6 +4,7 @@
 #include "core/Cookies.h"
 #include "core/Database.h"
 #include "core/Http.h"
+#include "plugins/PluginSource.h"
 #include "plugins/Runtime.h"
 
 #include <QElapsedTimer>
@@ -99,6 +100,37 @@ private slots:
         QCOMPARE(info.value("version").toString(), QStringLiteral("1.2.0"));
         QCOMPARE(info.value("filters").toObject().value("sort").toObject().value("type").toString(), QStringLiteral("Picker"));
         QVERIFY(info.value("pluginSettings").toObject().contains("greeting"));
+    }
+
+    void royalRoadBrowserCheck() {
+        QFile fixture(m_dir.filePath(QStringLiteral("royalroad.js")));
+        QVERIFY(fixture.open(QIODevice::WriteOnly));
+        QVERIFY(fixture.write(R"js(
+            exports.default = {
+                id: "royalroad",
+                parseNovel: function () {},
+                searchNovels: function (query) { return Promise.reject(new Error(query)); }
+            };
+        )js") > 0);
+        fixture.close();
+
+        ext::SourceEntry entry;
+        entry.key = QStringLiteral("lnreader:royalroad");
+        entry.id = QStringLiteral("royalroad");
+        entry.path = fixture.fileName();
+        PluginSource source(entry);
+        const auto check = [&](const QString &message, const QString &verifyUrl) {
+            try {
+                source.browse(QStringLiteral("search"), 1, message, {});
+                QFAIL("Expected the fixture plugin to reject the request.");
+            } catch (const Error &error) {
+                QVERIFY(error.message().contains(message));
+                QCOMPARE(error.verifyUrl(), verifyUrl);
+            }
+        };
+        check(QStringLiteral("Royal Road's bot check could not be passed."),
+              QStringLiteral("https://www.royalroad.com/"));
+        check(QStringLiteral("The site is unavailable."), QString());
     }
 
     void browsesAndFilters() {

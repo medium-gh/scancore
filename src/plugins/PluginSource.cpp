@@ -43,8 +43,14 @@ QJsonValue PluginSource::call(const QString &method, const QJsonArray &args) {
         ext::Manager::recordSourceResult(key(), {});
         return result;
     } catch (const Error &e) {
+        const auto message = e.message();
         if (e.status() != 499)
-            ext::Manager::recordSourceResult(key(), e.message());
+            ext::Manager::recordSourceResult(key(), message);
+        // The Royal Road plugin reports its browser check as a plain JS error.
+        if (key() == QLatin1String("lnreader:royalroad") && e.verifyUrl().isEmpty() &&
+            message.contains(QLatin1String("bot check could not be passed"), Qt::CaseInsensitive)) {
+            throw Error(message, e.status(), QStringLiteral("https://www.royalroad.com/"));
+        }
         throw;
     }
 }

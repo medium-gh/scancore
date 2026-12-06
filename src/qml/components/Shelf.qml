@@ -11,6 +11,7 @@ Column {
     property var items: []
     property bool loading: false
     property string error: ""
+    property string verifyUrl: ""
     // PageLayout's look for this shelf ({style, size, count, subtitles,
     // progress}); null outside an arranged page.
     property var look: null
@@ -330,6 +331,7 @@ Column {
             anchors.rightMargin: Theme.gutter
             visible: !shelf.loading && shelf.error.length > 0
             error: shelf.error
+            verifyUrl: shelf.verifyUrl
             compact: true
             onRetry: shelf.retry()
         }

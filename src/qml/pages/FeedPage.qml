@@ -28,7 +28,7 @@ Item {
     readonly property string shownMedia: media !== "all" && kinds.indexOf(media) < 0 ? "all" : media
     readonly property var shown: shownMedia === "all" ? sources : sources.filter(s => s.media === shownMedia)
 
-    // key -> { items, error, loading, task }; `revision` tells the rows.
+    // key -> { items, error, verifyUrl, loading, task }; `revision` tells the rows.
     property var results: ({})
     property int revision: 0
     property var queue: []
@@ -59,7 +59,8 @@ Item {
             })
             task.failed.connect((message) => {
                 if (g !== page.generation) return
-                page.results[source.key] = { loading: false, items: [], error: message || qsTr("It didn't answer.") }
+                page.results[source.key] = { loading: false, items: [], error: message || qsTr("It didn't answer."),
+                                             verifyUrl: task.verifyUrl }
                 page.settle()
             })
         }
@@ -150,6 +151,7 @@ Item {
                     items: result.items
                     loading: result.loading === true
                     error: result.error || ""
+                    verifyUrl: result.verifyUrl || ""
                     actionText: qsTr("See all")
                     onAction: Router.openSource(modelData.key, modelData.listing)
                     onRetry: page.retry(modelData)
