@@ -51,6 +51,8 @@ Rectangle {
     property var videoState: null
     property var resolveTask: null
     property var hosterTasks: []
+    property var pickedHosterTask: null
+    property int playbackGeneration: 0
     property string currentId: ""
     property var currentVideo: ({})
     property var failedIds: ({})
@@ -156,6 +158,8 @@ Rectangle {
 
     function load(i) {
         saveProgress(true)
+        playbackGeneration++
+        pickedHosterTask = null
         nextCountdown.stop()
         index = i
         position = 0
@@ -240,6 +244,8 @@ Rectangle {
 
     function pickServer(stream) {
         if (!stream) return
+        pickedHosterTask = null
+        pickGrace.stop()
         if (stream.type === "hoster") return loadHoster(stream)
         if (stream.type === "video") {
             // A new server goes on from where this one was.
@@ -276,7 +282,7 @@ Rectangle {
     }
     function applyVideos(result, done) {
         videoState = result
-        if (currentId) return
+        if (currentId || pickedHosterTask) return
         const wanted = App.settings.animeHoster || ""
         const h = wanted ? result.hosters.findIndex(x => x.name === wanted) : -1
         if (h >= 0 && result.hosters[h].state === "loading" && !done) return
@@ -292,7 +298,7 @@ Rectangle {
     Timer {
         id: pickGrace
         interval: 4000
-        onTriggered: if (!watch.currentId) {
+        onTriggered: if (!watch.currentId && !watch.pickedHosterTask) {
             const top = watch.rankVideos(watch.videoState)
             if (top) watch.playVideo(watch.streams.find(s => s.id === top.video.id))
         }
@@ -335,17 +341,32 @@ Rectangle {
 
     // A hoster that only lists its videos when asked.
     function loadHoster(stream) {
+        const generation = playbackGeneration
         const task = Anime.hosterVideos(provider.source, stream.id)
+        pickedHosterTask = task
         hosterTasks = hosterTasks.concat([task])
         task.finished.connect((videos) => {
-            if (!watch.videoState) return
+            if (watch.playbackGeneration !== generation || !watch.videoState) return
             const state = Object.assign({}, watch.videoState)
             state.hosters = state.hosters.map(h => h.id === stream.id ? Object.assign({}, h, { state: "ready", videos: videos }) : h)
             watch.videoState = state
+            if (watch.pickedHosterTask !== task) return
+            watch.pickedHosterTask = null
             const first = videos.find(v => !v.localServer)
-            if (first) watch.playVideo(watch.streams.find(s => s.id === first.id))
+            if (first) {
+                if (watch.position > 5) watch.resumeAt = watch.position
+                watch.playVideo(watch.streams.find(s => s.id === first.id))
+            } else {
+                watch.applyVideos(state, !watch.videosTask || !watch.videosTask.loading)
+            }
         })
-        task.failed.connect((error) => Router.toast(error, "error"))
+        task.failed.connect((error) => {
+            if (watch.playbackGeneration !== generation || watch.pickedHosterTask !== task) return
+            watch.pickedHosterTask = null
+            Router.toast(error, "error")
+            if (watch.videoState)
+                watch.applyVideos(watch.videoState, !watch.videosTask || !watch.videosTask.loading)
+        })
     }
 
     // The video would not play: the next one does, if there is one. After
