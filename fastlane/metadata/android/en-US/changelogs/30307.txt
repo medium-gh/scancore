@@ -1,0 +1,3 @@
+Follow profiles and see your followers and following.
+Improved external audio playback and CloudStream compatibility.
+J-Novel loads in Feed, and known unreliable sources are omitted from the default Feed.

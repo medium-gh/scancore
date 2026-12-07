@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.28)
 
 project(SCANCORE
-    VERSION 3.2.1
+    VERSION 3.2.2
     DESCRIPTION "Read comics and novels and watch anime, entirely on your own machine"
     HOMEPAGE_URL "https://github.com/medium-gh/scancore"
     LANGUAGES C CXX)

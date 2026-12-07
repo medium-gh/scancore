@@ -10,12 +10,20 @@ Item {
     id: page
     property string media: App.settings.feedMedia || "all"
 
+    // These sources currently require a browser check or return unusable media.
+    // Keep them available through their individual source pages.
+    readonly property var excludedSources: [
+        "aniyomi:9163675745699695675",    // AnimePahe
+        "lnreader:royalroad",             // Royal Road
+        "mihon:2385956107618754468",      // XOXO Comics
+        "cloudstream:3019381625060750725" // ShowBox
+    ]
     readonly property var sources: {
         App.dependOn(Extensions.revision)
         App.dependOn(App.manifestVersion)
         const nsfw = App.settings.showNsfwSources === true
         const pick = (list, kind) => list
-            .filter(s => s.enabled && s.extension && s.canBrowse !== false && (!s.nsfw || nsfw))
+            .filter(s => !excludedSources.includes(s.key) && s.enabled && s.extension && s.canBrowse !== false && (!s.nsfw || nsfw))
             .map(s => ({ key: s.key, label: s.label, languageName: s.languageName || "", media: kind,
                          listing: s.browseLatest ? "latest" : "popular" }))
         let out = []

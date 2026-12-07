@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.2.2" date="2026-12-07">
+      <description>
+        <p>Follow profiles, hear external audio tracks, and browse updated extension feeds.</p>
+      </description>
+    </release>
     <release version="3.2.1" date="2026-12-06">
       <description>
         <p>Fixes for video playback, comic extensions, and profile pictures, plus an optional Shows catalogue.</p>

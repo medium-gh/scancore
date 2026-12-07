@@ -2,6 +2,13 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.2.2 — 2026-12-07
+
+- **Followers and following.** Follow a profile, see its counts, and find your followers and the accounts you follow under Friends. Following someone keeps friends-only activity private.
+- **Anime playback.** External HLS audio tracks use the same stream handling as the video. Tested with Solo Leveling episode 1 on AnimeKai and AniWave.
+- **Extension feeds.** Sources without a Latest listing can show Popular titles, including J-Novel. The default Feed omits AnimePahe, Royal Road, XOXO Comics, and ShowBox. Installed sources remain accessible from their source pages.
+- **CloudStream and comics.** The extension runtime includes Gson for plugins that need it. When a comic source sends a web page in place of a page image, the reader explains what happened.
+
 ## 3.2.1 — 2026-12-06
 
 Fixes for video playback, comic extensions, and profile pictures, plus an optional Shows catalogue.
