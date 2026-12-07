@@ -299,7 +299,7 @@ Dialog {
                     required property int index
                     width: parent.width
                     label: qsTr("Link") + " " + (index + 1)
-                    placeholder: "https://"
+                    placeholder: "instagram.com/username"
                     text: editor.user.links?.[index]?.url || ""
                     onAccepted: editor.save()
                 }

@@ -56,6 +56,9 @@ Item {
 
     // Edit page: arrange the sections (PageLayout).
     property bool editing: false
+    readonly property bool inlineEdit: Theme.compact && !Theme.glass && !editing
+        && !PageLayout.isHidden("home", "greeting") && !PageLayout.isRemoved("home", "greeting")
+        && PageLayout.order("home", layout.declared)[0] === "greeting"
     PageArranger {
         id: layout
         page: "home"
@@ -89,7 +92,7 @@ Item {
             Item {
                 width: parent.width
                 // Glass: the hero's orb has it.
-                visible: !Theme.glass
+                visible: !Theme.glass && !page.inlineEdit
                 height: visible ? editButton.height : 0
                 IconButton {
                     id: editButton
@@ -121,6 +124,16 @@ Item {
                     Item {
                         width: parent.width
                         height: Theme.compact ? 70 : 110
+                        IconButton {
+                            id: inlineButton
+                            visible: page.inlineEdit
+                            anchors.right: parent.right
+                            anchors.rightMargin: Theme.gutter - 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            iconName: "layout-dashboard"
+                            tip: qsTr("Edit page")
+                            onClicked: page.editing = true
+                        }
                         // Signed in: the account's picture with its frame;
                         // a tap opens the account.
                         ProfileAvatar {
@@ -140,6 +153,7 @@ Item {
                         Column {
                             id: heading
                             readonly property real lead: homeAvatar.visible ? homeAvatar.width * 1.3 + 14 : 0
+                            readonly property real available: Math.max(0, page.width - 2 * Theme.gutter - lead - (page.inlineEdit ? inlineButton.width + 6 : 0))
                             x: Theme.gutter + lead
                             anchors.bottom: parent.bottom
                             spacing: 6
@@ -147,6 +161,8 @@ Item {
                                 spacing: 10
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
+                                    width: Math.max(0, Math.min(implicitWidth, heading.available - (homeTitle.visible ? homeTitle.width + 10 : 0)))
+                                    elide: Text.ElideRight
                                     text: Qt.formatDate(new Date(), "dddd, d MMMM")
                                     color: Theme.textFaint
                                     font.family: Theme.fontSans
@@ -156,6 +172,7 @@ Item {
                                     font.letterSpacing: 1.2
                                 }
                                 TitleChip {
+                                    id: homeTitle
                                     anchors.verticalCenter: parent.verticalCenter
                                     title: Account.signedIn ? (Account.user.title || "") : ""
                                     frame: Account.user.frame || ""
@@ -165,7 +182,7 @@ Item {
                                 id: greetingText
                                 text: page.greeting()
                                 // A long greeting of your own shrinks to fit.
-                                width: Math.min(implicitWidth, page.width - 2 * Theme.gutter - heading.lead)
+                                width: Math.min(implicitWidth, heading.available)
                                 fontSizeMode: Text.HorizontalFit
                                 minimumPixelSize: 18
                                 elide: Text.ElideRight

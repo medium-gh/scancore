@@ -1,3 +1,4 @@
-Follow profiles and see your followers and following.
+Follow profiles, post comments, and link socials with platform icons. Profile owners can remove comments.
+Home uses a more compact greeting on phones.
 Improved external audio playback and CloudStream compatibility.
 J-Novel loads in Feed, and known unreliable sources are omitted from the default Feed.

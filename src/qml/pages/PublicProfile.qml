@@ -13,11 +13,35 @@ Item {
     property string tab: ""
     readonly property string path: "/api/users/" + encodeURIComponent(username)
     readonly property var tabs: [
+        {value:"comments", label:qsTr("Comments")},
         {value:"activity", label:qsTr("Activity")},
         {value:"lists", label:qsTr("Lists")},
         {value:"library", label:qsTr("Reading")}
-    ].filter(t => profile?.[t.value] != null)
+    ].filter(t => t.value === "comments" ? !!profile?.profileComments : profile?.[t.value] != null)
     readonly property string selected: tabs.some(t => t.value === tab) ? tab : tabs[0]?.value || ""
+    property var comments: []
+    property string nextComment: ""
+    property var commentTask: null
+    property string commentError: ""
+    function loadComments(cursor = "") {
+        const request = Account.request("GET", path + "/comments" + (cursor ? "?before=" + cursor : ""))
+        commentTask = request
+        commentError = ""
+        request.finished.connect(r => {
+            if (commentTask !== request) return
+            comments = cursor ? comments.concat(r.items) : r.items
+            nextComment = r.next || ""
+        })
+        request.failed.connect(e => { if (commentTask === request) commentError = e })
+    }
+    function changeComment(method, suffix, body, done) {
+        if (busy) return
+        busy = true
+        const request = Account.request(method, path + "/comments" + suffix, body)
+        request.finished.connect(() => { busy = false; if (done) done(); loadComments() })
+        request.failed.connect(e => { busy = false; commentError = e })
+    }
+    onSelectedChanged: if (selected === "comments") loadComments()
     property bool mounted: false
     function load() {
         const request = Account.request("GET", path)
@@ -28,6 +52,9 @@ Item {
     readonly property string viewer: Account.user.username || ""
     onViewerChanged: {
         if (!mounted) return
+        commentTask = null
+        comments = []
+        nextComment = ""
         profile = null
         load()
     }
@@ -43,6 +70,24 @@ Item {
             else page.load()
         })
         action.failed.connect(e => { page.busy = false; Router.toast(e, "error") })
+    }
+    readonly property var socialIcons: ({
+        "instagram.com": "social-instagram",
+        "youtube.com": "social-youtube",
+        "youtu.be": "social-youtube",
+        "x.com": "social-x",
+        "twitter.com": "social-x",
+        "github.com": "social-github",
+        "discord.com": "social-discord",
+        "discord.gg": "social-discord",
+        "tiktok.com": "social-tiktok",
+        "twitch.tv": "social-twitch",
+        "bsky.app": "social-bluesky",
+        "reddit.com": "social-reddit"
+    })
+    function socialIcon(url) {
+        const host = String(url).split("/")[2]?.toLowerCase().replace(/^www\./, "") || ""
+        return socialIcons[host] || "globe"
     }
     function relationship(action) {
         const base = "/api/app/friends/"
@@ -118,7 +163,13 @@ Item {
         sourceComponent: ListView {
             id: list
             readonly property var person: page.profile || ({})
-            model: person[page.selected] || []
+            model: page.selected === "comments" ? page.comments : person[page.selected] || []
+            footer: ScButton {
+                visible: page.selected === "comments" && !!page.nextComment
+                text: qsTr("Older comments")
+                enabled: !page.commentTask?.loading
+                onClicked: page.loadComments(page.nextComment)
+            }
             clip: true
             spacing: 8
             bottomMargin: GlassScene.clearance + 32
@@ -160,7 +211,7 @@ Item {
                                 text: modelData.label || String(modelData.url).split("/")[2]
                                 width: Math.min(implicitWidth, list.width)
                                 compact: true
-                                iconName: "external-link"
+                                iconName: page.socialIcon(modelData.url)
                                 onClicked: App.openUrl(modelData.url)
                             }
                         }
@@ -207,11 +258,28 @@ Item {
                 }
                 Loader {
                     visible: active
-                    active: page.tabs.length < 3
+                    active: page.tabs.filter(t => t.value !== "comments").length < 3
                     width: parent.width
                     sourceComponent: Text { text: qsTr("Some sections are private."); color: Theme.textMuted; font.family: Theme.fontSans }
                 }
                 Segmented { width: parent.width; fill: true; options: page.tabs; value: page.selected; onPicked: v => page.tab = v }
+                Column {
+                    width: parent.width
+                    visible: page.selected === "comments"
+                    spacing: 8
+                    FormField { id: draft; width: parent.width; visible: page.signedIn; label: qsTr("Profile comment"); placeholder: qsTr("Write a comment") }
+                    Row {
+                        spacing: 8
+                        ScButton {
+                            visible: page.signedIn
+                            text: qsTr("Post comment")
+                            enabled: !page.busy && draft.text.trim().length > 0 && draft.text.trim().length <= 1000
+                            onClicked: page.changeComment("POST", "", {body:draft.text.trim()}, () => { draft.text = "" })
+                        }
+                        ScButton { text: qsTr("Refresh"); enabled: !page.commentTask?.loading; onClicked: page.loadComments() }
+                    }
+                    Text { width: parent.width; wrapMode: Text.Wrap; visible: !!page.commentError; text: page.commentError; textFormat: Text.PlainText; color: Theme.danger }
+                }
                 Loader {
                     visible: active
                     active: list.count === 0
@@ -222,12 +290,20 @@ Item {
                 required property var modelData
                 readonly property var entry: modelData.payload || modelData
                 width: list.width
-                title: entry.title || ""
-                description: [modelData.eventType === "watched" ? qsTr("Watched") : modelData.eventType === "read" ? qsTr("Read") : "", entry.unit, modelData.createdAt ? App.relativeTime(modelData.createdAt) : ""].filter(Boolean).join(" · ")
+                title: page.selected === "comments" ? "@" + modelData.username : entry.title || ""
+                description: page.selected === "comments" ? modelData.body : [modelData.eventType === "watched" ? qsTr("Watched") : modelData.eventType === "read" ? qsTr("Read") : "", entry.unit, modelData.createdAt ? App.relativeTime(modelData.createdAt) : ""].filter(Boolean).join(" · ")
                 clickable: !!modelData.code || !!entry.sourceUrl
                 onClicked: {
                     if (modelData.code) Router.push("pages/FriendsPage.qml", {listCodeToOpen:modelData.code})
                     else if (entry.sourceUrl) Router.openSeries(entry)
+                }
+                Loader {
+                    active: page.selected === "comments" && !!modelData.canDelete
+                    sourceComponent: ScButton {
+                        text: qsTr("Remove")
+                        enabled: !page.busy
+                        onClicked: page.changeComment("DELETE", "?id=" + modelData.id, {})
+                    }
                 }
                 Loader { active: !!entry.cover; sourceComponent: Cover { width: 40; height: 54; source: entry.cover } }
             }

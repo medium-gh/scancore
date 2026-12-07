@@ -4,6 +4,8 @@ Downloads for the current version are listed on the [releases page](https://gith
 
 ## 3.2.2 — 2026-12-07
 
+- **Profile comments and social links.** Leave a comment on a visible profile. Profile owners can remove any comment on their profile. Paste a social profile address to display its platform icon.
+- **Home on phones.** The default greeting and Edit page button now share a row.
 - **Followers and following.** Follow a profile, see its counts, and find your followers and the accounts you follow under Friends. Following someone keeps friends-only activity private.
 - **Anime playback.** External HLS audio tracks use the same stream handling as the video. Tested with Solo Leveling episode 1 on AnimeKai and AniWave.
 - **Extension feeds.** Sources without a Latest listing can show Popular titles, including J-Novel. The default Feed omits AnimePahe, Royal Road, XOXO Comics, and ShowBox. Installed sources remain accessible from their source pages.
