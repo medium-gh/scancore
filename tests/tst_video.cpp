@@ -325,7 +325,14 @@ private slots:
             return reply;
         };
 
-        const auto top = video::StreamRelay::wrap(QUrl(base + QStringLiteral("/master")), headers);
+        const QString direct = base + QStringLiteral("/embedded.mp4");
+        const auto urls = video::StreamRelay::playbackUrls({base + QStringLiteral("/master"), direct, base + QStringLiteral("/media?q=1")}, headers);
+        QCOMPARE(urls.size(), 3);
+        QCOMPARE(urls[1], direct);
+        const QUrl top(urls[0]), audio(urls[2]);
+        QCOMPARE(top.path().section('/', 1, 1), audio.path().section('/', 1, 1));
+        const auto audioParts = get(audio)->readAll().split('\n');
+        QCOMPARE(get(QUrl(QString::fromUtf8(audioParts.value(3))))->readAll(), ts(40));
         QCOMPARE(top.host(), QStringLiteral("127.0.0.1"));
         auto *reply = get(top);
         QCOMPARE(reply->rawHeader("Content-Type"), QByteArray("application/vnd.apple.mpegurl"));

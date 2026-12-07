@@ -190,6 +190,7 @@ private:
     QVariantMap m_options;
     QVariantList m_subtitles;
     QVariantList m_audio;
+    QStringList m_audioTargets;
     double m_startAt = 0;
     int m_preferredHeight = 0;
     QString m_audioLanguages;

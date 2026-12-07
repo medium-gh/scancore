@@ -361,8 +361,12 @@ class ExtensionHost(
             }
         val page = params.int("page", 1)
         return when (method) {
-            "popular" -> Codec.mangas(catalogue(source).getPopularManga(page).also { remember(source, it.mangas) }, base(source))
-            "latest" -> Codec.mangas(catalogue(source).getLatestUpdates(page).also { remember(source, it.mangas) }, base(source))
+            "popular", "latest" -> {
+                val catalogue = catalogue(source)
+                val result = if (method == "latest" && catalogue.supportsLatest) catalogue.getLatestUpdates(page) else catalogue.getPopularManga(page)
+                remember(source, result.mangas)
+                Codec.mangas(result, base(source))
+            }
             "search" -> {
                 val filters = Codec.applyFilters(source.getFilterList(), params["filters"] as? JsonArray ?: JsonArray(emptyList()))
                 Codec.mangas(

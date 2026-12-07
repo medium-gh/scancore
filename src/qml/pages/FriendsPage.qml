@@ -6,6 +6,7 @@ Item {
     id: page
     objectName: "friendsPage"
     property bool signedIn: Account.signedIn
+    readonly property bool followTab: tab === "followers" || tab === "following"
     property string tab: "received"
     property var people: ({friends: [], received: [], sent: []})
     property var events: []
@@ -26,6 +27,7 @@ Item {
     readonly property var rows: {
         const result = displayed.map(person => ({kind:"person", person}))
         if (!displayed.length) result.push({kind:"empty"})
+        if (followTab) return result
         result.push({kind:"activity"})
         const days = new Map()
         for (const event of events) {
@@ -95,7 +97,7 @@ Item {
     onQueryChanged: { ++generation; matches = []; debounce.restart() }
     Timer { id: debounce; interval: 350; onTriggered: page.search() }
     function relation(person) {
-        return tab === "received" ? "incoming" : tab === "sent" ? "requested" : tab === "friends" ? "friends" : person.relationship
+        return tab === "received" ? "incoming" : tab === "sent" ? "requested" : tab === "friends" ? "friends" : person.relationship || ""
     }
     function act(person, action) {
         const base = "/api/app/friends/"
@@ -190,7 +192,7 @@ Item {
                 Segmented {
                     width: parent.width
                     fill: true
-                    options: [{value:"received",label:qsTr("Requests")}, {value:"friends",label:qsTr("Friends")}, {value:"sent",label:qsTr("Sent")}, {value:"find",label:qsTr("Find")}]
+                    options: [{value:"received",label:qsTr("Requests")}, {value:"friends",label:qsTr("Friends")}, {value:"sent",label:qsTr("Sent")}, {value:"find",label:qsTr("Find")}].concat(page.people.followers !== undefined ? [{value:"followers",label:qsTr("Followers")}, {value:"following",label:qsTr("Following")}] : [])
                     value: page.tab
                     onPicked: v => page.tab = v
                 }
@@ -245,11 +247,19 @@ Item {
                             spacing: 6
                             ProfileAvatar { width: 32; height: width; url: card.person.avatarUrl || ""; name: card.person.username }
                             Loader {
-                                active: card.rel !== "friends" && (card.rel !== "none" || card.person.canRequest !== false)
+                                active: !page.followTab && card.rel !== "friends" && (card.rel !== "none" || card.person.canRequest !== false)
                                 sourceComponent: ScButton {
                                     compact: true
                                     text: card.rel === "incoming" ? qsTr("Accept") : card.rel === "requested" ? qsTr("Cancel") : qsTr("Add friend")
                                     onClicked: page.act(card.person,card.rel === "incoming" ? "accept" : card.rel)
+                                }
+                            }
+                            Loader {
+                                active: page.tab === "following"
+                                sourceComponent: ScButton {
+                                    compact: true
+                                    text: qsTr("Unfollow")
+                                    onClicked: page.send("DELETE", "/api/app/following/" + card.person.id, {})
                                 }
                             }
                             Loader { active: card.rel === "incoming"; sourceComponent: ScButton { compact: true; text: qsTr("Decline"); onClicked: page.act(card.person,"decline") } }

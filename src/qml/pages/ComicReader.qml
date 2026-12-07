@@ -10,6 +10,11 @@ import Scancore
 // read and the next chapter fetched ahead of time.
 Rectangle {
     id: reader
+    function pageFailure(number, error) {
+        if (error === "The site returned a page instead of an image.")
+            return qsTr("The source returned a web page instead of an image for page %1.").arg(number)
+        return qsTr("Page %1 did not load").arg(number)
+    }
     property var series: ({})
     property var chapters: []
     property int index: 0
@@ -1114,7 +1119,7 @@ Rectangle {
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: image.status === PanelImage.Error
-                    text: qsTr("Page ") + (panelItem.panel + 1) + qsTr(" did not load")
+                    text: reader.pageFailure(panelItem.panel + 1, image.errorString)
                     color: "#a0a0a8"
                     font.family: Theme.fontSans
                     font.pixelSize: Theme.textSm
@@ -1538,7 +1543,8 @@ Rectangle {
                 visible: pageImage.status === PanelImage.Error || secondImage.status === PanelImage.Error
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: qsTr("Page ") + (pageView.shown[pageImage.status === PanelImage.Error ? 0 : pageView.shown.length - 1] + 1) + qsTr(" did not load")
+                    text: reader.pageFailure(pageView.shown[pageImage.status === PanelImage.Error ? 0 : pageView.shown.length - 1] + 1,
+                                             pageImage.status === PanelImage.Error ? pageImage.errorString : secondImage.errorString)
                     color: "#a0a0a8"
                     font.family: Theme.fontSans
                     font.pixelSize: Theme.textSm

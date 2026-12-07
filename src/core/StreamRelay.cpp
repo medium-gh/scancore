@@ -137,7 +137,7 @@ class Relay : public QObject {
 public:
     static Relay *get();
 
-    QUrl add(const QUrl &url, const Headers &headers) {
+    QList<QUrl> add(const QList<QUrl> &urls, const Headers &headers) {
         QMutexLocker lock(&m_mutex);
         auto stream = std::make_shared<Stream>();
         stream->token = QByteArray::number(QRandomGenerator::system()->generate64(), 36) +
@@ -146,9 +146,13 @@ public:
         m_streams.append(stream);
         while (m_streams.size() > kStreams)
             m_streams.removeFirst();
-        const auto suffix = QFileInfo(url.path()).suffix().toLower();
-        const bool hls = suffix == QLatin1String("m3u8") || suffix == QLatin1String("m3u") || url.toString().contains(QLatin1String("m3u8"));
-        return QUrl(QString::fromLatin1(address(*stream, url, Part::Playlist, hls ? QStringLiteral("m3u8") : QString(), false)));
+        QList<QUrl> result;
+        for (const auto &url : urls) {
+            const auto suffix = QFileInfo(url.path()).suffix().toLower();
+            const bool hls = suffix == QLatin1String("m3u8") || suffix == QLatin1String("m3u") || url.toString().contains(QLatin1String("m3u8"));
+            result.append(QUrl(QString::fromLatin1(address(*stream, url, Part::Playlist, hls ? QStringLiteral("m3u8") : QString(), false))));
+        }
+        return result;
     }
 
     // On the relay's thread.
@@ -653,7 +657,27 @@ QByteArray rewritePlaylist(const QByteArray &text, const QUrl &base, bool subtit
 
 QUrl StreamRelay::wrap(const QUrl &url, const Headers &headers) {
     auto *relay = Relay::get();
-    return relay ? relay->add(url, headers) : url;
+    return relay ? relay->add({url}, headers).first() : url;
+}
+
+QStringList StreamRelay::playbackUrls(QStringList urls, const Headers &headers) {
+    QList<QUrl> remote;
+    QList<qsizetype> indices;
+    for (qsizetype i = 0; i < urls.size(); ++i) {
+        const QUrl url(urls[i]);
+        if (wanted(url)) {
+            remote.append(url);
+            indices.append(i);
+        }
+    }
+    if (!remote.isEmpty()) {
+        if (auto *relay = Relay::get()) {
+            const auto wrapped = relay->add(remote, headers);
+            for (qsizetype i = 0; i < wrapped.size(); ++i)
+                urls[indices[i]] = wrapped[i].toString(QUrl::FullyEncoded);
+        }
+    }
+    return urls;
 }
 
 bool StreamRelay::wanted(const QUrl &url) {

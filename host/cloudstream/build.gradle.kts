@@ -57,6 +57,7 @@ kotlin {
             kotlin.srcDirs("library/jvmCommonMain/kotlin", "library/androidMain/kotlin", "app")
             dependencies {
                 implementation(libs.kotlin.reflect)
+                implementation(libs.gson)
                 compileOnly(project(":core"))
             }
         }

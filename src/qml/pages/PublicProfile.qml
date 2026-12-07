@@ -175,6 +175,21 @@ Item {
                             color: Theme.textMuted
                         }
                     }
+                    Text {
+                        visible: list.person.followerCount !== undefined
+                        text: qsTr("%1 followers · %2 following").arg(list.person.followerCount ?? 0).arg(list.person.followingCount ?? 0)
+                        font.family: Theme.fontSans
+                        color: Theme.textMuted
+                    }
+                    Loader {
+                        visible: active
+                        active: page.signedIn && list.person.relationship !== "self" && list.person.isFollowing !== undefined
+                        sourceComponent: ScButton {
+                            enabled: !page.busy
+                            text: list.person.isFollowing ? qsTr("Unfollow") : qsTr("Follow")
+                            onClicked: page.act(list.person.isFollowing ? "DELETE" : "POST", "/api/app/following/" + list.person.id)
+                        }
+                    }
                     Loader {
                         active: page.signedIn && list.person.relationship !== "self" && (list.person.relationship !== "none" || !!list.person.canRequest)
                         sourceComponent: Row {

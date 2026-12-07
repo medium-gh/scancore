@@ -3,7 +3,7 @@
 #include "core/Http.h"
 
 #include <QByteArray>
-#include <QString>
+#include <QStringList>
 #include <QUrl>
 
 #include <functional>
@@ -24,6 +24,8 @@ public:
     // Where the player should open `url`, fetched with `headers`; `url`
     // itself when the relay cannot start. Any thread.
     static QUrl wrap(const QUrl &url, const Headers &headers);
+    // All HLS tracks for one playback share a relay session and its headers.
+    static QStringList playbackUrls(QStringList urls, const Headers &headers);
     // Whether `url` is worth relaying: anything but files players read as
     // they are (.mp4, .mkv, ...), whose servers need nothing undone.
     static bool wanted(const QUrl &url);

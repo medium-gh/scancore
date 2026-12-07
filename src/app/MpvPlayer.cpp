@@ -608,13 +608,17 @@ void MpvPlayer::load() {
     // Streams go through SCANCORE's relay, which undoes what anime CDNs
     // dress HLS streams in (core/StreamRelay.h); SCANCORE_STREAM_RELAY=0
     // plays them direct (e.g. to compare).
-    auto target = m_source;
-    if (video::StreamRelay::wanted(url) && qgetenv("SCANCORE_STREAM_RELAY") != "0") {
+    QStringList addresses{m_source};
+    for (const auto &track : std::as_const(m_audio))
+        addresses.append(track.toMap().value("url").toString());
+    if (qgetenv("SCANCORE_STREAM_RELAY") != "0") {
         Headers headers;
         for (auto it = m_headers.begin(); it != m_headers.end(); ++it)
             headers.append({it.key().toUtf8(), it.value().toString().toUtf8()});
-        target = video::StreamRelay::wrap(url, headers).toString(QUrl::FullyEncoded);
+        addresses = video::StreamRelay::playbackUrls(addresses, headers);
     }
+    const auto target = addresses.takeFirst();
+    m_audioTargets = addresses;
     if (command(mpv, {QStringLiteral("loadfile"), target, QStringLiteral("replace")}, m_loadRequest) < 0)
         setError(QStringLiteral("The video could not be opened."));
 #endif
@@ -633,10 +637,10 @@ void MpvPlayer::fileLoaded() {
         command(mpv, {QStringLiteral("sub-add"), t.value("url").toString(), i == shown ? QStringLiteral("select") : QStringLiteral("auto"),
                       lang, lang});
     }
-    for (const auto &a : std::as_const(m_audio)) {
-        const auto t = a.toMap();
+    for (qsizetype i = 0; i < std::min(m_audio.size(), m_audioTargets.size()); ++i) {
+        const auto t = m_audio[i].toMap();
         const auto lang = t.value("lang").toString();
-        if (command(mpv, {QStringLiteral("audio-add"), t.value("url").toString(), QStringLiteral("auto"), lang, lang},
+        if (command(mpv, {QStringLiteral("audio-add"), m_audioTargets[i], QStringLiteral("auto"), lang, lang},
                     m_loadRequest + AudioAdded) >= 0)
             ++m_pendingAudioAdds;
     }
@@ -672,7 +676,7 @@ void MpvPlayer::selectExternalAudio(const QVariantList &tracks) {
         const auto filename = track.value("external-filename").toString();
         qsizetype sourceOrder = m_audio.size();
         for (qsizetype i = 0; i < m_audio.size(); ++i) {
-            if (m_audio[i].toMap().value("url").toString() == filename) {
+            if (m_audioTargets.value(i) == filename) {
                 sourceOrder = i;
                 break;
             }

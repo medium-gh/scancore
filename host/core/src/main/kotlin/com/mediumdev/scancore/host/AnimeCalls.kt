@@ -44,8 +44,12 @@ class AnimeCalls(
         val page = params.int("page", 1)
         val base = (source as? AnimeHttpSource)?.baseUrl
         return when (method) {
-            "popular" -> AnimeCodec.animes(catalogue(source).getPopularAnime(page).also { remember(source, it.animes) }, base)
-            "latest" -> AnimeCodec.animes(catalogue(source).getLatestUpdates(page).also { remember(source, it.animes) }, base)
+            "popular", "latest" -> {
+                val catalogue = catalogue(source)
+                val result = if (method == "latest" && catalogue.supportsLatest) catalogue.getLatestUpdates(page) else catalogue.getPopularAnime(page)
+                remember(source, result.animes)
+                AnimeCodec.animes(result, base)
+            }
             "search" -> {
                 val filters = AnimeCodec.applyFilters(source.getFilterList(), params["filters"] as? JsonArray ?: JsonArray(emptyList()))
                 AnimeCodec.animes(
