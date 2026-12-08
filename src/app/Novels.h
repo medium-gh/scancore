@@ -21,12 +21,12 @@ public:
     // {shelves: [{title, books}]}
     // One source by itself (plugins), as Comics.browse and Comics.filters.
     Q_INVOKABLE sc::Task *browse(const QString &source, const QString &listing, int page,
-                                 const QString &query = QString(), const QVariantList &filters = {});
+                                 const QString &query = QString(), const QVariantList &filters = {}, bool refresh = false);
     Q_INVOKABLE sc::Task *filters(const QString &source);
     Q_INVOKABLE QString imageReferer(const QString &url) const;
     // The book's page on its site, for "Open on the website".
     Q_INVOKABLE sc::Task *webUrl(const QString &url);
-    Q_INVOKABLE sc::Task *discover();
+    Q_INVOKABLE sc::Task *discover(bool refresh = false);
     // Novels in the novel catalogue the user chose (AniList or MyAnimeList): {books: [{catalog, catalogId, title, titles, cover, ...}]}.
     Q_INVOKABLE sc::Task *catalog(const QString &query);
     // {catalog, label, shelves: [{key, items, more, periods}]}

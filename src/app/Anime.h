@@ -52,6 +52,7 @@ public:
     // (setting "catalogAnime"). MyAnimeList's titles carry idMal and no
     // anilistId (see anilistIdFor).
     Q_INVOKABLE sc::Task *home();
+    Q_INVOKABLE sc::Task *trending(bool refresh = false);
     // The AniList entry of a MyAnimeList anime: its AniList id.
     Q_INVOKABLE sc::Task *anilistIdFor(int malId);
     // {results, hasNextPage}
@@ -75,7 +76,7 @@ public:
     // {items: [{id, media, source, sourceUrl, sourceLabel, title, cover,
     // referer, seasons}], hasNextPage}
     Q_INVOKABLE sc::Task *browse(const QString &source, const QString &listing, int page,
-                                 const QString &query = QString(), const QVariantList &filters = {});
+                                 const QString &query = QString(), const QVariantList &filters = {}, bool refresh = false);
     Q_INVOKABLE sc::Task *filters(const QString &source);
     // One search on several sources at once: every enabled one, or only
     // `keys`. Sources answer one by one (partial results while the rest
@@ -112,6 +113,8 @@ public:
     Q_INVOKABLE sc::Task *hosterVideos(const QString &source, const QString &hosterId);
     // A video's final address, for the one about to play: video
     Q_INVOKABLE sc::Task *resolveVideo(const QString &source, const QString &videoId);
+    Q_INVOKABLE sc::Task *videoThumbnails(const QString &source, const QString &videoId);
+    Q_INVOKABLE sc::Task *previewTile(const QString &source, const QVariantMap &tile);
 
     // Other players for anime from extensions: [{id, name}]: mpv, VLC and
     // IINA where installed (not inside Flatpak), or the system's chooser of

@@ -117,6 +117,10 @@ QJsonArray AnimeSource::hosterVideos(const QString &hosterId) {
     return call(QStringLiteral("hosterVideos"), {{"hoster", hosterId}}).toArray();
 }
 
+QJsonArray AnimeSource::videoThumbnails(const QString &videoId) {
+    return call(QStringLiteral("videoThumbnails"), {{"video", videoId}}).toArray();
+}
+
 QJsonObject AnimeSource::resolveVideo(const QString &videoId) {
     return call(QStringLiteral("resolveVideo"), {{"video", videoId}}).toObject();
 }

@@ -10,6 +10,8 @@ import Scancore
 // read and the next chapter fetched ahead of time.
 Rectangle {
     id: reader
+    readonly property string preloadProfile: App.settings.readerPreload || "balanced"
+    readonly property int aheadPages: preloadProfile === "low" ? 1 : preloadProfile === "high" ? 5 : 3
     function pageFailure(number, error) {
         if (error === "The site returned a page instead of an image.")
             return qsTr("The source returned a web page instead of an image for page %1.").arg(number)
@@ -647,7 +649,7 @@ Rectangle {
         target: reader.nextTask
         function onFinished(result) {
             reader.prefetchFailures = 0
-            Comics.prefetch(result.panels, result.referer, 6)
+            if (reader.preloadProfile !== "low") Comics.prefetch(result.panels, result.referer, reader.aheadPages * 2)
             // Only after the chapter it follows (not after one jumped away from).
             if (reader.continuous && reader.stripChapters[reader.nextFor - 1]) reader.stripAppend(reader.nextFor, result)
         }
@@ -899,7 +901,7 @@ Rectangle {
             }
         ]
         model: stripModel
-        cacheBuffer: Math.max(2400, height * 3)
+        cacheBuffer: reader.preloadProfile === "low" ? Math.round(height * 0.75) : Math.max(2400, height * reader.aheadPages)
         boundsBehavior: Flickable.StopAtBounds
         maximumFlickVelocity: Motion.flickVelocity
         flickDeceleration: Motion.flickDeceleration
@@ -1565,7 +1567,9 @@ Rectangle {
             model: {
                 if (reader.mode !== "paged") return []
                 const last = pageView.shown[pageView.shown.length - 1]
-                return [last + 1, last + 2, last + 3, pageView.shown[0] - 1]
+                const ahead = Array.from({length: reader.aheadPages}, (_, i) => last + i + 1)
+                if (reader.preloadProfile !== "low") ahead.push(pageView.shown[0] - 1)
+                return ahead
             }
             PanelImage {
                 required property var modelData

@@ -103,7 +103,7 @@ SettingsPane {
         SettingRow {
             iconName: "shield-check"
             title: qsTr("Back up everything")
-            description: qsTr("Your library, history, reading positions and settings in one file.")
+            description: qsTr("Your library, history, reading positions and settings in a SCANCORE backup. Downloaded media files are stored separately.")
             Row {
                 spacing: 8
                 ScButton { text: qsTr("Export"); iconName: "download"; onClicked: exportDialog.open() }
@@ -124,6 +124,24 @@ SettingsPane {
         id: importDialog
         fileMode: FileDialog.OpenFile
         nameFilters: [qsTr("SCANCORE backup (*.scancore)"), qsTr("All files (*)")]
-        onAccepted: pane.report(App.importBackup(selectedFile), (r) => r)
+        onAccepted: {
+            const file = selectedFile
+            const task = App.importBackup(file, true)
+            task.finished.connect(info => {
+                restore.file = file
+                restore.message = qsTr("This backup contains %1 library entries and %2 progress records. Restoring replaces this profile’s database at the next start.")
+                    .arg(info.entries).arg(info.progress)
+                restore.open()
+            })
+            task.failed.connect(error => Router.toast(error, "error"))
+        }
+    }
+    ConfirmDialog {
+        id: restore
+        property url file
+        heading: qsTr("Restore this library?")
+        confirmText: qsTr("Restore")
+        destructive: true
+        onConfirmed: pane.report(App.importBackup(file), r => r)
     }
 }

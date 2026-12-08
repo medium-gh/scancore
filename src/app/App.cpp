@@ -37,6 +37,12 @@
 #include <QNetworkInformation>
 #include <QClipboard>
 #include <QSaveFile>
+#include <QScopeGuard>
+#include <QSqlDatabase>
+#include <QSqlQuery>
+#include <QTemporaryDir>
+#include <QFileInfo>
+#include <QUuid>
 #include <QImageReader>
 #include <QBuffer>
 #include <QDateTime>
@@ -911,31 +917,91 @@ void App::clearCache() {
     });
 }
 
+namespace {
+// Keep an existing backup or staged restore intact on interruption or ENOSPC.
+void copyBackup(const QString &from, const QString &to) {
+    QFile input(from);
+    QSaveFile output(to);
+    // Document providers on Android may only support writing the selected
+    // document itself. The complete snapshot exists before this copy starts.
+    output.setDirectWriteFallback(to.startsWith(QLatin1String("content://")));
+    if (!input.open(QIODevice::ReadOnly) || !output.open(QIODevice::WriteOnly))
+        throw Error(QStringLiteral("Could not open the backup file."));
+    QByteArray block(1024 * 1024, Qt::Uninitialized);
+    for (;;) {
+        const auto n = input.read(block.data(), block.size());
+        if (n < 0 || output.write(block.constData(), n) != n)
+            throw Error(QStringLiteral("Could not copy the backup. Check free space."));
+        if (!n)
+            break;
+    }
+    if (!output.commit())
+        throw Error(QStringLiteral("Could not save the backup."));
+}
+
+QVariantMap validateBackup(const QString &path) {
+    const auto version = Database::scalar(QStringLiteral("PRAGMA user_version")).toInt();
+    const auto name = QUuid::createUuid().toString();
+    const auto cleanup = qScopeGuard([&] { QSqlDatabase::removeDatabase(name); });
+    auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name);
+    db.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY"));
+    db.setDatabaseName(path);
+    if (!db.open())
+        throw Error(QStringLiteral("Could not open this backup."));
+    QSqlQuery check(db);
+    if (!check.exec(QStringLiteral("PRAGMA trusted_schema=OFF")) ||
+        !check.exec(QStringLiteral("PRAGMA quick_check(1)")) || !check.next() || check.value(0).toString() != "ok")
+        throw Error(QStringLiteral("This backup is damaged. Choose another copy."));
+    if (!check.exec(QStringLiteral("PRAGMA user_version")) || !check.next() || check.value(0).toInt() < 1)
+        throw Error(QStringLiteral("This is not a SCANCORE backup."));
+    if (check.value(0).toInt() > version)
+        throw Error(QStringLiteral("Update SCANCORE before restoring this newer backup."));
+    if (!check.exec(QStringLiteral("SELECT s.id, s.source, s.source_url, l.category, p.position, u.unit_key, d.status "
+                                   "FROM series s, library l, progress p, units u, downloads d LIMIT 0")))
+        throw Error(QStringLiteral("This backup is missing required library data."));
+    if (!check.exec(QStringLiteral("SELECT (SELECT count(*) FROM library), (SELECT count(*) FROM progress)")) || !check.next())
+        throw Error(QStringLiteral("Could not read the library contents."));
+    return {{"entries", check.value(0)}, {"progress", check.value(1)}};
+}
+} // namespace
+
 Task *App::exportBackup(const QUrl &file) {
     return Task::run([file]() -> QVariant {
-        const auto path = file.toLocalFile();
+        const auto path = file.scheme() == "content" ? file.toString() : file.toLocalFile();
         if (path.isEmpty())
             throw Error(QStringLiteral("Choose a file to save the backup to."));
-        QFile::remove(path);
+        if (QFileInfo(path) == QFileInfo(Database::path()))
+            throw Error(QStringLiteral("Choose a different file from the active library."));
+        QTemporaryDir temp;
+        if (!temp.isValid())
+            throw Error(QStringLiteral("Could not create a temporary backup."));
+        const auto snapshot = temp.filePath(QStringLiteral("backup.db"));
         // VACUUM INTO writes a consistent copy while the app keeps running.
-        auto escaped = path;
+        auto escaped = snapshot;
         escaped.replace(QLatin1Char('\''), QStringLiteral("''"));
         Database::exec(QStringLiteral("VACUUM INTO '%1'").arg(escaped));
+        copyBackup(snapshot, path);
         return path;
     });
 }
 
-Task *App::importBackup(const QUrl &file) {
-    return Task::run([file]() -> QVariant {
-        const auto path = file.toLocalFile();
+Task *App::importBackup(const QUrl &file, bool previewOnly) {
+    return Task::run([file, previewOnly]() -> QVariant {
+        const auto path = file.scheme() == "content" ? file.toString() : file.toLocalFile();
         QFile in(path);
         if (!in.open(QIODevice::ReadOnly) || in.read(16) != QByteArray("SQLite format 3\0", 16))
             throw Error(QStringLiteral("That file is not a SCANCORE backup."));
         in.close();
         const auto pending = Database::path() + QStringLiteral(".restore");
-        QFile::remove(pending);
-        if (!QFile::copy(path, pending))
-            throw Error(QStringLiteral("Could not copy the backup."));
+        QTemporaryDir temp;
+        if (!temp.isValid())
+            throw Error(QStringLiteral("Could not stage the backup."));
+        const auto snapshot = temp.filePath(QStringLiteral("backup.db"));
+        copyBackup(path, snapshot);
+        const auto info = validateBackup(snapshot);
+        if (previewOnly)
+            return info;
+        copyBackup(snapshot, pending);
         return QStringLiteral("Restart SCANCORE to finish restoring the backup.");
     });
 }
@@ -1034,6 +1100,7 @@ QStringList App::unseenCrashReports() const { return crashlog::unseen(); }
 void App::markCrashReportSeen(const QString &file) { crashlog::markSeen(file); }
 void App::removeCrashReport(const QString &file) { crashlog::remove(file); }
 QString App::diagnostics() const { return crashlog::diagnostics(); }
+QString App::sanitizeDiagnostics(const QString &text) const { return crashlog::sanitize(text); }
 bool App::shareText(const QString &text, const QString &subject) const { return platform::shareText(text, subject); }
 
 Task *App::pageFile(const QString &url, const QString &referer) const {

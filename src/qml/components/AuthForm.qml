@@ -57,7 +57,10 @@ Column {
 
     function loadRules() {
         rulesTask = Account.signupOptions()
-        if (rulesTask) rulesTask.finished.connect((rules) => form.signupRules = rules)
+    }
+    Connections {
+        target: form.rulesTask
+        function onFinished(rules) { form.signupRules = rules }
     }
     function go(next) {
         mode = next
@@ -761,8 +764,8 @@ Column {
         Text {
             width: parent.width
             wrapMode: Text.Wrap
-            text: (Account.customSite ? qsTr("Your account lives on %1.") : qsTr("Your account lives on scancore.onl."))
-                .arg(form.siteName) + " " + qsTr("Your password is sent only there and is never stored by this app.")
+            text: (Account.customSite ? qsTr("Your account lives on %1.").arg(form.siteName) : qsTr("Your account lives on scancore.onl."))
+                + " " + qsTr("Your password is sent only there and is never stored by this app.")
             color: Theme.textFaint
             font.family: Theme.fontSans
             font.pixelSize: Theme.textXs + 1

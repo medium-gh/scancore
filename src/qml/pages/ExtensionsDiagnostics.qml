@@ -39,6 +39,12 @@ Item {
     // The source test.
     property string testKey: sourceOptions.length ? sourceOptions[0].value : ""
     property var testTask: null
+    onTestKeyChanged: {
+        if (testTask?.loading) testTask.cancel()
+        testTask = null
+        testResult = ""
+    }
+    Component.onDestruction: if (testTask?.loading) testTask.cancel()
     property double testStarted: 0
     property string testResult: ""
     function runTest() {
@@ -47,7 +53,8 @@ Item {
         const service = option.kind === "aniyomi" || option.kind === "cloudstream" ? Anime : option.kind === "lnreader" ? Novels : Comics
         testResult = ""
         testStarted = Date.now()
-        testTask = service.browse(testKey, "popular", 1)
+        // A cache hit is not evidence that the source is reachable.
+        testTask = service.browse(testKey, "popular", 1, "", [], true)
     }
     Connections {
         target: page.testTask
@@ -57,6 +64,7 @@ Item {
             page.task = Extensions.diagnostics()
         }
         function onFailed(error) {
+            if (page.testTask.status === 499) return
             page.testResult = qsTr("Failed after %1 s: %2").arg(((Date.now() - page.testStarted) / 1000).toFixed(1)).arg(error)
             page.task = Extensions.diagnostics()
         }
@@ -71,13 +79,16 @@ Item {
         if (r.host) lines.push("Extension libraries: " + Array.from(r.host.libs || []).join(", ") + " · anime: " + Array.from(r.host.animeLibs || []).join(", "))
         lines.push("Installed: " + installedList.map(e => e.name + " " + (e.version || "")).join(", "))
         if (testResult) lines.push("Test of " + testKey + ": " + testResult)
+        lines.push("Database " + (r.database || "?") + " · schema " + (r.schema || "?"))
+        lines.push("Cache writable " + !!r.cacheWritable + " · free MiB " + (r.cacheFreeMiB ?? "?"))
         for (const row of networkRows) lines.push(row.name + ": " + row.hosts.map(h => h.host + " ×" + h.requests).join(", "))
         if (r.log) lines.push("", "Host log (end):", r.log)
-        return lines.join("\n")
+        return App.sanitizeDiagnostics(lines.join("\n"))
     }
 
     function age(ms) { return ms > 0 ? App.relativeTime(Math.round(ms / 1000)) : "" }
 
+    CrashReportsDialog { id: reportPreview }
     SmoothFlickable {
         anchors.fill: parent
         contentHeight: column.height + 60
@@ -91,12 +102,13 @@ Item {
                 subtitle: qsTr("For when an extension misbehaves")
                 showBack: true
                 ScButton {
-                    text: qsTr("Copy report")
+                    text: qsTr("Preview report")
                     iconName: "copy"
                     enabled: page.task && page.task.done
                     onClicked: {
-                        App.copy(page.reportText())
-                        Router.toast(qsTr("The report is copied. Paste it into an issue or a message."), "success")
+                        reportPreview.file = ""
+                        reportPreview.diagnosticsPreview = page.reportText()
+                        reportPreview.open()
                     }
                 }
                 ScButton {
@@ -132,6 +144,20 @@ Item {
                     iconName: "monitor"
                     title: qsTr("This device")
                     description: (page.report.system || "") + " · SCANCORE " + App.version
+                }
+                SettingRow {
+                    visible: !!page.report.database
+                    iconName: "database"
+                    title: qsTr("Library database")
+                    description: page.report.database === "ok" ? qsTr("Integrity check passed · schema %1").arg(page.report.schema)
+                        : qsTr("Integrity check failed. Restore a known good backup from Storage settings.")
+                }
+                SettingRow {
+                    visible: !!page.report.database
+                    iconName: "hard-drive"
+                    title: qsTr("Cache storage")
+                    description: !page.report.cacheWritable ? qsTr("The cache folder is unavailable. Check storage permissions and free space.")
+                        : page.report.cacheFreeMiB !== undefined ? qsTr("%1 MiB available").arg(page.report.cacheFreeMiB) : qsTr("Writable")
                 }
             }
 

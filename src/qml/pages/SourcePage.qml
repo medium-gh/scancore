@@ -10,7 +10,7 @@ Item {
     property string sourceKey
     readonly property bool novel: sourceKey.startsWith("lnreader:")
     readonly property bool anime: Router.extensionAnime(sourceKey)
-    readonly property var service: anime ? Anime : novel ? Novels : Comics
+    property var service: anime ? Anime : novel ? Novels : Comics
     readonly property var info: { App.dependOn(App.manifestVersion); return page.service.sources().find(s => s.key === sourceKey) || ({ label: sourceKey }) }
     // "popular", "latest" or "search"
     property string listing: "popular"
@@ -21,8 +21,19 @@ Item {
     readonly property int filterCount: filterDefaults.length ? filterSheet.changes(filterStates, filterDefaults) : 0
 
     property var items: []
+    readonly property bool cached: pageNumber === 0 && !!task?.partial?.items?.length && !task.ok
+    readonly property var visibleItems: cached ? task.partial.items : items
+    readonly property bool timedOut: task?.status === 504
+    readonly property var alternativeSources: {
+        if (!timedOut || !anime) return []
+        App.dependOn(Extensions.revision)
+        return service.sources().filter(s => s.enabled && !s.disabledReason && s.canBrowse && s.key !== sourceKey)
+            .map(s => ({value: s.key, label: s.label}))
+    }
+    readonly property bool canChooseSection: sourceKey.startsWith("cloudstream:") &&
+        filterDefaults.some(f => f?.name === "Section")
     readonly property var shownItems: mediaKind
-        ? items.filter(it => it.mediaKind === mediaKind || (mediaKind === "movie" && it.single === true)) : items
+        ? visibleItems.filter(it => it.mediaKind === mediaKind || (mediaKind === "movie" && it.single === true)) : visibleItems
     property int pageNumber: 0
     property bool hasNext: true
     property var task: null
@@ -68,6 +79,11 @@ Item {
     Component.onCompleted: {
         if (query) field.text = query
         reload()
+    }
+    Component.onDestruction: {
+        generation += 1
+        if (task?.loading) task.cancel()
+        if (filtersTask?.loading) filtersTask.cancel()
     }
     Connections {
         target: page.filtersTask
@@ -151,6 +167,29 @@ Item {
                 }
             }
 
+            Text {
+                x: Theme.gutter
+                width: parent.width - 2 * x
+                visible: page.cached
+                color: Theme.textMuted
+                wrapMode: Text.Wrap
+                text: page.task?.loading ? qsTr("Showing saved results while refreshing…")
+                    : qsTr("Showing saved results. %1").arg(page.task?.error || "")
+            }
+            ScButton {
+                x: Theme.gutter
+                visible: page.timedOut && page.canChooseSection && !page.query
+                text: qsTr("Choose another section")
+                onClicked: filterSheet.start(page.filterDefaults, page.filterStates)
+            }
+            Select {
+                x: Theme.gutter
+                visible: page.alternativeSources.length > 0
+                model: page.alternativeSources
+                title: qsTr("Try another source")
+                displayText: title
+                onPicked: key => Router.openSource(key, page.query ? "search" : "popular", page.query, page.mediaKind)
+            }
             CoverGrid {
                 items: page.shownItems
                 onOpened: (it, cover) => Router.openSeries(it, cover)
@@ -160,6 +199,9 @@ Item {
                 width: parent.width
                 visible: page.shownItems.length === 0
                 task: page.task
+                error: page.timedOut && page.listing !== "search"
+                    ? qsTr("%1 took too long to load this list. Try searching for a title or retry the list.").arg(page.info.label)
+                    : task && !task.loading && task.error !== "Cancelled" ? task.error : ""
                 empty: page.task !== null && page.task.ok && page.shownItems.length === 0
                 emptyTitle: qsTr("Nothing here")
                 emptyText: page.listing === "search" ? qsTr("Try other words or fewer filters.") : qsTr("The source listed nothing.")
@@ -171,7 +213,8 @@ Item {
             Item {
                 width: parent.width
                 height: 60
-                visible: page.items.length > 0 && (page.hasNext || (page.task && !page.task.ok && !page.task.loading))
+                visible: (page.cached && page.shownItems.length > 0) ||
+                    (page.items.length > 0 && (page.hasNext || (page.task && !page.task.ok && !page.task.loading)))
                 Spinner { anchors.centerIn: parent; size: 20; visible: page.task !== null && page.task.loading }
                 ScButton {
                     anchors.centerIn: parent

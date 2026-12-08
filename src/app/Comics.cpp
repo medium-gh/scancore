@@ -1,4 +1,5 @@
 #include "Comics.h"
+#include "ShelfCache.h"
 #include "sources/servers/Servers.h"
 
 #include "App.h"
@@ -25,6 +26,7 @@
 #include <QElapsedTimer>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QNetworkInformation>
 #include <QMutex>
 #include <QSet>
 #include <QUrlQuery>
@@ -168,6 +170,10 @@ QString Comics::imageReferer(const QString &url) const {
 }
 
 void Comics::prefetch(const QVariantList &panels, const QString &referer, int count) {
+    const auto *network = QNetworkInformation::instance();
+    if (count <= 0 || (network && (network->isMetered() ||
+                                   network->transportMedium() == QNetworkInformation::TransportMedium::Cellular)))
+        return;
     QStringList urls;
     for (const auto &value : panels.mid(0, count))
         urls.append(value.toMap().value(QStringLiteral("url")).toString());
@@ -806,8 +812,8 @@ Task *Comics::panels(const QString &chapterUrl, const QString &seriesId, const Q
     });
 }
 
-Task *Comics::browse(const QString &key, const QString &listing, int page, const QString &query, const QVariantList &filters) {
-    return Task::run([key, listing, page, query, filters]() -> QVariant {
+Task *Comics::browse(const QString &key, const QString &listing, int page, const QString &query, const QVariantList &filters, bool refresh) {
+    return Task::run([key, listing, page, query, filters, refresh]() -> QVariant {
         auto source = Registry::byKey(key);
         if (!source || !source->canBrowse())
             throw Error(QStringLiteral("That source cannot be browsed."));
@@ -819,8 +825,8 @@ Task *Comics::browse(const QString &key, const QString &listing, int page, const
         const bool cached = listing != QLatin1String("search");
         const auto cacheKey = QStringLiteral("browse:%1:%2:%3").arg(key, listing).arg(page);
         if (cached)
-            if (auto hit = Database::cacheGet(cacheKey))
-                return QJsonDocument::fromJson(*hit).toVariant();
+            if (auto hit = cachedShelf(cacheKey, refresh))
+                return *hit;
         const auto result = source->browse(listing, page, query, QJsonArray::fromVariantList(filters));
         QVariantList items;
         for (const auto &item : result.items) {
@@ -848,11 +854,11 @@ Task *Comics::filters(const QString &key) {
     });
 }
 
-Task *Comics::latest(int limit) {
-    return Task::run([limit]() -> QVariant {
+Task *Comics::latest(int limit, bool refresh) {
+    return Task::run([limit, refresh]() -> QVariant {
         const auto cacheKey = QStringLiteral("comic-latest:%1").arg(limit);
-        if (auto cached = Database::cacheGet(cacheKey))
-            return QJsonDocument::fromJson(*cached).toVariant();
+        if (auto cached = cachedShelf(cacheKey, refresh))
+            return *cached;
         QList<std::shared_ptr<Source>> selected;
         for (const auto &source : Registry::all())
             if (source->enabled() && source->hasLatest())
@@ -869,8 +875,11 @@ Task *Comics::latest(int limit) {
                 all.append(*results[i].value);
         }
         if (all.isEmpty() && !results.isEmpty()) {
-            if (auto stale = Database::cacheGet(cacheKey, true))
-                return QJsonDocument::fromJson(*stale).toVariant();
+            if (auto stale = Database::cacheGet(cacheKey, true)) {
+                auto result = QJsonDocument::fromJson(*stale).toVariant().toMap();
+                result.insert("stale", true);
+                return result;
+            }
             throw Error(QStringLiteral("Latest updates are unavailable right now."));
         }
         std::stable_sort(all.begin(), all.end(), [](const LatestItem &a, const LatestItem &b) {

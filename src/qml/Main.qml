@@ -248,6 +248,9 @@ ApplicationWindow {
     QtObject {
         id: shell
         property string section: "home"
+        // Keep the last page on screen while a first visit loads asynchronously.
+        property string displayedSection: "home"
+        property string failedSection: ""
         property var visited: ({ home: true })
         // Pages over the current section's first one (Retro's back button).
         readonly property int depth: {
@@ -275,6 +278,11 @@ ApplicationWindow {
                 return
             }
             if (immersive.depth > 0) immersive.clear()
+            if (!sectionRepeater.model.includes(name)) return
+            if (name === failedSection) {
+                failedSection = ""
+                return
+            }
             if (name === section) {
                 const stack = stackFor(name)
                 if (stack && stack.depth > 1) stack.pop(null)
@@ -282,9 +290,11 @@ ApplicationWindow {
             }
             // A new object so bindings on `visited` see the change.
             const v = Object.assign({}, visited)
+            if (failedSection) delete v[failedSection]
             v[name] = true
             visited = v
             section = name
+            failedSection = ""
             if (App.profiling) App.profilePlace(name)
             Router.section = name
         }
@@ -369,6 +379,10 @@ ApplicationWindow {
                 // pop() never removes a stack's last item, and a reader is
                 // always alone in this one.
                 immersive.popCurrentItem()
+                return true
+            }
+            if (failedSection && displayedSection !== failedSection) {
+                goSection(displayedSection)
                 return true
             }
             const stack = stackFor(section)
@@ -573,11 +587,23 @@ ApplicationWindow {
                         id: sectionLoader
                         required property string modelData
                         readonly property string key: modelData
-                        readonly property bool current: shell.section === key
+                        readonly property bool selected: shell.section === key
+                        readonly property bool current: shell.displayedSection === key
+                        // PageStack loads its first page separately. The loader
+                        // itself can succeed even if the initial push failed.
+                        readonly property bool readyToShow: selected && status === Loader.Ready && !!item?.currentItem
+                        onReadyToShowChanged: if (readyToShow) shell.displayedSection = key
+                        function checkPage() {
+                            if (selected && (status === Loader.Error || (status === Loader.Ready && !item?.currentItem)))
+                                shell.failedSection = key
+                        }
+                        onSelectedChanged: if (selected) Qt.callLater(checkPage)
+                        onStatusChanged: if (selected) Qt.callLater(checkPage)
                         anchors.fill: parent
-                        active: shell.visited[key] === true
+                        active: shell.visited[key] === true && shell.failedSection !== key
                         asynchronous: shell.settled
-                        visible: opacity > 0.001
+                        enabled: selected && current
+                        visible: opacity > 0.001 && !shell.failedSection
                         opacity: current ? 1 : 0
                         z: current ? 1 : 0
                         transform: Translate { y: sectionLoader.current ? 0 : 14; Behavior on y { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate } } }
@@ -612,6 +638,11 @@ ApplicationWindow {
                             }
                         }
                     }
+                }
+                StateView {
+                    anchors.fill: parent
+                    error: shell.failedSection ? qsTr("This section couldn’t open.") : ""
+                    onRetry: shell.goSection(shell.failedSection)
                 }
             }
         }

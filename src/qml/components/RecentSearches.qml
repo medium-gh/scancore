@@ -9,9 +9,10 @@ Column {
     signal picked(string text)
 
     // From C++ as a list object, not a JavaScript array.
-    readonly property var items: Array.from(App.settings[key] || [])
+    readonly property var items: App.settings.incognito ? [] : Array.from(App.settings[key] || [])
 
     function remember(text) {
+        if (App.settings.incognito) return
         const t = String(text).trim()
         if (!t || /^https?:\/\//.test(t)) return
         const lower = t.toLowerCase()

@@ -25,12 +25,14 @@ class Plugins : public QObject {
     PluginRef m_plugin{QStringLiteral("lnreader:fixture"), QStringLiteral("fixture"),
                        QStringLiteral(SCANCORE_SOURCE_DIR "/tests/fixtures/plugins/fixture.js")};
     QByteArray m_lastSearch;
+    Headers m_redirectHeaders;
 
 private slots:
     void initTestCase() {
         Database::open(m_dir.filePath(QStringLiteral("test.db")));
         Http::setTestHandler([this](const Request &request) -> std::optional<Response> {
             if (request.url.host() == QLatin1String("music.test")) {
+                m_redirectHeaders = request.headers;
                 Response r;
                 r.status = 200;
                 r.finalUrl = request.url;
@@ -63,11 +65,35 @@ private slots:
             } else if (path == QLatin1String("/hop")) {
                 r.status = 302;
                 r.headers = {{"Location", QUrlQuery(request.url).queryItemValue(QStringLiteral("to"), QUrl::FullyDecoded).toUtf8()}};
+            } else if (path == QLatin1String("/inspect-headers")) {
+                m_redirectHeaders = request.headers;
             } else {
                 r.status = 404;
             }
             return r;
         });
+    }
+
+    void guardedRedirectHeaders() {
+        Request request;
+        request.guard = [](const QUrl &) { return QString(); };
+        request.headers = {{"Authorization", "fixture"}, {"cOoKiE", "session=fixture"},
+                           {"X-Source-Secret", "fixture"}, {"Range", "bytes=0-31"}};
+        const auto follow = [&](const QString &target) {
+            request.url = QUrl(QStringLiteral("https://novels.test/hop"));
+            QUrlQuery query;
+            query.addQueryItem(QStringLiteral("to"), target);
+            request.url.setQuery(query);
+            m_redirectHeaders.clear();
+            QCOMPARE(Http::send(request).status, 200);
+        };
+        follow(QStringLiteral("https://novels.test:443/inspect-headers"));
+        QCOMPARE(m_redirectHeaders, request.headers);
+        const Headers transfer{{"Range", "bytes=0-31"}};
+        follow(QStringLiteral("https://novels.test:8443/inspect-headers"));
+        QCOMPARE(m_redirectHeaders, transfer);
+        follow(QStringLiteral("https://music.test/inspect-headers"));
+        QCOMPARE(m_redirectHeaders, transfer);
     }
 
     // Music plugins (docs/music-plugins.md) run in the same runtime.

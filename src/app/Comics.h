@@ -87,13 +87,13 @@ public:
     // "search" (with `query` and the states of its filters).
     // {items: [...], hasNextPage}
     Q_INVOKABLE sc::Task *browse(const QString &source, const QString &listing, int page,
-                                 const QString &query = QString(), const QVariantList &filters = {});
+                                 const QString &query = QString(), const QVariantList &filters = {}, bool refresh = false);
     // Its search filters as its extension describes them: [{type, name,
     // values, state, filters}] (header, separator, select, text, checkbox,
     // tristate, sort, group).
     Q_INVOKABLE sc::Task *filters(const QString &source);
     // {updates: [...], providers: [...]}
-    Q_INVOKABLE sc::Task *latest(int limit = 40);
+    Q_INVOKABLE sc::Task *latest(int limit = 40, bool refresh = false);
 
     Q_INVOKABLE QString imageReferer(const QString &url) const;
     // The reader's own servers (Settings → Sources → Your servers):

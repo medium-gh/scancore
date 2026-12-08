@@ -10,6 +10,9 @@ Column {
     property string subtitle
     property var items: []
     property bool loading: false
+    property bool refreshable: false
+    property bool refreshing: false
+    property bool cached: false
     property string error: ""
     property string verifyUrl: ""
     // PageLayout's look for this shelf ({style, size, count, subtitles,
@@ -101,6 +104,13 @@ Column {
             anchors.rightMargin: Theme.gutter - 6
             anchors.verticalCenter: parent.verticalCenter
             spacing: 4
+            IconButton {
+                visible: shelf.refreshable
+                enabled: !shelf.refreshing
+                tip: qsTr("Refresh shelf")
+                iconName: "refresh-cw"
+                onClicked: shelf.retry()
+            }
             ScButton {
                 visible: shelf.actionText.length > 0
                 text: shelf.actionText
@@ -121,6 +131,15 @@ Column {
                 onClicked: list.scrollBy(list.width * 0.8)
             }
         }
+    }
+
+    Text {
+        visible: shelf.cached
+        x: Theme.gutter
+        text: qsTr("Showing saved results")
+        font.family: Theme.fontSans
+        font.pixelSize: Theme.textSm
+        color: Theme.textMuted
     }
 
     // Grid: every card at once, wrapped.
@@ -172,8 +191,27 @@ Column {
             rightMargin: Theme.gutter
             spacing: 18
             clip: true
-            model: !shelf.grid && shelf.visible && (!Theme.touch || !shelf.pageView || shelf.rowVisited)
+            readonly property var cards: !shelf.grid && shelf.visible && (!Theme.touch || !shelf.pageView || shelf.rowVisited)
                 ? shelf.shownItems : []
+            // ListView resets its offset when a JS array is replaced. Anchor
+            // refreshes to the first visible card, even if new titles arrived.
+            onCardsChanged: {
+                const stride = shelf.cardWidth + spacing
+                const offset = contentX - originX + leftMargin
+                const previous = Math.floor(offset / stride)
+                const key = model?.[previous]?.id
+                model = cards
+                if (!key || offset <= 1 || !cards.length) return
+                const index = cards.findIndex(card => card.id === key)
+                const distance = (index < 0 ? previous : index) * stride + offset % stride
+                const snapshot = cards
+                Qt.callLater(() => {
+                    if (snapshot !== cards || moving) return
+                    forceLayout()
+                    contentX = originX - leftMargin + Math.min(distance,
+                        Math.max(0, contentWidth + leftMargin + rightMargin - width))
+                })
+            }
             boundsBehavior: Flickable.StopAtBounds
             flickDeceleration: Motion.flickDeceleration
             reuseItems: true

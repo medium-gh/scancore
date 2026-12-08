@@ -28,6 +28,17 @@ SettingsPane {
     SettingsGroup {
         title: qsTr("Chapters and screen")
         SettingRow {
+            iconName: "book-open"
+            title: qsTr("Comic page preloading")
+            description: qsTr("Use less memory or keep more pages ready for fast turns. Next-chapter images wait on metered connections.")
+            Segmented {
+                options: [{ value: "low", label: qsTr("Low") }, { value: "balanced", label: qsTr("Balanced") },
+                          { value: "high", label: qsTr("High") }]
+                value: App.settings.readerPreload || "balanced"
+                onPicked: v => App.setSetting("readerPreload", v)
+            }
+        }
+        SettingRow {
             iconName: "list"
             title: qsTr("Show chapters")
             description: qsTr("On a comic's or novel's page: every chapter in one list, or ten at a time with page numbers.")

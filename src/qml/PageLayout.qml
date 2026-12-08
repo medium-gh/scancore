@@ -76,12 +76,19 @@ QtObject {
         save(page, s)
     }
 
-    function isRemoved(page, key) { return !!(stored(page).removed || {})[key] }
+    function optionalHomeShelf(page, key) {
+        return page === "home" && ["recentDownloads", "offlineReady", "upcoming"].includes(key)
+    }
+    function isRemoved(page, key) {
+        const removed = stored(page).removed || {}
+        return removed[key] === undefined ? optionalHomeShelf(page, key) : removed[key] === true
+    }
 
     function setRemoved(page, key, removed) {
         const s = stored(page)
         s.removed = s.removed || {}
         if (removed) s.removed[key] = true
+        else if (optionalHomeShelf(page, key)) s.removed[key] = false
         else delete s.removed[key]
         if (s.hidden) delete s.hidden[key]
         save(page, s)

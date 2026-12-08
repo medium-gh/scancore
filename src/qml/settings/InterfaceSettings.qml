@@ -435,6 +435,16 @@ SettingsPane {
             }
         }
         SettingRow {
+            visible: Theme.compact && !Theme.glass
+            iconName: "rows-3"
+            title: qsTr("Space above the Home greeting")
+            Segmented {
+                options: [{ value: "compact", label: qsTr("Compact") }, { value: "default", label: qsTr("Balanced") }, { value: "spacious", label: qsTr("Spacious") }]
+                value: App.settings.homeSpacing || "default"
+                onPicked: (v) => App.setSetting("homeSpacing", v)
+            }
+        }
+        SettingRow {
             iconName: "rows-3"
             title: qsTr("Spacing")
             description: qsTr("The room between a page's sections.")

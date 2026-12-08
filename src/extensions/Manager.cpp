@@ -940,6 +940,9 @@ bool Manager::refresh(const QString &url) {
             }
         }
     } catch (const Error &e) {
+        // A failed refresh may already have replaced some package lists
+        // in next. Keep the last complete snapshot across restarts too.
+        next = *current;
         next.error = e.message();
         storeRepo(next, false);
         writing([&](State &s) {

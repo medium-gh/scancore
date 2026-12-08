@@ -2,6 +2,16 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.3.1 — 2026-12-08
+
+Watch native video in a floating Windows player, choose an external player, and adjust the spacing on Home.
+
+- **Windows playback.** Open Picture in picture from the player toolbar or menu. Resize the floating window, pause or skip five seconds, then return to the main player. Under Settings → Anime, choose the Windows video association or a player executable with optional launch arguments.
+- **Home and Browse.** Choose greeting spacing and refresh shelves individually. Source pages retain saved titles when a list refresh times out and can open another enabled anime source with the same search.
+- **Library and backups.** Preview entry and progress counts before restoring a SCANCORE backup. Restore checks database integrity and preserves a copy of the previous library.
+- **Downloads and reading.** Move a queued item to the front. Choose a comic page-preloading profile in Reading settings.
+- **Diagnostics.** Preview a redacted extension report with database and cache checks. Incognito searches stay out of Recent searches.
+
 ## 3.2.2 — 2026-12-07
 
 - **Profile comments and social links.** Leave a comment on a visible profile. Profile owners can remove any comment on their profile. Paste a social profile address to display its platform icon.

@@ -54,6 +54,10 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
+      - name: Check historical SQLite upgrades and interrupted retries
+        if: runner.os == 'Linux'
+        run: python3 tests/schema_upgrade.py
+
       - name: Linux packages
         if: runner.os == 'Linux'
         timeout-minutes: 20
@@ -101,6 +105,10 @@ jobs:
         run: ctest --test-dir build --output-on-failure --parallel 4
         env:
           QT_QPA_PLATFORM: offscreen
+
+      - name: Restore historical libraries using the app
+        if: runner.os == 'Linux'
+        run: python3 tests/backup_roundtrip.py build/bin/scancore
 
       # A test that ends in an exception loses its buffered output; the log
       # file keeps what QTest wrote before it.

@@ -180,6 +180,7 @@ public:
     Q_INVOKABLE void markCrashReportSeen(const QString &file);
     Q_INVOKABLE void removeCrashReport(const QString &file);
     Q_INVOKABLE QString diagnostics() const;
+    Q_INVOKABLE QString sanitizeDiagnostics(const QString &text) const;
     Q_INVOKABLE bool shareText(const QString &text, const QString &subject) const;
     // A comic page as a file of its own, to copy, save or share:
     // {path, suffix, mime}. Its own bytes (a JPEG stays one), or a PNG for
@@ -227,7 +228,7 @@ public:
     Q_INVOKABLE sc::Task *cacheSize();
     Q_INVOKABLE void clearCache();
     Q_INVOKABLE sc::Task *exportBackup(const QUrl &file);
-    Q_INVOKABLE sc::Task *importBackup(const QUrl &file);
+    Q_INVOKABLE sc::Task *importBackup(const QUrl &file, bool previewOnly = false);
 
     void startBackgroundWork();
     void setTrayIcon(QSystemTrayIcon *tray) { m_tray = tray; }

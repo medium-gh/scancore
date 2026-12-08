@@ -53,7 +53,13 @@ Item {
     readonly property var years: [{ value: 0, label: qsTr("Any") }].concat(
         Array.from({ length: 50 }, (_, i) => ({ value: new Date().getFullYear() + 1 - i, label: String(new Date().getFullYear() + 1 - i) })))
 
+    function cancelSearch() {
+        if (sourceTask?.loading) sourceTask.cancel()
+        if (task?.loading) task.cancel()
+    }
+    Component.onDestruction: cancelSearch()
     function run(reset) {
+        cancelSearch()
         if (useSources) {
             task = null
             results = []
@@ -209,6 +215,8 @@ Item {
                 visible: page.useSources
                 found: page.useSources ? page.sourceFound : null
                 itemsKey: "anime"
+                searchTask: page.sourceTask
+                retrySource: key => Anime.searchSources(page.q.trim(), [key])
                 loading: !!page.sourceTask && page.sourceTask.loading
                 canOpen: (key) => true
                 onOpened: (it, cover) => Router.openSeries(it, cover)

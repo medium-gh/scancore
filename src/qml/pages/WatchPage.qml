@@ -156,9 +156,15 @@ Rectangle {
     color: "#000000"
     focus: true
 
-    function load(i) {
+    property bool refreshedStream: false
+    function load(i, recovering = false) {
+        const recoveryPosition = recovering ? (position > 5 ? position : resumeAt) : 0
+        refreshedStream = recovering
         saveProgress(true)
         playbackGeneration++
+        if (videosTask?.loading) videosTask.cancel()
+        if (resolveTask?.loading) resolveTask.cancel()
+        for (const task of hosterTasks) if (task?.loading) task.cancel()
         pickedHosterTask = null
         nextCountdown.stop()
         index = i
@@ -168,7 +174,7 @@ Rectangle {
         unsupported = false
         skipTask = null
         const p = Library.progressMap(series.id)[episodes[i].key]
-        resumeAt = p && !p.completed && p.position ? (p.position.seconds || 0) : 0
+        resumeAt = recoveryPosition || (p && !p.completed && p.position ? (p.position.seconds || 0) : 0)
         currentUrl = ""
         currentId = ""
         currentVideo = ({})
@@ -222,6 +228,10 @@ Rectangle {
     }
     // However the player is closed (Back, Esc, the arrow), leave full screen.
     Component.onDestruction: {
+        playbackGeneration++
+        if (videosTask?.loading) videosTask.cancel()
+        if (resolveTask?.loading) resolveTask.cancel()
+        for (const task of hosterTasks) if (task?.loading) task.cancel()
         App.keepAwake("watch", false)
         Activity.setMedia("")
         Presence.clear()
@@ -319,7 +329,7 @@ Rectangle {
         playError = ""
         // Jellyfin: where the server says the episode was left (in another
         // of its apps, say), unless it already plays here.
-        if (position <= 5 && (stream.video.resume || 0) > 5) resumeAt = stream.video.resume
+        if (position <= 5 && !refreshedStream && (stream.video.resume || 0) > 5) resumeAt = stream.video.resume
         App.setSetting("animeHoster", stream.hoster || "")
         // Only the video that plays asks for its final address.
         if (stream.video.initialized === false || !stream.url) {
@@ -331,7 +341,9 @@ Rectangle {
                 watch.currentVideo = v
                 watch.currentUrl = v.url
             })
-            task.failed.connect((error) => { if (watch.resolveTask === task) watch.videoFailed(error, task.status) })
+            task.failed.connect((error) => {
+                if (task.status !== 499 && watch.resolveTask === task) watch.videoFailed(error, task.status)
+            })
         } else {
             resolveTask = null
             currentVideo = stream.video
@@ -372,7 +384,14 @@ Rectangle {
     // The video would not play: the next one does, if there is one. After
     // the extension host restarted, the episode's videos are asked again.
     function videoFailed(message, status) {
-        if (status === 410) return load(index)
+        if (position > 5) resumeAt = position
+        // A handle can expire after a host restart, or a signed URL during
+        // playback. Refresh at most once per episode before trying alternatives.
+        if (!offline && provider.source && !refreshedStream &&
+                (status === 410 || status === 403 || status === 401 || (position > 5 && currentUrl))) {
+            Router.toast(qsTr("Refreshing the stream…"), "info")
+            return load(index, true)
+        }
         const failed = Object.assign({}, failedIds)
         failed[currentId] = true
         failedIds = failed
@@ -467,6 +486,9 @@ Rectangle {
                                : { text: qsTr("Cast to a TV"), icon: "cast", run: () => castPicker.open() })
         if (canOpenOutside)
             items.push({ text: qsTr("Open in another app"), icon: "external-link", run: () => openOutside(outsidePlayers[0]) })
+        if (App.platform === "windows" && nativeStream && player.item?.togglePictureInPicture)
+            items.push({ text: player.item.pictureInPicture ? qsTr("Return video to player") : qsTr("Picture in picture"),
+                         icon: "minimize", run: () => player.item.togglePictureInPicture() })
         if (media.anilistId)
             items.push({ text: Party.active ? qsTr("Watch party (%1)").arg(Party.code) : qsTr("Watch together"), icon: "users", run: () => partyPanel.open() })
         if (media.anilistId)
@@ -821,10 +843,15 @@ Rectangle {
                   : watch.currentUrl.length === 0 || Anime.playerEngine === "" ? ""
                   : watch.systemView ? "../components/WebPlayerSystem.qml" : "../components/WebPlayer.qml"
             onLoaded: {
-                item.url = Qt.binding(() => watch.currentUrl)
-                if (!watch.nativeStream) return
+                if (!watch.nativeStream) {
+                    item.url = Qt.binding(() => watch.currentUrl)
+                    return
+                }
+                item.seriesId = Qt.binding(() => watch.series.id || "")
                 item.video = Qt.binding(() => watch.currentVideo)
+                item.sourceKey = Qt.binding(() => watch.provider.source || "")
                 item.startAt = Qt.binding(() => watch.resumeAt > 5 ? watch.resumeAt : 0)
+                item.url = Qt.binding(() => watch.currentUrl)
                 item.chromeShown = Qt.binding(() => watch.chromeShown)
                 item.alternatives = Qt.binding(() => watch.alternatives)
                 item.hasPrev = Qt.binding(() => watch.hasPrev)
@@ -1188,6 +1215,13 @@ Rectangle {
                     onClicked: watchFrom.start(watch.media, false)
                 }
                 // On in a window of its own (a second screen).
+                IconButton {
+                    visible: App.platform === "windows" && watch.nativeStream && !!player.item?.togglePictureInPicture
+                    iconName: "minimize"
+                    iconColor: "white"
+                    tip: player.item?.pictureInPicture ? qsTr("Return video to player") : qsTr("Picture in picture")
+                    onClicked: player.item.togglePictureInPicture()
+                }
                 IconButton {
                     visible: Router.windows && !(Window.window && Window.window.isPageWindow === true)
                     iconName: "columns-2"

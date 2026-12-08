@@ -1,6 +1,7 @@
 #include "Extensions.h"
 
 #include "App.h"
+#include "CrashLog.h"
 #include "core/Http.h"
 #include "extensions/ExtensionSource.h"
 #ifdef SCANCORE_HAVE_ANDROID_HOST
@@ -28,6 +29,7 @@
 #include <QProcess>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <QStorageInfo>
 #include <QSysInfo>
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -471,6 +473,18 @@ Task *Extensions::diagnostics() {
                 out.insert(QStringLiteral("hostError"), QString::fromUtf8(e.what()));
             }
         }
+        try {
+            out.insert("database", Database::scalar(QStringLiteral("PRAGMA quick_check(1)")).toString() == "ok"
+                                      ? QStringLiteral("ok") : QStringLiteral("error"));
+            out.insert("schema", Database::scalar(QStringLiteral("PRAGMA user_version")));
+        } catch (const Error &) {
+            out.insert("database", QStringLiteral("error"));
+        }
+        const QFileInfo cache(QStandardPaths::writableLocation(QStandardPaths::CacheLocation));
+        const QStorageInfo volume(cache.absoluteFilePath());
+        out.insert("cacheWritable", cache.isDir() && cache.isWritable());
+        if (volume.isValid() && volume.isReady())
+            out.insert("cacheFreeMiB", volume.bytesAvailable() / (1024 * 1024));
         // The last lines of the host's log (it can be long).
         QFile log(logPath);
         if (log.open(QIODevice::ReadOnly)) {
@@ -479,7 +493,9 @@ Task *Extensions::diagnostics() {
             auto lines = QString::fromUtf8(log.readAll()).split(QLatin1Char('\n'));
             if (lines.size() > 120)
                 lines = lines.mid(lines.size() - 120);
-            out.insert(QStringLiteral("log"), lines.join(QLatin1Char('\n')).trimmed());
+            // Seeking into a long file can start in the middle of a secret.
+            if (log.size() > 64 * 1024 && !lines.isEmpty()) lines.removeFirst();
+            out.insert(QStringLiteral("log"), crashlog::sanitize(lines.join(QLatin1Char('\n')).trimmed()));
         }
         return out;
     });

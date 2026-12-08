@@ -9,15 +9,71 @@ Item {
 
     property var historyTask: Library.continueItems("", 24)
     property var libraryTask: Library.entries("")
-    // A section removed in Edit page loads nothing.
-    readonly property bool comicsOn: { App.dependOn(PageLayout.revision); return !PageLayout.isRemoved("home", "comics") }
-    readonly property bool animeOn: { App.dependOn(PageLayout.revision); return !PageLayout.isRemoved("home", "anime") }
-    readonly property bool novelsOn: { App.dependOn(PageLayout.revision); return !PageLayout.isRemoved("home", "novels") }
+    function sectionEnabled(key) {
+        return !PageLayout.isHidden("home", key) && !PageLayout.isRemoved("home", key)
+    }
+    // A retry must still respect later layout changes. A reorder alone should
+    // neither start a new request nor discard a shelf's current results.
+    component HomeRequest: QtObject {
+        required property string sectionKey
+        required property var fetch
+        readonly property bool active: page.sectionEnabled(sectionKey)
+        property var task: null
+        property var lastResult: null
+        readonly property var result: task?.ok ? task.result : (task?.partial || lastResult)
+        readonly property bool waiting: !!task?.loading && !result
+        readonly property bool stale: !!result && (task?.status >= 400 || !!task?.error || result.stale === true)
+        readonly property string failure: !result && task?.done ? task.error : ""
+        function reload(force = true) {
+            if (active && !task?.loading) {
+                lastResult = result
+                task = fetch(force)
+            }
+        }
+        function sync() {
+            if (!active) {
+                if (task?.loading) task.cancel()
+                task = null
+                lastResult = null
+            } else if (!task) {
+                reload(false)
+            }
+        }
+        onActiveChanged: Qt.callLater(sync)
+        Component.onCompleted: sync()
+        Component.onDestruction: if (task?.loading) task.cancel()
+    }
+    HomeRequest { id: latest; sectionKey: "comics"; fetch: force => Comics.latest(30, force) }
+    HomeRequest { id: trending; sectionKey: "anime"; fetch: force => Anime.trending(force) }
+    HomeRequest { id: novels; sectionKey: "novels"; fetch: force => Novels.discover(force) }
+    HomeRequest { id: recentDownloads; sectionKey: "recentDownloads"; fetch: () => Downloads.savedSeries(true) }
+    HomeRequest { id: offlineReady; sectionKey: "offlineReady"; fetch: () => Downloads.savedSeries(false) }
+    HomeRequest { id: upcoming; sectionKey: "upcoming"; fetch: () => Upkeep.radar(14) }
+    Connections {
+        target: Downloads
+        function onChanged() { downloadRefresh.restart() }
+        function onMihonLinked() { downloadRefresh.restart() }
+    }
+    Timer {
+        id: downloadRefresh
+        interval: 250
+        onTriggered: { recentDownloads.reload(); offlineReady.reload() }
+    }
+    function refreshHome() {
+        refresh.restart()
+        latest.reload()
+        trending.reload()
+        novels.reload()
+        recentDownloads.reload()
+        offlineReady.reload()
+        upcoming.reload()
+        for (let i = 0; i < extraShelves.count; ++i) extraShelves.itemAt(i)?.reload()
+    }
     // Only a change to the added shelves rebuilds them (not moving one).
     readonly property string extrasJson: { App.dependOn(PageLayout.revision); return JSON.stringify(PageLayout.extras("home")) }
-    property var latestTask: comicsOn ? Comics.latest(30) : null
-    property var animeTask: animeOn ? Anime.home() : null
-    property var novelsTask: novelsOn ? Novels.discover() : null
+    readonly property var latestTask: latest.task
+    readonly property var animeTask: trending.task
+    readonly property var novelsTask: novels.task
 
     // The last results, kept while a refresh runs.
     property var history: []
@@ -47,17 +103,20 @@ Item {
         onTriggered: {
             page.historyTask = Library.continueItems("", 24)
             page.libraryTask = Library.entries("")
-            Story.refreshCards()
+            if (page.storyEnabled) Story.refreshCards()
         }
     }
 
     ReadFromDialog { id: storyReadFrom }
-    Component.onCompleted: Story.refreshCards()
+    readonly property bool storyEnabled: sectionEnabled("story")
+    onStoryEnabledChanged: if (storyEnabled) Story.refreshCards()
 
     // Edit page: arrange the sections (PageLayout).
     property bool editing: false
+    readonly property int greetingSpace: App.settings.homeSpacing === "compact" ? 12
+        : App.settings.homeSpacing === "spacious" ? 44 : Theme.sectionGap
     readonly property bool inlineEdit: Theme.compact && !Theme.glass && !editing
-        && !PageLayout.isHidden("home", "greeting") && !PageLayout.isRemoved("home", "greeting")
+        && sectionEnabled("greeting")
         && PageLayout.order("home", layout.declared)[0] === "greeting"
     PageArranger {
         id: layout
@@ -65,7 +124,7 @@ Item {
         column: column
         editing: page.editing
         removable: true
-        defaults: ["greeting", "resume", "continue", "story", "updates", "comics", "anime", "novels"]
+        defaults: ["greeting", "resume", "continue", "story", "updates", "comics", "anime", "novels", "recentDownloads", "offlineReady", "upcoming"]
     }
 
     // The time of day's, or the reader's own words (Settings → Interface).
@@ -82,10 +141,26 @@ Item {
         id: flick
         anchors.fill: parent
         contentHeight: column.height + 60
+        boundsBehavior: Theme.touch && !page.editing ? Flickable.DragOverBounds : Flickable.StopAtBounds
+        property bool pullReady: false
+        onVerticalOvershootChanged: if (dragging) pullReady = verticalOvershoot < -64
+        onDragEnded: {
+            if (pullReady) page.refreshHome()
+            pullReady = false
+        }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: -height - 8
+            visible: flick.dragging && flick.verticalOvershoot < -12
+            text: flick.pullReady ? qsTr("Release to refresh") : qsTr("Pull to refresh")
+            font.family: Theme.fontSans
+            color: Theme.textMuted
+        }
 
         Column {
             id: column
             width: parent.width
+            topPadding: page.inlineEdit ? page.greetingSpace : 0
             spacing: Theme.sectionGap
 
             // Edit page, at the top right whatever comes first.
@@ -382,10 +457,13 @@ Item {
                     title: qsTr("Latest comic chapters")
                     actionText: qsTr("More")
                     onAction: Router.go("comics")
-                    items: page.latestTask && page.latestTask.ok ? page.latestTask.result.updates : []
-                    loading: page.latestTask ? page.latestTask.loading : false
-                    error: page.latestTask && !page.latestTask.loading ? page.latestTask.error : ""
-                    onRetry: page.latestTask = Comics.latest(30)
+                    items: latest.result?.updates || []
+                    loading: latest.waiting
+                    error: latest.failure
+                    refreshable: true
+                    refreshing: !!latest.task?.loading
+                    cached: latest.stale
+                    onRetry: latest.reload()
                     subtitleFor: (it) => (it.chapterTitle || "") + (it.publishedAt ? " · " + App.relativeTime(it.publishedAt) : "")
                     onOpened: (it, cover) => Router.openSeries(it, cover)
                 }
@@ -399,10 +477,13 @@ Item {
                     title: qsTr("Trending anime")
                     actionText: qsTr("Browse")
                     onAction: Router.go("anime")
-                    items: page.animeTask && page.animeTask.ok ? page.animeTask.result.trending : []
-                    loading: page.animeTask ? page.animeTask.loading : false
-                    error: page.animeTask && !page.animeTask.loading ? page.animeTask.error : ""
-                    onRetry: page.animeTask = Anime.home()
+                    items: trending.result?.trending || []
+                    loading: trending.waiting
+                    error: trending.failure
+                    refreshable: true
+                    refreshing: !!trending.task?.loading
+                    cached: trending.stale
+                    onRetry: trending.reload()
                     subtitleFor: (it) => [it.format, it.year].filter(Boolean).join(" · ")
                     onOpened: (it, cover) => Router.openSeries(it, cover)
                 }
@@ -417,28 +498,86 @@ Item {
                     width: parent.width
                     spacing: Theme.sectionGap
                     Repeater {
-                        model: page.novelsTask && page.novelsTask.ok ? page.novelsTask.result.shelves.slice(0, 2) : []
+                        model: novels.result?.shelves.slice(0, 2) || []
                         delegate: Shelf {
                             required property var modelData
                             title: modelData.title + qsTr(" novels")
                             subtitle: modelData.source
                             items: modelData.books
+                            refreshable: true
+                            refreshing: !!novels.task?.loading
+                            cached: novels.stale
+                            onRetry: novels.reload()
                             subtitleFor: (it) => it.author || it.genres.slice(0, 2).join(", ")
                             onOpened: (it, cover) => Router.openSeries(it, cover)
                         }
                     }
                     Shelf {
-                        visible: page.novelsTask && (page.novelsTask.loading || page.novelsTask.error.length > 0)
+                        visible: novels.waiting || novels.failure.length > 0
                         title: qsTr("Novels")
-                        loading: page.novelsTask ? page.novelsTask.loading : false
-                        error: page.novelsTask && !page.novelsTask.loading ? page.novelsTask.error : ""
-                        onRetry: page.novelsTask = Novels.discover()
+                        loading: novels.waiting
+                        error: novels.failure
+                        onRetry: novels.reload()
                     }
+                }
+            }
+
+            PageSection {
+                arranger: layout
+                key: "recentDownloads"
+                label: qsTr("Recently downloaded")
+                Shelf {
+                    title: qsTr("Recently downloaded")
+                    items: recentDownloads.result || []
+                    loading: recentDownloads.waiting
+                    error: recentDownloads.failure
+                    onRetry: recentDownloads.reload()
+                    actionText: qsTr("Downloads")
+                    onAction: Router.go("downloads")
+                    onOpened: (it, cover) => Router.openSeries(it, cover)
+                }
+            }
+            PageSection {
+                arranger: layout
+                key: "offlineReady"
+                label: qsTr("Available offline")
+                Shelf {
+                    title: qsTr("Available offline")
+                    items: offlineReady.result || []
+                    loading: offlineReady.waiting
+                    error: offlineReady.failure
+                    onRetry: offlineReady.reload()
+                    subtitleFor: it => qsTr("%1 saved").arg(it.savedUnits)
+                    onOpened: (it, cover) => Router.openSeries(it, cover)
+                }
+            }
+            PageSection {
+                arranger: layout
+                key: "upcoming"
+                label: qsTr("Upcoming releases")
+                Shelf {
+                    title: qsTr("Upcoming releases")
+                    items: {
+                        let releases = []
+                        for (const day of upcoming.result || []) {
+                            releases = releases.concat(day.items)
+                            if (releases.length >= 24) break
+                        }
+                        return releases.slice(0, 24)
+                    }
+                    loading: upcoming.waiting
+                    error: upcoming.failure
+                    onRetry: upcoming.reload()
+                    actionText: qsTr("Calendar")
+                    onAction: Router.push("pages/Upcoming.qml", {})
+                    subtitleFor: it => Qt.formatDate(new Date(it.at * 1000), "ddd, d MMM")
+                    onOpened: (it, cover) => Router.openSeries(it.media === "anime" ? it : Library.seriesRow(it.seriesId), cover)
                 }
             }
 
             // Shelves of an extension's own listings, added in Edit page.
             Repeater {
+                id: extraShelves
                 model: JSON.parse(page.extrasJson)
                 PageSection {
                     id: extraSection
@@ -447,16 +586,25 @@ Item {
                     key: modelData.key
                     label: modelData.label
                     readonly property var service: modelData.media === "anime" ? Anime : modelData.media === "novel" ? Novels : Comics
-                    property var task: service.browse(modelData.source, modelData.listing, 1)
+                    readonly property var task: listingRequest.task
+                    function reload() { listingRequest.reload() }
+                    HomeRequest {
+                        id: listingRequest
+                        sectionKey: extraSection.key
+                        fetch: force => extraSection.service.browse(extraSection.modelData.source, extraSection.modelData.listing, 1, "", [], force)
+                    }
                     Shelf {
                         title: extraSection.modelData.label
-                        items: extraSection.task && extraSection.task.ok ? extraSection.task.result.items : []
-                        loading: extraSection.task ? extraSection.task.loading : false
-                        error: extraSection.task && !extraSection.task.loading ? extraSection.task.error : ""
+                        items: listingRequest.result?.items || []
+                        loading: listingRequest.waiting
+                        error: listingRequest.failure
+                        refreshable: true
+                        refreshing: !!listingRequest.task?.loading
+                        cached: listingRequest.stale
                         verifyUrl: extraSection.task && !extraSection.task.loading ? extraSection.task.verifyUrl : ""
                         actionText: qsTr("More")
                         onAction: Router.openSource(extraSection.modelData.source)
-                        onRetry: extraSection.task = extraSection.service.browse(extraSection.modelData.source, extraSection.modelData.listing, 1)
+                        onRetry: listingRequest.reload()
                         onOpened: (it, cover) => Router.openSeries(it, cover)
                     }
                 }

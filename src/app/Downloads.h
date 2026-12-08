@@ -34,6 +34,7 @@ public:
     // check while it is closed); false when nothing could be kept.
     static bool queue(const QVariantMap &series, const QVariantList &units);
     Q_INVOKABLE sc::Task *items();
+    Q_INVOKABLE sc::Task *savedSeries(bool recentlyDownloaded);
     Q_INVOKABLE QVariantMap states(const QString &seriesId) const;
     Q_INVOKABLE void remove(int id);
     Q_INVOKABLE void removeUnit(const QString &seriesId, const QString &unitKey);
@@ -41,6 +42,7 @@ public:
     // the files stay.
     Q_INVOKABLE void unlinkSeries(const QString &seriesId);
     Q_INVOKABLE void retry(int id);
+    Q_INVOKABLE void downloadNext(int id);
     Q_INVOKABLE void retryFailed();
     Q_INVOKABLE void clearFinished();
     Q_INVOKABLE QString folder() const;

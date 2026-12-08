@@ -11,18 +11,21 @@ Dialog {
     property string file: ""
     property bool afterCrash: false
     property var reports: []
-    readonly property string text: file ? App.crashReport(file) : ""
+    property string diagnosticsPreview: ""
+    readonly property string text: file ? App.crashReport(file) : diagnosticsPreview
 
     function showLatest() {
         const unseen = App.unseenCrashReports()
         if (unseen.length === 0) return
         unseen.forEach(f => App.markCrashReportSeen(f))
         afterCrash = true
+        diagnosticsPreview = ""
         file = unseen[0]
         open()
     }
     function showAll() {
         afterCrash = false
+        diagnosticsPreview = ""
         file = ""
         reports = App.crashReports()
         open()
@@ -52,7 +55,8 @@ Dialog {
         spacing: 14
         Text {
             width: parent.width
-            text: dialog.afterCrash ? qsTr("SCANCORE closed unexpectedly") : dialog.file ? qsTr("Crash report") : qsTr("Crash reports and diagnostics")
+            text: dialog.afterCrash ? qsTr("SCANCORE closed unexpectedly") : dialog.file ? qsTr("Crash report")
+                : dialog.diagnosticsPreview ? qsTr("Diagnostics") : qsTr("Crash reports and diagnostics")
             color: Theme.text
             font.family: Theme.fontDisplay
             font.pixelSize: Theme.textLg
@@ -61,7 +65,7 @@ Dialog {
         }
         Text {
             width: parent.width
-            text: dialog.file ? qsTr("Sending this report to the developer helps fix it. It holds the app's version, your system, where it stopped and the app's recent log: no library, history or account details.")
+            text: dialog.text ? qsTr("Review the text below before sharing it.")
                 : qsTr("Reports from times SCANCORE closed unexpectedly. Diagnostics hold the app's recent log, for problems that are not crashes.")
             color: Theme.textMuted
             font.family: Theme.fontSans
@@ -70,7 +74,7 @@ Dialog {
         }
         // One report.
         Rectangle {
-            visible: dialog.file !== ""
+            visible: dialog.text !== ""
             width: parent.width
             height: Math.min(260, reportText.implicitHeight + 20)
             radius: Theme.radiusMd
@@ -86,6 +90,7 @@ Dialog {
                     id: reportText
                     width: parent.width
                     text: dialog.text
+                    textFormat: Text.PlainText
                     color: Theme.textMuted
                     font.family: Theme.fontMono
                     font.pixelSize: Theme.textXs
@@ -95,7 +100,7 @@ Dialog {
         }
         // The list.
         Column {
-            visible: dialog.file === ""
+            visible: dialog.text === ""
             width: parent.width
             spacing: 6
             Repeater {
@@ -133,11 +138,11 @@ Dialog {
                 onClicked: App.openUrl(App.reportIssueUrl(dialog.text))
             }
             ScButton {
-                visible: dialog.file !== ""
+                visible: dialog.text !== ""
                 text: App.platform === "android" ? qsTr("Share") : qsTr("Copy")
                 iconName: App.platform === "android" ? "external-link" : "copy"
                 variant: "primary"
-                onClicked: dialog.send(dialog.text, qsTr("SCANCORE crash report"))
+                onClicked: dialog.send(dialog.text, dialog.file ? qsTr("SCANCORE crash report") : qsTr("SCANCORE diagnostics"))
             }
             ScButton {
                 visible: dialog.file !== "" && !dialog.afterCrash
@@ -147,10 +152,10 @@ Dialog {
                 onClicked: { App.removeCrashReport(dialog.file); dialog.showAll() }
             }
             ScButton {
-                visible: dialog.file === ""
-                text: qsTr("Copy diagnostics")
-                iconName: "copy"
-                onClicked: dialog.send(App.diagnostics(), qsTr("SCANCORE diagnostics"))
+                visible: dialog.text === ""
+                text: qsTr("View diagnostics")
+                iconName: "file-text"
+                onClicked: dialog.diagnosticsPreview = App.diagnostics()
             }
         }
     }

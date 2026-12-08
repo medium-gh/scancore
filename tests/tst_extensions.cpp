@@ -810,6 +810,15 @@ private slots:
         Manager::reload();
         QVERIFY(!Manager::refresh(url));
 
+        m_server->serve("multi/repo.json", "invalid manifest");
+        QVERIFY_THROWS_EXCEPTION(Error, Manager::refresh(url));
+        Manager::reload();
+        QCOMPARE(Manager::available(Kind::CloudStream).size(), 3);
+        QVERIFY(!Manager::repositoryStatus().last().error.isEmpty());
+        m_server->serve("multi/repo.json", fixture("multi/repo.json"));
+        Manager::refresh(url);
+        QVERIFY(Manager::repositoryStatus().last().error.isEmpty());
+
         m_server->serve("multi/lists/two.json", "[");
         QVERIFY(Manager::refresh(url));
         QCOMPARE(Manager::available(Kind::CloudStream).size(), 3);
@@ -823,6 +832,7 @@ private slots:
         m_server->serve("multi/repo.json", fixture("multi/empty.json"));
         QVERIFY(Manager::refresh(url));
         QVERIFY(Manager::available(Kind::CloudStream).isEmpty());
+        QVERIFY(Manager::repositoryStatus().last().error.isEmpty());
         QVERIFY(!Manager::refresh(url));
         Manager::removeRepository(url);
     }

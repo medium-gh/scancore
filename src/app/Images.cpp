@@ -900,6 +900,8 @@ void PanelImage::start(bool keep) {
                        source = m_source, referer = m_referer, preload = m_preload, zoomed = m_zoom > 1.01, crop = m_cropBorders,
                        filter = m_filter, half = m_half, panelOrder = m_panelOrder]() mutable {
         CancelScope scope(cancel);
+        if (cancel->load())
+            return;
         QList<QImage> tiles;
         QList<QImage> frames;
         QList<int> delays;
@@ -1080,7 +1082,7 @@ void PanelImage::start(bool keep) {
                 self->checkSize();
             },
             Qt::QueuedConnection);
-    });
+    }, m_preload ? -1 : 0);
 }
 
 QSGNode *PanelImage::updatePaintNode(QSGNode *old, UpdatePaintNodeData *) {

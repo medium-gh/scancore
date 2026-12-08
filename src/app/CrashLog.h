@@ -25,6 +25,7 @@ void markSeen(const QString &file);
 void remove(const QString &file);
 // Version, system and the recent log, for problems that are not crashes.
 QString diagnostics();
+QString sanitize(QString text);
 
 // Hangs: when the interface's thread has not come back to its event loop
 // for 8 s while the app is in use, a report ("…-hang.txt", offered like a

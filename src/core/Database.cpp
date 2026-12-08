@@ -252,6 +252,11 @@ const char *const kMigrations[] = {
     R"(
     ALTER TABLE units ADD COLUMN removed INTEGER NOT NULL DEFAULT 0;
     )",
+    // 14: queue order is independent of the download date.
+    R"(
+    ALTER TABLE downloads ADD COLUMN priority INTEGER NOT NULL DEFAULT 0;
+    CREATE INDEX downloads_queue ON downloads(status, priority DESC, created_at, id);
+    )",
 };
 
 // Each thread's own connection, named once per thread and closed when the
@@ -319,11 +324,14 @@ void Database::open(const QString &path) {
     g_path = path;
     auto db = connection();
     QSqlQuery query(db);
-    query.exec(QStringLiteral("PRAGMA user_version"));
-    int version = query.next() ? query.value(0).toInt() : 0;
+    if (!query.exec(QStringLiteral("PRAGMA user_version")) || !query.next())
+        throw Error(QStringLiteral("Could not read the library schema version: %1").arg(query.lastError().text()));
+    int version = query.value(0).toInt();
+    query.finish();
     const int target = int(std::size(kMigrations));
     for (; version < target; ++version) {
-        db.transaction();
+        if (!db.transaction())
+            throw Error(QStringLiteral("Could not begin the library upgrade: %1").arg(db.lastError().text()));
         for (const auto &statement : QString::fromUtf8(kMigrations[version]).split(QLatin1Char(';'))) {
             if (statement.trimmed().isEmpty())
                 continue;
@@ -333,8 +341,12 @@ void Database::open(const QString &path) {
                 throw Error(QStringLiteral("Database upgrade failed: %1").arg(step.lastError().text()));
             }
         }
-        QSqlQuery(db).exec(QStringLiteral("PRAGMA user_version = %1").arg(version + 1));
-        db.commit();
+        QSqlQuery stamp(db);
+        if (!stamp.exec(QStringLiteral("PRAGMA user_version = %1").arg(version + 1)) || !db.commit()) {
+            const auto error = stamp.lastError().isValid() ? stamp.lastError().text() : db.lastError().text();
+            db.rollback();
+            throw Error(QStringLiteral("Could not finish the library upgrade: %1").arg(error));
+        }
     }
     // The library holds sign-ins (trackers, servers): this user's alone.
     for (const auto *suffix : {"", "-wal", "-shm"})

@@ -13,6 +13,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <QStandardPaths>
 #include <QSysInfo>
 
@@ -22,7 +23,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <exception>
-#include <string>
 #include <thread>
 
 #ifdef Q_OS_WIN
@@ -101,7 +101,29 @@ void ringCopy(Out &&out, bool locking) {
         g_ringLock.clear(std::memory_order_release);
 }
 
+// Sanitize before the ring can truncate a line and lose the field name.
+// Apply the same rules to older reports when opening them for sharing.
+QString redacted(QString text) {
+    static const QRegularExpression headers(QStringLiteral(
+        R"((?i)\b((?:proxy-)?authorization|(?:set-)?cookie|x-api-key|x-auth-token)["']?[ \t]*[:=][ \t]*[^\r\n]*)"));
+    static const QRegularExpression secrets(QStringLiteral(
+        R"((?i)\b(access[_-]?token|refresh[_-]?token|id[_-]?token|token|api[_-]?key|password|client_secret|signature|session[_-]?id)["']?[ \t]*[:=][ \t]*[^\r\n]*)"));
+    static const QRegularExpression credentials(QStringLiteral(R"((?i)\b(bearer|basic)[ \t]+[a-z0-9._~+/=-]{8,})"));
+    static const QRegularExpression urlUser(QStringLiteral(R"((?i)(https?://)[^/\s?#@]+@)"));
+    static const QRegularExpression query(QStringLiteral(R"((?i)(https?://[^\s?#]+)[?#][^\s]*)"));
+    static const QRegularExpression email(QStringLiteral(R"([\w.%+-]+@[\w.-]+\.[a-zA-Z]{2,})"));
+    static const QRegularExpression profile(QStringLiteral(R"((?i)([/\\](?:users|home)[/\\])[^/\\\r\n]+)"));
+    return text.replace(headers, QStringLiteral("\\1: [redacted]"))
+        .replace(secrets, QStringLiteral("\\1=[redacted]"))
+        .replace(credentials, QStringLiteral("\\1 [redacted]"))
+        .replace(urlUser, QStringLiteral("\\1"))
+        .replace(query, QStringLiteral("\\1?[redacted]"))
+        .replace(email, QStringLiteral("[email]"))
+        .replace(profile, QStringLiteral("\\1[user]"));
+}
+
 void onMessage(QtMsgType type, const QMessageLogContext &context, const QString &message) {
+    const auto safe = redacted(message);
     static const char *const levels[] = {"D", "W", "C", "F", "I"};
     QByteArray line = QTime::currentTime().toString(QStringLiteral("HH:mm:ss.zzz")).toLatin1();
     line += ' ';
@@ -111,7 +133,7 @@ void onMessage(QtMsgType type, const QMessageLogContext &context, const QString 
         line += context.category;
         line += ": ";
     }
-    line += message.toUtf8();
+    line += safe.toUtf8();
     if (type != QtDebugMsg && type != QtInfoMsg && context.file) {
         line += " (";
         line += QFileInfo(QString::fromUtf8(context.file)).fileName().toUtf8();
@@ -132,9 +154,9 @@ void onMessage(QtMsgType type, const QMessageLogContext &context, const QString 
         std::fflush(copy);
     }
     if (type == QtFatalMsg)
-        qstrncpy(g_reason, message.toUtf8().constData(), sizeof g_reason);
+        qstrncpy(g_reason, safe.toUtf8().constData(), sizeof g_reason);
     if (g_previous)
-        g_previous(type, context, message);
+        g_previous(type, context, safe);
 }
 
 // ---------------------------------------------------------------- writing
@@ -442,7 +464,8 @@ void onTerminate() {
         try {
             std::rethrow_exception(current);
         } catch (const std::exception &e) {
-            qstrncpy(g_reason, (std::string("Uncaught exception: ") + e.what()).c_str(), sizeof g_reason);
+            const auto message = QStringLiteral("Uncaught exception: ") + QString::fromUtf8(e.what());
+            qstrncpy(g_reason, redacted(message).toUtf8().constData(), sizeof g_reason);
         } catch (...) {
             qstrncpy(g_reason, "Uncaught exception of an unknown type", sizeof g_reason);
         }
@@ -841,7 +864,7 @@ QVariantList reports() {
                     summary += (summary.isEmpty() ? QString() : QStringLiteral(" · ")) + line.section(QLatin1String(": "), 1);
         out.append(QVariantMap{{"file", file.fileName()},
                                {"when", file.lastModified().toSecsSinceEpoch()},
-                               {"summary", summary},
+                               {"summary", redacted(summary)},
                                {"seen", seen.contains(file.fileName())}});
     }
     return out;
@@ -851,7 +874,7 @@ QString read(const QString &file) {
     if (file.contains(QLatin1Char('/')) || file.contains(QLatin1Char('\\')))
         return {};
     QFile f(folder() + QLatin1Char('/') + file);
-    return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()) : QString();
+    return f.open(QIODevice::ReadOnly) ? redacted(QString::fromUtf8(f.readAll())) : QString();
 }
 
 QStringList unseen() {
@@ -883,5 +906,7 @@ QString diagnostics() {
     return QString::fromUtf8(g_header).replace(QLatin1String("crash report"), QLatin1String("diagnostics")) +
            QStringLiteral("Now: %1\n\nRecent log:\n").arg(QDateTime::currentDateTime().toString(Qt::ISODate)) + QString::fromUtf8(log);
 }
+
+QString sanitize(QString text) { return redacted(std::move(text)); }
 
 } // namespace sc::crashlog

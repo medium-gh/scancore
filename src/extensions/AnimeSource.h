@@ -83,6 +83,7 @@ public:
     QJsonArray hosters(const QString &episodeUrl, const QString &name = {});
     QJsonArray hosterVideos(const QString &hosterId);
     QJsonObject resolveVideo(const QString &videoId);
+    QJsonArray videoThumbnails(const QString &videoId);
     QJsonArray filters();
     QJsonArray preferences();
     void setPreference(const QString &key, const QJsonValue &value);

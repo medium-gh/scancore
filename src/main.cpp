@@ -81,6 +81,8 @@
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QStandardPaths>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QTimer>
 #include <QUuid>
 
@@ -135,6 +137,37 @@ public:
 #endif
 
 #ifdef Q_OS_ANDROID
+// Android can replace a visible surface without changing application state.
+// Schedule one repaint after exposure, once Qt has processed the event.
+class AndroidSurfaceEvents final : public QObject {
+public:
+    using QObject::QObject;
+    quint64 generation = 0;
+    bool eventFilter(QObject *object, QEvent *event) override {
+        const auto type = event->type();
+        if (type != QEvent::Expose && type != QEvent::PlatformSurface)
+            return false;
+        auto *window = qobject_cast<QQuickWindow *>(object);
+        if (!window || window->parent())
+            return false;
+        if (type == QEvent::PlatformSurface) {
+            const auto change = static_cast<QPlatformSurfaceEvent *>(event)->surfaceEventType();
+            qDebug() << "Android surface" << change << "generation" << generation;
+        } else {
+            qDebug() << "Android exposure" << window->isExposed() << "generation" << generation;
+            repaint(window, 0);
+        }
+        return false;
+    }
+    void repaint(QQuickWindow *window, int delay) {
+        QTimer::singleShot(delay, window, [this, window, request = generation] {
+            if (request == generation && QGuiApplication::applicationState() == Qt::ApplicationActive &&
+                window->isVisible() && window->isExposed())
+                window->update();
+        });
+    }
+};
+
 // An Android intent's link (its data), handed to the window as a FileOpen
 // event would be on macOS.
 class AndroidLinks : public QtAndroidPrivate::NewIntentListener {
@@ -237,12 +270,32 @@ void openStorage() {
     const auto db = profiles::databasePath();
     // A backup chosen in Settings is swapped in before anything opens the
     // database.
-    if (QFile::exists(db + QStringLiteral(".restore"))) {
-        QFile::remove(db + QStringLiteral("-wal"));
-        QFile::remove(db + QStringLiteral("-shm"));
-        QFile::remove(db + QStringLiteral(".previous"));
-        QFile::rename(db, db + QStringLiteral(".previous"));
-        QFile::rename(db + QStringLiteral(".restore"), db);
+    const auto pending = db + QStringLiteral(".restore");
+    const auto previous = db + QStringLiteral(".previous");
+    if (QFile::exists(pending)) {
+        // Close the previous library cleanly so committed WAL entries
+        // remain in the rollback copy, including after an unclean exit.
+        if (QFile::exists(db)) {
+            bool ready = false;
+            const auto name = QStringLiteral("restore-checkpoint");
+            {
+                auto old = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name);
+                old.setDatabaseName(db);
+                if (old.open()) {
+                    QSqlQuery checkpoint(old);
+                    ready = checkpoint.exec(QStringLiteral("PRAGMA wal_checkpoint(TRUNCATE)")) &&
+                            checkpoint.next() && checkpoint.value(0).toInt() == 0;
+                }
+            }
+            QSqlDatabase::removeDatabase(name);
+            if (!ready || (QFile::exists(previous) && !QFile::remove(previous)) || !QFile::rename(db, previous))
+                throw Error(QStringLiteral("Could not preserve the current library. Restore is still pending."));
+        }
+        if (!QFile::rename(pending, db)) {
+            if (QFile::exists(previous))
+                QFile::rename(previous, db);
+            throw Error(QStringLiteral("Could not put the restored library in place."));
+        }
     }
     Database::open(db);
     if (!g_movedFrom.isEmpty()) {
@@ -720,8 +773,12 @@ int main(int argc, char *argv[]) {
     // aborted the app (QTBUG-141579).
     // Starting up passes through Inactive too, before the first Active:
     // nothing to hide then.
-    QObject::connect(&app, &QGuiApplication::applicationStateChanged, &app,
-                     [started = QGuiApplication::applicationState() == Qt::ApplicationActive](Qt::ApplicationState state) mutable {
+    auto *surfaces = new AndroidSurfaceEvents(&app);
+    app.installEventFilter(surfaces);
+    QObject::connect(&app, &QGuiApplication::applicationStateChanged, surfaces,
+                     [surfaces, started = QGuiApplication::applicationState() == Qt::ApplicationActive](Qt::ApplicationState state) mutable {
+        ++surfaces->generation;
+        qDebug() << "Android application" << state << "generation" << surfaces->generation;
         static QList<std::pair<QPointer<QQuickWindow>, QWindow::Visibility>> away;
         if (state == Qt::ApplicationActive)
             started = true;
@@ -746,10 +803,7 @@ int main(int argc, char *argv[]) {
                 // came back blank until it was left again). A few more frames
                 // over the next moments put the page back.
                 for (const int ms : {120, 500, 1500})
-                    QTimer::singleShot(ms, window, [w = window] {
-                        if (w && w->isVisible())
-                            w->update();
-                    });
+                    surfaces->repaint(window, ms);
             }
         }
     });

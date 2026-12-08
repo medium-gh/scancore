@@ -1,10 +1,45 @@
 import QtQuick
+import QtQuick.Dialogs
 import Scancore
 
 SettingsPane {
     title: qsTr("Anime")
     subtitle: qsTr("Playback and skipping")
     iconName: "tv"
+
+    FileDialog {
+        id: playerPicker
+        title: qsTr("Choose a video player")
+        nameFilters: [qsTr("Windows applications (*.exe)")]
+        onAccepted: App.setSetting("externalPlayerExe", App.localPath(selectedFile))
+    }
+    SettingsGroup {
+        visible: App.platform === "windows"
+        title: qsTr("External video player")
+        SettingRow {
+            title: qsTr("Open in another app")
+            description: App.settings.externalPlayerExe || qsTr("Windows default for MP4 videos")
+            Row {
+                spacing: 6
+                ScButton { text: qsTr("Choose player"); onClicked: playerPicker.open() }
+                ScButton {
+                    visible: !!App.settings.externalPlayerExe
+                    text: qsTr("Use default")
+                    onClicked: App.setSetting("externalPlayerExe", "")
+                }
+            }
+        }
+        SettingRow {
+            visible: !!App.settings.externalPlayerExe
+            title: qsTr("Launch arguments")
+            description: qsTr("Optional flags passed before the video address.")
+            InlineField {
+                width: 190
+                text: App.settings.externalPlayerArgs || ""
+                onEditingFinished: App.setSetting("externalPlayerArgs", text)
+            }
+        }
+    }
 
     SettingsGroup {
         title: qsTranslate("InterfaceSettings", "Navigation")

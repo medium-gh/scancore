@@ -22,6 +22,18 @@ endif()
 # and in the phone layout, must end up shown (2.12.1 and 2.12.3 left pages
 # hidden). Linux only: the other systems' builds need deploying to start.
 if(UNIX AND NOT APPLE AND NOT ANDROID)
+    add_test(NAME diagnostics_redaction COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/Diagnostics.qml
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/diagnostics -DLIMIT=30
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/app/run.cmake)
+    add_test(NAME browse_recovery COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/BrowseRecovery.qml
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/browse-recovery -DLOOK_AS=android -DSIZE=412,870 -DLIMIT=30
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/app/run.cmake)
+    add_test(NAME home_shelves COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/HomeShelves.qml
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/home-shelves -DLOOK_AS=android -DSIZE=412,870 -DLIMIT=30
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/app/run.cmake)
     foreach(look desktop android)
         add_test(NAME pages_shown_${look} COMMAND ${CMAKE_COMMAND}
             -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/PagesShown.qml

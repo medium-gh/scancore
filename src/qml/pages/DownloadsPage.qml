@@ -81,7 +81,9 @@ Item {
             }
             g.items.push(i)
         }
-        for (const g of list) g.items.sort(unitOrder)
+        for (const g of list) {
+            if (g.items.every(i => i.status === "done")) g.items.sort(unitOrder)
+        }
         return list
     }
     readonly property var rows: {
@@ -399,6 +401,7 @@ Item {
                     anchors.rightMargin: Theme.gutter - 6
                     anchors.verticalCenter: parent.verticalCenter
                     Spinner { visible: row.modelData.status === "running"; size: 16; anchors.verticalCenter: parent.verticalCenter }
+                    IconButton { visible: row.modelData.status === "queued"; iconName: "arrow-up"; tip: qsTr("Download next"); onClicked: Downloads.downloadNext(row.modelData.id) }
                     IconButton { visible: row.modelData.status === "failed"; iconName: "refresh-cw"; tip: qsTr("Retry"); onClicked: Downloads.retry(row.modelData.id) }
                     IconButton {
                         visible: row.modelData.status === "done" && !row.nested

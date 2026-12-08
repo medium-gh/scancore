@@ -1,4 +1,5 @@
 #include "Novels.h"
+#include "ShelfCache.h"
 
 #include "App.h"
 #include "Comics.h"
@@ -63,8 +64,8 @@ QVariantList Novels::sources() const {
     return out;
 }
 
-Task *Novels::browse(const QString &key, const QString &listing, int page, const QString &query, const QVariantList &filters) {
-    return Task::run([key, listing, page, query, filters]() -> QVariant {
+Task *Novels::browse(const QString &key, const QString &listing, int page, const QString &query, const QVariantList &filters, bool refresh) {
+    return Task::run([key, listing, page, query, filters, refresh]() -> QVariant {
         auto source = Registry::byKey(key);
         if (!source || !source->canBrowse())
             throw Error(QStringLiteral("That source cannot be browsed."));
@@ -76,8 +77,8 @@ Task *Novels::browse(const QString &key, const QString &listing, int page, const
         const bool cached = listing != QLatin1String("search");
         const auto cacheKey = QStringLiteral("browse:%1:%2:%3").arg(key, listing).arg(page);
         if (cached)
-            if (auto hit = Database::cacheGet(cacheKey))
-                return QJsonDocument::fromJson(*hit).toVariant();
+            if (auto hit = cachedShelf(cacheKey, refresh))
+                return *hit;
         const auto result = source->browse(listing, page, query, QJsonArray::fromVariantList(filters));
         QVariantList items;
         for (const auto &book : result.items) {
@@ -122,8 +123,8 @@ QString Novels::seriesId(const QString &url) const {
     return Library::idFor(QStringLiteral("novel"), source ? source->key() : QString(), url);
 }
 
-Task *Novels::discover() {
-    return Task::run([]() -> QVariant {
+Task *Novels::discover(bool refresh) {
+    return Task::run([refresh]() -> QVariant {
         const auto key = QStringLiteral("novel-discover");
         // Only sources that are on and have shelves of their own; with none,
         // nothing, and none kept from sources since turned off or removed
@@ -136,8 +137,8 @@ Task *Novels::discover() {
             Database::cacheRemove(key);
             return QVariantMap{{"shelves", QVariantList()}};
         }
-        if (auto cached = Database::cacheGet(key))
-            return QJsonDocument::fromJson(*cached).toVariant();
+        if (auto cached = cachedShelf(key, refresh))
+            return *cached;
         QVariantList shelves;
         QString error;
         for (const auto &source : std::as_const(sources)) {
@@ -153,8 +154,11 @@ Task *Novels::discover() {
             }
         }
         if (shelves.isEmpty()) {
-            if (auto stale = Database::cacheGet(key, true))
-                return QJsonDocument::fromJson(*stale).toVariant();
+            if (auto stale = Database::cacheGet(key, true)) {
+                auto result = QJsonDocument::fromJson(*stale).toVariant().toMap();
+                result.insert("stale", true);
+                return result;
+            }
             throw Error(error.isEmpty() ? QStringLiteral("Novel discovery is unavailable right now.") : error);
         }
         QVariantMap result{{"shelves", shelves}};

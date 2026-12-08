@@ -142,7 +142,9 @@ Item {
         run(text)
     }
 
+    Component.onDestruction: if (searchTask?.loading) searchTask.cancel()
     function run(text) {
+        if (searchTask?.loading) searchTask.cancel()
         if (Router.takeRepositoryLink(text)) return
         query = text.trim()
         if (query.length > 0) recent.remember(query)
@@ -157,7 +159,7 @@ Item {
     Connections {
         target: page.searchTask
         function onFailed() {
-            if (!page.useCatalog || page.catalogFailed || page.query.length === 0) return
+            if (page.searchTask.status === 499 || !page.useCatalog || page.catalogFailed || page.query.length === 0) return
             page.catalogFailed = true
             page.searchTask = Novels.search(page.query, "all")
         }
@@ -279,6 +281,8 @@ Item {
                     visible: page.multiResults
                     found: page.multiResults ? page.found : null
                     itemsKey: "books"
+                    searchTask: page.searchTask
+                    retrySource: key => Novels.search(page.query, key)
                     loading: !!page.searchTask && page.searchTask.loading
                     subtitleFor: (it) => it.author || ""
                     canOpen: (key) => String(key).startsWith("lnreader:")

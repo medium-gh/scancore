@@ -34,6 +34,7 @@
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <QStorageInfo>
 #include <QThread>
 
 #include <algorithm>
@@ -228,7 +229,7 @@ bool Downloads::queue(const QVariantMap &series, const QVariantList &units) {
                     INSERT INTO downloads(series_id, unit_key, unit_title, unit_url, status, created_at, extra)
                     VALUES(?, ?, ?, ?, 'queued', ?, ?)
                     ON CONFLICT(series_id, unit_key) DO UPDATE SET
-                        status = CASE WHEN downloads.status = 'done' THEN 'done' ELSE 'queued' END, error = NULL,
+                        status = CASE WHEN downloads.status IN ('done','running') THEN downloads.status ELSE 'queued' END, error = NULL,
                         extra = COALESCE(excluded.extra, downloads.extra)
                 )"),
                                 {seriesId, u.value(QStringLiteral("key")).toString(), u.value(QStringLiteral("title")).toString(),
@@ -260,7 +261,9 @@ void Downloads::pump() {
                                       .toInt() > 0;
         const auto sql = QStringLiteral("SELECT d.*, s.title AS series_title FROM downloads d "
                                         "LEFT JOIN series s ON s.id = d.series_id WHERE d.status = 'queued'%1%2 "
-                                        "ORDER BY d.created_at, d.id LIMIT 1")
+                                        "AND NOT EXISTS (SELECT 1 FROM downloads r JOIN series rs ON rs.id = r.series_id "
+                                        "WHERE r.status = 'running' AND rs.source = s.source AND rs.media = s.media) "
+                                        "ORDER BY d.priority DESC, d.created_at, d.id LIMIT 1")
                              .arg(marks.isEmpty() ? QString() : QStringLiteral(" AND d.id NOT IN (%1)").arg(marks.join(',')),
                                   novelRunning ? QStringLiteral(" AND d.series_id NOT LIKE 'novel:%'") : QString());
         const auto row = Database::one(sql, exclude);
@@ -285,7 +288,11 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
     const auto folder = unitFolder(seriesId, unitKey);
     QString error;
     try {
-        QDir().mkpath(folder);
+        if (!QDir().mkpath(folder))
+            throw Error(QStringLiteral("Could not create the downloads folder."));
+        const QStorageInfo storage(folder);
+        if (storage.isValid() && storage.isReady() && storage.bytesAvailable() >= 0 && storage.bytesAvailable() < 8 * 1024 * 1024)
+            throw Error(QStringLiteral("Storage is almost full. Free some space and retry the download."));
         if (seriesId.startsWith(QLatin1String("novel:"))) {
             const auto chapter = fetchNovelChapterPaced(unitUrl);
             writeJson(folder + QStringLiteral("/chapter.json"), QJsonDocument::fromVariant(chapter));
@@ -451,6 +458,32 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
     });
 }
 
+Task *Downloads::savedSeries(bool recentlyDownloaded) {
+    return Task::run([recentlyDownloaded]() -> QVariant {
+        // One card per series, even if the user has thousands of chapters.
+        // Linked files count as offline; scanning a folder does not make
+        // them new downloads.
+        QString filter;
+        QVariantList binds;
+        if (recentlyDownloaded) {
+            filter = QStringLiteral(" AND d.path LIKE ? ESCAPE '\\'");
+            binds.append(ownPattern());
+        }
+        const auto order = recentlyDownloaded ? QStringLiteral("lastDownload DESC")
+            : QStringLiteral("COALESCE((SELECT MAX(p.updated_at) FROM progress p WHERE p.series_id = s.id), 0) DESC, lastDownload DESC");
+        auto rows = Database::query(QStringLiteral(
+            "SELECT s.id, s.media, s.title, s.source, s.source_url AS sourceUrl, s.cover, s.extra, COUNT(*) AS savedUnits, "
+            "MAX(d.created_at) AS lastDownload FROM downloads d JOIN series s ON s.id = d.series_id "
+            "WHERE d.status = 'done'%1 GROUP BY s.id ORDER BY %2, s.id LIMIT 24").arg(filter, order), binds);
+        for (auto &value : rows) {
+            auto row = value.toMap();
+            row.insert("extra", QJsonDocument::fromJson(row.value("extra").toByteArray()).toVariant());
+            value = row;
+        }
+        return rows;
+    });
+}
+
 Task *Downloads::items() {
     return Task::run([]() -> QVariant {
         // SCANCORE's own downloads one by one; chapters read from Mihon's
@@ -461,7 +494,8 @@ Task *Downloads::items() {
             "s.source_url AS sourceUrl, s.source, s.extra FROM downloads d LEFT JOIN series s ON s.id = d.series_id "
             "WHERE d.status != 'done' OR d.path IS NULL OR d.path LIKE ? ESCAPE '\\' "
             "ORDER BY CASE d.status WHEN 'running' THEN 0 WHEN 'queued' THEN 1 WHEN 'failed' THEN 2 ELSE 3 END, "
-            "d.created_at DESC, d.id"),
+            "CASE WHEN d.status = 'queued' THEN d.priority END DESC, "
+            "CASE WHEN d.status = 'queued' THEN d.created_at END, d.created_at DESC, d.id"),
                                     {ownPattern()});
         const auto linked = Database::query(QStringLiteral(
             "SELECT -MIN(d.id) AS id, d.series_id AS seriesId, COUNT(*) AS linked, 'done' AS status, 1 AS done, 1 AS total, "
@@ -541,6 +575,14 @@ void Downloads::removeUnit(const QString &seriesId, const QString &unitKey) {
                                      {seriesId, unitKey});
     if (id.isValid())
         remove(id.toInt());
+}
+
+void Downloads::downloadNext(int id) {
+    Database::exec(QStringLiteral("UPDATE downloads SET priority = "
+                                  "(SELECT COALESCE(MAX(priority), 0) + 1 FROM downloads WHERE status = 'queued') "
+                                  "WHERE id = ? AND status = 'queued'"), {id});
+    notify();
+    pump();
 }
 
 void Downloads::retry(int id) {

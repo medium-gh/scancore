@@ -381,6 +381,16 @@ Response sendGuarded(const Request &request) {
             throw Error(QStringLiteral("%1 redirected to an insecure address.").arg(hop.url.host()), 502);
         if (const auto refused = request.guard(next); !refused.isEmpty())
             throw Error(refused, 403);
+        // A permitted destination can still belong to a different origin.
+        // Only carry representation and transfer preferences to that origin.
+        const auto port = [](const QUrl &url) { return url.port(url.scheme() == QLatin1String("https") ? 443 : 80); };
+        if (next.scheme() != hop.url.scheme() || next.host() != hop.url.host() || port(next) != port(hop.url)) {
+            hop.headers.removeIf([](const auto &header) {
+                const auto name = header.first.toLower();
+                return name != "accept" && name != "accept-language" && name != "accept-encoding"
+                    && name != "content-type" && name != "range" && name != "user-agent";
+            });
+        }
         // As browsers: 303 (and 301/302 after a POST) go on as a GET.
         if (status == 303 || ((status == 301 || status == 302) && hop.method == "POST")) {
             hop.method = "GET";

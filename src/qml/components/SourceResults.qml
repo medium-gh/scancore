@@ -13,6 +13,20 @@ Column {
     property var found: null
     property string itemsKey: "comics"
     property bool loading: false
+    property var searchTask: null
+    property var retrySource: null
+    property var retries: ({})
+    function clearRetries() {
+        for (const task of Object.values(retries)) if (task.loading) task.cancel()
+        retries = ({})
+    }
+    onSearchTaskChanged: clearRetries()
+    Component.onDestruction: clearRetries()
+    function retry(key) {
+        if (!retrySource || retries[key]?.loading) return
+        const task = retrySource(key)
+        retries = Object.assign({}, retries, { [key]: task })
+    }
     property var subtitleFor: (item) => ""
     // Sources that open by themselves (with this search) from their row.
     property var canOpen: (key) => false
@@ -20,8 +34,19 @@ Column {
     signal openSource(string key)
 
     readonly property bool mixed: App.settings.searchResults === "mixed"
-    readonly property var items: found ? (found[itemsKey] || []) : []
-    readonly property var providers: found ? (found.providers || []) : []
+    readonly property var items: {
+        let rows = found?.[itemsKey] || []
+        for (const task of Object.values(retries))
+            if (task.ok) rows = rows.concat(task.result[itemsKey] || [])
+        return rows
+    }
+    readonly property var providers: (found?.providers || []).map(p => {
+        const task = retries[p.source]
+        if (!task) return p
+        if (task.loading) return Object.assign({}, p, {pending: true})
+        if (task.ok) return task.result.providers?.find(r => r.source === p.source) || Object.assign({}, p, {ok: true})
+        return Object.assign({}, p, {error: task.error, verifyUrl: task.verifyUrl})
+    })
     // Rows: the sources with results, by where their best match ranks.
     readonly property var groups: {
         const best = {}, byKey = {}
@@ -105,9 +130,10 @@ Column {
             model: root.troubled
             Chip {
                 required property var modelData
-                text: modelData.label
+                text: root.retrySource && !modelData.verifyUrl ? qsTr("Retry %1").arg(modelData.label) : modelData.label
                 iconName: modelData.verifyUrl ? "shield-check" : "circle-alert"
                 onClicked: modelData.verifyUrl ? Router.openSiteCheck(modelData.verifyUrl)
+                                               : root.retrySource ? root.retry(modelData.source)
                                                : Router.toast(modelData.label + ": " + (modelData.error || qsTr("unavailable")), "error")
                 ToolTip.visible: hovered && !Theme.touch
                 ToolTip.text: modelData.verifyUrl ? qsTr("Pass the site's browser check") : (modelData.error || "")

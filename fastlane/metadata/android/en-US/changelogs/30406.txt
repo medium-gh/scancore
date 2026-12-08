@@ -1,0 +1,5 @@
+Adjust the Home greeting spacing and refresh individual shelves.
+Browse keeps saved titles available during a timeout and offers other enabled anime sources.
+Preview library and progress counts before restoring a backup.
+Prioritize queued downloads and choose comic preloading settings.
+Extension diagnostics include database and cache checks.

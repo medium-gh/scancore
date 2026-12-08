@@ -23,6 +23,8 @@ Item {
     property var refreshTask: null
 
     readonly property var repositories: { App.dependOn(Extensions.revision); return Extensions.repositories() }
+    readonly property var selectedRepos: repositories.filter(r => !page.repo || page.repo === r.url)
+    readonly property var staleRepos: selectedRepos.filter(r => r.error && r.count > 0)
     readonly property int installedCount: { App.dependOn(Extensions.revision); return Extensions.installedCount() }
     // Available: how many and in which languages (the rows come from rows()).
     readonly property var availableInfo: {
@@ -438,6 +440,17 @@ Item {
                 }
             }
 
+            Text {
+                visible: page.tab === "available" && page.staleRepos.length > 0
+                x: Theme.gutter
+                width: list.width - 2 * x
+                wrapMode: Text.Wrap
+                textFormat: Text.PlainText
+                color: Theme.textMuted
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textSm
+                text: qsTr("Refresh failed. Showing saved lists for %1.").arg(page.staleRepos.map(r => r.name).join(", "))
+            }
             // Available: by kind, repository and 18+.
             ChipRow {
                 visible: page.tab === "available" && page.repositories.length > 0
@@ -582,8 +595,11 @@ Item {
                 width: list.width - 2 * Theme.gutter
                 topPadding: 20
                 text: page.tab === "installed" ? qsTr("Nothing installed yet. Pick extensions under Available.")
-                    : page.tab === "available" ? (page.availableInfo.count ? qsTr("No extension matches.") : qsTr("Every extension the repositories list is installed."))
-                    : ""
+                    : page.tab !== "available" ? ""
+                    : page.selectedRepos.some(r => r.error && !r.count) ? qsTr("A repository could not be reached and has no saved list. Retry from Repositories.")
+                    : !page.selectedRepos.some(r => r.count) ? qsTr("No extensions listed by these repositories.")
+                    : page.availableInfo.count ? qsTr("No extension matches.")
+                    : qsTr("Every extension the repositories list is installed.")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
@@ -985,7 +1001,8 @@ Item {
                 }
                 Text {
                     width: parent.width
-                    text: row.repo.error ? row.repo.error
+                    text: row.repo.error && row.repo.count ? qsTr("%1 saved · %2").arg(row.repo.count).arg(row.repo.error)
+                        : row.repo.error ? row.repo.error
                         : row.repo.domain + " · " + row.repo.count + (row.repo.count === 1 ? qsTr(" extension") : qsTr(" extensions"))
                     color: row.repo.error ? Theme.danger : Theme.textMuted
                     font.family: Theme.fontSans

@@ -170,6 +170,10 @@ Item {
         run(text)
     }
 
+    Component.onDestruction: {
+        if (searchTask?.loading) searchTask.cancel()
+        if (browseTask?.loading) browseTask.cancel()
+    }
     function run(text) {
         const trimmed = text.trim()
         if (Router.takeRepositoryLink(trimmed)) return
@@ -179,6 +183,7 @@ Item {
             return
         }
         query = trimmed
+        if (searchTask?.loading) searchTask.cancel()
         browseGeneration += 1
         if (browseTask && browseTask.loading) browseTask.cancel()
         browseTask = null
@@ -196,7 +201,7 @@ Item {
     Connections {
         target: page.searchTask
         function onFailed() {
-            if (!page.searchCatalog || page.catalogFailed || page.query.length === 0) return
+            if (page.searchTask.status === 499 || !page.searchCatalog || page.catalogFailed || page.query.length === 0) return
             page.catalogFailed = true
             // Every source now.
             page.searchTask = Comics.search(page.query, "all")
@@ -504,6 +509,8 @@ Item {
                     visible: page.multiResults
                     found: page.multiResults ? page.found : null
                     itemsKey: "comics"
+                    searchTask: page.searchTask
+                    retrySource: key => Comics.search(page.query, key)
                     loading: !!page.searchTask && page.searchTask.loading
                     subtitleFor: (it) => [it.type, it.units ? (it.units === 1 ? qsTr("1 chapter") : qsTr("%1 chapters").arg(it.units)) : ""].filter(s => s).join(" · ")
                     canOpen: (key) => (page.sources.find(s => s.key === key) || {}).canBrowse === true

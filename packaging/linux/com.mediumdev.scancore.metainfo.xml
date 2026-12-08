@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.3.1" date="2026-12-08">
+      <description>
+        <p>Watch in picture-in-picture on Windows, choose a video player, and adjust Home spacing.</p>
+      </description>
+    </release>
     <release version="3.2.2" date="2026-12-07">
       <description>
         <p>Follow profiles, hear external audio tracks, and browse updated extension feeds.</p>

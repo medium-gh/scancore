@@ -1,4 +1,5 @@
 #include "Anime.h"
+#include "ShelfCache.h"
 
 #include "App.h"
 
@@ -9,6 +10,7 @@
 #include "Resolve.h"
 #include "core/Database.h"
 #include "core/Html.h"
+#include "core/ImageCache.h"
 #include "core/Parallel.h"
 #include "core/StreamRelay.h"
 #include "core/Text.h"
@@ -20,8 +22,11 @@
 #include "sources/anime/Registry.h"
 
 #include <QCryptographicHash>
+#include <QBuffer>
+#include <QImageReader>
 #include <atomic>
 #include <QFileInfo>
+#include <QDir>
 #include <QProcess>
 #include "StartProgram.h"
 #include <QStandardPaths>
@@ -35,6 +40,11 @@
 #include <QSettings>
 #include <QTimeZone>
 #include <QUrlQuery>
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#include <shellapi.h>
+#include <shlwapi.h>
+#endif
 
 namespace sc {
 
@@ -369,7 +379,7 @@ QVariantMap malCard(const QJsonObject &n) {
             {"catalog", QStringLiteral("mal")}};
 }
 
-QVariantList malList(const QString &path, QList<QPair<QString, QString>> params) {
+QVariantList malList(const QString &path, QList<QPair<QString, QString>> params, bool refresh = false) {
     const auto id = Anime::malClientId();
     params.append({QStringLiteral("fields"), QStringLiteral("alternative_titles,media_type,num_episodes,start_season,start_date,status,mean,main_picture,genres")});
     params.append({QStringLiteral("limit"), QStringLiteral("30")});
@@ -380,7 +390,7 @@ QVariantList malList(const QString &path, QList<QPair<QString, QString>> params)
     url.setQuery(query);
     const auto key = QStringLiteral("mal:anime:") + url.toString();
     QByteArray body;
-    if (auto cached = Database::cacheGet(key))
+    if (auto cached = refresh ? std::nullopt : Database::cacheGet(key))
         body = *cached;
     else {
         const auto response = Http::get(url, {{"X-MAL-CLIENT-ID", id.toUtf8()}, {"Accept", "application/json"}}, 12000);
@@ -493,6 +503,35 @@ Task *Anime::anilistIdFor(int malId) {
         if (!id)
             throw Error(QStringLiteral("AniList has no entry for this anime yet."), 404);
         return id;
+    });
+}
+
+// Home only shows Trending. Opening it should not start the four other
+// catalogue requests used by the Anime tab.
+Task *Anime::trending(bool refresh) {
+    const bool mal = App::instance()->settings().value(QStringLiteral("catalogAnime")) == QLatin1String("mal")
+                     && !malClientId().isEmpty();
+    return Task::run([mal, refresh]() -> QVariant {
+        const auto key = mal ? QStringLiteral("home:trending:mal") : QStringLiteral("home:trending:anilist");
+        if (auto hit = cachedShelf(key, refresh))
+            return *hit;
+        QVariantList items;
+        try {
+            if (mal) {
+                items = malList(QStringLiteral("/anime/ranking"), {{"ranking_type", "airing"}}, refresh);
+            } else {
+                const auto data = graphql(QStringLiteral("query { Page(page: 1, perPage: 30) { media(type: ANIME, "
+                                          "isAdult: false, sort: [TRENDING_DESC,POPULARITY_DESC]) { %1 } } }")
+                                              .arg(QString::fromLatin1(kCardFields)), {}, {}, 0);
+                items = cards(data.value("Page").toObject().value("media").toArray());
+            }
+        } catch (const Error &e) {
+            if (e.status() == 499) throw;
+            items = cards(anime::kitsu::list(QStringLiteral("trending")));
+        }
+        const QVariantMap result{{"trending", items}};
+        Database::cachePut(key, QJsonDocument::fromVariant(result).toJson(QJsonDocument::Compact), 3600);
+        return result;
     });
 }
 
@@ -991,15 +1030,15 @@ QString Anime::sourceLabel(const QString &key) const {
     return source ? source->label() : key;
 }
 
-Task *Anime::browse(const QString &key, const QString &listing, int page, const QString &query, const QVariantList &filters) {
-    return Task::run([key, listing, page, query, filters]() -> QVariant {
+Task *Anime::browse(const QString &key, const QString &listing, int page, const QString &query, const QVariantList &filters, bool refresh) {
+    return Task::run([key, listing, page, query, filters, refresh]() -> QVariant {
         auto source = requireSource(key);
         // Popular and latest pages change slowly; a search is asked afresh.
         const bool cached = listing != QLatin1String("search");
         const auto cacheKey = QStringLiteral("browse:%1:%2:%3").arg(key, listing).arg(page);
         if (cached)
-            if (auto hit = Database::cacheGet(cacheKey))
-                return QJsonDocument::fromJson(*hit).toVariant();
+            if (auto hit = cachedShelf(cacheKey, refresh))
+                return *hit;
         const auto result = source->browse(listing, page, query, QJsonArray::fromVariantList(filters));
         QVariantList items;
         for (const auto &item : result.items)
@@ -1326,6 +1365,8 @@ QVariantList Anime::externalPlayers() const {
     QVariantList out;
 #ifdef Q_OS_ANDROID
     out.append(QVariantMap{{"id", "android"}, {"name", tr("Another app")}});
+#elif defined(Q_OS_WIN)
+    out.append(QVariantMap{{"id", "preferred"}, {"name", tr("Preferred video player")}});
 #else
     for (const auto &player : desktopPlayers())
         out.append(QVariantMap{{"id", player.id}, {"name", player.name}});
@@ -1383,6 +1424,35 @@ bool Anime::openExternally(const QString &id, const QVariantMap &video, const QS
         names.append(value.toMap().value(QStringLiteral("lang")).toString());
     return platform::openExternalPlayer(url, title, flat, int(startAt * 1000), tracks("subtitles"), names);
 #else
+#ifdef Q_OS_WIN
+    if (id == QLatin1String("preferred")) {
+        const auto settings = App::instance()->settings();
+        const auto executable = settings.value(QStringLiteral("externalPlayerExe")).toString();
+        const QUrl address(url);
+        const auto media = address.isLocalFile() ? QDir::toNativeSeparators(address.toLocalFile()) : url;
+        if (!executable.isEmpty()) {
+            const QFileInfo program(executable);
+            if (!program.isAbsolute() || !program.isFile() || program.suffix().compare("exe", Qt::CaseInsensitive))
+                return false;
+            auto args = QProcess::splitCommand(settings.value(QStringLiteral("externalPlayerArgs")).toString());
+            args.append(media);
+            return QProcess::startDetached(program.absoluteFilePath(), args);
+        }
+        // Resolve the Windows video association even when the stream itself
+        // is an HTTPS URL. Opening that URL directly selects the browser.
+        wchar_t association[1024]{};
+        DWORD length = DWORD(std::size(association));
+        if (FAILED(AssocQueryStringW(ASSOCF_NONE, ASSOCSTR_PROGID, L".mp4", nullptr, association, &length)))
+            return false;
+        SHELLEXECUTEINFOW launch{};
+        launch.cbSize = sizeof(launch);
+        launch.fMask = SEE_MASK_CLASSNAME | SEE_MASK_FLAG_NO_UI;
+        launch.lpClass = association;
+        launch.lpFile = reinterpret_cast<LPCWSTR>(media.utf16());
+        launch.nShow = SW_SHOWNORMAL;
+        return ShellExecuteExW(&launch);
+    }
+#endif
     const auto players = desktopPlayers();
     const auto it = std::find_if(players.begin(), players.end(), [&](const Player &p) { return p.id == id; });
     if (it == players.end())
@@ -1494,6 +1564,40 @@ QVariantMap Anime::videoForDownload(const QString &key, const QString &episodeUr
 
 Task *Anime::hosterVideos(const QString &key, const QString &hosterId) {
     return Task::run([key, hosterId]() -> QVariant { return anime::videoList(requireSource(key)->hosterVideos(hosterId)); });
+}
+
+Task *Anime::videoThumbnails(const QString &key, const QString &videoId) {
+    return Task::run([key, videoId]() -> QVariant {
+        return requireSource(key)->videoThumbnails(videoId).toVariantList();
+    });
+}
+
+Task *Anime::previewTile(const QString &key, const QVariantMap &tile) {
+    return Task::run([key, tile]() -> QVariant {
+        const QUrl url(tile.value("url").toString());
+        if (!url.isValid() || url.host().isEmpty() || (url.scheme() != "https" && url.scheme() != "http"))
+            return {};
+        const int x = tile.value("x").toInt(), y = tile.value("y").toInt();
+        const int w = tile.value("w").toInt(), h = tile.value("h").toInt();
+        if (x < 0 || x > 16384 || y < 0 || y > 16384 || w < 1 || w > 1024 || h < 1 || h > 1024)
+            return {};
+        QBuffer data;
+        data.setData(ImageCache::fetch(url.toString(QUrl::FullyEncoded), requireSource(key)->imageReferer()));
+        if (data.size() > 8 * 1024 * 1024 || !data.open(QIODevice::ReadOnly))
+            return {};
+        QImageReader reader(&data);
+        const auto size = reader.size();
+        const QRect crop(x, y, w, h);
+        if (!size.isValid() || qint64(size.width()) * size.height() > 8388608 || !QRect(QPoint(), size).contains(crop))
+            return {};
+        reader.setClipRect(crop);
+        const auto image = reader.read();
+        QBuffer png;
+        if (image.isNull() || !png.open(QIODevice::WriteOnly) ||
+            !image.scaled(240, 135, Qt::KeepAspectRatio, Qt::SmoothTransformation).save(&png, "PNG"))
+            return {};
+        return QStringLiteral("data:image/png;base64,") + QString::fromLatin1(png.data().toBase64());
+    });
 }
 
 Task *Anime::resolveVideo(const QString &key, const QString &videoId) {

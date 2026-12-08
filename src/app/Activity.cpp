@@ -228,7 +228,7 @@ void Activity::tick() {
     // A machine that slept leaves a long gap; count one tick of it at most.
     const qint64 elapsed = std::clamp<qint64>(now - m_lastTick, 0, kTickMs + 5000);
     m_lastTick = now;
-    if (elapsed <= 0)
+    if (elapsed <= 0 || App::instance()->incognito())
         return;
     const bool active = QGuiApplication::applicationState() == Qt::ApplicationActive;
     bool counts;
