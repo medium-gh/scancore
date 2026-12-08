@@ -100,7 +100,7 @@ fun sqliteNative(): String {
     }
 }
 
-val hostVersion = "16"
+val hostVersion = "17"
 
 val runtimeImage by tasks.registering {
     dependsOn("installDist", ":cloudstream:runtimeJars", ":echo:runtimeJars")

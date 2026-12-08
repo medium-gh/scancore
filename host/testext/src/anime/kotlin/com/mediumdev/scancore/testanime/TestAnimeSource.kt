@@ -17,6 +17,8 @@ import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.HttpServer
 import eu.kanade.tachiyomi.animesource.model.SAnime
 import eu.kanade.tachiyomi.animesource.model.SEpisode
+import eu.kanade.tachiyomi.animesource.model.ThumbnailInfo
+import eu.kanade.tachiyomi.animesource.model.TileInfo
 import eu.kanade.tachiyomi.animesource.model.Track
 import eu.kanade.tachiyomi.animesource.model.Video
 import eu.kanade.tachiyomi.animesource.online.AnimeHttpSource
@@ -179,6 +181,16 @@ class TestAnimeSource :
             initialized = path.isNotEmpty(),
         )
     }
+
+    override suspend fun getVideoThumbnails(video: Video) = ThumbnailInfo(
+        listOf(
+            TileInfo(0, 5000, 80, 0, 80, 45),
+            TileInfo(1, 1000, 0, 0, 80, 45),
+            TileInfo(0, 0, 0, 0, 80, 45),
+            TileInfo(0, 2000, 0, 0, 0, 45),
+        ),
+        listOf("https://fixture.test/tiles.jpg"),
+    )
 
     // The address of a video listed without one comes from another page.
     override suspend fun resolveVideo(video: Video): Video? {

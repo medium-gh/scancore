@@ -443,6 +443,9 @@ class HostTest {
         // A video listed without its address gets it when it is to play.
         assertEquals("false", alpha[1].text("initialized"))
         val resolved = animeCall("Test Anime", "resolveVideo", mapOf("video" to alpha[1].text("id"))).jsonObject
+        val tiles = animeCall("Test Anime", "videoThumbnails", mapOf("video" to resolved.text("id"))).jsonArray
+        assertEquals(listOf("0", "5000"), tiles.map { it.jsonObject.text("ms") })
+        assertEquals("80", tiles.last().jsonObject.text("x"))
         assertTrue(resolved.text("url").endsWith("/video/alpha-720.m3u8"))
         assertEquals("true", resolved.text("initialized"))
 

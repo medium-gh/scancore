@@ -84,6 +84,28 @@ class AnimeCalls(
                 val hoster = handles.find<Hoster>(source, params.string("hoster"))
                 videos(source, hoster.videoList ?: source.getVideoList(hoster))
             }
+            "videoThumbnails" -> {
+                val video = handles.find<Video>(source, params.string("video"))
+                val info = (source as? AnimeHttpSource)?.getVideoThumbnails(video)
+                buildJsonArray {
+                    if (info == null) return@buildJsonArray
+                    for (tile in info.tileInfo.take(2048).sortedBy { it.timeMs }) {
+                        val url = info.imageTileUrls.getOrNull(tile.imageIndex) ?: continue
+                        if (url.length > 2048 || !(url.startsWith("https://") || url.startsWith("http://"))) continue
+                        if (tile.timeMs < 0 || tile.x < 0 || tile.y < 0 || tile.width !in 1..1024 || tile.height !in 1..1024) continue
+                        add(
+                            buildJsonObject {
+                                put("url", url)
+                                put("ms", tile.timeMs)
+                                put("x", tile.x)
+                                put("y", tile.y)
+                                put("w", tile.width)
+                                put("h", tile.height)
+                            },
+                        )
+                    }
+                }
+            }
             "resolveVideo" -> {
                 val video = handles.find<Video>(source, params.string("video"))
                 val resolved =
