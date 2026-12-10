@@ -107,8 +107,15 @@ QString redacted(QString text) {
     static const QRegularExpression headers(QStringLiteral(
         R"((?i)\b((?:proxy-)?authorization|(?:set-)?cookie|x-api-key|x-auth-token)["']?[ \t]*[:=][ \t]*[^\r\n]*)"));
     static const QRegularExpression secrets(QStringLiteral(
-        R"((?i)\b(access[_-]?token|refresh[_-]?token|id[_-]?token|token|api[_-]?key|password|client_secret|signature|session[_-]?id)["']?[ \t]*[:=][ \t]*[^\r\n]*)"));
+        R"((?i)\b([a-z0-9_-]*?(?:token|api[_-]?key|password|passwd|secret|signature|session[_-]?id|sessid))["']?[ \t]*[:=][ \t]*[^\r\n]*)"));
     static const QRegularExpression credentials(QStringLiteral(R"((?i)\b(bearer|basic)[ \t]+[a-z0-9._~+/=-]{8,})"));
+    // Credentials recognisable without a field name: JSON web tokens and
+    // the fixed prefixes of common API keys and access tokens.
+    static const QRegularExpression keys(QStringLiteral(
+        R"(\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AIza[0-9A-Za-z_-]{30,}|xox[abprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}))"));
+    // IPv4 addresses other than this device's own (loopback, unspecified).
+    static const QRegularExpression ipv4(QStringLiteral(
+        R"((?<![\d.vV])(?!127\.|0\.0\.0\.0(?![\d]))(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}(?![\d.]))"));
     static const QRegularExpression urlUser(QStringLiteral(R"((?i)(https?://)[^/\s?#@]+@)"));
     static const QRegularExpression query(QStringLiteral(R"((?i)(https?://[^\s?#]+)[?#][^\s]*)"));
     static const QRegularExpression email(QStringLiteral(R"([\w.%+-]+@[\w.-]+\.[a-zA-Z]{2,})"));
@@ -116,6 +123,8 @@ QString redacted(QString text) {
     return text.replace(headers, QStringLiteral("\\1: [redacted]"))
         .replace(secrets, QStringLiteral("\\1=[redacted]"))
         .replace(credentials, QStringLiteral("\\1 [redacted]"))
+        .replace(keys, QStringLiteral("[redacted]"))
+        .replace(ipv4, QStringLiteral("[ip]"))
         .replace(urlUser, QStringLiteral("\\1"))
         .replace(query, QStringLiteral("\\1?[redacted]"))
         .replace(email, QStringLiteral("[email]"))

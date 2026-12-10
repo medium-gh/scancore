@@ -110,6 +110,21 @@ QString extensionFor(const QByteArray &contentType, const QString &url) {
     return suffix.isEmpty() ? QStringLiteral("jpg") : suffix;
 }
 
+// Why a page's download is not a picture (empty, or a web page or data a
+// site sent in its place with a 200), else empty. Only clear cases: some
+// sources send scrambled pictures the reader puts back together.
+QString notAPicture(const QByteArray &body, const QByteArray &contentType) {
+    if (body.isEmpty())
+        return QStringLiteral("was empty");
+    const auto type = contentType.toLower();
+    const auto start = body.left(256).trimmed();
+    if (type.startsWith("text/html") || start.startsWith("<!") || start.toLower().startsWith("<html"))
+        return QStringLiteral("was a web page, not a picture");
+    if (type.contains("json") || ((start.startsWith('{') || start.startsWith('<')) && !type.contains("svg")))
+        return QStringLiteral("was not a picture");
+    return {};
+}
+
 // Low-resolution pages enlarged twice on the computer (waifu2x), when the
 // series asks (its reader's readerUpscale, else the reader's own setting)
 // and the upscaler is installed. A page that fails keeps its own picture.
@@ -345,6 +360,10 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                 }
                 if (!response.ok())
                     throw Error(QStringLiteral("Page %1 could not be downloaded (HTTP %2).").arg(i + 1).arg(response.status));
+                // A page is kept only once it is a picture: a site's error page
+                // sent with a 200 would otherwise be marked downloaded.
+                if (const auto why = notAPicture(response.body, response.contentType); !why.isEmpty())
+                    throw Error(QStringLiteral("Page %1 %2.").arg(i + 1).arg(why));
                 const auto name = QStringLiteral("%1.%2").arg(i + 1, 4, 10, QLatin1Char('0'))
                                       .arg(extensionFor(response.contentType, panels[i].url));
                 QSaveFile file(folder + QLatin1Char('/') + name);

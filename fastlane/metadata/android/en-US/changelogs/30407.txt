@@ -1,0 +1,5 @@
+Full-screen video, readers and Now Playing fill the whole screen beside a camera cutout.
+Fixes a crash when waking the phone or returning to SCANCORE.
+Downloads no longer save a site's error page as a comic page.
+Sites that ask for a short wait are retried after it, and sign-ins stay with their own site.
+Diagnostics hide more kinds of keys and addresses.

@@ -14,7 +14,10 @@
 #include "core/UpdateRules.h"
 
 #include <QBuffer>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QTemporaryDir>
+#include <QThread>
 #include <QtCore/private/qzipwriter_p.h>
 #include <QtTest>
 
@@ -685,6 +688,44 @@ private slots:
     void refusesNothingToMoveTo() {
         QVERIFY_THROWS_EXCEPTION(Error, migration::move(QStringLiteral("comic:a:1"), QStringLiteral("comic:a:1")));
         QVERIFY_THROWS_EXCEPTION(Error, migration::move(QStringLiteral("comic:a:1"), QStringLiteral("comic:empty:1")));
+    }
+
+    // A library one schema short that already has that schema's column (an
+    // earlier build added it without raising the number) still opens.
+    void upgradeKeepsAnAddedColumn() {
+        const auto path = m_dir.filePath(QStringLiteral("ahead.db"));
+        {
+            auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("ahead"));
+            db.setDatabaseName(path);
+            QVERIFY(db.open());
+            QSqlQuery q(db);
+            QVERIFY(q.exec(QStringLiteral("CREATE TABLE downloads (id INTEGER PRIMARY KEY, status TEXT, created_at INTEGER, "
+                                          "priority INTEGER NOT NULL DEFAULT 0)")));
+            QVERIFY(q.exec(QStringLiteral("PRAGMA user_version = 13")));
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("ahead"));
+        // On a thread of its own: connections are per thread, and this one
+        // already has the test library open.
+        const auto previous = Database::path();
+        int version = 0, index = 0;
+        QString problem;
+        auto *thread = QThread::create([&] {
+            try {
+                Database::open(path);
+                version = Database::scalar(QStringLiteral("PRAGMA user_version")).toInt();
+                index = Database::scalar(QStringLiteral("SELECT COUNT(*) FROM sqlite_master WHERE name = 'downloads_queue'")).toInt();
+            } catch (const Error &e) {
+                problem = e.message();
+            }
+        });
+        thread->start();
+        QVERIFY(thread->wait(10000));
+        delete thread;
+        Database::open(previous);
+        QCOMPARE(problem, QString());
+        QCOMPARE(version, 14);
+        QCOMPARE(index, 1);
     }
 };
 

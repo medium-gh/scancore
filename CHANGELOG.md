@@ -2,6 +2,17 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.3.2 — 2026-12-10
+
+Full-screen fixes, an Android crash fix, and safer downloads and network requests.
+
+- **Full screen.** On phones with a camera cutout, full-screen video, the readers and Now Playing now fill the strip beside the cutout with their own colour. Previously that strip showed the theme's background.
+- **Android stability.** The Android app now uses Qt 6.12.1. Earlier versions could close when the phone woke or when you returned to SCANCORE while an accessibility service was active. [#50](https://github.com/medium-gh/scancore/issues/50), [#53](https://github.com/medium-gh/scancore/issues/53)
+- **Downloads.** A comic page is saved only if it is a picture. A site's error page or empty reply now fails the download, which can be retried.
+- **Network.** When a site asks to wait a few seconds (Retry-After), SCANCORE retries once after that delay. Sign-in headers, cookies and keys are no longer sent to a different site after a redirect.
+- **Diagnostics.** Shared reports also hide access tokens, API keys and IP addresses.
+- **Library.** A library left partly upgraded by an earlier build now opens instead of stopping at start-up.
+
 ## 3.3.1 — 2026-12-08
 
 Watch native video in a floating Windows player, choose an external player, and adjust the spacing on Home.

@@ -19,6 +19,10 @@ ApplicationWindow {
     // not open white.
     visible: Qt.platform.os !== "windows"
     title: "SCANCORE"
+    // Android: the window reaches under the status and navigation bars (the
+    // pages pad by SafeArea). Qt 6.12 no longer does this by itself, which
+    // left the Android theme's dark grey in the bars over a light theme.
+    flags: Qt.platform.os === "android" ? Qt.Window | Qt.ExpandedClientAreaHint : Qt.Window
     // Clear only when the window has an alpha channel to show through.
     color: Customize.translucentWindow ? "transparent" : Theme.base
     font.family: Theme.fontSans
@@ -731,6 +735,19 @@ ApplicationWindow {
     }
 
     // Readers and the player cover the whole window.
+    // Around a reader or the player, its own colour over the whole window:
+    // the strips it keeps clear (a phone's cutout on its side, system bars)
+    // showed the window's backdrop, the theme's colour or picture, beside
+    // a full screen video.
+    Rectangle {
+        parent: window.contentItem.parent
+        anchors.fill: parent
+        z: 9
+        readonly property Item page: immersive.depth > 0 ? immersive.currentItem : null
+        visible: page !== null && page.color !== undefined && opacity > 0
+        color: page && page.color !== undefined ? page.color : "transparent"
+        opacity: page ? page.opacity : 0
+    }
     ImmersiveStack {
         id: immersive
         // Readers that set edgeToEdge draw under the system bars and pad

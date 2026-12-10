@@ -9,6 +9,7 @@
 #include <QJsonObject>
 #include <QMutex>
 #include <QRecursiveMutex>
+#include <QRegularExpression>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -255,7 +256,7 @@ const char *const kMigrations[] = {
     // 14: queue order is independent of the download date.
     R"(
     ALTER TABLE downloads ADD COLUMN priority INTEGER NOT NULL DEFAULT 0;
-    CREATE INDEX downloads_queue ON downloads(status, priority DESC, created_at, id);
+    CREATE INDEX IF NOT EXISTS downloads_queue ON downloads(status, priority DESC, created_at, id);
     )",
 };
 
@@ -337,6 +338,14 @@ void Database::open(const QString &path) {
                 continue;
             QSqlQuery step(db);
             if (!step.exec(statement)) {
+                // A column an earlier or interrupted build already added
+                // (the schema number not raised with it): the step is done.
+                // Otherwise the library could never open again.
+                static const QRegularExpression addColumn(QStringLiteral(R"(^\s*ALTER\s+TABLE\s+\S+\s+ADD\s+COLUMN\s)"),
+                                                          QRegularExpression::CaseInsensitiveOption);
+                if (addColumn.match(statement).hasMatch()
+                    && step.lastError().text().contains(QLatin1String("duplicate column name"), Qt::CaseInsensitive))
+                    continue;
                 db.rollback();
                 throw Error(QStringLiteral("Database upgrade failed: %1").arg(step.lastError().text()));
             }

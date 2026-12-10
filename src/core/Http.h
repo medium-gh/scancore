@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QDateTime>
 #include <QHostAddress>
 #include <QJsonDocument>
 #include <QList>
@@ -92,6 +93,12 @@ public:
     // link-local, carrier-grade NAT, unique-local, multicast, unspecified,
     // or IPv4 inside IPv6), rather than somewhere on the internet.
     static bool isLocalAddress(const QHostAddress &address);
+    // A response's Retry-After (seconds or an HTTP date) as milliseconds
+    // from `now`, or -1 when absent, unreadable or over a day.
+    static qint64 retryAfterMs(const Response &response, const QDateTime &now);
+    // Whether a header carries credentials (Authorization, Cookie, API keys,
+    // tokens and the like), which must not follow a redirect to another origin.
+    static bool isCredentialHeader(const QByteArray &name);
     static constexpr const char *BrowserUA =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
         "(KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36";

@@ -41,12 +41,12 @@ Needs the desktop Qt above (as the host), Qt for Android (same version, `android
 
 ```bash
 export ANDROID_SDK_ROOT=~/Android/Sdk ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/27.2.12479018
-~/Qt/6.11.2/android_arm64_v8a/bin/qt-cmake -S . -B build/android -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+~/Qt/6.12.1/android_arm64_v8a/bin/qt-cmake -S . -B build/android -G Ninja -DCMAKE_BUILD_TYPE=Debug \
   -DQT_HOST_PATH=/usr -DANDROID_SDK_ROOT=$ANDROID_SDK_ROOT -DANDROID_NDK_ROOT=$ANDROID_NDK_ROOT
 cmake --build build/android --target apk
 ```
 
-`QT_HOST_PATH` is your desktop Qt prefix (`/usr` on Arch, or something like `~/Qt/6.11.2/gcc_64`). A Debug APK installs without signing; OpenSSL for Android is fetched automatically.
+`QT_HOST_PATH` is your desktop Qt prefix (`/usr` on Arch, or something like `~/Qt/6.12.1/gcc_64`, the same version as the Android kit). A Debug APK installs without signing; OpenSSL for Android is fetched automatically.
 
 ### How it fits together
 

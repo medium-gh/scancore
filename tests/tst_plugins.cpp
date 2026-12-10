@@ -12,6 +12,7 @@
 #include <QHostAddress>
 #include <QJsonDocument>
 #include <QTemporaryDir>
+#include <QTimeZone>
 #include <QUrlQuery>
 #include <QtTest>
 
@@ -26,6 +27,7 @@ class Plugins : public QObject {
                        QStringLiteral(SCANCORE_SOURCE_DIR "/tests/fixtures/plugins/fixture.js")};
     QByteArray m_lastSearch;
     Headers m_redirectHeaders;
+    int m_busyCalls = 0;
 
 private slots:
     void initTestCase() {
@@ -67,6 +69,12 @@ private slots:
                 r.headers = {{"Location", QUrlQuery(request.url).queryItemValue(QStringLiteral("to"), QUrl::FullyDecoded).toUtf8()}};
             } else if (path == QLatin1String("/inspect-headers")) {
                 m_redirectHeaders = request.headers;
+            } else if (path == QLatin1String("/busy")) {
+                // Refused until asked again, naming the delay in the query.
+                if (++m_busyCalls == 1) {
+                    r.status = 429;
+                    r.headers = {{"Retry-After", QUrlQuery(request.url).queryItemValue(QStringLiteral("after")).toUtf8()}};
+                }
             } else {
                 r.status = 404;
             }
@@ -94,6 +102,62 @@ private slots:
         QCOMPARE(m_redirectHeaders, transfer);
         follow(QStringLiteral("https://music.test/inspect-headers"));
         QCOMPARE(m_redirectHeaders, transfer);
+    }
+
+    // Requests without a guard follow redirects by hand when they carry
+    // credentials: those stay with their origin, the rest goes on.
+    void unguardedRedirectCredentials() {
+        Request request;
+        request.headers = {{"Authorization", "fixture"}, {"Cookie", "session=fixture"}, {"X-Auth-Token", "fixture"},
+                           {"Referer", "https://novels.test/"}, {"Range", "bytes=0-31"}};
+        const auto follow = [&](const QString &target) {
+            request.url = QUrl(QStringLiteral("https://novels.test/hop"));
+            QUrlQuery query;
+            query.addQueryItem(QStringLiteral("to"), target);
+            request.url.setQuery(query);
+            m_redirectHeaders.clear();
+            QCOMPARE(Http::send(request).status, 200);
+        };
+        follow(QStringLiteral("https://novels.test/inspect-headers"));
+        QCOMPARE(m_redirectHeaders, request.headers);
+        const Headers kept{{"Referer", "https://novels.test/"}, {"Range", "bytes=0-31"}};
+        follow(QStringLiteral("https://novels.test:8443/inspect-headers"));
+        QCOMPARE(m_redirectHeaders, kept);
+        follow(QStringLiteral("https://music.test/inspect-headers"));
+        QCOMPARE(m_redirectHeaders, kept);
+        // Never down to http.
+        request.url = QUrl(QStringLiteral("https://novels.test/hop?to=http%3A%2F%2Fnovels.test%2Finspect-headers"));
+        QVERIFY_THROWS_EXCEPTION(Error, Http::send(request));
+        QVERIFY(Http::isCredentialHeader("x-api-key"));
+        QVERIFY(Http::isCredentialHeader("X-CSRF-Token"));
+        QVERIFY(!Http::isCredentialHeader("Accept-Language"));
+        QVERIFY(!Http::isCredentialHeader("Referer"));
+    }
+
+    // A 429 naming a short delay is retried once after it; a long one is not.
+    void retryAfter() {
+        Response busy;
+        const auto now = QDateTime(QDate(2026, 10, 21), QTime(7, 28), QTimeZone::UTC);
+        busy.headers = {{"Retry-After", "3"}};
+        QCOMPARE(Http::retryAfterMs(busy, now), 3000);
+        busy.headers = {{"retry-after", "Wed, 21 Oct 2026 07:28:05 GMT"}};
+        QCOMPARE(Http::retryAfterMs(busy, now), 5000);
+        busy.headers = {{"Retry-After", "soon"}};
+        QCOMPARE(Http::retryAfterMs(busy, now), -1);
+        busy.headers = {};
+        QCOMPARE(Http::retryAfterMs(busy, now), -1);
+
+        m_busyCalls = 0;
+        QElapsedTimer timer;
+        timer.start();
+        QCOMPARE(Http::get(QUrl(QStringLiteral("https://novels.test/busy?after=1"))).status, 200);
+        QCOMPARE(m_busyCalls, 2);
+        QVERIFY(timer.elapsed() >= 950);
+        m_busyCalls = 0;
+        timer.restart();
+        QCOMPARE(Http::get(QUrl(QStringLiteral("https://novels.test/busy?after=120"))).status, 429);
+        QCOMPARE(m_busyCalls, 1);
+        QVERIFY(timer.elapsed() < 500);
     }
 
     // Music plugins (docs/music-plugins.md) run in the same runtime.

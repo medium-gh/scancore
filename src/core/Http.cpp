@@ -11,6 +11,7 @@
 #include <QThreadStorage>
 #include <QTimer>
 
+#include <algorithm>
 #include <chrono>
 #include <condition_variable>
 #include <mutex>
@@ -302,8 +303,8 @@ Response sendOnce(const Request &request) {
     return response;
 }
 
-bool waitBeforeRetry() {
-    for (int i = 0; i < 8; ++i) {
+bool waitBeforeRetry(qint64 ms = 400) {
+    for (qint64 waited = 0; waited < ms; waited += 50) {
         if (CancelScope::cancelled())
             return false;
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
@@ -311,14 +312,48 @@ bool waitBeforeRetry() {
     return !CancelScope::cancelled();
 }
 
+// The longest server-requested delay worth waiting for before one retry.
+// A longer one fails at once, as before.
+constexpr qint64 kMaxRetryAfterMs = 8000;
+
+} // namespace
+
+qint64 Http::retryAfterMs(const Response &response, const QDateTime &now) {
+    const auto value = response.header("Retry-After").trimmed();
+    if (value.isEmpty())
+        return -1;
+    bool number = false;
+    const auto seconds = value.toLongLong(&number);
+    if (number)
+        return seconds < 0 || seconds > 86400 ? -1 : seconds * 1000;
+    // An HTTP date: "Wed, 21 Oct 2026 07:28:00 GMT".
+    auto text = QString::fromLatin1(value);
+    if (text.endsWith(QLatin1String(" GMT")))
+        text = text.chopped(4) + QStringLiteral(" +0000");
+    const auto at = QDateTime::fromString(text, Qt::RFC2822Date);
+    if (!at.isValid())
+        return -1;
+    return std::max<qint64>(0, now.msecsTo(at));
+}
+
+namespace {
+
 // GETs are retried once after a dropped connection or a passing gateway
 // error, which otherwise surface as a failed page that works on Try again.
+// A 429 or 503 naming a short delay (Retry-After) is retried after it.
 Response sendRetrying(const Request &request) {
     const bool idempotent = request.method == "GET";
     try {
         auto response = sendOnce(request);
+        if (!idempotent || response.isChallenge())
+            return response;
+        const auto delay = response.status == 429 || response.status == 503
+                               ? Http::retryAfterMs(response, QDateTime::currentDateTimeUtc())
+                               : -1;
+        if (delay > kMaxRetryAfterMs)
+            return response;
         const bool gateway = response.status == 502 || response.status == 503 || response.status == 504;
-        if (!idempotent || !gateway || response.isChallenge() || !waitBeforeRetry())
+        if ((delay < 0 && !gateway) || !waitBeforeRetry(std::max<qint64>(delay, 400)))
             return response;
     } catch (const TransientError &) {
         if (!idempotent || !waitBeforeRetry())
@@ -362,9 +397,12 @@ bool Http::isLocalAddress(const QHostAddress &given) {
 
 namespace {
 
-// Redirects of a guarded request, followed by hand so the guard sees each
-// address; as Qt's own policy, never from https down to http.
-Response sendGuarded(const Request &request) {
+// Redirects followed by hand: a guarded request's, so the guard sees each
+// address, and those of a request carrying credentials, so they stay with
+// their origin. As Qt's own policy, never from https down to http. `strict`
+// (guarded requests): only representation and transfer preferences go on
+// to another origin; otherwise only credentials are dropped.
+Response sendGuarded(const Request &request, bool strict) {
     if (const auto refused = request.guard(request.url); !refused.isEmpty())
         throw Error(refused, 403);
     Request hop = request;
@@ -382,10 +420,11 @@ Response sendGuarded(const Request &request) {
         if (const auto refused = request.guard(next); !refused.isEmpty())
             throw Error(refused, 403);
         // A permitted destination can still belong to a different origin.
-        // Only carry representation and transfer preferences to that origin.
         const auto port = [](const QUrl &url) { return url.port(url.scheme() == QLatin1String("https") ? 443 : 80); };
         if (next.scheme() != hop.url.scheme() || next.host() != hop.url.host() || port(next) != port(hop.url)) {
-            hop.headers.removeIf([](const auto &header) {
+            hop.headers.removeIf([strict](const auto &header) {
+                if (!strict)
+                    return Http::isCredentialHeader(header.first);
                 const auto name = header.first.toLower();
                 return name != "accept" && name != "accept-language" && name != "accept-encoding"
                     && name != "content-type" && name != "range" && name != "user-agent";
@@ -403,8 +442,28 @@ Response sendGuarded(const Request &request) {
 
 } // namespace
 
+bool Http::isCredentialHeader(const QByteArray &name) {
+    const auto lower = name.trimmed().toLower();
+    if (lower == "authorization" || lower == "proxy-authorization" || lower == "cookie")
+        return true;
+    for (const char *part : {"token", "secret", "password", "api-key", "apikey", "api_key", "session", "auth", "signature"})
+        if (lower.contains(part))
+            return true;
+    return false;
+}
+
 Response Http::send(const Request &request) {
-    return request.guard ? sendGuarded(request) : sendRetrying(request);
+    if (request.guard)
+        return sendGuarded(request, true);
+    const bool credentials = std::any_of(request.headers.begin(), request.headers.end(),
+                                         [](const auto &header) { return Http::isCredentialHeader(header.first); });
+    if (!credentials)
+        return sendRetrying(request);
+    // Followed here rather than by Qt, so each hop is checked for credentials
+    // whatever Qt itself would forward.
+    Request scoped = request;
+    scoped.guard = [](const QUrl &) { return QString(); };
+    return sendGuarded(scoped, false);
 }
 
 Response Http::get(const QUrl &url, const Headers &headers, int timeoutMs) {
