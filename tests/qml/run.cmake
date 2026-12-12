@@ -29,7 +29,9 @@ endforeach()
 file(GLOB services "${SOURCE_DIR}/tests/qml/Scancore/*.qml")
 foreach(service IN LISTS services)
     get_filename_component(name "${service}" NAME_WE)
-    file(COPY "${service}" DESTINATION "${module}")
+    # A fresh checkout can give a real component and its stub identical
+    # timestamps. Always replace the component with the test service.
+    file(COPY_FILE "${service}" "${module}/${name}.qml")
     if(LOOK_AS AND name STREQUAL "App")
         file(READ "${service}" content)
         string(REPLACE "property string platform: \"linux\"" "property string platform: \"${LOOK_AS}\"" content "${content}")
