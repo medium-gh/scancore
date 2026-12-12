@@ -36,6 +36,7 @@ Item {
         }
         return false
     }
+    property var openTab: null
     signal opened(var item, Item coverItem)
 
     // Covers rise in when the grid first fills; refreshes and filtering after
@@ -123,6 +124,7 @@ Item {
                 }
                 event.accepted = grid.focusIndex(next)
             }
+            openTab: grid.openTab
             onOpened: (it, cover) => grid.opened(it, cover)
         }
     }

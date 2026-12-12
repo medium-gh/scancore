@@ -394,6 +394,7 @@ ApplicationWindow {
                 return true
             }
             const stack = stackFor(section)
+            if (stack?.currentItem?.searchBack?.()) return true
             if (section === "music" && stack?.currentItem?.musicBack?.()) return true
             if (stack && stack.depth > 1) {
                 stack.pop()

@@ -30,6 +30,7 @@ Column {
     property var subtitleFor: (item) => ""
     // Sources that open by themselves (with this search) from their row.
     property var canOpen: (key) => false
+    property var openTab: null
     signal opened(var item, Item cover)
     signal openSource(string key)
 
@@ -111,6 +112,7 @@ Column {
             subtitleFor: root.subtitleFor
             actionText: root.canOpen(modelData.key) ? qsTr("More") : ""
             onAction: root.openSource(modelData.key)
+            openTab: root.openTab
             onOpened: (it, cover) => root.opened(it, cover)
         }
     }
@@ -119,6 +121,7 @@ Column {
         visible: root.mixed
         items: root.mixed ? root.items : []
         subtitleFor: (it) => [it.sourceLabel, root.subtitleFor(it)].filter(s => s).join(" · ")
+        openTab: root.openTab
         onOpened: (it, cover) => root.opened(it, cover)
     }
 

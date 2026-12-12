@@ -18,8 +18,10 @@ Item {
         const read = stored && !!Library.lastProgress(row.id).unitKey
         const saved = stored && Library.isSaved(row.id)
         const anime = series.media === "anime"
+        const openTab = anchor.canTab ? anchor.openTab : null
         menu.openAt(anchor, px, py, [
             { text: qsTr("Details"), icon: "info", run: () => Router.openSeries(root.series, null) },
+            openTab ? { text: qsTr("Open in new tab"), icon: "plus", run: () => openTab(item, true) } : undefined,
             read ? { text: anime ? qsTr("Continue watching") : qsTr("Continue reading"), icon: "play", run: () => Router.resume(root.series) } : undefined,
             stored && !saved ? { text: qsTr("Add to library"), icon: "plus", run: () => root.save() } : undefined,
             saved || read ? null : undefined,

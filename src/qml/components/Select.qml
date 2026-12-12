@@ -150,6 +150,7 @@ ComboBox {
         padding: control.sheet ? 10 : 6
         topPadding: control.sheet ? (control.title.length ? 64 : 28) : 6
         bottomPadding: control.sheet ? 14 + safeBottom : 6
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         modal: control.sheet
         dim: control.sheet
         transformOrigin: Item.Top
@@ -181,6 +182,16 @@ ComboBox {
             ScrollIndicator.vertical: ScrollIndicator {}
         }
         background: SurfacePanel {
+            // Taps in the sheet's padding or title dismiss just this picker.
+            TapHandler {
+                enabled: control.sheet
+                onTapped: point => {
+                    const list = menu.contentItem
+                    const p = list.mapFromItem(parent, point.position.x, point.position.y)
+                    if (!list.contains(p) || list.indexAt(p.x + list.contentX, p.y + list.contentY) < 0)
+                        menu.close()
+                }
+            }
             radius: Theme.radiusMd
             // Glass: a list pours down out of its field, a sheet up from the edge.
             origin: control.sheet ? Qt.point(width / 2, height) : Qt.point(width / 2, 0)

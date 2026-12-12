@@ -59,6 +59,14 @@ AbstractButton {
     onClicked: opened(item, cover)
     // A long press or right click: the series' options (Details, Continue,
     // remove from the library or history).
+    property var openTab: null
+    readonly property bool canTab: !!openTab && !item.catalog && !!(item.sourceUrl || item.url)
+    TapHandler {
+        enabled: card.canTab
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        acceptedButtons: Qt.MiddleButton
+        onTapped: card.openTab(card.item, false)
+    }
     property bool hasMenu: true
     property point startPoint
     property bool menuCandidate: false

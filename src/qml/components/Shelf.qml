@@ -33,6 +33,7 @@ Column {
     property var progressFor: (item) => -1
     signal action()
     signal retry()
+    property var openTab: null
     signal opened(var item, Item coverItem)
 
     // As in CoverGrid: only the first fill rises in.
@@ -163,6 +164,7 @@ Column {
                 badge: shelf.badgeFor(modelData)
                 showStatus: !shelf.look || !!shelf.look.progress
                 progress: showStatus ? shelf.progressFor(modelData) : -1
+                openTab: shelf.openTab
                 onOpened: (it, cover) => shelf.opened(it, cover)
             }
         }
@@ -314,6 +316,7 @@ Column {
                 badge: shelf.badgeFor(modelData)
                 showStatus: !shelf.look || !!shelf.look.progress
                 progress: showStatus ? shelf.progressFor(modelData) : -1
+                openTab: shelf.openTab
                 onOpened: (it, cover) => shelf.opened(it, cover)
             }
         }

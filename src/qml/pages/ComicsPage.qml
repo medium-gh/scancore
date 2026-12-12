@@ -272,9 +272,18 @@ Item {
         if (s && s.canBrowse) Router.openSource(key, page.query ? "search" : "", page.query)
     }
 
+    function searchBack() { return tabs.back() }
+    function openResultTab(result, select) { tabs.open(result, select) }
+    SearchTabs {
+        id: tabs
+        anchors.fill: parent
+    }
     SmoothFlickable {
         id: flick
         anchors.fill: parent
+        anchors.topMargin: tabs.barHeight
+        visible: tabs.current === 0
+        clip: tabs.barHeight > 0
         contentHeight: column.height + 60
         // A site's list loads its next page before the end comes into view.
         onContentYChanged: if (page.browsingSource && page.browseItems.length && contentY + height > contentHeight - 1200
@@ -506,6 +515,7 @@ Item {
                 }
 
                 SourceResults {
+                    openTab: page.openResultTab
                     visible: page.multiResults
                     found: page.multiResults ? page.found : null
                     itemsKey: "comics"
@@ -518,6 +528,7 @@ Item {
                     onOpenSource: (key) => page.openSource(key)
                 }
                 CoverGrid {
+                    openTab: page.openResultTab
                     visible: !page.multiResults
                     keyboardNavigation: page.browsingSource
                     items: page.found && !page.multiResults ? page.found.comics : []
@@ -676,7 +687,7 @@ Item {
         }
     }
 
-    BackToTop { flick: flick }
+    BackToTop { flick: flick; visible: flick.visible && shown }
     EditPageBar {
         editing: page.editing
         arrangers: [topLayout, idleLayout]

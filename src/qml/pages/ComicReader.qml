@@ -167,23 +167,49 @@ Rectangle {
     }
     // A zero percentage keeps the existing fixed pixel preference.
     readonly property int widthPercent: Math.max(0, Math.min(100, opt("readerWidthPercent", 0)))
-    readonly property int stripWidth: widthPercent > 0 ? Math.round(width * widthPercent / 100)
+    readonly property int targetWidth: widthPercent > 0 ? Math.round(width * widthPercent / 100)
         : Math.min(width, opt("readerWidth", 820))
-    readonly property int effectivePercent: Math.round(100 * stripWidth / Math.max(1, width))
-    function resizeStrip(percent) {
+    property real animatedWidth: -1
+    readonly property int stripWidth: animatedWidth < 0 ? targetWidth : Math.round(animatedWidth)
+    readonly property int effectivePercent: Math.round(100 * targetWidth / Math.max(1, width))
+    NumberAnimation {
+        id: widthTween
+        target: reader
+        property: "animatedWidth"
+        easing.type: Easing.OutCubic
+        duration: Motion.fast
+        onFinished: reader.animatedWidth = -1
+    }
+    property int anchorRow: -1
+    property real anchorFraction: 0
+    onStripWidthChanged: {
+        if (anchorRow < 0 || animatedWidth < 0) return
+        strip.forceLayout()
+        const current = strip.itemAtIndex(anchorRow)
+        if (current) {
+            const target = current.y + anchorFraction * current.height - strip.height * 0.35
+            strip.contentY = Math.max(strip.originY, Math.min(target, strip.originY + strip.contentHeight - strip.height))
+        }
+    }
+    function resizeStrip(percent, pixels) {
+        widthTween.stop()
         const y = strip.contentY + strip.height * 0.35
         const row = strip.indexAt(strip.width / 2, y)
         const page = row >= 0 ? strip.itemAtIndex(row) : null
-        const fraction = page && page.height ? (y - page.y) / page.height : 0
+        anchorRow = row
+        anchorFraction = page && page.height ? (y - page.y) / page.height : 0
+        animatedWidth = stripWidth
         resetStripZoom()
-        setOpt("readerWidthPercent", percent === 0 ? 0 : Math.max(10, Math.min(100, Math.round(percent))))
-        if (!page) return
-        strip.forceLayout()
-        const current = strip.itemAtIndex(row)
-        if (current) {
-            const target = current.y + fraction * current.height - strip.height * 0.35
-            strip.contentY = Math.max(strip.originY, Math.min(target, strip.originY + strip.contentHeight - strip.height))
+        if (pixels !== undefined) setOpt("readerWidth", pixels)
+        else setOpt("readerWidthPercent", percent === 0 ? 0 : Math.max(10, Math.min(100, Math.round(percent))))
+        if (!Motion.fast || animatedWidth === targetWidth) {
+            animatedWidth = targetWidth
+            animatedWidth = -1
+            return
         }
+        widthTween.from = animatedWidth
+        widthTween.to = targetWidth
+        widthTween.start()
     }
     // Colour filter: brightness and warmth are shades over the page (they
     // change live); grey and invert are applied while pages decode.
@@ -250,11 +276,14 @@ Rectangle {
     }
     // Double tap: in to 2.2x at the tap, or back out.
     function toggleStripZoom(x, y) {
+        animateStripZoom(x, y, stripZoomed ? 1 : 2.2)
+    }
+    function animateStripZoom(x, y, factor) {
         stripZoomAnim.stop()
         stripZoomAnim.atX = x
         stripZoomAnim.atY = y
         stripZoomAnim.from = stripZoom
-        stripZoomAnim.to = stripZoomed ? 1 : 2.2
+        stripZoomAnim.to = factor
         stripZoomAnim.start()
     }
     NumberAnimation {
@@ -515,7 +544,7 @@ Rectangle {
     function setAutoSpeed(v) { setOpt("readerAutoSpeed", Math.max(1, Math.min(20, v))) }
     FrameAnimation {
         running: reader.autoScrolling && reader.mode === "strip" && Qt.application.state === Qt.ApplicationActive
-                 && !strip.dragging && !strip.flicking && !settingsPopup.opened && !reader.magnifying
+                 && !strip.dragging && !strip.flicking && !settingsPopup.opened && !reader.magnifying && !widthTween.running
         onTriggered: {
             const end = strip.originY + strip.contentHeight - strip.height
             if (strip.contentY >= end - 1) {
@@ -1023,9 +1052,10 @@ Rectangle {
             acceptedModifiers: Qt.ControlModifier
             onWheel: (event) => {
                 const wider = event.angleDelta.y > 0
-                if (reader.stripZoomed || (wider && reader.stripWidth >= reader.width)) {
+                if (reader.stripZoomed || (wider && reader.targetWidth >= reader.width)) {
                     const p = strip.mapFromItem(null, stripCtrlWheel.point.scenePosition.x, stripCtrlWheel.point.scenePosition.y)
-                    reader.zoomStrip(p.x, p.y, reader.stripZoom * (wider ? 1.15 : 1 / 1.15))
+                    const base = stripZoomAnim.running ? stripZoomAnim.to : reader.stripZoom
+                    reader.animateStripZoom(p.x, p.y, Math.min(4, Math.max(1, base * (wider ? 1.15 : 1 / 1.15))))
                 } else {
                     reader.resizeStrip(Math.max(10, reader.effectivePercent + (wider ? 5 : -5)))
                 }
@@ -2113,7 +2143,7 @@ Rectangle {
                 readonly property bool canReact: reactions.available && online
                 readonly property bool canHandOff: Live.devices.length > 0 && !!reader.series.id && !App.settings.incognito
                 readonly property int spares: (canReact ? 1 : 0) + (online ? 1 : 0) + (canHandOff ? 1 : 0) + 1
-                readonly property int core: (Theme.glass ? 1 : 6) +(translateTo.visible ? 1 : 0) + (newWindow.visible ? 1 : 0) + (splitButton.visible ? 1 : 0)
+                readonly property int core: (Theme.glass ? 2 : 7) +(translateTo.visible ? 1 : 0) + (newWindow.visible ? 1 : 0) + (splitButton.visible ? 1 : 0)
                 readonly property real room: reader.width - 36 - 34 - 12
                 readonly property bool crowded: (core + spares + (Theme.touch ? 1 : 0)) * (button + spacing) > room
                 // Pages are on the progress bar at the left edge; chapters here.
@@ -2162,7 +2192,14 @@ Rectangle {
                 }
                 IconButton {
                     diameter: topActions.button
-                    visible: !Theme.glass
+                    iconName: reader.autoScrolling ? "pause" : "play"
+                    iconColor: reader.autoScrolling ? Theme.accent : "white"
+                    tip: (reader.autoScrolling ? qsTr("Pause auto-scroll") : qsTr("Auto-scroll")) + reader.keyHint("reader.auto")
+                    onClicked: reader.autoScrolling = !reader.autoScrolling
+                }
+                IconButton {
+                    diameter: topActions.button
+                    visible: !Theme.glass && !topActions.crowded
                     iconName: reader.mode === "strip" ? "move-vertical" : "layers"
                     iconColor: "white"
                     tip: (reader.mode === "strip" ? qsTr("Switch to pages") : qsTr("Switch to vertical strip")) + reader.keyHint("reader.mode")
@@ -2267,6 +2304,10 @@ Rectangle {
                         const page = reader.pageInView()
                         if (page) list.push({ text: qsTr("This page…"), icon: "image", run: () => reader.pageMenu(moreActions, moreActions.width, moreActions.height, page) })
                         if (topActions.crowded) {
+                        if (!Theme.glass)
+                            list.push({ text: reader.mode === "strip" ? qsTr("Switch to pages") : qsTr("Switch to vertical strip"),
+                                        icon: reader.mode === "strip" ? "move-vertical" : "layers",
+                                        run: () => reader.setOpt("readerMode", reader.mode === "strip" ? "paged" : "strip") })
                         if (topActions.canReact)
                             list.push({ text: qsTr("React to this page"), icon: "heart", run: () => reactPopup.open() })
                         if (topActions.online)
@@ -2563,7 +2604,7 @@ Rectangle {
                     to: reader.widthPercent ? 100 : 2400
                     stepSize: reader.widthPercent ? 1 : 20
                     value: reader.widthPercent || reader.opt("readerWidth", 820)
-                    onMoved: if (reader.widthPercent) reader.resizeStrip(value); else reader.setOpt("readerWidth", value)
+                    onMoved: if (reader.widthPercent) reader.resizeStrip(value); else reader.resizeStrip(0, value)
                 }
                 Heading { visible: reader.mode === "strip"; text: qsTr("Gap between panels · %1 px").arg(reader.gap) }
                 ScSlider {
