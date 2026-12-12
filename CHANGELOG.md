@@ -2,6 +2,15 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.4.1 — 2026-12-12
+
+Compare comic sources in tabs, auto-scroll from the reader header, and more LNReader plugins load again.
+
+- **Search tabs.** Middle-click a comic result, or use its menu, to open that source in its own tab and compare sources. The tab bar stays hidden until you open one.
+- **Reader.** A small play/pause button in the header starts and stops auto-scroll. Zooming in and out is animated, unless reduced motion is on.
+- **Pickers.** Tapping outside an option sheet closes it.
+- **LNReader plugins.** Plugins that use LNReader's newer error and web-page helpers load again; many recently updated sites had stopped opening. Filters that take several words show as one field: separate the words with commas.
+
 ## 3.4.0 — 2026-12-12
 
 Customize Home across comics, novels and shows, browse WTR-LAB, and set comic strips to the width you prefer.

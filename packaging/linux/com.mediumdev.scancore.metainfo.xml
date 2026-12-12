@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.4.1" date="2026-12-12">
+      <description>
+        <p>Compare comic sources in tabs, start auto-scroll from the reader header, and load recently updated LNReader plugins again.</p>
+      </description>
+    </release>
     <release version="3.4.0" date="2026-12-12">
       <description>
         <p>Resize comic strips by percentage, see watch status on anime covers, and open exported EPUBs by dropping them on the window. Source matches appear as they arrive.</p>

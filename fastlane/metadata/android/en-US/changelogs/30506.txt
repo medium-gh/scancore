@@ -1,0 +1,4 @@
+Open comic results in tabs to compare sources.
+Start and stop auto-scroll from the reader header. Zoom is animated.
+Tap outside an option sheet to close it.
+Recently updated LNReader plugins load again.
