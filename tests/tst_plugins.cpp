@@ -294,6 +294,23 @@ private slots:
         QCOMPARE(out[4].toString(), QStringLiteral("https://x.test/a?b=1#c"));
     }
 
+    void newerLibraries() {
+        const auto out = Runtime::call(m_plugin, QStringLiteral("newerLibs")).toArray();
+        QCOMPARE(out[0].toString(), QStringLiteral("Novel not found (404), it may have been removed from this source."));
+        QCOMPARE(out[1].toString(), QStringLiteral("Too many requests (429). Please try again later."));
+        QCOMPARE(out[2].toBool(), true);
+        QCOMPARE(out[3].toBool(), false);
+        QCOMPARE(out[4].toBool(), true);
+        QCOMPARE(out[5].toString(), QStringLiteral("<p>It began.</p><p>It went on.</p>"));
+        QCOMPARE(out[6].toString(), QStringLiteral("MultiText"));
+        // A MultiText filter is one comma-separated field.
+        const QJsonObject filters{{"tags", QJsonObject{{"type", "MultiText"}, {"label", "Tags"}, {"value", QJsonArray{"a", "b"}}}}};
+        const auto sheet = PluginSource::toFilterSheet(filters);
+        QCOMPARE(sheet[0].toObject().value("state").toString(), QStringLiteral("a, b"));
+        const auto back = PluginSource::fromFilterSheet(filters, {QJsonObject{{"key", "tags"}, {"state", " x , ,y"}}});
+        QCOMPARE(back.value("tags").toObject().value("value").toArray(), (QJsonArray{"x", "y"}));
+    }
+
     void failuresAndLimits() {
         try {
             Runtime::call(m_plugin, QStringLiteral("fails"));

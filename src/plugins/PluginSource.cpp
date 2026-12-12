@@ -181,6 +181,12 @@ QJsonArray PluginSource::toFilterSheet(const QJsonObject &filters) {
             out.append(QJsonObject{{"key", it.key()}, {"type", "select"}, {"name", label}, {"values", labels}, {"state", state}});
         } else if (type == QLatin1String("Text")) {
             out.append(QJsonObject{{"key", it.key()}, {"type", "text"}, {"name", label}, {"state", f.value("value").toString()}});
+        } else if (type == QLatin1String("MultiText")) {
+            // Several values in one text field, separated by commas.
+            QStringList values;
+            for (const auto &v : f.value("value").toArray())
+                values.append(v.toString());
+            out.append(QJsonObject{{"key", it.key()}, {"type", "text"}, {"name", label}, {"state", values.join(QStringLiteral(", "))}});
         } else if (type == QLatin1String("Switch")) {
             out.append(QJsonObject{{"key", it.key()}, {"type", "checkbox"}, {"name", label}, {"state", f.value("value").toBool()}});
         } else if (type == QLatin1String("Checkbox") || type == QLatin1String("XCheckbox")) {
@@ -219,6 +225,12 @@ QJsonObject PluginSource::fromFilterSheet(const QJsonObject &filters, const QJso
                 f.insert(QStringLiteral("value"), options.at(i).toObject().value("value"));
         } else if (type == QLatin1String("Text")) {
             f.insert(QStringLiteral("value"), s.value("state").toString());
+        } else if (type == QLatin1String("MultiText")) {
+            QJsonArray values;
+            for (const auto &part : s.value("state").toString().split(QLatin1Char(','), Qt::SkipEmptyParts))
+                if (const auto v = part.trimmed(); !v.isEmpty())
+                    values.append(v);
+            f.insert(QStringLiteral("value"), values);
         } else if (type == QLatin1String("Switch")) {
             f.insert(QStringLiteral("value"), s.value("state").toBool());
         } else if (type == QLatin1String("Checkbox") || type == QLatin1String("XCheckbox")) {

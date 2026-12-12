@@ -335,7 +335,81 @@
         Picker: "Picker",
         CheckboxGroup: "Checkbox",
         Switch: "Switch",
-        ExcludableCheckboxGroup: "XCheckbox"
+        ExcludableCheckboxGroup: "XCheckbox",
+        MultiText: "MultiText"
+    };
+    // @libs/pluginError: LNReader's shared error codes and helpers.
+    var PluginError = {
+        Captcha: "Captcha error, please open in webview",
+        Cloudflare: "Cloudflare is blocking requests. Try again later.",
+        RateLimited: "Too many requests (429). Please try again later.",
+        NotFound: "Content not found (404), it may have been removed from this source.",
+        NovelNotFound: "Novel not found (404), it may have been removed from this source.",
+        ChapterNotFound: "Chapter not found (404), it may have been removed from this source.",
+        AuthRequired: "Authentication required. Please log in via WebView.",
+        EmptyContent: "No readable content was found.",
+        InvalidResponse: "Invalid response from source.",
+        NetworkError: "Could not reach site, please try to open in webview."
+    };
+    var pluginErrorCodes = Object.keys(PluginError).map(function (k) { return PluginError[k]; });
+    var statusToCode = { 401: PluginError.AuthRequired, 403: PluginError.Cloudflare, 404: PluginError.NotFound,
+                         429: PluginError.RateLimited, 503: PluginError.Cloudflare };
+    var challengeTitles = ["bot verification", "you are being redirected...", "un instant...", "one moment...",
+                           "just a moment...", "redirecting...", "attention required! | cloudflare"];
+    function isAppStoreRedirect(url) { return !!url && /^https?:\/\/(?:play\.google\.com|apps\.apple\.com)(?:[\/?#]|$)/i.test(url); }
+    function hostBase(url) {
+        var m = String(url).match(/^https?:\/\/([^\/?#]+)/i);
+        var parts = (m ? m[1] : "").toLowerCase().replace(/^www\./, "").split(".");
+        if (parts.length > 1) parts.pop();
+        return parts.join(".");
+    }
+    function createPluginError(code, options) {
+        options = options || {};
+        var error = new Error(options.message || code);
+        error.name = "PluginError";
+        error.code = code;
+        if (options.status !== undefined) error.status = options.status;
+        if (options.url) error.url = options.url;
+        return error;
+    }
+    function httpError(status, message, url) {
+        var code = statusToCode[status] || PluginError.NetworkError;
+        var fallback = code === PluginError.NetworkError && status
+            ? "Could not reach site (" + status + "), please try to open in webview." : code;
+        return createPluginError(code, { status: status, message: message || fallback, url: url });
+    }
+    function isChallengeHtml(html, requestUrl, responseUrl) {
+        if (isAppStoreRedirect(responseUrl)) return false;
+        if (requestUrl && responseUrl) {
+            var a = hostBase(requestUrl), b = hostBase(responseUrl);
+            if (a && b && a !== b) return true;
+        }
+        var m = String(html).match(/<title[^>]*>([^<]*)<\/title>/i);
+        var title = m ? m[1].trim().toLowerCase() : "";
+        return !!title && (challengeTitles.indexOf(title) !== -1 || /\bcloudflare\b/i.test(title));
+    }
+    var pluginErrorLib = {
+        PluginError: PluginError,
+        createPluginError: createPluginError,
+        httpError: httpError,
+        checkResponse: function (response, options) {
+            options = options || {};
+            if (response.ok || (options.search && response.status === 404)) return response;
+            if (response.status === 404 && options.notFoundCode)
+                throw createPluginError(options.notFoundCode, { status: 404, message: options.message, url: response.url || undefined });
+            throw httpError(response.status, options.message, response.url || undefined);
+        },
+        isChallengeHtml: isChallengeHtml,
+        assertNoChallenge: function (html, requestUrl, responseUrl, message) {
+            if (isAppStoreRedirect(responseUrl))
+                throw createPluginError(PluginError.InvalidResponse, {
+                    message: message || "Site redirected to an app store; content is unavailable on the web.", url: responseUrl });
+            if (isChallengeHtml(html, requestUrl, responseUrl))
+                throw createPluginError(PluginError.Captcha, { status: 403, message: message, url: responseUrl || requestUrl });
+        },
+        isPluginError: function (error) {
+            return error instanceof Error && typeof error.code === "string" && pluginErrorCodes.indexOf(error.code) !== -1;
+        }
     };
     var vendor = global.__vendor || {};
     var modules = {
@@ -350,14 +424,23 @@
             fetchFile: function (url, init) {
                 return hostFetch(url, init).then(function (r) { return __native.btoaBytes(r._bytes || __native.utf8Encode(r._body)); });
             },
-            fetchProto: function () { return Promise.reject(new Error("This plugin needs protobuf requests, which SCANCORE does not support yet.")); }
+            fetchProto: function () { return Promise.reject(new Error("This plugin needs protobuf requests, which SCANCORE does not support yet.")); },
+            // No page rendering here: a plain request, ok when it is not a
+            // challenge page, so the plugin's own fallback still runs.
+            fetchViaWebview: function (url) {
+                return hostFetch(url, {}).then(function (r) {
+                    var html = r._body || "";
+                    return { ok: r.ok && !!html && !isChallengeHtml(html, url, r.url), html: html };
+                }, function () { return { ok: false, html: "" }; });
+            }
         },
+        "@libs/pluginError": pluginErrorLib,
         "@libs/novelStatus": { NovelStatus: NovelStatus },
         "@libs/filterInputs": { FilterTypes: FilterTypes },
         "@libs/defaultCover": { defaultCover: "" },
         "@libs/isAbsoluteUrl": { isUrlAbsolute: function (url) { return /^[a-z][a-z0-9+.-]*:\/\//i.test(String(url)); } },
         "@libs/storage": { storage: new Storage(), localStorage: new WebStorage(), sessionStorage: new WebStorage() },
-        "@/types/constants": { defaultCover: "" },
+        "@/types/constants": { defaultCover: "", PluginError: PluginError },
         "urlencode": {
             encode: function (s) { return encodeURIComponent(s); },
             decode: function (s) { return decodePart(s); }

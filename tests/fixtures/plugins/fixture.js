@@ -7,6 +7,7 @@ var fetch_1 = require("@libs/fetch");
 var novelStatus_1 = require("@libs/novelStatus");
 var storage_1 = require("@libs/storage");
 var filterInputs_1 = require("@libs/filterInputs");
+var pluginError_1 = require("@libs/pluginError");
 var cheerio_1 = require("cheerio");
 var htmlparser2_1 = require("htmlparser2");
 var dayjs_1 = require("dayjs");
@@ -78,6 +79,18 @@ var FixturePlugin = (function () {
     FixturePlugin.prototype.local = function () { return fetch_1.fetchApi("http://127.0.0.1:9/").then(function () { return "reached"; }); };
     FixturePlugin.prototype.reach = function (url) { return fetch_1.fetchApi(url).then(function () { return "reached"; }); };
     FixturePlugin.prototype.fails = function () { return Promise.reject(new Error("The site changed.")); };
+    // LNReader's newer libraries: @libs/pluginError, fetchViaWebview, MultiText.
+    FixturePlugin.prototype.newerLibs = function () {
+        var e = pluginError_1;
+        return fetch_1.fetchApi("https://novels.test/missing").then(function (r) {
+            var code;
+            try { e.checkResponse(r, { notFoundCode: e.PluginError.NovelNotFound }); } catch (err) { code = e.isPluginError(err) ? err.code : "plain"; }
+            return fetch_1.fetchViaWebview("https://novels.test/novel/1/c1").then(function (page) {
+                return [code, e.httpError(429).code, e.isChallengeHtml("<title>Just a moment...</title>"),
+                        e.isChallengeHtml("<title>Chapter 1</title>"), page.ok, page.html, filterInputs_1.FilterTypes.MultiText];
+            });
+        });
+    };
     // The bundled libraries, as plugins use them.
     FixturePlugin.prototype.scrape = function (html) {
         var $ = (0, cheerio_1.load)(html);

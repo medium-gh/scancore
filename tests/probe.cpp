@@ -62,6 +62,12 @@ int main(int argc, char **argv) {
                                                                       : QStringLiteral(SCANCORE_SOURCE_DIR "/sources/manifest.json"));
     manifest.open(QIODevice::ReadOnly);
     Manifest::loadData(manifest.readAll());
+    // Plugins keep storage and cookies in the database from worker threads:
+    // open it before the registries read it, or those threads find an
+    // empty one.
+    QTemporaryDir pluginDir;
+    if (QCoreApplication::arguments().value(1) == QLatin1String("plugins"))
+        Database::open(pluginDir.filePath(QStringLiteral("probe.db")));
     comics::Registry::rebuild();
     novels::Registry::rebuild();
 
@@ -105,8 +111,6 @@ int main(int argc, char **argv) {
     }
 
     if (kind == QLatin1String("plugins")) {
-        QTemporaryDir dir;
-        Database::open(dir.filePath(QStringLiteral("probe.db")));
         QDirIterator it(args.value(2), {QStringLiteral("*.js")}, QDir::Files, QDirIterator::Subdirectories);
         const int limit = args.value(3, QStringLiteral("1000")).toInt();
         int count = 0, loaded = 0, listed = 0, opened = 0, read = 0;
