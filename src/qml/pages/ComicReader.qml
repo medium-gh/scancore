@@ -231,6 +231,27 @@ Rectangle {
     readonly property bool longPressZoom: opt("readerLongPressZoom", true) !== false
     readonly property bool longPressAtCentre: opt("readerLongPressZoomAt", "press") === "centre"
     readonly property bool doubleTapZoom: opt("readerDoubleTapZoom", true) !== false
+    // Where a double tap zooms, a single tap waits to be sure it is not the
+    // first of two (as Android's own single-tap-confirmed): otherwise the
+    // first tap toggles the controls or turns, then the second zooms.
+    Timer {
+        id: tapWait
+        interval: Qt.styleHints.mouseDoubleClickInterval
+        property var run: null
+        onTriggered: {
+            const f = run
+            run = null
+            if (f) f()
+        }
+    }
+    function afterDoubleTap(f) {
+        tapWait.run = f
+        tapWait.restart()
+    }
+    function cancelTap() {
+        tapWait.stop()
+        tapWait.run = null
+    }
     property bool magnifying: false
     property point magnifyAt: Qt.point(0, 0)
     function startMagnifier(item, x, y) {
@@ -260,7 +281,7 @@ Rectangle {
     readonly property bool stripZoomed: stripZoom > 1.01
     // (x, y) in the strip, as the pointer finds it, stays where it is.
     function zoomStrip(x, y, target) {
-        const z = Math.max(1, Math.min(4, target < 1.02 ? 1 : target))
+        const z = Math.max(1, Math.min(4, target))
         const old = stripZoom
         if (Math.abs(z - old) < 0.0005) return
         const cx = strip.contentX + x - x * old / z
@@ -271,8 +292,31 @@ Rectangle {
     }
     function resetStripZoom() {
         stripZoomAnim.stop()
+        stripUnderBack.stop()
         stripZoom = 1
+        stripUnder = 1
         strip.contentX = 0
+    }
+    // Zoom feel (Komikku's as the baseline): a pinch out past the fit goes
+    // on a little, against resistance, instead of stopping dead, and eases
+    // back to the fit on release; one let go just short of the fit eases
+    // onto it too. Taps and releases ease in and out, not OutCubic's jump.
+    readonly property real fitSnap: 1.08
+    function rubber(t) { return t >= 1 ? t : 1 - (1 - Math.max(0.4, t)) * 0.4 }
+    // (A pinch caught while easing back starts from where it is.)
+    function unrubber(s) { return s >= 1 ? s : 1 - (1 - s) / 0.4 }
+    readonly property int zoomDuration: Motion.ms(300)
+    // The strip's part below the fit: only drawn smaller, about the pinch.
+    property real stripUnder: 1
+    property point stripUnderAt: Qt.point(0, 0)
+    NumberAnimation {
+        id: stripUnderBack
+        target: reader
+        property: "stripUnder"
+        to: 1
+        duration: reader.zoomDuration
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Motion.standard
     }
     // Double tap: in to 2.2x at the tap, or back out.
     function toggleStripZoom(x, y) {
@@ -293,8 +337,9 @@ Rectangle {
         property real step: 1
         target: stripZoomAnim
         property: "step"
-        duration: Motion.normal
-        easing.type: Easing.OutCubic
+        duration: reader.zoomDuration
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Motion.standard
         // Stepped through zoomStrip, so the point tapped stays put.
         onStepChanged: if (running) {
             // The tapped point moves with each step: follow it in the list.
@@ -596,7 +641,10 @@ Rectangle {
         finished = false
         currentPanel = 0
         const last = Library.progressMap(series.id)[chapters[i].key]
-        resumePosition = startAt ? startAt : last && !last.completed && last.position ? last.position : null
+        // Turned back into from the next chapter's first page: its last page
+        // (as far as the pages go), not where it was left.
+        resumePosition = fromEnd ? { panel: 1e9, offset: 0, end: true }
+                       : startAt ? startAt : last && !last.completed && last.position ? last.position : null
         startAt = null
         if (nextTask && nextTask.ok && nextTask.done && nextFor === i) task = nextTask
         else task = Comics.panels(chapters[i].url, series.id, chapters[i].key, chapters[i].title || "")
@@ -654,7 +702,11 @@ Rectangle {
                         const item = strip.itemAtIndex(row)
                         if (item && at.offset > 0)
                             strip.contentY = Math.max(strip.originY, item.y + item.height * at.offset - strip.height * 0.35)
-                    } else pageView.page = pageView.views[pageView.viewOf(p)][0]
+                    } else {
+                        pageView.page = pageView.views[pageView.viewOf(p)][0]
+                        // A wide page split in two: its second half.
+                        if (at.end && pageView.split) pageView.part = 1
+                    }
                     reader.currentPanel = p
                     restored.restart()
                 }
@@ -941,6 +993,13 @@ Rectangle {
                 xScale: reader.stripZoom
                 yScale: reader.stripZoom
             },
+            // Below the fit, while pinching (stripZoom is 1 then).
+            Scale {
+                origin.x: reader.stripUnderAt.x
+                origin.y: reader.stripUnderAt.y
+                xScale: reader.stripUnder
+                yScale: reader.stripUnder
+            },
             Scale {
                 origin.x: reader.magnifyAt.x
                 origin.y: reader.magnifyAt.y
@@ -957,6 +1016,8 @@ Rectangle {
         spacing: reader.gap
         reuseItems: false
 
+        // A tap waiting on a second (see tapWait) is not one once it scrolls.
+        onMovementStarted: reader.cancelTap()
         onContentYChanged: {
             const i = indexAt(width / 2, contentY + height * 0.35)
             const row = i >= 0 ? stripModel.get(i) : null
@@ -985,14 +1046,20 @@ Rectangle {
         // touches before anything behind it.
         TapHandler {
             onSingleTapped: (point) => {
+                let run = null
                 if (reader.stripTaps) {
                     const p = reader.mapFromItem(null, point.scenePosition.x, point.scenePosition.y)
-                    reader.act(reader.tapZone(p.x, p.y, reader.width, reader.height))
+                    const zone = reader.tapZone(p.x, p.y, reader.width, reader.height)
+                    run = () => reader.act(zone)
                 } else if (App.mobile) {
-                    reader.toggleControls()
+                    run = () => reader.toggleControls()
                 }
+                if (!run) return
+                if (App.mobile && reader.doubleTapZoom) reader.afterDoubleTap(run)
+                else run()
             }
             onDoubleTapped: (point) => {
+                reader.cancelTap()
                 if (App.mobile && reader.doubleTapZoom) {
                     const p = strip.mapFromItem(null, point.scenePosition.x, point.scenePosition.y)
                     reader.toggleStripZoom(p.x, p.y)
@@ -1033,14 +1100,27 @@ Rectangle {
             grabPermissions: PointerHandler.CanTakeOverFromAnything
             property real startZoom: 1
             property point at
-            onActiveChanged: if (active) {
-                stripZoomAnim.stop()
-                startZoom = reader.stripZoom
-                reader.controlsShown = false
+            onActiveChanged: {
+                if (active) {
+                    stripZoomAnim.stop()
+                    stripUnderBack.stop()
+                    startZoom = reader.stripUnder < 1 ? reader.unrubber(reader.stripUnder) : reader.stripZoom
+                    reader.controlsShown = false
+                } else if (reader.stripUnder < 1) {
+                    stripUnderBack.start()
+                } else if (reader.stripZoom < reader.fitSnap && reader.stripZoom > 1) {
+                    reader.animateStripZoom(at.x, at.y, 1)
+                }
             }
             onActiveScaleChanged: if (active) {
                 const p = strip.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y)
-                reader.zoomStrip(p.x, p.y, startZoom * activeScale)
+                at = p
+                const t = startZoom * activeScale
+                reader.zoomStrip(p.x, p.y, t)
+                // Below the fit stripZoom is 1, so the reader's own point is
+                // the strip's (and does not move with this scale).
+                if (reader.stripUnder >= 1) reader.stripUnderAt = reader.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y)
+                reader.stripUnder = Math.min(1, reader.rubber(t))
             }
         }
 
@@ -1394,7 +1474,7 @@ Rectangle {
             }
             const next = view + step
             if (next < 0) {
-                if (reader.hasPrev) reader.load(reader.index - 1)
+                if (reader.hasPrev) reader.load(reader.index - 1, true)
                 return
             }
             if (next >= views.length) {
@@ -1422,12 +1502,19 @@ Rectangle {
         // ---- zoom: pinch, double-click the middle, or Ctrl + wheel
         readonly property bool zoomed: zoomLayer.scale > 1.01
         function clampPan() {
+            // Pinched past the fit: smaller in the middle.
+            if (zoomLayer.scale < 1) {
+                zoomLayer.x = pageHolder.width * (1 - zoomLayer.scale) / 2
+                zoomLayer.y = pageHolder.height * (1 - zoomLayer.scale) / 2
+                return
+            }
             zoomLayer.x = Math.min(0, Math.max(pageHolder.width * (1 - zoomLayer.scale), zoomLayer.x))
             zoomLayer.y = Math.min(0, Math.max(pageHolder.height * (1 - zoomLayer.scale), zoomLayer.y))
         }
-        function zoomAt(px, py, target) {
+        // `under`: a pinch, which may go past the fit (see reader.rubber).
+        function zoomAt(px, py, target, under) {
             guiding = false
-            const z = Math.max(1, Math.min(4, target))
+            const z = Math.min(4, under ? reader.rubber(target) : Math.max(1, target))
             const k = z / zoomLayer.scale
             zoomLayer.x = px - (px - zoomLayer.x) * k
             zoomLayer.y = py - (py - zoomLayer.y) * k
@@ -1455,9 +1542,9 @@ Rectangle {
             property real toScale: 1
             property real toX: 0
             property real toY: 0
-            NumberAnimation { target: zoomLayer; property: "scale"; to: zoomAnim.toScale; duration: Motion.normal; easing.type: Easing.OutCubic }
-            NumberAnimation { target: zoomLayer; property: "x"; to: zoomAnim.toX; duration: Motion.normal; easing.type: Easing.OutCubic }
-            NumberAnimation { target: zoomLayer; property: "y"; to: zoomAnim.toY; duration: Motion.normal; easing.type: Easing.OutCubic }
+            NumberAnimation { target: zoomLayer; property: "scale"; to: zoomAnim.toScale; duration: reader.zoomDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard }
+            NumberAnimation { target: zoomLayer; property: "x"; to: zoomAnim.toX; duration: reader.zoomDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard }
+            NumberAnimation { target: zoomLayer; property: "y"; to: zoomAnim.toY; duration: reader.zoomDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard }
         }
 
         Item {
@@ -1648,10 +1735,20 @@ Rectangle {
             acceptedButtons: Qt.LeftButton
             // The tap zones turn the page (unless zoomed in) or show the
             // controls; a double click on the controls' zone zooms.
-            onClicked: (mouse) => { if (!mouse.wasHeld) reader.act(pageView.zoomed && !pageView.guiding ? "menu" : reader.tapZone(mouse.x, mouse.y, width, height)) }
+            // Where a double tap would zoom, a single tap waits for a second
+            // (side zones still turn at once).
+            function zoomsAt(x, y) {
+                return reader.doubleTapZoom && ((pageView.zoomed && !pageView.guiding) || reader.tapZone(x, y, width, height) === "menu")
+            }
+            onClicked: (mouse) => {
+                if (mouse.wasHeld) return
+                const action = pageView.zoomed && !pageView.guiding ? "menu" : reader.tapZone(mouse.x, mouse.y, width, height)
+                if (zoomsAt(mouse.x, mouse.y)) reader.afterDoubleTap(() => reader.act(action))
+                else reader.act(action)
+            }
             onDoubleClicked: (mouse) => {
-                if (reader.doubleTapZoom && (pageView.zoomed || reader.tapZone(mouse.x, mouse.y, width, height) === "menu"))
-                    pageView.toggleZoom(mouse.x, mouse.y)
+                reader.cancelTap()
+                if (zoomsAt(mouse.x, mouse.y)) pageView.toggleZoom(mouse.x, mouse.y)
             }
             onPressAndHold: (mouse) => {
                 if (swipe.active || pinch.active) return
@@ -1688,8 +1785,19 @@ Rectangle {
                 id: pinch
                 target: null
                 property real startScale: 1
-                onActiveChanged: if (active) startScale = zoomLayer.scale
-                onActiveScaleChanged: if (active) pageView.zoomAt(centroid.position.x, centroid.position.y, startScale * activeScale)
+                onActiveChanged: {
+                    if (active) {
+                        zoomAnim.stop()
+                        startScale = reader.unrubber(zoomLayer.scale)
+                    } else if (zoomLayer.scale < reader.fitSnap && zoomLayer.scale !== 1) {
+                        // Past the fit, or just short of it: eased onto it.
+                        zoomAnim.toScale = 1
+                        zoomAnim.toX = 0
+                        zoomAnim.toY = 0
+                        zoomAnim.restart()
+                    }
+                }
+                onActiveScaleChanged: if (active) pageView.zoomAt(centroid.position.x, centroid.position.y, startScale * activeScale, true)
             }
 
             // Zoomed in: dragging moves around the page.
@@ -2143,7 +2251,7 @@ Rectangle {
                 readonly property bool canReact: reactions.available && online
                 readonly property bool canHandOff: Live.devices.length > 0 && !!reader.series.id && !App.settings.incognito
                 readonly property int spares: (canReact ? 1 : 0) + (online ? 1 : 0) + (canHandOff ? 1 : 0) + 1
-                readonly property int core: (Theme.glass ? 2 : 7) +(translateTo.visible ? 1 : 0) + (newWindow.visible ? 1 : 0) + (splitButton.visible ? 1 : 0)
+                readonly property int core: (Theme.glass ? 2 : Theme.touch ? 6 : 7) + (translateTo.visible ? 1 : 0) + (newWindow.visible ? 1 : 0) + (splitButton.visible ? 1 : 0)
                 readonly property real room: reader.width - 36 - 34 - 12
                 readonly property bool crowded: (core + spares + (Theme.touch ? 1 : 0)) * (button + spacing) > room
                 // Pages are on the progress bar at the left edge; chapters here.
@@ -2273,9 +2381,11 @@ Rectangle {
                     iconColor: "white"
                     save: () => reader.saveProgress(true)
                 }
+                // Touch screens: in the More menu instead (two small buttons
+                // side by side in the corner were tapped by mistake).
                 IconButton {
                     diameter: topActions.button
-                    visible: !Theme.glass
+                    visible: !Theme.glass && !Theme.touch
                     iconName: "sliders-horizontal"
                     iconColor: "white"
                     tip: qsTr("Reader settings")
@@ -2302,6 +2412,8 @@ Rectangle {
                         reader.showControls()
                         const list = []
                         const page = reader.pageInView()
+                        if (Theme.touch && !Theme.glass)
+                            list.push({ text: qsTr("Reader settings"), icon: "sliders-horizontal", run: () => settingsPopup.open() })
                         if (page) list.push({ text: qsTr("This page…"), icon: "image", run: () => reader.pageMenu(moreActions, moreActions.width, moreActions.height, page) })
                         if (topActions.crowded) {
                         if (!Theme.glass)
