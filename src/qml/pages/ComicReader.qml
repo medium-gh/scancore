@@ -281,9 +281,10 @@ Rectangle {
     readonly property bool stripZoomed: stripZoom > 1.01
     // (x, y) in the strip, as the pointer finds it, stays where it is.
     function zoomStrip(x, y, target) {
-        const z = Math.max(1, Math.min(4, target))
+        const z = Math.max(stripMin, Math.min(4, target))
         const old = stripZoom
-        if (Math.abs(z - old) < 0.0005) return
+        // (Tiny steps too: an animation's last one lands exactly on 1.)
+        if (z === old) return
         const cx = strip.contentX + x - x * old / z
         const cy = strip.contentY + y - y * old / z
         stripZoom = z
@@ -297,11 +298,17 @@ Rectangle {
         stripUnder = 1
         strip.contentX = 0
     }
-    // Zoom feel (Komikku's as the baseline): a pinch out past the fit goes
-    // on a little, against resistance, instead of stopping dead, and eases
-    // back to the fit on release; one let go just short of the fit eases
-    // onto it too. Taps and releases ease in and out, not OutCubic's jump.
+    // Zoom feel (Komikku's as the baseline). The strip zooms out past the
+    // fit, down to half, and stays there, showing more of it (Settings →
+    // Reading → Zoom out in the vertical strip). Paged pages, and the strip
+    // with that off, go on a little past the fit against resistance and
+    // ease back on release. One let go just either side of the fit eases
+    // onto it. Taps and releases ease in and out, not OutCubic's jump.
+    readonly property bool stripZoomOut: opt("readerZoomOut", true) !== false
+    readonly property real stripMin: stripZoomOut ? 0.5 : 1
+    onStripMinChanged: if (stripZoom < stripMin) resetStripZoom()
     readonly property real fitSnap: 1.08
+    readonly property real fitSnapUnder: 0.94
     function rubber(t) { return t >= 1 ? t : 1 - (1 - Math.max(0.4, t)) * 0.4 }
     // (A pinch caught while easing back starts from where it is.)
     function unrubber(s) { return s >= 1 ? s : 1 - (1 - s) / 0.4 }
@@ -318,9 +325,10 @@ Rectangle {
         easing.type: Easing.BezierSpline
         easing.bezierCurve: Motion.standard
     }
-    // Double tap: in to 2x at the tap (as Komikku), or back out.
+    // Double tap: in to 2x at the tap (as Komikku), or back to the fit from
+    // a zoom either way.
     function toggleStripZoom(x, y) {
-        animateStripZoom(x, y, stripZoomed ? 1 : 2)
+        animateStripZoom(x, y, Math.abs(stripZoom - 1) > 0.01 ? 1 : 2)
     }
     function animateStripZoom(x, y, factor) {
         stripZoomAnim.stop()
@@ -982,8 +990,11 @@ Rectangle {
     ListView {
         id: strip
         // Smaller by the zoom, scaled back up to fill the reader (stripZoom).
-        width: reader.width / reader.stripZoom
+        // Zoomed out: as wide as ever and taller by the zoom, so scaled down
+        // it shows more of the strip, in the middle of the screen.
+        width: reader.width / Math.max(1, reader.stripZoom)
         height: reader.height / reader.stripZoom
+        x: reader.stripZoom < 1 ? reader.width * (1 - reader.stripZoom) / 2 : 0
         contentWidth: reader.width
         flickableDirection: reader.stripZoomed ? Flickable.HorizontalAndVerticalFlick : Flickable.VerticalFlick
         visible: reader.mode === "strip"
@@ -1108,7 +1119,7 @@ Rectangle {
                     reader.controlsShown = false
                 } else if (reader.stripUnder < 1) {
                     stripUnderBack.start()
-                } else if (reader.stripZoom < reader.fitSnap && reader.stripZoom > 1) {
+                } else if (reader.stripZoom !== 1 && reader.stripZoom < reader.fitSnap && reader.stripZoom > reader.fitSnapUnder) {
                     reader.animateStripZoom(at.x, at.y, 1)
                 }
             }
@@ -1117,8 +1128,9 @@ Rectangle {
                 at = p
                 const t = startZoom * activeScale
                 reader.zoomStrip(p.x, p.y, t)
-                // Below the fit stripZoom is 1, so the reader's own point is
-                // the strip's (and does not move with this scale).
+                if (reader.stripZoomOut) return
+                // Zoom-out off: below the fit stripZoom is 1, so the reader's
+                // own point is the strip's (and does not move with this scale).
                 if (reader.stripUnder >= 1) reader.stripUnderAt = reader.mapFromItem(null, centroid.scenePosition.x, centroid.scenePosition.y)
                 reader.stripUnder = Math.min(1, reader.rubber(t))
             }

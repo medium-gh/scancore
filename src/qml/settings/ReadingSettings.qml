@@ -192,6 +192,12 @@ SettingsPane {
             Toggle { checked: App.settings.readerDoubleTapZoom !== false; onToggled: App.setSetting("readerDoubleTapZoom", checked) }
         }
         SettingRow {
+            iconName: "zoom-out"
+            title: qsTr("Zoom out in the vertical strip")
+            description: qsTr("Pinch below the screen's width to see more of the strip at once.")
+            Toggle { checked: App.settings.readerZoomOut !== false; onToggled: App.setSetting("readerZoomOut", checked) }
+        }
+        SettingRow {
             visible: App.platform === "android"
             title: qsTr("Volume keys turn pages")
             description: qsTr("Volume down goes forward, volume up back, while a comic is open.")
