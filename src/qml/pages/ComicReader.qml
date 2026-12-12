@@ -318,9 +318,9 @@ Rectangle {
         easing.type: Easing.BezierSpline
         easing.bezierCurve: Motion.standard
     }
-    // Double tap: in to 2.2x at the tap, or back out.
+    // Double tap: in to 2x at the tap (as Komikku), or back out.
     function toggleStripZoom(x, y) {
-        animateStripZoom(x, y, stripZoomed ? 1 : 2.2)
+        animateStripZoom(x, y, stripZoomed ? 1 : 2)
     }
     function animateStripZoom(x, y, factor) {
         stripZoomAnim.stop()
@@ -1530,7 +1530,7 @@ Rectangle {
         }
         function toggleZoom(px, py) {
             guiding = false
-            const z = zoomed ? 1 : 2.2
+            const z = zoomed ? 1 : 2
             const k = z / zoomLayer.scale
             zoomAnim.toScale = z
             zoomAnim.toX = z === 1 ? 0 : Math.min(0, Math.max(pageHolder.width * (1 - z), px - (px - zoomLayer.x) * k))
@@ -2067,7 +2067,7 @@ Rectangle {
                     IconButton {
                         iconName: "list"; iconColor: "white"; iconSize: 20
                         tip: qsTr("Chapters")
-                        onClicked: chapterPopup.open()
+                        togglesPopup: chapterPopup; onClicked: if (!popupWasUp) chapterPopup.open()
                     }
                     IconButton {
                         iconName: reader.mode === "strip" ? "move-vertical" : "layers"; iconColor: "white"; iconSize: 20
@@ -2077,7 +2077,7 @@ Rectangle {
                     IconButton {
                         iconName: "sliders-horizontal"; iconColor: "white"; iconSize: 20
                         tip: qsTr("Reader settings")
-                        onClicked: settingsPopup.open()
+                        togglesPopup: settingsPopup; onClicked: if (!popupWasUp) settingsPopup.open()
                     }
                     IconButton {
                         iconName: "skip-forward"; iconColor: "white"; iconSize: 20
@@ -2169,6 +2169,14 @@ Rectangle {
         Behavior on y { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
         Behavior on opacity { NumberAnimation { duration: Motion.normal } }
         HoverHandler { id: topHover; enabled: !App.mobile }
+        // Under the buttons: a tap that misses one (they sit edge to edge
+        // on phones) stops here instead of reaching the page, where it hid
+        // the controls. Wheels still pass.
+        MouseArea {
+            anchors.fill: parent
+            enabled: reader.controlsShown
+            acceptedButtons: Qt.LeftButton
+        }
 
         // Glass: a back orb, a capsule round the title and one round the
         // buttons, floating over the page (as the draft), not a shade.
@@ -2296,7 +2304,7 @@ Rectangle {
                     iconName: "list"
                     iconColor: "white"
                     tip: qsTr("Chapters")
-                    onClicked: chapterPopup.open()
+                    togglesPopup: chapterPopup; onClicked: if (!popupWasUp) chapterPopup.open()
                 }
                 IconButton {
                     diameter: topActions.button
@@ -2389,7 +2397,7 @@ Rectangle {
                     iconName: "sliders-horizontal"
                     iconColor: "white"
                     tip: qsTr("Reader settings")
-                    onClicked: settingsPopup.open()
+                    togglesPopup: settingsPopup; onClicked: if (!popupWasUp) settingsPopup.open()
                 }
                 IconButton {
                     diameter: topActions.button
@@ -2408,7 +2416,9 @@ Rectangle {
                     iconName: "ellipsis"
                     iconColor: "white"
                     tip: qsTr("More")
+                    togglesPopup: moreMenu
                     onClicked: {
+                        if (popupWasUp) return
                         reader.showControls()
                         const list = []
                         const page = reader.pageInView()
@@ -2587,13 +2597,22 @@ Rectangle {
             // Square along the bottom edge.
             squareBottom: settingsPopup.sheet
         }
+        // Phones: slides all the way up from the bottom edge and back down
+        // (a short hop and a fade read as a pop); computers: a short drop.
         enter: Transition {
             ParallelAnimation {
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.fast }
-                NumberAnimation { property: "y"; from: settingsPopup.restY + (settingsPopup.sheet ? 60 : -10); to: settingsPopup.restY; duration: Motion.normal; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "opacity"; from: settingsPopup.sheet ? 0.6 : 0; to: 1; duration: Motion.fast }
+                NumberAnimation { property: "y"; from: settingsPopup.restY + (settingsPopup.sheet ? settingsPopup.height : -10); to: settingsPopup.restY
+                                  duration: settingsPopup.sheet ? Motion.slow : Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
             }
         }
-        exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Motion.fast } }
+        exit: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "y"; to: settingsPopup.restY + (settingsPopup.sheet ? settingsPopup.height : -10)
+                                  duration: Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.accelerate }
+                NumberAnimation { property: "opacity"; to: settingsPopup.sheet ? 0.6 : 0; duration: Motion.normal }
+            }
+        }
         // Scrolls when it is taller than the window (phones).
         contentItem: Flickable {
             maximumFlickVelocity: Motion.flickVelocity

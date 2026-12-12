@@ -16,6 +16,18 @@ AbstractButton {
     // Glass: a glass orb (filled buttons, and those in a page header).
     property bool glassOrb: filled
     property bool headerOrb: false   // set by PageHeader
+    // The popup this button opens. Tapped while it is up, the press outside
+    // closes it and the click must not open it again at once: callers skip
+    // opening while `popupWasUp`.
+    property var togglesPopup: null
+    property bool popupWasUp: false
+    property real popupHidAt: 0
+    Connections {
+        target: control.togglesPopup
+        ignoreUnknownSignals: true
+        function onAboutToHide() { control.popupHidAt = Date.now() }
+    }
+    onPressed: popupWasUp = !!togglesPopup && (togglesPopup.visible || Date.now() - popupHidAt < 150)
 
     implicitWidth: diameter
     implicitHeight: diameter
@@ -56,7 +68,8 @@ AbstractButton {
         function onPressAndHold() { control.heldTip = true }
     }
     Loader {
-        active: control.tip.length > 0 && (control.hovered || control.heldTip)
+        // Phones: only the long press (a tap leaves a touch "hovering").
+        active: control.tip.length > 0 && (App.mobile ? control.heldTip : (control.hovered || control.heldTip))
         sourceComponent: ToolTip {
             parent: control
             visible: true
