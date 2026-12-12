@@ -291,7 +291,7 @@ QList<Package> pluginList(const QJsonArray &rows, const QUrl &from) {
 // apiVersion, language, tvTypes, iconUrl, status, ...}]. Plugins marked down
 // (status 0) are left out.
 QList<Package> cloudStreamList(const QJsonArray &array, const QUrl &from) {
-    static const QRegularExpression packageId(QStringLiteral(R"(^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,127}$)"));
+    static const QRegularExpression packageId(QStringLiteral(R"(^[A-Za-z0-9_-][A-Za-z0-9_.+ -]{0,127}\z)"));
     QList<Package> out;
     for (const auto &value : array) {
         const auto o = value.toObject();
@@ -299,7 +299,7 @@ QList<Package> cloudStreamList(const QJsonArray &array, const QUrl &from) {
         p.kind = Kind::CloudStream;
         p.pkg = o.value("internalName").toString();
         const auto status = o.value("status").toVariant().toInt();
-        if (!packageId.match(p.pkg).hasMatch() || p.pkg.endsWith(QLatin1Char('.')) ||
+        if (!packageId.match(p.pkg).hasMatch() || p.pkg.endsWith(QLatin1Char('.')) || p.pkg.endsWith(QLatin1Char(' ')) ||
             (o.contains("status") && status <= 0))
             continue;
         p.fileUrl = resolved(from, o.value("url").toString());

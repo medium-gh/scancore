@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.4.0" date="2026-12-12">
+      <description>
+        <p>Resize comic strips by percentage, see watch status on anime covers, and open exported EPUBs by dropping them on the window. Source matches appear as they arrive.</p>
+      </description>
+    </release>
     <release version="3.3.2" date="2026-12-10">
       <description>
         <p>Fill full-screen strips beside camera cutouts and fix an Android crash on wake.</p>

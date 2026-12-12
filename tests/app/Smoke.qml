@@ -47,6 +47,19 @@ Item {
         task.failed.connect(e => done(null, e))
     }
 
+    function watchStatus(next) {
+        const entry = {id: "anime:test:340", source: "test", sourceUrl: "test:340", media: "anime", title: "Fixture"}
+        Library.recordProgress(entry, {key: "6", number: "6", title: "Six"}, {}, 0.45, false)
+        until(() => !!Router.animeStatus[entry.id], ok => {
+            const row = Router.animeStatus[entry.id]
+            report("anime progress", ok && row.episode === "6" && Math.abs(row.percent - 0.45) < 0.001)
+            Library.forget(entry.id)
+            until(() => !Router.animeStatus[entry.id], cleared => {
+                report("clear progress", cleared)
+                next()
+            })
+        })
+    }
     function comic(next) {
         const url = file("smoke/smoke-comic.cbz")
         hold(Comics.series(url, { title: "Smoke Comic", source: "local", sourceUrl: url, media: "comic" }), (series, error) => {
@@ -54,6 +67,15 @@ Item {
             Router.openComicReader(series, series.chapters, 0)
             until(() => current() && current().panels && current().panels.length > 0, (ok) => {
                 later(2500, () => {
+                    if (ok) {
+                        const reader = current()
+                        const original = reader.widthPercent
+                        reader.resizeStrip(67)
+                        report("strip 67%", reader.stripWidth === Math.round(reader.width * 0.67))
+                        reader.resizeStrip(100)
+                        report("strip fit", reader.stripWidth === Math.round(reader.width))
+                        reader.resizeStrip(original)
+                    }
                     picture("comic")
                     report("comic", ok, ok ? current().panels.length + " pages" : "the reader showed no pages")
                     Router.back()
@@ -106,10 +128,10 @@ Item {
     Component.onCompleted: {
         App.setSetting("onboarded", true)
         App.setSetting("reducedMotion", true)
-        later(2000, () => comic(() => novel(() => player(() => {
+        later(2000, () => watchStatus(() => comic(() => novel(() => player(() => {
             const failed = results.filter(r => !r.ok).length
             console.warn("SMOKE", results.length - failed, "of", results.length, "worked")
             Qt.exit(failed ? 1 : 0)
-        }))))
+        })))))
     }
 }

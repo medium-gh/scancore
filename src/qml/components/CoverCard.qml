@@ -19,6 +19,25 @@ AbstractButton {
     property string subtitle: ""
     property string badge: ""
     property real progress: -1
+    property bool showStatus: true
+    readonly property var watch: showStatus && item.media === "anime" && Router.showAnimeStatus
+        ? Router.animeStatus[item.id] || null : null
+    readonly property int episodes: Number(item.episodes || item.extra?.episodes || 0)
+    readonly property bool finished: !!watch && (watch.category === "completed"
+        || (watch.completed && episodes > 0 && Number(watch.episode) >= episodes))
+    readonly property string watchLabel: !watch ? "" : finished ? qsTr("Watched")
+        : watch.category === "paused" ? qsTr("On hold") : watch.category === "dropped" ? qsTr("Dropped")
+        : watch.episode ? qsTr("Ep %1").arg(watch.episode) + (episodes > 0 ? "/" + episodes : "")
+        : watch.completed ? qsTr("Watched") : qsTr("Watching")
+    readonly property real shownProgress: {
+        if (!watch) return progress
+        if (finished) return 1
+        if (watch.percent == null) return progress
+        const fraction = watch.completed ? 1 : Number(watch.percent || 0)
+        if (episodes > 0 && Number(watch.episode) >= 1)
+            return (Number(watch.episode) - 1 + fraction) / episodes
+        return fraction
+    }
     // Picked in a selection (the library's Select).
     property bool marked: false
     // Place in the entrance's stagger.
@@ -34,14 +53,31 @@ AbstractButton {
 
     implicitWidth: 160
     implicitHeight: width * coverRatio + (titleInside ? 0 : textColumn.implicitHeight + 10)
-    hoverEnabled: true
+    hoverEnabled: !Theme.touch
     focusPolicy: Qt.TabFocus
 
     onClicked: opened(item, cover)
     // A long press or right click: the series' options (Details, Continue,
     // remove from the library or history).
     property bool hasMenu: true
-    onPressAndHold: if (hasMenu) Router.seriesMenu(item, card, card.width / 2, card.width * card.coverRatio / 2)
+    property point startPoint
+    property bool menuCandidate: false
+    function scrolling() {
+        for (let p = parent; p; p = p.parent)
+            if (p instanceof Flickable && (p.moving || p.dragging)) return true
+        return false
+    }
+    onPressed: {
+        startPoint = Qt.point(pressX, pressY)
+        menuCandidate = hasMenu && !scrolling()
+    }
+    onItemChanged: menuCandidate = false
+    onCanceled: menuCandidate = false
+    onPressAndHold: {
+        if (menuCandidate && !scrolling()
+                && Math.hypot(pressX - startPoint.x, pressY - startPoint.y) <= Qt.styleHints.startDragDistance)
+            Router.seriesMenu(item, card, card.width / 2, card.width * card.coverRatio / 2)
+    }
     TapHandler {
         enabled: card.hasMenu
         acceptedButtons: Qt.RightButton
@@ -56,7 +92,7 @@ AbstractButton {
     Component.onCompleted: {
         // A saved AniList anime that came without a cover (an import, a sync).
         if (!coverUrl && item.progressAt !== undefined && /^anime:anilist:\d+$/.test(item.id || "")) Library.refreshCover(item.id)
-        if (!animateIn || Motion.reduced) {
+        if (Theme.touch || !animateIn || Motion.reduced) {
             opacity = 1
             rise.y = 0
             return
@@ -112,6 +148,30 @@ AbstractButton {
                 border.color: card.visualFocus || card.marked ? Theme.accent : Theme.alpha(Theme.text, 0.06)
             }
 
+            Loader {
+                active: !!card.watch && !card.marked
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.margins: 6
+                sourceComponent: Rectangle {
+                    width: Math.min(watchText.implicitWidth + 12, Math.max(0, coverWrap.width - 12))
+                    height: 22
+                    radius: 11
+                    color: card.finished ? "#146447" : "#e5191c24"
+                    Text {
+                        id: watchText
+                        anchors.centerIn: parent
+                        width: Math.max(0, parent.width - 12)
+                        elide: Text.ElideRight
+                        text: card.watchLabel
+                        color: "white"
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textXs
+                        font.weight: Font.DemiBold
+                    }
+                }
+            }
+
             // Selected: a wash and a check in the corner.
             Rectangle {
                 visible: card.marked
@@ -138,6 +198,7 @@ AbstractButton {
                 anchors.margins: 8
                 height: 22
                 width: badgeText.implicitWidth + 14
+                anchors.topMargin: card.watch && !card.marked ? 32 : 8
                 radius: 11
                 color: Theme.accent
                 Text {
@@ -158,7 +219,7 @@ AbstractButton {
                 anchors.left: cover.left
                 anchors.right: cover.right
                 anchors.bottom: cover.bottom
-                height: Math.min(cover.height, insideTitle.implicitHeight + (card.progress >= 0 ? 30 : 22))
+                height: Math.min(cover.height, insideTitle.implicitHeight + (card.shownProgress >= 0 ? 30 : 22))
                 radius: Theme.radiusMd
                 gradient: Gradient {
                     GradientStop { position: 0; color: "transparent" }
@@ -171,7 +232,7 @@ AbstractButton {
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
                     anchors.margins: 8
-                    anchors.bottomMargin: card.progress >= 0 ? 16 : 8
+                    anchors.bottomMargin: card.shownProgress >= 0 ? 16 : 8
                     text: card.title
                     textFormat: Text.PlainText
                     color: "white"
@@ -188,7 +249,7 @@ AbstractButton {
             }
 
             Rectangle {
-                visible: card.progress >= 0
+                visible: card.shownProgress >= 0
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
@@ -197,7 +258,7 @@ AbstractButton {
                 radius: 2
                 color: Theme.alpha("#000000", 0.45)
                 Rectangle {
-                    width: parent.width * Math.max(0.04, Math.min(1, card.progress))
+                    width: parent.width * Math.max(0.04, Math.min(1, card.shownProgress))
                     height: parent.height
                     radius: 2
                     color: "white"

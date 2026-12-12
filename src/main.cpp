@@ -331,10 +331,13 @@ void openStorage() {
     catalogue::setMalClientId(QStringLiteral(SCANCORE_MAL_CLIENT_ID));
 #endif
     Manifest::load(data + QStringLiteral("/manifest.json"));
+    QElapsedTimer sourceTimer;
+    sourceTimer.start();
     ext::Manager::setStorage(data + QStringLiteral("/extensions"));
     comics::Registry::rebuild();
     novels::Registry::rebuild();
     anime::Registry::rebuild();
+    qInfo() << "Source registries ready in" << sourceTimer.elapsed() << "ms";
 }
 
 // The video player (libmpv's render API) draws with OpenGL, so the

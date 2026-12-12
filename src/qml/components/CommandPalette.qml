@@ -57,7 +57,7 @@ Popup {
         if (q.length > 0) {
             out.push({ group: qsTr("Search"), icon: "book-open", label: qsTr("Search comics for “") + q + "”", run: () => searchIn("comics", q) })
             out.push({ group: qsTr("Search"), icon: "book-text", label: qsTr("Search novels for “") + q + "”", run: () => searchIn("novels", q) })
-            out.push({ group: qsTr("Search"), icon: "tv", label: qsTr("Search anime for “") + q + "”", run: () => searchIn("anime", q) })
+            out.push({ group: qsTr("Search"), icon: "tv", label: qsTr("Search shows for “") + q + "”", run: () => searchIn("anime", q) })
         }
         const lower = q.toLowerCase()
         for (const entry of recent) {
@@ -67,7 +67,7 @@ Popup {
                        label: entry.title, detail: entry.unitTitle || "", cover: entry.cover, run: () => Router.resume(entry) })
         }
         const pages = [["home", "Home", "house"], ["comics", qsTr("Comics"), "book-open"], ["novels", qsTr("Novels"), "book-text"],
-                       ["anime", App.settings.videoSection === "shows" ? qsTranslate("ShowsPage", "Shows") : qsTr("Anime"), "tv"],
+                       ["anime", qsTranslate("ShowsPage", "Shows"), "tv"],
                        ["library", qsTr("Library"), "library"], ["history", qsTr("History"), "history"],
                        ["activity", qsTr("Activity"), "activity"], ["feed", qsTr("Feed"), "rss"], ["latest", qsTr("Latest"), "flame"],
                        ["downloads", qsTr("Downloads"), "download"], ["settings", qsTr("Settings"), "settings"]]
@@ -197,7 +197,7 @@ Popup {
             height: 60
             leftPadding: 54
             rightPadding: 20
-            placeholderText: qsTr("Search comics, novels, anime or jump to a page")
+            placeholderText: qsTr("Search comics, novels and shows or jump to a page")
             placeholderTextColor: Theme.textFaint
             color: Theme.text
             font.family: Theme.fontSans

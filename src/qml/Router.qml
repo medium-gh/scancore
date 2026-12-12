@@ -6,6 +6,33 @@ import Scancore
 // the shell on startup.
 QtObject {
     property var shell: null
+    // Shared by grids and shelves. Coalesce progress notifications, and
+    // keep the last snapshot while the next one loads.
+    property var animeStatus: ({})
+    property var statusTask: null
+    property Timer statusRefresh: Timer {
+        interval: 350
+        running: true
+        onTriggered: {
+            if (App.settings.animeCardStatus === false) {
+                animeStatus = ({})
+                return
+            }
+            if (statusTask?.loading) restart()
+            else statusTask = Library.animeCardStatus()
+        }
+    }
+    property Connections statusResult: Connections {
+        target: statusTask
+        function onFinished(result) { animeStatus = result }
+    }
+    property Connections statusChanges: Connections {
+        target: Library
+        function onChanged() { statusRefresh.restart() }
+    }
+    readonly property bool showAnimeStatus: App.settings.animeCardStatus !== false
+    onShowAnimeStatusChanged: if (statusRefresh) statusRefresh.restart()
+
     property int friendRequests: 0
     property string section: "home"
 
@@ -233,6 +260,12 @@ QtObject {
     }
 
     function openComicReader(series, chapters, index) { openReader("pages/ComicReader.qml", series, chapters, index) }
+    function openWtr(address, series, chapters) {
+        if (!/^https:\/\/(www\.)?wtr-lab\.com(\/|$)/i.test(address)) return
+        if (App.embeddedBrowser || (App.mobile && App.webEngine))
+            shell.openImmersive("pages/WebNovel.qml", {address: address, series: series || {}, chapters: chapters || []})
+        else App.openUrl(address)
+    }
     function openNovelReader(series, chapters, index) { openReader("pages/NovelReader.qml", series, chapters, index) }
     // A page bookmark: its chapter, at its page ({panel}) or place ({block}).
     function openReaderAt(media, series, chapters, index, startAt) {
@@ -240,6 +273,11 @@ QtObject {
     }
     function openReader(path, series, chapters, index, startAt) {
         if (!shell) return
+        if (series?.source === "wtr-lab" && chapters[index]) {
+            toSplit = false
+            openWtr(chapters[index].url, series, chapters)
+            return
+        }
         const order = readingOrder(series && series.id, chapters, index)
         const props = { series: series, chapters: order.chapters, index: order.index }
         if (startAt) props.startAt = startAt

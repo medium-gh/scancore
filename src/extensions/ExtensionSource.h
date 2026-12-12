@@ -25,7 +25,7 @@ class ExtensionSource : public comics::Source {
 public:
     explicit ExtensionSource(const SourceEntry &entry);
 
-    bool owns(const QUrl &) const override { return false; }
+    bool owns(const QUrl &url) const override;
     QList<comics::Summary> search(const QString &query) override;
     QList<comics::Chapter> chapters(const QString &seriesUrl) override;
     QList<comics::Panel> panels(const QString &chapterUrl) override;

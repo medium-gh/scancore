@@ -507,7 +507,7 @@ Item {
         id: animePage
         MediaPage {
             property var task: Anime.home()
-            links: [{ label: qsTr("all anime"), run: () => Router.go("anime") },
+            links: [{ label: qsTr("all shows"), run: () => Router.go("anime") },
                     { label: qsTr("schedule"), run: () => Router.openAnimeSchedule() },
                     { label: qsTr("browse"), run: () => Router.openAnimeBrowse({}) }]
             shelfTitle: qsTr("Trending")

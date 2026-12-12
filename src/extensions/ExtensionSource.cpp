@@ -47,7 +47,24 @@ QString text(const QJsonValue &value) {
 
 ExtensionSource::ExtensionSource(const SourceEntry &entry) : Source(configFor(entry)), m_entry(entry) {}
 
+bool ExtensionSource::owns(const QUrl &url) const {
+    const QUrl base(m_entry.baseUrl);
+    if (!url.isValid() || !url.userInfo().isEmpty() || url.host().isEmpty() ||
+        (url.scheme() != QLatin1String("https") && url.scheme() != QLatin1String("http")) ||
+        url.port() != base.port())
+        return false;
+    const auto host = [](const QUrl &u) {
+        const auto name = u.host();
+        return name.startsWith(QLatin1String("www.")) ? name.mid(4) : name;
+    };
+    return host(url) == host(base) && !url.path().startsWith(QLatin1String("//"));
+}
+
 QString ExtensionSource::unwrap(const QString &url) const {
+    // Old library entries and pasted site links lack the Mihon source prefix.
+    const QUrl site(url);
+    if (owns(site))
+        return site.toString(QUrl::RemoveScheme | QUrl::RemoveAuthority | QUrl::RemoveFragment | QUrl::FullyEncoded);
     const auto wrapped = unwrapUrl(url);
     if (!wrapped || wrapped->key != key())
         throw Error(QStringLiteral("That link does not belong to %1.").arg(label()));

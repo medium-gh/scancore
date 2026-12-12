@@ -78,6 +78,7 @@ public:
     Q_INVOKABLE void recordProgress(const QVariantMap &series, const QVariantMap &unit, const QVariantMap &position,
                                     double percent, bool completed);
     Q_INVOKABLE void markUnits(const QVariantMap &series, const QVariantList &units, bool completed);
+    Q_INVOKABLE sc::Task *animeCardStatus();
     Q_INVOKABLE QVariantMap progressMap(const QString &seriesId) const;
     Q_INVOKABLE QVariantMap lastProgress(const QString &seriesId) const;
     Q_INVOKABLE QVariantMap seriesRow(const QString &seriesId) const;

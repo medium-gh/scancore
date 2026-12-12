@@ -10,6 +10,7 @@ Item {
     property var historyTask: Library.continueItems("", 24)
     property var libraryTask: Library.entries("")
     function sectionEnabled(key) {
+        App.dependOn(PageLayout.revision)
         return !PageLayout.isHidden("home", key) && !PageLayout.isRemoved("home", key)
     }
     // A retry must still respect later layout changes. A reorder alone should
@@ -17,7 +18,15 @@ Item {
     component HomeRequest: QtObject {
         required property string sectionKey
         required property var fetch
-        readonly property bool active: page.sectionEnabled(sectionKey)
+        property string requestKey: ""
+        property bool allowed: true
+        readonly property bool active: allowed && page.sectionEnabled(sectionKey)
+        onRequestKeyChanged: {
+            if (task?.loading) task.cancel()
+            task = null
+            lastResult = null
+            Qt.callLater(sync)
+        }
         property var task: null
         property var lastResult: null
         readonly property var result: task?.ok ? task.result : (task?.partial || lastResult)
@@ -43,9 +52,73 @@ Item {
         Component.onCompleted: sync()
         Component.onDestruction: if (task?.loading) task.cancel()
     }
-    HomeRequest { id: latest; sectionKey: "comics"; fetch: force => Comics.latest(30, force) }
-    HomeRequest { id: trending; sectionKey: "anime"; fetch: force => Anime.trending(force) }
-    HomeRequest { id: novels; sectionKey: "novels"; fetch: force => Novels.discover(force) }
+    readonly property bool mature: App.settings.showNsfwSources === true
+    function feed(key) {
+        App.dependOn(PageLayout.revision)
+        return PageLayout.look("home", key).feed || "auto"
+    }
+    function wantsCatalogue(key) {
+        return Router.sectionShown(key) && feed(key) !== "library"
+    }
+    HomeRequest {
+        id: latest
+        sectionKey: "comics"
+        requestKey: (App.settings.catalogComic || "comick") + page.mature
+        allowed: page.wantsCatalogue(sectionKey) && App.settings.catalogComic !== "none"
+        fetch: force => Comics.catalogFeeds(page.mature, force)
+    }
+    HomeRequest {
+        id: trending
+        sectionKey: "anime"
+        requestKey: App.settings.catalogAnime || "anilist"
+        allowed: page.wantsCatalogue(sectionKey) && requestKey !== "none"
+        fetch: force => Anime.trending(force)
+    }
+    HomeRequest {
+        id: novels
+        sectionKey: "novels"
+        requestKey: (App.settings.catalogNovel || "anilist") + page.mature
+        allowed: page.wantsCatalogue(sectionKey) && App.settings.catalogNovel !== "none"
+        fetch: force => Novels.catalogFeeds(page.mature, force)
+    }
+    HomeRequest {
+        id: wtr
+        sectionKey: "wtr"
+        allowed: Router.sectionShown("novels")
+        fetch: force => Novels.browse("wtr-lab", "popular", 1, "", [], force)
+    }
+    component Discovery: PageSection {
+        id: discovery
+        required property var request
+        required property string media
+        readonly property var choices: request.result?.shelves || []
+        readonly property var selected: choices.find(s => s.key === look.feed) || choices[0]
+        readonly property var entries: media === "anime" ? request.result?.trending || [] : selected?.items || []
+        readonly property bool saved: look.feed === "library" || !entries.length
+        readonly property var localItems: page.library.filter(it => it.media === media)
+        arranger: layout
+        feedOptions: [{value: "auto", label: qsTr("Discover")}]
+            .concat(choices.map(s => ({value: s.key, label: Router.shelfTitle(s.key)})))
+            .concat([{value: "library", label: qsTr("My library")}])
+        shown: Router.sectionShown(key) && body.hasContent
+        Shelf {
+            title: discovery.label
+            subtitle: discovery.saved && discovery.localItems.length ? qsTr("My library")
+                : discovery.media === "anime" ? qsTr("Trending now")
+                : discovery.selected ? Router.shelfTitle(discovery.selected.key) : ""
+            items: discovery.saved ? discovery.localItems : discovery.entries
+            loading: discovery.request.waiting && items.length === 0
+            error: items.length ? "" : discovery.request.failure
+            refreshing: !!discovery.request.task?.loading
+            refreshable: discovery.request.active
+            cached: discovery.request.stale
+            onRetry: discovery.request.reload()
+            actionText: qsTr("Browse")
+            onAction: Router.go(discovery.key)
+            subtitleFor: (it) => [it.type || it.format || it.author, it.year].filter(Boolean).join(" · ")
+            onOpened: (it, cover) => it.catalog ? storyReadFrom.start(it) : Router.openSeries(it, cover)
+        }
+    }
     HomeRequest { id: recentDownloads; sectionKey: "recentDownloads"; fetch: () => Downloads.savedSeries(true) }
     HomeRequest { id: offlineReady; sectionKey: "offlineReady"; fetch: () => Downloads.savedSeries(false) }
     HomeRequest { id: upcoming; sectionKey: "upcoming"; fetch: () => Upkeep.radar(14) }
@@ -64,6 +137,7 @@ Item {
         latest.reload()
         trending.reload()
         novels.reload()
+        wtr.reload()
         recentDownloads.reload()
         offlineReady.reload()
         upcoming.reload()
@@ -124,7 +198,7 @@ Item {
         column: column
         editing: page.editing
         removable: true
-        defaults: ["greeting", "resume", "continue", "story", "updates", "comics", "anime", "novels", "recentDownloads", "offlineReady", "upcoming"]
+        defaults: ["greeting", "resume", "continue", "story", "updates", "comics", "novels", "anime", "wtr", "recentDownloads", "offlineReady", "upcoming"]
     }
 
     // The time of day's, or the reader's own words (Settings → Interface).
@@ -288,7 +362,7 @@ Item {
                                 onClicked: Router.go("novels")
                             }
                             ScButton {
-                                text: App.settings.videoSection === "shows" ? qsTranslate("ShowsPage", "Shows") : qsTr("Anime")
+                                text: qsTranslate("ShowsPage", "Shows")
                                 iconName: "tv"
                                 onClicked: Router.go("anime")
                             }
@@ -342,7 +416,7 @@ Item {
                             Text {
                                 width: parent.width
                                 wrapMode: Text.Wrap
-                                text: qsTr("Your year in comics, novels, anime and music")
+                                text: qsTr("Your year in comics, novels, shows and music")
                                 color: Qt.rgba(1, 1, 1, 0.8)
                                 font.family: Theme.fontSans
                                 font.pixelSize: Theme.textSm
@@ -382,7 +456,7 @@ Item {
                 label: qsTr("Continue")
                 Shelf {
                     title: qsTr("Continue")
-                    items: page.history.slice(1)
+                    items: page.history.slice(page.sectionEnabled("resume") || Theme.glass ? 1 : 0)
                     loading: page.historyTask ? page.historyTask.loading && page.history.length === 0 : false
                     subtitleFor: (it) => it.media === "anime" ? qsTr("Episode ") + (it.unitNumber || it.unitKey) : (it.unitTitle || "")
                     progressFor: (it) => it.completed ? 1 : (it.percent || 0)
@@ -449,76 +523,26 @@ Item {
                 }
             }
 
+            Discovery { key: "comics"; media: "comic"; label: qsTr("Comics"); request: latest }
+            Discovery { key: "novels"; media: "novel"; label: qsTr("Novels"); request: novels }
+            Discovery { key: "anime"; media: "anime"; label: qsTranslate("ShowsPage", "Shows"); request: trending }
             PageSection {
                 arranger: layout
-                key: "comics"
-                label: qsTr("Latest comic chapters")
+                key: "wtr"
+                label: "WTR-LAB"
                 Shelf {
-                    title: qsTr("Latest comic chapters")
-                    actionText: qsTr("More")
-                    onAction: Router.go("comics")
-                    items: latest.result?.updates || []
-                    loading: latest.waiting
-                    error: latest.failure
+                    title: "WTR-LAB"
+                    items: wtr.result?.items || []
+                    loading: wtr.waiting
+                    error: wtr.failure
+                    refreshing: !!wtr.task?.loading
                     refreshable: true
-                    refreshing: !!latest.task?.loading
-                    cached: latest.stale
-                    onRetry: latest.reload()
-                    subtitleFor: (it) => (it.chapterTitle || "") + (it.publishedAt ? " · " + App.relativeTime(it.publishedAt) : "")
-                    onOpened: (it, cover) => Router.openSeries(it, cover)
-                }
-            }
-
-            PageSection {
-                arranger: layout
-                key: "anime"
-                label: qsTr("Trending anime")
-                Shelf {
-                    title: qsTr("Trending anime")
+                    cached: wtr.stale
+                    onRetry: wtr.reload()
                     actionText: qsTr("Browse")
-                    onAction: Router.go("anime")
-                    items: trending.result?.trending || []
-                    loading: trending.waiting
-                    error: trending.failure
-                    refreshable: true
-                    refreshing: !!trending.task?.loading
-                    cached: trending.stale
-                    onRetry: trending.reload()
-                    subtitleFor: (it) => [it.format, it.year].filter(Boolean).join(" · ")
+                    onAction: Router.openSource("wtr-lab")
+                    subtitleFor: it => it.author || ""
                     onOpened: (it, cover) => Router.openSeries(it, cover)
-                }
-            }
-
-            PageSection {
-                arranger: layout
-                key: "novels"
-                label: qsTr("Novels")
-                Column {
-                    readonly property bool hasContent: page.novelsTask !== null
-                    width: parent.width
-                    spacing: Theme.sectionGap
-                    Repeater {
-                        model: novels.result?.shelves.slice(0, 2) || []
-                        delegate: Shelf {
-                            required property var modelData
-                            title: modelData.title + qsTr(" novels")
-                            subtitle: modelData.source
-                            items: modelData.books
-                            refreshable: true
-                            refreshing: !!novels.task?.loading
-                            cached: novels.stale
-                            onRetry: novels.reload()
-                            subtitleFor: (it) => it.author || it.genres.slice(0, 2).join(", ")
-                            onOpened: (it, cover) => Router.openSeries(it, cover)
-                        }
-                    }
-                    Shelf {
-                        visible: novels.waiting || novels.failure.length > 0
-                        title: qsTr("Novels")
-                        loading: novels.waiting
-                        error: novels.failure
-                        onRetry: novels.reload()
-                    }
                 }
             }
 

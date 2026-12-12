@@ -124,7 +124,7 @@ Dialog {
                 width: parent.width
                 visible: dialog.preview !== null
                 text: !dialog.preview ? ""
-                    : qsTr("%1 comics and %2 anime.").arg(dialog.preview.comics).arg(dialog.preview.anime)
+                    : qsTr("%1 comics and %2 shows.").arg(dialog.preview.comics).arg(dialog.preview.anime)
                       + (dialog.preview.lists.length > 0 ? " " + qsTr("Lists") + " · " + dialog.preview.lists.join(", ") : "")
                 color: Theme.textMuted
                 font.family: Theme.fontSans

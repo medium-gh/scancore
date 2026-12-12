@@ -161,7 +161,8 @@ Column {
                 coverRatio: shelf.coverRatio
                 subtitle: shelf.look && !shelf.look.subtitles ? "" : shelf.subtitleFor(modelData)
                 badge: shelf.badgeFor(modelData)
-                progress: shelf.look && !shelf.look.progress ? -1 : shelf.progressFor(modelData)
+                showStatus: !shelf.look || !!shelf.look.progress
+                progress: showStatus ? shelf.progressFor(modelData) : -1
                 onOpened: (it, cover) => shelf.opened(it, cover)
             }
         }
@@ -311,7 +312,8 @@ Column {
                 coverRatio: shelf.coverRatio
                 subtitle: shelf.look && !shelf.look.subtitles ? "" : shelf.subtitleFor(modelData)
                 badge: shelf.badgeFor(modelData)
-                progress: shelf.look && !shelf.look.progress ? -1 : shelf.progressFor(modelData)
+                showStatus: !shelf.look || !!shelf.look.progress
+                progress: showStatus ? shelf.progressFor(modelData) : -1
                 onOpened: (it, cover) => shelf.opened(it, cover)
             }
         }

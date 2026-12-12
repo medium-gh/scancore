@@ -31,7 +31,8 @@ Item {
         for (const a of seasonTask.result) for (const s of a.songs) out.push(s)
         return out
     }
-    readonly property var sources: { App.dependOn(Extensions.revision); return Music.sources() }
+    readonly property var providers: { App.dependOn(Extensions.revision); return Music.sources() }
+    readonly property var sources: providers.filter(s => s.key !== ":soundcloud")
 
     function count(list, key) {
         const seen = {}
@@ -109,6 +110,7 @@ Item {
                     Link { label: qsTr("songs"); detail: hub.collection.length ? String(hub.collection.length) : ""; onClicked: hub.open("songs") }
                     Link { visible: Music.animeSongsAvailable; label: qsTr("openings & endings"); onClicked: hub.open("kinds") }
                     Link { label: qsTr("saved"); detail: hub.saved.length ? String(hub.saved.length) : ""; onClicked: hub.open("saved") }
+                    Link { visible: hub.providers.some(s => s.key === ":soundcloud"); label: "SoundCloud"; onClicked: hub.full(":soundcloud") }
                     Link { visible: hub.sources.length > 0; label: qsTr("radio"); detail: String(hub.sources.length); onClicked: hub.full("extensions") }
                     Item { width: 1; height: 18 }
                     // Nothing of your own yet: where folders are chosen.

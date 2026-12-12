@@ -1,0 +1,7 @@
+Set a comic strip to 67% or another percentage of the screen.
+See watch status and episode progress on show covers.
+Watch from shows matches as sources answer. Automatic library checks use fewer workers.
+Search asks for the keyboard on press. Long presses on recycled cards no longer open the wrong menu.
+Customize Home with comics, novels, shows and library shelves.
+Browse WTR-LAB and resume chapters online.
+CloudStream recognises more plugin names.

@@ -60,7 +60,7 @@ Item {
                 width: Theme.compact ? parent.width - 2 * Theme.gutter : implicitWidth
                 fill: Theme.compact
                 options: [{ value: "all", label: qsTr("Everything") }, { value: "comic", label: qsTr("Comics") },
-                          { value: "novel", label: qsTr("Novels") }, { value: "anime", label: qsTr("Anime") }]
+                          { value: "novel", label: qsTr("Novels") }, { value: "anime", label: qsTranslate("ShowsPage", "Shows") }]
                 value: page.media
                 onPicked: (v) => page.media = v
             }

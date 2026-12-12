@@ -15,7 +15,7 @@ Rectangle {
     readonly property var song: MusicQueue.current
     readonly property bool wide: width >= 760 && width > height
     // Phones: one of the song, its lyrics or the queue at a time.
-    property string tab: "song"
+    property string tab: cloud && wide ? "queue" : "song"
     property bool video: false
     // Retro follows the theme (Windows Phone's black or white); the usual
     // look is always dark over the cover's colours.
@@ -44,7 +44,11 @@ Rectangle {
     // Whichever is playing: the song, or its video.
     readonly property var videoPlayer: video && videoItem ? videoItem.player : null
     readonly property bool saved: { App.dependOn(Music.libraryRevision); return !!song && Music.isSaved(song.id) }
-    function toggleSaved() { if (song) Music.setSaved(song, !saved) }
+    readonly property bool cloud: song?.source === ":soundcloud"
+    function toggleSaved() {
+        if (cloud) App.openUrl(song.permalink)
+        else if (song) Music.setSaved(song, !saved)
+    }
 
     readonly property real position: videoPlayer ? videoPlayer.position : AudioPlayer.position
     readonly property real duration: videoPlayer ? videoPlayer.duration : AudioPlayer.duration
@@ -151,7 +155,7 @@ Rectangle {
                     Text {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
-                        text: page.song ? page.song.anime || page.song.album || "" : ""
+                        text: page.cloud ? "SoundCloud" : page.song ? page.song.anime || page.song.album || "" : ""
                         color: "#ffffff"
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textSm
@@ -174,10 +178,10 @@ Rectangle {
                     anchors.rightMargin: page.song && page.song.video ? 60 : 12
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !!page.song
-                    iconName: "heart"
+                    iconName: page.cloud ? "external-link" : "heart"
                     iconColor: page.saved ? Theme.accent : "#ffffff"
                     active: page.saved
-                    tip: page.saved ? qsTr("Remove from library") : qsTr("Save to library")
+                    tip: page.cloud ? qsTr("View on SoundCloud") : page.saved ? qsTr("Remove from library") : qsTr("Save to library")
                     onClicked: page.toggleSaved()
                 }
             }
@@ -390,7 +394,7 @@ Rectangle {
                         spacing: 8
                         Repeater {
                             model: [{ key: "song", label: qsTr("Song"), icon: "circle-play" }, { key: "lyrics", label: qsTr("Lyrics"), icon: "type" },
-                                    { key: "queue", label: qsTr("Queue"), icon: "list" }]
+                                    { key: "queue", label: qsTr("Queue"), icon: "list" }].filter(t => !page.cloud || t.key !== "lyrics")
                             Chip {
                                 required property var modelData
                                 text: modelData.label
@@ -415,7 +419,7 @@ Rectangle {
                 // Wide: lyrics or queue, picked here.
                 Row {
                     id: sideTabs
-                    visible: page.wide
+                    visible: page.wide && !page.cloud
                     x: 8
                     spacing: 8
                     Repeater {
@@ -430,7 +434,7 @@ Rectangle {
                     }
                 }
                 LyricsView {
-                    visible: page.wide && page.tab !== "queue"
+                    visible: page.wide && !page.cloud && page.tab !== "queue"
                     anchors.fill: parent
                     anchors.topMargin: 48
                     anchors.rightMargin: 24
@@ -444,14 +448,14 @@ Rectangle {
                 }
                 ListView {
                     id: queueList
-                    visible: page.tab === "queue"
+                    visible: page.tab === "queue" || (page.cloud && page.wide)
                     anchors.fill: parent
                     anchors.topMargin: page.wide ? 48 : 0
                     anchors.bottomMargin: page.wide ? 24 : controls.height + 32
                     anchors.leftMargin: 12
                     anchors.rightMargin: 12
                     clip: true
-                    model: MusicQueue.songs
+                    model: MusicQueue.order.map(i => MusicQueue.songs[i])
                     maximumFlickVelocity: Motion.flickVelocity
                     flickDeceleration: Motion.flickDeceleration
                     WheelScroll {}
@@ -469,7 +473,14 @@ Rectangle {
                         width: queueList.width
                         song: modelData
                         ink: "#ffffff"
-                        onPlayed: MusicQueue.go(index)
+                        readonly property int slotIndex: MusicQueue.order[index] ?? -1
+                        readonly property int playing: MusicQueue.position(MusicQueue.index)
+                        extraActions: [
+                            {text:qsTr("Move up"),icon:"arrow-up",enabled:index>playing+1,run:()=>MusicQueue.moveUpcoming(slotIndex,-1)},
+                            {text:qsTr("Move down"),icon:"arrow-down",enabled:index>playing && index+1<MusicQueue.songs.length,run:()=>MusicQueue.moveUpcoming(slotIndex,1)},
+                            {text:qsTr("Remove from queue"),icon:"x",enabled:index!==playing,run:()=>MusicQueue.removeAt(slotIndex)}
+                        ]
+                        onPlayed: MusicQueue.go(slotIndex)
                     }
                 }
             }

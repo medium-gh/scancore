@@ -8,7 +8,8 @@ import Scancore
 Item {
     id: page
     property string sourceKey
-    readonly property bool novel: sourceKey.startsWith("lnreader:")
+    readonly property bool wtr: sourceKey === "wtr-lab"
+    readonly property bool novel: wtr || sourceKey.startsWith("lnreader:")
     readonly property bool anime: Router.extensionAnime(sourceKey)
     property var service: anime ? Anime : novel ? Novels : Comics
     readonly property var info: { App.dependOn(App.manifestVersion); return page.service.sources().find(s => s.key === sourceKey) || ({ label: sourceKey }) }
@@ -140,7 +141,14 @@ Item {
                 x: Theme.gutter
                 width: parent.width - 2 * Theme.gutter
                 spacing: 10
+                ScButton {
+                    visible: page.wtr
+                    iconName: "search"
+                    text: qsTr("Search WTR-LAB")
+                    onClicked: Router.openWtr("https://wtr-lab.com/en/novel-list#search")
+                }
                 Segmented {
+                    visible: !page.wtr
                     options: page.info.browseLatest
                         ? [{ value: "popular", label: qsTr("Popular") }, { value: "latest", label: qsTr("Latest") }]
                         : [{ value: "popular", label: qsTr("Popular") }]
@@ -154,6 +162,7 @@ Item {
                 }
                 SearchField {
                     id: field
+                    visible: !page.wtr
                     width: Math.min(420, parent.width - (Theme.compact ? 0 : 360))
                     placeholderText: qsTr("Search ") + (page.info.label || "")
                     onSubmitted: (text) => page.search(text)
@@ -218,7 +227,7 @@ Item {
                 Spinner { anchors.centerIn: parent; size: 20; visible: page.task !== null && page.task.loading }
                 ScButton {
                     anchors.centerIn: parent
-                    visible: !!page.mediaKind && page.hasNext && page.task && page.task.ok && page.shownItems.length === 0
+                    visible: page.hasNext && page.task && page.task.ok && (page.wtr || (!!page.mediaKind && page.shownItems.length === 0))
                     text: qsTranslate("AnimeBrowse", "Load more")
                     onClicked: page.more()
                 }

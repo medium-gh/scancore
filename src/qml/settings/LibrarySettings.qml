@@ -12,7 +12,7 @@ SettingsPane {
         SettingRow {
             iconName: "refresh-cw"
             title: qsTr("Check for new chapters and episodes")
-            description: qsTr("Saved comics, novels and anime are checked in the background while SCANCORE is open.")
+            description: qsTr("Saved comics, novels and shows are checked in the background while SCANCORE is open.")
             Select {
                 model: [{ value: 0, label: qsTr("Never") }, { value: 1, label: qsTr("Every hour") }, { value: 2, label: qsTr("Every 2 hours") },
                         { value: 6, label: qsTr("Every 6 hours") }, { value: 24, label: qsTr("Once a day") }]
@@ -96,7 +96,7 @@ SettingsPane {
         SettingRow {
             iconName: "bookmark-plus"
             title: qsTr("Add new series to")
-            description: qsTr("The list a comic, novel or anime goes on when you add it to your library. Its page can still move it to another.")
+            description: qsTr("The list a comic, novel or show goes on when you add it to your library. Its page can still move it to another.")
             Select {
                 implicitWidth: 200
                 model: pane.allLists

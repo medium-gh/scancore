@@ -101,7 +101,7 @@ Column {
         items: panel.forms.map(f => Object.assign({ id: f.seriesId || ("anilist:" + f.anilistId) }, f))
         cardWidth: Math.round((Theme.compact ? 100 : 124) * Theme.coverScale)
         subtitleFor: (f) => {
-            const kind = f.media === "anime" ? (f.format || qsTr("Anime")) : panel.kindOf(f, f.media)
+            const kind = f.media === "anime" ? (f.format || qsTranslate("ShowsPage", "Shows")) : panel.kindOf(f, f.media)
             if (f.done > 0 && f.total > 0)
                 return kind + " · " + (f.media === "anime" ? qsTr("%1 of %2 watched") : qsTr("%1 of %2 read")).arg(f.done).arg(f.total)
             if (f.done > 0)

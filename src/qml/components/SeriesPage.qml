@@ -23,6 +23,7 @@ Item {
     property int pageIndex: 0
     // A comic or book file on this device: nothing to download or open online.
     readonly property bool local: String(url).startsWith("file:")
+    readonly property bool onlineOnly: series.source === "wtr-lab"
     property var selection: ({})
 
     function load() {
@@ -348,12 +349,12 @@ Item {
               run: () => Library.markUnits(series, before(index), false) }
         ]
         // Computers: this chapter in a window of its own.
-        if (Router.windows)
+        if (Router.windows && !onlineOnly)
             items.unshift({ text: qsTr("Read in a new window"), icon: "external-link",
                             run: () => { Library.markSeen(seriesId); const order = Router.readingOrder(seriesId, chapters, index)
                                          Router.openWindow(media === "novel" ? "pages/NovelReader.qml" : "pages/ComicReader.qml",
                                                            { series: series, chapters: order.chapters, index: order.index }) } }, null)
-        if (!local) {
+        if (!local && !onlineOnly) {
             items.push(null)
             items.push(dl && dl.status === "done"
                 ? { text: qsTr("Remove download"), icon: "trash", danger: true, run: () => Downloads.removeUnit(seriesId, unit.key) }
@@ -365,7 +366,7 @@ Item {
     }
 
     function download(units) {
-        if (units.length === 0) return
+        if (onlineOnly || units.length === 0) return
         Downloads.enqueue(series, units)
         Router.toast(qsTr("Downloading ") + units.length + (units.length === 1 ? qsTr(" chapter") : qsTr(" chapters")))
     }
@@ -424,7 +425,7 @@ Item {
             spacing: 4
             Repeater {
                 model: [{ key: "onlyUnread", label: qsTr("Unread only") },
-                        { key: "onlyDownloaded", label: qsTr("Downloaded only"), hidden: page.local },
+                        { key: "onlyDownloaded", label: qsTr("Downloaded only"), hidden: page.local || page.onlineOnly },
                         { key: "onlyBookmarked", label: qsTr("Bookmarked only") }]
                 Item {
                     required property var modelData
@@ -722,7 +723,7 @@ Item {
                 // Novels: listen without the reader (it goes on with the
                 // screen off, and the mini player has it).
                 IconButton {
-                    visible: page.media === "novel" && Speech.available && page.chapters.length > 0
+                    visible: !page.onlineOnly && page.media === "novel" && Speech.available && page.chapters.length > 0
                     iconName: "volume-2"
                     filled: true
                     tip: qsTr("Listen")
@@ -738,7 +739,7 @@ Item {
                 // downloaded, or after downloading the rest.
                 IconButton {
                     id: epubButton
-                    visible: page.media === "novel" && page.chapters.length > 0
+                    visible: !page.onlineOnly && page.media === "novel" && page.chapters.length > 0
                     iconName: page.epubPending ? "loader-circle" : "file-text"
                     filled: true
                     tip: page.epubPending ? qsTr("Downloading for the EPUB…") : qsTr("Save as EPUB")
@@ -960,7 +961,7 @@ Item {
                     }
                     IconButton {
                         id: downloadsButton
-                        visible: !page.local && page.chapters.length > 0
+                        visible: !page.local && !page.onlineOnly && page.chapters.length > 0
                         iconName: "download"
                         tip: qsTr("Download chapters")
                         onClicked: page.downloadMenu(downloadsButton)
@@ -1038,7 +1039,7 @@ Item {
                     }
                 }
                 ScButton {
-                    visible: !page.local
+                    visible: !page.local && !page.onlineOnly
                     compact: true
                     text: qsTr("Not downloaded")
                     onClicked: {
@@ -1055,7 +1056,7 @@ Item {
                     onClicked: { page.selection = ({}); page.lastPicked = -1 }
                 }
                 ScButton {
-                    visible: !page.local
+                    visible: !page.local && !page.onlineOnly
                     compact: true
                     variant: "primary"
                     iconName: "download"
@@ -1090,7 +1091,7 @@ Item {
                     }
                 }
                 ScButton {
-                    visible: !page.local
+                    visible: !page.local && !page.onlineOnly
                     compact: true
                     iconName: "trash"
                     text: qsTr("Remove downloads")
@@ -1124,6 +1125,21 @@ Item {
                 }
             }
 
+            Flow {
+                visible: page.tab === "chapters" && !page.local && !!page.task && page.task.done && !page.task.ok
+                x: Theme.gutter
+                width: list.width - 2 * Theme.gutter
+                spacing: 8
+                ScButton {
+                    text: qsTr("Extensions")
+                    onClicked: Router.openExtensions()
+                }
+                ScButton {
+                    visible: !!page.summary.id && !!page.summary.title
+                    text: qsTr("Move to another source")
+                    onClicked: migrate.start([Object.assign({}, page.series, { id: page.seriesId, media: page.media, sourceUrl: page.url })])
+                }
+            }
             StateView {
                 width: list.width
                 height: visible ? 220 : 0
@@ -1188,7 +1204,7 @@ Item {
                         unit: modelData.unit
                         progress: page.progress[modelData.unit.key] || null
                         download: page.downloads[modelData.unit.key] || null
-                        canDownload: !page.local
+                        canDownload: !page.local && !page.onlineOnly
                         current: page.resumeInfo.index === modelData.index
                         selecting: page.selecting
                         selected: page.selection[modelData.unit.key] === true

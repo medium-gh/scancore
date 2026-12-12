@@ -198,12 +198,28 @@ SettingsPane {
             Toggle { checked: App.settings.readerVolumeKeys === true; onToggled: App.setSetting("readerVolumeKeys", checked) }
         }
         SettingRow {
+            title: qsTr("Fit strip to window")
+            description: qsTr("Keep the comic at a percentage of the available width.")
+            Toggle {
+                checked: App.settings.readerWidthPercent > 0
+                onToggled: App.setSetting("readerWidthPercent", checked ? 100 : 0)
+            }
+        }
+        SettingRow {
             title: qsTr("Strip width")
             description: qsTr("How wide the vertical strip is on large screens.")
             Row {
                 spacing: 12
-                ScSlider { width: pane.sliderWidth; from: 360; to: 2000; stepSize: 20; value: App.settings.readerWidth; onMoved: App.setSetting("readerWidth", value) }
-                Readout { text: App.settings.readerWidth + qsTr(" px") }
+                ScSlider {
+                    readonly property bool percent: App.settings.readerWidthPercent > 0
+                    width: pane.sliderWidth
+                    from: percent ? 10 : 360
+                    to: percent ? 100 : 2400
+                    stepSize: percent ? 1 : 20
+                    value: App.settings.readerWidthPercent || App.settings.readerWidth
+                    onMoved: App.setSetting(percent ? "readerWidthPercent" : "readerWidth", value)
+                }
+                Readout { text: App.settings.readerWidthPercent ? App.settings.readerWidthPercent + "%" : App.settings.readerWidth + qsTr(" px") }
             }
         }
         SettingRow {

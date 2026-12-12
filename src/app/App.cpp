@@ -90,6 +90,9 @@ const QVariantMap kDefaults{
     {"einkFlash", true},
     {"readerMode", "strip"},
     {"readerWidth", 820},
+    {"readerWidthPercent", 0},
+    {"animeCardStatus", true},
+    {"wtrBookmark", ""},
     {"readerGap", 0},
     {"readerDirection", "ltr"},
     {"readerSpread", "single"},
@@ -292,7 +295,19 @@ App::App(QObject *parent) : QObject(parent) {
     // The network's kind (metered, cellular) for "only on Wi-Fi" checks.
     QNetworkInformation::loadDefaultBackend();
     m_libraryTimer.setSingleShot(false);
-    connect(&m_libraryTimer, &QTimer::timeout, this, [] { Library::instance()->checkUpdates(true); });
+    connect(&m_libraryTimer, &QTimer::timeout, this, [this] {
+        const int hours = m_settings.value(QStringLiteral("libraryCheckHours")).toInt();
+        if (hours <= 0)
+            return;
+        const auto last = Database::pref(QStringLiteral("library.lastAutoCheck"), 0).toLongLong();
+        const auto elapsed = Database::now() - last;
+        if (elapsed >= 0 && elapsed < hours * 3600) {
+            m_libraryTimer.start(int(hours * 3600 - elapsed) * 1000);
+            return;
+        }
+        m_libraryTimer.start(hours * 3600 * 1000);
+        Library::instance()->checkUpdates(true);
+    });
     platform::setSiteCheckDone([this](const QString &url) { emit siteChecked(url); });
     connect(this, &App::siteChecked, this, [this](const QString &url) { answerReader(url, true); });
     setClearanceSeen([this](const QString &domain) { emit siteCleared(domain); });
@@ -1016,7 +1031,9 @@ void App::scheduleLibraryCheck() {
         m_libraryTimer.stop();
         return;
     }
-    m_libraryTimer.start(hours * 3600 * 1000);
+    // Give the first search priority. A recently completed system job
+    // moves the next check to its due time when this timer fires.
+    m_libraryTimer.start(mobile() ? 30000 : 10000);
 }
 
 void App::startBackgroundWork() {
@@ -1049,8 +1066,6 @@ void App::startBackgroundWork() {
     });
     QTimer::singleShot(4000, this, [this] {
         refreshSources();
-        if (m_settings.value(QStringLiteral("libraryCheckHours")).toInt() > 0)
-            Library::instance()->checkUpdates(true);
         runInBackground([] {
             ImageCache::trim();
             Database::cachePrune();
@@ -1083,11 +1098,15 @@ void App::startBackgroundWork() {
                                      tr("Open Extensions to update them."), QVariantMap{{"page", "extensions"}}, false});
         });
     };
-    QTimer::singleShot(20000, this, checkExtensions);
+    const auto elapsed = Database::now() - Database::pref(QStringLiteral("extensions.checkedAt"), 0).toLongLong();
+    const int remaining = elapsed >= 0 && elapsed < 43200 ? int(43200 - elapsed) : 0;
     auto *extensionTimer = new QTimer(this);
     extensionTimer->setInterval(12 * 3600 * 1000);
     connect(extensionTimer, &QTimer::timeout, this, checkExtensions);
-    extensionTimer->start();
+    QTimer::singleShot(std::max(20000, remaining * 1000), this, [checkExtensions, extensionTimer] {
+        checkExtensions();
+        extensionTimer->start();
+    });
 }
 
 } // namespace sc

@@ -1,4 +1,5 @@
 #include "Music.h"
+#include "SoundCloud.h"
 
 #include "core/Database.h"
 #include "core/Http.h"
@@ -20,6 +21,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QRegularExpression>
+#include <QRandomGenerator>
 #include <QUrl>
 #include <QUrlQuery>
 
@@ -212,6 +214,7 @@ bool Music::isSaved(const QString &id) const {
 }
 
 void Music::setSaved(const QVariantMap &song, bool saved) {
+    if (song.value("source").toString() == QLatin1String(":soundcloud")) return;
     const auto id = song.value("id").toString();
     if (id.isEmpty())
         return;
@@ -491,6 +494,8 @@ QVariantList Music::parseLrc(const QString &lrc) {
 }
 
 Task *Music::lyrics(const QVariantMap &song, double duration) {
+    if (song.value("source").toString() == QLatin1String(":soundcloud"))
+        return Task::run([]() -> QVariant { return QVariantMap{{"found", false}}; });
     const auto title = song.value("title").toString();
     const auto artist = song.value("artists").toStringList().value(0);
     const auto album = song.value("album").toString();
@@ -590,8 +595,75 @@ Task *Music::lyrics(const QVariantMap &song, double duration) {
     });
 }
 
+bool Music::soundCloudLoginAvailable() const { return !soundcloud::broker().isEmpty(); }
+
+QString Music::soundCloudUser() const { return m_cloudUser; }
+
+QString Music::startSoundCloudLogin() {
+    if (!soundCloudLoginAvailable()) return {};
+    ++m_cloudAttempt;
+    quint32 random[8];
+    QRandomGenerator::system()->fillRange(random);
+    m_cloudVerifier = QByteArray(reinterpret_cast<const char *>(random), sizeof(random))
+                          .toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+    const auto challenge = QCryptographicHash::hash(m_cloudVerifier, QCryptographicHash::Sha256)
+                               .toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+    return withQuery(soundcloud::broker().resolved(QUrl("/connect")), {{"challenge", QString::fromLatin1(challenge)}}).toString();
+}
+
+Task *Music::finishSoundCloudLogin(const QString &code) {
+    const auto attempt = m_cloudAttempt;
+    const auto verifier = m_cloudVerifier;
+    // The token stays off the QML task result and out of persistent settings.
+    const auto access = std::make_shared<QByteArray>();
+    auto *task = Task::run([access, verifier, code]() -> QVariant {
+        const auto origin = soundcloud::broker();
+        if (origin.isEmpty() || verifier.isEmpty() || !QRegularExpression("^[0-9]{8}$").match(code).hasMatch())
+            throw Error(QStringLiteral("Start sign-in and enter the eight digits shown in the browser."));
+        Request req;
+        req.url = origin.resolved(QUrl("/finish"));
+        req.method = "POST";
+        req.headers = {{"Content-Type", "application/json"}};
+        req.body = QJsonDocument(QJsonObject{{"code", code}, {"verifier", QString::fromLatin1(verifier)}}).toJson(QJsonDocument::Compact);
+        req.guard = [url = req.url](const QUrl &dest) {
+            return dest == url ? QString() : QStringLiteral("Unexpected sign-in redirect.");
+        };
+        const auto reply = Http::send(req);
+        if (!reply.ok()) throw Error(QStringLiteral("Check your code or restart SoundCloud sign-in."));
+        *access = reply.json().object().value("access_token").toString().toLatin1();
+        const auto me = soundcloud::fetch(QUrl("https://api.soundcloud.com/me"), *access).object();
+        const auto name = me.value("username").toString();
+        if (name.isEmpty()) throw Error(QStringLiteral("SoundCloud did not confirm your profile."));
+        return name;
+    });
+    connect(task, &Task::finished, this, [this, access, attempt](const QVariant &name) {
+        if (attempt != m_cloudAttempt) return;
+        ++m_cloudAttempt;
+        m_cloudVerifier.clear();
+        soundcloud::setToken(*access);
+        m_cloudUser = name.toString();
+    });
+    return task;
+}
+
+void Music::disconnectSoundCloud() {
+    ++m_cloudAttempt;
+    m_cloudVerifier.clear();
+    m_cloudUser.clear();
+    soundcloud::setToken({});
+}
+
+Task *Music::soundCloudLikes() {
+    const auto auth = m_cloudUser.isEmpty() ? QByteArray() : soundcloud::token();
+    return Task::run([auth]() -> QVariant {
+        return soundcloud::tracksOf(soundcloud::fetch(QUrl("https://api.soundcloud.com/me/likes/tracks?limit=50"), auth));
+    });
+}
+
 QVariantList Music::sources() const {
     QVariantList out;
+    if (!soundcloud::token().isEmpty() || soundCloudLoginAvailable())
+        out.append(QVariantMap{{"key", ":soundcloud"}, {"name", "SoundCloud"}, {"guest", !qgetenv("SCANCORE_SOUNDCLOUD_ACCESS_TOKEN").trimmed().isEmpty()}});
     for (const auto &e : musicEntries())
         if (e.enabled && e.blocked.isEmpty())
             out.append(QVariantMap{{"key", e.key}, {"name", e.name}, {"site", e.baseUrl}});
@@ -653,6 +725,12 @@ QVariantList pluginSongs(const QString &key, const QString &method, const QJsonA
 
 Task *Music::searchSource(const QString &key, const QString &query) {
     const auto q = query.simplified().left(200);
+    if (key == QLatin1String(":soundcloud"))
+        return Task::run([q]() -> QVariant { return soundcloud::search(q); });
+    if (key.startsWith(QLatin1String(":soundcloud/")))
+        return Task::run([section = key.section('/', 1), q, connected = !m_cloudUser.isEmpty()]() -> QVariant {
+            return soundcloud::browse(section, q, connected);
+        });
     return Task::run([key, q]() -> QVariant { return q.isEmpty() ? QVariantList() : pluginSongs(key, QStringLiteral("searchSongs"), {q, 1}); });
 }
 
@@ -661,6 +739,8 @@ Task *Music::popularSource(const QString &key) {
 }
 
 Task *Music::streamOf(const QVariantMap &song) {
+    if (song.value("source").toString() == QLatin1String(":soundcloud"))
+        return Task::run([id = song.value("id").toString()]() -> QVariant { return soundcloud::stream(id); });
     const auto key = song.value("source").toString();
     const auto raw = song.value("raw").toMap();
     return Task::run([key, raw]() -> QVariant {

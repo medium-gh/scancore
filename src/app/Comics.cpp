@@ -12,6 +12,7 @@
 #include "core/Parallel.h"
 #include "core/Text.h"
 #include "extensions/ExtensionSource.h"
+#include "extensions/Host.h"
 #include "sources/Manifest.h"
 #include "sources/catalogue/Catalogue.h"
 #include "extensions/AnimeSource.h"
@@ -43,8 +44,15 @@ QHash<QString, qint64> g_searchTimes;
 
 std::shared_ptr<Source> requireSource(const QString &url) {
     auto source = Registry::forUrl(url);
-    if (!source)
-        throw Error(QStringLiteral("SCANCORE does not support %1 yet.").arg(QUrl(url).host()));
+    if (!source) {
+        if (const auto wrapped = ext::unwrapUrl(url))
+            throw Error(QStringLiteral("The comic extension for %1 is missing. Reinstall it in Extensions or migrate this title.").arg(wrapped->key));
+        throw Error(QStringLiteral("Could not identify a unique comic source for %1. Check installed extensions or open this title from its source.").arg(QUrl(url).host()));
+    }
+    if (!source->enabled() && source->config().engine == QLatin1String("mihon"))
+        throw Error(source->config().disabledReason.isEmpty()
+                        ? QStringLiteral("%1 is off. Enable it in Extensions.").arg(source->label())
+                        : source->config().disabledReason);
     return source;
 }
 
@@ -335,14 +343,14 @@ QVariantList entryMaps(const QList<catalogue::Entry> &entries) {
 
 } // namespace
 
-QVariantMap Comics::catalogShelves(const QString &media, bool mature) {
+QVariantMap Comics::catalogShelves(const QString &media, bool mature, bool refresh) {
     auto catalogue = catalogue::forMedia(catalogue::chosen(media), media);
     if (!catalogue)
         return QVariantMap{{"catalog", QString()}, {"shelves", QVariantList()}};
     // v2: shelves with "See all" (2.18).
     const auto cacheKey = QStringLiteral("catalogue2:%1:%2:%3").arg(catalogue->key(), media, mature ? "all" : "sfw");
-    if (auto cached = Database::cacheGet(cacheKey))
-        return QJsonDocument::fromJson(*cached).toVariant().toMap();
+    if (auto cached = cachedShelf(cacheKey, refresh))
+        return cached->toMap();
     QList<catalogue::Shelf> shelves;
     try {
         shelves = catalogue->shelves(media, mature);
@@ -587,8 +595,8 @@ void Comics::notInterested(const QVariantMap &entry) {
     emit forYouChanged();
 }
 
-Task *Comics::catalogFeeds(bool mature) {
-    return Task::run([mature]() -> QVariant { return catalogShelves(QStringLiteral("comic"), mature); });
+Task *Comics::catalogFeeds(bool mature, bool refresh) {
+    return Task::run([mature, refresh]() -> QVariant { return catalogShelves(QStringLiteral("comic"), mature, refresh); });
 }
 
 Task *Comics::catalogList(const QString &key, int page, const QString &period) {
@@ -707,6 +715,12 @@ Task *Comics::series(const QString &url, const QVariantMap &summary) {
     return Task::run([url, summary]() -> QVariant {
         auto source = requireSource(url);
         const auto id = Library::idFor(QStringLiteral("comic"), source->key(), url);
+        // A retired provider's chapter keys may be entirely different.
+        // Preserve its downloads and progress until the reader chooses a migration.
+        const auto previous = summary.value(QStringLiteral("id")).toString();
+        if (source->config().engine == QLatin1String("mihon") && !previous.isEmpty() && previous != id &&
+            !ext::unwrapUrl(url) && Library::instance()->seriesRow(previous).value("sourceUrl").toString() == url)
+            throw Error(QStringLiteral("This saved comic uses an older source. Choose Move to another source to transfer your progress."));
 
         QVariantMap series = summary;
         series.insert(QStringLiteral("id"), id);

@@ -638,8 +638,8 @@ Rectangle {
                 Repeater {
                     model: [{ kind: "comic", icon: "book-open", label: qsTr("Comics"), detail: qsTr("Manhwa, manga and webtoons") },
                             { kind: "novel", icon: "book-text", label: qsTr("Novels"), detail: qsTr("Web novels and your EPUB books") },
-                            { kind: "anime", icon: "tv", label: qsTr("Anime"), detail: qsTr("Episodes that resume where you stopped") },
-                            { kind: "music", icon: "volume-2", label: qsTr("Music"), detail: qsTr("Anime songs and your own, with their lyrics") }]
+                            { kind: "anime", icon: "tv", label: qsTranslate("ShowsPage", "Shows"), detail: qsTr("Episodes that resume where you stopped") },
+                            { kind: "music", icon: "volume-2", label: qsTr("Music"), detail: qsTr("Songs from shows and your files, with lyrics") }]
                     WelcomeMedia {
                         required property var modelData
                         required property int index
@@ -751,7 +751,7 @@ Rectangle {
                                 text: coming.importing ? qsTr("Bringing your library over…")
                                     : root.importResult ? root.importSummary(root.importResult)
                                     : coming.previewing ? qsTr("Reading the backup…")
-                                    : root.preview && coming.comicBackup ? qsTr("%1 comics and %2 anime · %3 extensions to install")
+                                    : root.preview && coming.comicBackup ? qsTr("%1 comics and %2 shows · %3 extensions to install")
                                         .arg(root.preview.comics).arg(root.preview.anime).arg(root.preview.extensions.length)
                                     : qsTr("Your series, lists, progress and trackers.")
                                 color: root.importResult ? Theme.success : Theme.text
@@ -1488,7 +1488,7 @@ Rectangle {
         Page {
             id: done
             columnWidth: Math.min(root.columnWidth, 640)
-            readonly property var mediaNames: ({ comic: qsTr("Comics"), novel: qsTr("Novels"), anime: qsTr("Anime"), music: qsTr("Music") })
+            readonly property var mediaNames: ({ comic: qsTr("Comics"), novel: qsTr("Novels"), anime: qsTranslate("ShowsPage", "Shows"), music: qsTr("Music") })
             readonly property var connected: Trackers.services.filter(t => t.connected).map(t => t.label)
             Rectangle {
                 width: 64; height: 64; radius: Theme.retro ? 0 : 32
@@ -1574,7 +1574,7 @@ Rectangle {
                 }
                 Repeater {
                     model: [{ kind: "comic", section: "comics", icon: "book-open", label: qsTr("Browse comics") },
-                            { kind: "anime", section: "anime", icon: "tv", label: qsTr("Watch anime") },
+                            { kind: "anime", section: "anime", icon: "tv", label: qsTr("Watch shows") },
                             { kind: "novel", section: "novels", icon: "book-text", label: qsTr("Read novels") },
                             { kind: "music", section: "music", icon: "volume-2", label: qsTr("Play music") }].filter(a => root.hasMedia(a.kind))
                     ScButton {

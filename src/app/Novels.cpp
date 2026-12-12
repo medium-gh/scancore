@@ -10,6 +10,7 @@
 #include "core/Parallel.h"
 #include "core/Text.h"
 #include "plugins/PluginSource.h"
+#include "sources/novels/WtrLab.h"
 #include "sources/novels/Registry.h"
 
 #include <QElapsedTimer>
@@ -173,8 +174,8 @@ Task *Novels::catalog(const QString &query) {
     return Task::run([q, mature]() -> QVariant { return Comics::catalogSearch(QStringLiteral("novel"), q, mature); });
 }
 
-Task *Novels::catalogFeeds(bool mature) {
-    return Task::run([mature]() -> QVariant { return Comics::catalogShelves(QStringLiteral("novel"), mature); });
+Task *Novels::catalogFeeds(bool mature, bool refresh) {
+    return Task::run([mature, refresh]() -> QVariant { return Comics::catalogShelves(QStringLiteral("novel"), mature, refresh); });
 }
 
 Task *Novels::catalogList(const QString &key, int page, const QString &period) {
@@ -224,12 +225,15 @@ Task *Novels::search(const QString &query, const QString &only) {
         if (query.isEmpty() && only != QLatin1String("local"))
             return QVariantMap{{"books", QVariantList()}, {"providers", QVariantList()}};
         // A pasted book link opens that book directly.
-        if (query.startsWith(QLatin1String("http")))
+        const QUrl link(query);
+        if (link.scheme() == QLatin1String("http") || link.scheme() == QLatin1String("https")) {
             if (auto source = Registry::forUrl(query)) {
                 QList<ChapterRef> chapters;
                 const auto book = source->book(query, chapters);
                 return QVariantMap{{"books", QVariantList{bookMap(book, source->label())}}, {"providers", QVariantList()}};
             }
+            throw Error(tr("No installed novel source handles this link. Check Extensions or open an EPUB file."));
+        }
         // "pick:key,key": the sources chosen for a selective search.
         const bool picked = only.startsWith(QLatin1String("pick:"));
         const auto pickedList = picked ? only.mid(5).split(QLatin1Char(','), Qt::SkipEmptyParts) : QStringList();

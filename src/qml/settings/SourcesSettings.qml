@@ -45,7 +45,7 @@ SettingsPane {
         Repeater {
             model: [{ key: "comicSearch", title: qsTr("Comics"), icon: "book-open", catalog: "catalogComic", fallback: "comick" },
                     { key: "novelSearch", title: qsTr("Novels"), icon: "book-text", catalog: "catalogNovel", fallback: "anilist" },
-                    { key: "animeSearch", title: qsTr("Anime"), icon: "tv", catalog: "", fallback: "anilist" }]
+                    { key: "animeSearch", title: qsTranslate("ShowsPage", "Shows"), icon: "tv", catalog: "", fallback: "anilist" }]
             SettingRow {
                 id: searchRow
                 required property var modelData
@@ -94,7 +94,7 @@ SettingsPane {
     signal serversChanged()
     SettingsGroup {
         title: qsTr("Your servers")
-        note: qsTr("Komga, Kavita and Suwayomi servers you run, and OPDS catalogues: their comics and books are a source like the others, searched with them and saved to the library. A Jellyfin server's shows and films play under Anime.")
+        note: qsTr("Komga, Kavita and Suwayomi servers you run, and OPDS catalogues: their comics and books are a source like the others, searched with them and saved to the library. A Jellyfin server's shows and films play under Shows.")
         Repeater {
             // A handful, as many as the reader runs.
             model: { App.dependOn(pane.serversChanged); return Comics.servers() }
@@ -262,10 +262,10 @@ SettingsPane {
             iconName: "book-text"
             title: !Extensions.novelPackAvailable ? qsTr("Not available in this build")
                 : Extensions.novelPackInstalled ? pane.extendedCount + qsTr(" more novel sites installed")
-                : qsTr("About 260 more novel sites")
+                : qsTr("More novel sites")
             description: !Extensions.novelPackAvailable ? qsTr("The downloadable Python novel-source pack is turned off in this build.")
                 : Extensions.busyWith === "novels" ? Extensions.status
-                : Extensions.novelPackInstalled ? qsTr("Pick them from “More sources” on the Novels page; pasted book links from any of them open directly.")
+                : Extensions.novelPackInstalled ? qsTr("Choose the sites to search under Selected sources on the Novels page.")
                 : qsTr("Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.")
                   + (Extensions.status ? qsTr(" Last attempt: ") + Extensions.status : "")
             Row {

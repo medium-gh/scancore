@@ -68,7 +68,7 @@ Item {
 
     readonly property bool checking: checkTask ? checkTask.loading : false
     readonly property var mediaOptions: [{ value: "comic", label: qsTr("Comics"), icon: "book-open" },
-        { value: "novel", label: qsTr("Novels"), icon: "book-text" }, { value: "anime", label: qsTr("Anime"), icon: "tv" }]
+        { value: "novel", label: qsTr("Novels"), icon: "book-text" }, { value: "anime", label: qsTranslate("ShowsPage", "Shows"), icon: "tv" }]
         .concat(Router.sectionShown("music") ? [{ value: "music", label: qsTr("Music"), icon: "volume-2" }] : [])
     // Songs saved from Music: openings, endings, files and plugins' songs.
     readonly property bool songs: media === "music"
@@ -119,7 +119,7 @@ Item {
     function subtitle(it) {
         return it.unitTitle
             ? (it.media === "anime" ? qsTr("Episode ") + (it.unitNumber || it.unitKey) : it.unitTitle)
-            : (it.media === "anime" ? qsTr("Anime") : it.media === "novel" ? qsTr("Novel") : qsTr("Comic"))
+            : (it.media === "anime" ? qsTranslate("ShowsPage", "Shows") : it.media === "novel" ? qsTr("Novel") : qsTr("Comic"))
     }
 
     // Library changes come every couple of seconds while reading (progress):
@@ -605,7 +605,7 @@ Item {
                     visible: page.savedSongs.length === 0
                     empty: true
                     emptyTitle: page.filter ? qsTr("Nothing matches") : qsTr("No songs saved yet")
-                    emptyText: qsTr("In Music, an anime's page or Now Playing, choose “Save to library” on a song to keep it here.")
+                    emptyText: qsTr("In Music, a show's page or Now Playing, choose “Save to library” on a song to keep it here.")
                     emptyIcon: "volume-2"
                 }
             }
@@ -642,7 +642,7 @@ Item {
                     : page.category === "all" ? qsTr("Nothing saved here yet")
                     : qsTr("Nothing in %1").arg(page.categoryLabel)
                 emptyText: page.all.length === 0 || page.category === "all"
-                    ? qsTr("Open any comic, novel or anime and choose “Add to library” to keep it here. SCANCORE checks saved series for new chapters in the background.")
+                    ? qsTr("Open any comic, novel or show and choose “Add to library” to keep it here. SCANCORE checks saved series for new chapters in the background.")
                     : page.category === "favourites" ? qsTr("Tap the heart on a saved series to keep it here.")
                     : qsTr("Choose a category on a saved series' page to move it here.")
                 emptyIcon: page.category === "favourites" ? "heart" : "library"

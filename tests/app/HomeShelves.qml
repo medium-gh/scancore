@@ -69,6 +69,20 @@ Item {
             case 4:
                 test.check(test.home.latestTask && !test.sections(test.home).some(s => s.key === test.extraKey),
                            "restore or removal failed")
+                PageLayout.setLook("home", "novels", "feed", "library")
+                PageLayout.setHidden("home", "anime", true)
+                break
+            case 5: {
+                test.check(!test.home.novelsTask && !test.home.animeTask, "personal or hidden shelf requested a catalogue")
+                test.home.library = [{media: "novel", title: "My book"}, {media: "comic", title: "My comic"}]
+                const books = test.sections(test.home).find(s => s.key === "novels")
+                test.check(books.body.items.length === 1 && books.body.items[0].title === "My book", "library filter")
+                PageLayout.setLook("home", "novels", "feed", "auto")
+                PageLayout.setHidden("home", "anime", false)
+                break
+            }
+            case 6:
+                test.check(!!test.home.novelsTask && !!test.home.animeTask, "catalogues did not restart")
                 clock.stop()
                 PageLayout.save("home", test.originalLayout)
                 App.setSetting("uiMode", test.originalMode)

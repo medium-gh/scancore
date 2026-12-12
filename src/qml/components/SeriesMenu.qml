@@ -41,7 +41,16 @@ Item {
                      { label: qsTr("Undo"), run: () => Library.save(kept, category) })
     }
 
-    ActionMenu { id: menu }
+    function dismiss() {
+        if (!menu.visible) return false
+        menu.close()
+        return true
+    }
+    ActionMenu {
+        id: menu
+        modal: Theme.touch
+        dim: false
+    }
     ConfirmDialog {
         id: forgetAsk
         heading: qsTr("Remove %1 from your history?").arg(root.series.title || "")

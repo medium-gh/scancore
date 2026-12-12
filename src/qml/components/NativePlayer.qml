@@ -451,7 +451,7 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
-            text: !player.available ? qsTr("This copy of SCANCORE has no video player for anime from extensions.") : player.error
+            text: !player.available ? qsTr("This copy of SCANCORE has no video player for shows from extensions.") : player.error
             color: "#d4d4d8"
             font.family: Theme.fontSans
             font.pixelSize: Theme.textMd

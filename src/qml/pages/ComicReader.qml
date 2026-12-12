@@ -73,6 +73,7 @@ Rectangle {
     function setSeriesOnly(on) {
         if (on)
             storeSeriesPrefs({ readerMode: mode, readerDirection: direction, readerWidth: opt("readerWidth", 820),
+                               readerWidthPercent: widthPercent,
                                readerGap: gap, readerSpread: opt("readerSpread", "single"), readerCrop: crop })
         else
             storeSeriesPrefs(null)
@@ -164,7 +165,26 @@ Rectangle {
         currentPanel = panel
         Presence.show("comic", series.title || "", chapters[ci].title || "")
     }
-    readonly property int stripWidth: Math.min(width, opt("readerWidth", 820))
+    // A zero percentage keeps the existing fixed pixel preference.
+    readonly property int widthPercent: Math.max(0, Math.min(100, opt("readerWidthPercent", 0)))
+    readonly property int stripWidth: widthPercent > 0 ? Math.round(width * widthPercent / 100)
+        : Math.min(width, opt("readerWidth", 820))
+    readonly property int effectivePercent: Math.round(100 * stripWidth / Math.max(1, width))
+    function resizeStrip(percent) {
+        const y = strip.contentY + strip.height * 0.35
+        const row = strip.indexAt(strip.width / 2, y)
+        const page = row >= 0 ? strip.itemAtIndex(row) : null
+        const fraction = page && page.height ? (y - page.y) / page.height : 0
+        resetStripZoom()
+        setOpt("readerWidthPercent", percent === 0 ? 0 : Math.max(10, Math.min(100, Math.round(percent))))
+        if (!page) return
+        strip.forceLayout()
+        const current = strip.itemAtIndex(row)
+        if (current) {
+            const target = current.y + fraction * current.height - strip.height * 0.35
+            strip.contentY = Math.max(strip.originY, Math.min(target, strip.originY + strip.contentHeight - strip.height))
+        }
+    }
     // Colour filter: brightness and warmth are shades over the page (they
     // change live); grey and invert are applied while pages decode.
     readonly property real brightness: Math.max(0.2, Math.min(1, Number(opt("readerBrightness", 1))))
@@ -815,8 +835,8 @@ Rectangle {
     }
     ReaderWindow { id: fullScreen }
     Shortcut { sequences: Keymap.sequences("reader.mode", reader.keyProfile); enabled: reader.keysHere; onActivated: reader.setOpt("readerMode", reader.mode === "strip" ? "paged" : "strip") }
-    Shortcut { sequences: Keymap.sequences("reader.wider", reader.keyProfile); enabled: reader.keysHere; onActivated: reader.setOpt("readerWidth", Math.min(2400, reader.stripWidth + 80)) }
-    Shortcut { sequences: Keymap.sequences("reader.narrower", reader.keyProfile); enabled: reader.keysHere; onActivated: reader.setOpt("readerWidth", Math.max(360, reader.stripWidth - 80)) }
+    Shortcut { sequences: Keymap.sequences("reader.wider", reader.keyProfile); enabled: reader.keysHere && reader.mode === "strip"; onActivated: reader.resizeStrip(Math.max(10, reader.effectivePercent + 5)) }
+    Shortcut { sequences: Keymap.sequences("reader.narrower", reader.keyProfile); enabled: reader.keysHere && reader.mode === "strip"; onActivated: reader.resizeStrip(Math.max(10, reader.effectivePercent - 5)) }
 
     Shortcut { sequences: Keymap.sequences("reader.auto", reader.keyProfile); enabled: reader.keysHere; onActivated: reader.autoScrolling = !reader.autoScrolling }
     Shortcut { sequences: Keymap.sequences("reader.guided", reader.keyProfile); enabled: reader.keysHere && reader.mode === "paged"; onActivated: reader.setOpt("readerGuided", !reader.guided) }
@@ -1007,7 +1027,7 @@ Rectangle {
                     const p = strip.mapFromItem(null, stripCtrlWheel.point.scenePosition.x, stripCtrlWheel.point.scenePosition.y)
                     reader.zoomStrip(p.x, p.y, reader.stripZoom * (wider ? 1.15 : 1 / 1.15))
                 } else {
-                    reader.setOpt("readerWidth", Math.max(360, Math.min(2400, reader.stripWidth + (wider ? 60 : -60))))
+                    reader.resizeStrip(Math.max(10, reader.effectivePercent + (wider ? 5 : -5)))
                 }
             }
         }
@@ -2522,15 +2542,28 @@ Rectangle {
                     value: reader.autoSpeed
                     onMoved: reader.setAutoSpeed(value)
                 }
-                Heading { visible: reader.mode === "strip"; text: qsTr("Width · %1 px").arg(reader.stripWidth) }
+                Heading {
+                    visible: reader.mode === "strip"
+                    text: qsTr("Width · %1% · %2 px").arg(reader.effectivePercent).arg(reader.stripWidth)
+                }
+                Segmented {
+                    visible: reader.mode === "strip"
+                    width: parent.width
+                    fill: true
+                    readonly property int custom: [0, 67, 75, 100].includes(reader.widthPercent) ? 50 : reader.widthPercent
+                    options: [{ value: 0, label: qsTr("Fixed") }, { value: custom, label: custom + "%" },
+                              { value: 67, label: "67%" }, { value: 75, label: "75%" }, { value: 100, label: qsTr("Fit") }]
+                    value: reader.widthPercent
+                    onPicked: (v) => reader.resizeStrip(v)
+                }
                 ScSlider {
                     visible: reader.mode === "strip"
                     width: parent.width
-                    from: 360
-                    to: 2000
-                    stepSize: 20
-                    value: reader.stripWidth
-                    onMoved: reader.setOpt("readerWidth", value)
+                    from: reader.widthPercent ? 10 : 360
+                    to: reader.widthPercent ? 100 : 2400
+                    stepSize: reader.widthPercent ? 1 : 20
+                    value: reader.widthPercent || reader.opt("readerWidth", 820)
+                    onMoved: if (reader.widthPercent) reader.resizeStrip(value); else reader.setOpt("readerWidth", value)
                 }
                 Heading { visible: reader.mode === "strip"; text: qsTr("Gap between panels · %1 px").arg(reader.gap) }
                 ScSlider {

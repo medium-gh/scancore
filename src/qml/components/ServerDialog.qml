@@ -73,7 +73,7 @@ Dialog {
             text: dialog.kind === "opds"
                   ? qsTr("Any OPDS catalogue (Calibre-web, Kavita, Komga, Ubooquity…): paste its OPDS address. Comics open under Comics, EPUB books under Novels. The login stays on this device.")
                   : dialog.kind === "jellyfin"
-                  ? qsTr("Watch the shows and films on your own Jellyfin server under Anime. Where you stop is kept on the server too, so its other apps carry on from there. The login stays on this device.")
+                  ? qsTr("Watch the shows and films on your own Jellyfin server under Shows. Where you stop is kept on the server too, so its other apps carry on from there. The login stays on this device.")
                   : qsTr("Read the comics on your own Komga, Kavita or Suwayomi server. The login stays on this device.")
             color: Theme.textMuted
             font.family: Theme.fontSans

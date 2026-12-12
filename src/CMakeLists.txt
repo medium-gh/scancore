@@ -121,6 +121,14 @@ if(IOS)
         # iPhone and iPad.
         XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2")
 endif()
+# Public HTTPS address only. OAuth secrets belong on the relay.
+if(SCANCORE_SOUNDCLOUD_ORIGIN)
+    if(NOT SCANCORE_SOUNDCLOUD_ORIGIN MATCHES "^https://[A-Za-z0-9.-]+(:[0-9]+)?$")
+        message(FATAL_ERROR "SCANCORE_SOUNDCLOUD_ORIGIN must be an HTTPS origin without a path")
+    endif()
+    set_property(SOURCE app/Music.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+        SCANCORE_SOUNDCLOUD_ORIGIN="${SCANCORE_SOUNDCLOUD_ORIGIN}")
+endif()
 target_compile_definitions(scancore PRIVATE SCANCORE_VERSION="${SCANCORE_VERSION_FULL}"
     SCANCORE_DISCORD_APP_ID="${SCANCORE_DISCORD_APP_ID}"
     SCANCORE_ANILIST_CLIENT_ID="${SCANCORE_ANILIST_CLIENT_ID}"
@@ -144,7 +152,7 @@ if(IOS)
     list(REMOVE_ITEM SCANCORE_QML qml/components/SignInWebView.qml)
 endif()
 if(NOT SCANCORE_WITH_SYSTEM_WEBVIEW)
-    list(REMOVE_ITEM SCANCORE_QML qml/components/WebPlayerSystem.qml)
+    list(REMOVE_ITEM SCANCORE_QML qml/components/WebPlayerSystem.qml qml/components/BookWebView.qml)
 endif()
 # The system's browser engine in place of Qt WebEngine (Windows, macOS).
 if(SCANCORE_WITH_NATIVE_BROWSER)
@@ -261,6 +269,7 @@ qt_add_resources(scancore assets
         ${PROJECT_SOURCE_DIR}/resources/fonts/Selawik-Bold.ttf
         ${PROJECT_SOURCE_DIR}/resources/branding/scancore.svg
         ${PROJECT_SOURCE_DIR}/resources/branding/shadow.png
+        ${PROJECT_SOURCE_DIR}/resources/branding/music-covers.png
         ${PROJECT_SOURCE_DIR}/resources/shaders/cover.frag.qsb
         ${PROJECT_SOURCE_DIR}/resources/shaders/title.frag.qsb
         ${PROJECT_SOURCE_DIR}/resources/shaders/panel.vert.qsb

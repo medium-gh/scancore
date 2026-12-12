@@ -676,6 +676,28 @@ const QString kBriefSelect = QStringLiteral(R"(
                 AND NOT EXISTS (SELECT 1 FROM progress q WHERE q.series_id = u.series_id AND q.unit_key = u.unit_key AND q.completed)) AS unread
 )");
 
+Task *Library::animeCardStatus() {
+    // One background query across saved titles and watch history. Use
+    // lastProgress's tie break when several episodes were marked together.
+    return Task::run([]() -> QVariant {
+        const auto rows = Database::query(QStringLiteral(R"(
+            SELECT s.id, l.category, p.unit_number AS episode, p.percent, p.completed
+            FROM series s LEFT JOIN library l ON l.series_id = s.id
+            LEFT JOIN progress p ON p.rowid = (
+                SELECT rowid FROM progress WHERE series_id = s.id
+                ORDER BY updated_at DESC, CAST(unit_number AS REAL) DESC, completed DESC, rowid DESC LIMIT 1)
+            WHERE s.media = 'anime' AND (p.rowid IS NOT NULL OR l.category IN ('completed','paused','dropped'))
+        )"));
+        QVariantMap out;
+        for (const auto &value : rows) {
+            auto row = value.toMap();
+            const auto id = row.take(QStringLiteral("id")).toString();
+            out.insert(id, row);
+        }
+        return out;
+    });
+}
+
 Task *Library::entries(const QString &media, bool brief) {
     return Task::run([media, brief]() -> QVariant {
         const auto rows = Database::query((brief ? kBriefSelect : kEntrySelect) + QStringLiteral(R"(
@@ -1495,7 +1517,8 @@ Task *Library::checkUpdates(bool automatic) {
                                      QVariantMap{{"seriesId", id}},
                                      Database::pref(QStringLiteral("setting.notifyUpdates"), true).toBool()});
             const auto category = row.value(QStringLiteral("category")).toString();
-            if (!anime && autoDownload.contains(category.isEmpty() ? QStringLiteral("reading") : category)) {
+            if (!anime && row.value(QStringLiteral("source")).toString() != QLatin1String("wtr-lab")
+                && autoDownload.contains(category.isEmpty() ? QStringLiteral("reading") : category)) {
                 // Not the copies by groups this series hides (or other than
                 // the one it is read in).
                 const auto chosen = seriesSettings(id);
@@ -1529,7 +1552,7 @@ Task *Library::checkUpdates(bool automatic) {
                 sinceShown.restart();
                 QMetaObject::invokeMethod(this, [this] { notifyChanged(); });
             }
-        });
+        }, automatic ? 3 : 0);
         // One notification for the whole check (and any cut short before
         // it), when chosen.
         if (digest && total > 0)

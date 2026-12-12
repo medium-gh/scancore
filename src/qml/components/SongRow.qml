@@ -15,6 +15,7 @@ AbstractButton {
     property color ink: Theme.text
     readonly property bool isCurrent: MusicQueue.current !== null && MusicQueue.current.id === song.id
     signal played()
+    property var extraActions: []
 
     implicitHeight: 64
     // A finger leaves "hovered" set after it lifts.
@@ -29,14 +30,21 @@ AbstractButton {
         onTapped: (point) => row.openMenu(point.position.x, point.position.y)
     }
     function openMenu(px, py) {
-        menu.openAt(row, px, py, [
-            { text: qsTr("Play next"), icon: "skip-forward", run: () => MusicQueue.playNext(row.song) },
-            { text: qsTr("Add to queue"), icon: "list", run: () => MusicQueue.addToQueue(row.song) },
-            Music.isSaved(row.song.id)
+        const track = row.song
+        const lists = track.source === ":soundcloud" ? MusicQueue.cloudLists.map((l, i) => ({
+            text: l.name, icon: l.tracks.some(t => t.id === track.id) ? "check" : "plus",
+            run: () => MusicQueue.toggleCloudTrack(i, track)
+        })) : []
+        menu.openAt(row, px, py, extraActions.concat([
+            { text: qsTr("Play next"), icon: "skip-forward", run: () => MusicQueue.playNext(track) },
+            { text: qsTr("Add to queue"), icon: "list", run: () => MusicQueue.addToQueue(track) },
+            row.song.source === ":soundcloud"
+                ? { text: qsTr("View on SoundCloud"), icon: "external-link", run: () => App.openUrl(track.permalink) }
+                : Music.isSaved(row.song.id)
                 ? { text: qsTr("Remove from library"), icon: "heart", run: () => Music.setSaved(row.song, false) }
                 : { text: qsTr("Save to library"), icon: "heart", run: () => { Music.setSaved(row.song, true); Router.toast(qsTr("Saved to your library"), "success") } },
-            { text: qsTr("Watch the video"), icon: "tv", enabled: !!row.song.video, run: () => Router.openNowPlaying(row.song, true) }
-        ])
+            track.source === ":soundcloud" ? null : { text: qsTr("Watch the video"), icon: "tv", enabled: !!track.video, run: () => Router.openNowPlaying(track, true) }
+        ], lists))
     }
     ActionMenu { id: menu }
 
@@ -50,11 +58,34 @@ AbstractButton {
             id: art
             x: 8
             anchors.verticalCenter: parent.verticalCenter
-            width: 48
+            visible: row.song.source !== ":soundcloud" || !App.settings.cloudNoArt
+            width: visible ? 48 : 0
             height: 48
             radius: Theme.retro ? 0 : Theme.radiusSm
-            source: row.song.cover || ""
-            title: row.song.anime || row.song.title || ""
+            source: visible ? row.song.cover || "" : ""
+            readonly property bool initials: row.song.source === ":soundcloud" && (!source || failed)
+            title: initials ? "" : row.song.anime || row.song.title || ""
+            Loader {
+                anchors.fill: parent
+                active: art.initials
+                sourceComponent: Rectangle {
+                    id: monogram
+                    radius: art.radius
+                    readonly property real hue: ((row.song.title || "A").charCodeAt(0) * 137 % 360) / 360
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: Qt.hsla(monogram.hue, 0.65, 0.48, 1) }
+                        GradientStop { position: 1; color: Qt.hsla((monogram.hue + 0.15) % 1, 0.7, 0.23, 1) }
+                    }
+                    Text {
+                        anchors.centerIn: parent
+                        text: (row.song.title || "").slice(0, 1).toUpperCase()
+                        font.family: Theme.fontDisplay
+                        font.weight: Font.Black
+                        font.pixelSize: 24
+                        color: "white"
+                    }
+                }
+            }
             // The one playing: three bars over its cover.
             Rectangle {
                 anchors.fill: parent

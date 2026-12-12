@@ -2,6 +2,19 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.4.0 — 2026-12-12
+
+Customize Home across comics, novels and shows, browse WTR-LAB, and set comic strips to the width you prefer.
+
+- **Startup and search.** Installed sources load before the full repository catalogue. Automatic library checks respect the last check time and use at most three workers. The “Watch from” screen lists matching sources as they answer and cancels unfinished searches when you leave.
+- **Touch controls.** Search requests the keyboard on press. Cover cards skip entrance animations on touch screens, ignore long presses during a scroll or after reuse, and close their menu on Back and navigation. [#48](https://github.com/medium-gh/scancore/issues/48)
+- **Comic links.** Ordinary site links can open through a matching Mihon extension. If a saved title belongs to a retired source, choose Move to another source to transfer progress. [#55](https://github.com/medium-gh/scancore/issues/55)
+- **Reader.** Set a vertical strip to 67% of the window, choose another percentage, or keep a fixed pixel width. The controls work with per-series settings, the keyboard and Ctrl+wheel.
+- **Home.** Comics, Novels and Shows have discovery shelves. Choose a catalogue feed or My library, reorder or hide sections, and add a WTR-LAB shelf. The main navigation now uses Shows and Music.
+- **Show covers.** Watch status and episode progress appear on cards. Switch them off in Settings → Shows.
+- **Novels.** Browse WTR-LAB in Novels or paste a book link. Save books to your library and resume chapters in the site's online reader. WebToEpub runs in your browser. Open the exported EPUB from Novels or drop it onto the desktop window.
+- **CloudStream.** Plugin lists now accept internal names with spaces and plus signs, including CNC Verse. [#54](https://github.com/medium-gh/scancore/issues/54)
+
 ## 3.3.2 — 2026-12-10
 
 Full-screen fixes, an Android crash fix, and safer downloads and network requests.

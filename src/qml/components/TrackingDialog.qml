@@ -153,7 +153,7 @@ Dialog {
                             Text {
                                 width: parent.width
                                 readonly property bool missed: !card.link && dialog.misses.indexOf(card.modelData.key) >= 0
-                                text: card.link ? (card.link.title || qsTr("Entry ") + card.link.id) + (card.link.auto ? qsTr(" · from this anime") : "")
+                                text: card.link ? (card.link.title || qsTr("Entry ") + card.link.id) + (card.link.auto ? qsTr(" · from this show") : "")
                                     : missed ? qsTr("Not found by its title; pick the entry")
                                     : dialog.media === "anime" ? qsTr("Linked when you finish an episode") : qsTr("Found by title when you finish a chapter")
                                 color: missed ? Theme.warning : Theme.textMuted

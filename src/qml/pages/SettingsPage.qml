@@ -26,7 +26,7 @@ Item {
           keywords: "keys shortcuts keybinds hotkeys bindings key profiles per series", desktop: true },
         { key: "reading", file: "ReadingSettings.qml", title: qsTr("Reading"), subtitle: qsTr("Comic and novel readers"), icon: "book-open", tint: "ember",
           keywords: "comic novel reader strip pages direction width gap font size line spacing justify sepia paper" },
-        { key: "anime", file: "AnimeSettings.qml", title: qsTr("Anime"), subtitle: qsTr("Playback and skipping"), icon: "tv", tint: "rose",
+        { key: "anime", file: "AnimeSettings.qml", title: qsTranslate("ShowsPage", "Shows"), subtitle: qsTr("Playback and skipping"), icon: "tv", tint: "rose",
           keywords: "player next episode autoplay countdown skip intro ending recap" },
         { key: "library", file: "LibrarySettings.qml", title: qsTr("Library"), subtitle: qsTr("New chapters and notifications"), icon: "library", tint: "green",
           keywords: "updates new chapters check notifications tray background" },

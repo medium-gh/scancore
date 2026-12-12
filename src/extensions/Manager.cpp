@@ -47,6 +47,7 @@ struct Trust {
 
 struct State {
     bool loaded = false;
+    bool packagesLoaded = false;
     QList<RepoState> repos;
     QHash<QString, Installed> installed;          // kind:pkg
     QHash<QString, Trust> trust;                  // kind:pkg
@@ -104,26 +105,27 @@ QByteArray compact(const QJsonValue &value) {
                            : QJsonDocument(value.toObject()).toJson(QJsonDocument::Compact);
 }
 
-// Loads everything from the database once; callers hold the write lock.
-void ensureLoaded() {
+// Registry startup needs repository trust metadata but not the often large
+// catalogue of available downloads. Callers hold the write lock.
+void ensureMetadata() {
     if (g_state.loaded)
         return;
     State state;
     state.loaded = true;
     // Tools and tests without a library have no extensions.
     if (Database::path().isEmpty()) {
+        state.packagesLoaded = true;
         g_state = state;
         return;
     }
     for (const auto &row : Database::query(QStringLiteral(
-             "SELECT url, info, packages, etag, modified, error FROM ext_repos ORDER BY added_at"))) {
+             "SELECT url, info, etag, modified, error FROM ext_repos ORDER BY added_at"))) {
         const auto r = row.toMap();
         RepoState repo;
         const auto info = QJsonDocument::fromJson(r.value("info").toByteArray()).object();
         repo.repo = Repository::fromJson(info);
         repo.indexCache = info.value("indexCache").toObject();
         repo.repo.url = r.value("url").toString();
-        repo.packages = packagesFrom(r.value("packages").toByteArray());
         repo.etag = r.value("etag").toString();
         repo.modified = r.value("modified").toString();
         repo.error = r.value("error").toString();
@@ -155,16 +157,34 @@ void ensureLoaded() {
     g_state = state;
 }
 
-// Read access with the state loaded.
+void ensureLoaded() {
+    ensureMetadata();
+    if (g_state.packagesLoaded)
+        return;
+    for (const auto &value : Database::query(QStringLiteral("SELECT url, packages FROM ext_repos"))) {
+        const auto row = value.toMap();
+        const auto url = row.value("url").toString();
+        for (auto &repo : g_state.repos)
+            if (repo.repo.url == url) {
+                repo.packages = packagesFrom(row.value("packages").toByteArray());
+                break;
+            }
+    }
+    g_state.packagesLoaded = true;
+}
+
 template <typename F>
-auto reading(F &&fn) {
+auto reading(F &&fn, bool needPackages = true) {
     {
         QReadLocker lock(&g_lock);
-        if (g_state.loaded)
+        if (g_state.loaded && (!needPackages || g_state.packagesLoaded))
             return fn(std::as_const(g_state));
     }
     QWriteLocker lock(&g_lock);
-    ensureLoaded();
+    if (needPackages)
+        ensureLoaded();
+    else
+        ensureMetadata();
     return fn(std::as_const(g_state));
 }
 
@@ -842,7 +862,7 @@ QList<Repository> Manager::repositories() {
         for (const auto &r : s.repos)
             out.append(r.repo);
         return out;
-    });
+    }, false);
 }
 
 QList<RepositoryStatus> Manager::repositoryStatus() {
@@ -1248,7 +1268,7 @@ std::optional<Installed> Manager::installedPackage(Kind kind, const QString &pkg
         i.trusted = isTrusted(s, i);
         i.lib = libSupport(i.package.kind, i.package.lib);
         return i;
-    });
+    }, false);
 }
 
 void Manager::trust(Kind kind, const QString &pkg) {
@@ -1292,8 +1312,19 @@ QList<Installed> Manager::installTrustedUpdates() {
 // ---------------------------------------------------------------- sources
 
 QList<SourceEntry> Manager::sources(std::optional<Kind> kind) {
-    const auto all = installed(kind);
     return reading([&](const State &s) {
+        // Registry rebuilds need only installed metadata. Avoid walking
+        // every repository for update candidates on the UI thread.
+        QList<Installed> all;
+        for (const auto &installed : s.installed) {
+            if (kind && installed.package.kind != *kind)
+                continue;
+            all.append(installed);
+            all.last().trusted = isTrusted(s, installed);
+        }
+        std::sort(all.begin(), all.end(), [](const Installed &a, const Installed &b) {
+            return a.package.name.compare(b.package.name, Qt::CaseInsensitive) < 0;
+        });
         QList<SourceEntry> out;
         for (const auto &i : all)
             for (const auto &source : i.package.sources) {
@@ -1317,7 +1348,7 @@ QList<SourceEntry> Manager::sources(std::optional<Kind> kind) {
                 out.append(e);
             }
         return out;
-    });
+    }, false);
 }
 
 void Manager::setSourceEnabled(const QString &key, bool enabled) {

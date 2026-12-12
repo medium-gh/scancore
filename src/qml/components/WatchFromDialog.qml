@@ -15,14 +15,23 @@ Dialog {
     // A source's seasons, when the match picked has them.
     property var seasonsTask: null
     property var seasonsOf: null
-    readonly property var matches: task && task.ok ? task.result.matches : []
+    readonly property var matches: task && task.ok ? task.result.matches
+        : task?.loading && task.partial ? task.partial.matches || [] : []
     readonly property var seasons: seasonsTask && seasonsTask.ok ? seasonsTask.result.seasons : []
     readonly property var current: Anime.provider(media.anilistId || 0)
     // The extensions looked in: ticked chips, none = all (starts from
     // Settings → Anime).
     property var ticked: []
     readonly property var extensionSources: { App.dependOn(Extensions.revision); return Anime.sources().filter(s => s.enabled).map(s => ({ key: s.key, label: s.label, language: s.language })) }
-    function search() { task = Anime.watchFrom(media, ticked) }
+    function stopSearch() {
+        const old = task
+        task = null
+        if (old?.loading) old.cancel()
+    }
+    function search() {
+        stopSearch()
+        task = Anime.watchFrom(media, ticked)
+    }
     function tick(key) {
         if (key === "all") ticked = []
         else ticked = ticked.indexOf(key) >= 0 ? ticked.filter(k => k !== key) : ticked.concat([key])
@@ -63,6 +72,7 @@ Dialog {
     }
 
     function choose(match) {
+        if (task?.loading) stopSearch()
         if (match.seasons) {
             seasonsOf = match
             seasonsTask = Anime.sourceAnime(match.url, { title: match.title, seasons: true })
@@ -96,7 +106,13 @@ Dialog {
             if (result.seasons.length === 1) dialog.choose(Object.assign({}, dialog.seasonsOf, result.seasons[0], { seasons: false, sourceLabel: dialog.seasonsOf.sourceLabel }))
         }
     }
-    onClosed: if (!picked) dismissed()
+    onAboutToHide: {
+        quiet = false
+        stopSearch()
+    }
+    onClosed: {
+        if (!picked) dismissed()
+    }
 
     parent: Overlay.overlay
     anchors.centerIn: parent
@@ -192,9 +208,9 @@ Dialog {
             Text {
                 width: parent.width
                 text: dialog.seasonsOf ? dialog.seasonsOf.sourceLabel + " · " + dialog.seasonsOf.title
-                    : !dialog.task || dialog.task.loading ? qsTr("Looking for %1 on your anime sources…").arg(dialog.media.title || "")
+                    : !dialog.task || dialog.task.loading ? qsTr("Looking for %1 on your show sources…").arg(dialog.media.title || "")
                     : !dialog.task.ok ? dialog.task.error
-                    : dialog.matches.length === 0 ? qsTr("None of your anime sources has %1 yet.").arg(dialog.media.title || "")
+                    : dialog.matches.length === 0 ? qsTr("None of your show sources has %1 yet.").arg(dialog.media.title || "")
                     : dialog.media.title || ""
                 color: dialog.task && !dialog.task.loading && !dialog.task.ok ? Theme.danger : Theme.textMuted
                 font.family: Theme.fontSans

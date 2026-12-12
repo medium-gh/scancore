@@ -101,7 +101,7 @@ constexpr qint64 kQuickAnswerMs = 5000;
 // 499.
 template <typename T>
 void parallelByKeyEach(const QList<std::function<T()>> &jobs, const QStringList &keys, int perKey,
-                       const std::function<void(int, const Outcome<T> &)> &each) {
+                       const std::function<void(int, const Outcome<T> &)> &each, int maxWorkers = 0) {
     struct Done {
         int index;
         Outcome<T> outcome;
@@ -134,7 +134,8 @@ void parallelByKeyEach(const QList<std::function<T()>> &jobs, const QStringList 
     int remaining = int(jobs.size());
     int running = 0;
     int turn = 0;
-    const int threads = std::max(1, batchPool().maxThreadCount());
+    const int available = std::max(1, batchPool().maxThreadCount());
+    const int threads = maxWorkers > 0 ? std::min(available, maxWorkers) : available;
     QElapsedTimer clock;
     clock.start();
     const auto report = [&](int index, const Outcome<T> &outcome) {

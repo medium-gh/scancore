@@ -118,7 +118,7 @@ Item {
             const section = r.kind === "mihon" ? qsTr("Comics")
                 : r.kind === "lnreader" ? qsTr("Novels")
                 : r.kind === "music" || r.kind === "echo" ? qsTr("Music")
-                : qsTr("Anime")
+                : qsTranslate("ShowsPage", "Shows")
             Router.toast(qsTr("%1 installed. Its titles are in %2 under Sources, and in every search.").arg(r.name).arg(section),
                          "success", r.source ? { label: qsTr("Browse"), run: () => Router.openSource(r.source) } : undefined)
         })
@@ -408,7 +408,7 @@ Item {
                     model: page.installedKinds.length > 1 ? page.installedKinds : []
                     Chip {
                         required property string modelData
-                        text: modelData === "novel" ? qsTr("Novels") : modelData === "anime" ? qsTr("Anime") : modelData === "music" ? qsTr("Music") : qsTr("Comics")
+                        text: modelData === "novel" ? qsTr("Novels") : modelData === "anime" ? qsTranslate("ShowsPage", "Shows") : modelData === "music" ? qsTr("Music") : qsTr("Comics")
                         iconName: modelData === "novel" ? "book-text" : modelData === "anime" ? "tv" : modelData === "music" ? "volume-2" : "book-open"
                         selected: page.installedMedia === modelData
                         onClicked: page.installedMedia = selected ? "" : modelData
@@ -488,7 +488,7 @@ Item {
                 }
                 Chip {
                     visible: page.repoMedia.length > 1 && page.repoMedia.indexOf("anime") >= 0
-                    text: qsTr("Anime")
+                    text: qsTranslate("ShowsPage", "Shows")
                     iconName: "tv"
                     selected: page.media === "anime"
                     onClicked: page.media = "anime"

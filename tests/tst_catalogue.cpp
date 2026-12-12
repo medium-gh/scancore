@@ -348,6 +348,21 @@ private slots:
         QCOMPARE(catalogue::chosen(QStringLiteral("novel")), QStringLiteral("none"));
     }
 
+    void matchProgressArrivesBeforeFinalOrdering() {
+        const QStringList names{QStringLiteral("Star")};
+        const QList<SourcePtr> sources{
+            std::make_shared<FakeSource>("slow", "en", names, true, 80),
+            std::make_shared<FakeSource>("fast", "en", names)};
+        QList<QVariantList> snapshots;
+        const auto matches = resolveAcross<SourcePtr>(sources, names, {}, {}, [&](const QVariantList &partial) {
+            snapshots.append(partial);
+        });
+        QCOMPARE(snapshots.size(), 2);
+        QCOMPARE(snapshots.first().size(), 1);
+        QCOMPARE(snapshots.last(), matches);
+        QCOMPARE(matches.first().toMap().value("source").toString(), QStringLiteral("slow"));
+    }
+
     void readFromPrefersContentLanguage() {
         Database::setPref(QStringLiteral("setting.sourceLanguages"), QStringLiteral("es"));
         const QList<SourcePtr> sources{

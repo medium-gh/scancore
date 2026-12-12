@@ -28,7 +28,7 @@ Item {
             case "library": return { icon: "refresh-cw", label: qsTr("Check for new chapters"), run: () => bar.checkLibrary() }
             case "comics": return { icon: "search", label: qsTr("Search comics"), run: () => Router.go("comics") }
             case "novels": return { icon: "search", label: qsTr("Search novels"), run: () => Router.go("novels") }
-            case "anime": return { icon: "search", label: qsTr("Search anime"), run: () => Router.go("anime") }
+            case "anime": return { icon: "search", label: qsTr("Search shows"), run: () => Router.go("anime") }
             }
         }
         if (section === "library") return { icon: "refresh-cw", label: qsTr("Check for new chapters"), run: () => bar.checkLibrary() }

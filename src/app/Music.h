@@ -32,6 +32,12 @@ public:
     static Music *create(QQmlEngine *, QJSEngine *) { return instance(); }
 
     bool animeSongsAvailable() const;
+    Q_INVOKABLE QString startSoundCloudLogin();
+    Q_INVOKABLE sc::Task *finishSoundCloudLogin(const QString &code);
+    Q_INVOKABLE void disconnectSoundCloud();
+    Q_INVOKABLE sc::Task *soundCloudLikes();
+    Q_INVOKABLE QString soundCloudUser() const;
+    Q_INVOKABLE bool soundCloudLoginAvailable() const;
 
     // An anime's songs, by its AniList id (else its MyAnimeList id).
     Q_INVOKABLE sc::Task *animeSongs(int anilistId, int malId = 0);
@@ -83,6 +89,9 @@ signals:
 private:
     explicit Music(QObject *parent = nullptr);
     int m_libraryRevision = 0;
+    QByteArray m_cloudVerifier;
+    quint64 m_cloudAttempt = 0;
+    QString m_cloudUser;
 };
 
 } // namespace sc

@@ -16,6 +16,7 @@ Item {
     id: section
     readonly property bool isPageSection: true
     property PageArranger arranger
+    property var feedOptions: []
     property string key
     property string label
     default property alias content: holder.data
@@ -222,6 +223,20 @@ Item {
         }
         contentItem: Column {
             spacing: 14
+            Loader {
+                active: section.feedOptions.length > 1
+                visible: active
+                width: parent.width
+                sourceComponent: LookRow {
+                    title: qsTr("What to show")
+                    Select {
+                        width: parent.width
+                        model: section.feedOptions
+                        value: section.look.feed || "auto"
+                        onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "feed", v)
+                    }
+                }
+            }
             LookRow {
                 title: qsTr("Show as")
                 Segmented {

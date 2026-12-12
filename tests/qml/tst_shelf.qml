@@ -20,9 +20,46 @@ Item {
             }
         }
     }
+    Component {
+        id: poster
+        CoverCard {
+            width: 140
+            item: ({media: "anime", id: "anime:test", title: "Test", episodes: 12})
+        }
+    }
     TestCase {
         name: "CatalogueShelf"
         when: windowShown
+        function test_animeProgressAndReuse() {
+            const card = createTemporaryObject(poster, parent)
+            compare(card.watchLabel, "")
+            Router.animeStatus = {"anime:test": {episode: "6", percent: 0.4, completed: false}}
+            compare(card.watchLabel, "Ep 6/12")
+            fuzzyCompare(card.shownProgress, 5.4 / 12, 0.001)
+            Router.animeStatus = {"anime:test": {episode: "12", percent: 1, completed: true}}
+            compare(card.watchLabel, "Watched")
+            card.showStatus = false
+            compare(card.watchLabel, "")
+            card.showStatus = true
+            card.item = {media: "comic", title: "Another"}
+            compare(card.watchLabel, "")
+            compare(card.shownProgress, -1)
+            Router.animeStatus = ({})
+        }
+        function test_menuDoesNotFollowRecycledCard() {
+            const card = createTemporaryObject(poster, parent)
+            Router.menus = 0
+            mousePress(card, 20, 20)
+            verify(card.menuCandidate)
+            card.item = {media: "comic", title: "Another"}
+            card.pressAndHold()
+            compare(Router.menus, 0)
+            mouseRelease(card, 20, 20)
+            mousePress(card, 30, 30)
+            card.pressAndHold()
+            compare(Router.menus, 1)
+            mouseRelease(card, 30, 30)
+        }
         function test_populateNearViewport() {
             const view = createTemporaryObject(fixture, parent)
             const list = findList(view.shelf)

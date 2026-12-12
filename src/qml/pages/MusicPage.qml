@@ -15,10 +15,15 @@ Item {
     property var seasonTask: null
     // Where the songs come from: "anime" (AnimeThemes), "files" or
     // "extensions".
-    readonly property string from: App.settings.musicFrom || (Music.animeSongsAvailable ? "anime" : "files")
+    readonly property bool cloudAvailable: providers.some(s => s.key === ":soundcloud")
+    readonly property string from: App.settings.musicFrom && (cloudAvailable || App.settings.musicFrom !== ":soundcloud")
+        ? App.settings.musicFrom : (Music.animeSongsAvailable ? "anime" : "files")
+    readonly property bool cloud: from === ":soundcloud"
+    function musicBack() { return cloud && !!provider.item?.handleBack() }
     readonly property bool files: from === "files"
     readonly property bool extensions: from === "extensions"
-    readonly property var sources: { App.dependOn(Extensions.revision); return Music.sources() }
+    readonly property var providers: { App.dependOn(Extensions.revision); return Music.sources() }
+    readonly property var sources: providers.filter(s => s.key !== ":soundcloud")
     // One task per extension: its popular songs, or what the search found.
     property var sourceTasks: []
     readonly property var fromSources: {
@@ -42,6 +47,7 @@ Item {
         return mine.filter(s => (s.title + " " + (s.artists || []).join(" ") + " " + s.album).toLowerCase().includes(q))
     }
     function load() {
+        if (cloud) return
         if (extensions) askSources()
         else if (files) localTask = folders.length ? Music.localSongs() : null
         else if (!seasonTask && Music.animeSongsAvailable) seasonTask = Music.seasonSongs()
@@ -66,6 +72,7 @@ Item {
 
     function run(text) {
         query = text.trim()
+        if (searchTask?.loading) searchTask.cancel()
         searchTask = query.length && !files && !extensions ? Music.searchSongs(query) : null
         if (extensions) askSources()
     }
@@ -79,8 +86,40 @@ Item {
     }
     ActionMenu { id: folderMenu }
 
+    PageHeader {
+        id: musicHeader
+        visible: page.cloudAvailable
+        height: visible ? Math.max(implicitHeight, 82) : 0
+        title: qsTr("Music")
+        keepBeside: page.width >= 350
+        showBack: Theme.retro
+        Select {
+            width: Math.min(178, page.width * 0.42)
+            title: qsTr("Music source")
+            model: [{value:"anime",label:qsTr("Songs")}, {value:":soundcloud",label:"SoundCloud"},
+                    {value:"files",label:qsTr("Your files")}, {value:"extensions",label:qsTr("Extensions")}]
+            value: page.from
+            onPicked: v => App.setSetting("musicFrom",v)
+        }
+        IconButton {
+            visible: page.cloud
+            tip: qsTr("Customize music")
+            iconName: "sliders-horizontal"
+            active: !!provider.item?.editing
+            onClicked: if (provider.item) provider.item.editing = !provider.item.editing
+        }
+    }
+    Loader {
+        id: provider
+        anchors.fill: parent
+        anchors.topMargin: musicHeader.height
+        active: page.cloud
+        source: "SoundCloudHub.qml"
+    }
     ListView {
         id: list
+        visible: !page.cloud
+        anchors.topMargin: musicHeader.height
         anchors.fill: parent
         model: page.shown
         clip: true
@@ -115,28 +154,29 @@ Item {
             spacing: Math.round(Theme.sectionGap * 0.6)
             bottomPadding: 8
             PageHeader {
+                visible: !page.cloudAvailable
                 title: qsTr("Music")
                 subtitle: qsTr("Songs with their lyrics · preview")
             }
             Segmented {
-                visible: !Theme.retro
+                visible: !Theme.retro && !page.cloudAvailable
                 x: Theme.gutter
                 // Phones: the three share the width, without icons.
                 fill: page.width < 520
                 width: fill ? parent.width - 2 * Theme.gutter : implicitWidth
-                options: fill ? [{ value: "anime", label: qsTr("Anime songs") }, { value: "files", label: qsTr("Your files") },
+                options: fill ? [{ value: "anime", label: qsTr("Songs") }, { value: "files", label: qsTr("Your files") },
                                  { value: "extensions", label: qsTr("Extensions") }]
-                              : [{ value: "anime", label: qsTr("Anime songs"), icon: "tv" }, { value: "files", label: qsTr("Your files"), icon: "folder-open" },
+                              : [{ value: "anime", label: qsTr("Songs"), icon: "tv" }, { value: "files", label: qsTr("Your files"), icon: "folder-open" },
                                  { value: "extensions", label: qsTr("Extensions"), icon: "puzzle" }]
                 value: page.from
                 onPicked: (v) => App.setSetting("musicFrom", v)
             }
             PivotHeaders {
-                visible: Theme.retro
+                visible: Theme.retro && !page.cloudAvailable
                 x: Theme.gutter
                 width: parent.width - 2 * Theme.gutter
                 height: visible ? implicitHeight : 0
-                options: [{ value: "anime", label: qsTr("Anime songs") }, { value: "files", label: qsTr("Your files") },
+                options: [{ value: "anime", label: qsTr("Songs") }, { value: "files", label: qsTr("Your files") },
                           { value: "extensions", label: qsTr("Extensions") }]
                 value: page.from
                 onPicked: (v) => App.setSetting("musicFrom", v)
@@ -148,7 +188,7 @@ Item {
                 large: true
                 visible: page.files ? page.folders.length > 0 : page.extensions ? page.sources.length > 0 : true
                 placeholderText: page.files ? qsTr("Search your songs") : page.extensions ? qsTr("Search your music extensions")
-                               : qsTr("Search a song, a singer or an anime")
+                               : qsTr("Search for a song, artist or show")
                 onSubmitted: (text) => page.run(text)
                 onTextChanged: if (page.files || (text.length === 0 && page.query.length > 0)) page.run(text)
             }
@@ -215,8 +255,8 @@ Item {
                     anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
                     variant: "primary"
-                    iconName: "type"
-                    text: qsTr("Lyrics")
+                    iconName: "play"
+                    text: qsTr("Player")
                     onClicked: Router.openNowPlaying()
                 }
             }
@@ -285,8 +325,8 @@ Item {
                     || (page.query.length && page.searchTask && page.searchTask.ok && page.found.length === 0))
                 task: page.query.length ? page.searchTask : page.seasonTask
                 empty: !Music.animeSongsAvailable || (page.query.length > 0 && !!page.searchTask && page.searchTask.ok && page.found.length === 0)
-                emptyTitle: Music.animeSongsAvailable ? qsTr("No songs found") : qsTr("Anime songs are turned off for now")
-                emptyText: qsTr("Try the anime's name in romaji, or the singer.")
+                emptyTitle: Music.animeSongsAvailable ? qsTr("No songs found") : qsTr("Online songs are turned off for now")
+                emptyText: qsTr("Try the show title or artist.")
                 emptyIcon: "search"
                 onRetry: page.query.length ? page.run(page.query) : (page.seasonTask = Music.seasonSongs())
             }

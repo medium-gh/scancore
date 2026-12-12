@@ -8,6 +8,44 @@ import Scancore
 QtObject {
     id: queue
     property var songs: []
+    // Local to the session. No account writes or saved stream URLs.
+    property var cloudLists: [{name: qsTr("Favorites"), tracks: []}]
+    function addCloudList(name) {
+        const title = name.trim().slice(0, 50)
+        if (!title || cloudLists.some(l => l.name.toLowerCase() === title.toLowerCase())) return false
+        cloudLists = cloudLists.concat([{name: title, tracks: []}])
+        return true
+    }
+    function toggleCloudTrack(i, song) {
+        if (!cloudLists[i] || song.source !== ":soundcloud") return
+        const old = cloudLists[i].tracks
+        const tracks = old.some(t => t.id === song.id) ? old.filter(t => t.id !== song.id) : old.concat([song])
+        cloudLists = cloudLists.map((l, index) => i === index ? {name: l.name, tracks: tracks} : l)
+    }
+    function clearCloudSession() {
+        if (current?.source === ":soundcloud") clear()
+        recentQueries = []
+        sleepAfter(0)
+        cloudLists = [{name: qsTr("Favorites"), tracks: []}]
+    }
+    property var recentQueries: []
+    function rememberSearch(q) {
+        if (App.settings.incognito || !q) return
+        recentQueries = [q].concat(recentQueries.filter(s => s !== q)).slice(0, 8)
+    }
+    property int sleepMinutes: 0
+    function sleepAfter(minutes) {
+        sleepMinutes = minutes
+        if (minutes) sleepTimer.restart()
+        else sleepTimer.stop()
+    }
+    property Timer sleepTimer: Timer {
+        interval: Math.max(1, queue.sleepMinutes) * 60000
+        onTriggered: {
+            queue.sleepMinutes = 0
+            if (queue.current?.source === ":soundcloud") AudioPlayer.pause()
+        }
+    }
     property int index: -1
     // "off", "all" (the queue again) or "one" (this song again).
     property string repeat: "off"
@@ -28,24 +66,39 @@ QtObject {
 
     // Plays `list` from `start`.
     function playList(list, start) {
-        songs = Array.from(list || []).filter(s => s && (s.audio || s.source))
+        const cloud = list?.[start || 0]?.source === ":soundcloud"
+        songs = Array.from(list || []).filter(s => s && (s.audio || s.source) && (s.source === ":soundcloud") === cloud)
         if (songs.length === 0) return
+        if (!cloud) sleepAfter(0)
+        index = Math.max(0, Math.min(songs.length - 1, start || 0))
         shuffleOrder()
-        go(Math.max(0, Math.min(songs.length - 1, start || 0)))
+        go(index)
     }
     function playSong(song) { playList([song], 0) }
     // After the one playing.
+    function compatible(song) {
+        return !active || (current.source === ":soundcloud") === (song.source === ":soundcloud")
+    }
     function playNext(song) {
+        if (!compatible(song)) return Router.toast(qsTr("Keep SoundCloud tracks in a separate queue."), "info")
         if (!active) return playSong(song)
+        if (shuffle) {
+            const sequence = order.slice()
+            sequence.splice(position(index) + 1, 0, songs.length)
+            songs = songs.concat([song])
+            order = sequence
+            return
+        }
         const list = songs.slice()
         list.splice(index + 1, 0, song)
         songs = list
         shuffleOrder()
     }
     function addToQueue(song) {
+        if (!compatible(song)) return Router.toast(qsTr("Keep SoundCloud tracks in a separate queue."), "info")
         if (!active) return playSong(song)
         songs = songs.concat([song])
-        shuffleOrder()
+        order = order.concat([songs.length - 1])
     }
     function removeAt(i) {
         if (i === index || i < 0 || i >= songs.length) return
@@ -53,7 +106,22 @@ QtObject {
         list.splice(i, 1)
         if (i < index) index -= 1
         songs = list
-        shuffleOrder()
+        order = order.filter(n => n !== i).map(n => n > i ? n - 1 : n)
+    }
+    function moveUpcoming(i, delta) {
+        const pos = position(i), to = pos + delta
+        if (pos <= position(index) || to <= position(index) || to >= order.length) return
+        const updated = order.slice()
+        updated.splice(to, 0, updated.splice(pos, 1)[0])
+        if (shuffle) order = updated
+        else songs = updated.map(n => songs[n])
+    }
+    function clearUpcoming() {
+        if (!current) return
+        const old = current
+        songs = [old]
+        index = 0
+        order = [0]
     }
     function next() {
         if (songs.length === 0) return
@@ -70,6 +138,7 @@ QtObject {
         go(order[position(index) - 1])
     }
     function clear() {
+        sleepAfter(0)
         streamTask = null
         AudioPlayer.stop()
         AudioPlayer.showControls("", "", "")
@@ -115,7 +184,7 @@ QtObject {
     function countListening() {
         if (listenedFrom > 0 && listenedSong) {
             const seconds = Math.round((Date.now() - listenedFrom) / 1000)
-            if (seconds > 0) Activity.listened(listenedSong, seconds)
+            if (seconds > 0 && listenedSong.source !== ":soundcloud") Activity.listened(listenedSong, seconds)
         }
         const on = AudioPlayer.playing && current !== null
         listenedFrom = on ? Date.now() : 0

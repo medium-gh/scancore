@@ -27,7 +27,7 @@ Item {
     property string span: "days"
 
     readonly property var mediaKeys: ["comic", "novel", "anime"]
-    readonly property var mediaLabels: ({ comic: qsTr("Comics"), novel: qsTr("Novels"), anime: qsTr("Anime"), app: qsTr("Browsing") })
+    readonly property var mediaLabels: ({ comic: qsTr("Comics"), novel: qsTr("Novels"), anime: qsTranslate("ShowsPage", "Shows"), app: qsTr("Browsing") })
     function mediaColor(key) {
         const name = { comic: "sky", novel: "amber", anime: "rose" }[key]
         if (!name) return Theme.textFaint
@@ -374,7 +374,7 @@ Item {
                             width: fill ? parent.width : implicitWidth
                             options: [{ value: "", label: qsTr("All") }, { value: "comic", label: qsTr("Comics"), icon: Theme.compact ? "" : "book-open" },
                                       { value: "novel", label: qsTr("Novels"), icon: Theme.compact ? "" : "book-text" },
-                                      { value: "anime", label: qsTr("Anime"), icon: Theme.compact ? "" : "tv" }]
+                                      { value: "anime", label: qsTranslate("ShowsPage", "Shows"), icon: Theme.compact ? "" : "tv" }]
                             value: page.media
                             onPicked: (v) => page.media = v
                         }

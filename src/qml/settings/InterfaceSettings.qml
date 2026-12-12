@@ -298,7 +298,7 @@ SettingsPane {
             Row {
                 spacing: 6
                 Repeater {
-                    model: [{ key: "comic", label: qsTr("Comics") }, { key: "novel", label: qsTr("Novels") }, { key: "anime", label: qsTr("Anime") }]
+                    model: [{ key: "comic", label: qsTr("Comics") }, { key: "novel", label: qsTr("Novels") }, { key: "anime", label: qsTranslate("ShowsPage", "Shows") }]
                     Chip {
                         required property var modelData
                         readonly property var shown: { const s = Array.from(App.settings.shownMedia || []); return s.length ? s : ["comic", "novel", "anime"] }
@@ -315,7 +315,7 @@ SettingsPane {
         SettingRow {
             iconName: "volume-2"
             title: qsTr("Music (preview)")
-            description: qsTr("Anime openings and endings and your own music, with lyrics, and a player that keeps going while you read. Still being built.")
+            description: qsTr("Songs and your own music, with lyrics and a player that keeps going while you read.")
             Toggle {
                 checked: App.settings.musicSection === true
                 onToggled: Router.setMusicShown(checked)
@@ -408,7 +408,7 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Pages")
-        note: qsTr("Home, Comics, Novels and Anime each have an Edit page button: move, hide and restyle their sections there.")
+        note: qsTr("Home, Comics, Novels and Shows each have an Edit page button: move, hide and restyle their sections there.")
         // Home's greeting: the time of day's, with a name, or your own words.
         SettingRow {
             iconName: "user"
@@ -556,7 +556,7 @@ SettingsPane {
             description: qsTr("The page you see when the app starts.")
             Select {
                 model: [{ value: "home", label: "Home" }, { value: "comics", label: qsTr("Comics") }, { value: "novels", label: qsTr("Novels") },
-                        { value: "anime", label: qsTr("Anime") }, { value: "library", label: qsTr("Library") }, { value: "history", label: qsTr("History") }]
+                        { value: "anime", label: qsTranslate("ShowsPage", "Shows") }, { value: "library", label: qsTr("Library") }, { value: "history", label: qsTr("History") }]
                 value: App.settings.startSection || "home"
                 onPicked: (v) => App.setSetting("startSection", v)
             }

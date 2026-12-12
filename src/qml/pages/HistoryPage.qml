@@ -94,7 +94,7 @@ Item {
                 Segmented {
                     visible: !Theme.retro
                     options: [{ value: "", label: qsTr("All") }, { value: "comic", label: qsTr("Comics"), icon: "book-open" },
-                              { value: "novel", label: qsTr("Novels"), icon: "book-text" }, { value: "anime", label: qsTr("Anime"), icon: "tv" }]
+                              { value: "novel", label: qsTr("Novels"), icon: "book-text" }, { value: "anime", label: qsTranslate("ShowsPage", "Shows"), icon: "tv" }]
                     value: page.media
                     onPicked: (v) => page.media = v
                 }
@@ -104,7 +104,7 @@ Item {
                     width: parent.width
                     height: visible ? implicitHeight : 0
                     options: [{ value: "", label: qsTr("All") }, { value: "comic", label: qsTr("Comics") },
-                              { value: "novel", label: qsTr("Novels") }, { value: "anime", label: qsTr("Anime") }]
+                              { value: "novel", label: qsTr("Novels") }, { value: "anime", label: qsTranslate("ShowsPage", "Shows") }]
                     value: page.media
                     onPicked: (v) => page.media = v
                 }

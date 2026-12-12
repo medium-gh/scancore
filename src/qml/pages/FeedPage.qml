@@ -138,7 +138,7 @@ Item {
                 x: Theme.gutter
                 visible: page.kinds.length > 1
                 options: [{ value: "all", label: qsTr("All") }].concat(page.kinds.map(k => ({
-                    value: k, label: k === "comic" ? qsTr("Comics") : k === "anime" ? qsTr("Anime") : qsTr("Novels") })))
+                    value: k, label: k === "comic" ? qsTr("Comics") : k === "anime" ? qsTranslate("ShowsPage", "Shows") : qsTr("Novels") })))
                 value: page.shownMedia
                 onPicked: (v) => { page.media = v; App.setSetting("feedMedia", v) }
             }
@@ -153,7 +153,7 @@ Item {
                     readonly property var result: { page.revision; return page.results[modelData.key] || { loading: true, items: [], error: "" } }
 
                     title: modelData.label
-                    subtitle: [page.shownMedia === "all" && page.kinds.length > 1 ? (modelData.media === "comic" ? qsTr("Comics") : modelData.media === "anime" ? qsTr("Anime") : qsTr("Novels")) : "",
+                    subtitle: [page.shownMedia === "all" && page.kinds.length > 1 ? (modelData.media === "comic" ? qsTr("Comics") : modelData.media === "anime" ? qsTranslate("ShowsPage", "Shows") : qsTr("Novels")) : "",
                                modelData.languageName,
                                modelData.listing === "popular" ? qsTr("Popular") : ""].filter(s => s).join(" · ")
                     items: result.items

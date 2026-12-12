@@ -961,10 +961,10 @@ Rectangle {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 visible: text.length > 0
-                text: watch.finding ? qsTr("Looking for %1 on your anime sources…").arg(watch.media.title || "")
+                text: watch.finding ? qsTr("Looking for %1 on your show sources…").arg(watch.media.title || "")
                     : watch.nativeStream ? (watch.playError || (watch.videosTask && !watch.videosTask.loading
                         ? (watch.videosTask.ok ? (watch.videosTask.result.message || "") : watch.videosTask.error) : ""))
-                    : !watch.hasSources ? qsTr("Add an anime extension to watch.")
+                    : !watch.hasSources ? qsTr("Add a show extension to watch.")
                     : qsTr("Pick an extension to watch from.")
                 color: "#d4d4d8"
                 font.family: Theme.fontSans

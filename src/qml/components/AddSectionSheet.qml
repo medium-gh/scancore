@@ -180,7 +180,7 @@ Dialog {
                 Option {
                     required property var modelData
                     label: modelData.label
-                    detail: modelData.media === "anime" ? qsTr("Anime") : modelData.media === "novel" ? qsTr("Novels") : qsTr("Comics")
+                    detail: modelData.media === "anime" ? qsTranslate("ShowsPage", "Shows") : modelData.media === "novel" ? qsTr("Novels") : qsTr("Comics")
                     onClicked: {
                         PageLayout.addExtra(dialog.pageKey, { key: modelData.key, source: modelData.source, listing: modelData.listing,
                                                               media: modelData.media, label: modelData.label })

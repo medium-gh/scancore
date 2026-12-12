@@ -3,9 +3,18 @@ import QtQuick.Dialogs
 import Scancore
 
 SettingsPane {
-    title: qsTr("Anime")
+    title: qsTranslate("ShowsPage", "Shows")
     subtitle: qsTr("Playback and skipping")
     iconName: "tv"
+
+    SettingsGroup {
+        title: qsTr("Show covers")
+        SettingRow {
+            title: qsTr("Show watch status")
+            description: qsTr("Show your episode, progress and watch status on show covers.")
+            Toggle { checked: App.settings.animeCardStatus !== false; onToggled: App.setSetting("animeCardStatus", checked) }
+        }
+    }
 
     FileDialog {
         id: playerPicker
@@ -47,7 +56,7 @@ SettingsPane {
             iconName: "tv"
             title: qsTranslate("ShowsPage", "Video section")
             Segmented {
-                options: [{ value: "anime", label: qsTr("Anime") }, { value: "shows", label: qsTranslate("ShowsPage", "Shows") }]
+                options: [{ value: "anime", label: qsTr("Anime catalogue") }, { value: "shows", label: qsTr("All shows") }]
                 value: App.settings.videoSection === "shows" ? "shows" : "anime"
                 onPicked: (v) => App.setSetting("videoSection", v)
             }
@@ -94,12 +103,12 @@ SettingsPane {
     readonly property var animeExtensions: { App.dependOn(Extensions.revision); return Anime.sources().filter(s => s.enabled).map(s => ({ key: s.key, label: s.label, language: s.language })) }
     SettingsGroup {
         title: qsTr("Anime from AniList and MyAnimeList")
-        note: qsTr("What you pick under Watch from for an anime is remembered for it, whatever is set here.")
+        note: qsTr("What you pick under Watch from for a show is remembered for it, whatever is set here.")
         SettingRow {
             iconName: "server"
             title: qsTr("Play from")
-            description: trackerPlayer === "extensions" ? qsTr("Your anime extensions, when one clearly has it; otherwise you choose.")
-                : qsTr("Asks the first time each anime plays.")
+            description: trackerPlayer === "extensions" ? qsTr("Your show extensions, when one clearly has it; otherwise you choose.")
+                : qsTr("Asks the first time each show plays.")
             Segmented {
                 options: [{ value: "extensions", label: qsTr("Extensions") }, { value: "ask", label: qsTr("Ask") }]
                 value: trackerPlayer

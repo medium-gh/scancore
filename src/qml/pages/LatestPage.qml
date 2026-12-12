@@ -172,7 +172,7 @@ Item {
                     }
                     Shelf {
                         visible: page.state === "ready" && items.length > 0
-                        title: qsTr("Trending anime")
+                        title: qsTr("Trending shows")
                         items: page.trending.anime || []
                         subtitleFor: (it) => it.people === 1 ? qsTr("1 watching") : qsTr("%1 watching").arg(it.people)
                         onOpened: (it) => page.openTitle(it)

@@ -46,7 +46,7 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Tracking")
-        note: qsTr("Finishing a chapter or episode moves the series forward on every tracker you connect. Anime are matched by their AniList entry, comics and novels by their catalogue entry or title; link one by hand from its page.")
+        note: qsTr("Finishing a chapter or episode moves the series forward on every tracker you connect. Shows are matched by their AniList entry, comics and novels by their catalogue entry or title; link one by hand from its page.")
 
         // The catalogues the Comics, Novels and Anime pages browse and search.
         SettingRow {
@@ -121,7 +121,7 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Bring your library")
-        note: qsTr("Anime come in with the episodes you watched. Comics and novels come in with the chapters you read when one of your sources has them; the others wait below until they are found.")
+        note: qsTr("Shows come in with the episodes you watched. Comics and novels come in with the chapters you read when one of your sources has them; the others wait below until they are found.")
         SettingRow {
             iconName: "book-open"
             title: qsTr("Comic and anime backup")
@@ -309,7 +309,7 @@ SettingsPane {
                 required property var modelData
                 iconName: modelData.media === "novel" ? "book-text" : modelData.media === "anime" ? "tv" : "book-open"
                 title: modelData.title
-                description: (modelData.media === "novel" ? qsTr("Novel") : modelData.media === "anime" ? qsTr("Anime") : qsTr("Comic"))
+                description: (modelData.media === "novel" ? qsTr("Novel") : modelData.media === "anime" ? qsTranslate("ShowsPage", "Shows") : qsTr("Comic"))
                     + (modelData.read > 0 ? " · " + modelData.read + (modelData.media === "anime" ? qsTr(" watched") : qsTr(" read")) : "")
                     + (modelData.source ? qsTr(" · from ") + modelData.source : "")
                 IconButton {

@@ -78,7 +78,7 @@ Item {
     readonly property bool cardCovers: cardPref("covers", true) === true
     readonly property bool cardName: cardPref("name", false) === true && Account.signedIn
 
-    readonly property var mediaLabels: ({ comic: qsTr("A comic"), novel: qsTr("A novel"), anime: qsTr("An anime"), music: qsTr("A song") })
+    readonly property var mediaLabels: ({ comic: qsTr("A comic"), novel: qsTr("A novel"), anime: qsTr("A show"), music: qsTr("A song") })
     function titleOf(item) { return !item ? "" : hideTitles ? (mediaLabels[item.media] || qsTr("A series")) : item.title }
     function coverOf(item) { return !item || hideTitles ? "" : item.cover || "" }
 
@@ -557,7 +557,7 @@ Item {
                     font.letterSpacing: 3
                 }
                 Big { text: String(page.year); font.pixelSize: Math.min(page.width / 3, 200); lineHeight: 0.85 }
-                Kicker { text: qsTr("Your year in comics, novels, anime and music") }
+                Kicker { text: qsTr("Your year in comics, novels, shows and music") }
                 Item { width: 1; height: 20 }
                 Rectangle {
                     width: beginLabel.implicitWidth + 28
@@ -616,7 +616,7 @@ Item {
                 }
                 Item { width: 1; height: 14 }
                 Repeater {
-                    model: [{ key: "comic", label: qsTr("Comics") }, { key: "novel", label: qsTr("Novels") }, { key: "anime", label: qsTr("Anime") }]
+                    model: [{ key: "comic", label: qsTr("Comics") }, { key: "novel", label: qsTr("Novels") }, { key: "anime", label: qsTranslate("ShowsPage", "Shows") }]
                     Column {
                         required property var modelData
                         required property int index
@@ -664,7 +664,7 @@ Item {
                     model: [
                         { value: t.comic, label: qsTr("comic chapters"), icon: "book-open" },
                         { value: t.novel, label: qsTr("novel chapters"), icon: "book-text" },
-                        { value: t.anime, label: qsTr("anime episodes"), icon: "tv" }
+                        { value: t.anime, label: qsTr("show episodes"), icon: "tv" }
                     ].filter(x => x.value > 0)
                     Rectangle {
                         required property var modelData
@@ -785,7 +785,7 @@ Item {
         id: mediaSlide
         Item {
             id: mediaRoot
-            readonly property var labels: ({ comic: qsTr("Comic"), novel: qsTr("Novel"), anime: qsTr("Anime") })
+            readonly property var labels: ({ comic: qsTr("Comic"), novel: qsTr("Novel"), anime: qsTranslate("ShowsPage", "Shows") })
             Body {
                 Kicker { text: qsTr("Your number one of each") }
                 Row {
@@ -1494,7 +1494,7 @@ Item {
                     }
                     OptionRow {
                         label: qsTr("Hide titles and covers")
-                        detail: qsTr("For sharing: series show as “A comic”, “An anime”.")
+                        detail: qsTr("For sharing: series show as “A comic”, “A show”.")
                         checked: page.hideTitles
                         onToggled: (on) => page.setPref("private", on)
                     }

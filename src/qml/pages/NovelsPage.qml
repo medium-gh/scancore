@@ -22,7 +22,9 @@ Item {
     readonly property string source: mode === "local" ? "local"
         : mode === "picked" ? (picks.length === 1 ? picks[0] : picks.length ? "pick:" + picks.join(",") : "")
         : "all"
-    readonly property bool multiResults: !!found && !catalogResults && source !== "local" && !(mode === "picked" && picks.length === 1)
+    readonly property bool bookLink: /^https?:\/\//i.test(query)
+    readonly property bool wtrLink: /^https:\/\/(www\.)?wtr-lab\.com(\/|$)/i.test(query)
+    readonly property bool multiResults: !bookLink && !!found && !catalogResults && source !== "local" && !(mode === "picked" && picks.length === 1)
     property var searchTask: null
     // The results so far: sources answer one by one, so the grid fills
     // while the slower ones are still searching.
@@ -40,7 +42,7 @@ Item {
     readonly property var feeds: feedsTask && feedsTask.ok ? feedsTask.result : ({ shelves: [] })
     readonly property string catalogLabel: feedsTask && feedsTask.ok && feedsTask.result.label ? feedsTask.result.label : "AniList"
     property bool catalogFailed: false
-    readonly property bool catalogResults: !!searchTask && searchTask.ok && !catalogFailed && useCatalog && query.length > 0
+    readonly property bool catalogResults: !!searchTask && searchTask.ok && !bookLink && !catalogFailed && useCatalog && query.length > 0
     property var historyTask: Library.continueItems("novel", 16)
     property var libraryTask: Library.entries("novel")
     // Books on this device are listed without a search.
@@ -147,11 +149,11 @@ Item {
         if (searchTask?.loading) searchTask.cancel()
         if (Router.takeRepositoryLink(text)) return
         query = text.trim()
-        if (query.length > 0) recent.remember(query)
+        if (query.length > 0 && !bookLink) recent.remember(query)
         catalogFailed = false
         // A pasted book link goes to the sources, which open it.
-        const link = /^https?:\/\//.test(query)
-        searchTask = query.length > 0 && useCatalog && !link ? Novels.catalog(query)
+        searchTask = bookLink ? Novels.search(query, "all")
+            : query.length > 0 && useCatalog ? Novels.catalog(query)
             : (query.length > 0 && source !== "") || source === "local" ? Novels.search(query, source) : null
         flick.scrollTo(0)
     }
@@ -159,7 +161,7 @@ Item {
     Connections {
         target: page.searchTask
         function onFailed() {
-            if (page.searchTask.status === 499 || !page.useCatalog || page.catalogFailed || page.query.length === 0) return
+            if (page.bookLink || page.searchTask.status === 499 || !page.useCatalog || page.catalogFailed || page.query.length === 0) return
             page.catalogFailed = true
             page.searchTask = Novels.search(page.query, "all")
         }
@@ -189,11 +191,17 @@ Item {
                     active: page.editing
                     onClicked: page.editing = !page.editing
                 }
+                IconButton {
+                    visible: !!App.settings.wtrBookmark && /^https:\/\/(www\.)?wtr-lab\.com\//i.test(App.settings.wtrBookmark)
+                    iconName: "bookmark"
+                    tip: qsTr("Resume WTR-LAB")
+                    onClicked: Router.openWtr(App.settings.wtrBookmark)
+                }
                 // A book of your own (issue #16): an EPUB, FB2 or MOBI
                 // opens in the novel reader, a PDF as pages.
                 IconButton {
                     iconName: "folder-open"
-                    tip: qsTr("Open a book file (EPUB, FB2, MOBI or PDF)")
+                    tip: qsTr("Open a book file, including EPUB exports from WebToEpub")
                     onClicked: bookFile.open()
                 }
                 // Plugins, beside comics' extensions.
@@ -231,15 +239,36 @@ Item {
                 arranger: topLayout
                 key: "sources"
                 label: qsTr("Where to search")
-                SearchScope {
-                    catalogLabel: page.catalogueOn ? page.catalogLabel : ""
-                    mode: page.mode
-                    offersLocal: true
-                    picked: page.pickedRows
-                    providers: page.providerMap
-                    onChose: (m) => page.choose(m)
-                    onEditPicks: pickSheet.start(page.pickable, page.picks)
-                    onOpenSource: (key) => page.openSource(key)
+                Column {
+                    width: parent.width
+                    spacing: 12
+                    Flow {
+                        x: Theme.gutter
+                        width: parent.width - 2 * Theme.gutter
+                        spacing: 8
+                        ScButton {
+                            compact: true
+                            text: qsTr("Browse WTR-LAB")
+                            iconName: "book-text"
+                            onClicked: Router.openSource("wtr-lab")
+                        }
+                        ScButton {
+                            compact: true
+                            text: qsTr("Search WTR-LAB")
+                            iconName: "search"
+                            onClicked: Router.openWtr("https://wtr-lab.com/en/novel-list#search")
+                        }
+                    }
+                    SearchScope {
+                        catalogLabel: page.catalogueOn ? page.catalogLabel : ""
+                        mode: page.mode
+                        offersLocal: true
+                        picked: page.pickedRows
+                        providers: page.providerMap
+                        onChose: (m) => page.choose(m)
+                        onEditPicks: pickSheet.start(page.pickable, page.picks)
+                        onOpenSource: (key) => page.openSource(key)
+                    }
                 }
             }
 
@@ -249,7 +278,7 @@ Item {
                 spacing: 18
                 Text {
                     x: Theme.gutter
-                    visible: !!page.found && !page.multiResults
+                    visible: !!page.found && !page.multiResults && (!page.wtrLink || page.found.books.length > 0)
                     text: !page.found ? ""
                         : page.browsingLocal ? page.found.books.length + qsTr(" on this device")
                         : page.catalogResults ? qsTr("%1 titles for “%2” from %3's catalogue").arg(page.found.books.length).arg(page.query).arg(page.catalogLabel)
@@ -277,6 +306,20 @@ Item {
                     }
                 }
 
+                Flow {
+                    x: Theme.gutter
+                    width: parent.width - 2 * Theme.gutter
+                    visible: page.wtrLink
+                    spacing: 8
+                    ScButton {
+                        text: qsTr("Read on WTR-LAB")
+                        onClicked: Router.openWtr(page.query)
+                    }
+                    ScButton {
+                        text: qsTr("Open EPUB")
+                        onClicked: bookFile.open()
+                    }
+                }
                 SourceResults {
                     visible: page.multiResults
                     found: page.multiResults ? page.found : null
@@ -300,7 +343,7 @@ Item {
                 StateView {
                     width: parent.width
                     task: page.searchTask
-                    empty: page.searchTask && page.searchTask.ok && page.found.books.length === 0
+                    empty: !page.wtrLink && page.searchTask && page.searchTask.ok && page.found.books.length === 0
                     emptyTitle: page.browsingLocal ? qsTr("No books on this device yet") : qsTr("No novels found")
                     emptyText: page.browsingLocal
                         ? qsTr("Choose the folders that hold your EPUB, FB2 and MOBI books in Settings → Sources.")

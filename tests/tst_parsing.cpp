@@ -2,6 +2,10 @@
 // separate, opt-in run because sites change and CI must stay deterministic.
 
 #include "app/Resolve.h"
+#ifndef Q_MOC_RUN
+#include "app/SoundCloud.h"
+#include <QScopeGuard>
+#endif
 #include "core/Database.h"
 #include "core/Html.h"
 #include "core/Parallel.h"
@@ -13,6 +17,7 @@
 #include "sources/local/Local.h"
 #include "sources/novels/NovelSource.h"
 #include "sources/novels/Registry.h"
+#include "sources/novels/WtrLab.h"
 
 #include <QFile>
 #include <QJsonArray>
@@ -243,6 +248,119 @@ private slots:
         QVERIFY2(firstAt < 100, qPrintable(QStringLiteral("first answer after %1 ms").arg(firstAt)));
         QCOMPARE(statuses, (QList<int>{200, 200, 504}));
         QTRY_VERIFY_WITH_TIMEOUT(stuck->load(), 1000);
+    }
+
+    void soundCloudNativePlayback() {
+#ifndef Q_MOC_RUN
+        const auto old = soundcloud::token();
+        const auto reset = qScopeGuard([old] {
+            Http::setTestHandler({});
+            if (old.isNull()) qunsetenv("SCANCORE_SOUNDCLOUD_ACCESS_TOKEN");
+            else qputenv("SCANCORE_SOUNDCLOUD_ACCESS_TOKEN", old);
+        });
+        qputenv("SCANCORE_SOUNDCLOUD_ACCESS_TOKEN", "fixture");
+        int calls = 0;
+        Http::setTestHandler([&](const Request &req) -> std::optional<Response> {
+            ++calls;
+            Response r;
+            r.status = 200;
+            if (req.url.host() != "api.soundcloud.com" || !req.headers.contains({"Authorization", "OAuth fixture"})
+                || req.guard(QUrl("https://example.org")).isEmpty()) throw Error("unexpected request");
+            if (req.url.path() == "/tracks") {
+                if (QUrlQuery(req.url).queryItemValue("q", QUrl::FullyDecoded) != "A & B") throw Error("wrong search");
+                r.body = R"({"collection":[
+                    {"urn":"soundcloud:tracks:123","user":{"username":"Artist"},"title":"Test","duration":1500,
+                     "permalink_url":"https://soundcloud.com/artist/test","streamable":true,"access":"playable","sharing":"public"},
+                    {"urn":"soundcloud:tracks:124","user":{"username":"Artist"},"title":"Preview",
+                     "permalink_url":"https://soundcloud.com/artist/test2","streamable":true,"access":"preview","sharing":"public"}
+                ]})";
+            } else if (req.url.path() == "/users")
+                r.body = R"([{"urn":"soundcloud:users:42","username":"User","followers_count":123}])";
+            else if (req.url.path() == "/users/soundcloud:users:42/playlists")
+                r.body = R"({"collection":[{"urn":"soundcloud:playlists:7","title":"Set","playlist_type":"album","sharing":"public"},
+                                          {"urn":"soundcloud:playlists:8","title":"Private","sharing":"private"}]})";
+            else if (req.url.path() == "/tracks/soundcloud:tracks:123/related" || req.url.path() == "/playlists/soundcloud:playlists:7/tracks")
+                r.body = "[]";
+            else if (req.url.path() == "/tracks/soundcloud:tracks:123/streams")
+                r.body = R"({"hls_aac_160_url":"https://sndcdn.com.example/bad","hls_aac_96_url":"https://playback.media-streaming.soundcloud.cloud/test.m3u8"})";
+            else if (req.url.path() == "/tracks/soundcloud:tracks:789/streams") r.status = 401;
+            else r.status = 429;
+            return r;
+        });
+        const auto list = soundcloud::search("A & B");
+        QCOMPARE(list.size(), 1);
+        const auto song = list.first().toMap();
+        QCOMPARE(song.value("duration").toDouble(), 1.5);
+        const auto result = soundcloud::stream(song.value("id").toString());
+        QCOMPARE(result.value("url").toString(), QStringLiteral("https://playback.media-streaming.soundcloud.cloud/test.m3u8"));
+        QVERIFY(result.value("headers").toMap().isEmpty());
+        QVERIFY_THROWS_EXCEPTION(Error, soundcloud::stream("soundcloud:tracks:456"));
+        QVERIFY_THROWS_EXCEPTION(Error, soundcloud::stream("soundcloud:tracks:789"));
+        QVERIFY_THROWS_EXCEPTION(Error, soundcloud::stream("../other"));
+        const auto people = soundcloud::browse("artists", "User", false);
+        QCOMPARE(people.size(), 1);
+        const auto sets = soundcloud::browse("releases", people.first().toMap().value("id").toString(), false);
+        QCOMPARE(sets.size(), 1);
+        QVERIFY(sets.first().toMap().value("album").toBool());
+        QVERIFY(soundcloud::browse("set", "soundcloud:playlists:7", false).isEmpty());
+        QVERIFY(soundcloud::browse("radio", "soundcloud:tracks:123", false).isEmpty());
+        QVERIFY_THROWS_EXCEPTION(Error, soundcloud::browse("set", "../other", false));
+        QVERIFY_THROWS_EXCEPTION(Error, soundcloud::browse("recent", "", false));
+        qunsetenv("SCANCORE_SOUNDCLOUD_ACCESS_TOKEN");
+        QVERIFY_THROWS_EXCEPTION(Error, soundcloud::search("no access"));
+        QCOMPARE(calls, 8);
+#endif
+    }
+
+    void wtrLabPublicMetadata() {
+        using novels::WtrLab;
+        const auto url = QStringLiteral("https://wtr-lab.com/en/novel/123/a-book");
+        QCOMPARE(WtrLab::canonical(QUrl("http://www.wtr-lab.com/novel/123/a-book/chapter-2?lang=en#x")), url);
+        QVERIFY(WtrLab::canonical(QUrl("https://wtr-lab.com.example/en/novel/123/a-book")).isEmpty());
+        QVERIFY(WtrLab::canonical(QUrl("https://wtr-lab.com/en/novel/123/..")).isEmpty());
+        QVERIFY_THROWS_EXCEPTION(Error, WtrLab::metadata("<html>missing</html>"));
+        const auto data = WtrLab::metadata(R"(<script id="__NEXT_DATA__" type="application/json">
+            {"props":{"pageProps":{"serie":{"serie_data":{"id":999,"raw_id":123,"slug":"a-book",
+            "chapter_count":3,"data":{"title":"A book","author":"Author"}},
+            "last_chapters":[{"order":3,"title":"Finale"}]}}}}</script>)");
+        QList<novels::ChapterRef> chapters;
+        const auto row = data.value("serie").toObject().value("serie_data");
+        const QJsonObject list{{"series", QJsonArray{row}}, {"count", "11"}};
+        QVERIFY(WtrLab::parseList(list, 1).hasNextPage);
+        QVERIFY(!WtrLab::parseList(list, 2).hasNextPage);
+        QCOMPARE(WtrLab::parseList(list, 1).items.first().url, url);
+        const auto book = WtrLab::parseBook(url, data, chapters);
+        QCOMPARE(book.title, QStringLiteral("A book"));
+        QCOMPARE(chapters.size(), 3);
+        QCOMPARE(chapters.first().url, url + "/chapter-1");
+        QCOMPARE(chapters.last().title, QStringLiteral("Finale"));
+        QCOMPARE(chapters.last().number, QStringLiteral("3"));
+        QVERIFY_THROWS_EXCEPTION(Error, WtrLab::parseBook(url + "/invalid", {}, chapters));
+        QVERIFY_THROWS_EXCEPTION(Error, WtrLab::parseBook(QStringLiteral("https://wtr-lab.com/en/novel/456/other"), data, chapters));
+    }
+
+    void automaticBatchLimitsAllSites() {
+        std::atomic_int active{0};
+        std::atomic_bool exceeded{false};
+        QList<std::function<int()>> jobs;
+        QStringList keys;
+        for (int i = 0; i < 9; ++i) {
+            keys.append(QString::number(i));
+            jobs.append([&] {
+                if (++active > 3)
+                    exceeded = true;
+                QThread::msleep(15);
+                --active;
+                return 1;
+            });
+        }
+        int completed = 0;
+        parallelByKeyEach<int>(jobs, keys, 3, [&](int, const Outcome<int> &outcome) {
+            if (outcome.ok())
+                ++completed;
+        }, 3);
+        QCOMPARE(completed, 9);
+        QVERIFY(!exceeded.load());
     }
 
     // Library updates: one request at a time per site, sites side by side,

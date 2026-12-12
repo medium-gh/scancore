@@ -24,7 +24,7 @@ QtObject {
         { id: "home", scope: "app", label: qsTr("Go to Home"), keys: ["Ctrl+1"] },
         { id: "comics", scope: "app", label: qsTr("Go to Comics"), keys: ["Ctrl+2"] },
         { id: "novels", scope: "app", label: qsTr("Go to Novels"), keys: ["Ctrl+3"] },
-        { id: "anime", scope: "app", label: qsTr("Go to Anime"), keys: ["Ctrl+4"] },
+        { id: "anime", scope: "app", label: qsTr("Go to Shows"), keys: ["Ctrl+4"] },
         { id: "library", scope: "app", label: qsTr("Go to Library"), keys: ["Ctrl+5"] },
         { id: "history", scope: "app", label: qsTr("Go to History"), keys: ["Ctrl+6"] },
         { id: "activity", scope: "app", label: qsTr("Go to Activity"), keys: ["Ctrl+8"] },
@@ -60,7 +60,7 @@ QtObject {
     readonly property var scopes: [
         { scope: "app", title: qsTr("Anywhere") },
         { scope: "reader", title: qsTr("Comic and novel readers") },
-        { scope: "player", title: qsTr("Anime player") }
+        { scope: "player", title: qsTr("Video player") }
     ]
 
     readonly property var changed: App.settings.keybinds || ({})

@@ -53,7 +53,22 @@ std::shared_ptr<Source> Registry::forUrl(const QString &url) {
     // Extension links name their source ("mihon:<id>:<link>").
     if (const auto wrapped = ext::unwrapUrl(url))
         return byKey(wrapped->key);
-    return sourceForUrl(all(), url);
+    // Prefer the user's servers and local files. A site can have several
+    // language variants, so never silently choose between active providers.
+    const QUrl parsed(url);
+    std::shared_ptr<Source> match;
+    bool ambiguous = false;
+    for (const auto &source : all()) {
+        if (!source->owns(parsed))
+            continue;
+        if (source->config().engine != QLatin1String("mihon"))
+            return source;
+        if (match && match->enabled() && source->enabled())
+            ambiguous = true;
+        if (!match || source->enabled())
+            match = source;
+    }
+    return ambiguous ? nullptr : match;
 }
 
 } // namespace sc::comics

@@ -1231,14 +1231,18 @@ Task *Anime::watchFrom(const QVariantMap &media, const QStringList &only) {
         auto names = media.value("titles").toStringList();
         names.prepend(media.value("title").toString());
         names.append(media.value("romaji").toString());
-        auto matches = resolveAcross<std::shared_ptr<ext::AnimeSource>>(sources, names);
-        for (auto &match : matches) {
-            auto map = match.toMap();
-            if (const auto source = anime::Registry::byKey(map.value("source").toString()))
-                map.insert(QStringLiteral("referer"), source->imageReferer());
-            match = map;
-        }
-        const QVariantMap result{{"matches", matches}, {"contentLanguage", contentLanguage()}};
+        const auto snapshot = [lang = contentLanguage()](QVariantList matches) {
+            for (auto &match : matches) {
+                auto map = match.toMap();
+                if (const auto source = anime::Registry::byKey(map.value("source").toString()))
+                    map.insert(QStringLiteral("referer"), source->imageReferer());
+                match = map;
+            }
+            return QVariantMap{{"matches", matches}, {"contentLanguage", lang}};
+        };
+        const auto matches = resolveAcross<std::shared_ptr<ext::AnimeSource>>(
+            sources, names, {}, {}, [&](const QVariantList &partial) { Task::report(snapshot(partial)); });
+        const auto result = snapshot(matches);
         if (id && !matches.isEmpty())
             Database::cachePut(cacheKey, QJsonDocument::fromVariant(result).toJson(QJsonDocument::Compact), 86400);
         return result;

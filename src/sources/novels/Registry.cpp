@@ -1,6 +1,7 @@
 #include "Registry.h"
 
 #include "LnCrawl.h"
+#include "WtrLab.h"
 #include "extensions/Host.h"
 #include "extensions/Manager.h"
 #include "plugins/PluginSource.h"
@@ -24,6 +25,7 @@ QList<std::shared_ptr<Source>> g_sources;
 
 void Registry::rebuild() {
     QList<std::shared_ptr<Source>> sources;
+    sources.append(std::make_shared<WtrLab>());
     // The optional lightnovel-crawler pack adds every active adapter whose
     // site is not already handled natively.
     if (LnCrawlRuntime::installed()) {

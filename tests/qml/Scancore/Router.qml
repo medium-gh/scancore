@@ -1,6 +1,10 @@
 pragma Singleton
 import QtQuick
 QtObject {
+    property var animeStatus: ({})
+    readonly property bool showAnimeStatus: true
+    property int menus: 0
+    function seriesMenu(item, anchor, x, y) { menus++ }
     property var opened: []
     property var shell: null
     function keep(old, result) { return result }

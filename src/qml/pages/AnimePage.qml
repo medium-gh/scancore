@@ -49,7 +49,7 @@ Item {
             anchors.rightMargin: Theme.gutter
             y: 24
             width: 300
-            placeholderText: qsTr("Search anime")
+            placeholderText: qsTr("Search shows")
             onSubmitted: (text) => Router.openAnimeBrowse({ q: text })
         }
         // Wraps on phones rather than running off the screen.
@@ -401,7 +401,7 @@ Item {
             PageSection {
                 arranger: layout
                 key: "sources"
-                label: qsTr("Your anime sources")
+                label: qsTr("Your show sources")
                 Column {
                     readonly property bool hasContent: page.sources.length > 0
                     visible: hasContent
@@ -409,7 +409,7 @@ Item {
                     width: parent.width - 2 * Theme.gutter
                     spacing: 12
                     Text {
-                        text: qsTr("Your anime sources")
+                        text: qsTr("Your show sources")
                         color: Theme.text
                         font.family: Theme.fontDisplay
                         font.pixelSize: Theme.textXl

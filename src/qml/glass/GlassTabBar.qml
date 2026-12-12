@@ -19,7 +19,7 @@ Item {
         { key: "home", label: qsTr("Home"), icon: "house" },
         { key: "comics", label: qsTr("Comics"), icon: "book-open" },
         { key: "novels", label: qsTr("Novels"), icon: "book-text" },
-        { key: "anime", label: App.settings.videoSection === "shows" ? qsTranslate("ShowsPage", "Shows") : qsTr("Anime"), icon: "tv" },
+        { key: "anime", label: qsTranslate("ShowsPage", "Shows"), icon: "tv" },
         { key: "music", label: qsTr("Music"), icon: "volume-2" },
         { key: "library", label: qsTr("Library"), icon: "library" }
     ].filter(t => Router.sectionShown(t.key)

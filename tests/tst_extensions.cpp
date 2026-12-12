@@ -288,6 +288,20 @@ private slots:
     }
 
     // CloudStream: repo.json names its plugin lists; ids are the host's.
+    void cloudStreamNames() {
+        const QUrl from(QStringLiteral("https://repo.test/plugins.json"));
+        QJsonArray rows;
+        for (const auto name : {"CNC Verse", "CNC Verse Mobile", "LiveTGTV + M3U PLAYER",
+                                "../escape", "bad/name", "trailing ", "trailing.", "bad:drive", "bad\\name"})
+            rows.append(QJsonObject{{"internalName", name}, {"url", "plugin.cs3"}, {"status", 1}});
+        const auto list = parseIndex(QJsonDocument(rows).toJson(), from, Kind::CloudStream);
+        QCOMPARE(list.packages.size(), 3);
+        for (int i = 0; i < 3; ++i) {
+            QCOMPARE(list.packages[i].pkg, rows.at(i).toObject().value("internalName").toString());
+            QCOMPARE(list.packages[i].sources.first().id, cloudStreamSourceId(list.packages[i].pkg));
+        }
+    }
+
     void cloudStreamRepositories() {
         const QUrl from(QStringLiteral("https://repo.test/cloudstream/repo.json"));
         const auto repo = parseIndex(fixture(QStringLiteral("cloudstream/repo.json")), from);
@@ -436,8 +450,10 @@ private slots:
             QVERIFY(e.message().contains(QLatin1String("newer SCANCORE")));
         }
 
-        // Survives a restart.
+        // Startup can build trusted sources before the catalogue is read.
         Manager::reload();
+        QCOMPARE(Manager::sources(Kind::Mihon).size(), 5);
+        QVERIFY(!Manager::available(Kind::Mihon).isEmpty());
         QCOMPARE(Manager::installed(Kind::Mihon).size(), 3);
         QVERIFY(Manager::installedPackage(Kind::Mihon, QStringLiteral("test.ext.beta"))->trusted);
     }
@@ -485,6 +501,8 @@ private slots:
         const auto link = wrapUrl(source->key(), QStringLiteral("/manga/1?x=1#a"));
         QCOMPARE(link, QStringLiteral("mihon:7894320198765432101:/manga/1?x=1#a"));
         QCOMPARE(comics::Registry::forUrl(link)->key(), source->key());
+        QCOMPARE(comics::Registry::forUrl(QStringLiteral("https://www.alpha.test/manga/1")), source);
+        QVERIFY(!comics::Registry::forUrl(QStringLiteral("https://alpha.test.example/manga/1")));
         QCOMPARE(unwrapUrl(link)->url, QStringLiteral("/manga/1?x=1#a"));
         QVERIFY(!unwrapUrl(QStringLiteral("https://alpha.test/manga/1")));
         QVERIFY(!unwrapUrl(QStringLiteral("mangadex:x")));
@@ -506,6 +524,11 @@ private slots:
         entry.baseUrl = QStringLiteral("https://fake.test");
         entry.pkg = QStringLiteral("test.fake");
         ExtensionSource source(entry);
+        QVERIFY(!source.owns(QUrl(QStringLiteral("https://fake.test:8080/m/1"))));
+        QVERIFY(!source.owns(QUrl(QStringLiteral("https://fake.test//other.test"))));
+        host->answers.insert("chapters", QJsonArray());
+        source.chapters(QStringLiteral("https://fake.test/m/1?q=a%20b#page"));
+        QCOMPARE(host->last.value("url").toString(), QStringLiteral("/m/1?q=a%20b"));
         host->answers.insert("search", QJsonObject{{"items", QJsonArray{QJsonObject{{"url", "/m/1"}, {"title", " One "}, {"cover", "https://fake.test/1.jpg"}},
                                                                        QJsonObject{{"url", ""}, {"title", "No link"}}}},
                                                    {"hasNextPage", true}});

@@ -276,6 +276,7 @@ ApplicationWindow {
         }
 
         function goSection(name) {
+            seriesActions.dismiss()
             // Not a page: the notification area opens over the current one.
             if (name === "notifications") {
                 notificationsPanel.open()
@@ -304,6 +305,7 @@ ApplicationWindow {
         }
 
         function push(path, props, fromCover, coverSource) {
+            seriesActions.dismiss()
             if (immersive.depth > 0) immersive.clear()
             const stack = stackFor(section)
             if (!stack) return
@@ -372,6 +374,7 @@ ApplicationWindow {
         property var keyReader: null
 
         function openImmersive(path, props) {
+            seriesActions.dismiss()
             immersive.push(Qt.resolvedUrl(path), props)
             if (App.profiling) App.profilePlace(path)
         }
@@ -379,6 +382,7 @@ ApplicationWindow {
         // Closes the reader or player, or pops the current page. Returns
         // false when there is nothing to go back to.
         function back() {
+            if (seriesActions.dismiss()) return true
             if (immersive.depth > 0) {
                 // pop() never removes a stack's last item, and a reader is
                 // always alone in this one.
@@ -390,6 +394,7 @@ ApplicationWindow {
                 return true
             }
             const stack = stackFor(section)
+            if (section === "music" && stack?.currentItem?.musicBack?.()) return true
             if (stack && stack.depth > 1) {
                 stack.pop()
                 return true
@@ -952,14 +957,21 @@ ApplicationWindow {
         z: 35
     }
 
-    // Drop a .sct theme on the window to use it.
+    // Drop a theme or an exported book on the window.
     DropArea {
         anchors.fill: parent
         z: 60
-        onEntered: (drag) => drag.accepted = drag.hasUrls && drag.urls.some(u => String(u).toLowerCase().endsWith(".sct"))
+        function accepts(url) {
+            return /^file:.*\.(sct|epub)$/i.test(String(url))
+        }
+        onEntered: (drag) => drag.accepted = drag.hasUrls && drag.urls.some(u => accepts(u))
         onDropped: (drop) => {
-            const url = drop.urls.find(u => String(u).toLowerCase().endsWith(".sct"))
+            const url = drop.urls.find(u => accepts(u))
             if (!url) return
+            if (/\.epub$/i.test(String(url))) {
+                Router.openFile(url)
+                return
+            }
             window.pendingTheme = url
             themeConfirm.open()
         }

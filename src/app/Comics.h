@@ -44,7 +44,7 @@ public:
     Q_INVOKABLE sc::Task *comickTags(bool all = false);
     // That catalogue's shelves: {catalog, label, shelves: [{key, items,
     // more, periods}]}; `more`: catalogList has the whole list.
-    Q_INVOKABLE sc::Task *catalogFeeds(bool mature = false);
+    Q_INVOKABLE sc::Task *catalogFeeds(bool mature = false, bool refresh = false);
     // Titles readers of `series` went on to (AniList's recommendations, by
     // the AniList id it carries or its name), as catalogue entries for
     // ReadFromDialog. `media`: "comic" or "novel".
@@ -112,7 +112,7 @@ public:
     Q_INVOKABLE void prefetch(const QVariantList &panels, const QString &referer, int count = 6);
 
     // Catalogue helpers shared with Novels (blocking).
-    static QVariantMap catalogShelves(const QString &media, bool mature);
+    static QVariantMap catalogShelves(const QString &media, bool mature, bool refresh = false);
     static QVariantMap catalogListing(const QString &media, const QString &key, int page, bool mature, const QString &period);
     static QVariantMap catalogSearch(const QString &media, const QString &query, bool mature,
                                      const QVariantMap &filters = {}, const QString &catalogKey = {});

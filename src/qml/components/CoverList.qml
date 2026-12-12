@@ -66,7 +66,12 @@ Item {
             focusPolicy: Qt.TabFocus
             onClicked: list.opened(row.entry, cover)
             // Its options, as on a cover card.
-            onPressAndHold: if (row.entry) Router.seriesMenu(row.entry, row, row.width / 2, row.height / 2)
+            property bool menuCandidate: false
+            onPressed: menuCandidate = !list.view || !list.view.moving
+            onCanceled: menuCandidate = false
+            onEntryChanged: menuCandidate = false
+            onPressAndHold: if (menuCandidate && row.entry && (!list.view || !list.view.moving))
+                Router.seriesMenu(row.entry, row, row.width / 2, row.height / 2)
             TapHandler {
                 acceptedButtons: Qt.RightButton
                 // Mice only: touch taps ignore acceptedButtons (a tap would open it).

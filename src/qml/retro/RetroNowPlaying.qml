@@ -218,9 +218,9 @@ Item {
                     onClicked: MusicQueue.repeat = ({ off: "all", all: "one", one: "off" })[MusicQueue.repeat]
                 }
                 RingButton {
-                    iconName: "heart"
+                    iconName: view.cloud ? "external-link" : "heart"
                     diameter: 40
-                    label: view.saved ? qsTr("saved") : qsTr("save")
+                    label: view.cloud ? "SoundCloud" : view.saved ? qsTr("saved") : qsTr("save")
                     lit: view.saved
                     enabled: !!retro.song
                     onClicked: view.toggleSaved()

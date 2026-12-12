@@ -77,7 +77,7 @@ QtObject {
     }
 
     function optionalHomeShelf(page, key) {
-        return page === "home" && ["recentDownloads", "offlineReady", "upcoming"].includes(key)
+        return page === "home" && ["recentDownloads", "offlineReady", "upcoming", "wtr"].includes(key)
     }
     function isRemoved(page, key) {
         const removed = stored(page).removed || {}

@@ -111,8 +111,8 @@ Item {
             spacing: 20
 
             PageHeader {
-                title: page.byStudio ? page.studio : qsTr("Browse anime")
-                subtitle: page.byStudio ? qsTr("Anime by this studio") : ""
+                title: page.byStudio ? page.studio : qsTr("Browse shows")
+                subtitle: page.byStudio ? qsTr("Shows by this studio") : ""
                 showBack: true
             }
 
@@ -233,7 +233,7 @@ Item {
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("No anime sources yet")
+                    text: qsTr("No show sources yet")
                     color: Theme.text
                     font.family: Theme.fontDisplay
                     font.pixelSize: Theme.textLg
@@ -276,7 +276,7 @@ Item {
                 task: page.useSources ? null : page.task
                 compact: page.results.length > 0
                 empty: page.task && page.task.ok && page.results.length === 0
-                emptyTitle: qsTr("No anime match these filters")
+                emptyTitle: qsTr("No shows match these filters")
                 emptyIcon: "funnel"
                 onRetry: page.run(page.pageNumber === 1)
             }

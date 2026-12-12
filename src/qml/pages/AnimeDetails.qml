@@ -225,7 +225,7 @@ Item {
             const list = page.pendingDownload
             page.pendingDownload = null
             if (!picked.source) {
-                Router.toast(qsTr("Downloads come from an anime extension. Pick one to download from."), "info")
+                Router.toast(qsTr("Downloads come from a show extension. Pick one to download from."), "info")
                 return
             }
             if (list) page.download(list)
@@ -310,7 +310,7 @@ Item {
                 parent: page.wide ? side.contentItem : headerSlot
                 stacked: Theme.compact || page.wide
                 series: Object.assign({}, page.media, { author: page.fromSource ? ((page.media.extra || {}).author || "") : (page.media.studios || []).join(", ") })
-                kicker: page.fromSource ? (page.media.sourceLabel || "") : qsTr("Anime") + (page.media.format ? " · " + page.media.format : "")
+                kicker: page.fromSource ? (page.media.sourceLabel || "") : qsTranslate("ShowsPage", "Shows") + (page.media.format ? " · " + page.media.format : "")
                 meta: page.film ? [page.media.year || ""] : page.fromSource ? [page.media.status, page.media.year || "", page.seasons.length === 1 ? qsTr("1 season") : page.seasons.length ? qsTr("%1 seasons").arg(page.seasons.length) : page.episodes.length === 1 ? qsTr("1 episode") : page.episodes.length ? qsTr("%1 episodes").arg(page.episodes.length) : ""] : [
                     page.media.status,
                     page.media.year,
@@ -336,8 +336,8 @@ Item {
                 onToggleSaved: {
                     if (!page.saved && !page.series.id) {
                         // A MyAnimeList title is saved as its AniList entry.
-                        Router.toast(page.malTask && page.malTask.loading ? qsTr("Still looking this anime up. Try again in a moment.")
-                                                                        : qsTr("AniList has no entry for this anime yet, so it cannot be saved."))
+                        Router.toast(page.malTask && page.malTask.loading ? qsTr("Still looking this show up. Try again in a moment.")
+                                                                        : qsTr("AniList has no entry for this show yet, so it cannot be saved."))
                     } else if (page.saved) {
                         Library.remove(page.seriesId)
                         Router.toast(qsTr("Removed from your library"))
@@ -433,7 +433,7 @@ Item {
                         width: parent.width
                         task: songs.task
                         empty: !!songs.task && songs.task.ok && songs.list.length === 0
-                        emptyTitle: qsTr("No songs for this anime yet")
+                        emptyTitle: qsTr("No songs for this show yet")
                         emptyText: qsTr("Openings and endings come from AnimeThemes.")
                         emptyIcon: "volume-x"
                         onRetry: songs.task = Music.animeSongs(page.anilistId, page.media.idMal || 0)
@@ -808,7 +808,7 @@ Item {
                 empty: page.tab === "episodes" && page.episodesTask && page.episodesTask.ok && page.episodes.length === 0 && page.seasons.length === 0
                 emptyTitle: qsTr("No episodes yet")
                 emptyText: page.fromSource ? qsTr("The source lists no episodes for it.")
-                    : page.media.nextEpisode ? qsTr("Episode ") + page.media.nextEpisode + qsTr(" airs ") + App.relativeTime(page.media.nextAiringAt) + "." : qsTr("This anime has not aired yet.")
+                    : page.media.nextEpisode ? qsTr("Episode ") + page.media.nextEpisode + qsTr(" airs ") + App.relativeTime(page.media.nextAiringAt) + "." : qsTr("This show has not aired yet.")
                 emptyIcon: "calendar"
                 onRetry: page.episodesTask = page.fromSource ? Anime.sourceAnime(page.sourceUrl, page.summary) : Anime.episodes(page.anilistId)
             }

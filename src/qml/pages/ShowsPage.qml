@@ -51,7 +51,7 @@ Item {
                     selected: page.category === "series"
                     onClicked: page.category = "series"
                 }
-                Chip { text: qsTranslate("AnimeSettings", "Anime"); onClicked: page.animePicked() }
+                Chip { text: qsTr("Anime catalogue"); onClicked: page.animePicked() }
             }
 
             Flow {

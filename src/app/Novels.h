@@ -30,7 +30,7 @@ public:
     // Novels in the novel catalogue the user chose (AniList or MyAnimeList): {books: [{catalog, catalogId, title, titles, cover, ...}]}.
     Q_INVOKABLE sc::Task *catalog(const QString &query);
     // {catalog, label, shelves: [{key, items, more, periods}]}
-    Q_INVOKABLE sc::Task *catalogFeeds(bool mature = false);
+    Q_INVOKABLE sc::Task *catalogFeeds(bool mature = false, bool refresh = false);
     // A shelf's whole list a page at a time, as Comics.catalogList.
     Q_INVOKABLE sc::Task *catalogList(const QString &key, int page, const QString &period = {});
     // Where a catalogue novel can be read, as Comics.resolve (same scopes).

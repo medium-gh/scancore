@@ -140,7 +140,7 @@ Rectangle {
             y: 84 * pv.u
             spacing: 12 * pv.u
             Repeater {
-                model: [qsTr("home"), qsTr("comics"), qsTr("anime")]
+                model: [qsTr("home"), qsTr("comics"), qsTr("shows")]
                 Text {
                     required property string modelData
                     required property int index
