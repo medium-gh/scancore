@@ -87,15 +87,14 @@ Item {
         const s = page.allSources.find(x => x.key === key)
         if (s && s.canBrowse && String(key).startsWith("lnreader:")) Router.openSource(key, page.query ? "search" : "", page.query)
     }
-    readonly property var allSources: { App.dependOn(Extensions.novelPackInstalled, Extensions.revision); return Novels.sources() }
+    readonly property var allSources: { App.dependOn(Extensions.revision); return Novels.sources() }
     // Each source's entry in the running search, by key, for the chips.
     readonly property var providerMap: {
         const map = {}
         for (const p of (page.found && page.found.providers) || []) map[p.source] = p
         return map
     }
-    readonly property var sources: allSources.filter(s => s.enabled && s.searchable && !s.extended)
-    readonly property var moreSources: allSources.filter(s => s.enabled && s.searchable && s.extended)
+    readonly property var sources: allSources.filter(s => s.enabled && s.searchable)
         .sort((a, b) => a.label.localeCompare(b.label))
 
     // Library changes come every couple of seconds while reading (progress):

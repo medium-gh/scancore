@@ -216,12 +216,6 @@
   "file": "plugin-libraries.txt"
  },
  {
-  "name": "lightnovel-crawler",
-  "use": "The optional novel pack (a separate download)",
-  "licence": "GPL-3.0",
-  "file": "GPL-3.0-only.txt"
- },
- {
   "name": "FreeType",
   "use": "Subtitle fonts in the video player",
   "licence": "FTL",

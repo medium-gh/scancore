@@ -31,9 +31,6 @@ option(SCANCORE_WITH_NATIVE_BROWSER "Site checks and sign-ins in the system's br
 option(SCANCORE_WITH_SYSTEM_WEBVIEW "Play anime in the system web view (WebView2 on Windows, WKWebView on macOS)" ON)
 option(SCANCORE_WITH_MPV "Native video playback through libmpv (anime extensions; off: web players only)" ON)
 option(SCANCORE_WITH_AVIF "AVIF covers and pages through libavif when it is found (Android uses the system's decoder)" ON)
-# Off: a one-click pack of novel sites is sources of SCANCORE's own in all but
-# name. Novels come from extensions, servers and files.
-option(SCANCORE_WITH_NOVEL_PACK_INSTALLER "Allow downloading the optional Python novel-source pack" OFF)
 option(SCANCORE_BUILD_TESTS "Build unit tests" ON)
 option(SCANCORE_WITH_EXTENSION_HOST "Build the Kotlin extension host: for development and tests on desktop, inside the APK on Android (needs JDK 17+)" ON)
 # Public ids of SCANCORE's registered apps (not secrets: the sign-ins use
@@ -73,7 +70,6 @@ elseif(IOS)
     set(SCANCORE_WITH_WEBENGINE OFF)
     set(SCANCORE_BUILD_TESTS OFF)
     set(SCANCORE_WITH_EXTENSION_HOST OFF)
-    set(SCANCORE_WITH_NOVEL_PACK_INSTALLER OFF)
     set(SCANCORE_WITH_MPV OFF)
     find_package(Qt6 REQUIRED COMPONENTS WebView)
     set(SCANCORE_WITH_SYSTEM_WEBVIEW ON)

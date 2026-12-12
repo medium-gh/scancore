@@ -10,8 +10,7 @@ SettingsPane {
 
     // Every source's key, for the sources gone from under saved series.
     readonly property var comicKeys: { App.dependOn(Extensions.revision); return Comics.sourceKeys() }
-    readonly property var allNovelSources: { App.dependOn(Extensions.novelPackInstalled, Extensions.revision); return Novels.sources() }
-    readonly property int extendedCount: allNovelSources.filter(s => s.extended).length
+    readonly property var allNovelSources: { App.dependOn(Extensions.revision); return Novels.sources() }
 
     // Saved series per source, to move them elsewhere.
     readonly property var comicCounts: { App.dependOn(Library.revision); return Library.sourceCounts("comic") }
@@ -250,44 +249,6 @@ SettingsPane {
                     variant: "ghost"
                     enabled: !Extensions.busy
                     onClicked: Extensions.removeRuntime()
-                }
-            }
-        }
-    }
-
-    SettingsGroup {
-        visible: !App.mobile && Extensions.novelPackAvailable
-        title: qsTr("Extended novel sources")
-        SettingRow {
-            iconName: "book-text"
-            title: !Extensions.novelPackAvailable ? qsTr("Not available in this build")
-                : Extensions.novelPackInstalled ? pane.extendedCount + qsTr(" more novel sites installed")
-                : qsTr("More novel sites")
-            description: !Extensions.novelPackAvailable ? qsTr("The downloadable Python novel-source pack is turned off in this build.")
-                : Extensions.busyWith === "novels" ? Extensions.status
-                : Extensions.novelPackInstalled ? qsTr("Choose the sites to search under Selected sources on the Novels page.")
-                : qsTr("Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.")
-                  + (Extensions.status ? qsTr(" Last attempt: ") + Extensions.status : "")
-            Row {
-                spacing: 8
-                ScButton {
-                    visible: Extensions.novelPackAvailable && !Extensions.novelPackInstalled
-                    variant: "primary"
-                    text: qsTr("Install")
-                    iconName: "download"
-                    loading: Extensions.busyWith === "novels"
-                    enabled: !Extensions.busy
-                    onClicked: {
-                        const task = Extensions.installNovelPack()
-                        task.finished.connect(() => Router.toast(qsTr("Extended novel sources installed"), "success"))
-                        task.failed.connect((error) => Router.toast(error, "error"))
-                    }
-                }
-                ScButton {
-                    visible: Extensions.novelPackAvailable && Extensions.novelPackInstalled
-                    text: qsTr("Remove")
-                    variant: "ghost"
-                    onClicked: Extensions.removeNovelPack()
                 }
             }
         }

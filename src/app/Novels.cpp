@@ -205,8 +205,7 @@ Task *Novels::resolve(const QVariantMap &item, const QString &scope) {
         QList<std::shared_ptr<Source>> sources;
         for (const auto &s : Registry::all())
             if (resolveAsks(scope, s->key(), s->config().enabled, s->config().engine == QLatin1String("lnreader"),
-                            s->config().enabled && s->config().searchable && s->key() != QLatin1String("local") &&
-                                !s->config().options.value("extended").toBool()))
+                            s->config().enabled && s->config().searchable && s->key() != QLatin1String("local")))
                 sources.append(s);
         if (sources.isEmpty() && !scope.isEmpty() && scope != QLatin1String("extensions") && !scope.startsWith(QLatin1String("with:")))
             throw Error(QStringLiteral("That source is unavailable."));
@@ -241,7 +240,7 @@ Task *Novels::search(const QString &query, const QString &only) {
         QList<std::shared_ptr<Source>> selected;
         for (const auto &s : Registry::all())
             if (s->config().enabled && s->config().searchable &&
-                (only == QLatin1String("all") ? !s->config().options.value("extended").toBool()
+                (only == QLatin1String("all") ? true
                  : picked                     ? pickedKeys.contains(s->key())
                                               : s->key() == only))
                 selected.append(s);

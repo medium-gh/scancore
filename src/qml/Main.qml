@@ -125,11 +125,6 @@ ApplicationWindow {
             if (probe.status === Component.Ready) probe.createObject(window.contentItem)
             else console.warn("probe:", probe.errorString())
         })
-        if (start.installNovelPack) {
-            const task = Extensions.installNovelPack()
-            task.finished.connect((r) => console.log("novel pack installed:", JSON.stringify(r)))
-            task.failed.connect((e) => console.log("novel pack failed:", e))
-        }
         if (start.open) Qt.callLater(() => {
             if (start.autoResume) shell.resume(start.open)
             else Router.openSeries(start.open, null)

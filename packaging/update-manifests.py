@@ -78,8 +78,7 @@ build() {{
     -DCMAKE_INSTALL_PREFIX=/usr \\
     -DCMAKE_INSTALL_LIBDIR=lib \\
     -DFETCHCONTENT_SOURCE_DIR_LEXBOR="${{srcdir}}/lexbor-{LEXBOR[0]}" \\
-    -DSCANCORE_BUILD_TESTS=OFF \\
-    -DSCANCORE_WITH_NOVEL_PACK_INSTALLER=OFF
+    -DSCANCORE_BUILD_TESTS=OFF
   cmake --build build
 }}
 

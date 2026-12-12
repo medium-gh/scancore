@@ -159,7 +159,6 @@ modules:
     config-opts:
       - -DCMAKE_BUILD_TYPE=Release
       - -DSCANCORE_BUILD_TESTS=OFF
-      - -DSCANCORE_WITH_NOVEL_PACK_INSTALLER=OFF
       # No Gradle or JDK in the build sandbox: the desktop Extensions
       # runtime is downloaded by the app, as in the other release builds.
       - -DSCANCORE_WITH_EXTENSION_HOST=OFF

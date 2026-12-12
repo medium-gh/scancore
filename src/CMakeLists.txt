@@ -53,7 +53,6 @@ add_library(scancore_core STATIC
     sources/servers/Servers.cpp
     sources/servers/Opds.cpp
     sources/servers/Jellyfin.cpp
-    sources/novels/LnCrawl.cpp
     sources/novels/Registry.cpp
     sources/novels/TextBlocks.cpp
 )
@@ -137,11 +136,6 @@ target_compile_definitions(scancore PRIVATE SCANCORE_VERSION="${SCANCORE_VERSION
     SCANCORE_SHIKIMORI_CLIENT_ID="${SCANCORE_SHIKIMORI_CLIENT_ID}"
     SCANCORE_SHIKIMORI_CLIENT_SECRET="${SCANCORE_SHIKIMORI_CLIENT_SECRET}"
     SCANCORE_SIMKL_CLIENT_ID="${SCANCORE_SIMKL_CLIENT_ID}")
-if(NOT SCANCORE_WITH_NOVEL_PACK_INSTALLER)
-    target_compile_definitions(scancore PRIVATE SCANCORE_DISABLE_NOVEL_PACK)
-    target_compile_definitions(scancore_core PRIVATE SCANCORE_DISABLE_NOVEL_PACK)
-endif()
-
 file(GLOB_RECURSE SCANCORE_QML RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml)
 if(ANDROID OR IOS)
     list(REMOVE_ITEM SCANCORE_QML qml/components/WebPlayer.qml qml/components/WebCheckView.qml)
@@ -290,12 +284,6 @@ qt_add_resources(scancore anime4k
     PREFIX /
     BASE ${PROJECT_SOURCE_DIR}/resources
     FILES ${SCANCORE_SHADERS})
-qt_add_resources(scancore lncrawl
-    PREFIX /
-    BASE ${PROJECT_SOURCE_DIR}/resources
-    FILES
-        ${PROJECT_SOURCE_DIR}/resources/lncrawl/sources.json
-        ${PROJECT_SOURCE_DIR}/resources/lncrawl/bridge.py)
 # Licences shown in Settings → About, and the video player libraries' own
 # notices when the libmpv build carries them (tools/libmpv/build.sh).
 file(GLOB SCANCORE_LICENCES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/resources/licenses/*)

@@ -17,15 +17,12 @@ enum class Kind;
 namespace sc {
 
 // Optional add-ons downloaded on request: the Extensions runtime (desktop),
-// which runs Mihon extensions, and the extended novel source pack, a
-// private Python and lightnovel-crawler (about 120 MB). Both go into the app
-// data folder; nothing is installed system-wide.
+// which runs extensions. It goes into the app data folder; nothing is
+// installed system-wide.
 class Extensions : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
-    Q_PROPERTY(bool novelPackAvailable READ novelPackAvailable CONSTANT)
-    Q_PROPERTY(bool novelPackInstalled READ novelPackInstalled NOTIFY changed)
     // A runtime exists for this computer (desktop, x64 or Apple arm64).
     Q_PROPERTY(bool runtimeAvailable READ runtimeAvailable CONSTANT)
     // It came with the app (desktop packages): nothing to download or remove.
@@ -34,7 +31,7 @@ class Extensions : public QObject {
     // is built in).
     Q_PROPERTY(bool runtimeInstalled READ runtimeInstalled NOTIFY changed)
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
-    // What is being installed: "runtime" or "novels".
+    // What is being installed: "runtime", or empty.
     Q_PROPERTY(QString busyWith READ busyWith NOTIFY changed)
     Q_PROPERTY(QString status READ status NOTIFY changed)
     // Bumped whenever repositories, extensions or their sources change, so
@@ -54,8 +51,6 @@ public:
     static Extensions *instance();
     static Extensions *create(QQmlEngine *, QJSEngine *) { return instance(); }
 
-    bool novelPackAvailable() const;
-    bool novelPackInstalled() const;
     bool runtimeAvailable() const;
     bool runtimeBundled() const;
     bool runtimeInstalled() const;
@@ -63,8 +58,6 @@ public:
     QString busyWith() const { return m_busy ? m_busyWith : QString(); }
     QString status() const { return m_status; }
 
-    Q_INVOKABLE sc::Task *installNovelPack();
-    Q_INVOKABLE void removeNovelPack();
     // Downloads (or updates) the Extensions runtime, about 100 MB.
     Q_INVOKABLE sc::Task *installRuntime();
     Q_INVOKABLE void removeRuntime();

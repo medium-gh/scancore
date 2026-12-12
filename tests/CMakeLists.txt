@@ -157,11 +157,6 @@ qt_add_executable(scancore_probe probe.cpp)
 target_link_libraries(scancore_probe PRIVATE scancore_core)
 target_compile_definitions(scancore_probe PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
     SCANCORE_MAL_CLIENT_ID="${SCANCORE_MAL_CLIENT_ID}")
-qt_add_resources(scancore_probe probe_lncrawl
-    PREFIX /
-    BASE ${PROJECT_SOURCE_DIR}/resources
-    FILES ${PROJECT_SOURCE_DIR}/resources/lncrawl/sources.json ${PROJECT_SOURCE_DIR}/resources/lncrawl/bridge.py)
-
 # LNReader plugins in QJSEngine: modules, web APIs, network, storage, limits.
 qt_add_executable(scancore_plugin_tests tst_plugins.cpp)
 target_link_libraries(scancore_plugin_tests PRIVATE scancore_core Qt6::Test)

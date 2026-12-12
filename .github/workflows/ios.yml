@@ -4,8 +4,8 @@ name: iOS
 # scancore-iOS): Apple only lets signed apps run, so the reader signs it
 # with their own Apple ID through a sideloading tool (AltStore, SideStore,
 # Sideloadly) and installs it that way. What a phone there cannot have is
-# left out by CMakeLists.txt's iOS branch: extensions (they need Java), the
-# Python novel pack, libmpv; anime plays in the system's web view.
+# left out by CMakeLists.txt's iOS branch: extensions (they need Java) and
+# libmpv; anime plays in the system's web view.
 # The release workflow calls it; a push that changes the iOS packaging runs
 # it too, and it can be run by hand.
 
