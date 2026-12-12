@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.4.2" date="2026-12-12">
+      <description>
+        <p>Turn back into the previous chapter at its last page, zoom out in the vertical strip, and smoother zooming, taps and reader menus.</p>
+      </description>
+    </release>
     <release version="3.4.1" date="2026-12-12">
       <description>
         <p>Compare comic sources in tabs, start auto-scroll from the reader header, and load recently updated LNReader plugins again.</p>

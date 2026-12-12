@@ -2,6 +2,15 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.4.2 — 2026-12-12
+
+Turn back into the previous chapter at its last page, zoom out in the vertical strip, and smoother zooming and reader menus.
+
+- **Previous chapter.** In page mode, swiping back from a chapter's first page opens the previous chapter at its last page. The chapter buttons still open a chapter at its start.
+- **Zoom.** Pinch below the screen's width in the vertical strip to see more of it at once; Settings → Reading → Zoom out in the vertical strip turns this off. Pinching past the fit no longer stops dead, a release near the fit settles onto it, and double tap zooms to 2x with a smoother animation.
+- **Taps.** Where double tap zooms, a single tap waits a moment, so a double tap no longer shows or hides the controls or scrolls the strip first. Taps between the header buttons no longer hide the controls, and tooltips on phones appear only on a long press.
+- **Reader menus.** Tapping the settings, chapters or More button again closes its menu instead of reopening it. On phones, Reader settings moved into the More menu, and its sheet slides up and down smoothly.
+
 ## 3.4.1 — 2026-12-12
 
 Compare comic sources in tabs, auto-scroll from the reader header, and more LNReader plugins load again.

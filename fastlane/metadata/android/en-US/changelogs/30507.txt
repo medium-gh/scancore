@@ -1,0 +1,3 @@
+Swiping back from a chapter's first page opens the previous chapter's last page.
+Zoom out in the vertical strip. Zooming is smoother and double tap no longer flashes the controls.
+Tapping a reader menu button again closes it. Reader settings is in the More menu on phones.
