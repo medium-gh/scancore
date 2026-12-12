@@ -230,6 +230,11 @@ jobs:
           modules: ${{ env.QT_MODULES }}
           cache: true
 
+      - name: Ensure unzip is available for ccache and the extension runtime
+        if: runner.os == 'Windows'
+        shell: bash
+        run: command -v unzip || choco install unzip -y --no-progress
+
       # Compiled objects kept between runs (tools/ci, ci.yml): a release
       # compiles only what changed since the last one.
       - name: Compiler cache

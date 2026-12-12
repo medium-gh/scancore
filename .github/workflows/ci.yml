@@ -86,6 +86,11 @@ jobs:
           modules: ${{ env.QT_MODULES }}
           cache: true
 
+      - name: Ensure unzip is available for ccache
+        if: runner.os == 'Windows'
+        shell: bash
+        run: command -v unzip || choco install unzip -y --no-progress
+
       # Compiled objects kept between runs: only what a commit changed is
       # compiled again (about 11 minutes down to a few on Linux).
       - name: Compiler cache
