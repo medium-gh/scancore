@@ -1,0 +1,3 @@
+Fixed EPUBs missing from folders selected on Android.
+Browse multiple books with titles and covers in Novels → On this device.
+The list refreshes when you add or remove a folder.

@@ -2,6 +2,12 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.4.4 — 2026-12-13
+
+Choose a folder on Android to browse multiple EPUBs at once.
+
+- **EPUB folder scanning.** Add a folder in Settings → Sources. Novels → On this device refreshes automatically and shows books from that folder and its immediate subfolders, including titles and covers when available. [#57](https://github.com/medium-gh/scancore/issues/57)
+
 ## 3.4.3 — 2026-12-13
 
 Open EPUBs directly from Android’s system file picker.

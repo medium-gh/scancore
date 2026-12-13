@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.4.4" date="2026-12-13">
+      <description>
+        <p>Android now finds EPUBs in selected folders and refreshes the novel list when folders change.</p>
+      </description>
+    </release>
     <release version="3.4.3" date="2026-12-13">
       <description>
         <p>Open EPUBs directly from the Android file picker and keep reading after picker access expires.</p>
