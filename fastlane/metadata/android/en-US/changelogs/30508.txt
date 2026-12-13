@@ -1,0 +1,3 @@
+Open EPUBs directly from Android’s file picker in Novels or Settings → Sources.
+Files with a document ID in place of a filename now open as books.
+SCANCORE keeps a private copy so you can keep reading after picker access expires.

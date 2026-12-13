@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.4.3" date="2026-12-13">
+      <description>
+        <p>Open EPUBs directly from the Android file picker and keep reading after picker access expires.</p>
+      </description>
+    </release>
     <release version="3.4.2" date="2026-12-12">
       <description>
         <p>Turn back into the previous chapter at its last page, zoom out in the vertical strip, and smoother zooming, taps and reader menus.</p>

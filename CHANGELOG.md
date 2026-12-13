@@ -2,6 +2,12 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.4.3 — 2026-12-13
+
+Open EPUBs directly from Android’s system file picker.
+
+- **Android EPUB imports.** Choose a book from Novels or Settings → Sources, even when the storage provider hides the filename in the document link. SCANCORE keeps a private copy so you can reopen it after the picker’s permission expires. No manual extraction or moving files is needed. [#56](https://github.com/medium-gh/scancore/issues/56)
+
 ## 3.4.2 — 2026-12-12
 
 Turn back into the previous chapter at its last page, zoom out in the vertical strip, and smoother zooming and reader menus.
