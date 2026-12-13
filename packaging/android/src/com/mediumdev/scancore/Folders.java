@@ -50,12 +50,19 @@ public final class Folders {
                 if (cursor == null)
                     return null;
                 while (cursor.moveToNext()) {
-                    final String name = cursor.getString(1);
+                    String name = cursor.getString(1);
+                    final String type = cursor.getString(2);
+                    if ("application/epub+zip".equalsIgnoreCase(type)) {
+                        if (name == null || name.isEmpty())
+                            name = "Book.epub";
+                        else if (!name.toLowerCase(Locale.ROOT).endsWith(".epub"))
+                            name += ".epub";
+                    }
                     if (name == null)
                         continue;
                     out.append(name.replace('\t', ' ').replace('\n', ' '))
                         .append('\t')
-                        .append(DocumentsContract.Document.MIME_TYPE_DIR.equals(cursor.getString(2)) ? '1' : '0')
+                        .append(DocumentsContract.Document.MIME_TYPE_DIR.equals(type) ? '1' : '0')
                         .append('\t')
                         .append(DocumentsContract.buildDocumentUriUsingTree(uri, cursor.getString(0)).toString())
                         .append('\t')

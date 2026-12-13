@@ -26,6 +26,8 @@ Item {
     readonly property bool wtrLink: /^https:\/\/(www\.)?wtr-lab\.com(\/|$)/i.test(query)
     readonly property bool multiResults: !bookLink && !!found && !catalogResults && source !== "local" && !(mode === "picked" && picks.length === 1)
     property var searchTask: null
+    readonly property string folderList: JSON.stringify(App.settings.localFolders || [])
+    onFolderListChanged: if (source === "local" && searchTask && !bookLink) run(query)
     // The results so far: sources answer one by one, so the grid fills
     // while the slower ones are still searching.
     readonly property var found: !searchTask ? null : searchTask.ok ? searchTask.result : searchTask.loading ? (searchTask.partial || null) : null

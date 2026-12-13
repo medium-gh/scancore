@@ -3,12 +3,14 @@
 
 #include "core/Backups.h"
 #include "core/Database.h"
+#include "core/Epub.h"
 #include "core/Http.h"
 #include "core/ImageCache.h"
 #include "core/ListOrder.h"
 #include "core/Migration.h"
 #include "core/Proto.h"
 #include "sources/local/Local.h"
+#include "sources/local/LocalSources.h"
 #include "sources/local/MihonLayout.h"
 #include "core/ThemeLook.h"
 #include "core/UpdateRules.h"
@@ -49,6 +51,46 @@ private slots:
     void initTestCase() {
         QVERIFY(m_dir.isValid());
         Database::open(m_dir.filePath(QStringLiteral("library.db")));
+    }
+
+    void novelFolders() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("Shelf/Deep")));
+        EpubBook book;
+        book.author = QStringLiteral("Test Author");
+        book.cover = "cover bytes";
+        book.chapters.append({QStringLiteral("One"), {QVariantMap{{"kind", "paragraph"}, {"text", "First."}}}});
+        for (const auto &name : QStringList{"A #1.EpUb", "B.epub", "Shelf/C.EPUB", "Shelf/Deep/D.epub", "other.txt"}) {
+            book.title = QStringLiteral("Title ") + name.front();
+            QFile file(dir.filePath(name));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            QVERIFY(file.write(writeEpub(book)) > 0);
+        }
+        const auto key = QStringLiteral("setting.localFolders");
+        const auto tree = QStringLiteral("content://provider/tree/primary%3ABooks");
+        Database::setPref(key, QVariantList{tree});
+        QCOMPARE(local::folders(), QStringList{tree});
+        const auto source = local::createNovelSource({});
+        QVERIFY(source->owns(QUrl(tree + QStringLiteral("/document/42"))));
+        Database::setPref(key, QVariantList{dir.path()});
+        const auto books = source->search({});
+        QCOMPARE(books.size(), 3);
+        QCOMPARE(books.first().title, QStringLiteral("Title A"));
+        for (const auto &item : books) {
+            QCOMPARE(item.author, book.author);
+            QCOMPARE(item.chapterCount, 1);
+            QFile cover(QUrl(item.cover).toLocalFile());
+            QVERIFY(cover.open(QIODevice::ReadOnly));
+            QCOMPARE(cover.readAll(), book.cover);
+            QList<novels::ChapterRef> chapters;
+            QCOMPARE(source->book(item.url, chapters).title, item.title);
+            QCOMPARE(chapters.size(), 1);
+            QString title;
+            QVERIFY(!source->chapter(chapters.first().url, title).isEmpty());
+        }
+        Database::setPref(key, QVariantList{});
+        QVERIFY(source->search({}).isEmpty());
     }
 
     // Library lists in the user's order (issue #9): built-in and own lists

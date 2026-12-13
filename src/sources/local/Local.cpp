@@ -224,7 +224,7 @@ QList<Entry> entries(const QString &dir) {
 QStringList folders() {
     QStringList out;
     for (const auto &value : Database::pref(QStringLiteral("setting.localFolders")).toList())
-        if (QFileInfo(value.toString()).isDir())
+        if (value.toString().startsWith(QLatin1String("content://")) || QFileInfo(value.toString()).isDir())
             out.append(value.toString());
     return out;
 }

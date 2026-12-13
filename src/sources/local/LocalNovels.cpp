@@ -4,14 +4,15 @@
 
 #include "core/Html.h"
 
+#include <QCollator>
 #include <QCryptographicHash>
 #include <QDir>
-#include <QDirIterator>
 #include <QFileInfo>
 #include <QDateTime>
 #include <QHash>
 #include <QMutex>
 #include <QSaveFile>
+#include <QStandardPaths>
 #include <QTemporaryFile>
 #include <QUrl>
 #include <QXmlStreamReader>
@@ -191,75 +192,99 @@ QString ebookCover(const QString &path, const Ebook &book) {
     return QUrl::fromLocalFile(file).toString();
 }
 
-// The book files the novels list: EPUB, FB2 and MOBI.
-const QStringList &bookFilters() {
-    static const QStringList filters = [] {
-        QStringList out;
-        for (const auto ext : {"epub", "fb2", "fb2.zip", "mobi", "azw", "azw3", "prc"})
-            out << QStringLiteral("*.") + QLatin1String(ext) << QStringLiteral("*.") + QString::fromLatin1(ext).toUpper();
-        return out;
-    }();
-    return filters;
+// Keep encoded slashes in Android document IDs when stripping a chapter.
+QString bookPath(const QUrl &url) {
+    return url.isLocalFile() ? url.toLocalFile() : url.toString(QUrl::RemoveFragment | QUrl::FullyEncoded);
+}
+
+QList<Entry> bookFiles() {
+    QList<Entry> files;
+    const auto collect = [&](const Entry &entry) {
+        if (!entry.dir && (isEpub(entry.name) || isEbook(entry.name)))
+            files.append(entry);
+    };
+    for (const auto &root : folders()) {
+        for (const auto &entry : entries(root)) {
+            if (entry.dir) {
+                for (const auto &child : entries(entry.path))
+                    collect(child);
+            } else {
+                collect(entry);
+            }
+        }
+    }
+    QCollator collator;
+    collator.setNumericMode(true);
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    std::sort(files.begin(), files.end(), [&](const Entry &a, const Entry &b) { return collator.compare(a.name, b.name) < 0; });
+    return files;
+}
+
+Epub listedEpub(QString &path, const QString &name) {
+    try {
+        return readEpub(path);
+    } catch (const Error &) {
+        // Some providers return a pipe. Only fall back to a private copy
+        // when the ZIP reader couldn't read the document directly.
+        QFile input(path);
+        if (!path.startsWith(QLatin1String("content://")) || !input.open(QIODevice::ReadOnly))
+            throw;
+        const auto dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/books");
+        path = QUrl(importEpub(input, name, dir)).toLocalFile();
+        return readEpub(path);
+    }
 }
 
 class LocalNovelSource : public novels::Source {
 public:
     using novels::Source::Source;
 
-    bool owns(const QUrl &url) const override { return url.isLocalFile(); }
+    bool owns(const QUrl &url) const override {
+        return url.isLocalFile() || url.scheme() == QLatin1String("content");
+    }
 
     // Books in the chosen folders and one folder below.
     QList<novels::Book> search(const QString &query) override {
         const auto words = query.toLower().split(QLatin1Char(' '), Qt::SkipEmptyParts);
-        QStringList files;
-        for (const auto &root : folders()) {
-            QDirIterator it(root, bookFilters(), QDir::Files, QDirIterator::Subdirectories);
-            while (it.hasNext()) {
-                const auto path = it.next();
-                if (QDir(root).relativeFilePath(path).count(QLatin1Char('/')) <= 1)
-                    files.append(path);
-            }
-        }
-        naturalSort(files);
         QList<novels::Book> out;
-        for (const auto &path : files) {
-            const auto title = titleFrom(path);
+        for (const auto &file : bookFiles()) {
+            auto path = file.path;
+            const auto title = titleFrom(file.name);
             const auto lower = title.toLower();
             if (!std::all_of(words.begin(), words.end(), [&](const QString &w) { return lower.contains(w); }))
                 continue;
             novels::Book book;
             book.source = key();
-            book.url = QUrl::fromLocalFile(path).toString();
             book.title = title;
             try {
-                if (isEbook(path)) {
+                if (isEbook(file.name)) {
                     const auto ebook = readEbook(path, true);
                     if (!ebook.title.isEmpty())
                         book.title = ebook.title;
                     book.author = ebook.author;
                     book.cover = ebookCover(path, ebook);
-                    out.append(book);
-                    continue;
+                } else {
+                    const auto epub = listedEpub(path, file.name);
+                    book.title = epub.title;
+                    book.author = epub.author;
+                    book.cover = coverUrl(path, epub);
+                    book.chapterCount = int(epub.spine.size());
                 }
-                const auto epub = readEpub(path);
-                book.title = epub.title;
-                book.author = epub.author;
-                book.cover = coverUrl(path, epub);
-                book.chapterCount = int(epub.spine.size());
             } catch (const Error &) {
             }
+            book.url = path.startsWith(QLatin1String("content://")) ? path : QUrl::fromLocalFile(path).toString();
             out.append(book);
         }
         return out;
     }
 
     novels::Book book(const QString &url, QList<novels::ChapterRef> &chapters) override {
-        const auto path = QUrl(url).toLocalFile();
+        const auto path = bookPath(QUrl(url));
         if (isEbook(path)) {
             const auto ebook = ebookAt(path);
             for (int i = 0; i < ebook.chapters.size(); ++i) {
                 novels::ChapterRef ref;
-                ref.url = QUrl::fromLocalFile(path).toString() + QStringLiteral("#ch=%1").arg(i);
+                ref.url = url + QStringLiteral("#ch=%1").arg(i);
                 ref.title = ebook.chapters[i].title;
                 ref.number = QString::number(i + 1);
                 chapters.append(ref);
@@ -278,7 +303,7 @@ public:
         int untitled = 0;
         for (const auto &entry : epub.spine) {
             novels::ChapterRef ref;
-            ref.url = QUrl::fromLocalFile(path).toString() + QLatin1Char('#') + QString::fromLatin1(QUrl::toPercentEncoding(entry));
+            ref.url = url + QLatin1Char('#') + QString::fromLatin1(QUrl::toPercentEncoding(entry));
             ref.title = epub.titles.value(entry);
             if (ref.title.isEmpty())
                 ref.title = QStringLiteral("Part %1").arg(++untitled);
@@ -298,7 +323,7 @@ public:
 
     QList<novels::Block> chapter(const QString &url, QString &title) override {
         const QUrl parsed(url);
-        const auto path = parsed.toLocalFile();
+        const auto path = bookPath(parsed);
         const auto entry = QUrl::fromPercentEncoding(parsed.fragment(QUrl::FullyEncoded).toUtf8());
         QByteArray data;
         if (isEbook(path)) {
