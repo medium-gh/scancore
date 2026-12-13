@@ -25,6 +25,7 @@
 #include "core/Text.h"
 #include "sources/Manifest.h"
 #include "sources/comics/Registry.h"
+#include "sources/local/LocalSources.h"
 #include "sources/novels/Registry.h"
 
 #include <QFontDatabase>
@@ -979,6 +980,28 @@ QVariantMap validateBackup(const QString &path) {
     return {{"entries", check.value(0)}, {"progress", check.value(1)}};
 }
 } // namespace
+
+Task *App::prepareDocument(const QUrl &url) const {
+    return Task::run([url]() -> QVariant {
+#ifdef Q_OS_ANDROID
+        if (url.scheme() == QLatin1String("content")) {
+            const auto address = url.toString(QUrl::FullyEncoded);
+            const auto name = QJniObject::callStaticObjectMethod("com/mediumdev/scancore/Folders", "epubName",
+                                                                "(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;",
+                                                                QNativeInterface::QAndroidApplication::context().object(),
+                                                                QJniObject::fromString(address).object<jstring>());
+            if (name.isValid()) {
+                QFile input(address);
+                if (!input.open(QIODevice::ReadOnly))
+                    throw Error(tr("Could not open the selected book. Choose it again."));
+                const auto dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/books");
+                return local::importEpub(input, name.toString(), dir);
+            }
+        }
+#endif
+        return url.toString();
+    });
+}
 
 Task *App::exportBackup(const QUrl &file) {
     return Task::run([file]() -> QVariant {

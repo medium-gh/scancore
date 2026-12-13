@@ -5,12 +5,34 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 import android.provider.DocumentsContract;
+import android.provider.OpenableColumns;
+import java.util.Locale;
 
 // A folder chosen through the system's picker (a content:// address), read
 // with one query to its documents provider. Qt's file engine asks once per
 // file and attribute, which made a big Mihon downloads folder take minutes.
 public final class Folders {
     private Folders() {}
+
+    // Document IDs need not contain the file name. Some providers expose
+    // only the MIME type, others only a display name.
+    public static String epubName(Context context, String address) {
+        final Uri uri = Uri.parse(address);
+        String name = null;
+        try (Cursor cursor = context.getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst())
+                name = cursor.getString(0);
+        } catch (Exception ignored) {}
+        if (name == null || name.isEmpty())
+            name = uri.getLastPathSegment();
+        if (name != null && name.toLowerCase(Locale.ROOT).endsWith(".epub"))
+            return name;
+        try {
+            if ("application/epub+zip".equalsIgnoreCase(context.getContentResolver().getType(uri)))
+                return (name == null ? "Book" : name) + ".epub";
+        } catch (Exception ignored) {}
+        return null;
+    }
 
     // One line per entry, "name<TAB>1 for a folder, else 0<TAB>address<TAB>
     // bytes<TAB>last modified (ms)", or null when the folder cannot be read.

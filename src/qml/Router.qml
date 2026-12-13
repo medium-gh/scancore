@@ -98,7 +98,20 @@ QtObject {
     }
     // A comic or book file: an archive, folder or PDF of pages, or a book
     // (EPUB, FB2, MOBI).
+    property var documentTask: null
+    property Connections documentResult: Connections {
+        target: documentTask
+        function onFinished(result) { openPreparedFile(result) }
+        function onFailed(error) { toast(error, "error") }
+    }
     function openFile(url) {
+        if (String(url).startsWith("content://")) {
+            documentTask = App.prepareDocument(url)
+            return
+        }
+        openPreparedFile(url)
+    }
+    function openPreparedFile(url) {
         // A plain path (C:\… or /…) as a file:// link.
         let address = String(url)
         if (/^(\/|[A-Za-z]:[\\/])/.test(address)) address = "file:///" + address.replace(/\\/g, "/").replace(/^\/+/, "")

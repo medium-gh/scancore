@@ -170,6 +170,7 @@ public:
     Q_INVOKABLE void openFolder(const QString &path) const;
     // A file dialog's address as a path to show or store.
     Q_INVOKABLE QString localPath(const QUrl &url) const { return url.isLocalFile() ? url.toLocalFile() : url.toString(); }
+    Q_INVOKABLE Task *prepareDocument(const QUrl &url) const;
     Q_INVOKABLE void copy(const QString &text) const;
     // Crash reports and diagnostics (see CrashLog): [{file, when, summary,
     // seen}], one report's text, the unseen ones, and sharing a text (the

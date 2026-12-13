@@ -4,6 +4,7 @@
 
 #include "core/Html.h"
 
+#include <QCryptographicHash>
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
@@ -11,6 +12,7 @@
 #include <QHash>
 #include <QMutex>
 #include <QSaveFile>
+#include <QTemporaryFile>
 #include <QUrl>
 #include <QXmlStreamReader>
 
@@ -322,6 +324,46 @@ public:
 };
 
 } // namespace
+
+QString importEpub(QIODevice &input, const QString &name, const QString &directory) {
+    QDir dir(directory);
+    QTemporaryFile file(dir.filePath(QStringLiteral("import-XXXXXX")));
+    if (!dir.mkpath(QStringLiteral(".")) || !file.open())
+        throw Error(QObject::tr("Could not create a copy of this book."));
+
+    // Providers can return a pipe with no known size or seek support.
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    QByteArray block(256 * 1024, Qt::Uninitialized);
+    for (;;) {
+        const auto n = input.read(block.data(), block.size());
+        if (n < 0)
+            throw Error(QObject::tr("Could not read the selected book."));
+        if (!n)
+            break;
+        if (file.write(block.constData(), n) != n)
+            throw Error(QObject::tr("Could not copy the book. Check free space."));
+        hash.addData(QByteArrayView(block.constData(), n));
+    }
+    if (!file.flush())
+        throw Error(QObject::tr("Could not save the book."));
+    file.close();
+
+    // Never use a provider's display name as a path. Identical imports
+    // share one copy, while different books with the same name stay separate.
+    const auto key = QString::fromLatin1(hash.result().toHex());
+    auto base = QFileInfo(name).completeBaseName().left(60).trimmed();
+    if (base.isEmpty())
+        base = QStringLiteral("Book");
+    const auto path = dir.filePath(key + QLatin1Char('/') + base + QStringLiteral(".epub"));
+    if (!QFileInfo::exists(path)) {
+        if (zipEntry(file.fileName(), QStringLiteral("META-INF/container.xml")).isEmpty())
+            throw Error(QObject::tr("The selected file is not an EPUB book."));
+        if (!dir.mkpath(key) || !file.rename(path))
+            throw Error(QObject::tr("Could not save the book."));
+        file.setAutoRemove(false);
+    }
+    return QUrl::fromLocalFile(path).toString();
+}
 
 std::unique_ptr<novels::Source> createNovelSource(const novels::SourceConfig &config) {
     return std::make_unique<LocalNovelSource>(config);

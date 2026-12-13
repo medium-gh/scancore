@@ -316,6 +316,43 @@ private slots:
         QVERIFY2(texts.contains(QStringLiteral("Plain text.")), qPrintable(texts.join(" | ")));
         QVERIFY2(texts.contains(QStringLiteral("Broken < markup")), qPrintable(texts.join(" | ")));
     }
+
+    void epubProviderImport() {
+        EpubBook book;
+        book.title = QStringLiteral("A borrowed book");
+        book.chapters.append({QStringLiteral("One"), {QVariantMap{{"kind", "paragraph"}, {"text", "First."}}}});
+        book.chapters.append({QStringLiteral("Two"), {QVariantMap{{"kind", "paragraph"}, {"text", "Second."}}}});
+        QTemporaryDir dir;
+        const auto pick = [&](const QByteArray &bytes, const QString &name) {
+            struct Stream : QIODevice {
+                QBuffer data;
+                bool isSequential() const override { return true; }
+                qint64 readData(char *out, qint64 size) override { return data.read(out, size); }
+                qint64 writeData(const char *, qint64) override { return -1; }
+            } input;
+            input.data.setData(bytes);
+            input.data.open(QIODevice::ReadOnly);
+            input.open(QIODevice::ReadOnly);
+            return local::importEpub(input, name, dir.path());
+        };
+        const auto bytes = writeEpub(book);
+        const auto imported = pick(bytes, QStringLiteral("../A #1.EPUB"));
+        const auto path = QUrl(imported).toLocalFile();
+        QVERIFY(path.startsWith(dir.path() + "/"));
+        QCOMPARE(QFileInfo(path).fileName(), QStringLiteral("A #1.epub"));
+        QCOMPARE(pick(bytes, QStringLiteral("A #1.EPUB")), imported);
+        QVERIFY_THROWS_EXCEPTION(Error, pick("broken", QStringLiteral("A #1.EPUB")));
+        book.title = QStringLiteral("Another book");
+        QVERIFY(pick(writeEpub(book), QStringLiteral("A #1.EPUB")) != imported);
+
+        const auto source = local::createNovelSource({});
+        QList<novels::ChapterRef> chapters;
+        QString title;
+        QCOMPARE(source->book(imported, chapters).title, QStringLiteral("A borrowed book"));
+        QCOMPARE(chapters.size(), 2);
+        QVERIFY(!source->chapter(chapters[1].url, title).isEmpty());
+        QCOMPARE(title, QStringLiteral("Two"));
+    }
 };
 
 QTEST_GUILESS_MAIN(TextTests)
