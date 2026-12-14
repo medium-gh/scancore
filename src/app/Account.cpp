@@ -2,6 +2,7 @@
 
 #include "Activity.h"
 #include "Library.h"
+#include "LibraryUpload.h"
 #include "Live.h"
 #include "Sync.h"
 #include "core/Cookies.h"
@@ -59,16 +60,6 @@ QString categoryFor(const QString &status) {
     if (status == QLatin1String("PLANNED"))
         return QStringLiteral("planned");
     return QStringLiteral("reading");
-}
-
-QString statusFor(const QString &category) {
-    if (category == QLatin1String("completed"))
-        return QStringLiteral("COMPLETED");
-    if (category == QLatin1String("dropped"))
-        return QStringLiteral("DROPPED");
-    if (category == QLatin1String("planned"))
-        return QStringLiteral("PLANNED");
-    return QStringLiteral("IN_PROGRESS");
 }
 
 // Maps a website series to the local series id, or an empty map when the
@@ -438,6 +429,12 @@ Account::Account(QObject *parent) : QObject(parent) {
         m_otherData = owner.section(QLatin1Char('|'), 1);
     if (signedIn() && active() && m_otherData.isEmpty())
         QTimer::singleShot(6000, this, [this] { sync(); });
+    m_continuation.setSingleShot(true);
+    m_continuation.setTimerType(Qt::PreciseTimer);
+    connect(&m_continuation, &QTimer::timeout, this, [this] {
+        if (signedIn() && active() && !m_syncing)
+            sync();
+    });
     m_soon.setSingleShot(true);
     connect(&m_soon, &QTimer::timeout, this, [this] {
         if (signedIn() && active() && !m_syncing)
@@ -833,6 +830,8 @@ QString Account::usernameProblem(const QString &username) const {
 }
 
 void Account::signOut(bool keepData) {
+    if (m_syncing && m_task)
+        m_task->cancel();
     // The session's cookies go now and the site is told with them in the
     // background: deleting them only once it answered also deleted the next
     // sign-in's when it came first (posts then failed as signed out).
@@ -864,11 +863,13 @@ void Account::signOut(bool keepData) {
     Database::setPref(QStringLiteral("account.animePulledAt"), 0);
     Database::setPref(QStringLiteral("account.comicPushedAt"), 0);
     Database::setPref(QStringLiteral("account.libraryPushedAt"), 0);
+    Database::setPref(LibraryUpload::key, QVariant());
     Database::setPref(QStringLiteral("account.libraryRemoved"), QStringList());
     // Which devices' copies were read, and since when, are the account's
     // too: the next account (or this one again) reads all of its own.
     for (const auto *key : {"account.devicesSince", "account.devicesSeen", "account.devicesSeen.written"})
         Database::setPref(QLatin1String(key), QVariant());
+    m_continuation.stop();
     m_soon.stop();
     m_dirty = false;
 }
@@ -970,12 +971,18 @@ QVariantMap Account::importAll(const QJsonObject &session) {
     // Local removals -> website. Kept for the next sync when the website
     // cannot be reached; dropped when it no longer has the series, or the
     // series was saved here again.
+    bool moreRemovals = false;
+    int deleteBudget = 30;
     QSet<QString> removalsDone;
     for (const auto &id : removed) {
         const auto remote = removedRemote.value(id);
         if (remote.isEmpty() || Library::instance()->isSaved(id)) {
             removalsDone.insert(id);
             continue;
+        }
+        if (deleteBudget-- <= 0) {
+            moreRemovals = true;
+            break;
         }
         Request request;
         request.method = "DELETE";
@@ -987,9 +994,12 @@ QVariantMap Account::importAll(const QJsonObject &session) {
                 throw Error(QStringLiteral("Your %1 session ended. Sign in again.").arg(siteName()), 401);
             if (response.ok() || response.status == 404)
                 removalsDone.insert(id);
+            else if (response.status == 429 || response.status >= 500 || !response.status)
+                break;
         } catch (const Error &e) {
             if (e.status() == 401)
                 throw;
+            break;
         }
     }
     if (!removalsDone.isEmpty()) {
@@ -1080,56 +1090,6 @@ QVariantMap Account::importAll(const QJsonObject &session) {
     if (newestPulledComic > Database::pref(QStringLiteral("account.comicPushedAt"), 0).toLongLong())
         Database::setPref(QStringLiteral("account.comicPushedAt"), newestPulledComic);
 
-    // Local library -> website, for series the website already knows. Each
-    // save is offered once: a series the website does not know would
-    // otherwise be sent again at every sync.
-    const auto librarySince = Database::pref(QStringLiteral("account.libraryPushedAt"), 0).toLongLong();
-    qint64 libraryNewest = librarySince;
-    bool libraryRetry = false;
-    const auto transientStatus = [](int status) { return status == 0 || status == 429 || status >= 500; };
-    QStringList comicUrls;
-    const auto local = Database::query(QStringLiteral("SELECT s.id, s.media, s.source_url, l.category, l.added_at "
-                                                      "FROM library l JOIN series s ON s.id = l.series_id WHERE l.added_at > ?"),
-                                       {librarySince});
-    for (const auto &value : local) {
-        const auto row = value.toMap();
-        libraryNewest = std::max(libraryNewest, row.value("added_at").toLongLong());
-        const auto id = row.value("id").toString();
-        if (remoteIds.contains(id))
-            continue;
-        const auto url = row.value("source_url").toString();
-        if (row.value("media").toString() == QLatin1String("comic")) {
-            comicUrls.append(url);
-            continue;
-        }
-        const auto body = QJsonDocument(QJsonObject{{"sourceUrl", url}, {"status", statusFor(row.value("category").toString())}})
-                              .toJson(QJsonDocument::Compact);
-        try {
-            const auto response = Http::postJson(QUrl(siteUrl() + QStringLiteral("/api/library")), body, {{"Accept", "application/json"}});
-            if (response.ok())
-                ++pushed;
-            libraryRetry |= transientStatus(response.status);
-        } catch (const Error &) {
-            libraryRetry = true;
-        }
-    }
-    for (int i = 0; i < comicUrls.size(); i += 120) {
-        QJsonArray urls;
-        for (const auto &url : comicUrls.mid(i, 120))
-            urls.append(url);
-        try {
-            const auto response = Http::postJson(QUrl(siteUrl() + QStringLiteral("/api/library/import")),
-                                                 QJsonDocument(QJsonObject{{"urls", urls}}).toJson(QJsonDocument::Compact),
-                                                 {{"Accept", "application/json"}});
-            if (response.ok())
-                pushed += QJsonDocument::fromJson(response.body).object().value("imported").toInt();
-            libraryRetry |= transientStatus(response.status);
-        } catch (const Error &) {
-            libraryRetry = true;
-        }
-    }
-    if (!libraryRetry && libraryNewest > librarySince)
-        Database::setPref(QStringLiteral("account.libraryPushedAt"), libraryNewest);
     // Anime watch progress, both ways: local changes first, so a pull cannot
     // overwrite something newer that has not gone up yet.
     int animePushed = 0;
@@ -1156,10 +1116,14 @@ QVariantMap Account::importAll(const QJsonObject &session) {
             qWarning().noquote() << "Device sync:" << e.message();
         }
     }
+    // Large imports can take several rounds. Sync progress and device
+    // snapshots first so a slow series lookup never holds them up.
+    const auto uploads = LibraryUpload::run(siteUrl(), remoteIds);
+    pushed += uploads.saved;
     return {{"libraryImported", libraryImported},
             {"historyImported", historyImported + animePulled + devicesMerged},
             {"pushed", pushed + animePushed + comicsPushed},
-            {"morePending", morePending}};
+            {"libraryDelay", uploads.delay}, {"morePending", morePending || moreRemovals}};
 }
 
 Task *Account::sync() {
@@ -1168,6 +1132,7 @@ Task *Account::sync() {
     // Nothing of another account's library goes up before the reader says so.
     if (!m_otherData.isEmpty())
         return Task::run([]() -> QVariant { throw Error(QStringLiteral("Choose first what happens to the library already on this device.")); });
+    m_continuation.stop();
     m_soon.stop();
     m_dirty = false;
     m_syncing = true;
@@ -1211,11 +1176,10 @@ Task *Account::sync() {
             Library::instance()->notifyChanged();
             m_dirty = dirty;
             // The website limits writes per minute; send the rest shortly.
-            if (task->result().toMap().value(QStringLiteral("morePending")).toBool())
-                QTimer::singleShot(65000, this, [this] {
-                    if (signedIn() && !m_syncing)
-                        sync();
-                });
+            const auto result = task->result().toMap();
+            const int delay = result.value("morePending").toBool() ? 65 : result.value("libraryDelay").toInt();
+            if (delay > 0)
+                m_continuation.start(delay * 1000);
         } else if (task->status() == 401) {
             setUser({});
         }

@@ -131,6 +131,7 @@ private:
     bool m_dirty = false;
     qint64 m_lastSyncEnded = 0;
     QTimer m_soon;
+    QTimer m_continuation;
     QPointer<Task> m_task;
 };
 

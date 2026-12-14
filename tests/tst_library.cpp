@@ -1,6 +1,7 @@
 // The library's own logic on a scratch database: moving series between
 // sources.
 
+#include "app/LibraryUpload.h"
 #include "core/Backups.h"
 #include "core/Database.h"
 #include "core/Epub.h"
@@ -51,6 +52,95 @@ private slots:
     void initTestCase() {
         QVERIFY(m_dir.isValid());
         Database::open(m_dir.filePath(QStringLiteral("library.db")));
+    }
+
+    void libraryCooldown() {
+        const auto site = QStringLiteral("https://sync.test");
+        for (int n = 0; n < 36; ++n) {
+            const auto id = QStringLiteral("novel:fixture:%1").arg(n, 2, 10, QLatin1Char('0'));
+            Database::exec(QStringLiteral("INSERT INTO series(id,media,source,source_url,title) VALUES(?,'novel','fixture',?,'Example')"),
+                           {id, site + "/" + id});
+            Database::exec(QStringLiteral("INSERT INTO library(series_id,category,added_at,changed_at) VALUES(?,'reading',7,7)"), {id});
+        }
+        QList<QByteArray> sent;
+        Http::setTestHandler([&](const Request &request) -> std::optional<Response> {
+            sent.append(request.body);
+            Response r;
+            r.status = sent.size() == 3 ? 429 : sent.size() == 2 ? 404 : 200;
+            r.headers.emplaceBack("Retry-After", "180");
+            return r;
+        });
+        const auto cleanup = qScopeGuard([] {
+            Http::setTestHandler({});
+            Database::exec(QStringLiteral("DELETE FROM library WHERE series_id LIKE 'novel:fixture:%'"));
+            Database::exec(QStringLiteral("DELETE FROM series WHERE source='fixture'"));
+            Database::setPref(LibraryUpload::key, QVariant());
+        });
+        const auto resume = [&] {
+            auto state = Database::pref(LibraryUpload::key).toMap();
+            state["until"] = 0;
+            Database::setPref(LibraryUpload::key, state);
+            return LibraryUpload::run(site, {});
+        };
+        const auto first = LibraryUpload::run(site, {});
+        QCOMPARE(first.saved, 1);
+        QVERIFY(first.delay >= 180);
+        QCOMPARE(sent.size(), 3);
+        QCOMPARE(LibraryUpload::run(site, {}).saved, 0);
+        QCOMPARE(sent.size(), 3);
+        QCOMPARE(resume().saved, 30);
+        QCOMPARE(sent[2], sent[3]);
+        QCOMPARE(resume().saved, 4);
+        QCOMPARE(sent.size(), 37);
+        QCOMPARE(QSet<QByteArray>(sent.begin(), sent.end()).size(), 36);
+        QCOMPARE(LibraryUpload::run(site, {}).delay, 0);
+        QCOMPARE(sent.size(), 37);
+    }
+
+    void libraryBackoffAndPrivacy() {
+        const auto site = QStringLiteral("https://sync.test");
+        Database::exec(QStringLiteral("INSERT INTO series(id,media,source,source_url,title) VALUES"
+                                      "('comic:local:book','comic','local','file:///private','Private'),"
+                                      "('comic:test:book','comic','fixture','https://sync.test/book','Book')"));
+        Database::exec(QStringLiteral("INSERT INTO library(series_id,added_at,changed_at) VALUES"
+                                      "('comic:local:book',8,8),('comic:test:book',8,8)"));
+        const auto cleanup = qScopeGuard([] {
+            Http::setTestHandler({});
+            Database::exec(QStringLiteral("DELETE FROM library WHERE series_id IN ('comic:local:book','comic:test:book')"));
+            Database::exec(QStringLiteral("DELETE FROM series WHERE id IN ('comic:local:book','comic:test:book')"));
+            Database::setPref(LibraryUpload::key, QVariant());
+        });
+        int calls = 0;
+        int status = 503;
+        QByteArray body;
+        Http::setTestHandler([&](const Request &request) -> std::optional<Response> {
+            ++calls;
+            body = request.body;
+            Response r;
+            r.status = status;
+            r.body = R"({"imported":1})";
+            return r;
+        });
+        auto resume = [&] {
+            auto state = Database::pref(LibraryUpload::key).toMap();
+            state["until"] = 0;
+            Database::setPref(LibraryUpload::key, state);
+            return LibraryUpload::run(site, {});
+        };
+        for (int n = 0; n < 4; ++n) {
+            const auto result = resume();
+            QCOMPARE(calls, n + 1);
+            QVERIFY(n == 3 ? result.delay == 0 : result.delay >= (65 << n));
+            QCOMPARE(QJsonDocument::fromJson(body).object().value("urls").toArray(), QJsonArray{site + "/book"});
+            QCOMPARE(LibraryUpload::run(site, {}).saved, 0);
+            QCOMPARE(calls, n + 1);
+        }
+        status = 401;
+        QVERIFY_THROWS_EXCEPTION(Error, resume());
+        status = 200;
+        QCOMPARE(resume().saved, 1);
+        QCOMPARE(resume().saved, 0);
+        QCOMPARE(calls, 6);
     }
 
     void novelFolders() {

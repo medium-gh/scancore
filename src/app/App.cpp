@@ -1263,7 +1263,11 @@ QString App::reportIssueUrl(const QString &text) const {
     const auto title = first.contains(QLatin1String("crash"))  ? QStringLiteral("Crash: ") + what
                        : first.contains(QLatin1String("hang")) ? QStringLiteral("Hang: ") + what
                                                                 : QStringLiteral("Problem report");
-    auto body = QStringLiteral("What I was doing:\n\n\n```\n%1\n```").arg(compactReport(text).left(5000));
+    const auto prompt = text.contains(QStringLiteral("Busy: mpv drawing the video"))
+        ? QStringLiteral("What I was doing when the video froze (starting, seeking, switching episodes, resuming or other):\n\n"
+                         "Device model and whether audio kept playing:\n\n")
+        : QStringLiteral("What I was doing:\n\n\n");
+    auto body = prompt + QStringLiteral("```\n%1\n```").arg(compactReport(text).left(5000));
     QUrl url(QStringLiteral("https://github.com/medium-gh/scancore/issues/new"));
     url.setQuery(QUrlQuery{{QStringLiteral("title"), title}, {QStringLiteral("body"), body}});
     return url.toString(QUrl::FullyEncoded);

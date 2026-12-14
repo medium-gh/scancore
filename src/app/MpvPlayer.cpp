@@ -61,6 +61,9 @@ std::atomic_bool g_sceneSupported{true};
 struct MpvCore {
 #ifdef SCANCORE_HAVE_MPV
     mpv_handle *mpv = nullptr;
+    // A blocked draw cannot answer a property query. Publish the last
+    // observed decoder using only static strings safe for the watchdog.
+    std::atomic<const char *> drawLabel{"mpv drawing the video (decoder unknown)"};
     // mpv 0.38+ names subtitle borders "sub-outline-*" (older: "sub-border-*").
     bool outlineNames = true;
 #endif
@@ -254,7 +257,7 @@ public:
                                   {MPV_RENDER_PARAM_BLOCK_FOR_TARGET_TIME, &block},
                                   {MPV_RENDER_PARAM_INVALID, nullptr}};
         {
-            crashlog::Busy busy("mpv drawing the video");
+            crashlog::Busy busy(m_core->drawLabel.load(std::memory_order_relaxed));
             mpv_render_context_render(m_context, params);
         }
         QQuickOpenGLUtils::resetOpenGLState();
@@ -774,6 +777,13 @@ void MpvPlayer::drainEvents() {
                 break;
             case Hwdec:
                 m_hwdec = has && p->format == MPV_FORMAT_STRING ? QString::fromUtf8(*static_cast<char **>(p->data)) : QString();
+                m_core->drawLabel.store(
+                    m_hwdec == QLatin1String("mediacodec-copy") ? "mpv drawing the video (MediaCodec copy)"
+                    : m_hwdec == QLatin1String("mediacodec")   ? "mpv drawing the video (MediaCodec direct)"
+                    : m_hwdec == QLatin1String("no")           ? "mpv drawing the video (software)"
+                    : m_hwdec.isEmpty()                        ? "mpv drawing the video (decoder unknown)"
+                                                               : "mpv drawing the video (other hardware)",
+                    std::memory_order_relaxed);
                 if (m_hwdec == QLatin1String("no"))
                     m_hwdec.clear();
                 emit hwdecChanged();
