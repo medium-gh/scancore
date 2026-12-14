@@ -1,0 +1,3 @@
+Large library uploads resume in smaller batches and pause when the server is busy.
+Reading and watch progress sync before library uploads.
+Video freeze reports include more details about decoding.

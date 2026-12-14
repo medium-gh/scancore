@@ -2,6 +2,13 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.4.5 — 2026-12-14
+
+Large libraries sync in smaller batches. Reading and viewing progress goes first.
+
+- **Resumable uploads.** SCANCORE saves its place after each library request and backs off when a server is busy. Signing out cancels the active sync.
+- **Video diagnostics.** Hang reports now include the last known decoder and ask what happened before playback froze. We are still investigating [#58](https://github.com/medium-gh/scancore/issues/58).
+
 ## 3.4.4 — 2026-12-13
 
 Choose a folder on Android to browse multiple EPUBs at once.

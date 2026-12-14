@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.4.5" date="2026-12-14">
+      <description>
+        <p>Large library uploads resume in smaller batches, with priority for reading and watch progress. Video freeze reports now include decoder details.</p>
+      </description>
+    </release>
     <release version="3.4.4" date="2026-12-13">
       <description>
         <p>Android now finds EPUBs in selected folders and refreshes the novel list when folders change.</p>
