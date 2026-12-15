@@ -66,6 +66,7 @@ Rectangle {
     property bool ended: false
 
     readonly property bool phone: App.mobile
+    readonly property bool holdShellLayout: phone && !App.tv && App.platform === "android"
     readonly property bool landscape: width > height
     readonly property bool fullScreen: Window.window !== null && Window.window.visibility === Window.FullScreen
     readonly property bool systemView: !nativeStream && Anime.playerEngine === "system"
@@ -220,7 +221,8 @@ Rectangle {
             Qt.callLater(remoteToVideo)
         }
         load(index)
-        if (phone && landscape) Window.window.showFullScreen()
+        if (holdShellLayout) Qt.callLater(syncAndroidWindow)
+        else if (phone && landscape) Window.window.showFullScreen()
         wake()
         if (publishAnimeActivity)
             Activity.setMedia("anime", watch.series.id || "")
@@ -248,8 +250,20 @@ Rectangle {
     // full screen buttons (which turn it, even with auto-rotate off).
     onLandscapeChanged: {
         if (!phone) return
-        if (landscape) Window.window.showFullScreen()
+        if (holdShellLayout) Qt.callLater(syncAndroidWindow)
+        else if (landscape) Window.window.showFullScreen()
         else Window.window.showNormal()
+    }
+
+    // A resize can update width and height separately. Don't request another
+    // window transition from inside the resize, or after Back popped us.
+    function syncAndroidWindow() {
+        const win = watch.Window.window
+        if (!win || width <= 0 || height <= 0 || StackView.view?.currentItem !== watch) return
+        if (landscape === fullScreen) return
+        console.info("Player layout", width, height, landscape ? "fullscreen" : "normal")
+        if (landscape) win.showFullScreen()
+        else win.showNormal()
     }
 
     function pickServer(stream) {
@@ -610,6 +624,7 @@ Rectangle {
     }
 
     function toggleFullScreen() {
+        if (holdShellLayout) console.info("Player rotation requested", landscape ? "portrait" : "landscape")
         if (phone) App.setOrientation(landscape ? "portrait" : "landscape")
         else if (fullScreen) Window.window.showNormal()
         else Window.window.showFullScreen()

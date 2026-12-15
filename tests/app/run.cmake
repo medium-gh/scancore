@@ -47,7 +47,7 @@ if(NOT LIMIT)
 endif()
 execute_process(COMMAND "${APP}" RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE output TIMEOUT ${LIMIT})
 # The probe's own lines, and anything that went wrong in QML.
-string(REGEX MATCHALL "[^\n]*(PAGES|HIDDEN|hidden:|FRAMES|SMOKE|Error|error:|TypeError|ReferenceError)[^\n]*" lines "${output}")
+string(REGEX MATCHALL "[^\n]*(PAGES|HIDDEN|hidden:|FRAMES|SMOKE|ROTATION|Error|error:|TypeError|ReferenceError)[^\n]*" lines "${output}")
 list(JOIN lines "\n" lines)
 message("${lines}")
 file(WRITE "${WORK}.log" "${output}")

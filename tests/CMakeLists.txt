@@ -22,6 +22,16 @@ endif()
 # and in the phone layout, must end up shown (2.12.1 and 2.12.3 left pages
 # hidden). Linux only: the other systems' builds need deploying to start.
 if(UNIX AND NOT APPLE AND NOT ANDROID)
+    # Offscreen defaults to a square display. Fullscreen must remain in
+    # landscape after the simulated rotation, as it would on the phone.
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/landscape.json"
+        [[{"screens":[{"name":"phone","x":0,"y":0,"width":820,"height":400,"logicalDpi":96,"logicalBaseDpi":96,"dpr":1}]}]])
+    add_test(NAME watch_rotation COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/WatchRotation.qml
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/watch-rotation -DLOOK_AS=android -DSIZE=360,760 -DLIMIT=30
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/app/run.cmake)
+    set_tests_properties(watch_rotation PROPERTIES ENVIRONMENT
+        "QT_QPA_PLATFORM=offscreen:configfile=${CMAKE_CURRENT_BINARY_DIR}/landscape.json")
     add_test(NAME diagnostics_redaction COMMAND ${CMAKE_COMMAND}
         -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/Diagnostics.qml
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/diagnostics -DLIMIT=30

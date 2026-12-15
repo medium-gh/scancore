@@ -80,6 +80,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QResizeEvent>
 #include <QStandardPaths>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -145,12 +146,27 @@ public:
     quint64 generation = 0;
     bool eventFilter(QObject *object, QEvent *event) override {
         const auto type = event->type();
-        if (type != QEvent::Expose && type != QEvent::PlatformSurface)
+        if (type != QEvent::Expose && type != QEvent::PlatformSurface && type != QEvent::Resize)
             return false;
         auto *window = qobject_cast<QQuickWindow *>(object);
         if (!window || window->parent())
             return false;
-        if (type == QEvent::PlatformSurface) {
+        if (type == QEvent::Resize) {
+            const auto *resize = static_cast<QResizeEvent *>(event);
+            const auto before = resize->oldSize();
+            const auto after = resize->size();
+            if (before.isEmpty() || after.isEmpty() ||
+                (before.width() > before.height()) == (after.width() > after.height()))
+                return false;
+            // Time the UI transition independently of stream startup. A swap
+            // says nothing about whether the decoder has a video frame yet.
+            QElapsedTimer elapsed;
+            elapsed.start();
+            qDebug() << "Android rotation" << before << "to" << after;
+            QObject::connect(window, &QQuickWindow::frameSwapped, window, [elapsed, after] {
+                qDebug() << "Android next swap after rotation" << after << elapsed.elapsed() << "ms";
+            }, Qt::SingleShotConnection);
+        } else if (type == QEvent::PlatformSurface) {
             const auto change = static_cast<QPlatformSurfaceEvent *>(event)->surfaceEventType();
             qDebug() << "Android surface" << change << "generation" << generation;
         } else {

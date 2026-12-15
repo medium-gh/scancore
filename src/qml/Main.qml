@@ -53,6 +53,13 @@ ApplicationWindow {
     }
 
     readonly property bool immersiveOpen: immersive.depth > 0
+    // Keep retained tabs at their last size while the Android player rotates.
+    // The immersive stack still follows the real window and cutout insets.
+    readonly property bool holdShellLayout: immersiveOpen && immersive.currentItem?.holdShellLayout === true
+    property var heldLayout: null
+    onHoldShellLayoutChanged: heldLayout = holdShellLayout
+        ? { width: shellBounds.width, height: shellBounds.height, compact: window.width < 720 }
+        : null
 
     // Settings → Interface: how navigation sits on wide windows. Phones
     // always use the bottom tabs; the Retro mode has its app bar everywhere.
@@ -88,7 +95,7 @@ ApplicationWindow {
 
     Component.onCompleted: {
         App.setBarIcons(darkBars)
-        Theme.compact = Qt.binding(() => window.width < 720)
+        Theme.compact = Qt.binding(() => window.heldLayout?.compact ?? (window.width < 720))
         Router.shell = shell
         const start = App.startAction
         if (start.size) {
@@ -480,12 +487,9 @@ ApplicationWindow {
         function showWelcome() { onboarding.active = true }
     }
 
-    // A focus scope that holds focus whenever no reader is open, so Escape
-    // from any page (or from nowhere in particular) reaches it.
-    FocusScope {
-        id: shellView
+    Item {
+        id: shellBounds
         anchors.fill: parent
-        focus: true
         // The parent's safe area, so these margins do not feed back into it.
         anchors.topMargin: parent.SafeArea.margins.top
         anchors.bottomMargin: parent.SafeArea.margins.bottom
@@ -493,6 +497,17 @@ ApplicationWindow {
         // (the window draws into the cutout, Screen.java).
         anchors.leftMargin: parent.SafeArea.margins.left
         anchors.rightMargin: parent.SafeArea.margins.right
+    }
+
+    // A focus scope that holds focus whenever no reader is open, so Escape
+    // from any page (or from nowhere in particular) reaches it.
+    FocusScope {
+        id: shellView
+        x: shellBounds.x
+        y: shellBounds.y
+        width: window.heldLayout?.width ?? shellBounds.width
+        height: window.heldLayout?.height ?? shellBounds.height
+        focus: true
         enabled: !window.immersiveOpen
         opacity: window.immersiveOpen ? 0 : 1
         scale: window.immersiveOpen ? 0.985 : 1
