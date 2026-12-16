@@ -4,8 +4,10 @@
 
 # SCANCORE
 
-### Comics, novels and anime in one app
-Read and watch from the sources you choose, on your phone and your computer.
+### Open-source manga reader and anime player
+
+Read manga, manhwa and light novels, watch anime and keep one library across devices.
+No ads or account required. Read offline or sync your progress when you want.
 
 [![Discord](https://img.shields.io/badge/discord-join-5865F2?logo=discord&logoColor=white&labelColor=27303D)](https://scancore.onl/discord)
 [![Downloads](https://img.shields.io/github/downloads/medium-gh/scancore/total?label=downloads&labelColor=27303D&color=0D1117&logo=github&logoColor=white)](https://github.com/medium-gh/scancore/releases)
@@ -18,7 +20,9 @@ Read and watch from the sources you choose, on your phone and your computer.
 
 **Android** 9+ · **Windows** 10/11 · **macOS** 13+ · **Linux** (AppImage, Flatpak)
 
-*Only download SCANCORE from this repository's [releases](https://github.com/medium-gh/scancore/releases).*
+[Choose your download](https://scancore.onl/desktop#download) · [Setup guide](https://scancore.onl/docs) · [Import a Mihon or Komikku backup](https://scancore.onl/docs#import)
+
+**iOS** requires signing and sideloading the unsigned IPA from [GitHub Releases](https://github.com/medium-gh/scancore/releases/latest).
 
 <br>
 
