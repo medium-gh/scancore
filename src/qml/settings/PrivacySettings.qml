@@ -5,7 +5,7 @@ import Scancore
 SettingsPane {
     id: pane
     title: qsTr("Privacy")
-    subtitle: qsTr("Library sync, posting identity, incognito and app lock")
+    subtitle: qsTr("Local-only library, anonymous posts and app lock")
     iconName: "lock"
 
     AccountPrivacy {}
