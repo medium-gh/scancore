@@ -5,26 +5,22 @@ import Scancore
 SettingsPane {
     id: pane
     title: qsTr("Privacy")
-    subtitle: qsTr("Local-only library, anonymous posts and app lock")
+    subtitle: qsTr("Sync, posting and app lock")
     iconName: "lock"
 
     AccountPrivacy {}
 
     SettingsGroup {
-        title: qsTr("Incognito")
-        note: qsTr("Incognito reading and watching leaves nothing behind: no history, no place kept, no reading time, no tracker updates and no Discord status. Saving series and downloads still work.")
         SettingRow {
             iconName: "venetian-mask"
             title: qsTr("Incognito mode")
-            description: qsTr("A badge shows while it is on.")
+            description: qsTr("No history, progress or activity sharing.")
             Toggle { checked: App.settings.incognito === true; onToggled: Router.setIncognito(checked) }
         }
     }
 
     SettingsGroup {
         title: qsTr("App lock")
-        note: Lock.enabled ? "" : qsTr("Ask for a PIN when SCANCORE starts and after it has been away for a while.")
-            + (App.platform === "android" ? qsTr(" Fingerprint or face can unlock it too.") : "")
         SettingRow {
             iconName: Lock.enabled ? "lock" : "lock-open"
             title: qsTr("Lock with a PIN")
@@ -48,7 +44,7 @@ SettingsPane {
             visible: Lock.enabled
             iconName: "clock"
             title: qsTr("Lock again")
-            description: qsTr("After SCANCORE has been in the background this long.")
+            description: qsTr("When returning to the app.")
             Select {
                 title: qsTr("Lock again")
                 model: [{ value: -1, label: qsTr("Only when it starts") }, { value: 0, label: qsTr("Right away") },
@@ -61,8 +57,8 @@ SettingsPane {
         SettingRow {
             visible: Lock.enabled && Lock.biometricAvailable
             iconName: "fingerprint"
-            title: qsTr("Unlock with fingerprint or face")
-            description: qsTr("The phone's screen lock works there too, if you forget the PIN.")
+            title: qsTr("Biometric unlock")
+            description: qsTr("Device lock also works.")
             Toggle { checked: App.settings.lockBiometric !== false; onToggled: App.setSetting("lockBiometric", checked) }
         }
         SettingRow {

@@ -2,8 +2,7 @@ import QtQuick
 import Scancore
 
 SettingsGroup {
-    title: qsTr("Privacy on this device")
-    note: qsTr("All accounts on this device. Trackers and Discord are separate.")
+    title: qsTr("All accounts on this device")
     SettingRow {
         title: qsTr("Local-only library")
         description: Sync.kind !== "" ? qsTr("Disconnect folder or WebDAV sync first.")

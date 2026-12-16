@@ -30,7 +30,7 @@ Item {
           keywords: "player next episode autoplay countdown skip intro ending recap" },
         { key: "library", file: "LibrarySettings.qml", title: qsTr("Library"), subtitle: qsTr("New chapters and notifications"), icon: "library", tint: "green",
           keywords: "updates new chapters check notifications tray background" },
-        { key: "privacy", file: "PrivacySettings.qml", title: qsTr("Privacy"), subtitle: qsTr("Local-only library, anonymous posts and app lock"), icon: "lock", tint: "rose",
+        { key: "privacy", file: "PrivacySettings.qml", title: qsTr("Privacy"), subtitle: qsTr("Sync, posting and app lock"), icon: "lock", tint: "rose",
           keywords: "anonymous comments replies reviews local-only cloud sync library incognito private history lock pin password fingerprint face biometric security" },
         { key: "sources", file: "SourcesSettings.qml", title: qsTr("Sources"), subtitle: qsTr("The sites SCANCORE reads from"), icon: "globe", tint: "amber",
           keywords: "sites nsfw manifest novel pack extensions search global selected selective catalogue comick anilist pinned" },
