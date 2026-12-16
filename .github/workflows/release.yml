@@ -776,7 +776,14 @@ jobs:
         run: |
           tools/ci/apt-install.sh ninja-build
           # Android 37: the extension host's OkHttp needs it to compile against.
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.2.12479018" "platforms;android-37.0" "build-tools;37.0.0" > /dev/null
+          # Retry transient SDK download or archive failures on hosted runners.
+          for attempt in 1 2 3; do
+            if (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.2.12479018" "platforms;android-37.0" "build-tools;37.0.0" > /dev/null; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then exit 1; fi
+            sleep "$((attempt * 15))"
+          done
           echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
       # Android uses Qt 6.12.1: earlier releases abort when the window's
