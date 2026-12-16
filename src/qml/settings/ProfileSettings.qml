@@ -68,7 +68,7 @@ SettingsPane {
                         spacing: 3
                         Text {
                             width: parent.width
-                            text: qsTr("Sync with ") + pane.host
+                            text: Account.localOnly ? qsTr("Sign in to ") + pane.host : qsTr("Sync with ") + pane.host
                             color: Theme.text
                             font.family: Theme.fontSans
                             font.pixelSize: Theme.textLg
@@ -78,7 +78,8 @@ SettingsPane {
                         Text {
                             width: parent.width
                             wrapMode: Text.Wrap
-                            text: qsTr("Keep your library, progress and activity the same on every device")
+                            text: Account.localOnly ? qsTr("Sign in to participate while your library stays on this device.")
+                                : qsTr("Keep your library, progress and activity the same on every device")
                                 + (Account.customSite ? "." : qsTr(" and on the website. Everything works without an account."))
                             color: Theme.textMuted
                             font.family: Theme.fontSans
@@ -111,8 +112,9 @@ SettingsPane {
                     ScButton { text: qsTr("Share profile"); variant: "ghost"; iconName: "share-2"; onClicked: { App.copy(Account.site + "/u/" + pane.user.username); Router.toast(qsTr("Copied"), "success") } }
                 }
             }
+            AccountPrivacy {}
             SettingsGroup {
-                title: qsTr("Privacy")
+                title: qsTr("Profile visibility")
                 Repeater {
                     model: [
                         ["profileVisibility", qsTr("Who can see my profile"), ["everyone", "signed_in", "friends", "only_me"]],
@@ -203,7 +205,8 @@ SettingsPane {
             heading: qsTr("Delete your account on %1?").arg(pane.host)
             // An account made with Google has no password: its username is typed.
             readonly property bool noPassword: Account.user.hasPassword === false
-            message: qsTr("This permanently deletes your account and library.") + "\n" + (noPassword ? qsTr("Username") : qsTr("Password"))
+            message: (Account.localOnly ? qsTr("This permanently deletes your account and cloud library. Your local library stays on this device.")
+                                        : qsTr("This permanently deletes your account and library.")) + "\n" + (noPassword ? qsTr("Username") : qsTr("Password"))
             asksText: true
             secret: !noPassword
             placeholder: noPassword ? qsTr("Username") : qsTr("Password")
@@ -233,14 +236,14 @@ SettingsPane {
             Component.onCompleted: open()
             onClosed: Qt.callLater(() => signOutConfirm.active = false)
             heading: qsTr("Sign out of ") + pane.host + "?"
-            message: optionOn ? qsTr("Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.")
+            message: Account.localOnly ? qsTr("Your local library stays on this device. Nothing will be synced.") : optionOn ? qsTr("Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.")
                               : qsTr("Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.")
-            option: qsTr("Keep them on this device")
+            option: Account.localOnly ? "" : qsTr("Keep them on this device")
             onOpened: optionOn = false
             confirmText: qsTr("Sign out")
             destructive: true
             onConfirmed: {
-                if (optionOn) { Account.signOut(true); return }
+                if (Account.localOnly || optionOn) { Account.signOut(true); return }
                 pane.lastSync(Account.syncing)
             }
         }

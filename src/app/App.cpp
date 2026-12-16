@@ -220,6 +220,7 @@ const QVariantMap kDefaults{
     {"libraryMedia", "comic"},
     {"libraryCategory", "all"},
     {"libraryView", "grid"},
+    {"anonymousPosts", false},
     {"coverSize", "default"},
     {"libraryCoverSize_comic", "inherit"},
     {"libraryCoverSize_novel", "inherit"},

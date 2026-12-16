@@ -687,6 +687,8 @@ void Sync::schedule() {
 }
 
 Task *Sync::useWebDav(const QString &url, const QString &user, const QString &password) {
+    if (Database::pref(QStringLiteral("account.localOnly"), false).toBool())
+        return Task::run([]() -> QVariant { throw Error(QStringLiteral("Turn off local-only mode before starting sync.")); });
     const auto address = url.trimmed();
     auto *task = Task::run([address, user, password]() -> QVariant {
         const QUrl parsed(address);
@@ -699,6 +701,7 @@ Task *Sync::useWebDav(const QString &url, const QString &user, const QString &pa
         return QVariantMap{{"ok", true}};
     });
     task->then(this, [this, address, user, password](const QVariant &) {
+        if (Database::pref(QStringLiteral("account.localOnly"), false).toBool()) return;
         Database::setPref(QStringLiteral("sync.kind"), QStringLiteral("webdav"));
         Database::setPref(QStringLiteral("sync.location"), address);
         Database::setPref(QStringLiteral("sync.user"), user);
@@ -712,6 +715,8 @@ Task *Sync::useWebDav(const QString &url, const QString &user, const QString &pa
 }
 
 Task *Sync::useFolder(const QUrl &folder) {
+    if (Database::pref(QStringLiteral("account.localOnly"), false).toBool())
+        return Task::run([]() -> QVariant { throw Error(QStringLiteral("Turn off local-only mode before starting sync.")); });
     const auto path = folder.isLocalFile() ? folder.toLocalFile() : folder.toString();
     auto *task = Task::run([path]() -> QVariant {
         if (path.isEmpty() || !QFileInfo(path).isDir())
@@ -722,6 +727,7 @@ Task *Sync::useFolder(const QUrl &folder) {
         return QVariantMap{{"ok", true}};
     });
     task->then(this, [this, path](const QVariant &) {
+        if (Database::pref(QStringLiteral("account.localOnly"), false).toBool()) return;
         Database::setPref(QStringLiteral("sync.kind"), QStringLiteral("folder"));
         Database::setPref(QStringLiteral("sync.location"), path);
         Database::setPref(QStringLiteral("sync.user"), QString());
@@ -746,6 +752,8 @@ void Sync::stop() {
 }
 
 Task *Sync::sync() {
+    if (Database::pref(QStringLiteral("account.localOnly"), false).toBool())
+        return Task::run([]() -> QVariant { throw Error(QStringLiteral("Turn off local-only mode before starting sync.")); });
     if (m_syncing && m_task)
         return m_task;
     auto store = std::shared_ptr<Store>(currentStore());

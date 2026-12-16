@@ -422,13 +422,14 @@ int pullAnimeProgress() {
 } // namespace
 
 Account::Account(QObject *parent) : QObject(parent) {
+    m_localOnly = Database::pref(QStringLiteral("account.localOnly"), false).toBool();
     m_user = Database::pref(QStringLiteral("account.user")).toMap();
     // Closed while asking what to do with another account's library: asked again.
     if (const auto owner = Database::pref(QStringLiteral("account.dataOwner")).toString();
         signedIn() && !owner.isEmpty() && owner != ownerKey() && hasAccountData())
         m_otherData = owner.section(QLatin1Char('|'), 1);
     if (signedIn() && active() && m_otherData.isEmpty())
-        QTimer::singleShot(6000, this, [this] { sync(); });
+        QTimer::singleShot(6000, this, [this] { if (signedIn() && active() && m_otherData.isEmpty()) sync(); });
     m_continuation.setSingleShot(true);
     m_continuation.setTimerType(Qt::PreciseTimer);
     connect(&m_continuation, &QTimer::timeout, this, [this] {
@@ -460,7 +461,24 @@ Account::Account(QObject *parent) : QObject(parent) {
     });
 }
 
-bool Account::active() const { return Database::pref(QStringLiteral("sync.kind")).toString().isEmpty(); }
+void Account::setLocalOnly(bool enabled) {
+    if (enabled == m_localOnly || (enabled && !Database::pref(QStringLiteral("sync.kind")).toString().isEmpty()))
+        return;
+    m_localOnly = enabled;
+    Database::setPref(QStringLiteral("account.localOnly"), enabled);
+    if (enabled) {
+        m_soon.stop();
+        m_continuation.stop();
+        m_dirty = false;
+        if (m_syncing && m_task)
+            m_task->cancel();
+    }
+    emit changed();
+    if (!enabled && signedIn() && active() && m_otherData.isEmpty())
+        sync();
+}
+
+bool Account::active() const { return !m_localOnly && Database::pref(QStringLiteral("sync.kind")).toString().isEmpty(); }
 
 QString Account::site() const { return siteUrl(); }
 
@@ -575,7 +593,7 @@ void Account::adopt(const QVariantMap &result) {
         return;
     }
     Database::setPref(QStringLiteral("account.dataOwner"), ownerKey());
-    sync();
+    if (active()) sync();
 }
 
 Task *Account::signIn(const QString &email, const QString &password) {
@@ -855,7 +873,7 @@ void Account::signOut(bool keepData) {
     Database::setPref(QStringLiteral("account.lastSync"), 0);
     // Gone with the account: the next one starts from its own library.
     // Kept: the next account asks first (otherData).
-    if (!keepData) {
+    if (!keepData && !m_localOnly) {
         clearAccountData();
         Database::setPref(QStringLiteral("account.dataOwner"), QString());
     }
@@ -903,7 +921,7 @@ void Account::clearAccountData() {
 }
 
 void Account::keepOtherData(bool keep) {
-    if (m_otherData.isEmpty())
+    if (m_localOnly || m_otherData.isEmpty())
         return;
     m_otherData.clear();
     if (!keep)
@@ -1127,6 +1145,8 @@ QVariantMap Account::importAll(const QJsonObject &session) {
 }
 
 Task *Account::sync() {
+    if (!signedIn() || !active())
+        return Task::run([]() -> QVariant { throw Error(QStringLiteral("Account sync is off on this device.")); });
     if (m_syncing && m_task)
         return m_task;
     // Nothing of another account's library goes up before the reader says so.

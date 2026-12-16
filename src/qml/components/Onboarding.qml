@@ -1164,8 +1164,9 @@ Rectangle {
             Heading {
                 width: parent.width
                 kicker: qsTr("Optional")
-                title: Account.signedIn ? qsTr("You're signed in") : qsTr("Your library, everywhere")
-                body: Account.signedIn ? qsTr("Your library and progress sync from now on.")
+                title: Account.signedIn ? qsTr("You're signed in") : qsTr("Your account")
+                body: Account.localOnly ? qsTr("Your library and progress stay on this device. Sign in to comment and review.")
+                    : Account.signedIn ? qsTr("Your library and progress sync from now on.")
                     : qsTr("A free scancore.onl account keeps everything in step. Skip it if you like; you can sign in later in Settings.")
             }
 

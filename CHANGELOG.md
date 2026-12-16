@@ -4,6 +4,7 @@ Downloads for the current version are listed on the [releases page](https://gith
 
 ## 3.4.6 — 2026-12-16
 
+- **Privacy choices.** Sign in with a local-only library to keep SCANCORE sync off on this device. Choose Anonymous for individual comments, replies and reviews or set it as your default in Settings → Privacy. The server retains the link to your account for moderation.
 - **Larger library covers.** Choose a cover size separately for Comics, Novels and Shows. On phones, open the Library's View menu and choose Extra large covers for two covers per row. Choose Use interface size to follow the app-wide setting again.
 - **Android playback.** Rotating into fullscreen now skips layout work on hidden tabs. New timing diagnostics help distinguish rotation delays from video startup.
 

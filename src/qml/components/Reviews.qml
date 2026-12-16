@@ -28,7 +28,7 @@ Column {
     // edited rather than added to.
     readonly property var mine: {
         const name = Account.user ? Account.user.username : ""
-        return name ? items.find(r => r.user && r.user.username === name) || null : null
+        return name ? items.find(r => r.user && (r.mine ?? (!r.anonymous && r.user.username === name))) || null : null
     }
     onMineChanged: if (mine) {
         rating = mine.rating
@@ -79,7 +79,7 @@ Column {
     function save(body) {
         const input = { seriesName: thread.seriesName, mediaType: thread.mediaType, rating: rating, body: body.trim() }
         if (thread.seriesId) input.seriesId = thread.seriesId
-        saveTask = Account.request("POST", "/api/reviews", input)
+        saveTask = Account.request("POST", identity.anonymous ? "/api/reviews/anonymous" : "/api/reviews", input)
         saveTask.finished.connect(() => { Router.toast(reviews.mine ? qsTr("Review updated") : qsTr("Review saved"), "success"); reviews.refresh() })
         saveTask.failed.connect((message) => Router.toast(message, "error"))
     }
@@ -175,12 +175,20 @@ Column {
                 border.color: reviewBox.activeFocus ? Theme.alpha(Theme.accent, 0.7) : Theme.border
             }
         }
+        PostIdentity {
+            id: identity
+            width: parent.width
+            existing: reviews.mine
+            enabled: !reviews.saveTask?.loading
+            onExistingChanged: reset()
+        }
         ScButton {
             compact: true
             variant: "primary"
             text: reviews.mine ? qsTr("Update review") : qsTr("Save review")
             enabled: reviewBox.text.trim().length >= 10 && !(reviews.saveTask && reviews.saveTask.loading)
-                && !(reviews.mine && reviews.mine.rating === reviews.rating && reviews.mine.body === reviewBox.text.trim())
+                && !(reviews.mine && reviews.mine.rating === reviews.rating && reviews.mine.body === reviewBox.text.trim()
+                     && !!reviews.mine.anonymous === identity.anonymous)
             loading: !!reviews.saveTask && reviews.saveTask.loading
             onClicked: reviews.save(reviewBox.text)
         }

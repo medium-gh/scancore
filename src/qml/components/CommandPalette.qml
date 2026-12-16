@@ -85,7 +85,7 @@ Popup {
         ]
         if (Lock.enabled)
             commands.push({ icon: "lock", label: qsTr("Lock SCANCORE"), run: () => Lock.lockNow() })
-        if (Account.signedIn)
+        if (Account.signedIn && !Account.localOnly)
             commands.push({ icon: "cloud", label: qsTr("Sync with scancore.onl"), run: () => Account.sync() })
         if (!App.mobile)
             commands.push({ icon: "keyboard", label: qsTr("Keyboard shortcuts"), detail: "?", run: () => Router.shell.openShortcuts() })

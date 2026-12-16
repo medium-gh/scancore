@@ -80,7 +80,7 @@ Column {
         })
     }
 
-    function post(body, parentId) {
+    function post(body, parentId, anonymous) {
         if (!thread || !body.trim()) return null
         const input = {
             seriesName: thread.seriesName, chapterName: thread.chapterName, mediaType: thread.mediaType,
@@ -89,7 +89,7 @@ Column {
         }
         if (thread.seriesId) input.seriesId = thread.seriesId
         if (thread.unitId) input.unitId = thread.unitId
-        postTask = Account.request("POST", "/api/comments", input)
+        postTask = Account.request("POST", anonymous ? "/api/comments/anonymous" : "/api/comments", input)
         postTask.finished.connect(() => { discussion.replyTo = ""; discussion.refresh() })
         postTask.failed.connect((message) => Router.toast(message, "error"))
         return postTask
@@ -116,7 +116,7 @@ Column {
     readonly property bool ownerHere: Account.signedIn && comments.some(c => mine(c) && c.user.isOwner === true)
 
     // The reader's own comments can be edited and deleted; others' reported.
-    function mine(c) { return Account.signedIn && !!c.user && c.user.username === (Account.user.username || "") }
+    function mine(c) { return Account.signedIn && !!c.user && (c.mine ?? (!c.anonymous && c.user.username === Account.user.username)) }
     function deleted(c) { return !!c.deletedAt || c.body === "This comment has been deleted" }
     function save(c, body) {
         if (!body.trim()) return null
@@ -253,6 +253,7 @@ Column {
             onEditOfChanged: if (editOf) box.text = editOf.body
             width: parent ? parent.width : 0
             spacing: 8
+            PostIdentity { id: identity; visible: !editOf; width: parent.width; enabled: !discussion.postTask?.loading }
             TextArea {
                 id: box
                 width: parent.width
@@ -281,8 +282,8 @@ Column {
                     enabled: box.text.trim().length > 0 && !(discussion.postTask && discussion.postTask.loading)
                     loading: !!discussion.postTask && discussion.postTask.loading
                     onClicked: {
-                        const task = editOf ? discussion.save(editOf, box.text) : discussion.post(box.text, parentId)
-                        if (task && !editOf) task.finished.connect(() => box.text = "")
+                        const task = editOf ? discussion.save(editOf, box.text) : discussion.post(box.text, parentId, identity.anonymous)
+                        if (task && !editOf) task.finished.connect(() => { box.text = ""; identity.reset() })
                     }
                 }
                 ScButton {
@@ -337,15 +338,15 @@ Column {
                     height: 26
                     url: c.user.avatarUrl || ""
                     name: c.user.username || ""
-                    TapHandler { onTapped: Router.openProfile(c.user.username) }
+                    TapHandler { enabled: !c.anonymous; onTapped: Router.openProfile(c.user.username) }
                     frame: c.user.frame || ""
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: c.user.username
-                    activeFocusOnTab: true
-                    Keys.onReturnPressed: Router.openProfile(c.user.username)
-                    TapHandler { onTapped: Router.openProfile(c.user.username) }
+                    activeFocusOnTab: !c.anonymous
+                    Keys.onReturnPressed: if (!c.anonymous) Router.openProfile(c.user.username)
+                    TapHandler { enabled: !c.anonymous; onTapped: Router.openProfile(c.user.username) }
                     textFormat: Text.PlainText
                     color: Theme.text
                     font.family: Theme.fontSans

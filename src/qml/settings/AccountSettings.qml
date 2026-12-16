@@ -28,7 +28,7 @@ SettingsPane {
         return a.startsWith("/") ? Account.site + a : a
     }
     readonly property string host: String(Account.site).replace(/^https?:\/\//, "")
-    readonly property string syncLine: Account.syncing ? qsTr("Syncing…")
+    readonly property string syncLine: Account.localOnly ? qsTr("Local only") : Account.syncing ? qsTr("Syncing…")
         : Account.lastSync ? qsTr("Synced ") + App.relativeTime(Number(Account.lastSync))
         : qsTr("Not synced yet")
 
@@ -69,6 +69,8 @@ SettingsPane {
         visible: (pane.view === "scancore" || pane.view === "server") && Sync.kind !== ""
         text: qsTr("Sync is using ") + (Sync.kind === "webdav" ? "WebDAV" : qsTr("a folder")) + qsTr(" now. Stop that first to sync through an account.")
     }
+
+    AccountPrivacy { visible: Account.signedIn || Account.localOnly }
 
     // Signed in: who, when it last synced, and the actions.
     Rectangle {
@@ -127,7 +129,7 @@ SettingsPane {
                     Row {
                         spacing: 6
                         Spinner { visible: Account.syncing; size: 13; anchors.verticalCenter: parent.verticalCenter }
-                        Icon { visible: !Account.syncing; name: "cloud-check"; size: 14; color: Theme.success; anchors.verticalCenter: parent.verticalCenter }
+                        Icon { visible: !Account.syncing && !Account.localOnly; name: "cloud-check"; size: 14; color: Theme.success; anchors.verticalCenter: parent.verticalCenter }
                         Text {
                             text: pane.syncLine + " · " + pane.host
                             color: Theme.textMuted
@@ -139,6 +141,7 @@ SettingsPane {
             }
             Row {
                 id: actions
+                visible: !Account.localOnly
                 spacing: 8
                 ScButton {
                     variant: "primary"
@@ -228,7 +231,7 @@ SettingsPane {
     // ------------------------------------------------------------ files
 
     Notice {
-        visible: (pane.view === "webdav" || pane.view === "folder") && Sync.kind === "" && Account.signedIn
+        visible: (pane.view === "webdav" || pane.view === "folder") && !Account.localOnly && Sync.kind === "" && Account.signedIn
         text: qsTr("Syncing here pauses your ") + pane.host + qsTr(" account sync until you stop.")
     }
 
@@ -318,7 +321,7 @@ SettingsPane {
 
     // WebDAV: the address and sign-in.
     Rectangle {
-        visible: pane.view === "webdav" && Sync.kind !== "webdav"
+        visible: !Account.localOnly && pane.view === "webdav" && Sync.kind !== "webdav"
         width: parent.width
         height: davColumn.height + 40
         radius: Theme.radiusLg
@@ -392,7 +395,7 @@ SettingsPane {
 
     // A folder: pick it.
     Rectangle {
-        visible: pane.view === "folder" && Sync.kind !== "folder"
+        visible: !Account.localOnly && pane.view === "folder" && Sync.kind !== "folder"
         width: parent.width
         height: folderColumn.height + 40
         radius: Theme.radiusLg
@@ -443,7 +446,7 @@ SettingsPane {
 
     // Devices that synced through the account's website.
     DeviceList {
-        visible: Account.signedIn && Sync.kind === "" && devices.length > 1
+        visible: Account.signedIn && Sync.kind === "" && !Account.localOnly && devices.length > 1
             && ((pane.view === "scancore" && !Account.customSite) || (pane.view === "server" && Account.customSite))
         width: parent.width
         devices: Sync.devices

@@ -336,6 +336,8 @@ Column {
         }
     }
 
+    AccountPrivacy { visible: form.account; enabled: !form.busy }
+
     // Continue with Google, when the site offers it.
     Reveal {
         open: form.account && form.signupRules.google === true

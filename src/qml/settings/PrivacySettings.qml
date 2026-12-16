@@ -5,8 +5,10 @@ import Scancore
 SettingsPane {
     id: pane
     title: qsTr("Privacy")
-    subtitle: qsTr("Incognito mode and the app lock")
+    subtitle: qsTr("Library sync, posting identity, incognito and app lock")
     iconName: "lock"
+
+    AccountPrivacy {}
 
     SettingsGroup {
         title: qsTr("Incognito")

@@ -112,7 +112,7 @@ QVariantList Live::devices() const {
 
 bool Live::wanted() const {
     const auto *account = Account::instance();
-    return account->signedIn() && account->active() && !m_unsupported && foreground();
+    return account->signedIn() && account->active() && account->otherData().isEmpty() && !m_unsupported && foreground();
 }
 
 void Live::update() {
@@ -127,6 +127,8 @@ void Live::update() {
 void Live::disconnectStream() {
     m_retry.stop();
     m_send.stop();
+    m_pendingSeries.clear();
+    m_pendingUnit.clear();
     if (m_reply)
         m_reply->abort();
     if (m_connected || !m_devices.isEmpty()) {
@@ -222,6 +224,7 @@ void Live::readEvents() {
 }
 
 void Live::handle(const QByteArray &event, const QByteArray &data) {
+    if (!wanted()) return;
     const auto message = QJsonDocument::fromJson(data).object();
     if (event == "presence") {
         setOnline(message.value("device").toObject().toVariantMap(), message.value("online").toBool());
@@ -237,6 +240,7 @@ void Live::handle(const QByteArray &event, const QByteArray &data) {
     runInBackground([this, payload, from, handoff] {
         bool merged = false;
         try {
+            if (Database::pref(QStringLiteral("account.localOnly"), false).toBool()) return;
             merged = Sync::mergeUnit(payload);
         } catch (const Error &e) {
             qWarning().noquote() << "Live progress not merged:" << e.message();
@@ -313,12 +317,14 @@ bool Live::handoff(const QString &deviceId, const QString &seriesId) {
 }
 
 void Live::post(const QByteArray &type, const QJsonObject &data, const QString &to) {
+    if (!wanted() || !m_connected) return;
     QJsonObject body{{"from", QJsonObject::fromVariantMap(self())}, {"type", QString::fromLatin1(type)}, {"data", data}};
     if (!to.isEmpty())
         body.insert(QStringLiteral("to"), to);
     const QUrl url(Account::siteBase() + QStringLiteral("/api/app/live"));
     const auto json = QJsonDocument(body).toJson(QJsonDocument::Compact);
     runInBackground([url, json] {
+        if (Database::pref(QStringLiteral("account.localOnly"), false).toBool()) return;
         try {
             const auto response = Http::postJson(url, json, {{"Accept", "application/json"}});
             if (!response.ok())

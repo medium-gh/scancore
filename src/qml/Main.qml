@@ -1010,7 +1010,7 @@ ApplicationWindow {
     }
     Timer {
         interval: 400
-        running: Account.otherData !== "" && !otherDataAsk.visible
+        running: !Account.localOnly && Account.otherData !== "" && !otherDataAsk.visible
         onTriggered: otherDataAsk.open()
     }
     AddRepositoryDialog { id: repositorySheet }

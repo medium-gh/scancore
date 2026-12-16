@@ -20,6 +20,7 @@ class Account : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
+    Q_PROPERTY(bool localOnly READ localOnly NOTIFY changed)
     Q_PROPERTY(bool signedIn READ signedIn NOTIFY changed)
     Q_PROPERTY(QVariantMap user READ user NOTIFY changed)
     Q_PROPERTY(bool syncing READ syncing NOTIFY changed)
@@ -40,6 +41,8 @@ public:
     static QString siteBase();
     static Account *create(QQmlEngine *, QJSEngine *) { return instance(); }
 
+    bool localOnly() const { return m_localOnly; }
+    Q_INVOKABLE void setLocalOnly(bool enabled);
     bool signedIn() const { return !m_user.isEmpty(); }
     QVariantMap user() const { return m_user; }
     bool syncing() const { return m_syncing; }
@@ -124,6 +127,7 @@ private:
     static void clearAccountData();
     static bool hasAccountData();
 
+    bool m_localOnly = false;
     QVariantMap m_user;
     QString m_otherData;
     bool m_syncing = false;
