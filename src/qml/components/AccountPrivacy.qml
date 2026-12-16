@@ -3,11 +3,11 @@ import Scancore
 
 SettingsGroup {
     title: qsTr("Privacy on this device")
-    note: qsTr("These choices apply to every account on this device. Trackers and Discord have separate settings.")
+    note: qsTr("All accounts on this device. Trackers and Discord are separate.")
     SettingRow {
         title: qsTr("Local-only library")
         description: Sync.kind !== "" ? qsTr("Disconnect folder or WebDAV sync first.")
-            : qsTr("Stop syncing your library, history, progress and settings. Existing cloud copies stay online. You can still post.")
+            : qsTr("Pause sync. Existing cloud data stays online.")
         Toggle {
             Accessible.name: qsTr("Local-only library")
             enabled: Sync.kind === "" && !Sync.syncing
@@ -29,10 +29,10 @@ SettingsGroup {
         }
     }
     SettingRow {
-        title: qsTr("Post as Anonymous by default")
-        description: qsTr("Hide your name and avatar on new comments, replies and reviews. The server keeps your account linked for moderation. Existing posts stay as they are.")
+        title: qsTr("Anonymous by default")
+        description: qsTr("Hide your name on new posts. Moderators can identify you.")
         Toggle {
-            Accessible.name: qsTr("Post as Anonymous by default")
+            Accessible.name: qsTr("Anonymous by default")
             checked: App.settings.anonymousPosts === true
             onToggled: App.setSetting("anonymousPosts", checked)
         }
