@@ -153,10 +153,6 @@ Item {
         })))
         Router.toast(list.length === 1 ? qsTr("Downloading episode %1").arg(list[0].number) : qsTr("Downloading %1 episodes").arg(list.length), "info")
     }
-    // Not watched to the end and not downloaded yet.
-    function unwatched() {
-        return episodes.filter(e => !(progress[e.key] && progress[e.key].completed) && !downloadStates[e.key])
-    }
     ActionMenu { id: downloadMenu }
     // Picking episodes: a tap picks one, a long press everything between the
     // last one picked and it.
@@ -486,16 +482,16 @@ Item {
                         iconName: "download"
                         tip: qsTr("Download episodes")
                         onClicked: {
-                            const left = page.unwatched()
-                            const missing = page.episodes.filter(e => !page.downloadStates[e.key])
-                            downloadMenu.openAt(downloadButton, 0, downloadButton.height, [
+                            const batch = ReadingTools.batch(page.episodes, page.downloadStates, page.progress)
+                            const left = batch.unread, missing = batch.missing
+                            downloadMenu.openAt(downloadButton, 0, downloadButton.height, ReadingTools.retryItems(batch).concat([
                                 { text: qsTr("Next %1 unwatched").arg(Math.min(5, left.length)), icon: "download", enabled: left.length > 0, run: () => page.download(left.slice(0, 5)) },
                                 { text: qsTr("Next %1 unwatched").arg(Math.min(10, left.length)), icon: "download", enabled: left.length > 5, run: () => page.download(left.slice(0, 10)) },
                                 { text: qsTr("All %1 unwatched").arg(left.length), icon: "download", enabled: left.length > 0, run: () => page.download(left) },
                                 { text: qsTr("Everything not downloaded (%1)").arg(missing.length), icon: "download", enabled: missing.length > 0, run: () => page.download(missing) },
                                 null,
                                 { text: qsTr("Choose episodes…"), icon: "list-checks", run: () => page.startPicking() }
-                            ])
+                            ]))
                         }
                     }
                     IconButton {

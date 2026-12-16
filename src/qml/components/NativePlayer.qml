@@ -100,7 +100,15 @@ Item {
     property string seriesId: ""
     property var trackPrefs: ({})
     onSeriesIdChanged: trackPrefs = seriesId ? Library.seriesSettings(seriesId) : ({})
+    property int subtitleOffset: 0
+    function setOffset(ms) {
+        subtitleOffset = Math.max(-10000, Math.min(10000, ms))
+        player.adjustSubtitleDelay(subtitleOffset)
+    }
+    onUrlChanged: subtitleOffset = 0
+    onPlayerChanged: subtitleOffset = 0
     function selectLanguage(type, track) {
+        if (type === "sub") setOffset(0)
         player.setTrack(type, track ? track.id : 0)
         const key = type === "audio" ? "audioLanguage" : "subtitleLanguage"
         const choice = track ? (track.lang || (type === "sub" ? track.title : "") || "")
@@ -135,6 +143,7 @@ Item {
 
     signal time(real seconds, real total, string status)
     signal interacted()
+    signal manuallySeeking()
     signal key(var press)
     signal unsupported()
     signal failed(string message)
@@ -150,7 +159,7 @@ Item {
     function togglePause() { player.togglePause(); interacted() }
     // A watch party's host playing or paused.
     function setPlaying(on) { if (player.loaded && !player.ended && on === player.paused) player.togglePause() }
-    function seekBy(seconds) { player.seekBy(seconds); interacted() }
+    function seekBy(seconds) { manuallySeeking(); player.seekBy(seconds); interacted() }
     function changeVolume(delta) {
         const v = Math.max(0, Math.min(130, Math.round(player.volume + delta)))
         player.volume = v
@@ -189,6 +198,11 @@ Item {
                        choices: [{ label: qsTr("Off"), selected: !now, pick: () => root.selectLanguage("sub", null) }]
                            .concat(subs.map(t => ({ label: name(t), selected: t.selected,
                                                     pick: () => root.selectLanguage("sub", t) }))) })
+            if (now) out.push({ key: "subtitleTiming", icon: "captions", label: qsTr("Subtitle timing"),
+                value: subtitleOffset + " ms", choices: [-500, -100, 0, 100, 500].map(delta => ({
+                    label: !delta ? qsTr("Reset") : delta < 0 ? qsTr("%1 ms earlier").arg(-delta) : qsTr("%1 ms later").arg(delta),
+                    pick: () => root.setOffset(delta ? root.subtitleOffset + delta : 0)
+                })) })
         }
         const speeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
         const speedName = (v) => Math.abs(v - 1) < 0.01 ? qsTr("Normal") : v + "×"
@@ -319,7 +333,7 @@ Item {
         }
         onReleased: {
             holdTimer.stop()
-            if (gesture === "seek") player.seek(seekTo)
+            if (gesture === "seek") { root.manuallySeeking(); player.seek(seekTo) }
             if (gesture === "hold") player.speed = speedBefore
             if (gesture !== "") root.interacted()
         }
@@ -485,7 +499,7 @@ Item {
             hoverEnabled: true
             // Follows the video unless it is being dragged.
             Binding on value { when: !seekBar.pressed; value: player.position }
-            onPressedChanged: if (!pressed) player.seek(value)
+            onPressedChanged: if (!pressed) { root.manuallySeeking(); player.seek(value) }
             background: Rectangle {
                 x: seekBar.leftPadding
                 y: seekBar.topPadding + seekBar.availableHeight / 2 - height / 2

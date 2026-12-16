@@ -30,6 +30,7 @@
 #include <QLocale>
 #include <QMimeDatabase>
 #include <QMutex>
+#include <QNetworkInformation>
 #include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -179,6 +180,8 @@ void writeJson(const QString &path, const QJsonDocument &doc) {
 
 } // namespace
 
+static bool suitableNetwork(bool restricted);
+
 Downloads::Downloads(QObject *parent) : QObject(parent) {
     m_throttle.setSingleShot(true);
     m_throttle.setInterval(250);
@@ -186,11 +189,18 @@ Downloads::Downloads(QObject *parent) : QObject(parent) {
         ++m_revision;
         emit changed();
     });
-    // Anything interrupted by the last exit starts again.
-    QTimer::singleShot(1500, this, [this] {
-        Database::exec(QStringLiteral("UPDATE downloads SET status = 'queued' WHERE status = 'running'"));
-        pump();
-    });
+    // Device-local policy, independent of library checks.
+    m_paused = Database::pref("queue.paused").toBool();
+    m_unmetered = Database::pref("queue.unmetered").toBool();
+    if (auto *net = QNetworkInformation::instance()) {
+        connect(net, &QNetworkInformation::isMeteredChanged, this, &Downloads::updatePolicy);
+        connect(net, &QNetworkInformation::transportMediumChanged, this, &Downloads::updatePolicy);
+        connect(net, &QNetworkInformation::reachabilityChanged, this, &Downloads::updatePolicy);
+    }
+    // Recover before new jobs can enter the pump.
+    Database::exec(QStringLiteral("UPDATE downloads SET status = 'queued' WHERE status = 'running'"));
+    m_waiting = !suitableNetwork(m_unmetered);
+    QTimer::singleShot(1500, this, &Downloads::updatePolicy);
     // What Mihon downloaded since the last start (it may still be in use).
     QTimer::singleShot(20000, this, [this] {
         if (!local::folders().isEmpty() || linkedCount() > 0)
@@ -245,12 +255,12 @@ bool Downloads::queue(const QVariantMap &series, const QVariantList &units) {
                     VALUES(?, ?, ?, ?, 'queued', ?, ?)
                     ON CONFLICT(series_id, unit_key) DO UPDATE SET
                         status = CASE WHEN downloads.status IN ('done','running') THEN downloads.status ELSE 'queued' END, error = NULL,
-                        extra = COALESCE(excluded.extra, downloads.extra)
+                        extra = COALESCE(excluded.extra, NULLIF(downloads.extra, 'ahead'))
                 )"),
                                 {seriesId, u.value(QStringLiteral("key")).toString(), u.value(QStringLiteral("title")).toString(),
                                  u.value(QStringLiteral("url")).toString(), Database::now(),
                                  // Anime: where the episode's video comes from.
-                                 u.contains(QStringLiteral("download"))
+                                 u.value("ahead").toBool() ? QVariant(QStringLiteral("ahead")) : u.contains(QStringLiteral("download"))
                                      ? QVariant(QString::fromUtf8(QJsonDocument::fromVariant(u.value(QStringLiteral("download"))).toJson(QJsonDocument::Compact)))
                                      : QVariant()});
             }
@@ -262,7 +272,58 @@ bool Downloads::queue(const QVariantMap &series, const QVariantList &units) {
     return true;
 }
 
+static bool suitableNetwork(bool restricted) {
+    using Net = QNetworkInformation;
+    const auto *net = Net::instance();
+    if (!net) return !restricted;
+    if (net->reachability() == Net::Reachability::Disconnected) return false;
+    if (!restricted) return true;
+    const auto medium = net->transportMedium();
+    return !net->isMetered() && (medium == Net::TransportMedium::WiFi || medium == Net::TransportMedium::Ethernet);
+}
+
+void Downloads::setPaused(bool value) {
+    Database::setPref("queue.paused", value);
+    m_paused = value;
+    updatePolicy();
+}
+
+void Downloads::setUnmetered(bool value) {
+    Database::setPref("queue.unmetered", value);
+    m_unmetered = value;
+    updatePolicy();
+}
+
+int Downloads::aheadLimit(const QString &id) const {
+    return Database::pref("queue.limit." + id).toInt();
+}
+
+void Downloads::setAheadLimit(const QString &id, int limit) {
+    if (id.isEmpty()) return;
+    Database::setPref("queue.limit." + id, limit == 10 || limit == 25 ? limit : 0);
+    notify();
+}
+
+bool Downloads::allowAhead(const QString &id) const {
+    const auto limit = aheadLimit(id);
+    return limit > 0 && !paused() && suitableNetwork(true);
+}
+
+void Downloads::updatePolicy() {
+    m_waiting = !suitableNetwork(m_unmetered);
+    if (m_paused || m_waiting) {
+        for (const auto &flag : std::as_const(m_flags)) *flag = true;
+    } else if (!suitableNetwork(true)) {
+        for (int id : std::as_const(m_ahead)) *m_flags.value(id) = true;
+        pump();
+    } else {
+        pump();
+    }
+    emit policyChanged();
+}
+
 void Downloads::pump() {
+    if (m_paused || m_waiting || !suitableNetwork(m_unmetered)) return;
     while (m_running.size() < kConcurrent) {
         QVariantList exclude;
         QStringList marks;
@@ -275,16 +336,18 @@ void Downloads::pump() {
                                                                   "WHERE status = 'running' AND series_id LIKE 'novel:%'"))
                                       .toInt() > 0;
         const auto sql = QStringLiteral("SELECT d.*, s.title AS series_title FROM downloads d "
-                                        "LEFT JOIN series s ON s.id = d.series_id WHERE d.status = 'queued'%1%2 "
+                                        "LEFT JOIN series s ON s.id = d.series_id WHERE d.status = 'queued'%1%2%3 "
                                         "AND NOT EXISTS (SELECT 1 FROM downloads r JOIN series rs ON rs.id = r.series_id "
                                         "WHERE r.status = 'running' AND rs.source = s.source AND rs.media = s.media) "
                                         "ORDER BY d.priority DESC, d.created_at, d.id LIMIT 1")
                              .arg(marks.isEmpty() ? QString() : QStringLiteral(" AND d.id NOT IN (%1)").arg(marks.join(',')),
-                                  novelRunning ? QStringLiteral(" AND d.series_id NOT LIKE 'novel:%'") : QString());
+                                  novelRunning ? QStringLiteral(" AND d.series_id NOT LIKE 'novel:%'") : QString(),
+                                  suitableNetwork(true) ? QString() : QStringLiteral(" AND COALESCE(d.extra,'') <> 'ahead'"));
         const auto row = Database::one(sql, exclude);
         if (row.isEmpty())
             return;
         const int id = row.value(QStringLiteral("id")).toInt();
+        if (row.value("extra") == "ahead") m_ahead.insert(id);
         m_running.insert(id);
         const auto flag = std::make_shared<std::atomic_bool>(false);
         m_flags.insert(id, flag);
@@ -325,6 +388,26 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
             for (int i = 0; i < panels.size(); ++i) {
                 if (CancelScope::cancelled())
                     throw Error(QStringLiteral("Cancelled"), 499);
+                // Keep only a hash of the source URL, never its query string.
+                const auto token = QCryptographicHash::hash(panels[i].url.toUtf8(), QCryptographicHash::Sha256).toHex();
+                const auto checkpoint = folder + QStringLiteral("/.page-%1").arg(i);
+                QFile saved(checkpoint);
+                if (saved.open(QIODevice::ReadOnly)) {
+                    const auto record = QJsonDocument::fromJson(saved.read(1024)).object();
+                    saved.close();
+                    const auto previous = record.value("file").toString();
+                    if (record.value("url").toString() == QString::fromLatin1(token) &&
+                        previous.startsWith(QStringLiteral("%1.").arg(i + 1, 4, 10, QLatin1Char('0'))) &&
+                        QFileInfo(previous).fileName() == previous) {
+                        QFile page(folder + '/' + previous);
+                        if (page.open(QIODevice::ReadOnly) && page.size() > 0 && page.size() <= 40 * 1024 * 1024 &&
+                            record.value("digest").toString() == QString::fromLatin1(QCryptographicHash::hash(page.readAll(), QCryptographicHash::Sha256).toHex())) {
+                            index.append(QJsonObject{{"file", previous}, {"width", panels[i].width}, {"height", panels[i].height}});
+                            Database::exec(QStringLiteral("UPDATE downloads SET done = ? WHERE id = ?"), {i + 1, id});
+                            continue;
+                        }
+                    }
+                }
                 const auto referer = source->imageReferer();
                 Response response;
                 // Extension pages ("extimage:") and images an extension
@@ -369,6 +452,8 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                 QSaveFile file(folder + QLatin1Char('/') + name);
                 if (!file.open(QIODevice::WriteOnly) || file.write(response.body) != response.body.size() || !file.commit())
                     throw Error(QStringLiteral("Could not write to the downloads folder."));
+                writeJson(checkpoint, QJsonDocument(QJsonObject{{"file", name}, {"url", QString::fromLatin1(token)},
+                    {"digest", QString::fromLatin1(QCryptographicHash::hash(response.body, QCryptographicHash::Sha256).toHex())}}));
                 index.append(QJsonObject{{"file", name}, {"width", panels[i].width}, {"height", panels[i].height}});
                 Database::exec(QStringLiteral("UPDATE downloads SET done = ? WHERE id = ?"), {i + 1, id});
                 QMetaObject::invokeMethod(this, [this] { notify(); });
@@ -380,6 +465,8 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                     QMetaObject::invokeMethod(this, [this] { notify(); });
                 });
             writeJson(folder + QStringLiteral("/index.json"), QJsonDocument(QJsonObject{{"panels", index}}));
+            for (int i = 0; i < panels.size(); ++i)
+                QFile::remove(folder + QStringLiteral("/.page-%1").arg(i));
         } else if (seriesId.startsWith(QLatin1String("anime:"))) {
             const auto from = QJsonDocument::fromJson(row.value(QStringLiteral("extra")).toByteArray()).object();
             if (from.value("source").toString().isEmpty())
@@ -457,18 +544,23 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
     } catch (const std::exception &e) {
         error = QString::fromUtf8(e.what());
     }
-    Database::exec(QStringLiteral("UPDATE downloads SET status = ?, error = ?, path = ? WHERE id = ?"),
+    if (!*flag || error.isEmpty())
+        Database::exec(QStringLiteral("UPDATE downloads SET status = ?, error = ?, path = ? WHERE id = ?"),
                    {error.isEmpty() ? QStringLiteral("done") : QStringLiteral("failed"),
                     error.isEmpty() ? QVariant() : QVariant(error), folder, id});
     const auto title = QStringLiteral("%1 · %2").arg(row.value(QStringLiteral("series_title")).toString(),
                                                       row.value(QStringLiteral("unit_title")).toString());
     QMetaObject::invokeMethod(this, [this, id, title, ok = error.isEmpty(), flag, folder] {
         m_running.remove(id);
+        m_ahead.remove(id);
         m_flags.remove(id);
         // Removed while it ran: what it had written goes too.
-        if (*flag) {
+        if (m_removing.remove(id)) {
             QDir(folder).removeRecursively();
             Database::exec(QStringLiteral("DELETE FROM downloads WHERE id = ?"), {id});
+        } else if (*flag && !ok) {
+            // A policy hold preserves partial files and restarts only interrupted work.
+            Database::exec(QStringLiteral("UPDATE downloads SET status='queued', error=NULL WHERE id=?"), {id});
         }
         notify();
         if (ok && !*flag)
@@ -552,10 +644,10 @@ void Downloads::unlinkSeries(const QString &seriesId) {
 QVariantMap Downloads::states(const QString &seriesId) const {
     QVariantMap out;
     for (const auto &value : Database::query(
-             QStringLiteral("SELECT unit_key, status, done, total FROM downloads WHERE series_id = ?"), {seriesId})) {
+             QStringLiteral("SELECT id, unit_key, status, done, total FROM downloads WHERE series_id = ?"), {seriesId})) {
         const auto row = value.toMap();
         out.insert(row.value(QStringLiteral("unit_key")).toString(),
-                   QVariantMap{{"status", row.value(QStringLiteral("status"))},
+                   QVariantMap{{"id", row.value(QStringLiteral("id"))}, {"status", row.value(QStringLiteral("status"))},
                                {"done", row.value(QStringLiteral("done"))},
                                {"total", row.value(QStringLiteral("total"))}});
     }
@@ -579,6 +671,7 @@ void Downloads::remove(int id) {
     }
     // Running: it stops, then goes (see runJob).
     if (m_running.contains(id)) {
+        m_removing.insert(id);
         if (const auto flag = m_flags.value(id))
             *flag = true;
         return;

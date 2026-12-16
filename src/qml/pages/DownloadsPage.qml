@@ -142,6 +142,25 @@ Item {
                     ScButton { visible: !App.mobile; text: qsTr("Open folder"); iconName: "folder-open"; onClicked: App.openFolder(Downloads.folder()) }
                 }
             }
+            Flow {
+                width: parent.width
+                spacing: 8
+                ScButton {
+                    text: Downloads.paused ? qsTr("Resume queue") : qsTr("Pause queue")
+                    variant: "ghost"
+                    onClicked: Downloads.paused = !Downloads.paused
+                }
+                ScButton {
+                    text: Downloads.unmetered ? qsTr("Wi-Fi or Ethernet") : qsTr("Any network")
+                    variant: "ghost"
+                    onClicked: Downloads.unmetered = !Downloads.unmetered
+                }
+            }
+            Text {
+                visible: Downloads.waiting && !Downloads.paused
+                text: Downloads.unmetered ? qsTr("Waiting for unmetered Wi-Fi or Ethernet") : qsTr("Waiting for network")
+                color: Theme.textMuted
+            }
             // Android pauses downloads soon after the app leaves the screen
             // while battery optimisation is on.
             Rectangle {

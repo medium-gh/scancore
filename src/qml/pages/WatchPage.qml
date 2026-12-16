@@ -131,22 +131,54 @@ Rectangle {
     }
 
     // A video's own chapters, else AniSkip's.
-    readonly property var skips: currentVideo.skips && currentVideo.skips.length ? currentVideo.skips
+    readonly property var rawSkips: currentVideo.skips && currentVideo.skips.length ? currentVideo.skips
                                : skipTask && skipTask.ok ? skipTask.result : []
+    readonly property var skips: ReadingTools.segments(rawSkips, duration)
+    property var consumed: ({})
+    property real beforeSkip: 0
+    property real afterSkip: 0
+    property int manualIntro: 0
+    Timer { id: undoSkip; interval: 6000 }
+    function resetSkips() {
+        undoSkip.stop()
+        consumed = ({})
+    }
+    onPlaybackGenerationChanged: resetSkips()
+    onCastingChanged: undoSkip.stop()
+    onFollowingChanged: undoSkip.stop()
+    Timer { id: manualSeek; interval: 1500 }
+    function skipTo(target) {
+        if (!player.item || casting || target > duration || target <= position) return
+        beforeSkip = position
+        afterSkip = target
+        undoSkip.restart()
+        player.seek(target)
+    }
+    function pressSkip() {
+        if (undoSkip.running) {
+            undoSkip.stop()
+            nextCountdown.stop()
+            ended = false
+            player.seek(beforeSkip)
+        } else if (activeSkip) {
+            consumed = Object.assign({}, consumed, { [activeSkip.id]: true })
+            skipTo(activeSkip.end)
+        }
+    }
     readonly property var activeSkip: {
         for (const s of skips)
             if (position >= s.start && position < s.end - 1) return s
         return null
     }
-    readonly property string skipLabel: activeSkip ? (activeSkip.type.indexOf("ed") >= 0 ? qsTr("Skip ending") : activeSkip.type === "recap" ? qsTr("Skip recap") : qsTr("Skip intro")) : ""
+    readonly property string skipLabel: undoSkip.running ? qsTr("Undo skip") : activeSkip ? (activeSkip.type.endsWith("ed") ? qsTr("Skip ending") : activeSkip.type === "recap" ? qsTr("Skip recap") : qsTr("Skip intro")) : ""
     // Settings → Anime: intros and recaps, and endings, can each be skipped
     // without asking; the Skip button is for the rest.
     function skipsItself(s) {
-        if (!s) return false
+        if (!nativeStream || !s || !s.safe || s.end >= duration - 1 || consumed[s.id] || following || casting) return false
         if (s.type === "ed" || s.type === "mixed-ed") return App.settings.autoSkipEndings === true
         return App.settings.autoSkip === true
     }
-    readonly property bool showSkip: activeSkip !== null && !skipsItself(activeSkip)
+    readonly property bool showSkip: !casting && !following && (undoSkip.running || (activeSkip !== null && !skipsItself(activeSkip)))
     readonly property string mediaKind: media.mediaKind || (media.extra || {}).mediaKind || ""
     readonly property bool film: mediaKind === "movie" || media.single === true || (media.extra || {}).single === true
     readonly property bool publishAnimeActivity: mediaKind !== "movie" && mediaKind !== "series"
@@ -528,6 +560,7 @@ Rectangle {
                   position > 5 ? position : resumeAt)
     }
     onCurrentUrlChanged: {
+        undoSkip.stop()
         if (castDevice && currentUrl) castCurrent()
         if (panel.opened) fillPanel()
     }
@@ -602,11 +635,18 @@ Rectangle {
         // Moving forward: the episode is playing, which counts as watching
         // time on the Activity page.
         if (publishAnimeActivity && seconds > position && seconds - position < 5) Activity.playing()
+        const jumped = Math.abs(seconds - position) > 4
+        if (undoSkip.running && jumped && Math.abs(seconds - afterSkip) > 3) undoSkip.stop()
         position = seconds
         saveProgress(false)
         reportParty()
-        if (skipsItself(activeSkip))
-            player.seek(activeSkip.end)
+        if (skipsItself(activeSkip)) {
+            // A manual seek or resume inside a marker is an explicit request to stay.
+            const segment = activeSkip
+            consumed = Object.assign({}, consumed, { [segment.id]: true })
+            if (!jumped && !manualSeek.running && !undoSkip.running && seconds - segment.start <= 3 && status !== "Paused")
+                skipTo(segment.end)
+        }
         if ((status === "Ended" || (total > 0 && seconds >= total - 1)) && !ended) {
             ended = true
             saveProgress(true)
@@ -691,6 +731,14 @@ Rectangle {
     onIndexChanged: if (panel.opened) fillPanel()
     function fillPanel() {
         const sections = nativeStream && player.item && player.item.settingsSections ? player.item.settingsSections() : []
+        if (!casting && !following && !skips.length && duration > 0 && series.id && !film) {
+            const seconds = manualIntro || Number(Library.seriesSettings(series.id).introJump) || 90
+            sections.push({ key: "intro", icon: "skip-forward", label: qsTr("Intro jump"), value: seconds + " s",
+                choices: [30, 60, 85, 90, 95, 120].map(n => ({ label: n + " s", selected: n === seconds, pick: () => {
+                    manualIntro = n
+                    if (!App.settings.incognito) Library.setSeriesSetting(series.id, "introJump", n)
+                } })) })
+        }
         if (streams.length > 1)
             sections.push({ key: "server", icon: "server", label: qsTr("Server"), value: (streams.find(s => isCurrent(s)) || { quality: "" }).quality, stay: false,
                             choices: streams.map(s => ({ label: s.quality, selected: isCurrent(s), pick: () => pickServer(s) })) })
@@ -701,6 +749,11 @@ Rectangle {
         const actions = []
         if (!fromSource && (hasSources || nativeStream))
             actions.push({ icon: "server", label: qsTr("Watch from…"), run: () => watchFrom.start(media, false) })
+        if (sections.some(s => s.key === "intro")) {
+            const jump = manualIntro || Number(Library.seriesSettings(series.id).introJump) || 90
+            if (position + jump < duration)
+                actions.push({ icon: "skip-forward", label: qsTr("Jump ahead %1 s").arg(jump), run: () => skipTo(position + jump) })
+        }
         for (const item of moreItems())
             actions.push({ icon: item.icon, label: item.text, enabled: item.enabled, run: item.run })
         panel.sections = sections
@@ -786,7 +839,7 @@ Rectangle {
             Router.shell.moveFocus(dirs[event.key], watch)
             event.accepted = true
         } else if (event.key === Qt.Key_Select || event.key === Qt.Key_Enter || event.key === Qt.Key_Return) {
-            event.accepted = Router.shell.pressFocus()
+            event.accepted = event.isAutoRepeat || Router.shell.pressFocus()
         }
     }
     onRemoteOnControlChanged: if (remoteOnControl) wake()
@@ -796,8 +849,8 @@ Rectangle {
         enabled: App.tv && watch.visible
         function onActiveFocusItemChanged() { if (watch.remoteOnControl) watch.wake() }
     }
-    Shortcut { sequences: ["Return", "Enter", "Select"]; enabled: watch.remoteOnVideo; onActivated: watch.remotePause() }
-    Shortcut { sequences: ["Media Play", "Media Pause", "Toggle Media Play/Pause"]; enabled: App.tv && watch.visible && !!player.item; onActivated: watch.remotePause() }
+    Shortcut { sequences: ["Return", "Enter", "Select"]; autoRepeat: false; enabled: watch.remoteOnVideo; onActivated: watch.remotePause() }
+    Shortcut { sequences: ["Media Play", "Media Pause", "Toggle Media Play/Pause"]; autoRepeat: false; enabled: App.tv && watch.visible && !!player.item; onActivated: watch.remotePause() }
     Shortcut { sequences: ["Right"]; enabled: watch.remoteOnVideo; onActivated: watch.remoteSeek(10) }
     Shortcut { sequences: ["Left"]; enabled: watch.remoteOnVideo; onActivated: watch.remoteSeek(-10) }
     Shortcut { sequences: ["Media Fast Forward"]; enabled: App.tv && watch.visible && !!player.item; onActivated: watch.remoteSeek(30) }
@@ -884,6 +937,7 @@ Rectangle {
                 ignoreUnknownSignals: true
                 function onTime(seconds, total, status) { watch.onPlayerTime(seconds, total, status) }
                 // NativePlayer's controls in use (web players' taps are theirs).
+                function onManuallySeeking() { undoSkip.stop(); manualSeek.restart() }
                 function onInteracted() { watch.wake() }
                 function onKey(press) { watch.pageKey(press) }
                 function onUnsupported() { watch.unsupported = true }
@@ -1020,7 +1074,7 @@ Rectangle {
             variant: "primary"
             iconName: "skip-forward"
             text: watch.skipLabel
-            onClicked: player.seek(watch.activeSkip.end)
+            onClicked: watch.pressSkip()
         }
 
         Rectangle {
@@ -1140,7 +1194,7 @@ Rectangle {
                 variant: "primary"
                 iconName: "skip-forward"
                 text: watch.skipLabel
-                onClicked: player.seek(watch.activeSkip.end)
+                onClicked: watch.pressSkip()
             }
             ScButton {
                 id: nextNow
@@ -1351,7 +1405,7 @@ Rectangle {
                 }
                 Text {
                     width: parent.width
-                    text: row.modelData.title
+                    text: row.modelData.title || ""
                     color: "#8b8b93"
                     font.family: Theme.fontSans
                     font.pixelSize: Theme.textXs + 1
@@ -1495,7 +1549,7 @@ Rectangle {
                     compact: true
                     iconName: "skip-forward"
                     text: watch.skipLabel
-                    onClicked: player.seek(watch.activeSkip.end)
+                    onClicked: watch.pressSkip()
                 }
                 ScButton {
                     visible: nextCountdown.running
@@ -1595,7 +1649,7 @@ Rectangle {
                 variant: "primary"
                 iconName: "skip-forward"
                 text: watch.skipLabel
-                onClicked: player.seek(watch.activeSkip.end)
+                onClicked: watch.pressSkip()
             }
             ScButton {
                 visible: !top.overVideo && nextCountdown.running
@@ -1656,7 +1710,10 @@ Rectangle {
     PlayerPanel {
         id: panel
         parent: watch.phone ? watch : stage
-        onOpenedChanged: if (!opened) watch.wake()
+        onOpenedChanged: if (!opened) {
+            watch.wake()
+            if (App.tv && activeFocus && watch.visible) watch.remoteToVideo()
+        }
     }
 
     CommentsPanel {

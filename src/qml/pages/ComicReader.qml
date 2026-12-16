@@ -726,6 +726,7 @@ Rectangle {
     // ------------------------------------------------------------ progress
 
     property real lastSaved: 0
+    property string aheadChecked: ""
     function saveProgress(force) {
         if (!series.id || !unit.key || panels.length === 0) return
         const now = Date.now()
@@ -736,6 +737,10 @@ Rectangle {
         // screen, and Continue went on to the next chapter.
         const strip = reader.mode === "strip"
         const percent = finished ? 1 : Math.min(0.97, (currentPanel + (strip ? stripPartial : 1)) / panels.length)
+        if (percent >= 0.7 && aheadChecked !== unit.key) {
+            aheadChecked = unit.key
+            ReadingTools.ahead(series, chapters, index)
+        }
         Library.recordProgress(series, unit, strip ? { type: reader.mode, panel: currentPanel, offset: stripPartial } : { type: reader.mode, panel: currentPanel },
                                percent, finished)
     }

@@ -133,6 +133,7 @@ public:
     Q_INVOKABLE void seek(double seconds);
     Q_INVOKABLE void seekBy(double seconds);
     Q_INVOKABLE void togglePause();
+    Q_INVOKABLE void adjustSubtitleDelay(int milliseconds);
     // Picks a track of a type ("audio", "sub", "video"); id 0 turns
     // subtitles off.
     Q_INVOKABLE void setTrack(const QString &type, int id);

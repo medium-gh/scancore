@@ -122,6 +122,7 @@ Ebook readFb2(const QByteArray &raw, bool metaOnly) {
     // The body: chapters, one per section that has text of its own.
     // Later bodies (footnotes, comments) are one chapter each.
     bool inBody = false, bodySeen = false, inNotes = false;
+    QStringList noteStack;
     int titleDepth = 0;
     EbookChapter chapter;
     bool chapterHasText = false;
@@ -177,7 +178,10 @@ Ebook readFb2(const QByteArray &raw, bool metaOnly) {
                     // A section with text of its own before this one: that
                     // text is a chapter. Titles with no text after them (the
                     // book's, a part's) are left out.
-                    if (!inNotes) {
+                    if (inNotes) {
+                        const auto id = xml.attributes().value(QStringLiteral("id")).toString();
+                        noteStack.append(id);
+                    } else {
                         if (chapterHasText)
                             flush();
                         else
@@ -206,6 +210,8 @@ Ebook readFb2(const QByteArray &raw, bool metaOnly) {
                     start(QStringLiteral("<div>"), QStringLiteral("</div>"));
                 } else if (name == QLatin1String("empty-line")) {
                     put(QStringLiteral("<br>"));
+                } else if (!inNotes && name == QLatin1String("a") && hrefOf(xml.attributes()).startsWith('#')) {
+                    start(QStringLiteral("<a href=\"%1\">").arg(esc(hrefOf(xml.attributes()))), QStringLiteral("</a>"));
                 } else if (name == QLatin1String("emphasis")) {
                     start(QStringLiteral("<i>"), QStringLiteral("</i>"));
                 } else if (name == QLatin1String("strong")) {
@@ -229,6 +235,9 @@ Ebook readFb2(const QByteArray &raw, bool metaOnly) {
                 inAnnotation = false;
             } else if (name == QLatin1String("body")) {
                 inBody = false;
+                noteStack.clear();
+            } else if (inNotes && name == QLatin1String("section") && !noteStack.isEmpty()) {
+                noteStack.removeLast();
             } else if (inBody && name != QLatin1String("section") && name != QLatin1String("empty-line")) {
                 if (name == QLatin1String("title")) {
                     --titleDepth;
@@ -240,6 +249,10 @@ Ebook readFb2(const QByteArray &raw, bool metaOnly) {
             }
         } else if (xml.isCharacters() && inBody && !xml.isWhitespace()) {
             const auto text = xml.text().toString();
+            if (!noteStack.isEmpty() && !noteStack.last().isEmpty()) {
+                auto &note = book.notes[noteStack.last()];
+                if (note.size() < 4096) note += QLatin1Char(' ') + text.left(4096 - note.size());
+            }
             put(esc(text));
             if (titleDepth && !inNotes)
                 titleText += text;

@@ -10,6 +10,7 @@ Item {
     property string filter: ""
     property var task: Library.entries("", true)
     property var checkTask: null
+    property var skipped: []
     // Select: pick several series to move, list or remove together.
     property bool selecting: false
     property var selection: ({})
@@ -156,6 +157,7 @@ Item {
     Connections {
         target: page.checkTask
         function onFinished(result) {
+            page.skipped = result.skipped || []
             Router.toast(result.newUnits > 0 ? result.newUnits + qsTr(" new chapters found") : qsTr("Everything is up to date"),
                          result.newUnits > 0 ? "success" : "info")
         }
@@ -338,8 +340,20 @@ Item {
                 }
             }
 
-            // Sources that stopped answering, or series saved twice. Hidden
-            // with its ×, it stays away until there are more of them.
+            Flow {
+                x: Theme.gutter
+                width: parent.width - 2 * x
+                visible: !page.songs
+                ScButton { text: qsTr("Notes"); variant: "ghost"; onClicked: Router.shell.push("pages/ReadingIndex.qml", {}) }
+                ScButton { text: qsTr("Library health"); variant: "ghost"; onClicked: Router.openLibraryCare() }
+                ScButton {
+                    visible: page.skipped.length > 0
+                    text: qsTr("%1 skipped").arg(page.skipped.length)
+                    variant: "ghost"
+                    onClicked: Router.shell.push("pages/ReadingIndex.qml", { skipped: page.skipped })
+                }
+            }
+            // Dismissed source warnings stay away until there are more of them.
             Rectangle {
                 id: careBanner
                 visible: Upkeep.attention > Number(App.settings.libraryCareHiddenAt || 0)

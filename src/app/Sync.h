@@ -59,6 +59,8 @@ public:
     Q_INVOKABLE void stop();
     // {merged, devices}. While a sync runs, returns that one.
     Q_INVOKABLE sc::Task *sync();
+    Q_INVOKABLE QVariantList positionChoices() const;
+    Q_INVOKABLE bool choosePosition(const QString &token, bool previous);
 
     // One place that holds the snapshots: a name ("<device>.json") and a
     // version tag for each, so unchanged ones are not read again.

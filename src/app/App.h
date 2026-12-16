@@ -228,6 +228,10 @@ public:
     Q_INVOKABLE sc::Task *refreshSources();
     Q_INVOKABLE sc::Task *cacheSize();
     Q_INVOKABLE void clearCache();
+    Q_INVOKABLE sc::Task *saveRecovery();
+    Q_INVOKABLE QVariantList recoveryFiles() const;
+    Q_INVOKABLE void configureRecovery(const QUrl &folder, bool enabled);
+    Q_INVOKABLE bool recoveryEnabled() const;
     Q_INVOKABLE sc::Task *exportBackup(const QUrl &file);
     Q_INVOKABLE sc::Task *importBackup(const QUrl &file, bool previewOnly = false);
 
@@ -266,6 +270,8 @@ private:
     void scheduleLibraryCheck();
 
     QVariantMap m_settings;
+    void checkRecovery();
+    bool m_savingRecovery = false;
     QTimer m_libraryTimer;
     bool m_batteryRestricted = false;
     bool m_keyboardVisible = false;

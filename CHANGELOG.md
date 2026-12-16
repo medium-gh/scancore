@@ -2,6 +2,16 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.4.7-beta.1 — 2026-12-17
+
+Test download controls, reading recovery and playback changes with a spare library. [Safe testing checklist](https://github.com/medium-gh/scancore/blob/v3.4.7-beta.1/docs/testing-3.4.7-beta.md)
+
+- **Reading.** Search local notes and bookmarks, link saved editions, retry novel chapters and open supported local footnotes. Marking other translations read is now opt-in per series.
+- **Downloads.** Pause the queue, restrict transfers to unmetered Wi-Fi or Ethernet, retry failed jobs and optionally keep two chapters ahead within a series limit.
+- **Playback.** Undo a skip, adjust native subtitle timing and choose a manual jump for episodes without markers.
+- **Library.** Save searches, see skipped updates and review possible offline gaps or displaced snapshot positions. Optional daily copies keep three validated snapshots while the app runs.
+- **Restore warning.** A restore replaces the profile database at restart. Daily copies omit settings, sign-ins, media and some temporary links. Keep a separate full export and copies of your files.
+
 ## 3.4.6 — 2026-12-16
 
 - **Privacy choices.** Sign in with a local-only library to keep SCANCORE sync off on this device. Choose Anonymous for individual comments, replies and reviews or set it as your default in Settings → Privacy. The server retains the link to your account for moderation.

@@ -41,6 +41,7 @@
 #include <QScopeGuard>
 #include <QSqlDatabase>
 #include <QSqlQuery>
+#include <QCryptographicHash>
 #include <QTemporaryDir>
 #include <QFileInfo>
 #include <QUuid>
@@ -160,6 +161,7 @@ const QVariantMap kDefaults{
     {"playerDoubleTapSeek", true},
     {"playerHoldSpeed", true},
     {"autoSkip", false},
+    {"autoSkipEndings", false},
     // What plays first: a picture height (0 for the best) and the audio
     // (VideoPrefs.languages: "" for the source's choice, "ja", "en", …).
     {"animeQuality", 0},
@@ -257,6 +259,8 @@ const QVariantMap kDefaults{
     {"comicSearch", "catalogue"},
     {"novelSearch", "catalogue"},
     {"animeSearch", "catalogue"},
+    {"pinnedComicQueries", QVariantList()},
+    {"pinnedNovelQueries", QVariantList()},
     {"comicSearchPicks", QVariantList()},
     {"novelSearchPicks", QVariantList()},
     {"animeSearchPicks", QVariantList()},
@@ -1008,6 +1012,142 @@ Task *App::prepareDocument(const QUrl &url) const {
     });
 }
 
+namespace {
+QString recoveryKey() {
+    const auto owner = Database::pref("account.dataOwner").toString();
+    return QStringLiteral("recovery.") + QString::fromLatin1(QCryptographicHash::hash(
+        (Database::path() + QChar(0) + owner).toUtf8(), QCryptographicHash::Sha256).toHex().left(20));
+}
+
+QDir recoveryDirectory(const QString &key) {
+    const auto folder = Database::pref(key + ".folder").toString();
+    return QDir(folder.isEmpty() ? QFileInfo(Database::path()).absolutePath() + "/recovery" : folder);
+}
+
+bool recoveryName(const QString &file) {
+    static const QRegularExpression pattern(QStringLiteral(R"(^recovery[.][0-9a-f]{20}-[0-9]{8}-[0-9]{9}[.]scancore$)"));
+    return pattern.match(file).hasMatch();
+}
+
+// Copy only reading data. Construct an empty schema rather than writing a
+// whole database (including credentials) into the user's chosen directory.
+void writeRecovery(const QString &path) {
+    const auto name = QUuid::createUuid().toString();
+    const auto cleanup = qScopeGuard([&] { QSqlDatabase::removeDatabase(name); });
+    auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name);
+    db.setDatabaseName(path);
+    if (!db.open()) throw Error(QStringLiteral("Could not create a recovery copy."));
+    QSqlQuery query(db);
+    auto execute = [&](const QString &sql) {
+        if (!query.exec(sql)) throw Error(QStringLiteral("Could not copy library data."));
+    };
+    query.prepare(QStringLiteral("ATTACH DATABASE ? AS original"));
+    query.addBindValue(Database::path());
+    if (!query.exec()) throw Error(QStringLiteral("Could not read the library."));
+    execute(QStringLiteral("PRAGMA trusted_schema=OFF"));
+    execute(QStringLiteral("BEGIN"));
+    execute(QStringLiteral("SELECT sql FROM original.sqlite_master WHERE type IN ('table','index') "
+                           "AND name NOT LIKE 'sqlite_%' AND sql IS NOT NULL ORDER BY type DESC"));
+    QStringList schema;
+    while (query.next()) schema.append(query.value(0).toString());
+    for (const auto &statement : schema) execute(statement);
+    execute(QStringLiteral("PRAGMA main.user_version=%1").arg(Database::scalar(QStringLiteral("PRAGMA user_version")).toInt()));
+    // Exclude transient links and opaque provider metadata.
+    execute(QStringLiteral("INSERT INTO main.series (id,media,source,source_url,title,author,status,genres,updated_at) "
+                           "SELECT id,media,source,source_url,title,author,status,genres,updated_at FROM original.series "
+                           "WHERE id IN (SELECT series_id FROM original.library) AND "
+                           "(source='local' OR (source_url NOT LIKE '%?%' AND source_url NOT LIKE '%@%' AND id NOT LIKE '%?%'))"));
+    for (const auto &table : {"library", "progress", "units", "bookmarks"}) {
+        auto sql = QStringLiteral("INSERT INTO main.%1 SELECT * FROM original.%1 WHERE series_id IN (SELECT id FROM main.series)").arg(QLatin1String(table));
+        if (QLatin1String(table) != "library") sql += QStringLiteral(" AND unit_key NOT LIKE '%?%' AND unit_key NOT LIKE '%@%'");
+        if (QLatin1String(table) == "units") sql += QStringLiteral(" AND COALESCE(url,'') NOT LIKE '%?%' AND COALESCE(url,'') NOT LIKE '%@%'");
+        if (QLatin1String(table) == "progress") sql += QStringLiteral(" AND COALESCE(unit_url,'') NOT LIKE '%?%' AND COALESCE(unit_url,'') NOT LIKE '%@%'");
+        execute(sql);
+    }
+    execute(QStringLiteral("INSERT INTO main.series_settings SELECT series_id, json_object('note',json_extract(value,'$.note'),"
+                           "'pageMarks',json((SELECT json_group_array(json(m.value)) FROM json_each(s.value,'$.pageMarks') m "
+                           "WHERE m.type='object' AND json_extract(m.value,'$.unitKey') NOT LIKE '%?%' "
+                           "AND json_extract(m.value,'$.unitKey') NOT LIKE '%@%' AND m.value NOT LIKE '%://%'))),"
+                           "changed_at FROM original.series_settings s "
+                           "WHERE series_id IN (SELECT id FROM main.series) AND json_valid(value) AND "
+                           "(json_extract(value,'$.note') IS NOT NULL OR json_extract(value,'$.pageMarks') IS NOT NULL)"));
+    execute(QStringLiteral("COMMIT"));
+}
+} // namespace
+
+bool App::recoveryEnabled() const {
+    return Database::pref(recoveryKey() + ".enabled").toBool();
+}
+
+void App::configureRecovery(const QUrl &folder, bool enabled) {
+    const auto key = recoveryKey();
+    if (enabled) Database::setPref(key + ".folder", folder.toLocalFile());
+    Database::setPref(key + ".enabled", enabled);
+    emit settingsChanged();
+}
+
+QVariantList App::recoveryFiles() const {
+    const auto key = recoveryKey();
+    const auto dir = recoveryDirectory(key);
+    QVariantList result;
+    for (const auto &file : dir.entryInfoList({key + "-*.scancore"}, QDir::Files | QDir::NoSymLinks, QDir::Name | QDir::Reversed)) {
+        if (!recoveryName(file.fileName())) continue;
+        result.append(QVariantMap{{"file", QUrl::fromLocalFile(file.absoluteFilePath())},
+                                  {"date", file.lastModified().toString("yyyy-MM-dd hh:mm:ss")}});
+    }
+    return result;
+}
+
+Task *App::saveRecovery() {
+    const auto key = recoveryKey();
+    const auto dir = recoveryDirectory(key);
+    const bool busy = m_savingRecovery;
+    m_savingRecovery = true;
+    auto *task = Task::run([key, dir, busy]() -> QVariant {
+        if (busy) throw Error(QStringLiteral("A backup is running."));
+        if (!dir.mkpath(".")) throw Error(QStringLiteral("Backup folder unavailable."));
+        QTemporaryDir temp;
+        if (!temp.isValid()) throw Error(QStringLiteral("Temporary folder unavailable."));
+        const auto path = temp.filePath("recovery.db");
+        writeRecovery(path);
+        const auto info = validateBackup(path);
+        if (!info.value("entries").toInt()) throw Error(QStringLiteral("No eligible saved titles."));
+        if (key != recoveryKey() || dir != recoveryDirectory(key) || !Database::pref(key + ".enabled").toBool())
+            throw Error(QStringLiteral("Backup settings changed."));
+        const auto dest = dir.filePath(key + "-" + QDateTime::currentDateTimeUtc().toString("yyyyMMdd-hhmmsszzz") + ".scancore");
+        if (QFileInfo::exists(dest)) throw Error(QStringLiteral("A copy already exists."));
+        copyBackup(path, dest);
+        validateBackup(dest);
+        int valid = 0;
+        for (const auto &file : dir.entryInfoList({key + "-*.scancore"}, QDir::Files | QDir::NoSymLinks, QDir::Name | QDir::Reversed)) {
+            if (!recoveryName(file.fileName())) continue;
+            try { validateBackup(file.absoluteFilePath()); } catch (const Error &) { continue; }
+            if (++valid > 3) QFile::remove(file.absoluteFilePath());
+        }
+        Database::setPref(key + ".last", Database::now());
+        return info.value("entries");
+    });
+    if (!busy) {
+        // Keep the worker alive if the user leaves Storage during a save.
+        task->setParent(this);
+        auto release = [this, task] {
+            m_savingRecovery = false;
+            task->setParent(nullptr);
+        };
+        connect(task, &Task::finished, this, release);
+        connect(task, &Task::failed, this, release);
+    }
+    return task;
+}
+
+void App::checkRecovery() {
+    if (!recoveryEnabled() || m_savingRecovery || m_settings.value("incognito").toBool()) return;
+    if (Database::now() - Database::pref(recoveryKey() + ".last").toLongLong() < 86400) return;
+    auto *task = saveRecovery();
+    connect(task, &Task::finished, task, &QObject::deleteLater);
+    connect(task, &Task::failed, task, &QObject::deleteLater);
+}
+
 Task *App::exportBackup(const QUrl &file) {
     return Task::run([file]() -> QVariant {
         const auto path = file.scheme() == "content" ? file.toString() : file.toLocalFile();
@@ -1065,6 +1205,10 @@ void App::scheduleLibraryCheck() {
 }
 
 void App::startBackgroundWork() {
+    auto *recovery = new QTimer(this);
+    connect(recovery, &QTimer::timeout, this, &App::checkRecovery);
+    recovery->start(3600000);
+    QTimer::singleShot(60000, this, &App::checkRecovery);
     // New chapters reach the notification area (and the system's
     // notifications) from Library::checkUpdates itself; a new SCANCORE
     // from here.

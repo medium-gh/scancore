@@ -97,6 +97,67 @@ SettingsPane {
     }
     Timer { id: refreshCache; interval: 800; onTriggered: pane.cacheTask = App.cacheSize() }
 
+    property var recoveryTask: null
+    property var copies: App.recoveryFiles()
+    property bool scheduled: App.recoveryEnabled()
+    function saveCopy() {
+        recoveryTask = App.saveRecovery()
+        recoveryTask.finished.connect(count => {
+            pane.copies = App.recoveryFiles()
+            Router.toast(qsTr("Backed up %1 titles").arg(count), "success")
+        })
+        recoveryTask.failed.connect(error => Router.toast(error, "error"))
+    }
+    function enableCopies(folder) {
+        App.configureRecovery(folder, true)
+        scheduled = true
+        copies = App.recoveryFiles()
+        saveCopy()
+    }
+    FolderDialog {
+        id: destination
+        onAccepted: {
+            if (selectedFolder.toString().startsWith("file:")) pane.enableCopies(selectedFolder)
+            else Router.toast(qsTr("Choose a local folder"), "error")
+        }
+    }
+    SettingsGroup {
+        title: qsTr("Library recovery")
+        note: qsTr("Keeps three daily copies while the app runs. Includes eligible saved titles, progress and notes. Excludes sign-ins, settings, media and temporary links. A synced folder may upload these files.")
+        SettingRow {
+            iconName: "shield-check"
+            title: qsTr("Daily library copies")
+            description: App.mobile ? qsTr("On this device. Uninstalling may erase copies.") : qsTr("Choose a private folder.")
+            Toggle {
+                checked: pane.scheduled
+                onToggled: {
+                    if (pane.scheduled) {
+                        App.configureRecovery("", false)
+                        pane.scheduled = false
+                    } else if (App.mobile) pane.enableCopies("")
+                    else destination.open()
+                }
+            }
+        }
+        SettingRow {
+            visible: pane.scheduled
+            title: qsTr("Save a copy now")
+            ScButton { text: qsTr("Save"); loading: !!pane.recoveryTask?.loading; onClicked: pane.saveCopy() }
+        }
+        Repeater {
+            model: pane.copies
+            SettingRow {
+                required property var modelData
+                title: modelData.date
+                ScButton {
+                    text: qsTr("Restore")
+                    variant: "ghost"
+                    onClicked: pane.preview(modelData.file)
+                }
+            }
+        }
+    }
+
     SettingsGroup {
         title: qsTr("Backup")
         note: qsTr("Restoring replaces what is on this device when SCANCORE next starts.")
@@ -124,17 +185,17 @@ SettingsPane {
         id: importDialog
         fileMode: FileDialog.OpenFile
         nameFilters: [qsTr("SCANCORE backup (*.scancore)"), qsTr("All files (*)")]
-        onAccepted: {
-            const file = selectedFile
+        onAccepted: pane.preview(selectedFile)
+    }
+    function preview(file) {
             const task = App.importBackup(file, true)
             task.finished.connect(info => {
                 restore.file = file
-                restore.message = qsTr("This backup contains %1 library entries and %2 progress records. Restoring replaces this profile’s database at the next start.")
+                restore.message = qsTr("This backup contains %1 library entries and %2 progress records. Restoring replaces all data in this profile, including settings and sign-ins, at the next start.")
                     .arg(info.entries).arg(info.progress)
                 restore.open()
             })
             task.failed.connect(error => Router.toast(error, "error"))
-        }
     }
     ConfirmDialog {
         id: restore

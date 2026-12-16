@@ -2,6 +2,7 @@
 
 #include <QByteArray>
 #include <QList>
+#include <QHash>
 #include <QString>
 
 // Books in FB2 and MOBI for the novel reader, next to EPUB (LocalNovels):
@@ -29,6 +30,7 @@ struct Ebook {
     QByteArray cover;
     QString coverSuffix; // "jpg", "png", "gif"
     QList<EbookChapter> chapters;
+    QHash<QString, QString> notes;
 };
 
 bool isEbook(const QString &name);

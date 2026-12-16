@@ -110,6 +110,7 @@ Popup {
                                     // Room for the icon before and the check after.
                                     width: Math.min(implicitWidth, button.width - 10 - (entry.modelData && entry.modelData.icon ? 26 : 0) - 36)
                                     elide: Text.ElideRight
+                                    textFormat: Text.PlainText
                                     text: entry.modelData ? entry.modelData.text : ""
                                     color: entry.modelData && entry.modelData.danger ? Theme.danger : Theme.text
                                     font.family: Theme.fontSans

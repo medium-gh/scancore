@@ -46,7 +46,8 @@ public:
     Q_INVOKABLE sc::Task *chapter(const QString &chapterUrl, const QString &seriesId = QString());
 
     static QVariantList fetchUnits(const QString &url);
-    static QVariantMap fetchChapter(const QString &chapterUrl);
+    Q_INVOKABLE sc::Task *retryChapter(const QString &chapterUrl);
+    static QVariantMap fetchChapter(const QString &chapterUrl, bool refresh = false);
     // True when fetchChapter would answer from the cache, without the network.
     static bool hasCachedChapter(const QString &chapterUrl);
 };

@@ -1,6 +1,7 @@
 #include "Account.h"
 
 #include "Activity.h"
+#include "App.h"
 #include "Library.h"
 #include "LibraryUpload.h"
 #include "Live.h"
@@ -903,6 +904,11 @@ QString Account::ownerKey() const {
 }
 
 void Account::clearAccountData() {
+    Database::setPref("sync.positionChoices", QVariant());
+    Database::setPref("reading.links", QVariant());
+    App::instance()->setSetting("pinnedComicQueries", QVariantList());
+    App::instance()->setSetting("pinnedNovelQueries", QVariantList());
+    Database::exec(QStringLiteral("DELETE FROM prefs WHERE key LIKE 'queue.limit.%' AND key NOT LIKE 'queue.limit.%:local:%'"));
     Database::transaction([] {
         // Files from the device's own folders never reach the account.
         for (const auto *table : {"library", "library_removed", "progress", "bookmarks", "bookmarks_removed", "series_settings"})

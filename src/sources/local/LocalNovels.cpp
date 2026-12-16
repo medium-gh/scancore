@@ -326,12 +326,14 @@ public:
         const auto path = bookPath(parsed);
         const auto entry = QUrl::fromPercentEncoding(parsed.fragment(QUrl::FullyEncoded).toUtf8());
         QByteArray data;
+        QHash<QString, QString> notes;
         if (isEbook(path)) {
             const auto ebook = ebookAt(path);
             const int index = entry.startsWith(QLatin1String("ch=")) ? entry.mid(3).toInt() : -1;
             if (index < 0 || index >= ebook.chapters.size())
                 throw Error(QStringLiteral("This part of %1 could not be read.").arg(QFileInfo(path).fileName()));
             data = ebook.chapters[index].html;
+            notes = ebook.notes;
         } else {
             data = zipEntry(path, entry);
         }
@@ -344,7 +346,14 @@ public:
             title = heading.textTrim();
             heading.remove();
         }
-        return novels::textBlocks(doc.body());
+        // Only fragments in the current EPUB document. Never resolve arbitrary links.
+        if (!isEbook(path)) {
+            for (const auto &node : doc.select(QStringLiteral("aside[id], [role=doc-footnote][id]"))) {
+                if (node.attr("role") == "doc-footnote" || node.attr("epub:type") == "footnote")
+                    notes.insert(node.attr("id"), node.textTrim().left(4096));
+            }
+        }
+        return novels::textBlocks(doc.body(), notes);
     }
 };
 

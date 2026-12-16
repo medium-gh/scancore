@@ -251,8 +251,8 @@ QtObject {
         for (const i of kept) counts[group(i)] = (counts[group(i)] || 0) + 1
         const copies = {}
         for (const i of kept) {
-            const number = parseFloat(list[i].number)
-            if (isFinite(number)) (copies[number] = copies[number] || []).push(i)
+            const number = ReadingTools.chapterIdentity(list[i])
+            if (number) (copies[number] = copies[number] || []).push(i)
         }
         const reading = group(index)
         // The reader's own order of groups (the series' Preferred groups)

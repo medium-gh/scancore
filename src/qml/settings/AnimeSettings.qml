@@ -86,13 +86,13 @@ SettingsPane {
         SettingRow {
             iconName: "rotate-ccw"
             title: qsTr("Skip intros and recaps automatically")
-            description: qsTr("Otherwise a Skip button appears while they play.")
+            description: qsTr("Native playback only. Uncertain markers stay manual.")
             Toggle { checked: App.settings.autoSkip === true; onToggled: App.setSetting("autoSkip", checked) }
         }
         SettingRow {
             iconName: "skip-forward"
             title: qsTr("Skip endings automatically")
-            description: qsTr("Goes straight to the next episode's countdown when the credits start.")
+            description: qsTr("Endings that reach the last second stay manual.")
             Toggle { checked: App.settings.autoSkipEndings === true; onToggled: App.setSetting("autoSkipEndings", checked) }
         }
     }
