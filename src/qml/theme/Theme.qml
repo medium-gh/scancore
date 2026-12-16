@@ -177,7 +177,10 @@ QtObject {
 
     // Settings → Interface → Cover size: how large covers are in grids and
     // shelves.
-    readonly property real coverScale: ({ small: 0.82, large: 1.22 })[App.settings.coverSize] || 1
+    function scaleForCover(size) {
+        return ({ small: 0.82, large: 1.22, extraLarge: 1.6 })[size] || 1
+    }
+    readonly property real coverScale: scaleForCover(App.settings.coverSize)
 
     // Set by Main.qml: true on phones and very narrow windows.
     property bool compact: Qt.platform.os === "android" && !App.tv && App.androidLaunchSize.width < 720

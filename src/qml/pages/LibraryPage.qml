@@ -26,6 +26,27 @@ Item {
         return c === "all" || c === "favourites" || categories.some(x => x.value === c) ? c : "all"
     }
     readonly property string view: App.settings.libraryView || "grid"
+    readonly property string coverKey: "libraryCoverSize_" + media
+    readonly property string coverSize: App.settings[coverKey] || "inherit"
+    readonly property real coverScale: coverSize === "inherit" ? Theme.coverScale : Theme.scaleForCover(coverSize)
+    readonly property var coverOptions: [
+        { value: "inherit", label: qsTr("Use interface size") },
+        { value: "small", label: qsTr("Small covers") },
+        { value: "default", label: qsTr("Default covers") },
+        { value: "large", label: qsTr("Large covers") },
+        { value: "extraLarge", label: qsTr("Extra large covers") }
+    ]
+
+    function viewMenu() {
+        const choices = viewOptions.map(o => ({
+            text: o.label, icon: o.icon, checked: o.value === view, run: () => App.setSetting("libraryView", o.value)
+        }))
+        if (view === "list") return choices
+        const key = coverKey
+        return choices.concat([null], coverOptions.map(o => ({
+            text: o.label, checked: o.value === coverSize, run: () => App.setSetting(key, o.value)
+        })))
+    }
     readonly property string sort: App.settings.librarySort || "updates"
     readonly property var categories: Router.libraryCategories(media)
 
@@ -427,8 +448,7 @@ Item {
                     iconName: (page.viewOptions.find(o => o.value === page.view) || page.viewOptions[0]).icon
                     tip: qsTr("View")
                     Accessible.name: tip
-                    onClicked: menu.openAt(viewButton, 0, height + 6, page.viewOptions.map(o => ({
-                        text: o.label, icon: o.icon, checked: o.value === page.view, run: () => App.setSetting("libraryView", o.value) })))
+                    onClicked: menu.openAt(viewButton, 0, height + 6, page.viewMenu())
                 }
             }
 
@@ -461,6 +481,13 @@ Item {
                     options: page.viewOptions.map(o => ({ value: o.value, icon: o.icon }))
                     value: page.view
                     onPicked: (v) => App.setSetting("libraryView", v)
+                }
+                Select {
+                    visible: !page.songs && page.view !== "list"
+                    Accessible.name: qsTr("Cover size")
+                    model: page.coverOptions
+                    value: page.coverSize
+                    onPicked: (v) => App.setSetting(page.coverKey, v)
                 }
             }
 
@@ -614,8 +641,9 @@ Item {
                 visible: page.view !== "list" && !page.songs
                 items: page.view !== "list" && !page.songs ? page.entries : []
                 titlesInside: page.view === "compact"
-                minCardWidth: page.view === "compact" ? Math.round((Theme.compact ? 84 : 120) * Theme.coverScale)
-                                                      : Math.round((Theme.compact ? 104 : 150) * Theme.coverScale)
+                twoColumns: Theme.compact && page.coverSize === "extraLarge"
+                minCardWidth: page.view === "compact" ? Math.round((Theme.compact ? 84 : 120) * page.coverScale)
+                                                      : Math.round((Theme.compact ? 104 : 150) * page.coverScale)
                 badgeFor: (it) => it.newUnits > 0 ? "+" + it.newUnits : ""
                 progressFor: (it) => it.unitKey ? (it.completed ? 1 : (it.percent || 0)) : -1
                 subtitleFor: (it) => page.subtitle(it)

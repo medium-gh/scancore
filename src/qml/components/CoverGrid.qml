@@ -44,7 +44,8 @@ Item {
     property bool settled: false
     onItemsChanged: if (items.length > 0 && !settled) Qt.callLater(() => grid.settled = true)
 
-    readonly property int columns: Math.max(2, Math.floor((width + spacing) / (minCardWidth + spacing)))
+    property bool twoColumns: false
+    readonly property int columns: twoColumns ? 2 : Math.max(2, Math.floor((width + spacing) / (minCardWidth + spacing)))
     readonly property real cardWidth: (width - (columns - 1) * spacing) / columns
     // Cover, gap, two title lines and the subtitle (CoverCard's layout).
     readonly property real cardHeight: titlesInside ? Math.ceil(cardWidth * coverRatio)

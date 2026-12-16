@@ -1,0 +1,3 @@
+Choose cover sizes separately for Comics, Novels and Shows in the Library.
+Select Extra large covers in the View menu for two covers per row on phones.
+The Android player skips unnecessary layout work when rotating into fullscreen.

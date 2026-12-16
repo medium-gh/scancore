@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.4.6" date="2026-12-16">
+      <description>
+        <p>Choose larger covers for each library section and reduce layout work during Android fullscreen rotation.</p>
+      </description>
+    </release>
     <release version="3.4.5" date="2026-12-14">
       <description>
         <p>Large library uploads resume in smaller batches, with priority for reading and watch progress. Video freeze reports now include decoder details.</p>

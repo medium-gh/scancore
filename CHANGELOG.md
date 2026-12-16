@@ -2,6 +2,11 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.4.6 — 2026-12-16
+
+- **Larger library covers.** Choose a cover size separately for Comics, Novels and Shows. On phones, open the Library's View menu and choose Extra large covers for two covers per row. Choose Use interface size to follow the app-wide setting again.
+- **Android playback.** Rotating into fullscreen now skips layout work on hidden tabs. New timing diagnostics help distinguish rotation delays from video startup.
+
 ## 3.4.5 — 2026-12-14
 
 Large libraries sync in smaller batches. Reading and viewing progress goes first.

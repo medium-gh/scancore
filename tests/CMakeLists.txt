@@ -40,6 +40,10 @@ if(UNIX AND NOT APPLE AND NOT ANDROID)
         -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/BrowseRecovery.qml
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/browse-recovery -DLOOK_AS=android -DSIZE=412,870 -DLIMIT=30
         -P ${CMAKE_CURRENT_SOURCE_DIR}/app/run.cmake)
+    add_test(NAME library_covers COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/LibraryCovers.qml
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/library-covers -DLOOK_AS=android -DSIZE=480,870 -DLIMIT=30
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/app/run.cmake)
     add_test(NAME home_shelves COMMAND ${CMAKE_COMMAND}
         -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/HomeShelves.qml
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/home-shelves -DLOOK_AS=android -DSIZE=412,870 -DLIMIT=30

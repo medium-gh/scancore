@@ -220,6 +220,10 @@ const QVariantMap kDefaults{
     {"libraryMedia", "comic"},
     {"libraryCategory", "all"},
     {"libraryView", "grid"},
+    {"coverSize", "default"},
+    {"libraryCoverSize_comic", "inherit"},
+    {"libraryCoverSize_novel", "inherit"},
+    {"libraryCoverSize_anime", "inherit"},
     // A series' chapters: one list ("list") or ten a page ("pages").
     {"chapterList", "list"},
     // The screen stays on while a reader is open.
