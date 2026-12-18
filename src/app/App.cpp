@@ -233,6 +233,9 @@ const QVariantMap kDefaults{
     // The screen stays on while a reader is open.
     {"readerKeepAwake", true},
     {"librarySort", "updates"},
+    // Library filters: "" (off), "only" or "not".
+    {"libraryDownloaded", ""},
+    {"libraryUnread", ""},
     // The list a series goes on when it is added to the library.
     {"newSeriesList", "reading"},
     {"comickCatalog", true},

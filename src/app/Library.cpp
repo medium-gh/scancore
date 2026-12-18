@@ -687,7 +687,8 @@ const QString kBriefSelect = QStringLiteral(R"(
            p.unit_key AS unitKey, p.unit_title AS unitTitle, p.unit_number AS unitNumber,
            p.percent, p.completed, p.updated_at AS progressAt,
            (SELECT COUNT(*) FROM units u WHERE u.series_id = s.id
-                AND NOT EXISTS (SELECT 1 FROM progress q WHERE q.series_id = u.series_id AND q.unit_key = u.unit_key AND q.completed)) AS unread
+                AND NOT EXISTS (SELECT 1 FROM progress q WHERE q.series_id = u.series_id AND q.unit_key = u.unit_key AND q.completed)) AS unread,
+           (SELECT COUNT(*) FROM downloads d WHERE d.series_id = s.id AND d.status = 'done') AS downloaded
 )");
 
 Task *Library::animeCardStatus() {

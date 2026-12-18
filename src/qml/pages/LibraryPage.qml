@@ -57,7 +57,14 @@ Item {
         target: page.task
         function onFinished() { page.all = Router.keepTask(page.all, page.task) }
     }
-    readonly property var inMedia: all.filter(e => e.media === media)
+    // Downloaded and Unread: "" (off), "only" or "not"; together they narrow
+    // the list (both must hold).
+    readonly property string downloadedFilter: App.settings.libraryDownloaded || ""
+    readonly property string unreadFilter: App.settings.libraryUnread || ""
+    function cycle(key, value) { App.setSetting(key, value === "" ? "only" : value === "only" ? "not" : "") }
+    readonly property var inMedia: all.filter(e => e.media === media
+        && (downloadedFilter === "" || ((e.downloaded || 0) > 0) === (downloadedFilter === "only"))
+        && (unreadFilter === "" || ((e.unread || 0) > 0) === (unreadFilter === "only")))
     // How many series each chip holds.
     readonly property var counts: {
         const c = { all: inMedia.length, favourites: 0 }
@@ -508,6 +515,26 @@ Item {
             ChipRow {
                 visible: !page.songs
                 Chip {
+                    text: qsTr("Downloaded")
+                    iconName: "download"
+                    selected: page.downloadedFilter === "only"
+                    excluded: page.downloadedFilter === "not"
+                    onClicked: page.cycle("libraryDownloaded", page.downloadedFilter)
+                }
+                Chip {
+                    text: page.media === "anime" ? qsTr("Unwatched") : qsTr("Unread")
+                    iconName: "circle"
+                    selected: page.unreadFilter === "only"
+                    excluded: page.unreadFilter === "not"
+                    onClicked: page.cycle("libraryUnread", page.unreadFilter)
+                }
+                Rectangle {
+                    width: 1
+                    height: 20
+                    y: 6
+                    color: Theme.border
+                }
+                Chip {
                     text: qsTr("All")
                     detail: String(page.counts.all || 0)
                     selected: page.category === "all"
@@ -679,11 +706,12 @@ Item {
                 width: parent.width
                 task: page.all.length === 0 ? page.task : null
                 empty: page.task && page.task.ok && page.entries.length === 0
-                emptyTitle: page.filter ? qsTr("Nothing matches")
+                emptyTitle: page.filter || page.downloadedFilter || page.unreadFilter ? qsTr("Nothing matches")
                     : page.all.length === 0 ? qsTr("Your library is empty")
                     : page.category === "all" ? qsTr("Nothing saved here yet")
                     : qsTr("Nothing in %1").arg(page.categoryLabel)
-                emptyText: page.all.length === 0 || page.category === "all"
+                emptyText: page.filter || page.downloadedFilter || page.unreadFilter ? ""
+                    : page.all.length === 0 || page.category === "all"
                     ? qsTr("Saved series show here.")
                     : page.category === "favourites" ? qsTr("Tap the heart on a saved series to keep it here.")
                     : qsTr("Choose a category on a saved series' page to move it here.")
