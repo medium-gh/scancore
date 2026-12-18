@@ -28,6 +28,13 @@ int anilistIdOf(const QString &seriesId);
 QVariantList anilistSearch(const QString &media, const QString &title);
 // How far the series is: the highest chapter or episode number finished.
 int progressOf(const QString &seriesId);
+// What a tracker sees a series as: its section ("comic", "novel", "anime"),
+// or "show" or "movie" for a title of the Shows section that its source or
+// the TV catalogue marked so. Those go to TV and movie trackers only.
+QString mediaOf(const QString &seriesId, const QString &media);
+// The season a show's series is (its source's, else the one its title
+// names), 1 when nothing says.
+int seasonOf(const QString &seriesId, const QString &title);
 
 // A service added in 2.3.0. search() gives [{id, title, titles, detail,
 // cover, total}] like the others; push() moves the entry on the signed-in
@@ -38,10 +45,13 @@ struct Service {
     QStringList media;
     std::function<bool()> available;
     std::function<QVariantList(const QString &media, const QString &title)> search;
-    std::function<void(const QVariant &id, const QString &media, int progress)> push;
+    std::function<void(const QVariant &id, const QString &media, int progress, int season)> push;
     // The reader's own server (Komga, Kavita): signed in with the server
     // itself (Settings → Sources → Your servers), not here.
     bool own = false;
+    // Finds the entry straight from ids the series carries (IMDb, TMDB),
+    // before any search by title. Optional; an invalid id when it has none.
+    std::function<QVariant(const QJsonObject &extra, const QString &media)> lookup;
 };
 const QList<Service> &services();
 // services() and one for each of the reader's Komga and Kavita servers

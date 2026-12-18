@@ -74,6 +74,9 @@ public:
     Q_INVOKABLE QString tokenPage(const QString &service) const;
     // The page of a linked entry on its service.
     Q_INVOKABLE QString entryUrl(const QString &service, const QString &media, const QVariant &id) const;
+    // What trackers see a series of `media` as: its section, or "show" or
+    // "movie" for a TV show or film in the Shows section.
+    Q_INVOKABLE QString mediaOf(const QString &seriesId, const QString &media) const;
     Q_INVOKABLE void signOut(const QString &service);
 
     // Titles on a service for linking a series: [{id, title, detail, cover}].

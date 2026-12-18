@@ -1,4 +1,5 @@
 #include "TrackerCommon.h"
+#include "sources/catalogue/Tmdb.h"
 #include "sources/servers/Servers.h"
 
 #include "core/Cookies.h"
@@ -153,7 +154,7 @@ QVariantList kitsuSearch(const QString &media, const QString &title) {
     return out;
 }
 
-void kitsuPush(const QVariant &id, const QString &media, int progress) {
+void kitsuPush(const QVariant &id, const QString &media, int progress, int) {
     const auto a = account(QStringLiteral("kitsu"));
     if (a.isEmpty())
         return;
@@ -251,7 +252,7 @@ QVariantList muSearch(const QString &media, const QString &title) {
     return out;
 }
 
-void muPush(const QVariant &id, const QString &, int progress) {
+void muPush(const QVariant &id, const QString &, int progress, int) {
     if (account(QStringLiteral("mangaupdates")).isEmpty())
         return;
     // Series ids are larger than a double holds exactly as text, so they are
@@ -350,7 +351,7 @@ QVariantList shikimoriSearch(const QString &media, const QString &title) {
     return out;
 }
 
-void shikimoriPush(const QVariant &id, const QString &media, int progress) {
+void shikimoriPush(const QVariant &id, const QString &media, int progress, int) {
     const auto a = account(QStringLiteral("shikimori"));
     if (a.isEmpty())
         return;
@@ -416,7 +417,7 @@ QVariantList bangumiSearch(const QString &media, const QString &title) {
     return out;
 }
 
-void bangumiPush(const QVariant &id, const QString &media, int progress) {
+void bangumiPush(const QVariant &id, const QString &media, int progress, int) {
     const auto a = account(QStringLiteral("bangumi"));
     if (a.isEmpty())
         return;
@@ -465,8 +466,16 @@ Response simklCall(const QByteArray &method, const QString &path, const QJsonVal
     return response;
 }
 
-QVariantList simklSearch(const QString &, const QString &title) {
-    const auto response = simklCall("GET", QStringLiteral("/search/anime?q=%1&extended=full&limit=10&client_id=%2").arg(encoded(title.left(80)), kSimklId));
+// Simkl's catalogue for a tracker media: "anime", "tv" (shows) or "movie".
+QString simklType(const QString &media) {
+    return media == QLatin1String("show") ? QStringLiteral("tv")
+           : media == QLatin1String("movie") ? QStringLiteral("movie")
+                                             : QStringLiteral("anime");
+}
+
+QVariantList simklSearch(const QString &media, const QString &title) {
+    const auto response = simklCall("GET", QStringLiteral("/search/%1?q=%2&extended=full&limit=10&client_id=%3")
+                                               .arg(simklType(media), encoded(title.left(80)), kSimklId));
     if (!response.ok())
         throw Error(QStringLiteral("Simkl answered %1.").arg(response.status), response.status);
     QVariantList out;
@@ -477,28 +486,66 @@ QVariantList simklSearch(const QString &, const QString &title) {
             titles.append(s.toString());
         titles = cleanTitles(titles);
         const auto poster = m.value("poster").toString();
-        out.append(QVariantMap{{"id", m.value("ids").toObject().value("simkl_id").toInteger()},
+        const auto ids = m.value("ids").toObject();
+        out.append(QVariantMap{{"id", ids.value("simkl_id").toInteger(ids.value("simkl").toInteger())},
                                {"title", titles.value(0)},
                                {"titles", titles},
                                {"detail", detailOf(m.value("anime_type").toString(m.value("type").toString()).toUpper(),
                                                    m.value("year").isDouble() ? QString::number(m.value("year").toInt()) : QString())},
                                {"cover", poster.isEmpty() ? QString() : QStringLiteral("https://simkl.in/posters/%1_m.webp").arg(poster)},
-                               {"total", m.value("ep_count").toInt()}});
+                               {"total", media == QLatin1String("movie") ? 1 : m.value("ep_count").toInt()}});
     }
     return out;
 }
 
-void simklPush(const QVariant &id, const QString &, int progress) {
+// A show or movie the TV catalogue gave ids for: Simkl's entry by its IMDb
+// id, else its TMDB id.
+QVariant simklLookup(const QJsonObject &extra, const QString &media) {
+    if (media != QLatin1String("show") && media != QLatin1String("movie"))
+        return {};
+    const auto ids = extra.value("externalIds").toObject();
+    const auto imdb = ids.value("imdb").toString();
+    const int tmdb = ids.value("tmdb").toInt();
+    QString query;
+    if (imdb.startsWith(QLatin1String("tt")))
+        query = QStringLiteral("imdb=") + encoded(imdb);
+    else if (tmdb > 0)
+        query = QStringLiteral("tmdb=%1&type=%2").arg(tmdb).arg(media == QLatin1String("movie") ? "movie" : "show");
+    else
+        return {};
+    const auto response = simklCall("GET", QStringLiteral("/search/id?%1&client_id=%2").arg(query, kSimklId));
+    if (!response.ok())
+        return {};
+    for (const auto &value : response.json().array()) {
+        const auto m = value.toObject();
+        const auto type = m.value("type").toString();
+        if (media == QLatin1String("movie") ? type != QLatin1String("movie") : type == QLatin1String("movie"))
+            continue;
+        const auto simkl = m.value("ids").toObject().value("simkl").toInteger();
+        if (simkl > 0)
+            return QVariantMap{{"id", simkl}, {"title", m.value("title").toString()}};
+    }
+    return {};
+}
+
+void simklPush(const QVariant &id, const QString &media, int progress, int season) {
     if (account(QStringLiteral("simkl")).isEmpty())
         return;
+    const QJsonObject ids{{"simkl", id.toLongLong()}};
+    if (media == QLatin1String("movie")) {
+        simklCall("POST", QStringLiteral("/sync/history"), QJsonObject{{"movies", QJsonArray{QJsonObject{{"ids", ids}}}}});
+        simklCall("POST", QStringLiteral("/sync/add-to-list"), QJsonObject{{"movies", QJsonArray{QJsonObject{{"ids", ids}, {"to", "completed"}}}}});
+        return;
+    }
     // Simkl keeps watched episodes, not a number: send the ones up to here
-    // (it ignores those it has).
+    // (it ignores those it has). A show's season is its own; anime count
+    // through one season.
     QJsonArray episodes;
     for (int n = 1; n <= std::min(progress, 2000); ++n)
         episodes.append(QJsonObject{{"number", n}});
-    const QJsonObject ids{{"simkl", id.toLongLong()}};
+    const int number = media == QLatin1String("show") ? std::clamp(season, 1, 99) : 1;
     simklCall("POST", QStringLiteral("/sync/history"),
-              QJsonObject{{"shows", QJsonArray{QJsonObject{{"ids", ids}, {"seasons", QJsonArray{QJsonObject{{"number", 1}, {"episodes", episodes}}}}}}}});
+              QJsonObject{{"shows", QJsonArray{QJsonObject{{"ids", ids}, {"seasons", QJsonArray{QJsonObject{{"number", number}, {"episodes", episodes}}}}}}}});
     simklCall("POST", QStringLiteral("/sync/add-to-list"), QJsonObject{{"shows", QJsonArray{QJsonObject{{"ids", ids}, {"to", "watching"}}}}});
 }
 
@@ -547,7 +594,7 @@ QVariantList novelListSearch(const QString &, const QString &title) {
     return out;
 }
 
-void novelListPush(const QVariant &id, const QString &, int progress) {
+void novelListPush(const QVariant &id, const QString &, int progress, int) {
     if (account(QStringLiteral("novellist")).isEmpty())
         return;
     const auto path = QStringLiteral("/users/current/reading-list/") + encoded(id.toString());
@@ -597,15 +644,21 @@ QString novelListTokenFromCookies() {
 } // namespace
 
 const QList<Service> &services() {
-    static const QList<Service> list{
+    static const QList<Service> list = [] {
+    QList<Service> list{
         {QStringLiteral("kitsu"), QStringLiteral("Kitsu"), {"comic", "novel", "anime"}, [] { return true; }, kitsuSearch, kitsuPush},
         {QStringLiteral("mangaupdates"), QStringLiteral("MangaUpdates"), {"comic", "novel"}, [] { return true; }, muSearch, muPush},
         {QStringLiteral("shikimori"), QStringLiteral("Shikimori"), {"comic", "novel", "anime"},
          [] { return !kShikimoriId.isEmpty() && !kShikimoriSecret.isEmpty(); }, shikimoriSearch, shikimoriPush},
         {QStringLiteral("bangumi"), QStringLiteral("Bangumi"), {"comic", "novel", "anime"}, [] { return true; }, bangumiSearch, bangumiPush},
-        {QStringLiteral("simkl"), QStringLiteral("Simkl"), {"anime"}, [] { return !kSimklId.isEmpty(); }, simklSearch, simklPush},
+        {QStringLiteral("simkl"), QStringLiteral("Simkl"), {"anime", "show", "movie"}, [] { return !kSimklId.isEmpty(); }, simklSearch, simklPush},
         {QStringLiteral("novellist"), QStringLiteral("NovelList"), {"novel"}, [] { return true; }, novelListSearch, novelListPush},
     };
+    for (auto &s : list)
+        if (s.key == QLatin1String("simkl"))
+            s.lookup = simklLookup;
+    return list;
+    }();
     return list;
 }
 
@@ -620,7 +673,7 @@ QList<Service> allServices() {
         s.media = {QStringLiteral("comic")};
         s.available = [] { return true; };
         s.search = [server](const QString &, const QString &title) { return servers::trackerSearch(server, title); };
-        s.push = [server](const QVariant &id, const QString &, int progress) { servers::trackerPush(server, id, progress); };
+        s.push = [server](const QVariant &id, const QString &, int progress, int) { servers::trackerPush(server, id, progress); };
         s.own = true;
         out.append(s);
     }
@@ -754,18 +807,33 @@ void update(const Service &s, const QString &seriesId, const QString &media, con
     // directly (servers::chapterRead).
     if (s.own && seriesId.section(QLatin1Char(':'), 1, 1) == s.key)
         return;
+    // A show's season is its own entry on no tracker: the show is, with the
+    // season beside the episode.
+    const bool show = media == QLatin1String("show");
+    const int season = show ? seasonOf(seriesId, title) : 0;
     auto id = allLinks().value(seriesId).toMap().value(s.key).toMap().value("id");
+    if (!hasId(id) && s.lookup) {
+        // Straight from the ids the series carries (IMDb, TMDB).
+        id = s.lookup(seriesExtra(seriesId), media);
+        if (hasId(id))
+            saveLink(seriesId, s.key, id, title);
+    }
     if (!hasId(id)) {
         if (missedRecently(seriesId, s.key))
             return;
-        const auto match = matchByTitles([&](const QString &t) { return s.search(media, t); }, lookupTitles(seriesId, title));
+        auto names = lookupTitles(seriesId, title);
+        if (show)
+            for (auto &name : names)
+                name = catalogue::tmdb::titleWithoutSeason(name);
+        names.removeDuplicates();
+        const auto match = matchByTitles([&](const QString &t) { return s.search(media, t); }, names);
         saveMiss(seriesId, s.key, match.isEmpty());
         if (match.isEmpty())
             return;
         id = match.value("id");
         saveLink(seriesId, s.key, id, match.value("title").toString());
     }
-    s.push(id, media, progress);
+    s.push(id, media, progress, season);
 }
 
 } // namespace sc::tracking

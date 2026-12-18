@@ -45,6 +45,8 @@ set(SCANCORE_COMICK_CLIENT_ID "DKZVIvYfXDqpWlEEBNfXDMqFKlAPsfaz" CACHE STRING "C
 set(SCANCORE_SHIKIMORI_CLIENT_ID "" CACHE STRING "Shikimori OAuth application id, for tracking")
 set(SCANCORE_SHIKIMORI_CLIENT_SECRET "" CACHE STRING "Shikimori OAuth application secret, for tracking")
 set(SCANCORE_SIMKL_CLIENT_ID "" CACHE STRING "Simkl API client id, for tracking")
+# TMDB: search and details for TV shows and movies. Empty hides them.
+set(SCANCORE_TMDB_API_KEY "" CACHE STRING "TMDB API key, for TV and movie search")
 
 find_package(Qt6 6.9 REQUIRED COMPONENTS
     Core Gui Network Sql Qml Quick QuickControls2 Svg Concurrent OpenGL)

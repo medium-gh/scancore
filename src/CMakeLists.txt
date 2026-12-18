@@ -42,6 +42,7 @@ add_library(scancore_core STATIC
     sources/anime/Playback.cpp
     sources/anime/Registry.cpp
     sources/catalogue/Catalogue.cpp
+    sources/catalogue/Tmdb.cpp
     sources/comics/ComicSource.cpp
     sources/comics/Registry.cpp
     sources/local/AudioTags.cpp
@@ -135,7 +136,8 @@ target_compile_definitions(scancore PRIVATE SCANCORE_VERSION="${SCANCORE_VERSION
     SCANCORE_COMICK_CLIENT_ID="${SCANCORE_COMICK_CLIENT_ID}"
     SCANCORE_SHIKIMORI_CLIENT_ID="${SCANCORE_SHIKIMORI_CLIENT_ID}"
     SCANCORE_SHIKIMORI_CLIENT_SECRET="${SCANCORE_SHIKIMORI_CLIENT_SECRET}"
-    SCANCORE_SIMKL_CLIENT_ID="${SCANCORE_SIMKL_CLIENT_ID}")
+    SCANCORE_SIMKL_CLIENT_ID="${SCANCORE_SIMKL_CLIENT_ID}"
+    SCANCORE_TMDB_API_KEY="${SCANCORE_TMDB_API_KEY}")
 file(GLOB_RECURSE SCANCORE_QML RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml)
 if(ANDROID OR IOS)
     list(REMOVE_ITEM SCANCORE_QML qml/components/WebPlayer.qml qml/components/WebCheckView.qml)
@@ -182,6 +184,7 @@ qt_add_qml_module(scancore
         app/SiteNotifications.cpp app/SiteNotifications.h
         app/Notifications.cpp app/Notifications.h
         app/Music.cpp app/Music.h
+        app/Shows.cpp app/Shows.h
         app/AudioPlayer.cpp app/AudioPlayer.h
         app/Platform.cpp app/Platform.h
         app/KeepAwake.cpp app/KeepAwake.h

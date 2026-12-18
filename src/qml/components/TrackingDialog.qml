@@ -10,13 +10,15 @@ Dialog {
     property string seriesId
     property string media: "comic"
     property string seriesTitle
+    // Episodes (anime, a TV show or a movie) rather than chapters.
+    readonly property bool watching: media === "anime" || media === "show" || media === "movie"
 
     // The service being linked (search shown), or "".
     property string picking: ""
     property var searchTask: null
     readonly property var links: { App.dependOn(Trackers.services); return Trackers.links(seriesId) }
     // Connected services that list this kind of series (Comick has no
-    // novels, MangaUpdates no anime, Simkl only anime).
+    // novels, MangaUpdates no anime; Simkl has TV shows and movies too).
     readonly property var services: Trackers.services.filter(s => s.connected && s.media.indexOf(media) >= 0)
 
     // The name to search by: the catalogue's title when the series came
@@ -155,7 +157,7 @@ Dialog {
                                 readonly property bool missed: !card.link && dialog.misses.indexOf(card.modelData.key) >= 0
                                 text: card.link ? (card.link.title || qsTr("Entry ") + card.link.id) + (card.link.auto ? qsTr(" · from this show") : "")
                                     : missed ? qsTr("Not found by its title; pick the entry")
-                                    : dialog.media === "anime" ? qsTr("Linked when you finish an episode") : qsTr("Found by title when you finish a chapter")
+                                    : dialog.watching ? qsTr("Linked when you finish an episode") : qsTr("Found by title when you finish a chapter")
                                 color: missed ? Theme.warning : Theme.textMuted
                                 font.family: Theme.fontSans
                                 font.pixelSize: Theme.textSm
@@ -273,7 +275,7 @@ Dialog {
                             }
                             Text {
                                 width: parent.width
-                                text: [result.modelData.detail, result.modelData.total > 0 ? result.modelData.total + (dialog.media === "anime" ? qsTr(" episodes") : qsTr(" chapters")) : ""]
+                                text: [result.modelData.detail, result.modelData.total > 0 ? result.modelData.total + (dialog.watching ? qsTr(" episodes") : qsTr(" chapters")) : ""]
                                     .filter(s => s).join(" · ")
                                 color: Theme.textMuted
                                 font.family: Theme.fontSans

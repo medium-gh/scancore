@@ -1,0 +1,41 @@
+#pragma once
+
+#include <QJsonObject>
+#include <QString>
+#include <QVariantMap>
+
+namespace sc::catalogue::tmdb {
+
+// TMDB (themoviedb.org): search and details for TV shows and movies, the
+// catalogue behind Shows and Movies in the Shows section. Every call needs
+// SCANCORE's API key (SCANCORE_TMDB_API_KEY, passed in by the app). The key
+// never becomes part of a cache key. Blocking; worker threads. Answers are
+// cached, and stale ones are used when TMDB fails.
+//
+// `kind` is "tv" or "movie".
+
+// {results: [title], hasNextPage}. An empty query lists the week's trending.
+QVariantMap search(const QString &apiKey, const QString &kind, const QString &query, int page);
+
+// One title with its genres, seasons (TV) and external ids:
+// {kind, tmdbId, imdbId, title, originalTitle, year, overview, cover,
+//  backdrop, genres, status, runtime, score, seasons: [{number, name,
+//  episodes, year, cover}]}
+QVariantMap details(const QString &apiKey, const QString &kind, int tmdbId);
+
+// For tests: TMDB's answers in SCANCORE's shape.
+// A title: {kind, tmdbId, title, originalTitle, year, overview, cover,
+// backdrop, score}.
+QVariantMap titleOf(const QJsonObject &result, const QString &kind);
+QVariantMap searchOf(const QJsonObject &page, const QString &kind);
+QVariantMap detailsOf(const QJsonObject &object, const QString &kind);
+
+// The season a show's title names ("Season 2", "S02", "2nd Season",
+// "Part 2" does not count), or 0 when it names none.
+int seasonInTitle(const QString &title);
+
+// The title with the season it names taken off ("Frieren Season 2" →
+// "Frieren"), for finding the show.
+QString titleWithoutSeason(const QString &title);
+
+} // namespace sc::catalogue::tmdb

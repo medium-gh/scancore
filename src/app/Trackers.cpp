@@ -8,6 +8,7 @@
 #include "core/Database.h"
 #include "core/Text.h"
 #include "sources/catalogue/Catalogue.h"
+#include "sources/catalogue/Tmdb.h"
 
 #include <algorithm>
 
@@ -450,6 +451,27 @@ int progressOf(const QString &seriesId) {
     return best > 0 ? best : count;
 }
 
+QString mediaOf(const QString &seriesId, const QString &media) {
+    if (media != QLatin1String("anime"))
+        return media;
+    const auto extra = seriesExtra(seriesId);
+    const auto kind = extra.value("mediaKind").toString();
+    if (kind == QLatin1String("movie") || (kind != QLatin1String("anime") && extra.value("single").toBool()))
+        return QStringLiteral("movie");
+    if (kind == QLatin1String("series") || kind == QLatin1String("tv") || kind == QLatin1String("show"))
+        return QStringLiteral("show");
+    return media;
+}
+
+int seasonOf(const QString &seriesId, const QString &title) {
+    const auto extra = seriesExtra(seriesId);
+    if (const int season = int(extra.value("season").toDouble()); season > 0 && season < 100)
+        return season;
+    if (const int season = catalogue::tmdb::seasonInTitle(title); season > 0)
+        return season;
+    return 1;
+}
+
 void updateAniList(const QString &seriesId, const QString &media, const QString &title, int progress) {
     const auto account = Database::pref(QStringLiteral("tracker.anilist")).toMap();
     if (account.isEmpty())
@@ -742,6 +764,10 @@ QString Trackers::tokenPage(const QString &service) const {
     return service == QLatin1String("bangumi") ? QStringLiteral("https://next.bgm.tv/demo/access-token") : anilistAuthorizeUrl();
 }
 
+QString Trackers::mediaOf(const QString &seriesId, const QString &media) const {
+    return tracking::mediaOf(seriesId, media);
+}
+
 QString Trackers::entryUrl(const QString &service, const QString &media, const QVariant &id) const {
     const bool anime = media == QLatin1String("anime");
     const auto key = id.toString();
@@ -761,7 +787,7 @@ QString Trackers::entryUrl(const QString &service, const QString &media, const Q
     if (service == QLatin1String("bangumi"))
         return QStringLiteral("https://bgm.tv/subject/") + key;
     if (service == QLatin1String("simkl"))
-        return QStringLiteral("https://simkl.com/anime/") + key;
+        return QStringLiteral("https://simkl.com/%1/").arg(media == QLatin1String("movie") ? QStringLiteral("movies") : media == QLatin1String("show") ? QStringLiteral("tv") : QStringLiteral("anime")) + key;
     return {};
 }
 
@@ -1119,30 +1145,34 @@ void Trackers::unitFinished(const QString &seriesId) {
         if (progress <= 0)
             return;
         const auto title = row.value("title").toString();
-        try {
-            updateAniList(seriesId, media, title, progress);
-        } catch (const Error &e) {
-            if (e.status() == 401)
-                signedOut(QStringLiteral("anilist"), QStringLiteral("AniList"));
-            qWarning().noquote() << "AniList:" << e.message();
-        }
-        try {
-            updateMal(seriesId, media, title, progress);
-        } catch (const Error &e) {
-            if (e.status() == 401)
-                signedOut(QStringLiteral("mal"), QStringLiteral("MyAnimeList"));
-            qWarning().noquote() << "MyAnimeList:" << e.message();
-        }
-        try {
-            updateComick(seriesId, media, title, progress);
-        } catch (const Error &e) {
-            if (e.status() == 401)
-                signedOut(QStringLiteral("comick"), QStringLiteral("Comick"));
-            qWarning().noquote() << "Comick:" << e.message();
+        // A TV show or movie goes only to the trackers that have those.
+        const auto kind = tracking::mediaOf(seriesId, media);
+        if (kind == media) {
+            try {
+                updateAniList(seriesId, media, title, progress);
+            } catch (const Error &e) {
+                if (e.status() == 401)
+                    signedOut(QStringLiteral("anilist"), QStringLiteral("AniList"));
+                qWarning().noquote() << "AniList:" << e.message();
+            }
+            try {
+                updateMal(seriesId, media, title, progress);
+            } catch (const Error &e) {
+                if (e.status() == 401)
+                    signedOut(QStringLiteral("mal"), QStringLiteral("MyAnimeList"));
+                qWarning().noquote() << "MyAnimeList:" << e.message();
+            }
+            try {
+                updateComick(seriesId, media, title, progress);
+            } catch (const Error &e) {
+                if (e.status() == 401)
+                    signedOut(QStringLiteral("comick"), QStringLiteral("Comick"));
+                qWarning().noquote() << "Comick:" << e.message();
+            }
         }
         for (const auto &other : tracking::allServices()) {
             try {
-                update(other, seriesId, media, title, progress);
+                update(other, seriesId, kind, title, progress);
             } catch (const Error &e) {
                 if (e.status() == 401 && !other.own)
                     signedOut(other.key, other.label);

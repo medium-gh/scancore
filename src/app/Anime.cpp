@@ -1196,7 +1196,7 @@ Task *Anime::sourceAnime(const QString &url, const QVariantMap &summary) {
         extra.insert("background", details.value("background"));
         extra.insert("author", details.value("author"));
         extra.insert("seasons", split);
-        for (const auto *field : {"mediaKind", "provider", "language", "year", "single", "externalIds"}) {
+        for (const auto *field : {"mediaKind", "provider", "language", "year", "single", "externalIds", "season", "catalogTitle"}) {
             const auto value = details.value(QLatin1String(field), summary.value(QLatin1String(field)));
             if (value.isValid()) {
                 extra.insert(QLatin1String(field), value);
