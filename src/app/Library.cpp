@@ -774,10 +774,12 @@ Task *Library::continueItems(const QString &media, int limit) {
                 if (seen.contains(key))
                     continue;
                 seen.insert(key);
-                // Not something being read or watched: planned, dropped or
-                // finished lists, and anime watched to their last episode.
+                // Not something being read or watched: planned, on hold,
+                // dropped or finished lists (#60), and anime watched to their
+                // last episode.
                 const auto category = entry.value(QStringLiteral("category")).toString();
-                if (category == QLatin1String("planned") || category == QLatin1String("dropped") || category == QLatin1String("completed"))
+                if (category == QLatin1String("planned") || category == QLatin1String("paused") ||
+                    category == QLatin1String("dropped") || category == QLatin1String("completed"))
                     continue;
                 if (entry.value(QStringLiteral("media")).toString() == QLatin1String("anime") && entry.value(QStringLiteral("completed")).toBool()) {
                     const int episodes = entry.value(QStringLiteral("extra")).toMap().value(QStringLiteral("episodes")).toInt();

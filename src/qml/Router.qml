@@ -444,14 +444,14 @@ QtObject {
     // (Customize.h): light or dark, accent, layout, arranged pages and the
     // readers' colours.
     readonly property var lookSettings: ["uiMode", "retroTitle", "retroTitleColor", "retroBackground", "retroCase",
-        "retroLiveTiles", "retroSections", "navStyle", "navSide", "dockSide", "pageSpacing", "roundness", "coverSize",
+        "retroLiveTiles", "retroSections", "navStyle", "navSide", "dockSide", "pageSpacing", "roundness", "barRoundness", "coverSize",
         "motionSpeed", "textScale", "readerProgressWidth", "readerRailUnread", "readerRailRead", "readerRailCurrent",
         "readerProgressLook", "readerProgressEdge", "readerProgressOpacity",
         "novelTheme", "novelCustomBg", "novelCustomText"]
     readonly property var arrangedPages: ["home", "comics", "comics-top", "novels", "novels-top", "anime"]
     // What the ones with no stored value look like, so a file resets them too.
     readonly property var lookDefaults: ({ uiMode: "standard", navStyle: "sidebar", navSide: "left", dockSide: "bottom", pageSpacing: "default",
-        roundness: "default", coverSize: "default", motionSpeed: "default", textScale: 1 })
+        roundness: "default", barRoundness: "auto", coverSize: "default", motionSpeed: "default", textScale: 1 })
     function currentLook() {
         const settings = {}
         for (const k of lookSettings) {

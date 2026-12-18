@@ -385,6 +385,8 @@ ApplicationWindow {
         // false when there is nothing to go back to.
         function back() {
             if (seriesActions.dismiss()) return true
+            if (tabBar.searching) { tabBar.closeSearch(); return true }
+            if (tabBar.playerOpen) { tabBar.closePlayer(); return true }
             if (immersive.depth > 0) {
                 // pop() never removes a stack's last item, and a reader is
                 // always alone in this one.
@@ -722,20 +724,16 @@ ApplicationWindow {
     }
 
     // Phone layout: the floating tab bar instead of the sidebar, over the
-    // page (which runs on under it, GlassScene.clearance). Tall enough for
-    // the music player above it; only its pieces take touches.
+    // page (which runs on under it, GlassScene.clearance). It covers the window for
+    // its search panel and the music player; only its pieces take touches.
     TabBar {
         id: tabBar
         parent: shellView
         visible: Theme.compact && !Theme.retro && !Theme.glass
         z: 3
-        height: 220
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
+        anchors.fill: parent
         current: shell.section
         onNavigate: (name) => shell.goSection(name)
-        onOpenPalette: (from) => commandPalette.openFrom(from || null)
     }
 
     // Glass on phones: the liquid tab bar, floating over the page (which

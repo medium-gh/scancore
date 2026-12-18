@@ -465,6 +465,19 @@ SettingsPane {
                 onPicked: (v) => App.setSetting("roundness", v)
             }
         }
+        // The phone's floating tab bar can have its own corners.
+        SettingRow {
+            visible: Theme.compact && !Theme.retro && !Theme.glass
+            iconName: "panel-bottom"
+            title: qsTr("Tab bar corners")
+            Select {
+                model: [{ value: "auto", label: qsTr("Match corners") }, { value: "square", label: qsTr("Square") },
+                        { value: "subtle", label: qsTr("Subtle") }, { value: "default", label: qsTr("Default") },
+                        { value: "round", label: qsTr("Round") }]
+                value: App.settings.barRoundness || "auto"
+                onPicked: (v) => App.setSetting("barRoundness", v)
+            }
+        }
         SettingRow {
             iconName: "rotate-ccw"
             title: qsTr("Page arrangements")

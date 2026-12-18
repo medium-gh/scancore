@@ -38,6 +38,7 @@ const QHash<QString, QStringList> &choices() {
         {"dockSide", {"bottom", "top"}},
         {"pageSpacing", {"compact", "default", "spacious"}},
         {"roundness", {"square", "subtle", "default", "round"}},
+        {"barRoundness", {"auto", "square", "subtle", "default", "round"}},
         {"coverSize", {"small", "default", "large"}},
         {"motionSpeed", {"relaxed", "default", "snappy"}},
         {"readerProgressLook", {"segments", "line", "floating"}},
