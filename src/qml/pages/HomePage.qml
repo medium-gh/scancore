@@ -458,7 +458,7 @@ Item {
                     title: qsTr("Continue")
                     items: page.history.slice(page.sectionEnabled("resume") || Theme.glass ? 1 : 0)
                     loading: page.historyTask ? page.historyTask.loading && page.history.length === 0 : false
-                    subtitleFor: (it) => it.media === "anime" ? qsTr("Episode ") + (it.unitNumber || it.unitKey) : (it.unitTitle || "")
+                    subtitleFor: (it) => it.media === "anime" ? VideoPrefs.unitLine(it) : (it.unitTitle || "")
                     progressFor: (it) => it.completed ? 1 : (it.percent || 0)
                     onOpened: (it, cover) => Router.resume(it)
                 }

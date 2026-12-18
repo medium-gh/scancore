@@ -75,6 +75,8 @@ public:
     // enabled, disabledReason, nsfw, language, languageName, base,
     // browseLatest, canBrowse, extension}]
     Q_INVOKABLE QVariantList sources() const;
+    // What a saved show's cover is fetched with: its extension, when it has one.
+    Q_INVOKABLE QString imageReferer(const QString &source) const;
     Q_INVOKABLE QString sourceLabel(const QString &key) const;
     // One source a page at a time ("popular", "latest" or "search"):
     // {items: [{id, media, source, sourceUrl, sourceLabel, title, cover,

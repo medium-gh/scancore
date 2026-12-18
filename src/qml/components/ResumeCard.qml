@@ -11,9 +11,9 @@ Item {
     readonly property real percent: entry.completed ? 1 : (entry.percent || 0)
     // A finished episode: the next one is what continues.
     readonly property real unitNumber: Number(entry.unitNumber)
-    readonly property bool upNext: anime && entry.completed && unitNumber > 0
+    readonly property bool upNext: anime && entry.completed && unitNumber > 0 && !VideoPrefs.isFilm(entry)
     readonly property string unitLine: upNext ? qsTr("Up next: episode %1").arg(Math.floor(unitNumber) + 1)
-                                       : anime ? qsTr("Episode ") + (entry.unitNumber || entry.unitKey || "")
+                                       : anime ? VideoPrefs.unitLine(entry)
                                        : (entry.unitTitle || "")
 
     width: parent ? parent.width : 800
@@ -41,7 +41,7 @@ Item {
         Image {
             id: backdrop
             anchors.fill: parent
-            source: card.entry.cover ? App.image(card.entry.cover) : ""
+            source: card.entry.cover ? App.image(card.entry.cover, card.anime ? Anime.imageReferer(card.entry.source || "") : "") : ""
             sourceSize.width: 240
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
@@ -102,6 +102,7 @@ Item {
             width: height / 1.5
             radius: Theme.radiusMd
             source: card.entry.cover || ""
+            referer: card.anime ? Anime.imageReferer(card.entry.source || "") : ""
             title: card.entry.title || ""
             scale: hover.hovered ? 1.03 : 1
             Behavior on scale { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }

@@ -7,6 +7,25 @@ import Scancore
 // videos with them; SCANCORE's player picks the stream variant and audio
 // track inside one video with them.
 QtObject {
+    // A film saved or watched: one video, no episodes to count.
+    function isFilm(it) {
+        const extra = (it && it.extra) || {}
+        return extra.mediaKind === "movie" || extra.single === true
+    }
+
+    // What a show's card says under its title: the episode, or for a film
+    // the time left.
+    function unitLine(it) {
+        if (!isFilm(it)) return qsTr("Episode ") + (it.unitNumber || it.unitKey || "")
+        if (it.completed) return qsTr("Watched")
+        const at = it.position || {}
+        const left = at.duration > 0 ? at.duration - (at.seconds || 0) : 0
+        if (left < 60) return qsTr("Film")
+        const hours = Math.floor(left / 3600)
+        const minutes = Math.round((left % 3600) / 60)
+        return hours > 0 ? qsTr("%1 h %2 min left").arg(hours).arg(minutes) : qsTr("%1 min left").arg(minutes)
+    }
+
     // Audio choices: mpv's language list for a stream's own tracks, and the
     // words a source's video names use for that language.
     readonly property var languages: [

@@ -87,9 +87,12 @@ Item {
 
     function referer(it) {
         if (!it || !it.sourceUrl) return ""
-        return it.media === "comic" ? Comics.imageReferer(it.sourceUrl) : it.media === "novel" ? Novels.imageReferer(it.sourceUrl) : ""
+        return it.media === "comic" ? Comics.imageReferer(it.sourceUrl) : it.media === "novel" ? Novels.imageReferer(it.sourceUrl)
+            : it.media === "anime" ? Anime.imageReferer(it.source || "") : ""
     }
     function unitWord(it) { return it.media === "anime" ? qsTr("Episode %1") : qsTr("Chapter %1") }
+    // An episode or chapter, or for a film the time left.
+    function unitDetail(it) { return VideoPrefs.isFilm(it) ? VideoPrefs.unitLine(it) : unitWord(it).arg(it.unitNumber || it.unitKey) }
 
     function coverTile(entry, size, key, pinned, phase) {
         const it = entry || {}
@@ -120,7 +123,7 @@ Item {
         const last = history[0]
         if (last)
             out.push({ key: "continue", size: "medium", kind: "icon", icon: "eye", label: qsTr("continue"), item: last, phase: 2,
-                       back: { label: last.media === "anime" ? unitWord(last).arg(last.unitNumber || last.unitKey) : (last.unitTitle || ""),
+                       back: { label: last.media === "anime" ? unitDetail(last) : (last.unitTitle || ""),
                                detail: last.title } })
         take(2)
         out.push({ key: "random-genre", size: "medium", kind: "action", label: qsTr("explore a random genre") })
@@ -325,7 +328,7 @@ Item {
                 delegate: RetroRow {
                     required property var modelData
                     entry: modelData
-                    detail: modelData.media === "anime" ? hub.unitWord(modelData).arg(modelData.unitNumber || modelData.unitKey)
+                    detail: modelData.media === "anime" ? hub.unitDetail(modelData)
                         : (modelData.unitTitle || "")
                     onClicked: hub.launch(() => Router.resume(modelData))
                 }

@@ -795,6 +795,16 @@ Task *Library::continueItems(const QString &media, int limit) {
                 if (category == QLatin1String("planned") || category == QLatin1String("paused") ||
                     category == QLatin1String("dropped") || category == QLatin1String("completed"))
                     continue;
+                // A film or a first episode tried for under two minutes: a
+                // look, not something being watched. Where it stopped is kept.
+                if (entry.value(QStringLiteral("media")).toString() == QLatin1String("anime") && !entry.value(QStringLiteral("completed")).toBool()) {
+                    const auto position = entry.value(QStringLiteral("position")).toMap();
+                    const bool film = entry.value(QStringLiteral("extra")).toMap().value(QStringLiteral("mediaKind")).toString() == QLatin1String("movie");
+                    if (position.value(QStringLiteral("type")).toString() == QLatin1String("video") &&
+                        position.value(QStringLiteral("seconds")).toDouble() < 120 &&
+                        (film || entry.value(QStringLiteral("unitNumber")).toString().toDouble() <= 1))
+                        continue;
+                }
                 if (entry.value(QStringLiteral("media")).toString() == QLatin1String("anime") && entry.value(QStringLiteral("completed")).toBool()) {
                     const int episodes = entry.value(QStringLiteral("extra")).toMap().value(QStringLiteral("episodes")).toInt();
                     if (episodes > 0 && entry.value(QStringLiteral("unitNumber")).toString().toDouble() >= episodes)

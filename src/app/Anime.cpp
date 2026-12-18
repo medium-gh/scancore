@@ -1060,6 +1060,11 @@ QVariantList Anime::fetchUnits(const QString &url) {
     return episodeUnits(requireSource(wrapped ? wrapped->key : QString())->episodes(url, {}));
 }
 
+QString Anime::imageReferer(const QString &source) const {
+    const auto found = anime::Registry::byKey(source);
+    return found ? found->imageReferer() : QString();
+}
+
 QVariantList Anime::sources() const {
     QVariantList out;
     for (const auto &source : anime::Registry::all())

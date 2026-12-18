@@ -140,7 +140,7 @@ Item {
     }
     function subtitle(it) {
         return it.unitTitle
-            ? (it.media === "anime" ? qsTr("Episode ") + (it.unitNumber || it.unitKey) : it.unitTitle)
+            ? (it.media === "anime" ? VideoPrefs.unitLine(it) : it.unitTitle)
             : (it.media === "anime" ? qsTranslate("ShowsPage", "Shows") : it.media === "novel" ? qsTr("Novel") : qsTr("Comic"))
     }
 

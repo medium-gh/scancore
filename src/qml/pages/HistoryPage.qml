@@ -211,7 +211,7 @@ Item {
                         }
                         Text {
                             width: parent.width
-                            text: (item.e.media === "anime" ? qsTr("Episode ") + (item.e.unitNumber || item.e.unitKey) : (item.e.unitTitle || ""))
+                            text: (item.e.media === "anime" ? VideoPrefs.unitLine(item.e) : (item.e.unitTitle || ""))
                                 + " · " + (item.e.completed ? "finished" : Math.round((item.e.percent || 0) * 100) + "%")
                                 + " · " + App.relativeTime(item.e.progressAt)
                             color: Theme.textMuted
