@@ -7,6 +7,10 @@
 #include <memory>
 
 namespace sc {
+class Task;
+}
+
+namespace sc {
 
 struct MpvCore;
 
@@ -134,6 +138,12 @@ public:
     Q_INVOKABLE void seekBy(double seconds);
     Q_INVOKABLE void togglePause();
     Q_INVOKABLE void adjustSubtitleDelay(int milliseconds);
+    // mpv's sub-speed: cue times multiplied (a 25 against 23.976 fps file).
+    Q_INVOKABLE void setSubtitleSpeed(double speed);
+    // Times the shown subtitle file by the speech in the audio around
+    // here (SubtitleSync.h): {delayMs, speed, confidence}. Downloaded
+    // subtitle files only.
+    Q_INVOKABLE sc::Task *syncSubtitles();
     // Picks a track of a type ("audio", "sub", "video"); id 0 turns
     // subtitles off.
     Q_INVOKABLE void setTrack(const QString &type, int id);

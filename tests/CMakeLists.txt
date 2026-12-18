@@ -92,6 +92,11 @@ target_link_libraries(scancore_tests PRIVATE scancore_core scancore_lexbor Qt6::
 add_test(NAME parsing COMMAND scancore_tests)
 target_compile_definitions(scancore_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 
+# Subtitle timing from the audio.
+qt_add_executable(scancore_subsync_tests tst_subsync.cpp)
+target_link_libraries(scancore_subsync_tests PRIVATE scancore_core Qt6::Test)
+add_test(NAME subsync COMMAND scancore_subsync_tests)
+
 # Tracker catalogues, content language and "Read from".
 qt_add_executable(scancore_catalogue_tests tst_catalogue.cpp)
 target_link_libraries(scancore_catalogue_tests PRIVATE scancore_core Qt6::Test)
