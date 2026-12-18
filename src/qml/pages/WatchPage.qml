@@ -271,6 +271,7 @@ Rectangle {
         Presence.clear()
         if (Party.watching === (media.anilistId || 0)) Party.watching = 0
         saveProgress(true)
+        stopPlayerEvent()
         if (castDevice) Cast.stop()
         if (phone && fullScreen) Window.window.showNormal()
         if (phone) App.setOrientation("")
@@ -605,6 +606,29 @@ Rectangle {
         function onFinished(result) { watch.applyVideos(result, true) }
     }
 
+    // Add-ons the reader lets hear it: started, paused, stopped.
+    property bool eventPlaying: false
+    property string eventEpisode: ""
+    property string eventSource: ""
+    function sendPlayerEvent(playing) {
+        const source = provider.source || ""
+        const url = (videoState && videoState.episodeUrl) || episode.url || ""
+        if (!source.startsWith("aniyomi:server-") || !url) return
+        if (eventEpisode !== url) {
+            stopPlayerEvent()
+            eventEpisode = url
+            eventSource = source
+        }
+        if (playing === eventPlaying) return
+        eventPlaying = playing
+        Anime.playerEvent(source, url, playing ? "start" : "pause", position, duration)
+    }
+    function stopPlayerEvent() {
+        if (eventEpisode && eventPlaying) Anime.playerEvent(eventSource, eventEpisode, "stop", position, duration)
+        eventEpisode = ""
+        eventPlaying = false
+    }
+
     property real lastSaved: 0
     function saveProgress(force) {
         if (!series.id || !episode.key || duration <= 0) return
@@ -639,6 +663,7 @@ Rectangle {
         if (undoSkip.running && jumped && Math.abs(seconds - afterSkip) > 3) undoSkip.stop()
         position = seconds
         saveProgress(false)
+        sendPlayerEvent(status !== "Paused" && status !== "Ended")
         reportParty()
         if (skipsItself(activeSkip)) {
             // A manual seek or resume inside a marker is an explicit request to stay.
@@ -650,6 +675,7 @@ Rectangle {
         if ((status === "Ended" || (total > 0 && seconds >= total - 1)) && !ended) {
             ended = true
             saveProgress(true)
+            stopPlayerEvent()
             if (App.settings.autoNext !== false && hasNext) {
                 nextCountdown.start()
                 wake()

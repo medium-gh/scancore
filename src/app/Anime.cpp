@@ -17,6 +17,7 @@
 #include "extensions/ExtensionSource.h"
 #include "extensions/Host.h"
 #include "sources/Manifest.h"
+#include "sources/addons/Addon.h"
 #include "sources/anime/Kitsu.h"
 #include "sources/anime/Playback.h"
 #include "sources/anime/Registry.h"
@@ -1357,6 +1358,12 @@ void Anime::setProvider(int anilistId, const QVariantMap &match) {
                                                           {"url", match.value("url")},
                                                           {"title", match.value("title")},
                                                           {"sourceLabel", match.value("sourceLabel")}});
+}
+
+void Anime::playerEvent(const QString &source, const QString &episodeUrl, const QString &action, double seconds, double duration) {
+    if (!source.startsWith(QLatin1String("aniyomi:server-")))
+        return;
+    runInBackground([=] { addons::playerEvent(source, episodeUrl, action, seconds, duration); });
 }
 
 Task *Anime::videos(const QString &key, const QString &episodeUrl, const QString &animeUrl, double number) {

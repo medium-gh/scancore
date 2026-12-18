@@ -1,6 +1,7 @@
 #include "Comics.h"
 #include "ShelfCache.h"
 #include "sources/servers/Servers.h"
+#include "sources/addons/Addon.h"
 
 #include "App.h"
 #include "core/QuietSites.h"
@@ -923,8 +924,10 @@ QVariantList Comics::servers() const {
     QVariantList out;
     for (const auto &s : servers::load())
         out.append(QVariantMap{{"id", s.id}, {"kind", s.kind}, {"label", s.label}, {"url", s.url}, {"username", s.username},
-                               {"hasPassword", !s.password.isEmpty()}, {"hasKey", !s.apiKey.isEmpty()},
-                               {"source", (s.kind == QLatin1String("jellyfin") ? QStringLiteral("aniyomi:server-") : QStringLiteral("server-")) + s.id}});
+                               {"hasPassword", !s.password.isEmpty()}, {"hasKey", !s.apiKey.isEmpty()}, {"events", s.events},
+                               {"source", (s.kind == QLatin1String("jellyfin") || s.kind == QLatin1String("addon") ? QStringLiteral("aniyomi:server-")
+                                                                                                                   : QStringLiteral("server-")) +
+                                              s.id}});
     return out;
 }
 
@@ -939,6 +942,9 @@ QString Comics::saveServer(const QVariantMap &map) {
             server = old;
     server.kind = map.value(QStringLiteral("kind")).toString();
     server.url = map.value(QStringLiteral("url")).toString().trimmed();
+    // An add-on: its address as pasted, kept without "/manifest.json".
+    if (server.kind == QLatin1String("addon"))
+        server.url = addons::baseUrl(server.url);
     if (!server.url.contains(QLatin1String("://")))
         server.url.prepend(QStringLiteral("http://"));
     server.label = map.value(QStringLiteral("label")).toString().trimmed();
@@ -965,6 +971,14 @@ QString Comics::saveServer(const QVariantMap &map) {
     return server.id;
 }
 
+void Comics::setServerEvents(const QString &id, bool allowed) {
+    auto list = servers::load();
+    for (auto &s : list)
+        if (s.id == id)
+            s.events = allowed;
+    servers::save(list);
+}
+
 void Comics::removeServer(const QString &id) {
     auto list = servers::load();
     list.erase(std::remove_if(list.begin(), list.end(), [&](const servers::Server &s) { return s.id == id; }), list.end());
@@ -977,6 +991,21 @@ void Comics::removeServer(const QString &id) {
 
 Task *Comics::testServer(const QString &id) {
     return Task::run([id]() -> QVariant {
+        // An add-on: its manifest, and its name as the label when none was
+        // given.
+        if (const auto server = servers::byId(id); server && server->kind == QLatin1String("addon")) {
+            auto result = addons::test(*server);
+            const auto name = result.value(QStringLiteral("name")).toString();
+            if (!name.isEmpty() && server->label == QUrl(server->url).host()) {
+                auto list = servers::load();
+                for (auto &s : list)
+                    if (s.id == id)
+                        s.label = name;
+                servers::save(list);
+                anime::Registry::rebuild();
+            }
+            return result;
+        }
         // Jellyfin: its shows and films.
         if (auto video = anime::Registry::byKey(QStringLiteral("aniyomi:server-") + id)) {
             servers::authHeaders(*servers::byId(id), true);

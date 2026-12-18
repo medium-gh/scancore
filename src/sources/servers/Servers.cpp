@@ -347,6 +347,7 @@ QList<Server> load() {
         s.username = o.value(QStringLiteral("username")).toString();
         s.password = o.value(QStringLiteral("password")).toString();
         s.apiKey = o.value(QStringLiteral("apiKey")).toString();
+        s.events = o.value(QStringLiteral("events")).toBool();
         if (!s.id.isEmpty() && !s.url.isEmpty())
             out.append(s);
     }
@@ -357,7 +358,7 @@ void save(const QList<Server> &servers) {
     QJsonArray list;
     for (const auto &s : servers)
         list.append(QJsonObject{{"id", s.id}, {"kind", s.kind}, {"label", s.label}, {"url", trimmedUrl(s.url)},
-                                {"username", s.username}, {"password", s.password}, {"apiKey", s.apiKey}});
+                                {"username", s.username}, {"password", s.password}, {"apiKey", s.apiKey}, {"events", s.events}});
     Database::setPref(QStringLiteral("servers"), QString::fromUtf8(QJsonDocument(list).toJson(QJsonDocument::Compact)));
     QMutexLocker lock(&g_tokens);
     g_kavitaTokens.clear();

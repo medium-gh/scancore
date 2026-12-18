@@ -24,7 +24,7 @@ namespace sc::servers {
 // (registerImages) and no password is ever kept in a link.
 struct Server {
     QString id;
-    QString kind; // "komga", "kavita", "suwayomi", "opds" or "jellyfin"
+    QString kind; // "komga", "kavita", "suwayomi", "opds", "jellyfin" or "addon"
     QString label;
     // Up to the server's root, no trailing slash; an OPDS catalogue's own
     // feed address.
@@ -34,6 +34,9 @@ struct Server {
     // Kavita: an API key from the user's Kavita settings (instead of a
     // username and password).
     QString apiKey;
+    // An add-on (addons/Addon.h) may be told what is played and added to
+    // the library: only when the reader allowed it.
+    bool events = false;
 };
 
 QList<Server> load();
@@ -48,7 +51,8 @@ Headers authHeaders(const Server &server, bool fresh = false);
 std::unique_ptr<comics::Source> createSource(const Server &server);
 // OPDS catalogues also hold books (EPUB): the novels' side of the server.
 std::unique_ptr<novels::Source> createNovelSource(const Server &server);
-// Jellyfin: its shows and films as an anime source; nothing for the others.
+// Jellyfin and add-ons: their shows and films as an anime source; nothing
+// for the others.
 std::unique_ptr<ext::AnimeSource> createAnimeSource(const Server &server);
 Headers jellyfinHeaders(const Server &server, bool fresh);
 void forgetJellyfinLogins();

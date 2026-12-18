@@ -88,12 +88,13 @@ SettingsPane {
         }
     }
 
-    // The reader's own Komga, Kavita, Suwayomi, OPDS and Jellyfin servers.
+    // The reader's own Komga, Kavita, Suwayomi, OPDS and Jellyfin servers,
+    // and add-ons.
     ServerDialog { id: serverDialog; onClosed: pane.serversChanged() }
     signal serversChanged()
     SettingsGroup {
         title: qsTr("Your servers")
-        note: qsTr("Komga, Kavita and Suwayomi servers you run, and OPDS catalogues: their comics and books are a source like the others, searched with them and saved to the library. A Jellyfin server's shows and films play under Shows.")
+        note: qsTr("Komga, Kavita and Suwayomi servers you run, and OPDS catalogues: their comics and books are a source like the others, searched with them and saved to the library. A Jellyfin server's or add-on's shows and films play under Shows.")
         Repeater {
             // A handful, as many as the reader runs.
             model: { App.dependOn(pane.serversChanged); return Comics.servers() }
@@ -101,7 +102,8 @@ SettingsPane {
                 required property var modelData
                 iconName: "server"
                 title: modelData.label
-                description: (modelData.kind === "opds" ? "OPDS" : modelData.kind.charAt(0).toUpperCase() + modelData.kind.slice(1)) + " · " + modelData.url
+                description: (modelData.kind === "opds" ? "OPDS" : modelData.kind === "addon" ? qsTr("Add-on")
+                              : modelData.kind.charAt(0).toUpperCase() + modelData.kind.slice(1)) + " · " + modelData.url
                 Row {
                     spacing: 4
                     IconButton { iconName: "pencil"; tip: qsTr("Change"); onClicked: serverDialog.start(modelData) }

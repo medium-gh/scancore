@@ -11,6 +11,8 @@
 
 #include "Servers.h"
 
+#include "sources/addons/Addon.h"
+
 #include "core/Database.h"
 #include "extensions/AnimeSource.h"
 #include "extensions/Host.h"
@@ -428,6 +430,8 @@ void forgetJellyfinLogins() {
 }
 
 std::unique_ptr<ext::AnimeSource> createAnimeSource(const Server &server) {
+    if (server.kind == QLatin1String("addon"))
+        return addons::createSource(server);
     if (server.kind != QLatin1String("jellyfin"))
         return nullptr;
     ext::SourceEntry entry;

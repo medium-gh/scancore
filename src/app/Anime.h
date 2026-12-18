@@ -113,6 +113,10 @@ public:
     // AniSkip's form.
     Q_INVOKABLE sc::Task *videos(const QString &source, const QString &episodeUrl, const QString &animeUrl = QString(),
                                  double number = -1);
+    // "start", "pause" or "stop" for an add-on the reader lets hear it
+    // (addons::playerEvent); in the background, nothing for other sources.
+    Q_INVOKABLE void playerEvent(const QString &source, const QString &episodeUrl, const QString &action, double seconds,
+                                 double duration);
     // A lazy hoster's videos: [video]
     Q_INVOKABLE sc::Task *hosterVideos(const QString &source, const QString &hosterId);
     // A video's final address, for the one about to play: video
