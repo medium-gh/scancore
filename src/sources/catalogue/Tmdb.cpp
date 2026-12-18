@@ -104,6 +104,8 @@ QVariantMap detailsOf(const QJsonObject &o, const QString &kind) {
     if (imdb.isEmpty())
         imdb = o.value("imdb_id").toString();
     out.insert("imdbId", imdb.startsWith(QLatin1String("tt")) ? imdb : QString());
+    if (const int tvdb = o.value("external_ids").toObject().value("tvdb_id").toInt(); tvdb > 0)
+        out.insert("tvdbId", tvdb);
     int runtime = o.value("runtime").toInt();
     if (!runtime && !o.value("episode_run_time").toArray().isEmpty())
         runtime = o.value("episode_run_time").toArray().first().toInt();

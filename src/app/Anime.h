@@ -2,6 +2,7 @@
 
 #include "core/Task.h"
 
+#include <QJsonObject>
 #include <QObject>
 #include <QQmlEngine>
 
@@ -39,6 +40,9 @@ public:
     // How many episodes of these anime have aired, by AniList (worker
     // threads): {id: episodes}; those AniList did not answer for are left out.
     static QHash<int, int> airedEpisodes(const QList<int> &ids);
+    // An AniList anime's ids elsewhere (ani.zip): {anilist, mal, kitsu, imdb,
+    // tmdb, tvdb, tvdbSeason, episodes}. Blocking; cached.
+    static QJsonObject idsOf(int anilistId);
 
     bool webPlayerAvailable() const;
     bool nativePlayerAvailable() const;

@@ -88,8 +88,10 @@ Dialog {
 
     function decide(result) {
         if (!quiet) return
+        // Found by its ids: exact, so it plays without asking.
+        const exact = result.matches.filter(m => m.byId)
         const preferred = result.matches.filter(m => m.preferred)
-        const only = preferred.length === 1 ? preferred[0] : result.matches.length === 1 ? result.matches[0] : null
+        const only = exact.length === 1 ? exact[0] : preferred.length === 1 ? preferred[0] : result.matches.length === 1 ? result.matches[0] : null
         if (only) choose(only)
         else if (!visible) open()
     }

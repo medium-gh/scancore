@@ -603,13 +603,24 @@ QVariantList simklSearch(const QString &media, const QString &title) {
 // A show or movie the TV catalogue gave ids for: Simkl's entry by its IMDb
 // id, else its TMDB id.
 QVariant simklLookup(const QJsonObject &extra, const QString &media) {
-    if (media != QLatin1String("show") && media != QLatin1String("movie"))
-        return {};
     const auto ids = extra.value("externalIds").toObject();
     const auto imdb = ids.value("imdb").toString();
     const int tmdb = ids.value("tmdb").toInt();
     QString query;
-    if (imdb.startsWith(QLatin1String("tt")))
+    // Anime: the AniList or MyAnimeList entry already linked.
+    if (media == QLatin1String("anime")) {
+        const auto links = extra.value("links").toObject();
+        const auto anilist = links.value("anilist").toObject().value("id").toVariant().toString();
+        const auto mal = links.value("mal").toObject().value("id").toVariant().toString();
+        if (!mal.isEmpty() && mal != QLatin1String("0"))
+            query = QStringLiteral("mal=") + encoded(mal);
+        else if (!anilist.isEmpty() && anilist != QLatin1String("0"))
+            query = QStringLiteral("anilist=") + encoded(anilist);
+        else
+            return {};
+    } else if (media != QLatin1String("show") && media != QLatin1String("movie"))
+        return {};
+    else if (imdb.startsWith(QLatin1String("tt")))
         query = QStringLiteral("imdb=") + encoded(imdb);
     else if (tmdb > 0)
         query = QStringLiteral("tmdb=%1&type=%2").arg(tmdb).arg(media == QLatin1String("movie") ? "movie" : "show");
@@ -625,7 +636,7 @@ QVariant simklLookup(const QJsonObject &extra, const QString &media) {
             continue;
         const auto simkl = m.value("ids").toObject().value("simkl").toInteger();
         if (simkl > 0)
-            return QVariantMap{{"id", simkl}, {"title", m.value("title").toString()}};
+            return simkl;
     }
     return {};
 }

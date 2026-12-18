@@ -66,11 +66,14 @@ concept HasUnitCount = requires(const T &item) { item.units; };
 // `known` gives a source's series straight away (a tracker's link to it).
 // `progress` gets the matches so far each time a source answers with one
 // (not yet checked with `readable`), so they show before the slowest source.
+// `kinds`: the media kinds of an anime source's listings that count ("anime";
+// a TV show also "series", a film "movie"); a listing with no kind always does.
 template <typename SourcePtr>
 QVariantList resolveAcross(const QList<SourcePtr> &sources, const QStringList &titles,
                            const std::function<bool(const SourcePtr &, const QString &url)> &readable = {},
                            const std::function<QString(const SourcePtr &)> &known = {},
-                           const std::function<void(const QVariantList &)> &progress = {}) {
+                           const std::function<void(const QVariantList &)> &progress = {},
+                           const QStringList &kinds = {QStringLiteral("anime")}) {
     QStringList names;
     QSet<QString> wanted;
     for (const auto &title : titles) {
@@ -125,7 +128,7 @@ QVariantList resolveAcross(const QList<SourcePtr> &sources, const QStringList &t
         for (const auto &source : sources)
             if (!done.contains(source->key())) {
                 asked.append(source);
-                jobs.append([source, name = names[round], many = sources.size() > 1] {
+                jobs.append([source, name = names[round], many = sources.size() > 1, kinds] {
                     // Many sites at once: a browser check waits for its own
                     // button, for as long as this source's call runs.
                     std::optional<QuietSite> quiet;
@@ -134,7 +137,7 @@ QVariantList resolveAcross(const QList<SourcePtr> &sources, const QStringList &t
                     Hit hits;
                     for (const auto &item : source->search(name)) {
                             if constexpr (requires { item.mediaKind; }) {
-                                if (!item.mediaKind.isEmpty() && item.mediaKind != QLatin1String("anime"))
+                                if (!item.mediaKind.isEmpty() && !kinds.contains(item.mediaKind))
                                     continue;
                             }
                         QStringList hit{item.title, item.url, item.cover, QStringLiteral("0")};

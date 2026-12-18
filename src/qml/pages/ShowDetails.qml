@@ -20,9 +20,11 @@ Item {
 
     function watch(number) {
         season = number
+        const ids = { tmdb: tmdbId, imdb: show.imdbId || "", tvdb: show.tvdbId || 0 }
         const names = [show.originalTitle].concat(movie || number <= 1 ? [] : [show.title + " Season " + number])
         watchFrom.start({ title: movie || number <= 1 ? show.title : show.title + " Season " + number,
-                          titles: names.filter(Boolean), anilistId: 0 }, false)
+                          titles: names.filter(Boolean), anilistId: 0, kind: movie ? "movie" : "series",
+                          season: movie ? 0 : number, externalIds: ids }, false)
     }
 
     WatchFromDialog {
@@ -33,7 +35,7 @@ Item {
                 media: "anime", source: picked.source, url: picked.url, sourceUrl: picked.url,
                 title: picked.title, cover: page.show.cover || "",
                 mediaKind: page.movie ? "movie" : "series",
-                externalIds: { tmdb: page.tmdbId, imdb: page.show.imdbId || "" },
+                externalIds: { tmdb: page.tmdbId, imdb: page.show.imdbId || "", tvdb: page.show.tvdbId || 0 },
                 season: page.movie ? 0 : page.season,
                 catalogTitle: page.show.title || ""
             })
