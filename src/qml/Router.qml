@@ -363,6 +363,11 @@ QtObject {
         if (shell && url) shell.openImmersive("pages/SiteCheck.qml", { url: url })
     }
 
+    // A TV show or movie from the TV catalogue: kind "tv" or "movie".
+    function openShow(kind, item, fromCover) {
+        if (shell && item) shell.push("pages/ShowDetails.qml", { kind: kind, summary: item }, fromCover, item.cover)
+    }
+
     function openAnimeBrowse(filters) {
         if (shell) shell.push("pages/AnimeBrowse.qml", { initialFilters: filters || {} })
     }

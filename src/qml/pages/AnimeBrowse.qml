@@ -29,7 +29,11 @@ Item {
         : App.settings.animeSearch === "global" || App.settings.animeSearch === "picked" ? App.settings.animeSearch : "catalogue"
     readonly property var picks: (App.settings.animeSearchPicks || []).filter(k => sources.some(s => s.key === k))
     readonly property var pickedRows: picks.map(k => sources.find(s => s.key === k))
-    readonly property bool useSources: mode !== "catalogue"
+    // Anime (AniList and the sources), or TV shows or movies from the TV
+    // catalogue ("tv", "movie"), when this build has one.
+    property string catalog: Shows.available && (initialFilters.catalog === "tv" || initialFilters.catalog === "movie") ? initialFilters.catalog : "anime"
+    readonly property bool tv: catalog !== "anime"
+    readonly property bool useSources: !tv && mode !== "catalogue"
     property var sourceTask: null
     readonly property var sourceFound: !sourceTask ? null : sourceTask.ok ? sourceTask.result : sourceTask.loading ? (sourceTask.partial || null) : null
     readonly property var providerMap: {
@@ -72,6 +76,10 @@ Item {
         if (reset) {
             pageNumber = 1
             results = []
+        }
+        if (tv) {
+            task = Shows.search(catalog, q.trim(), pageNumber)
+            return
         }
         task = byStudio ? Anime.search({ studio: studio, studioId: studioId, sort: sort, page: pageNumber })
             : Anime.search({ q: q, genres: genres, format: format, status: status, sort: sort,
@@ -116,8 +124,16 @@ Item {
                 showBack: true
             }
 
+            Segmented {
+                x: Theme.gutter
+                visible: Shows.available && !page.byStudio
+                options: [{ value: "anime", label: qsTr("Anime") }, { value: "tv", label: qsTr("TV shows") }, { value: "movie", label: qsTr("Movies") }]
+                value: page.catalog
+                onPicked: (v) => { page.catalog = v; page.run(true) }
+            }
+
             SearchScope {
-                visible: !page.byStudio
+                visible: !page.byStudio && !page.tv
                 catalogLabel: "AniList"
                 mode: page.mode
                 picked: page.pickedRows
@@ -136,12 +152,13 @@ Item {
                     visible: !page.byStudio
                     width: Math.min(360, parent.width)
                     text: page.q
-                    placeholderText: page.mode === "catalogue" ? qsTr("Search AniList")
+                    placeholderText: page.catalog === "tv" ? qsTr("Search TV shows") : page.catalog === "movie" ? qsTr("Search movies")
+                        : page.mode === "catalogue" ? qsTr("Search AniList")
                         : page.mode === "picked" ? qsTr("Search your selected sources") : qsTr("Search every source")
                     onTextChanged: if (text !== page.q) { page.q = text; debounce.restart() }
                 }
                 Select {
-                    visible: !page.useSources
+                    visible: !page.useSources && !page.tv
                     model: [{ value: "", label: qsTr("Best match") }, { value: "POPULARITY_DESC", label: qsTr("Most popular") },
                             { value: "TRENDING_DESC", label: qsTr("Trending") }, { value: "SCORE_DESC", label: qsTr("Highest rated") },
                             { value: "START_DATE_DESC", label: qsTr("Newest") }, { value: "FAVOURITES_DESC", label: qsTr("Most favourited") }].slice(page.byStudio ? 1 : 0)
@@ -150,7 +167,7 @@ Item {
                 }
                 // Genres in one dropdown, not a wall of every genre.
                 MultiSelect {
-                    visible: !page.byStudio && !page.useSources
+                    visible: !page.byStudio && !page.useSources && !page.tv
                     placeholder: qsTr("Any genre")
                     title: qsTr("Genres")
                     model: page.byStudio ? [] : Anime.genres()
@@ -158,7 +175,7 @@ Item {
                     onPicked: (chosen) => { page.genres = chosen; page.run(true) }
                 }
                 Select {
-                    visible: !page.byStudio && !page.useSources
+                    visible: !page.byStudio && !page.useSources && !page.tv
                     model: [{ value: "", label: qsTr("Any format") }, { value: "TV", label: "TV" }, { value: "MOVIE", label: qsTr("Movie") },
                             { value: "OVA", label: "OVA" }, { value: "ONA", label: "ONA" }, { value: "SPECIAL", label: qsTr("Special") },
                             { value: "TV_SHORT", label: qsTr("TV Short") }]
@@ -166,14 +183,14 @@ Item {
                     onPicked: (v) => { page.format = v; page.run(true) }
                 }
                 Select {
-                    visible: !page.byStudio && !page.useSources
+                    visible: !page.byStudio && !page.useSources && !page.tv
                     model: [{ value: "", label: qsTr("Any status") }, { value: "RELEASING", label: qsTr("Airing") },
                             { value: "FINISHED", label: qsTr("Finished") }, { value: "NOT_YET_RELEASED", label: qsTr("Upcoming") }]
                     value: page.status
                     onPicked: (v) => { page.status = v; page.run(true) }
                 }
                 Select {
-                    visible: !page.byStudio && !page.useSources
+                    visible: !page.byStudio && !page.useSources && !page.tv
                     implicitWidth: 120
                     model: page.years
                     value: page.yearFrom
@@ -181,7 +198,7 @@ Item {
                     onPicked: (v) => { page.yearFrom = v; page.run(true) }
                 }
                 Select {
-                    visible: !page.byStudio && !page.useSources
+                    visible: !page.byStudio && !page.useSources && !page.tv
                     implicitWidth: 120
                     model: page.years
                     value: page.yearTo
@@ -192,7 +209,7 @@ Item {
 
             // The genres picked, each one click from gone.
             Flow {
-                visible: !page.byStudio && !page.useSources && page.genres.length > 0
+                visible: !page.byStudio && !page.useSources && !page.tv && page.genres.length > 0
                 x: Theme.gutter
                 width: parent.width - 2 * Theme.gutter
                 spacing: 8
@@ -258,7 +275,7 @@ Item {
                 visible: !page.useSources
                 items: page.results
                 subtitleFor: (it) => [it.format, it.year, it.score ? it.score + "%" : ""].filter(Boolean).join(" · ")
-                onOpened: (it, cover) => Router.openSeries(it, cover)
+                onOpened: (it, cover) => page.tv ? Router.openShow(page.catalog, it, cover) : Router.openSeries(it, cover)
             }
 
             // When the results do not fill the page there is no scrolling to
