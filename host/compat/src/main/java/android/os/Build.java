@@ -8,6 +8,10 @@ import xyz.nulldev.ts.config.GlobalConfigManager;
  * Android compat class
  */
 public class Build {
+    // SCANCORE: a phone never has these null, and extensions read them (to
+    // pick a user agent, say). Plain values for a computer.
+    private static final String ABI = "amd64".equals(System.getProperty("os.arch")) || "x86_64".equals(System.getProperty("os.arch")) ? "x86_64" : "arm64-v8a";
+
     private static ConfigManager configManager = GlobalConfigManager.INSTANCE;
     private static SystemConfigModule configModule = configManager.module(SystemConfigModule.class);
 
@@ -15,36 +19,36 @@ public class Build {
 
     //TODO Make all of this stuff configurable!
 
-    public static final String BOARD = null;
-    public static final String BOOTLOADER = null;
-    public static final String BRAND = null;
+    public static final String BOARD = "unknown";
+    public static final String BOOTLOADER = "unknown";
+    public static final String BRAND = "generic";
     /** @deprecated */
     @Deprecated
-    public static final String CPU_ABI = null;
+    public static final String CPU_ABI = ABI;
     /** @deprecated */
     @Deprecated
-    public static final String CPU_ABI2 = null;
-    public static final String DEVICE = null;
-    public static final String DISPLAY = null;
-    public static final String FINGERPRINT = null;
-    public static final String HARDWARE = null;
-    public static final String HOST = null;
-    public static final String ID = null;
-    public static final String MANUFACTURER = null;
-    public static final String MODEL = null;
-    public static final String PRODUCT = null;
+    public static final String CPU_ABI2 = "";
+    public static final String DEVICE = "desktop";
+    public static final String DISPLAY = "SCANCORE";
+    public static final String FINGERPRINT = "generic/desktop/desktop:11/RQ3A/1:user/release-keys";
+    public static final String HARDWARE = "desktop";
+    public static final String HOST = "localhost";
+    public static final String ID = "RQ3A";
+    public static final String MANUFACTURER = "unknown";
+    public static final String MODEL = "Desktop";
+    public static final String PRODUCT = "desktop";
     /** @deprecated */
     @Deprecated
-    public static final String RADIO = null;
-    public static final String SERIAL = null;
-    public static final String[] SUPPORTED_32_BIT_ABIS = null;
-    public static final String[] SUPPORTED_64_BIT_ABIS = null;
-    public static final String[] SUPPORTED_ABIS = null;
-    public static final String TAGS = null;
+    public static final String RADIO = "unknown";
+    public static final String SERIAL = "unknown";
+    public static final String[] SUPPORTED_32_BIT_ABIS = new String[0];
+    public static final String[] SUPPORTED_64_BIT_ABIS = new String[] {ABI};
+    public static final String[] SUPPORTED_ABIS = new String[] {ABI};
+    public static final String TAGS = "release-keys";
     public static final long TIME = 0L;
-    public static final String TYPE = null;
+    public static final String TYPE = "user";
     public static final String UNKNOWN = "unknown";
-    public static final String USER = null;
+    public static final String USER = "scancore";
 
     public Build() {
         throw new RuntimeException("This class cannot be instantiated!");
@@ -84,16 +88,16 @@ public class Build {
     }
 
     public static class VERSION {
-        public static final String BASE_OS = null;
-        public static final String CODENAME = null;
-        public static final String INCREMENTAL = null;
+        public static final String BASE_OS = "";
+        public static final String CODENAME = "REL";
+        public static final String INCREMENTAL = "1";
         public static final int PREVIEW_SDK_INT = 0;
-        public static final String RELEASE = null;
+        public static final String RELEASE = "11";
         /** @deprecated */
         @Deprecated
         public static final String SDK = null;
         public static final int SDK_INT = 0;
-        public static final String SECURITY_PATCH = null;
+        public static final String SECURITY_PATCH = "2021-01-01";
 
         public VERSION() {
             throw new RuntimeException("Stub!");
