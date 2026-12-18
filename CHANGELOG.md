@@ -2,6 +2,21 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.4.7 — 2026-12-18
+
+A new floating tab bar on phones, plus better downloads and reading tools.
+
+- **Floating tab bar.** On phones the Classic bottom bar becomes a floating bar. Swipe across it to change tabs. It folds while you scroll, and the music player docks inside it. Search opens from the round button. The bar follows your Corners setting.
+- **Download queue.** Pause and resume the whole queue, or download only on Wi-Fi or Ethernet. Interrupted comic chapters continue from the last saved page.
+- **Download ahead.** Turn it on for a series to queue the next two unread chapters while you read, on Wi-Fi only. It never runs in Incognito.
+- **Notes and bookmarks.** Search every note and bookmark from the Library. EPUB and FB2 footnotes now open in place.
+- **Editions.** Link two saved editions of a title to move between them. Each keeps its own progress.
+- **Saved searches.** Save a filtered search and run it again later.
+- **Video.** Undo a skip within a few seconds. Change subtitle timing on SCANCORE's own player. Auto-skip for endings is now a separate setting.
+- **Daily library copies.** Settings → Storage can keep three daily copies of your titles, progress and notes in a folder you choose, and restore one.
+- **Sync.** When a synced position moves you back a long way in a chapter, you can keep it or restore your own.
+- **Removed.** Online anime songs and online lyrics. Music plays your own files and music extensions; lyrics come from your files or the extension.
+
 ## 3.4.6 — 2026-12-16
 
 - **Privacy choices.** Sign in with a local-only library to keep SCANCORE sync off on this device. Choose Anonymous for individual comments, replies and reviews or set it as your default in Settings → Privacy. The server retains the link to your account for moderation.

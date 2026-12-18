@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.4.7" date="2026-12-18">
+      <description>
+        <p>A floating tab bar on phones, download queue pause and Wi-Fi only downloads, download ahead, searchable notes, linked editions, saved searches and daily library copies.</p>
+      </description>
+    </release>
     <release version="3.4.6" date="2026-12-16">
       <description>
         <p>Choose larger covers for each library section and reduce layout work during Android fullscreen rotation.</p>

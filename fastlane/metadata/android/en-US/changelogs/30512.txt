@@ -1,0 +1,3 @@
+A floating tab bar on phones: swipe to change tabs, folds while you scroll.
+Pause the download queue, download on Wi-Fi only, and download ahead while reading.
+Search notes and bookmarks, link editions, save searches and undo video skips.
