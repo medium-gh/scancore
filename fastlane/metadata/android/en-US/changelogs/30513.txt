@@ -1,0 +1,3 @@
+Search from the tab bar, with recent searches and shortcuts.
+Tap the music player to open it in place. The bar moves away while you type.
+Set the tab bar corners separately. On hold titles leave Continue Reading.

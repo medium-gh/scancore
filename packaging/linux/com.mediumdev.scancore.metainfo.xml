@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.4.8" date="2026-12-18">
+      <description>
+        <p>Search from the phone tab bar, open the music player in place, keep the bar clear of the keyboard, set its corners separately, and keep titles on hold out of Continue Reading.</p>
+      </description>
+    </release>
     <release version="3.4.7" date="2026-12-18">
       <description>
         <p>A floating tab bar on phones, download queue pause and Wi-Fi only downloads, download ahead, searchable notes, linked editions, saved searches and daily library copies.</p>

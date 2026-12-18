@@ -2,6 +2,17 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.4.8 — 2026-12-18
+
+The phone tab bar, closer to its design.
+
+- **Search from the bar.** The round button stretches into a search field, with recent searches and shortcuts to every page without a tab.
+- **Music player.** Tap the player to open it in place, with larger controls and seeking. While docked in the folded bar it shows a small equaliser.
+- **Keyboard.** The bar moves out of the way while you type in any other field.
+- **Tab bar corners.** Settings → Interface → Tab bar corners sets the bar's corners on their own. By default they follow Corners.
+- **Small phones.** The current tab keeps its name on screens narrower than 360 px.
+- **Fixed.** Titles on hold, planned, dropped or completed no longer appear in Continue Reading.
+
 ## 3.4.7 — 2026-12-18
 
 A new floating tab bar on phones, plus better downloads and reading tools.
