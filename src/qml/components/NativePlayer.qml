@@ -63,7 +63,7 @@ Item {
                          subtitleColor: App.settings.subtitleColor || "#ffffff", subtitleBox: App.settings.subtitleBox === true,
                          sharpen: App.settings.animeSharpen || "off", fit: App.settings.playerFit || "fit" })
                 subtitlePosition: 100
-                onLoadedChanged: if (loaded) paused = root.pipWasPaused
+                onLoadedChanged: if (loaded) { paused = root.pipWasPaused; root.applyTitlePrefs() }
                 onPositionChanged: if (pip.visible) root.time(position, duration, ended ? "Ended" : paused ? "Paused" : "Playing")
                 onFinished: if (pip.visible) root.time(duration, duration, "Ended")
                 onErrorChanged: if (error) root.failed(error)
@@ -104,11 +104,24 @@ Item {
     function setOffset(ms) {
         subtitleOffset = Math.max(-10000, Math.min(10000, ms))
         player.adjustSubtitleDelay(subtitleOffset)
+        rememberForTitle("subtitleDelay", subtitleOffset)
+    }
+    // This title's own speed and subtitle timing, kept for its next episode.
+    function rememberForTitle(key, value) {
+        if ((trackPrefs[key] ?? 0) === value) return
+        trackPrefs = Object.assign({}, trackPrefs, { [key]: value })
+        if (seriesId && !App.settings.incognito)
+            Library.setSeriesSetting(seriesId, key, value)
+    }
+    function applyTitlePrefs() {
+        player.speed = Number(trackPrefs.speed || App.settings.playerSpeed || 1)
+        const delay = Number(trackPrefs.subtitleDelay || 0)
+        if (delay) { subtitleOffset = delay; player.adjustSubtitleDelay(delay) }
     }
     onUrlChanged: subtitleOffset = 0
     onPlayerChanged: subtitleOffset = 0
     function selectLanguage(type, track) {
-        if (type === "sub") setOffset(0)
+        if (type === "sub" && subtitleOffset) setOffset(0)
         player.setTrack(type, track ? track.id : 0)
         const key = type === "audio" ? "audioLanguage" : "subtitleLanguage"
         const choice = track ? (track.lang || (type === "sub" ? track.title : "") || "")
@@ -208,7 +221,7 @@ Item {
         const speedName = (v) => Math.abs(v - 1) < 0.01 ? qsTr("Normal") : v + "×"
         out.push({ key: "speed", icon: "gauge", label: qsTr("Speed"), value: speedName(player.speed),
                    choices: speeds.map(v => ({ label: speedName(v), selected: Math.abs(player.speed - v) < 0.01,
-                                               pick: () => { player.speed = v; App.setSetting("playerSpeed", v) } })) })
+                                               pick: () => { player.speed = v; App.setSetting("playerSpeed", v); root.rememberForTitle("speed", v) } })) })
         const fits = [{ value: "fit", label: qsTr("Fit"), detail: qsTr("The whole picture") },
                       { value: "crop", label: qsTr("Crop to fill"), detail: qsTr("No black bars") },
                       { value: "stretch", label: qsTr("Stretch"), detail: qsTr("Fills the screen, out of shape") },
@@ -265,6 +278,7 @@ Item {
             speed = Number(App.settings.playerSpeed || 1)
         }
         onLoadedChanged: {
+            if (loaded) root.applyTitlePrefs()
             if (loaded && root.returnPending) {
                 paused = root.returnPaused
                 root.returnPending = false
