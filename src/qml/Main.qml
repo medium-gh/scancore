@@ -1076,7 +1076,7 @@ ApplicationWindow {
     ConfirmDialog {
         id: batteryAsk
         heading: qsTr("Let SCANCORE run in the background?")
-        message: qsTr("Android's battery optimisation closes SCANCORE soon after you leave it, so new chapters are not checked, downloads pause and reading aloud stops. Android will ask you to allow it; you can change it later in Settings → Library.")
+        message: qsTr("Otherwise Android stops library checks, downloads and reading aloud soon after you leave.")
         confirmText: qsTr("Allow")
         onConfirmed: App.askBatteryUnrestricted()
     }

@@ -564,7 +564,7 @@ Item {
                     empty: (page.browsingSource ? page.browseTask && page.browseTask.ok : page.searchTask && page.searchTask.ok) && !!page.found && page.found.comics.length === 0
                     emptyTitle: page.browsingLocal ? qsTr("No comics on this device yet") : qsTr("No comics found")
                     emptyText: page.browsingLocal
-                        ? qsTr("Choose the folders that hold your comics in Settings → Sources. Folders of images, CBZ, CBR and PDF files all work.")
+                        ? qsTr("Add comic folders in Settings → Sources.")
                         : qsTr("Try a shorter title or another source. You can also paste a series link.")
                     emptyIcon: page.browsingLocal ? "folder-open" : "search"
                     onRetry: page.browsingSource ? page.moreSource() : page.run(page.query)

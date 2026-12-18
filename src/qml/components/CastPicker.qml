@@ -76,7 +76,7 @@ Dialog {
             width: parent.width
             visible: Cast.devices.length === 0
             text: Cast.searching ? qsTr("Looking on this network…")
-                : qsTr("Nothing found. The TV or Chromecast needs to be on and on the same Wi-Fi as this device.")
+                : qsTr("Nothing found on this Wi-Fi.")
             color: Theme.textMuted
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm

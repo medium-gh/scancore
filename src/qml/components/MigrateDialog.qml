@@ -241,7 +241,7 @@ Dialog {
                 Text {
                     width: parent.width
                     text: dialog.batch
-                        ? qsTr("Each one goes to the best match on your other sources. Change any of them before moving.")
+                        ? qsTr("Change any match before moving.")
                         : qsTr("Your progress, library list and tracking go with it.")
                     color: Theme.textMuted
                     font.family: Theme.fontSans

@@ -46,13 +46,11 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Tracking")
-        note: qsTr("Finishing a chapter or episode moves the series forward on every tracker you connect. Shows are matched by their AniList entry, comics and novels by their catalogue entry or title; link one by hand from its page.")
 
         // The catalogues the Comics, Novels and Anime pages browse and search.
         SettingRow {
             iconName: "compass"
             title: qsTr("Comics catalogue")
-            description: qsTr("What the Comics page shows and searches. None searches your sources directly.")
             CataloguePicker { media: "comic" }
         }
         SettingRow {
@@ -65,7 +63,6 @@ SettingsPane {
             visible: Trackers.malAvailable
             iconName: "compass"
             title: qsTr("Anime catalogue")
-            description: qsTr("Whose lists the Anime page shows. Episodes, the schedule and search come from AniList either way.")
             CataloguePicker { media: "anime" }
         }
         Repeater {
@@ -101,7 +98,7 @@ SettingsPane {
     SettingsGroup {
         visible: Presence.available
         title: qsTr("Discord")
-        note: qsTr("Shown while a reader or the player is open, through the Discord app on this computer.")
+        note: qsTr("Needs the Discord app")
         SettingRow {
             iconName: "message-circle"
             iconTint: Theme.dark ? "#8c9eff" : "#5865f2"
@@ -122,7 +119,6 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Bring your library")
-        note: qsTr("Shows come in with the episodes you watched. Comics and novels come in with the chapters you read when one of your sources has them; the others wait below until they are found.")
         SettingRow {
             iconName: "book-open"
             title: qsTr("Comic and anime backup")
@@ -218,7 +214,7 @@ SettingsPane {
         SettingRow {
             iconName: "bookmark"
             title: "MyAnimeList"
-            description: qsTr("The anime or manga list file from MyAnimeList's export page.")
+            description: qsTr("From MyAnimeList's export page")
             Row {
                 spacing: 8
                 ScButton {
@@ -283,7 +279,6 @@ SettingsPane {
     SettingsGroup {
         visible: pane.waiting.length > 0
         title: qsTr("Waiting to be found · ") + pane.waiting.length
-        note: qsTr("Adding a source in Settings → Sources, or a site coming back, can find more of them later.")
         SettingRow {
             iconName: "search"
             title: qsTr("Look for them on every source")

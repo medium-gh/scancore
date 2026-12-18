@@ -161,7 +161,6 @@ SettingsPane {
     SettingsGroup {
         visible: Theme.retro
         title: qsTr("Retro colours")
-        note: qsTr("The accent colours of Windows Phone, or any colour from the wheel. Tiles, the hub title and switches take it.")
         Flow {
             x: 16
             width: parent.width - 32
@@ -226,7 +225,6 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Accent")
-        note: qsTr("Mono matches the scancore.onl website. Custom takes any colour.")
         Flow {
             x: 16
             width: parent.width - 32
@@ -355,7 +353,6 @@ SettingsPane {
         SettingRow {
             iconName: "layers"
             title: qsTr("Panels")
-            description: qsTr("How solid the sidebar and cards are over a background picture or a see-through window.")
             Level {
                 value: Theme.panelOpacity
                 from: 0.2
@@ -392,7 +389,7 @@ SettingsPane {
     SettingsGroup {
         visible: pane.custom
         title: qsTr("Background")
-        note: qsTr("PNG, JPEG, GIF or WebP, up to 40 MB. SCANCORE keeps its own copy. Animated backgrounds pause while a reader or the player is open.")
+        note: qsTr("Up to 40 MB")
 
         Item {
             width: parent.width
@@ -455,7 +452,6 @@ SettingsPane {
         SettingRow {
             visible: Theme.backgroundSource.length > 0
             title: qsTr("Dim")
-            description: qsTr("Darkens (or lightens) the picture towards the window colour, for readable text.")
             Level {
                 value: Theme.clamp(Number(Theme.customTheme.backgroundDim), 0, 0.95, 0.55)
                 to: 0.95
@@ -543,7 +539,6 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Share")
-        note: qsTr("A .sct file holds the colours, transparency and background picture in one file that works on every system.")
             + (!App.mobile ? qsTr(" You can also drop one on the window.") : "")
         SettingRow {
             visible: pane.custom
@@ -573,7 +568,6 @@ SettingsPane {
         SettingRow {
             iconName: "shield-check"
             title: qsTr("Theme file")
-            description: qsTr("Save your whole look (colours, background, layout, arranged pages and reader colours) to share, or use a theme someone shared.")
             Row {
                 spacing: 8
                 ScButton {

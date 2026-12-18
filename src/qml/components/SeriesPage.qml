@@ -529,7 +529,7 @@ Item {
             Text {
                 visible: page.scanlators.length > 1
                 width: parent.width
-                text: qsTr("When a chapter is out by more than one group, the reader goes on with the highest here.")
+                text: qsTr("With several groups, the highest here goes first.")
                 color: Theme.textFaint
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textXs

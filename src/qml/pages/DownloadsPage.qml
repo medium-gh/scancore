@@ -198,7 +198,7 @@ Item {
                 task: page.items.length === 0 ? page.task : null
                 empty: page.task && page.task.ok && page.items.length === 0
                 emptyTitle: qsTr("No downloads yet")
-                emptyText: qsTr("On a comic, novel or show page, use the download button on a chapter or episode, or select several at once. Downloads open without a connection.")
+                emptyText: qsTr("Downloaded chapters and episodes show here.")
                 emptyIcon: "download"
             }
         }

@@ -89,8 +89,8 @@ Column {
         visible: notes.marks.length === 0
         width: parent.width
         text: notes.media === "novel"
-            ? qsTr("While reading, the bookmark button keeps your place in a chapter. They show up here.")
-            : qsTr("While reading, open a page's menu and choose Bookmark this page. They show up here.")
+            ? qsTr("Bookmarks show up here.")
+            : qsTr("Bookmarks show up here.")
         color: Theme.textMuted
         font.family: Theme.fontSans
         font.pixelSize: Theme.textSm

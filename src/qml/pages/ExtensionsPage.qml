@@ -129,7 +129,7 @@ Item {
         id: removeDialog
         property var item: null
         heading: item ? qsTr("Remove ") + item.name + "?" : ""
-        message: qsTr("Its sources disappear from SCANCORE. Series in your library stay, and come back when you install it again.")
+        message: qsTr("Its sources go. Your series stay.")
         confirmText: qsTr("Remove")
         destructive: true
         onConfirmed: Extensions.uninstall(item.kind, item.pkg)
@@ -138,7 +138,7 @@ Item {
         id: removeRepoDialog
         property var repo: null
         heading: repo ? qsTr("Remove “") + repo.name + qsTr("”?") : ""
-        message: qsTr("Installed extensions stay installed, but they no longer get updates from it, and SCANCORE asks before trusting them again.")
+        message: qsTr("Its extensions stay but stop updating.")
         confirmText: qsTr("Remove")
         destructive: true
         onConfirmed: Extensions.removeRepository(repo.url)
@@ -569,7 +569,7 @@ Item {
                     width: Math.min(parent.width, 460)
                     anchors.horizontalCenter: parent.horizontalCenter
                     horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("Extensions come from repositories that other people run. Have a repository link? Paste it here, or open it from the repository's page with SCANCORE.")
+                    text: qsTr("Paste a repository link.")
                     color: Theme.textMuted
                     font.family: Theme.fontSans
                     font.pixelSize: Theme.textSm
@@ -597,7 +597,7 @@ Item {
                 topPadding: 20
                 text: page.tab === "installed" ? qsTr("Nothing installed yet. Pick extensions under Available.")
                     : page.tab !== "available" ? ""
-                    : page.selectedRepos.some(r => r.error && !r.count) ? qsTr("A repository could not be reached and has no saved list. Retry from Repositories.")
+                    : page.selectedRepos.some(r => r.error && !r.count) ? qsTr("A repository can't be reached. Retry from Repositories.")
                     : !page.selectedRepos.some(r => r.count) ? qsTr("No extensions listed by these repositories.")
                     : page.availableInfo.count ? qsTr("No extension matches.")
                     : qsTr("Every extension the repositories list is installed.")

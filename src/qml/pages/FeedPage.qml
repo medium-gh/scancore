@@ -173,7 +173,7 @@ Item {
                 empty: true
                 emptyIcon: "rss"
                 emptyTitle: qsTr("Your feed is empty")
-                emptyText: qsTr("Install an extension and its newest releases show here, one row for each source.")
+                emptyText: qsTr("New releases from your extensions show here.")
             }
             ScButton {
                 visible: page.sources.length === 0

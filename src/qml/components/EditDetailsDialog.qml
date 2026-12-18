@@ -84,7 +84,7 @@ Dialog {
             }
             Text {
                 width: parent.width
-                text: qsTr("Leave a field empty to keep the source's. Your changes sync to your other devices.")
+                text: qsTr("Empty fields keep the source's.")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm

@@ -82,12 +82,12 @@ Dialog {
         Text {
             width: parent.width
             text: dialog.kind === "opds"
-                  ? qsTr("Any OPDS catalogue (Calibre-web, Kavita, Komga, Ubooquity…): paste its OPDS address. Comics open under Comics, EPUB books under Novels. The login stays on this device.")
+                  ? qsTr("Paste an OPDS address.")
                   : dialog.isAddon
-                  ? qsTr("Paste an add-on's address (it ends in manifest.json). Its shows and films play under Shows, found by their ids. Nothing is installed on this device.")
+                  ? qsTr("Paste an add-on address (manifest.json).")
                   : dialog.kind === "jellyfin"
-                  ? qsTr("Watch the shows and films on your own Jellyfin server under Shows. Where you stop is kept on the server too, so its other apps carry on from there. The login stays on this device.")
-                  : qsTr("Read the comics on your own Komga, Kavita or Suwayomi server. The login stays on this device.")
+                  ? qsTr("Your Jellyfin shows and films.")
+                  : qsTr("Your Komga, Kavita or Suwayomi comics.")
             color: Theme.textMuted
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm

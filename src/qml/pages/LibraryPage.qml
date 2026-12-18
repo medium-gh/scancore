@@ -209,7 +209,7 @@ Item {
     }
     function hideList(list) {
         Library.setCategoryHidden(list.value, true)
-        Router.toast(qsTr("%1 is hidden. Its series stay on it and under All; Settings → Library shows it again.").arg(list.label), "info",
+        Router.toast(qsTr("%1 is hidden.").arg(list.label), "info",
                      { label: qsTr("Undo"), run: () => Library.setCategoryHidden(list.value, false) })
     }
     MigrateDialog {
@@ -378,8 +378,8 @@ Item {
                         anchors.right: reviewButton.left
                         anchors.rightMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
-                        text: Upkeep.attention === 1 ? qsTr("Something in your library needs a look: a source that stopped answering or a series saved twice.")
-                            : qsTr("%1 things in your library need a look: sources that stopped answering or series saved twice.").arg(Upkeep.attention)
+                        text: Upkeep.attention === 1 ? qsTr("1 thing needs a look.")
+                            : qsTr("%1 things need a look.").arg(Upkeep.attention)
                         color: Theme.textMuted
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textSm
@@ -646,7 +646,7 @@ Item {
                     visible: page.savedSongs.length === 0
                     empty: true
                     emptyTitle: page.filter ? qsTr("Nothing matches") : qsTr("No songs saved yet")
-                    emptyText: qsTr("In Music, a show's page or Now Playing, choose “Save to library” on a song to keep it here.")
+                    emptyText: qsTr("Saved songs show here.")
                     emptyIcon: "volume-2"
                 }
             }
@@ -684,7 +684,7 @@ Item {
                     : page.category === "all" ? qsTr("Nothing saved here yet")
                     : qsTr("Nothing in %1").arg(page.categoryLabel)
                 emptyText: page.all.length === 0 || page.category === "all"
-                    ? qsTr("Open any comic, novel or show and choose “Add to library” to keep it here. SCANCORE checks saved series for new chapters in the background.")
+                    ? qsTr("Saved series show here.")
                     : page.category === "favourites" ? qsTr("Tap the heart on a saved series to keep it here.")
                     : qsTr("Choose a category on a saved series' page to move it here.")
                 emptyIcon: page.category === "favourites" ? "heart" : "library"

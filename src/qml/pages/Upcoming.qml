@@ -165,7 +165,7 @@ Item {
                 task: page.task
                 empty: page.task && page.task.ok && page.days.length === 0
                 emptyTitle: qsTr("Nothing expected soon")
-                emptyText: qsTr("Save series to your library and check them for updates; their next chapters show here.")
+                emptyText: qsTr("Upcoming chapters show here.")
                 emptyIcon: "calendar"
                 onRetry: page.task = Upkeep.radar(14)
             }

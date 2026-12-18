@@ -94,7 +94,6 @@ SettingsPane {
     signal serversChanged()
     SettingsGroup {
         title: qsTr("Your servers")
-        note: qsTr("Komga, Kavita and Suwayomi servers you run, and OPDS catalogues: their comics and books are a source like the others, searched with them and saved to the library. A Jellyfin server's or add-on's shows and films play under Shows.")
         Repeater {
             // A handful, as many as the reader runs.
             model: { App.dependOn(pane.serversChanged); return Comics.servers() }
@@ -131,7 +130,6 @@ SettingsPane {
     readonly property int extensionCount: { App.dependOn(Extensions.revision); return Extensions.installedCount() }
     SettingsGroup {
         title: qsTr("Extensions")
-        note: qsTr("Extensions come from repositories you add. SCANCORE has none of its own.")
         SettingRow {
             iconName: "puzzle"
             title: qsTr("Extensions")
@@ -144,13 +142,12 @@ SettingsPane {
         SettingRow {
             iconName: "plus"
             title: qsTr("Add a repository")
-            description: qsTr("Paste a repository link, or open one from a repository's page with SCANCORE.")
             ScButton { text: qsTr("Add"); onClicked: Router.addRepository("") }
         }
         SettingRow {
             iconName: "gauge"
             title: qsTr("Diagnostics")
-            description: qsTr("Whether the extensions runtime answers, a quick test of a source, and the sites each extension contacted.")
+            description: qsTr("Test the runtime and sources")
             ScButton { text: qsTr("Open"); variant: "ghost"; onClicked: Router.openExtensionsDiagnostics() }
         }
         // For bug reports: what extensions reported (computers).
@@ -158,13 +155,12 @@ SettingsPane {
             visible: !App.mobile && pane.hostLog !== ""
             iconName: "file-text"
             title: qsTr("Extension log")
-            description: qsTr("What the extensions reported since they last started, errors included. Attach it to a bug report.")
+            description: qsTr("For bug reports")
             ScButton { text: qsTr("Open"); variant: "ghost"; onClicked: App.openUrl(pane.hostLog) }
         }
         SettingRow {
             iconName: "refresh-cw"
             title: qsTr("Update extensions automatically")
-            description: qsTr("Installs updates signed by keys you already trust when SCANCORE checks its repositories.")
             Toggle { checked: App.settings.autoUpdateExtensions !== false; onToggled: App.setSetting("autoUpdateExtensions", checked) }
         }
     }
@@ -174,9 +170,6 @@ SettingsPane {
     readonly property string hostLog: { App.dependOn(Extensions.revision); return Extensions.hostLog() }
     SettingsGroup {
         title: qsTr("On this device")
-        note: qsTr("Each folder or file in these folders is a series: folders of images, CBZ, CBR, 7z and PDF files for comics, and EPUB, FB2 and MOBI books for novels. ")
-            + qsTr("Comics and Novels list them under On this device. CBR and 7z files need 7-Zip, unrar or bsdtar installed.")
-            + " " + qsTr("Choose a storage or downloads folder to read chapters offline without copying them.")
         Repeater {
             model: pane.folders
             SettingRow {
@@ -228,8 +221,8 @@ SettingsPane {
             iconName: "download"
             title: qsTr("Extensions runtime")
             description: Extensions.busyWith === "runtime" ? Extensions.status
-                : Extensions.runtimeInstalled ? qsTr("Installed. Extensions from the repositories you add run in it.")
-                : qsTr("About 100 MB. Needed to run extensions on this computer; SCANCORE downloads it into the app data folder.")
+                : Extensions.runtimeInstalled ? qsTr("Installed")
+                : qsTr("About 100 MB")
             Row {
                 spacing: 8
                 ScButton {
@@ -260,7 +253,7 @@ SettingsPane {
     SettingsGroup {
         visible: pane.goneSources.length > 0
         title: qsTr("No longer available")
-        note: qsTr("Your progress on these series is kept. Move them to a source you have to read new chapters.")
+        note: qsTr("Progress is kept. Move them to keep reading.")
         Repeater {
             model: pane.goneSources
             SettingRow {

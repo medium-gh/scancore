@@ -238,7 +238,7 @@ Item {
     ConfirmDialog {
         id: confirm
         heading: qsTr("Clear ") + (page.media ? page.media + " " : "") + qsTr("history?")
-        message: qsTr("Your place in every series will be forgotten. Your library and downloads are kept.")
+        message: qsTr("Clears your place in every series. Library and downloads stay.")
         confirmText: qsTr("Clear")
         destructive: true
         onConfirmed: Library.clearHistory(page.media)

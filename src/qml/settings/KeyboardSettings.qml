@@ -25,8 +25,7 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Shortcuts")
-        note: qsTr("Click a shortcut, then press the new keys. Backspace leaves an action without one; Esc keeps what it had. ")
-            + qsTr("Escape, the arrow keys and scrolling keys always work as they do.")
+        note: qsTr("Click one, press new keys")
         SettingRow {
             iconName: "keyboard"
             title: qsTr("Every shortcut on one sheet")
@@ -85,7 +84,6 @@ SettingsPane {
     Repeater { model: Keymap.scopes.filter(s => s.scope === "app"); delegate: scopeGroup }
     SettingsGroup {
         title: qsTr("Key profiles")
-        note: qsTr("Other keys for the readers, for the series you choose (in the reader's settings, under Keys): one-handed keys for webtoons, say. Keys a profile leaves alone stay as everyday.")
         SettingRow {
             iconName: "layers"
             title: qsTr("Readers' keys below")

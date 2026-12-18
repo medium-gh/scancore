@@ -110,7 +110,7 @@ Dialog {
                 visible: dialog.services.length === 0
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: qsTr("Connect a tracker such as AniList, MyAnimeList or Kitsu in Settings → Connections to keep your lists there up to date.")
+                text: qsTr("Connect a tracker in Settings → Connections.")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm

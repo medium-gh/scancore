@@ -89,7 +89,6 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Language")
-        note: qsTr("Help translate SCANCORE: the translations are the .ts files in the i18n folder of the repository.")
         SettingRow {
             iconName: "globe"
             title: qsTr("Language")
@@ -158,7 +157,6 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Look")
-        note: qsTr("Retro: a panorama hub with tiles, big type and an app bar, in the manner of Windows Phone.")
         Flow {
             x: 12
             width: parent.width - 24
@@ -185,7 +183,6 @@ SettingsPane {
     SettingsGroup {
         visible: Theme.retro
         title: qsTr("Retro")
-        note: qsTr("Hold a tile on the hub to resize, move or unpin it. Series pages have Pin to the hub.")
         SettingRow {
             iconName: "type"
             title: qsTr("Hub title")
@@ -230,13 +227,11 @@ SettingsPane {
         SettingRow {
             iconName: "refresh-cw"
             title: qsTr("Live tiles")
-            description: qsTr("Tiles turn over now and then to show new chapters and where you are.")
             Toggle { checked: Retro.liveTiles; onToggled: App.setSetting("retroLiveTiles", checked) }
         }
         SettingRow {
             iconName: "columns-2"
             title: qsTr("Hub sections")
-            description: qsTr("Which sections the hub shows, in this order. Four or five are easiest to find your way in.")
         }
         Repeater {
             model: (Retro.sectionList, Retro.sectionKeys.filter(k => k !== "music" || Retro.musicOn).sort((a, b) => {
@@ -294,7 +289,6 @@ SettingsPane {
         SettingRow {
             iconName: "layers"
             title: qsTr("What you read and watch")
-            description: qsTr("The tabs, Home and Retro's hub show these. A link still opens the others.")
             Row {
                 spacing: 6
                 Repeater {
@@ -315,7 +309,6 @@ SettingsPane {
         SettingRow {
             iconName: "volume-2"
             title: qsTr("Music (preview)")
-            description: qsTr("Songs and your own music, with lyrics and a player that keeps going while you read.")
             Toggle {
                 checked: App.settings.musicSection === true
                 onToggled: Router.setMusicShown(checked)
@@ -397,7 +390,6 @@ SettingsPane {
         SettingRow {
             iconName: "layout-grid"
             title: qsTr("Cover size")
-            description: qsTr("How big covers are in grids and rows. Smaller fits more on screen.")
             Segmented {
                 options: [{ value: "small", label: qsTr("Small") }, { value: "default", label: qsTr("Default") }, { value: "large", label: qsTr("Large") }]
                 value: App.settings.coverSize || "default"
@@ -408,7 +400,6 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Pages")
-        note: qsTr("Home, Comics, Novels and Shows each have an Edit page button: move, hide and restyle their sections there.")
         // Home's greeting: the time of day's, with a name, or your own words.
         SettingRow {
             iconName: "user"
@@ -425,7 +416,7 @@ SettingsPane {
         SettingRow {
             iconName: "type"
             title: qsTr("Your own greeting")
-            description: qsTr("Shown on Home instead of “Good morning”; {time} puts that back in, {name} your name.")
+            description: qsTr("{time} and {name} work here")
             InlineField {
                 width: 220
                 text: App.settings.homeGreeting || ""
@@ -481,7 +472,6 @@ SettingsPane {
         SettingRow {
             iconName: "rotate-ccw"
             title: qsTr("Page arrangements")
-            description: qsTr("Put every page's sections back in their first order and look.")
             ScButton {
                 text: qsTr("Reset all")
                 variant: "ghost"
@@ -520,7 +510,7 @@ SettingsPane {
             visible: App.platform === "android"
             iconName: "gauge"
             title: qsTr("Highest refresh rate")
-            description: qsTr("Scroll and animate at your screen's fastest rate, such as 120 Hz, instead of the rate the phone picks for apps. Uses a little more battery.")
+            description: qsTr("Uses a little more battery")
             Toggle { checked: App.settings.highRefresh !== false; onToggled: App.setSetting("highRefresh", checked) }
         }
         SettingRow {
@@ -537,13 +527,12 @@ SettingsPane {
         SettingRow {
             iconName: "sparkles"
             title: qsTr("Reduce motion")
-            description: qsTr("Turns off page transitions, hover lifts, animated backgrounds and other animations.")
             Toggle { checked: App.settings.reducedMotion === true; onToggled: App.setSetting("reducedMotion", checked) }
         }
         SettingRow {
             iconName: "book-open"
             title: qsTr("E-ink screen")
-            description: qsTr("For Boox, Kobo and other e-paper devices: black on white, no animation, comics in pages and novels turned page by page with a tap on the sides.")
+            description: qsTr("For e-paper devices")
             Toggle {
                 checked: App.settings.eink === true
                 onToggled: {
@@ -556,7 +545,7 @@ SettingsPane {
             visible: App.settings.eink === true
             iconName: "square"
             title: qsTr("Flash on page turns")
-            description: qsTr("A moment of black when a comic page turns clears the last page's ghost.")
+            description: qsTr("Clears ghosting")
             Toggle { checked: App.settings.einkFlash !== false; onToggled: App.setSetting("einkFlash", checked) }
         }
     }

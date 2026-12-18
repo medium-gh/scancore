@@ -167,7 +167,7 @@ Dialog {
                 visible: dialog.listings.length === 0
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: qsTr("Install an extension that can be browsed to add its latest releases or popular titles here.")
+                text: qsTr("Install an extension first.")
                 color: Theme.textFaint
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm

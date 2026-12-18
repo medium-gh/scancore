@@ -208,7 +208,7 @@ Dialog {
                 text: !dialog.preview ? ""
                     : dialog.preview.added ? qsTr("It is already added. Adding it again reads it afresh.")
                     : dialog.preview.autoInstall.length > 0
-                      ? qsTr("Install the %1 in %2 now, or add it only and pick extensions under Available. Installing goes on in the background.")
+                      ? qsTr("Install the %1 in %2 now, or pick later.")
                             .arg(dialog.preview.autoInstall.length).arg(dialog.preview.languageName)
                     : qsTr("None of them is in ") + dialog.preview.languageName + qsTr(", so nothing is installed yet. Pick extensions under Available.")
                 color: Theme.textMuted

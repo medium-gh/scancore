@@ -24,7 +24,7 @@ SettingsPane {
         SettingRow {
             iconName: "layers"
             title: qsTr("Image cache")
-            description: qsTr("Covers and pages you have viewed, kept so they load instantly next time. The oldest are removed first when it is full. Covers of your library and of what you read lately are kept apart and stay.")
+            description: qsTr("Covers and pages you've viewed")
             Row {
                 spacing: 8
                 Select {
@@ -123,7 +123,7 @@ SettingsPane {
     }
     SettingsGroup {
         title: qsTr("Library recovery")
-        note: qsTr("Keeps three daily copies of titles, progress and notes. No sign-ins, settings or media.")
+        note: qsTr("Three daily copies")
         SettingRow {
             iconName: "shield-check"
             title: qsTr("Daily library copies")
@@ -160,11 +160,9 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Backup")
-        note: qsTr("Restoring replaces what is on this device when SCANCORE next starts.")
         SettingRow {
             iconName: "shield-check"
             title: qsTr("Back up everything")
-            description: qsTr("Your library, history, reading positions and settings in a SCANCORE backup. Downloaded media files are stored separately.")
             Row {
                 spacing: 8
                 ScButton { text: qsTr("Export"); iconName: "download"; onClicked: exportDialog.open() }
