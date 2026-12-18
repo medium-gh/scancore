@@ -4,11 +4,9 @@
 #include <QVariantList>
 #include <QVariantMap>
 
-#include <memory>
+#include "core/Task.h"
 
-namespace sc {
-class Task;
-}
+#include <memory>
 
 namespace sc {
 
