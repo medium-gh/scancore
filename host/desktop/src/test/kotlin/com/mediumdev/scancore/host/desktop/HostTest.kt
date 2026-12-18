@@ -645,4 +645,33 @@ class HostTest {
         val lyrics = echoCall("lyricsOf", mapOf("song" to found[0])).jsonObject
         assertEquals("[00:01.50]First line\n[01:02.25]Second line", lyrics.text("synced"))
     }
+
+    @Test
+    fun echoAppMode() {
+        assumeTrue("No test Echo extension (no Android SDK)", eapk.isFile)
+        echoCall("load")
+        // The home: its tabs, the first one's shelves.
+        val home = echoCall("musicHome").jsonObject
+        assertEquals(listOf("All", "Relax"), home["tabs"]!!.jsonArray.map { it.jsonObject.text("title") })
+        assertEquals("all", home.text("tab"))
+        val first = home["shelves"]!!.jsonArray.single().jsonObject
+        assertEquals("songs", first.text("kind"))
+        assertEquals("Song 11", first["items"]!!.jsonArray.single().jsonObject.text("title"))
+        // Another tab: an album and a category, each opened.
+        val relax = echoCall("musicHome", mapOf("tab" to JsonPrimitive("relax"))).jsonObject["shelves"]!!.jsonArray.map { it.jsonObject }
+        assertEquals(listOf("items", "categories"), relax.map { it.text("kind") })
+        val album = relax[0]["items"]!!.jsonArray.single().jsonObject
+        assertEquals("album", album.text("kind"))
+        val opened = echoCall("musicOpen", mapOf("item" to album)).jsonObject
+        assertEquals("First Album", opened.text("title"))
+        assertEquals("An album", opened.text("description"))
+        assertEquals(listOf("Song 21", "Song 22"), opened["songs"]!!.jsonArray.map { it.jsonObject.text("title") })
+        val category = relax[1]["items"]!!.jsonArray.single().jsonObject
+        val calm = echoCall("musicOpen", mapOf("item" to category)).jsonObject
+        assertEquals("Calm", calm.text("title"))
+        assertEquals("Song 30", calm["shelves"]!!.jsonArray.single().jsonObject["items"]!!.jsonArray.single().jsonObject.text("title"))
+        // A radio from a song.
+        val song = first["items"]!!.jsonArray.single().jsonObject
+        assertEquals(listOf("Song 40", "Song 41", "Song 42"), echoCall("musicRadio", mapOf("song" to song)).jsonArray.map { it.jsonObject.text("title") })
+    }
 }

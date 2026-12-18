@@ -365,6 +365,24 @@ Item {
                         text: Music.soundCloudUser() || qsTr("Open")
                         onClicked: { sheet.close(); sheet.music.pick(row.key) }
                     }
+                    Row {
+                        visible: !!row.source && row.source.kind === "extension" && sheet.music.hasApp(row.key)
+                        height: 32
+                        spacing: 10
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("Home view")
+                            color: Theme.text
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textSm
+                        }
+                        Toggle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            checked: sheet.music.appOff.indexOf(row.key) < 0
+                            Accessible.name: qsTr("Home view")
+                            onToggled: sheet.music.setAppOn(row.key, checked)
+                        }
+                    }
                     ScButton {
                         visible: !!row.source && row.source.kind === "extension"
                         compact: true

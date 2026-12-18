@@ -187,6 +187,46 @@ QtObject {
     property bool askFrom: false
     // The song playing, found on another source: it takes its place and
     // goes on from the same moment.
+    // A music source's radio after `song` (Music app mode): its songs go
+    // after the rest, or in place of them with `replace`. A source without
+    // a radio adds nothing. The last song of a queue asks on its own
+    // (Settings: musicRadio).
+    property var radioTask: null
+    property string radioAfter: ""
+    // Sources known to have an app mode (their songs offer a radio).
+    property var appSources: ({})
+    function markApp(key) {
+        if (appSources[key]) return
+        const all = Object.assign({}, appSources)
+        all[key] = true
+        appSources = all
+    }
+    function radioFrom(song, replace) {
+        if (!song || !song.source || song.local || song.source === ":soundcloud") return
+        radioAfter = song.id
+        const task = Music.appRadio(song)
+        radioTask = task
+        task.finished.connect(r => {
+            if (queue.radioTask !== task) return
+            if (!Array.isArray(r) || !r.length) {
+                if (replace) Router.toast(qsTr("No radio for this song"))
+                return
+            }
+            if (replace && queue.current && queue.current.id === song.id) {
+                queue.songs = [queue.current].concat(r.filter(x => x.id !== song.id))
+                queue.index = 0
+                queue.order = queue.songs.map((_, i) => i)
+                return
+            }
+            const have = {}
+            for (const x of queue.songs) have[x.id] = true
+            const more = r.filter(x => !have[x.id])
+            if (!more.length) return
+            const from = queue.songs.length
+            queue.songs = queue.songs.concat(more)
+            queue.order = queue.order.concat(more.map((_, i) => from + i))
+        })
+    }
     function swapCurrent(song) {
         if (!active || !song) return
         const at = AudioPlayer.position
@@ -210,6 +250,8 @@ QtObject {
             task.failed.connect(e => { if (queue.streamTask === task) Router.toast(e, "error") })
         }
         AudioPlayer.showControls(song.title, artistsOf(song) || song.anime || song.album || "", song.cover || "", song.album || song.anime || "")
+        if (repeat === "off" && position(i) === songs.length - 1 && radioAfter !== song.id && App.settings.musicRadio !== false)
+            radioFrom(song, false)
     }
 
     // Time listened, for Wrapped (Activity.listened): written every 15 s

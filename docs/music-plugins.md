@@ -83,6 +83,47 @@ SCANCORE checks a local .lrc file and embedded lyrics first. An extension can
 supply lyrics for its own tracks with `lyricsOf`. If these sources have no
 lyrics, the app leaves the lyrics view empty.
 
+## Home view (optional)
+
+A plugin with more than songs can give SCANCORE a home of its own: tabs
+(moods), shelves of songs, albums, artists and playlists, pages for each,
+and a radio that keeps playing after a song. SCANCORE shows it in place of
+the popular list, and the reader can switch it off in Music sources.
+
+```js
+    // Its home. `tab` is one of the tab ids, or null for the first.
+    musicHome: function (tab) {
+        return {
+            tabs: [{ id: "all", title: "All" }, { id: "relax", title: "Relax" }],
+            tab: "all",
+            shelves: [
+                { title: "Quick picks", kind: "songs", items: [/* songs */] },
+                { title: "Albums for you", kind: "items", items: [
+                    { kind: "album", id: "a1", title: "First Light", subtitle: "Aster Lane", cover: "https://..." }
+                ] },
+                { title: "Moods", kind: "categories", items: [
+                    { kind: "category", id: "chill", title: "Chill", color: "#4f8cff" }
+                ] }
+            ]
+        };
+    },
+
+    // An item from a shelf, opened: album, artist, playlist, radio or
+    // category (`tab` as for musicHome when it has tabs).
+    musicOpen: function (item, tab) {
+        return { title: item.title, subtitle: "", description: "", cover: item.cover,
+                 radio: true, songs: [/* songs */], shelves: [/* as on the home */] };
+    },
+
+    // Songs to play after `song`.
+    musicRadio: function (song) { return [/* songs */]; }
+```
+
+A shelf's `kind` is `songs` (shown four to a column), `items` (covers)
+or `categories` (tiles). An item comes back to `musicOpen` exactly as you
+gave it. Echo extensions get this from their home feed, album, artist,
+playlist and radio clients.
+
 ## The repository
 
 A repository is one JSON file served over https:

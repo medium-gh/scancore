@@ -53,6 +53,21 @@ interface MusicSource {
 
     // {synced: LRC text, plain}, empty when it has none.
     suspend fun lyrics(song: JsonObject): JsonObject
+
+    // Music app mode, for a source that has more than songs: its home
+    // ({tabs, tab, shelves}), an album, artist, playlist or category opened
+    // ({title, subtitle, cover, songs, shelves}) and a radio from a song.
+    // A shelf is {title, subtitle, kind: songs | items | categories, items};
+    // an item is a song with kind "song", or {kind, id, title, subtitle,
+    // cover, ...} that comes back to open as it was given.
+    suspend fun home(tab: String?): JsonObject = throw HostError("$name cannot do that.", 501)
+
+    suspend fun open(
+        item: JsonObject,
+        tab: String?,
+    ): JsonObject = throw HostError("$name cannot do that.", 501)
+
+    suspend fun radio(song: JsonObject): JsonArray = throw HostError("$name cannot do that.", 501)
 }
 
 object Echo {

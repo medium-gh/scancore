@@ -54,12 +54,51 @@ Item {
     }
     function pick(key) { App.setSetting("musicFrom", key); view = 0 }
 
-    // A source's own views (the strip under the pills).
+    // Music app mode: a source with a home of its own (moods as tabs,
+    // shelves of songs, albums, artists and playlists) shows that instead
+    // of a list of popular songs. Its last home stays while another tab
+    // loads. Settings: musicAppOff (sources shown as plain lists).
+    property var appTasks: ({})
+    property var appLast: ({})
+    readonly property var appOff: Array.from(App.settings.musicAppOff || [])
+    readonly property bool appOn: !!current && current.kind === "extension" && appOff.indexOf(from) < 0
+    readonly property var app: appOn ? appLast[from] || null : null
+    readonly property var appTask: appTasks[from] || null
+    readonly property bool appLoading: appOn && !!appTask && appTask.loading
+    function loadApp(tab) {
+        const key = from
+        const task = Music.appHome(key, tab || "")
+        task.finished.connect(r => {
+            if (r.unsupported) return
+            MusicQueue.markApp(key)
+            const last = Object.assign({}, page.appLast)
+            last[key] = r
+            page.appLast = last
+        })
+        const tasks = Object.assign({}, appTasks)
+        tasks[key] = task
+        appTasks = tasks
+    }
+    function hasApp(key) { return !!appLast[key] }
+    function setAppOn(key, on) {
+        const rest = appOff.filter(k => k !== key)
+        App.setSetting("musicAppOff", on ? rest : rest.concat([key]))
+    }
+    onFromChanged: if (appOn && !appTasks[from]) loadApp("")
+    onAppOnChanged: if (appOn && !appTasks[from]) loadApp("")
+
+    // A source's own views (the strip under the pills): an app's tabs.
     property int view: 0
-    readonly property var views: from === "files" ? [qsTr("Songs"), qsTr("Albums"), qsTr("Artists"), qsTr("Folders")]
+    readonly property var views: app && app.tabs.length > 1 ? app.tabs.map(t => t.title)
+        : from === "files" ? [qsTr("Songs"), qsTr("Albums"), qsTr("Artists"), qsTr("Folders")]
         : from === "saved" ? [qsTr("Songs"), qsTr("Artists")] : []
-    readonly property string viewName: from === "files" ? ["songs", "albums", "artists", "folders"][view] || "songs"
+    readonly property string viewName: app ? "app"
+        : from === "files" ? ["songs", "albums", "artists", "folders"][view] || "songs"
         : from === "saved" ? ["songs", "artists"][view] || "songs" : "songs"
+    function pickView(i) {
+        view = i
+        if (app && app.tabs[i]) loadApp(app.tabs[i].id)
+    }
 
     // ---------------------------------------------------------------- songs
     readonly property var folders: Array.from(App.settings.musicFolders || [])
@@ -94,7 +133,7 @@ Item {
     }
     readonly property bool retrying: !!failing && !!popular[failing.key] && popular[failing.key].loading
 
-    Component.onCompleted: { loadFiles(); askAll() }
+    Component.onCompleted: { loadFiles(); askAll(); if (appOn) loadApp("") }
     onFoldersChanged: loadFiles()
     onFilesOnChanged: loadFiles()
     onExtensionsOnChanged: askAll()
@@ -299,7 +338,7 @@ Item {
                         readonly property bool on: page.view === index
                         height: 34
                         width: viewLabel.implicitWidth + 28
-                        onClicked: page.view = index
+                        onClicked: page.pickView(index)
                         background: Rectangle {
                             radius: 17
                             color: viewButton.on ? Theme.surface3 : "transparent"
@@ -393,6 +432,15 @@ Item {
                     enabled: !page.retrying
                     onClicked: page.ask(page.failing.key)
                 }
+            }
+
+            // An app's home.
+            MusicShelves {
+                visible: !!page.app
+                width: parent.width
+                model: page.app ? page.app.shelves : []
+                opacity: page.appLoading ? 0.45 : 1
+                Behavior on opacity { NumberAnimation { duration: Motion.fast } }
             }
 
             // Quick picks: four to a column, sliding sideways.
@@ -608,8 +656,9 @@ Item {
                 readonly property bool noSaved: page.from === "saved" && page.saved.length === 0
                 readonly property bool nothing: page.from === "all" && page.quick.length === 0 && !page.extensionsOn.some(s => page.popular[s.key] && page.popular[s.key].loading)
                     && !(page.localTask && page.localTask.loading)
-                readonly property bool extLoading: !!page.current && page.current.kind === "extension" && !!page.popular[page.from] && page.popular[page.from].loading
-                readonly property bool extEmpty: !!page.current && page.current.kind === "extension" && !extLoading && page.songsOf(page.from).length === 0 && !page.failing
+                readonly property bool extLoading: !page.app && !!page.current && page.current.kind === "extension"
+                    && ((!!page.popular[page.from] && page.popular[page.from].loading) || page.appLoading)
+                readonly property bool extEmpty: !page.app && !!page.current && page.current.kind === "extension" && !extLoading && page.songsOf(page.from).length === 0 && !page.failing
                 visible: noFiles || noSaved || nothing || extLoading || extEmpty || (page.from === "files" && !!page.localTask && page.localTask.loading)
                 loading: extLoading || (page.from === "files" && !!page.localTask && page.localTask.loading)
                 empty: !loading

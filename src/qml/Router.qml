@@ -337,6 +337,9 @@ QtObject {
         if (song && (!MusicQueue.current || MusicQueue.current.id !== song.id)) MusicQueue.playSong(song)
         if (shell) shell.openImmersive("pages/NowPlayingPage.qml", { startWithVideo: !!video })
     }
+    // An album, artist, playlist, radio or mood of a music source (Music
+    // app mode).
+    function openMusicItem(item) { push("pages/MusicCollection.qml", { item: item }) }
     function openWatch(media, episodes, index) {
         if (shell) shell.openImmersive("pages/WatchPage.qml", { media: media, episodes: episodes, index: index })
     }
