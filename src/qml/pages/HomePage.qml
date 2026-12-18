@@ -615,11 +615,12 @@ Item {
                     HomeRequest {
                         id: listingRequest
                         sectionKey: extraSection.key
-                        fetch: force => extraSection.service.browse(extraSection.modelData.source, extraSection.modelData.listing, 1, "", [], force)
+                        fetch: force => extraSection.modelData.tmdb ? Shows.search(extraSection.modelData.tmdb, "", 1)
+                            : extraSection.service.browse(extraSection.modelData.source, extraSection.modelData.listing, 1, "", extraSection.modelData.filters || [], force)
                     }
                     Shelf {
                         title: extraSection.modelData.label
-                        items: listingRequest.result?.items || []
+                        items: listingRequest.result?.items || listingRequest.result?.results || []
                         loading: listingRequest.waiting
                         error: listingRequest.failure
                         refreshable: true
@@ -627,9 +628,11 @@ Item {
                         cached: listingRequest.stale
                         verifyUrl: extraSection.task && !extraSection.task.loading ? extraSection.task.verifyUrl : ""
                         actionText: qsTr("More")
-                        onAction: Router.openSource(extraSection.modelData.source)
+                        onAction: extraSection.modelData.tmdb ? Router.openAnimeBrowse({ catalog: extraSection.modelData.tmdb })
+                                                              : Router.openSource(extraSection.modelData.source)
                         onRetry: listingRequest.reload()
-                        onOpened: (it, cover) => Router.openSeries(it, cover)
+                        onOpened: (it, cover) => extraSection.modelData.tmdb ? Router.openShow(extraSection.modelData.tmdb, it, cover)
+                                                                             : Router.openSeries(it, cover)
                     }
                 }
             }

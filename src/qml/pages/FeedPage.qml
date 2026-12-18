@@ -57,7 +57,7 @@ Item {
         while (running < 3 && queue.length) {
             const source = queue.shift()
             const g = generation
-            const task = serviceFor(source.media).browse(source.key, source.listing, 1, "", [])
+            const task = serviceFor(source.media).browse(source.key, source.listing, 1, "", source.filters || [])
             running += 1
             results[source.key].task = task
             task.finished.connect((r) => {
