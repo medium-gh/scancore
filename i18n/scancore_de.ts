@@ -1153,10 +1153,6 @@
             <translation>Noch keine Songs zu diesem Anime</translation>
         </message>
         <message>
-            <source>Openings and endings come from AnimeThemes.</source>
-            <translation>Openings und Endings kommen von AnimeThemes.</translation>
-        </message>
-        <message>
             <source>1 season</source>
             <translation>1 Staffel</translation>
         </message>
@@ -6560,10 +6556,6 @@
         <message>
             <source>No lyrics for this song yet.</source>
             <translation>Für diesen Song gibt es noch keinen Text.</translation>
-        </message>
-        <message>
-            <source>Lyrics come from LRCLIB, written by its community.</source>
-            <translation>Songtexte kommen von LRCLIB, geschrieben von seiner Community.</translation>
         </message>
     </context>
     <context>

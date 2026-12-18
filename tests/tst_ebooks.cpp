@@ -88,6 +88,31 @@ private slots:
         QVERIFY(meta.chapters.isEmpty());
     }
 
+    void linkedNotes() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        QFile file(dir.filePath("notes.fb2"));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(R"(<FictionBook xmlns:l="http://www.w3.org/1999/xlink">
+          <body><section><p>First <a l:href="#one">[1]</a> again <a l:href="#one">[1]</a>
+          <a l:href="#absent">[2]</a><a l:href="https://example.invalid">outside</a></p></section></body>
+          <body name="notes"><section id="one"><p>Green &amp; blue</p></section></body>
+        </FictionBook>)");
+        file.close();
+        novels::SourceConfig config;
+        config.key = QStringLiteral("local");
+        config.engine = QStringLiteral("local");
+        config.base = QStringLiteral("file://");
+        auto source = createNovelSource(config);
+        QString title;
+        const auto list = source->chapter(QUrl::fromLocalFile(file.fileName()).toString() + "#ch=0", title);
+        QVERIFY(!list.isEmpty());
+        QCOMPARE(list.first().html.count("note:Green%20%26%20blue"), 2);
+        QVERIFY(!list.first().html.contains("absent"));
+        QVERIFY(!list.first().html.contains("https://"));
+        QVERIFY(list.first().text.contains("[2]"));
+    }
+
     void fb2Cyrillic() {
         const auto raw = fixture(QStringLiteral("book-1251.fb2"));
         QVERIFY(!raw.contains(QStringLiteral("Глава").toUtf8())); // really windows-1251

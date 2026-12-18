@@ -3,21 +3,12 @@ import QtQuick.Controls.Basic
 import QtQuick.Dialogs
 import Scancore
 
-// Music (a preview): anime openings, endings and inserts from AnimeThemes,
-// searched by song, singer or anime, and this season's, grouped by anime;
-// or your own files, album by album, from the folders chosen here; or the
-// music extensions you installed, each one's songs under its name. Lyrics
-// come with each song in Now Playing.
+// Local music, optional SoundCloud and installed music extensions.
 Item {
     id: page
     property string query: ""
-    property var searchTask: null
-    property var seasonTask: null
-    // Where the songs come from: "anime" (AnimeThemes), "files" or
-    // "extensions".
     readonly property bool cloudAvailable: providers.some(s => s.key === ":soundcloud")
-    readonly property string from: App.settings.musicFrom && (cloudAvailable || App.settings.musicFrom !== ":soundcloud")
-        ? App.settings.musicFrom : (Music.animeSongsAvailable ? "anime" : "files")
+    readonly property string from: App.settings.musicFrom === "extensions" ? "extensions" : cloudAvailable && App.settings.musicFrom === ":soundcloud" ? ":soundcloud" : "files"
     readonly property bool cloud: from === ":soundcloud"
     function musicBack() { return cloud && !!provider.item?.handleBack() }
     readonly property bool files: from === "files"
@@ -50,7 +41,6 @@ Item {
         if (cloud) return
         if (extensions) askSources()
         else if (files) localTask = folders.length ? Music.localSongs() : null
-        else if (!seasonTask && Music.animeSongsAvailable) seasonTask = Music.seasonSongs()
     }
     Component.onCompleted: load()
     onFromChanged: load()
@@ -60,20 +50,10 @@ Item {
     function folderName(path) {
         return decodeURIComponent(path).replace(/[\/\\:]+$/, "").replace(/^.*[\/\\:]/, "") || path
     }
-    readonly property var found: searchTask && searchTask.ok ? searchTask.result : []
-    // This season's, one list with the anime as sections.
-    readonly property var season: {
-        if (!seasonTask || !seasonTask.ok) return []
-        const out = []
-        for (const a of seasonTask.result) for (const s of a.songs) out.push(s)
-        return out
-    }
-    readonly property var shown: extensions ? fromSources : files ? mineFound : query.length ? found : season
+    readonly property var shown: extensions ? fromSources : mineFound
 
     function run(text) {
         query = text.trim()
-        if (searchTask?.loading) searchTask.cancel()
-        searchTask = query.length && !files && !extensions ? Music.searchSongs(query) : null
         if (extensions) askSources()
     }
 
@@ -96,7 +76,7 @@ Item {
         Select {
             width: Math.min(178, page.width * 0.42)
             title: qsTr("Music source")
-            model: [{value:"anime",label:qsTr("Songs")}, {value:":soundcloud",label:"SoundCloud"},
+            model: [{value:":soundcloud",label:"SoundCloud"},
                     {value:"files",label:qsTr("Your files")}, {value:"extensions",label:qsTr("Extensions")}]
             value: page.from
             onPicked: v => App.setSetting("musicFrom",v)
@@ -125,7 +105,8 @@ Item {
         clip: true
         maximumFlickVelocity: Motion.flickVelocity
         flickDeceleration: Motion.flickDeceleration
-        bottomMargin: 96
+        bottomMargin: Math.max(96, GlassScene.clearance + 40)
+        Component.onCompleted: GlassScene.track(list)
         WheelScroll {}
         // The songs arrive after the header is laid out, and a new model
         // left the view below the title: until the reader scrolls, stay at
@@ -133,7 +114,7 @@ Item {
         property bool touched: false
         onMovementStarted: touched = true
         onModelChanged: if (!touched) Qt.callLater(() => { if (!list.touched) list.positionViewAtBeginning() })
-        section.property: page.extensions ? "sourceName" : page.files ? "album" : page.query.length ? "" : "anime"
+        section.property: page.extensions ? "sourceName" : "album"
         section.criteria: ViewSection.FullString
         section.delegate: Text {
             required property string section
@@ -164,9 +145,9 @@ Item {
                 // Phones: the three share the width, without icons.
                 fill: page.width < 520
                 width: fill ? parent.width - 2 * Theme.gutter : implicitWidth
-                options: fill ? [{ value: "anime", label: qsTr("Songs") }, { value: "files", label: qsTr("Your files") },
+                options: fill ? [{ value: "files", label: qsTr("Your files") },
                                  { value: "extensions", label: qsTr("Extensions") }]
-                              : [{ value: "anime", label: qsTr("Songs"), icon: "tv" }, { value: "files", label: qsTr("Your files"), icon: "folder-open" },
+                              : [{ value: "files", label: qsTr("Your files"), icon: "folder-open" },
                                  { value: "extensions", label: qsTr("Extensions"), icon: "puzzle" }]
                 value: page.from
                 onPicked: (v) => App.setSetting("musicFrom", v)
@@ -176,7 +157,7 @@ Item {
                 x: Theme.gutter
                 width: parent.width - 2 * Theme.gutter
                 height: visible ? implicitHeight : 0
-                options: [{ value: "anime", label: qsTr("Songs") }, { value: "files", label: qsTr("Your files") },
+                options: [{ value: "files", label: qsTr("Your files") },
                           { value: "extensions", label: qsTr("Extensions") }]
                 value: page.from
                 onPicked: (v) => App.setSetting("musicFrom", v)
@@ -187,8 +168,7 @@ Item {
                 width: Math.min(parent.width - 2 * Theme.gutter, 760)
                 large: true
                 visible: page.files ? page.folders.length > 0 : page.extensions ? page.sources.length > 0 : true
-                placeholderText: page.files ? qsTr("Search your songs") : page.extensions ? qsTr("Search your music extensions")
-                               : qsTr("Search for a song, artist or show")
+                placeholderText: page.files ? qsTr("Search your songs") : qsTr("Search your music extensions")
                 onSubmitted: (text) => page.run(text)
                 onTextChanged: if (page.files || (text.length === 0 && page.query.length > 0)) page.run(text)
             }
@@ -266,8 +246,7 @@ Item {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: page.extensions ? (page.query.length ? qsTr("Songs for “%1”").arg(page.query) : qsTr("Popular"))
-                        : page.files ? (page.query.length ? qsTr("Songs for “%1”").arg(page.query) : qsTr("Your songs"))
-                        : page.query.length ? qsTr("Songs for “%1”").arg(page.query) : qsTr("This season")
+                        : page.query.length ? qsTr("Songs for “%1”").arg(page.query) : qsTr("Your songs")
                     color: Theme.text
                     font.family: Theme.fontDisplay
                     font.pixelSize: Theme.textXl
@@ -319,17 +298,6 @@ Item {
                 iconName: "puzzle"
                 onClicked: Router.openExtensions()
             }
-            StateView {
-                width: parent.width
-                visible: !page.files && !page.extensions && (!Music.animeSongsAvailable || (page.query.length ? !!page.searchTask && !page.searchTask.ok : !!page.seasonTask && !page.seasonTask.ok)
-                    || (page.query.length && page.searchTask && page.searchTask.ok && page.found.length === 0))
-                task: page.query.length ? page.searchTask : page.seasonTask
-                empty: !Music.animeSongsAvailable || (page.query.length > 0 && !!page.searchTask && page.searchTask.ok && page.found.length === 0)
-                emptyTitle: Music.animeSongsAvailable ? qsTr("No songs found") : qsTr("Online songs are turned off for now")
-                emptyText: qsTr("Try the show title or artist.")
-                emptyIcon: "search"
-                onRetry: page.query.length ? page.run(page.query) : (page.seasonTask = Music.seasonSongs())
-            }
         }
         delegate: SongRow {
             required property var modelData
@@ -338,7 +306,7 @@ Item {
             width: Math.min(list.width - 2 * Theme.gutter + 16, 776)
             song: modelData
             // The album, or the extension, is the section above.
-            showAnime: !page.files && !page.extensions
+            showAnime: false
             onPlayed: MusicQueue.playList(page.shown, index)
         }
         // Retro and phones scroll with the finger; this keeps the wheel too.

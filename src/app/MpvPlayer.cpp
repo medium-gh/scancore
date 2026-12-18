@@ -908,6 +908,17 @@ void MpvPlayer::setSpeed(double speed) {
 #endif
 }
 
+void MpvPlayer::adjustSubtitleDelay(int milliseconds) {
+#ifdef SCANCORE_HAVE_MPV
+    if (m_core->mpv) {
+        double value = m_options.value(QStringLiteral("sub-delay")).toDouble() + std::clamp(milliseconds, -10000, 10000) / 1000.0;
+        mpv_set_property_async(m_core->mpv, 0, "sub-delay", MPV_FORMAT_DOUBLE, &value);
+    }
+#else
+    Q_UNUSED(milliseconds)
+#endif
+}
+
 void MpvPlayer::setSubtitlePosition(int position) {
     position = std::clamp(position, 0, 150);
     if (position == m_subtitlePosition)

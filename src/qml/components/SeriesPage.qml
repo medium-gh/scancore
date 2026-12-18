@@ -317,19 +317,31 @@ Item {
     function isDownloaded(c) { return !!(downloads[c.key] && downloads[c.key].status === "done") }
     function isRead(c) { return !!(progress[c.key] && progress[c.key].completed) }
     // The download button's quick picks, in reading order.
+    function eligibleChapters(units) {
+        return units.filter(u => (!scanlator || u.scanlator === scanlator)
+                            && !hiddenScanlators.includes(u.scanlator))
+    }
     function downloadMenu(anchor) {
-        const unread = chapters.filter(c => !isRead(c) && !isDownloaded(c) && !downloads[c.key])
-        const missing = chapters.filter(c => !isDownloaded(c) && !downloads[c.key])
-        quickDownloads.openAt(anchor, 0, anchor.height, [
+        const eligible = eligibleChapters(chapters)
+        const batch = ReadingTools.batch(eligible, downloads, progress)
+        const unread = batch.unread, missing = batch.missing
+        const limit = Downloads.aheadLimit(seriesId)
+        quickDownloads.openAt(anchor, 0, anchor.height, ReadingTools.retryItems(batch).concat([
             { text: qsTr("Next %1 unread").arg(Math.min(5, unread.length)), icon: "download", enabled: unread.length > 0, run: () => download(unread.slice(0, 5)) },
             { text: qsTr("Next %1 unread").arg(Math.min(10, unread.length)), icon: "download", enabled: unread.length > 5, run: () => download(unread.slice(0, 10)) },
             { text: qsTr("All %1 unread").arg(unread.length), icon: "download", enabled: unread.length > 0, run: () => download(unread) },
             { text: qsTr("Everything not downloaded (%1)").arg(missing.length), icon: "download", enabled: missing.length > 0, run: () => download(missing) },
             null,
-            { text: qsTr("Choose chapters…"), icon: "list-checks", run: () => startPicking() }
-        ])
+            { text: qsTr("Choose chapters…"), icon: "list-checks", run: () => startPicking() },
+            { text: limit ? qsTr("Download ahead · %1 max").arg(limit) : qsTr("Download ahead · Off"),
+              icon: "download", run: () => aheadMenu.openAt(anchor, 0, anchor.height, [0, 10, 25].map(n => ({
+                  text: n ? qsTr("Next 2 on Wi-Fi · %1 max").arg(n) : qsTr("Off"),
+                  checked: n === limit, run: () => Downloads.setAheadLimit(seriesId, n)
+              }))) }
+        ]))
     }
     ActionMenu { id: quickDownloads }
+    ActionMenu { id: aheadMenu }
     // Everything before a chapter, in reading order.
     function before(index) { return chapters.slice(0, index) }
     function showMenu(row, x, y, unit, index) {
@@ -360,8 +372,10 @@ Item {
                 ? { text: qsTr("Remove download"), icon: "trash", danger: true, run: () => Downloads.removeUnit(seriesId, unit.key) }
                 : { text: qsTr("Download"), icon: "download", run: () => download([unit]) })
             items.push({ text: qsTr("Download from here on"), icon: "download",
-                         run: () => download(chapters.slice(index).filter(c => !(downloads[c.key] && downloads[c.key].status === "done"))) })
+                         run: () => download(ReadingTools.batch(eligibleChapters(chapters.slice(index)), downloads, progress).missing) })
         }
+        if (page.saved) items.push({ text: qsTr("Other editions"), icon: "book-open",
+            run: () => Router.shell.push("pages/ReadingIndex.qml", { origin: Object.assign({}, page.shown, { id: page.seriesId, media: page.media }), target: unit }) })
         chapterMenu.openAt(row, x, y, items)
     }
 
@@ -461,6 +475,16 @@ Item {
                 model: [{ value: "", label: qsTr("Every group") }].concat(page.scanlators.map(s => ({ value: s, label: s })))
                 value: page.scanlator
                 onPicked: (v) => page.setChapterSetting("scanlator", v || null)
+            }
+            SettingRow {
+                visible: page.scanlators.length > 1 || page.chapterSettings.completeOtherGroups === true
+                width: parent.width
+                title: qsTr("Mark other translations read")
+                description: qsTr("Applies to matching chapter numbers in this series.")
+                Toggle {
+                    checked: page.chapterSettings.completeOtherGroups === true
+                    onToggled: page.setChapterSetting("completeOtherGroups", checked)
+                }
             }
             Text {
                 visible: page.scanlators.length > 1 || page.hiddenScanlators.length > 0
@@ -604,9 +628,10 @@ Item {
         // screen, so a short tab (Reviews loading) keeps them in place.
         property bool keepTabs: false
         property real tabsAt: 0   // the tab row's top, from the list's top
-        bottomMargin: keepTabs ? Math.max(40, height - contentHeight + tabsAt) : 40
+        bottomMargin: (keepTabs ? Math.max(40, height - contentHeight + tabsAt) : 40) + GlassScene.clearance
 
         Component.onCompleted: {
+            GlassScene.track(list)
             show(page.shownLines)
             Qt.callLater(() => { if (headerItem) Router.shell.land(headerItem.details.coverItem) })
         }
@@ -900,6 +925,23 @@ Item {
                 }
             }
 
+            ScButton {
+                visible: page.tab === "notes" && page.saved
+                x: Theme.gutter
+                text: qsTr("Other editions")
+                variant: "ghost"
+                onClicked: Router.shell.push("pages/ReadingIndex.qml", { origin: Object.assign({}, page.shown, { id: page.seriesId, media: page.media }) })
+            }
+            Text {
+                x: Theme.gutter
+                width: list.width - 2 * x
+                readonly property var gap: page.tab === "chapters"
+                    ? ReadingTools.firstGap(page.chapters, page.scanlator, page.hiddenScanlators) : null
+                visible: !!gap
+                text: gap ? qsTr("Possible gap between chapters %1 and %2").arg(gap.from).arg(gap.to) : ""
+                color: Theme.textMuted
+                wrapMode: Text.Wrap
+            }
             // Toolbar
             Item {
                 width: list.width

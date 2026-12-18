@@ -839,6 +839,11 @@ int clearScope(const QString &scope, qint64 at) {
     args.append(at);
     Database::query(QStringLiteral("DELETE FROM progress WHERE %1 AND updated_at <= ?").arg(clearedWhere(scope)), args);
     const int removed = Database::scalar(QStringLiteral("SELECT changes()")).toInt();
+    auto choices = Database::pref("sync.positionChoices").toList();
+    if (choices.removeIf([&](const QVariant &item) {
+        const auto id = item.toMap().value("id").toString();
+        return scope == "*" || scope == id || (scope.endsWith(":*") && id.startsWith(scope.chopped(1)));
+    })) Database::setPref("sync.positionChoices", choices);
     Database::query(QStringLiteral("INSERT INTO history_cleared(scope, cleared_at) VALUES(?, ?) "
                                    "ON CONFLICT(scope) DO UPDATE SET cleared_at = MAX(cleared_at, excluded.cleared_at)"),
                     {scope, at});
@@ -1006,25 +1011,30 @@ void Library::markUnits(const QVariantMap &series, const QVariantList &units, bo
     notifyChanged();
 }
 
-// The same chapter by other groups (sites that list each chapter once per
-// group) counts as read too, so it does not wait unread. Only copies by a
-// different group: a source numbering each volume from 1 again lists its
-// chapter 1s by the same group (or none).
+// Completion across groups is opt-in for this series. Never infer a match
+// for unlabelled copies or repeated numbering within the same group.
 void Library::markCopiesRead(const QString &seriesId, const QStringList &keys) {
-    if (seriesId.isEmpty() || keys.isEmpty())
+    if (seriesId.isEmpty() || keys.isEmpty() || !instance()->seriesSettings(seriesId).value("completeOtherGroups").toBool())
         return;
-    const auto units = Database::query(QStringLiteral("SELECT unit_key, number, title, url, scanlator FROM units WHERE series_id = ?"),
+    const auto units = Database::query(QStringLiteral("SELECT unit_key, number, title, url, scanlator FROM units "
+                                                     "WHERE series_id = ? AND removed=0 AND trim(scanlator) <> ''"),
                                        {seriesId});
     if (units.size() < 2)
         return;
     const QSet<QString> done(keys.begin(), keys.end());
+    QHash<double, QSet<QString>> groups;
+    QSet<double> ambiguous;
     QList<std::pair<double, QString>> read;   // number, group
     for (const auto &value : units) {
         const auto u = value.toMap();
         bool ok = false;
         const double number = u.value(QStringLiteral("number")).toString().toDouble(&ok);
-        if (ok && done.contains(u.value(QStringLiteral("unit_key")).toString()))
-            read.append({number, u.value(QStringLiteral("scanlator")).toString()});
+        if (!ok || !(number > 0 && number < 100000)) continue;
+        const auto group = u.value("scanlator").toString();
+        if (groups[number].contains(group)) ambiguous.insert(number);
+        groups[number].insert(group);
+        if (done.contains(u.value(QStringLiteral("unit_key")).toString()))
+            read.append({number, group});
     }
     if (read.isEmpty())
         return;
@@ -1034,7 +1044,7 @@ void Library::markCopiesRead(const QString &seriesId, const QStringList &keys) {
             const auto key = u.value(QStringLiteral("unit_key")).toString();
             bool ok = false;
             const double number = u.value(QStringLiteral("number")).toString().toDouble(&ok);
-            if (!ok || done.contains(key))
+            if (!ok || ambiguous.contains(number) || done.contains(key))
                 continue;
             const auto group = u.value(QStringLiteral("scanlator")).toString();
             if (!std::any_of(read.begin(), read.end(), [&](const auto &r) { return r.first == number && r.second != group; }))
@@ -1226,6 +1236,63 @@ QVariantMap Library::shown(const QVariantMap &series) const {
     return withEdits(row, edits(id));
 }
 
+// Local links keep stable edition IDs. No unit, bookmark or progress is rewritten.
+QStringList Library::linkedEditions(const QString &id) const {
+    return Database::pref("reading.links").toMap().value(id).toStringList();
+}
+
+void Library::linkEdition(const QString &id, const QString &other, bool link) {
+    if (id.isEmpty() || other.isEmpty() || id == other) return;
+    if (link) {
+        const auto media = seriesRow(id).value("media").toString();
+        if ((media != "comic" && media != "novel") || media != seriesRow(other).value("media").toString()) return;
+    }
+    auto links = Database::pref("reading.links").toMap();
+    for (const auto &from : {id, other}) {
+        const auto &to = from == id ? other : id;
+        auto list = links.value(from).toStringList();
+        list.removeAll(to);
+        if (link) list.prepend(to);
+        if (list.isEmpty()) links.remove(from);
+        else links.insert(from, list);
+    }
+    Database::setPref("reading.links", links);
+    notifyChanged();
+}
+
+Task *Library::readingIndex(bool notes, const QString &media) {
+    return Task::run([notes, media]() -> QVariant {
+        QVariantList out;
+        const auto rows = Database::query(QStringLiteral(
+            "SELECT s.id, s.media, s.title, s.source, p.value FROM series s "
+            "LEFT JOIN series_settings p ON p.series_id=s.id "
+            "WHERE s.media IN ('novel','comic') AND (?=1 OR s.media=?) "
+            "AND ((?=0 AND EXISTS (SELECT 1 FROM library l WHERE l.series_id=s.id)) OR (?=1 AND p.value IS NOT NULL)) ORDER BY s.title COLLATE NOCASE"), {int(notes), media, int(notes), int(notes)});
+        for (auto value : rows) {
+            auto row = value.toMap();
+            const auto prefs = row.take("value");
+            if (!notes) {
+                out.append(row);
+                continue;
+            }
+            const auto settings = parse(prefs).toMap();
+            const auto note = settings.value("note").toString();
+            if (!note.isEmpty()) {
+                auto entry = row;
+                entry.insert("note", note);
+                out.append(entry);
+            }
+            for (const auto &mark : settings.value("pageMarks").toList()) {
+                auto entry = row;
+                entry.insert("mark", mark);
+                entry.insert("note", mark.toMap().value("note"));
+                out.append(entry);
+            }
+        }
+        return out;
+    });
+}
+
 QString Library::note(const QString &seriesId) const {
     return seriesSettings(seriesId).value(QStringLiteral("note")).toString();
 }
@@ -1333,7 +1400,7 @@ Task *Library::migrate(const QString &fromId, const QString &toId, const QVarian
     });
 }
 
-Task *Library::checkUpdates(bool automatic) {
+Task *Library::checkUpdates(bool automatic, const QString &only) {
     const auto settings = App::instance()->settings();
     updates::Rules rules;
     rules.lists = settings.value(QStringLiteral("updateLists")).toStringList();
@@ -1353,7 +1420,7 @@ Task *Library::checkUpdates(bool automatic) {
         else if (settings.value(QStringLiteral("updateOnlyCharging")).toBool() && !platform::charging())
             waitFor = QStringLiteral("charging");
     }
-    return Task::run([this, rules, autoDownload, waitFor, automatic, skipNotDue]() -> QVariant {
+    return Task::run([this, rules, autoDownload, waitFor, automatic, skipNotDue, only]() -> QVariant {
         if (!waitFor.isEmpty())
             return QVariantMap{{"checked", 0}, {"newUnits", 0}, {"waiting", waitFor}};
         // When the last check by itself began: Android's job skips one so
@@ -1381,16 +1448,28 @@ Task *Library::checkUpdates(bool automatic) {
             }
         const qint64 startedAt = Database::now();
         QVariantList rows;
+        QVariantList skipped;
         int notDue = 0;
         for (const auto &value : all) {
             const auto row = value.toMap();
             const updates::Entry entry{row.value(QStringLiteral("category")).toString(), row.value(QStringLiteral("status")).toString(),
                                        row.value(QStringLiteral("known_units")).toInt(), row.value(QStringLiteral("read_units")).toInt(),
                                        row.value(QStringLiteral("touched")).toInt() > 0};
-            if (!updates::shouldCheck(entry, rules))
+            if (!only.isEmpty()) {
+                if (row.value("id").toString() == only) rows.append(row);
                 continue;
+            }
+            if (!updates::shouldCheck(entry, rules)) {
+                const auto category = entry.category.isEmpty() ? QStringLiteral("reading") : entry.category;
+                const auto reason = !rules.lists.contains(category) ? "list"
+                    : rules.skipFinished && updates::finishedStatus(entry.status) ? "finished"
+                    : rules.skipNotStarted && !entry.started ? "unstarted" : "unread";
+                skipped.append(QVariantMap{{"id", row.value("id")}, {"title", row.value("title")}, {"reason", QString::fromLatin1(reason)}});
+                continue;
+            }
             if (skipNotDue && !updates::due(released.value(row.value(QStringLiteral("id")).toString()),
                                             row.value(QStringLiteral("last_checked")).toLongLong(), startedAt)) {
+                skipped.append(QVariantMap{{"id", row.value("id")}, {"title", row.value("title")}, {"reason", "due"}});
                 ++notDue;
                 continue;
             }
@@ -1569,7 +1648,7 @@ Task *Library::checkUpdates(bool automatic) {
             if (found > 0)
                 emit updatesFound(found, updated);
         });
-        return QVariantMap{{"checked", rows.size()}, {"notDue", notDue}, {"newUnits", found}, {"titles", updated}};
+        return QVariantMap{{"checked", rows.size()}, {"notDue", notDue}, {"skipped", skipped}, {"newUnits", found}, {"titles", updated}};
     });
 }
 

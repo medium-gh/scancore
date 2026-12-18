@@ -1153,10 +1153,6 @@
             <translation>इस एनीमे के गाने अभी नहीं हैं</translation>
         </message>
         <message>
-            <source>Openings and endings come from AnimeThemes.</source>
-            <translation>ओपनिंग और एंडिंग AnimeThemes से आते हैं।</translation>
-        </message>
-        <message>
             <source>1 season</source>
             <translation>1 सीज़न</translation>
         </message>
@@ -6552,10 +6548,6 @@
         <message>
             <source>No lyrics for this song yet.</source>
             <translation>इस गाने के बोल अभी नहीं हैं।</translation>
-        </message>
-        <message>
-            <source>Lyrics come from LRCLIB, written by its community.</source>
-            <translation>बोल LRCLIB से आते हैं, जिन्हें उसका समुदाय लिखता है।</translation>
         </message>
     </context>
     <context>

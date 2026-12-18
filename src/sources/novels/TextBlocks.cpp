@@ -41,6 +41,7 @@ struct Marks {
     bool bold = false;
     bool underline = false;
     bool strike = false;
+    QString note;
     bool operator==(const Marks &) const = default;
 };
 
@@ -61,6 +62,8 @@ const QSet<QString> kOmitted{QStringLiteral("script"), QStringLiteral("style"), 
 
 class Builder {
 public:
+    const QHash<QString, QString> *notes = nullptr;
+    int noteBudget = 65536;
     QList<Block> blocks;
 
     void walk(const HtmlNode &node, Marks marks, bool insideElement) {
@@ -106,6 +109,10 @@ public:
                 m_kind = QStringLiteral("quote");
         }
         Marks next = marks;
+        if (notes && !notes->isEmpty() && tag == "a") {
+            const auto href = node.attr("href");
+            if (href.startsWith('#')) next.note = notes->value(href.mid(1)).trimmed();
+        }
         static const QRegularExpression italic(QStringLiteral(R"(font-style\s*:\s*(italic|oblique))"),
                                                QRegularExpression::CaseInsensitiveOption);
         static const QRegularExpression bold(QStringLiteral(R"(font-weight\s*:\s*(bold|[7-9]00))"),
@@ -164,6 +171,11 @@ public:
                 piece = QStringLiteral("<i>%1</i>").arg(piece);
             if (run.marks.bold)
                 piece = QStringLiteral("<b>%1</b>").arg(piece);
+            if (!run.marks.note.isEmpty() && run.marks.note.size() <= noteBudget) {
+                noteBudget -= run.marks.note.size();
+                const auto encoded = QString::fromLatin1(QUrl::toPercentEncoding(run.marks.note));
+                piece = QStringLiteral("<a href=\"note:%1\">%2</a>").arg(encoded, piece);
+            }
             html += piece;
         }
         if (!text.isEmpty())
@@ -194,8 +206,9 @@ private:
 
 } // namespace
 
-QList<Block> textBlocks(const HtmlNode &container) {
+QList<Block> textBlocks(const HtmlNode &container, const QHash<QString, QString> &notes) {
     Builder builder;
+    builder.notes = &notes;
     for (const auto &child : container.childNodes())
         builder.walk(child, {}, false);
     builder.finish();

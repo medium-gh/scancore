@@ -21,6 +21,13 @@ endif()
 # The app itself: every page opened and closed in both looks, on a computer
 # and in the phone layout, must end up shown (2.12.1 and 2.12.3 left pages
 # hidden). Linux only: the other systems' builds need deploying to start.
+if(NOT ANDROID AND NOT IOS)
+    add_test(NAME reading_workflow COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/ReadingWorkflow.qml
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/reading-workflow -DLIMIT=60
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/app/reading.cmake)
+endif()
+
 if(UNIX AND NOT APPLE AND NOT ANDROID)
     # Offscreen defaults to a square display. Fullscreen must remain in
     # landscape after the simulated rotation, as it would on the phone.

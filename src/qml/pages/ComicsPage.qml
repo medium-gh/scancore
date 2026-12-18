@@ -174,7 +174,9 @@ Item {
         if (searchTask?.loading) searchTask.cancel()
         if (browseTask?.loading) browseTask.cancel()
     }
-    function run(text) {
+    property bool pinnedRun: false
+    function run(text, pinned = false) {
+        pinnedRun = pinned
         const trimmed = text.trim()
         if (Router.takeRepositoryLink(trimmed)) return
         // A pasted series link opens that series directly.
@@ -201,7 +203,7 @@ Item {
     Connections {
         target: page.searchTask
         function onFailed() {
-            if (page.searchTask.status === 499 || !page.searchCatalog || page.catalogFailed || page.query.length === 0) return
+            if (page.pinnedRun || page.filtering || page.searchTask.status === 499 || !page.searchCatalog || page.catalogFailed || page.query.length === 0) return
             page.catalogFailed = true
             // Every source now.
             page.searchTask = Comics.search(page.query, "all")
@@ -355,7 +357,7 @@ Item {
                         spacing: 8
                         SearchField {
                             id: field
-                            width: parent.width - (filterButton.visible ? filterButton.width + parent.spacing : 0)
+                            width: parent.width - (pins.visible ? pins.width + parent.spacing : 0) - (filterButton.visible ? filterButton.width + parent.spacing : 0)
                             large: true
                             placeholderText: page.mode === "catalogue" ? qsTr("Search %1").arg(page.catalogLabel)
                                 : page.mode === "local" ? qsTr("Search this device")
@@ -365,6 +367,24 @@ Item {
                         }
                         // Comick's filters: genres, tags and much more; with
                         // a site picked, that site's own (an extension's).
+                        SavedQueries {
+                            id: pins
+                            anchors.verticalCenter: parent.verticalCenter
+                            storeKey: "pinnedComicQueries"
+                            query: field.text
+                            filtered: page.filtering || page.siteFiltering
+                            scopeKey: !page.source || page.siteFiltersTask?.loading ? "" :
+                                JSON.stringify([page.mode, page.source, App.settings.catalogComic, page.siteFilterDefaults])
+                            scopeLabel: page.mode === "catalogue" ? page.catalogLabel : page.mode === "picked"
+                                ? page.pickedRows.map(r => r.label || r.key).join(", ") : page.mode
+                            filters: ({ catalog: page.catalogFilters, site: page.siteFilterStates })
+                            onChosen: item => {
+                                if (page.comick) App.setSetting("comickFilters", item.filters.catalog)
+                                page.siteFilterStates = item.filters.site
+                                field.text = item.query
+                                page.run(item.query, true)
+                            }
+                        }
                         IconButton {
                             id: filterButton
                             visible: page.comick || (page.sitePicked && page.siteFilterDefaults.length > 0)

@@ -146,7 +146,9 @@ Item {
     }
 
     Component.onDestruction: if (searchTask?.loading) searchTask.cancel()
-    function run(text) {
+    property bool pinnedRun: false
+    function run(text, pinned = false) {
+        pinnedRun = pinned
         if (searchTask?.loading) searchTask.cancel()
         if (Router.takeRepositoryLink(text)) return
         query = text.trim()
@@ -162,7 +164,7 @@ Item {
     Connections {
         target: page.searchTask
         function onFailed() {
-            if (page.bookLink || page.searchTask.status === 499 || !page.useCatalog || page.catalogFailed || page.query.length === 0) return
+            if (page.pinnedRun || page.bookLink || page.searchTask.status === 499 || !page.useCatalog || page.catalogFailed || page.query.length === 0) return
             page.catalogFailed = true
             page.searchTask = Novels.search(page.query, "all")
         }
@@ -224,16 +226,33 @@ Item {
                 arranger: topLayout
                 key: "search"
                 label: qsTr("Search bar")
-                SearchField {
-                    id: field
+                Row {
                     x: Theme.gutter
                     width: Math.min(parent.width - 2 * Theme.gutter, 760)
+                    spacing: 8
+                    SearchField {
+                    id: field
+                    width: parent.width - (pins.visible ? pins.width + parent.spacing : 0)
                     large: true
                     placeholderText: page.mode === "catalogue" ? qsTr("Search %1, or paste a book link").arg(page.catalogLabel)
                         : page.mode === "local" ? qsTr("Search this device")
                         : page.mode === "picked" ? qsTr("Search your selected sources") : qsTr("Search every source")
                     onSubmitted: (text) => page.run(text)
                     onTextChanged: if (text.length === 0 && page.query.length > 0) page.run("")
+                    }
+                    SavedQueries {
+                        id: pins
+                        anchors.verticalCenter: parent.verticalCenter
+                        storeKey: "pinnedNovelQueries"
+                        query: field.text
+                        scopeKey: !page.source ? "" : JSON.stringify([page.mode, page.source, App.settings.catalogNovel])
+                        scopeLabel: page.mode === "catalogue" ? page.catalogLabel : page.mode === "picked"
+                            ? page.pickedRows.map(r => r.label || r.key).join(", ") : page.mode
+                        onChosen: item => {
+                            field.text = item.query
+                            page.run(item.query, true)
+                        }
+                    }
                 }
             }
             PageSection {

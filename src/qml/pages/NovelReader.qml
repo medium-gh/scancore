@@ -139,6 +139,48 @@ Rectangle {
     // The chapter's text fades in (the list's header plays it).
     signal reveal()
 
+    function openNote(link) {
+        if (!link.startsWith("note:")) return
+        try {
+            noteText.text = decodeURIComponent(link.slice(5))
+            noteScroll.contentY = 0
+            notePopup.open()
+        } catch (_) { Router.toast(qsTr("Note unavailable")) }
+    }
+    Popup {
+        id: notePopup
+        anchors.centerIn: parent
+        modal: true
+        width: Math.min(460, reader.width - 32)
+        height: Math.min(reader.height * 0.7, noteText.implicitHeight + 86)
+        padding: 16
+        background: Rectangle { color: Theme.surface; radius: Theme.radiusLg; border.color: Theme.border }
+        contentItem: Column {
+            spacing: 8
+            Flickable {
+                id: noteScroll
+                clip: true
+                width: parent.width
+                height: Math.max(1, parent.height - closeNote.height - 8)
+                contentHeight: noteText.implicitHeight
+                Text {
+                    id: noteText
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    textFormat: Text.PlainText
+                    font.pixelSize: reader.fontSize
+                    color: Theme.text
+                }
+            }
+            ScButton { id: closeNote; text: qsTr("Back to reading"); onClicked: notePopup.close() }
+        }
+    }
+    function reloadChapter() {
+        if (speaking) stopSpeaking()
+        if (blocks.length) resumePosition = { block: firstVisibleBlock() }
+        task = Novels.retryChapter(unit.url)
+        if (task.done) Qt.callLater(arrived)
+    }
     function load(i, followingVoice, carried) {
         savePosition(true)
         // A chapter picked by hand stops the voice; one the voice moved on
@@ -291,11 +333,16 @@ Rectangle {
     }
 
     property real lastSaved: 0
+    property string aheadChecked: ""
     function savePosition(force) {
         if (!series.id || !unit.key || blocks.length === 0) return
         if (!force && Date.now() - lastSaved < 1500) return
         lastSaved = Date.now()
         const percent = finished ? 1 : flick.progress
+        if (percent >= 0.7 && aheadChecked !== unit.key) {
+            aheadChecked = unit.key
+            ReadingTools.ahead(series, chapters, index)
+        }
         Library.recordProgress(series, unit, { type: "text", block: firstVisibleBlock(), percent: percent }, percent, finished || percent > 0.97)
     }
 
@@ -502,6 +549,7 @@ Rectangle {
                            : reader.spokenBlock === index && App.settings.ttsHighlight !== false
                            ? reader.markSentence(modelData.html, ReadAloud.sentenceStart, ReadAloud.sentenceLength) : modelData.html)
                     textFormat: Text.StyledText
+                    onLinkActivated: link => reader.openNote(link)
                     color: reader.look.text
                     font.family: modelData.kind === "heading" ? Theme.fontDisplay : reader.fontFamily
                     font.pixelSize: modelData.kind === "heading" ? Math.round(reader.fontSize * 1.2) : reader.fontSize
@@ -590,6 +638,7 @@ Rectangle {
                             leftPadding: modelData.kind === "quote" ? 22 : 0
                             text: (reader.indent && modelData.kind === "paragraph" ? "\u2003" : "") + modelData.html
                             textFormat: Text.StyledText
+                    onLinkActivated: link => reader.openNote(link)
                             color: reader.look.text
                             font.family: modelData.kind === "heading" ? Theme.fontDisplay : reader.fontFamily
                             font.pixelSize: modelData.kind === "heading" ? Math.round(reader.fontSize * 1.2) : reader.fontSize
@@ -666,7 +715,13 @@ Rectangle {
             visible: reader.task !== null && !reader.task.loading && !reader.task.ok
             text: qsTr("Try again")
             iconName: "refresh-cw"
-            onClicked: reader.load(reader.index)
+            onClicked: reader.reloadChapter() // Bypass the saved copy.
+        }
+        ScButton {
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: reader.task && !reader.task.loading && !reader.task.ok && !!reader.series.id
+            text: qsTr("Other editions")
+            onClicked: Router.shell.push("pages/ReadingIndex.qml", { origin: reader.series, target: reader.unit })
         }
     }
 
@@ -981,6 +1036,24 @@ Rectangle {
         background: Rectangle { radius: Theme.radiusLg; color: Theme.surface; border.width: 1; border.color: Theme.borderStrong }
         contentItem: ListView {
             id: chapterList
+            header: Column {
+                width: chapterList.width
+                ScButton {
+                    visible: !String(reader.unit.url).startsWith("file:")
+                    text: qsTr("Reload from source")
+                    variant: "ghost"
+                    onClicked: { chapterPopup.close(); reader.reloadChapter() }
+                }
+                ScButton {
+                    visible: !!reader.series.id
+                    text: qsTr("Other editions")
+                    variant: "ghost"
+                    onClicked: {
+                        chapterPopup.close()
+                        Router.shell.push("pages/ReadingIndex.qml", { origin: reader.series, target: reader.unit })
+                    }
+                }
+            }
             maximumFlickVelocity: Motion.flickVelocity
             flickDeceleration: Motion.flickDeceleration
             clip: true

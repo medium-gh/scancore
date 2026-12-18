@@ -306,7 +306,8 @@ Item {
         id: list
         anchors.fill: parent
         clip: true
-        bottomMargin: 110
+        bottomMargin: Math.max(110, GlassScene.clearance + 40)
+        Component.onCompleted: GlassScene.track(list)
         model: hub.shown
         WheelScroll {}
         ScrollBar.vertical: ScScrollBar {}

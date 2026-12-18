@@ -12,6 +12,8 @@ AbstractButton {
     anchors.right: parent.right
     anchors.bottom: parent.bottom
     anchors.margins: Theme.compact ? 16 : 28
+    // Clear of a phone's floating bar.
+    anchors.bottomMargin: (Theme.compact ? 16 : 28) + GlassScene.clearance
     width: 44
     height: 44
     z: 5

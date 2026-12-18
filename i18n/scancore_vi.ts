@@ -1153,10 +1153,6 @@
             <translation>Anime này chưa có bài hát</translation>
         </message>
         <message>
-            <source>Openings and endings come from AnimeThemes.</source>
-            <translation>Nhạc mở đầu và kết thúc lấy từ AnimeThemes.</translation>
-        </message>
-        <message>
             <source>1 season</source>
             <translation>1 mùa</translation>
         </message>
@@ -6560,10 +6556,6 @@
         <message>
             <source>No lyrics for this song yet.</source>
             <translation>Bài này chưa có lời.</translation>
-        </message>
-        <message>
-            <source>Lyrics come from LRCLIB, written by its community.</source>
-            <translation>Lời bài hát lấy từ LRCLIB, do cộng đồng ở đó viết.</translation>
         </message>
     </context>
     <context>

@@ -18,6 +18,9 @@ class Downloads : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
+    Q_PROPERTY(bool paused READ paused WRITE setPaused NOTIFY policyChanged)
+    Q_PROPERTY(bool unmetered READ unmetered WRITE setUnmetered NOTIFY policyChanged)
+    Q_PROPERTY(bool waiting READ waiting NOTIFY policyChanged)
     Q_PROPERTY(int revision READ revision NOTIFY changed)
     Q_PROPERTY(int pending READ pending NOTIFY changed)
     Q_PROPERTY(QVariantMap mihon READ mihonStatus NOTIFY mihonChanged)
@@ -28,6 +31,14 @@ public:
 
     int revision() const { return m_revision; }
     int pending() const;
+    bool paused() const { return m_paused; }
+    bool unmetered() const { return m_unmetered; }
+    bool waiting() const { return m_waiting; }
+    void setPaused(bool);
+    void setUnmetered(bool);
+    Q_INVOKABLE bool allowAhead(const QString &seriesId) const;
+    Q_INVOKABLE int aheadLimit(const QString &seriesId) const;
+    Q_INVOKABLE void setAheadLimit(const QString &seriesId, int limit);
 
     Q_INVOKABLE void enqueue(const QVariantMap &series, const QVariantList &units);
     // Only the queue, for SCANCORE to download when it next runs (Android's
@@ -80,6 +91,7 @@ public:
     static QString unitFolder(const QString &seriesId, const QString &unitKey);
 
 signals:
+    void policyChanged();
     void changed();
     void finished(const QString &title);
     void mihonChanged();
@@ -91,6 +103,12 @@ private:
     // work on different objects.
     explicit Downloads(QObject *parent = nullptr);
 
+    void updatePolicy();
+    bool m_paused = false;
+    bool m_unmetered = false;
+    bool m_waiting = false;
+    QSet<int> m_removing;
+    QSet<int> m_ahead;
     void pump();
     void runJob(const QVariantMap &row, const CancelFlag &flag);
     void notify();

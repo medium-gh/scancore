@@ -171,7 +171,8 @@ Item {
         id: list
         anchors.fill: parent
         clip: true
-        bottomMargin: 40
+        bottomMargin: 40 + GlassScene.clearance
+        Component.onCompleted: GlassScene.track(list)
         boundsBehavior: Flickable.StopAtBounds
         reuseItems: true
         cacheBuffer: 400

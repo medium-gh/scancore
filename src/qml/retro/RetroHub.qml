@@ -517,20 +517,14 @@ Item {
             onRetry: task = Anime.home()
         }
     }
-    // Music: what is playing, and this season's anime songs to start one.
+    // Music library and current playback.
     Component {
         id: musicPage
         Item {
             id: music
             property string sectionKey
             property bool current
-            property var task: Music.animeSongsAvailable ? Music.seasonSongs() : null
-            readonly property var songs: {
-                if (!task || !task.ok) return []
-                const out = []
-                for (const a of task.result) for (const s of a.songs) out.push(s)
-                return out
-            }
+            readonly property var songs: { App.dependOn(Music.libraryRevision); return Music.library() }
             SmoothFlickable {
                 anchors.fill: parent
                 contentHeight: musicColumn.height + hub.bottomRoom
@@ -562,14 +556,13 @@ Item {
                     Item { width: 1; height: 14 }
                     Text {
                         visible: music.songs.length > 0
-                        text: qsTr("This season")
+                        text: qsTr("Saved songs")
                         color: Theme.textMuted
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textMd
                         font.weight: Font.DemiBold
                         font.capitalization: Retro.upperCase ? Font.AllUppercase : Font.AllLowercase
                     }
-                    Spinner { visible: !!music.task && music.task.loading }
                     Repeater {
                         // A few: the Music page has the rest.
                         model: music.songs.slice(0, 10)

@@ -1,8 +1,8 @@
 # Music extensions
 
-SCANCORE's Music section plays anime songs (AnimeThemes), your own files and
-songs from **music extensions**: small JavaScript plugins that anyone can
-write and publish in their own repository. SCANCORE doesn't list or host any
+SCANCORE plays local files and songs from music extensions. Anyone can publish
+a JavaScript music extension in their own repository. Add repositories you
+trust in Extensions > Add repository. SCANCORE doesn't list or host any
 repositories itself; you add the ones you trust in Extensions → Add
 repository.
 
@@ -79,8 +79,9 @@ Ogg/Opus, FLAC, HLS and so on.
 
 ### Lyrics
 
-When a song plays, SCANCORE asks `lyricsOf` first (when there is one), then
-LRCLIB by title and artist.
+SCANCORE checks a local .lrc file and embedded lyrics first. An extension can
+supply lyrics for its own tracks with `lyricsOf`. If these sources have no
+lyrics, the app leaves the lyrics view empty.
 
 ## The repository
 

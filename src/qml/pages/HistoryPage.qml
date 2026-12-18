@@ -63,7 +63,8 @@ Item {
         model: page.rows
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        bottomMargin: 40
+        bottomMargin: 40 + GlassScene.clearance
+        Component.onCompleted: GlassScene.track(list)
         ScrollBar.vertical: ScScrollBar {}
         // The list arrives after the header is laid out, and a new model
         // left the view below the title (the page opened scrolled past it):

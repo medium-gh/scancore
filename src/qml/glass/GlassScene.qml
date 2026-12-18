@@ -9,7 +9,9 @@ import Scancore
 QtObject {
     id: scene
 
-    readonly property bool on: Theme.glass
+    // Glass, or a phone in the Classic look: both have a floating bar (the
+    // folding below and `clearance` are for either).
+    readonly property bool on: Theme.glass || (Theme.compact && !Theme.retro)
     // An Item with layer.enabled: every piece of glass samples its texture.
     property Item backdrop: null
     // The wallpaper alone (a layer): glass inside a page shows it, since
@@ -46,5 +48,15 @@ QtObject {
         travel = (travel > 0) === (delta > 0) ? travel + delta : delta
         if (travel > 28) barMinimized = true
         else if (travel < -16) barMinimized = false
+    }
+    // A list that is not a SmoothFlickable (which reports itself) folds
+    // the bar too: call this once with it.
+    function track(flick) {
+        let lastY = flick.contentY
+        flick.contentYChanged.connect(() => {
+            if (on && flick.visible && flick.moving)
+                scrolled(flick.contentY - lastY, flick.contentY <= flick.originY + 4)
+            lastY = flick.contentY
+        })
     }
 }

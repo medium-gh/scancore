@@ -588,11 +588,12 @@ ApplicationWindow {
             Item {
                 id: content
                 // Plain geometry, not anchors: the bars sit outside this stage.
-                // Glass on phones: the pages run on under the floating bar.
+                // Phones: the pages run on under the floating bar (and keep
+                // GlassScene.clearance free at their end).
                 readonly property real leftEdge: window.sidebarShown && window.navSide === "left" ? sidebar.x + sidebar.width : 0
                 readonly property real rightEdge: window.sidebarShown && window.navSide === "right" ? sidebar.x : glassStage.width
                 readonly property real topEdge: dock.visible && window.navSide === "top" ? dock.y + dock.height + 6 : 0
-                readonly property real bottomEdge: (retroBar.visible ? retroBar.y : tabBar.visible ? (Theme.glass ? glassStage.height : tabBar.y)
+                readonly property real bottomEdge: (retroBar.visible ? retroBar.y : tabBar.visible ? glassStage.height
                     : dock.visible && window.navSide === "bottom" ? dock.y - 6 : glassStage.height) - readAloudBar.height
                 x: leftEdge
                 y: topEdge
@@ -701,7 +702,7 @@ ApplicationWindow {
         // into shellView too, and anchors to them could be resolved first.
         x: window.sidebarShown && window.navSide === "left" ? sidebar.x + sidebar.width : 0
         width: (parent ? parent.width : 0) - (window.sidebarShown ? sidebar.width + window.navInset : 0)
-        y: (parent ? parent.height : 0) - height - (retroBar.visible ? retroBar.height : tabBar.visible ? tabBar.height : glassTabBar.visible ? GlassScene.clearance
+        y: (parent ? parent.height : 0) - height - (retroBar.visible ? retroBar.height : tabBar.visible || glassTabBar.visible ? GlassScene.clearance
             : dock.visible && window.navSide === "bottom" ? dock.height + 20 : 0)
     }
 
@@ -720,12 +721,15 @@ ApplicationWindow {
         onBack: shell.back()
     }
 
-    // Phone layout: bottom tabs instead of the sidebar.
+    // Phone layout: the floating tab bar instead of the sidebar, over the
+    // page (which runs on under it, GlassScene.clearance). Tall enough for
+    // the music player above it; only its pieces take touches.
     TabBar {
         id: tabBar
         parent: shellView
         visible: Theme.compact && !Theme.retro && !Theme.glass
-        height: visible ? 62 : 0
+        z: 3
+        height: 220
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
@@ -748,6 +752,12 @@ ApplicationWindow {
         current: shell.section
         onNavigate: (name) => shell.goSection(name)
         onOpenPalette: (from) => commandPalette.openFrom(from || null)
+    }
+    // The room the phone's bar takes, whichever look draws it.
+    Binding {
+        target: GlassScene
+        property: "clearance"
+        value: tabBar.visible ? tabBar.clearance : glassTabBar.visible ? glassTabBar.clearance : 0
     }
 
     // Readers and the player cover the whole window.
@@ -873,16 +883,16 @@ ApplicationWindow {
     }
 
     // The song playing, over the pages (not over a reader or the player),
-    // above the phone's tabs or a bottom dock; the incognito badge sits
-    // above it.
+    // above a bottom dock; the incognito badge sits above it. Phones carry
+    // it on their floating bar instead.
     MiniPlayer {
         id: miniPlayer
         parent: shellView
         z: 4
-        visible: MusicQueue.active && immersive.depth === 0 && !glassTabBar.visible
+        visible: MusicQueue.active && immersive.depth === 0 && !glassTabBar.visible && !tabBar.visible
         width: Math.min(parent.width - 24, 560)
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height - height - 10 - (retroBar.visible ? retroBar.barHeight : tabBar.visible ? tabBar.height
+        y: parent.height - height - 10 - (retroBar.visible ? retroBar.barHeight
             : dock.visible && dock.side !== "top" ? parent.height - dock.y : 0)
     }
 
@@ -895,7 +905,7 @@ ApplicationWindow {
         visible: App.settings.incognito === true
         anchors.horizontalCenter: parent.horizontalCenter
         // Above the phone's tabs or a bottom dock, clear of page headers.
-        y: (miniPlayer.visible ? miniPlayer.y - 8 : parent.height - 12 - (retroBar.visible ? retroBar.barHeight : tabBar.visible ? tabBar.height
+        y: (miniPlayer.visible ? miniPlayer.y - 8 : parent.height - 12 - (retroBar.visible ? retroBar.barHeight : tabBar.visible || glassTabBar.visible ? GlassScene.clearance
             : dock.visible && dock.side !== "top" ? parent.height - dock.y : 0)) - height
         height: 28
         width: badgeRow.implicitWidth + 22
@@ -1059,7 +1069,7 @@ ApplicationWindow {
         id: toasts
         z: 40
         // Above the phone's tab bar, not over it.
-        bottomInset: (tabBar.visible ? tabBar.height : retroBar.visible ? retroBar.barHeight : 0) + readAloudBar.height + (incognitoBadge.visible ? incognitoBadge.height + 12 : 0)
+        bottomInset: (tabBar.visible || glassTabBar.visible ? GlassScene.clearance : retroBar.visible ? retroBar.barHeight : 0) + readAloudBar.height + (incognitoBadge.visible ? incognitoBadge.height + 12 : 0)
     }
 
     // Development hook: SCANCORE_START {"screenshot": "/path.png", "delay": ms}

@@ -151,7 +151,25 @@ QVariantMap buildReport() {
     QVariantList duplicates;
     for (const auto &group : findDuplicates(rows))
         duplicates.append(QVariant(group));
-    return {{"sources", sources}, {"failing", failing}, {"stalled", stalled}, {"duplicates", duplicates}};
+    // Compare saved episodes only inside one series and one uninterrupted
+    // numbering scheme. This is a local gap, never a claim about release dates.
+    QVariantList gaps;
+    QString previous;
+    int last = 0;
+    for (const auto &value : Database::query(QStringLiteral(
+             "SELECT DISTINCT s.id, s.title, CAST(u.number AS INTEGER) AS ep FROM downloads d "
+             "JOIN series s ON s.id=d.series_id JOIN units u ON u.series_id=s.id AND u.unit_key=d.unit_key "
+             "WHERE d.status='done' AND s.media='anime' AND u.removed=0 AND u.number<>'' "
+             "AND u.number NOT GLOB '*[^0-9]*' ORDER BY s.id,ep"))) {
+        const auto row = value.toMap();
+        const auto id = row.value("id").toString();
+        const auto number = row.value("ep").toInt();
+        if (id == previous && last > 0 && number > last + 1 && number - last <= 20)
+            gaps.append(QVariantMap{{"id", id}, {"title", row.value("title")}, {"first", last}, {"last", number}});
+        last = number;
+        previous = id;
+    }
+    return {{"gaps", gaps}, {"sources", sources}, {"failing", failing}, {"stalled", stalled}, {"duplicates", duplicates}};
 }
 
 QVariantMap allAlternatives() { return Database::pref(QStringLiteral("library.alternates")).toMap(); }

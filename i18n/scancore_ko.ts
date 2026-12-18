@@ -1153,10 +1153,6 @@
             <translation>이 애니의 노래가 아직 없습니다</translation>
         </message>
         <message>
-            <source>Openings and endings come from AnimeThemes.</source>
-            <translation>오프닝과 엔딩은 AnimeThemes에서 가져옵니다.</translation>
-        </message>
-        <message>
             <source>1 season</source>
             <translation>시즌 1개</translation>
         </message>
@@ -6560,10 +6556,6 @@
         <message>
             <source>No lyrics for this song yet.</source>
             <translation>이 노래의 가사가 아직 없습니다.</translation>
-        </message>
-        <message>
-            <source>Lyrics come from LRCLIB, written by its community.</source>
-            <translation>가사는 LRCLIB 커뮤니티가 작성한 것입니다.</translation>
         </message>
     </context>
     <context>

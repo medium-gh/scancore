@@ -20,7 +20,11 @@ Popup {
     // Glass: opened from a search bar, the palette is that bar extending:
     // it flows from the bar's place and shape into the centre on a liquid
     // spring, and back into the bar when it closes. Ctrl+K opens it in place.
+    // The phone's floating bar opens it the same way from its search orb
+    // (flowsPalette), in every look. fromRadius: the bar's corner, as the
+    // reader's Corners setting draws it.
     property rect from: Qt.rect(0, 0, 0, 0)
+    property real fromRadius: 0
     readonly property bool flowing: from.width > 0
     LiquidSpring { id: grow; stiffness: 230; damping: 20 }
     readonly property real g: flowing ? grow.value : 1
@@ -38,9 +42,10 @@ Popup {
     // Opens from `bar` (the search field, capsule or orb that was pressed)
     // in Glass, or in place otherwise.
     function openFrom(bar) {
-        if (bar && Theme.glass && !Motion.reduced && root.parent) {
+        if (bar && (Theme.glass || bar.flowsPalette === true) && !Motion.reduced && root.parent) {
             const p = bar.mapToItem(root.parent, 0, 0)
             from = Qt.rect(p.x, p.y, bar.width, bar.height)
+            fromRadius = bar.flowRadius !== undefined ? bar.flowRadius : bar.height / 2
             grow.snap(0)
         } else {
             from = Qt.rect(0, 0, 0, 0)
@@ -71,6 +76,12 @@ Popup {
                        ["library", qsTr("Library"), "library"], ["history", qsTr("History"), "history"],
                        ["activity", qsTr("Activity"), "activity"], ["feed", qsTr("Feed"), "rss"], ["latest", qsTr("Latest"), "flame"],
                        ["downloads", qsTr("Downloads"), "download"], ["settings", qsTr("Settings"), "settings"]]
+        // Phones have no More: Notifications and Music (when its tab is not
+        // shown) are found here.
+        if (Theme.compact) {
+            pages.splice(5, 0, ["notifications", qsTranslate("TabBar", "Notifications"), "bell"])
+            if (Router.sectionShown("music")) pages.splice(1, 0, ["music", qsTranslate("TabBar", "Music"), "volume-2"])
+        }
         for (const [key, label, icon] of pages)
             if (!lower || label.toLowerCase().includes(lower))
                 out.push({ group: qsTr("Pages"), icon: icon, label: qsTr("Go to ") + label, run: () => Router.go(key) })
@@ -181,7 +192,7 @@ Popup {
 
     background: SurfacePanel {
         // From the bar's capsule to the panel's rounding as it extends.
-        radius: root.flowing ? Math.min(root.height / 2, root.mix(root.from.height / 2, Theme.radiusXl)) : Theme.radiusXl
+        radius: root.flowing ? Math.min(root.height / 2, root.mix(root.fromRadius, Theme.radiusXl)) : Theme.radiusXl
         fill: Theme.surface
         border.width: 1
         border.color: Theme.borderStrong

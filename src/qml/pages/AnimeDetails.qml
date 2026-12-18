@@ -153,10 +153,6 @@ Item {
         })))
         Router.toast(list.length === 1 ? qsTr("Downloading episode %1").arg(list[0].number) : qsTr("Downloading %1 episodes").arg(list.length), "info")
     }
-    // Not watched to the end and not downloaded yet.
-    function unwatched() {
-        return episodes.filter(e => !(progress[e.key] && progress[e.key].completed) && !downloadStates[e.key])
-    }
     ActionMenu { id: downloadMenu }
     // Picking episodes: a tap picks one, a long press everything between the
     // last one picked and it.
@@ -402,43 +398,9 @@ Item {
                 // Reviews and discussions are kept by AniList title.
                 visible: !page.fromSource
                 options: [{ value: "episodes", label: qsTr("Episodes") }]
-                    // Its openings and endings (Music, a preview).
-                    .concat(App.settings.musicSection === true && Music.animeSongsAvailable && page.anilistId > 0
-                            ? [{ value: "songs", label: qsTr("Songs") }] : [])
                     .concat([{ value: "reviews", label: qsTr("Reviews") }, { value: "discussion", label: qsTr("Discussion") }])
                 value: page.tab
                 onPicked: (v) => flick.switchTab(v)
-            }
-            Loader {
-                x: Theme.gutter - 8
-                width: parent.width - 2 * Theme.gutter + 16
-                active: page.tab === "songs"
-                visible: active
-                sourceComponent: Column {
-                    id: songs
-                    property var task: Music.animeSongs(page.anilistId, page.media.idMal || 0)
-                    readonly property var list: task && task.ok ? task.result : []
-                    Repeater {
-                        model: songs.list
-                        SongRow {
-                            required property var modelData
-                            required property int index
-                            width: songs.width
-                            song: modelData
-                            showAnime: false
-                            onPlayed: MusicQueue.playList(songs.list, index)
-                        }
-                    }
-                    StateView {
-                        width: parent.width
-                        task: songs.task
-                        empty: !!songs.task && songs.task.ok && songs.list.length === 0
-                        emptyTitle: qsTr("No songs for this show yet")
-                        emptyText: qsTr("Openings and endings come from AnimeThemes.")
-                        emptyIcon: "volume-x"
-                        onRetry: songs.task = Music.animeSongs(page.anilistId, page.media.idMal || 0)
-                    }
-                }
             }
             Loader {
                 x: Theme.gutter
@@ -486,16 +448,16 @@ Item {
                         iconName: "download"
                         tip: qsTr("Download episodes")
                         onClicked: {
-                            const left = page.unwatched()
-                            const missing = page.episodes.filter(e => !page.downloadStates[e.key])
-                            downloadMenu.openAt(downloadButton, 0, downloadButton.height, [
+                            const batch = ReadingTools.batch(page.episodes, page.downloadStates, page.progress)
+                            const left = batch.unread, missing = batch.missing
+                            downloadMenu.openAt(downloadButton, 0, downloadButton.height, ReadingTools.retryItems(batch).concat([
                                 { text: qsTr("Next %1 unwatched").arg(Math.min(5, left.length)), icon: "download", enabled: left.length > 0, run: () => page.download(left.slice(0, 5)) },
                                 { text: qsTr("Next %1 unwatched").arg(Math.min(10, left.length)), icon: "download", enabled: left.length > 5, run: () => page.download(left.slice(0, 10)) },
                                 { text: qsTr("All %1 unwatched").arg(left.length), icon: "download", enabled: left.length > 0, run: () => page.download(left) },
                                 { text: qsTr("Everything not downloaded (%1)").arg(missing.length), icon: "download", enabled: missing.length > 0, run: () => page.download(missing) },
                                 null,
                                 { text: qsTr("Choose episodes…"), icon: "list-checks", run: () => page.startPicking() }
-                            ])
+                            ]))
                         }
                     }
                     IconButton {

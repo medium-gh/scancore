@@ -4,10 +4,8 @@ import Scancore
 
 // Music in the Retro mode: a hub like Windows Phone's music one, panned
 // sideways under a huge title. "collection" lists your music by artist,
-// album and song, the anime songs by kind, the songs you saved and the
-// music extensions; "new" is this season's anime songs as tiles; "now
-// playing" is what plays, or a way to start. Each link opens a list
-// (RetroMusicList).
+// album and song, saved songs and extensions. "now
+// playing" shows the current song.
 Item {
     id: hub
 
@@ -21,14 +19,6 @@ Item {
         const seen = {}, out = []
         for (const s of local.concat(saved))
             if (s && !seen[s.id]) { seen[s.id] = true; out.push(s) }
-        return out
-    }
-    // This season's anime songs, one list.
-    property var seasonTask: Music.animeSongsAvailable ? Music.seasonSongs() : null
-    readonly property var season: {
-        if (!seasonTask || !seasonTask.ok) return []
-        const out = []
-        for (const a of seasonTask.result) for (const s of a.songs) out.push(s)
         return out
     }
     readonly property var providers: { App.dependOn(Extensions.revision); return Music.sources() }
@@ -45,7 +35,7 @@ Item {
     function open(kind, extra) {
         Router.push("retro/RetroMusicList.qml", Object.assign({ kind: kind }, extra || {}))
     }
-    // The full music page, from one source: anime songs, files or extensions.
+    // Open the full music page for a source.
     function full(from) {
         if (from) App.setSetting("musicFrom", from)
         Router.push("pages/MusicPage.qml", {})
@@ -59,9 +49,8 @@ Item {
         gradientTitle: Retro.gradientTitle
         upperCase: Retro.upperCase
         sections: [{ key: "collection", label: qsTr("collection") },
-                   { key: "new", label: qsTr("new") },
                    { key: "playing", label: qsTr("now playing") }]
-        pages: ({ collection: collectionPage, new: newPage, playing: playingPage })
+        pages: ({ collection: collectionPage, playing: playingPage })
     }
 
     // A big light link, as the hub's lists are.
@@ -108,7 +97,6 @@ Item {
                     Link { label: qsTr("artists"); detail: hub.collection.length ? String(hub.count(hub.collection, "artists")) : ""; onClicked: hub.open("artists") }
                     Link { label: qsTr("albums"); detail: hub.collection.length ? String(hub.count(hub.collection, "albums")) : ""; onClicked: hub.open("albums") }
                     Link { label: qsTr("songs"); detail: hub.collection.length ? String(hub.collection.length) : ""; onClicked: hub.open("songs") }
-                    Link { visible: Music.animeSongsAvailable; label: qsTr("openings & endings"); onClicked: hub.open("kinds") }
                     Link { label: qsTr("saved"); detail: hub.saved.length ? String(hub.saved.length) : ""; onClicked: hub.open("saved") }
                     Link { visible: hub.providers.some(s => s.key === ":soundcloud"); label: "SoundCloud"; onClicked: hub.full(":soundcloud") }
                     Link { visible: hub.sources.length > 0; label: qsTr("radio"); detail: String(hub.sources.length); onClicked: hub.full("extensions") }
@@ -127,76 +115,6 @@ Item {
                         label: qsTr("all music")
                         onClicked: hub.full("")
                     }
-                }
-            }
-        }
-    }
-
-    Component {
-        id: newPage
-        Item {
-            id: fresh
-            property string sectionKey
-            property bool current
-            readonly property real tileSize: Math.floor((width - 8) / 2)
-            SmoothFlickable {
-                anchors.fill: parent
-                contentHeight: grid.height + 120
-                Flow {
-                    id: grid
-                    width: parent.width
-                    spacing: 8
-                    Repeater {
-                        model: hub.season.slice(0, 12)
-                        AbstractButton {
-                            id: songTile
-                            required property var modelData
-                            required property int index
-                            width: fresh.tileSize
-                            height: fresh.tileSize
-                            background: Rectangle { color: Theme.tile }
-                            onClicked: MusicQueue.playList(hub.season, index)
-                            contentItem: Item {
-                                Image {
-                                    anchors.fill: parent
-                                    source: songTile.modelData.cover ? App.image(songTile.modelData.cover) : ""
-                                    sourceSize.width: Math.ceil(width * Screen.devicePixelRatio)
-                                    fillMode: Image.PreserveAspectCrop
-                                    asynchronous: true
-                                    opacity: 0.85
-                                }
-                                Rectangle {
-                                    anchors.fill: parent
-                                    gradient: Gradient {
-                                        GradientStop { position: 0.45; color: "transparent" }
-                                        GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.7) }
-                                    }
-                                }
-                                Text {
-                                    anchors.left: parent.left
-                                    anchors.right: parent.right
-                                    anchors.bottom: parent.bottom
-                                    anchors.margins: 8
-                                    text: songTile.modelData.title
-                                    color: Theme.tileInk
-                                    font.family: Theme.fontSans
-                                    font.pixelSize: Theme.textSm
-                                    font.weight: Font.DemiBold
-                                    elide: Text.ElideRight
-                                }
-                            }
-                        }
-                    }
-                }
-                Text {
-                    visible: hub.season.length === 0
-                    width: parent.width
-                    text: hub.seasonTask && hub.seasonTask.loading ? qsTr("Loading…")
-                        : hub.seasonTask && !hub.seasonTask.ok ? hub.seasonTask.error : qsTr("Nothing new this season yet.")
-                    color: Theme.textMuted
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textMd
-                    wrapMode: Text.WordWrap
                 }
             }
         }
@@ -244,10 +162,10 @@ Item {
                 }
                 Link {
                     label: MusicQueue.active ? qsTr("open now playing") : qsTr("shuffle my music")
-                    enabled: MusicQueue.active || hub.collection.length > 0 || hub.season.length > 0
+                    enabled: MusicQueue.active || hub.collection.length > 0
                     onClicked: {
                         if (MusicQueue.active) { Router.openNowPlaying(); return }
-                        const list = hub.collection.length ? hub.collection : hub.season
+                        const list = hub.collection
                         MusicQueue.shuffle = true
                         MusicQueue.playList(list, Math.floor(Math.random() * list.length))
                     }

@@ -290,6 +290,7 @@ Dialog {
                                : !dialog.previewTask.ok ? dialog.previewTask.error
                                : dialog.preview.sourceLabel + " · " + (chapters.length === 1 ? qsTr("1 chapter") : qsTr("%1 chapters").arg(chapters.length))
                                  + (chapters.length ? qsTr(", newest %1").arg(chapters[chapters.length - 1].title) : "")
+                                 + (dialog.entries.length ? ReadingTools.coverage(dialog.entries[0], chapters) : "")
                                  + (dialog.progress && willRead > 0 ? "\n" + qsTr("%1 will count as read.").arg(willRead) : ""))
                             : row.state === "finding" ? qsTr("Looking for it on your other sources…")
                             : row.state === "none" ? (row.error || qsTr("None of your other sources has it."))

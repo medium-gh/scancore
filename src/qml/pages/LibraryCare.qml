@@ -7,7 +7,7 @@ import Scancore
 Item {
     id: page
     property var task: Upkeep.report()
-    readonly property var report: task && task.ok ? task.result : ({ sources: [], failing: [], stalled: [], duplicates: [] })
+    readonly property var report: task && task.ok ? task.result : ({ gaps: [], sources: [], failing: [], stalled: [], duplicates: [] })
     // Long lists show their first rows until asked: a big library can have
     // hundreds of series on a source that stopped.
     readonly property int firstRows: 20
@@ -22,12 +22,13 @@ Item {
         text: page.expanded[listKey] ? qsTr("Show fewer") : qsTr("Show all %1").arg(total)
         onClicked: page.expanded = Object.assign({}, page.expanded, { [listKey]: !page.expanded[listKey] })
     }
-    readonly property bool empty: report.sources.length + report.failing.length + report.stalled.length + report.duplicates.length === 0
+    property var choices: Sync.positionChoices()
+    readonly property bool empty: !choices.length && report.gaps.length + report.sources.length + report.failing.length + report.stalled.length + report.duplicates.length === 0
     // The series to keep in each duplicate group, by group index.
     property var keep: ({})
     property var mergeTask: null
 
-    function reload() { task = Upkeep.report() }
+    function reload() { choices = Sync.positionChoices(); task = Upkeep.report() }
     // Library changes come every couple of seconds while reading (progress):
     // a page out of sight (another section, under a reader or the player)
     // only notes them and reloads once it shows again.
@@ -80,6 +81,42 @@ Item {
                 showBack: true
             }
 
+            Repeater {
+                model: page.choices
+                Column {
+                    required property var modelData
+                    x: Theme.gutter
+                    width: column.width - x * 2
+                    function resolve(previous) {
+                        if (!Sync.choosePosition(modelData.token, previous)) Router.toast(qsTr("Position changed"))
+                        page.choices = Sync.positionChoices()
+                    }
+                    Text {
+                        width: parent.width
+                        text: modelData.title + " · " + modelData.unit
+                        textFormat: Text.PlainText
+                        wrapMode: Text.Wrap
+                        color: Theme.text
+                    }
+                    Flow {
+                        width: parent.width
+                        ScButton { text: qsTr("Restore %1%").arg(Math.round(modelData.before * 100)); onClicked: parent.parent.resolve(true) }
+                        ScButton { text: qsTr("Keep synced %1%").arg(Math.round(modelData.after * 100)); variant: "ghost"; onClicked: parent.parent.resolve(false) }
+                    }
+                }
+            }
+            Repeater {
+                model: page.capped(page.report.gaps, "gaps")
+                ScButton {
+                    required property var modelData
+                    width: column.width - 2 * Theme.gutter
+                    x: Theme.gutter
+                    text: qsTr("%1 · Offline gap %2–%3").arg(modelData.title).arg(modelData.first).arg(modelData.last)
+                    variant: "ghost"
+                    onClicked: Router.openSeries(Library.seriesRow(modelData.id))
+                }
+            }
+            ShowAll { listKey: "gaps"; total: page.report.gaps.length }
             // ---------------------------------------------- whole sources
             Repeater {
                 model: page.capped(page.report.sources, "sources")

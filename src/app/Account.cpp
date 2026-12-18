@@ -1,6 +1,7 @@
 #include "Account.h"
 
 #include "Activity.h"
+#include "App.h"
 #include "Library.h"
 #include "LibraryUpload.h"
 #include "Live.h"
@@ -553,7 +554,10 @@ QJsonObject postAuth(const QString &path, const QJsonObject &body) {
         auto message = json.value("error").toString();
         if (message.isEmpty())
             message = json.value("problem").toObject().value("message").toString();
-        if (response.status == 429)
+        // CHALLENGE_REQUIRED: the site is flooded and checks browsers; its
+        // message points to Sign in with browser, which still works.
+        const auto problemCode = json.value("problem").toObject().value("code").toString();
+        if (response.status == 429 && (message.isEmpty() || problemCode != QLatin1String("CHALLENGE_REQUIRED")))
             message = QStringLiteral("Too many attempts. Wait a few minutes and try again.");
         // The site began asking for an emailed code at sign-up after the
         // form read its rules: 428, so the form sends one (AuthForm).
@@ -903,6 +907,11 @@ QString Account::ownerKey() const {
 }
 
 void Account::clearAccountData() {
+    Database::setPref("sync.positionChoices", QVariant());
+    Database::setPref("reading.links", QVariant());
+    App::instance()->setSetting("pinnedComicQueries", QVariantList());
+    App::instance()->setSetting("pinnedNovelQueries", QVariantList());
+    Database::exec(QStringLiteral("DELETE FROM prefs WHERE key LIKE 'queue.limit.%' AND key NOT LIKE 'queue.limit.%:local:%'"));
     Database::transaction([] {
         // Files from the device's own folders never reach the account.
         for (const auto *table : {"library", "library_removed", "progress", "bookmarks", "bookmarks_removed", "series_settings"})

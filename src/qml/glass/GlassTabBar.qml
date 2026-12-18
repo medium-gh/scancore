@@ -47,12 +47,8 @@ Item {
     onMinimizedChanged: accBeat.restart()
     Timer { id: accBeat; interval: bar.minimized ? 180 : 0; onTriggered: bar.accDown = bar.minimized }
 
-    // What the pages leave clear below them.
+    // What the pages leave clear below them (Main hands it to GlassScene).
     readonly property real clearance: barH + 20 + 12 + (accessory && !accDown ? accH + gap : 0)
-    onClearanceChanged: GlassScene.clearance = clearance
-    Component.onCompleted: GlassScene.clearance = clearance
-    Component.onDestruction: GlassScene.clearance = 0
-    onVisibleChanged: GlassScene.clearance = visible ? clearance : 0
 
     // ---------------------------------------------------------------- springs
     LiquidSpring { id: barW; target: bar.minimized ? bar.barH : bar.fullW }

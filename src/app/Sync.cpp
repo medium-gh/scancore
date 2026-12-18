@@ -16,6 +16,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QSaveFile>
+#include <QUuid>
 #include <QSet>
 #include <QXmlStreamReader>
 
@@ -385,6 +386,54 @@ bool Sync::mergeUnit(const QJsonObject &payload) {
     return merged;
 }
 
+namespace {
+constexpr auto kPositions = "sync.positionChoices";
+
+// Only keep a displaced unfinished position while it still corresponds to
+// the exact row installed by this merge. New reading supersedes the choice.
+bool stillCurrent(const QVariantMap &choice) {
+    const auto row = Database::one(QStringLiteral(
+        "SELECT updated_at,position,completed FROM progress WHERE series_id=? AND unit_key=?"),
+        {choice.value("id"), choice.value("key")});
+    return !row.isEmpty() && !row.value("completed").toBool()
+        && row.value("updated_at").toLongLong() == choice.value("at").toLongLong()
+        && row.value("position").toString() == choice.value("incoming").toString();
+}
+} // namespace
+
+QVariantList Sync::positionChoices() const {
+    QVariantList result;
+    if (Database::pref("account.localOnly").toBool()) return result;
+    for (const auto &entry : Database::pref(kPositions).toList())
+        if (stillCurrent(entry.toMap())) result.append(entry);
+    return result;
+}
+
+bool Sync::choosePosition(const QString &token, bool previous) {
+    bool applied = false;
+    Database::transaction([&] {
+        if (Database::pref("account.localOnly").toBool()) return;
+        auto choices = Database::pref(kPositions).toList();
+        for (qsizetype i = 0; i < choices.size(); ++i) {
+            const auto choice = choices.at(i).toMap();
+            if (choice.value("token").toString() != token) continue;
+            if (stillCurrent(choice)) {
+                if (previous)
+                    Database::exec(QStringLiteral("UPDATE progress SET position=?, percent=?, updated_at=? WHERE series_id=? AND unit_key=?"),
+                                   {choice.value("previous"), choice.value("before"),
+                                    std::max(Database::now(), choice.value("at").toLongLong() + 1),
+                                    choice.value("id"), choice.value("key")});
+                applied = true;
+            }
+            choices.removeAt(i);
+            Database::setPref(kPositions, choices);
+            break;
+        }
+    });
+    if (applied) Library::instance()->notifyChanged();
+    return applied;
+}
+
 int Sync::merge(const QJsonObject &s, bool own) {
     if (s.value("format").toString() != QLatin1String("scancore-sync"))
         throw Error(QStringLiteral("That is not a SCANCORE sync file."));
@@ -469,6 +518,9 @@ int Sync::merge(const QJsonObject &s, bool own) {
                                  row.value("updated_at").toLongLong());
         }
         const auto moves = migration::moves();
+        auto choices = Database::pref(kPositions).toList();
+        const bool review = !own && !Database::pref("account.localOnly").toBool();
+        bool changedChoices = false;
         for (auto it = progress.begin(); it != progress.end(); ++it) {
             const auto units = it.value().toObject();
             const qint64 movedAway = std::max(migration::movedAt(it.key(), moves), Library::clearedAt(it.key(), cleared));
@@ -481,6 +533,21 @@ int Sync::merge(const QJsonObject &s, bool own) {
                     continue;
                 if (!known && !(known = ensureSeries(it.key())))
                     break;
+                const auto localAt = localProgress.value(it.key() + QLatin1Char('\n') + unit.key(), -1);
+                if (review && localAt > movedAway && at - localAt <= 2 * 86400 && at <= Database::now() + 300
+                    && !p.at(5).toInt() && p.at(4).toDouble() > 0 && !p.at(3).toString().isEmpty()) {
+                    const auto old = Database::one(QStringLiteral(
+                        "SELECT s.title,p.percent,p.position FROM progress p JOIN series s ON s.id=p.series_id "
+                        "WHERE p.series_id=? AND p.unit_key=? AND p.completed=0"), {it.key(), unit.key()});
+                    const double before = old.value("percent").toDouble();
+                    if (!old.value("position").toString().isEmpty() && before - p.at(4).toDouble() >= 0.25) {
+                        choices.prepend(QVariantMap{{"id", it.key()}, {"key", unit.key()}, {"title", old.value("title")},
+                            {"unit", p.at(0).toString()}, {"at", at}, {"token", QUuid::createUuid().toString()},
+                            {"previous", old.value("position")}, {"before", before},
+                            {"incoming", p.at(3).toString()}, {"after", p.at(4).toDouble()}});
+                        changedChoices = true;
+                    }
+                }
                 Database::query(QStringLiteral(R"(
                     INSERT INTO progress(series_id, unit_key, unit_title, unit_number, unit_url, position, percent, completed, updated_at)
                     VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -538,6 +605,7 @@ int Sync::merge(const QJsonObject &s, bool own) {
             ++changes;
         }
 
+        if (changedChoices) Database::setPref(kPositions, choices.mid(0, 20));
         // Series settings: the latest change wins, as a whole.
         const auto settings = s.value("seriesSettings").toObject();
         for (auto it = settings.begin(); it != settings.end(); ++it) {

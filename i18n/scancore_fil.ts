@@ -1153,10 +1153,6 @@
             <translation>Wala pang kanta ang anime na ito</translation>
         </message>
         <message>
-            <source>Openings and endings come from AnimeThemes.</source>
-            <translation>Galing sa AnimeThemes ang mga opening at ending.</translation>
-        </message>
-        <message>
             <source>1 season</source>
             <translation>1 season</translation>
         </message>
@@ -6552,10 +6548,6 @@
         <message>
             <source>No lyrics for this song yet.</source>
             <translation>Wala pang liriko ang kantang ito.</translation>
-        </message>
-        <message>
-            <source>Lyrics come from LRCLIB, written by its community.</source>
-            <translation>Galing sa LRCLIB ang mga liriko, isinulat ng komunidad nito.</translation>
         </message>
     </context>
     <context>

@@ -379,15 +379,24 @@ bool Novels::hasCachedChapter(const QString &chapterUrl) {
     return Database::cacheGet(chapterCacheKey(chapterUrl)).has_value();
 }
 
-QVariantMap Novels::fetchChapter(const QString &chapterUrl) {
+Task *Novels::retryChapter(const QString &url) {
+    return Task::run([url]() -> QVariant { return fetchChapter(url, true); });
+}
+
+QVariantMap Novels::fetchChapter(const QString &chapterUrl, bool refresh) {
     const auto cacheKey = chapterCacheKey(chapterUrl);
-    if (auto cached = Database::cacheGet(cacheKey))
-        return QJsonDocument::fromJson(*cached).toVariant().toMap();
+    if (!refresh) {
+        if (auto cached = Database::cacheGet(cacheKey)) {
+            const auto chapter = QJsonDocument::fromJson(*cached).toVariant().toMap();
+            if (!chapter.value("blocks").toList().isEmpty()) return chapter;
+        }
+    }
     QString title;
     const auto blocks = requireSource(chapterUrl)->chapter(chapterUrl, title);
     QVariantList list;
     for (const auto &b : blocks)
         list.append(QVariantMap{{"kind", b.kind}, {"text", b.text}, {"html", b.html}});
+    if (list.isEmpty()) throw Error(QStringLiteral("No chapter text was returned."));
     QVariantMap result{{"title", title}, {"blocks", list}};
     // Chapter text rarely changes; keeping it lets recently read chapters
     // open instantly and offline.
@@ -400,6 +409,8 @@ Task *Novels::chapter(const QString &chapterUrl, const QString &seriesId) {
         if (!seriesId.isEmpty()) {
             auto local = Downloads::localNovelChapter(seriesId, chapterUrl);
             if (!local.isEmpty()) {
+                if (local.value("blocks").toList().isEmpty())
+                    throw Error(QStringLiteral("The downloaded chapter has no text."));
                 local.insert(QStringLiteral("offline"), true);
                 return local;
             }

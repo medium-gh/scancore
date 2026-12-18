@@ -1153,10 +1153,6 @@
             <translation>这部动画还没有歌曲</translation>
         </message>
         <message>
-            <source>Openings and endings come from AnimeThemes.</source>
-            <translation>片头曲和片尾曲来自 AnimeThemes。</translation>
-        </message>
-        <message>
             <source>1 season</source>
             <translation>1 季</translation>
         </message>
@@ -6560,10 +6556,6 @@
         <message>
             <source>No lyrics for this song yet.</source>
             <translation>这首歌还没有歌词。</translation>
-        </message>
-        <message>
-            <source>Lyrics come from LRCLIB, written by its community.</source>
-            <translation>歌词来自 LRCLIB，由其社区编写。</translation>
         </message>
     </context>
     <context>

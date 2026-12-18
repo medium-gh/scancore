@@ -117,6 +117,9 @@ public:
     // unitNumber, page, position, note, at}] newest first; page is the
     // comic page (0-based), position the novel reader's place. Kept in the
     // series' settings, so they sync.
+    Q_INVOKABLE sc::Task *readingIndex(bool notes, const QString &media);
+    Q_INVOKABLE QStringList linkedEditions(const QString &id) const;
+    Q_INVOKABLE void linkEdition(const QString &id, const QString &other, bool link);
     Q_INVOKABLE QString note(const QString &seriesId) const;
     Q_INVOKABLE void setNote(const QString &seriesId, const QString &note);
     Q_INVOKABLE QVariantList pageMarks(const QString &seriesId) const;
@@ -138,7 +141,7 @@ public:
     // Checks saved comics and novels for new chapters, those the update
     // rules (Settings > Library) pick. An automatic check also waits for an
     // unmetered network or a charger when asked to.
-    Q_INVOKABLE sc::Task *checkUpdates(bool automatic = false);
+    Q_INVOKABLE sc::Task *checkUpdates(bool automatic = false, const QString &only = {});
     Q_INVOKABLE QVariantMap stats() const;
 
     // Used by services.

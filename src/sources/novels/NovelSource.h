@@ -116,7 +116,7 @@ protected:
 
 
 // Converts a chapter container into reader blocks.
-QList<Block> textBlocks(const HtmlNode &container);
+QList<Block> textBlocks(const HtmlNode &container, const QHash<QString, QString> &notes = {});
 QString imgSrc(const HtmlNode &img, const QString &base);
 
 } // namespace sc::novels

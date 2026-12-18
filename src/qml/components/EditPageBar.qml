@@ -15,7 +15,8 @@ Rectangle {
     visible: editing
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.bottom: parent.bottom
-    anchors.bottomMargin: Theme.compact ? 84 : 28
+    // Clear of a phone's floating bar.
+    anchors.bottomMargin: (Theme.compact ? 22 : 28) + GlassScene.clearance
     width: Math.min(parent.width - 2 * Theme.gutter, row.implicitWidth + 32)
     height: 56
     radius: Theme.pill(height)

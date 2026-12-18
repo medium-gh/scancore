@@ -1153,10 +1153,6 @@
             <translation>Bu animenin henüz şarkısı yok</translation>
         </message>
         <message>
-            <source>Openings and endings come from AnimeThemes.</source>
-            <translation>Açılış ve kapanışlar AnimeThemes'ten gelir.</translation>
-        </message>
-        <message>
             <source>1 season</source>
             <translation>1 sezon</translation>
         </message>
@@ -6560,10 +6556,6 @@
         <message>
             <source>No lyrics for this song yet.</source>
             <translation>Bu şarkının henüz sözleri yok.</translation>
-        </message>
-        <message>
-            <source>Lyrics come from LRCLIB, written by its community.</source>
-            <translation>Sözler LRCLIB'den gelir, topluluğu tarafından yazılır.</translation>
         </message>
     </context>
     <context>

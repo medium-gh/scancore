@@ -1153,10 +1153,6 @@
             <translation>このアニメの曲はまだありません</translation>
         </message>
         <message>
-            <source>Openings and endings come from AnimeThemes.</source>
-            <translation>OP・EDはAnimeThemesから再生します。</translation>
-        </message>
-        <message>
             <source>1 season</source>
             <translation>1シーズン</translation>
         </message>
@@ -6560,10 +6556,6 @@
         <message>
             <source>No lyrics for this song yet.</source>
             <translation>この曲の歌詞はまだありません。</translation>
-        </message>
-        <message>
-            <source>Lyrics come from LRCLIB, written by its community.</source>
-            <translation>歌詞はLRCLIBのコミュニティが書いたものです。</translation>
         </message>
     </context>
     <context>

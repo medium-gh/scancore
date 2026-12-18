@@ -152,16 +152,5 @@ Item {
             font.pixelSize: Theme.textMd
             wrapMode: Text.Wrap
         }
-        Text {
-            visible: !(view.task && view.task.loading)
-            width: parent.width
-            horizontalAlignment: Text.AlignHCenter
-            text: qsTr("Lyrics come from LRCLIB, written by its community.")
-            color: view.ink
-            opacity: 0.45
-            font.family: Theme.fontSans
-            font.pixelSize: Theme.textXs
-            wrapMode: Text.Wrap
-        }
     }
 }

@@ -1153,10 +1153,6 @@
             <translation>Belum ada lagu untuk anime ini</translation>
         </message>
         <message>
-            <source>Openings and endings come from AnimeThemes.</source>
-            <translation>Opening dan ending berasal dari AnimeThemes.</translation>
-        </message>
-        <message>
             <source>1 season</source>
             <translation>1 musim</translation>
         </message>
@@ -6560,10 +6556,6 @@
         <message>
             <source>No lyrics for this song yet.</source>
             <translation>Belum ada lirik untuk lagu ini.</translation>
-        </message>
-        <message>
-            <source>Lyrics come from LRCLIB, written by its community.</source>
-            <translation>Lirik berasal dari LRCLIB, ditulis oleh komunitasnya.</translation>
         </message>
     </context>
     <context>
