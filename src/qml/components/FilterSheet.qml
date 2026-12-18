@@ -58,7 +58,9 @@ Dialog {
     }
 
     parent: Overlay.overlay
-    anchors.centerIn: parent
+    // Centred; with the keyboard up, only as much higher as keeps it clear.
+    x: Math.round(((parent ? parent.width : 0) - width) / 2)
+    y: Keyboard.dialogY(parent, height)
     width: Math.min(560, (parent ? parent.width : 560) - 32)
     height: Math.min(implicitHeight, (parent ? parent.height : 700) - 64)
     modal: true

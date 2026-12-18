@@ -222,6 +222,8 @@ Item {
     // ------------------------------------------------------------ search
     property bool searching: false
     property string query: ""
+    // The search keeps above the keyboard by itself (lift): Main leaves it.
+    readonly property bool keyboardAware: true
     function openSearch() {
         if (searching) return
         query = ""
@@ -403,6 +405,9 @@ Item {
                     }
                     opacity: Math.max(0, Math.min(1, rowIn.value))
                     transform: Translate { y: (1 - rowIn.value) * 14 }
+                    // Taps leave the focus (and the keyboard) on the field: taking it
+                    // drops the keyboard, and the panel with it, under the finger.
+                    focusPolicy: Qt.TabFocus
                     Accessible.name: modelData.label
                     onClicked: modelData.run()
                     background: Rectangle {
@@ -491,6 +496,7 @@ Item {
                         ]
                         scale: pressed ? 0.94 : 1
                         Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
+                        focusPolicy: Qt.TabFocus
                         Accessible.name: modelData.label
                         onClicked: bar.jump(modelData.key)
                         background: Rectangle {
@@ -1152,6 +1158,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 46
                         height: 46
+                        focusPolicy: Qt.TabFocus
                         Accessible.name: qsTr("Close search")
                         onClicked: bar.closeSearch()
                         scale: pressed ? 0.9 : 1

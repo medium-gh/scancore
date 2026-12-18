@@ -27,9 +27,11 @@ Dialog {
     closePolicy: Popup.NoAutoClose
     padding: 20
     x: Math.round((parent.width - width) / 2)
-    y: Theme.compact ? parent.height - height : Math.round((parent.height - height) / 2)
+    // What the keyboard covers of the window: a phone sheet rests on it.
+    readonly property real keyboardCover: Keyboard.up ? Math.max(0, parent.height - Keyboard.top) : 0
+    y: Theme.compact ? parent.height - height - keyboardCover : Keyboard.dialogY(parent, height)
     width: Theme.compact ? parent.width : Math.min(parent.width - 48, 560)
-    height: Math.min(parent.height - (Theme.compact ? 24 : 64) - (App.keyboardVisible ? Qt.inputMethod.keyboardRectangle.height : 0), editing && !file ? 748 : file ? (kind === "avatar" ? 540 : (Theme.compact ? 326 : 375)) : password ? 324 : 170 + Math.min(360, Math.max(72, (mode === "blocked" ? accountPane.blocked : accountPane.sessions).length * 82)))
+    height: Math.min(parent.height - (Theme.compact ? 24 : 64) - keyboardCover, editing && !file ? 748 : file ? (kind === "avatar" ? 540 : (Theme.compact ? 326 : 375)) : password ? 324 : 170 + Math.min(360, Math.max(72, (mode === "blocked" ? accountPane.blocked : accountPane.sessions).length * 82)))
     background: Rectangle { color: Theme.palette.surface; radius: Theme.radiusLg; border.color: Theme.border }
     Overlay.modal: Rectangle { color: Theme.overlay }
     Component.onCompleted: {

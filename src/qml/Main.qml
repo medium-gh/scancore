@@ -93,7 +93,34 @@ ApplicationWindow {
     }
     onDarkBarsChanged: App.setBarIcons(darkBars)
 
+    // ------------------------------------------------------------ keyboard
+    // Android does not pan the window for the keyboard (adjustNothing, see
+    // Keyboard): a field it would cover is lifted just enough, the window
+    // with it, unless an item above the field keeps clear by itself
+    // (keyboardAware: true) or the field already shows.
+    property real keyboardLift: 0
+    Behavior on keyboardLift { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(220); easing.type: Easing.OutCubic } }
+    Translate { id: keyboardShift; y: -window.keyboardLift }
+    function measureKeyboardLift() {
+        if (Qt.platform.os !== "android" || !Keyboard.up) return 0
+        const item = window.activeFocusItem
+        if (!item || item.cursorRectangle === undefined) return 0
+        for (let p = item; p; p = p.parent)
+            if (p.keyboardAware === true) return 0
+        const root = window.contentItem.parent
+        const top = item.mapToItem(root, 0, 0).y
+        const cursor = item.cursorRectangle
+        const bottom = top + Math.min(item.height, cursor.y + cursor.height + 12)
+        return Math.max(0, Math.min(bottom + 12 - Keyboard.top, top - root.SafeArea.margins.top - 8,
+                                    App.keyboardRect.height / Keyboard.ratio))
+    }
+    // Measured once whatever moves for the keyboard (dialogs) has moved.
+    Timer { id: keyboardMeasure; interval: 80; onTriggered: window.keyboardLift = window.measureKeyboardLift() }
+    Connections { target: App; function onKeyboardChanged() { keyboardMeasure.restart() } }
+    onActiveFocusItemChanged: keyboardMeasure.restart()
+
     Component.onCompleted: {
+        if (Qt.platform.os === "android") window.contentItem.parent.transform = [keyboardShift]
         App.setBarIcons(darkBars)
         Theme.compact = Qt.binding(() => window.heldLayout?.compact ?? (window.width < 720))
         Router.shell = shell

@@ -35,10 +35,8 @@ Dialog {
 
     parent: Overlay.overlay
     x: Math.round(((parent ? parent.width : 420) - width) / 2)
-    // On a phone with the keyboard up it sits near the top, not under it,
-    // and below the status bar.
-    y: Math.round(Theme.touch && App.keyboardVisible ? Math.min(24 + (parent ? parent.SafeArea.margins.top : 0), ((parent ? parent.height : 600) - height) / 2)
-                                                         : ((parent ? parent.height : 600) - height) / 2)
+    // With the keyboard up, only as much higher as keeps it clear.
+    y: Keyboard.dialogY(parent, height)
     width: Math.min(420, (parent ? parent.width : 420) - 32)
     modal: true
     focus: true

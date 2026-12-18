@@ -283,6 +283,29 @@ bool openSiteCheck(const QString &url, const QString &title, const QString &done
 #endif
 }
 
+QRectF keyboardRect() {
+#ifdef Q_OS_ANDROID
+    const QJniObject measured = QJniObject::callStaticObjectMethod("com/mediumdev/scancore/Keyboard", "measure", "(Landroid/app/Activity;)[I",
+                                                                  QNativeInterface::QAndroidApplication::context().object());
+    if (!measured.isValid())
+        return {};
+    QJniEnvironment env;
+    const auto array = measured.object<jintArray>();
+    if (env->GetArrayLength(array) < 2)
+        return {};
+    jint values[2];
+    env->GetIntArrayRegion(array, 0, 2, values);
+    if (values[1] <= 0)
+        return {};
+    qreal width = 0;
+    if (auto *screen = QGuiApplication::primaryScreen())
+        width = screen->geometry().width() * screen->devicePixelRatio();
+    return QRectF(0, values[0], width, values[1]);
+#else
+    return {};
+#endif
+}
+
 bool batteryRestricted() {
 #ifdef Q_OS_ANDROID
     return QJniObject::callStaticMethod<jboolean>(kPowerClass, "restricted", "(Landroid/content/Context;)Z",
