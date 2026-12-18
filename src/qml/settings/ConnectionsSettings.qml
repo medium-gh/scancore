@@ -212,6 +212,17 @@ SettingsPane {
             }
         }
         SettingRow {
+            iconName: "book-open"
+            title: "MangaBaka"
+            description: Trackers.account("mangabaka").name ? qsTr("Your MangaBaka library") : qsTr("Connect MangaBaka above first")
+            ScButton {
+                text: qsTr("Import")
+                enabled: !!Trackers.account("mangabaka").name && !(pane.importTask && pane.importTask.loading)
+                loading: pane.importing === "mangabaka" && pane.importTask !== null && pane.importTask.loading
+                onClicked: pane.imported(Importer.importMangaBaka(), "mangabaka")
+            }
+        }
+        SettingRow {
             iconName: "bookmark"
             title: "MyAnimeList"
             description: qsTr("From MyAnimeList's export page")

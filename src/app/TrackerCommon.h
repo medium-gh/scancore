@@ -65,6 +65,11 @@ QVariantMap tokenSignIn(const QString &service, const QString &token);
 // Shikimori: the code its sign-in page came back with.
 QVariantMap shikimoriCode(const QString &code, const QString &redirect);
 QString shikimoriAuthorizeUrl(const QString &redirect, const QString &state);
+// MangaBaka: browser sign-in (PKCE) when SCANCORE has a client id, else a
+// pasted token.
+bool mangabakaOAuth();
+QString mangabakaAuthorizeUrl(const QString &redirect, const QString &state, const QString &challenge);
+QVariantMap mangabakaCode(const QString &code, const QString &redirect, const QString &verifier);
 // Simkl: a code to enter on simkl.com/pin, then waits for it (polls).
 QVariantMap simklPin();
 QVariantMap simklWait(const QString &userCode, int seconds, int interval);
@@ -78,6 +83,11 @@ void simklScrobble(const QString &seriesId, const QString &action, double percen
 // when nothing changed (one small request). Blocking. Returns the number of
 // series changed.
 int simklPull();
+
+// The connected MangaBaka account's library: [{id, title, titles, cover,
+// media ("comic" or "novel"), state, progress, anilist, mal, updatedAt}].
+// Blocking.
+QVariantList mangabakaLibrary();
 
 // Moves the series forward on one of these services, matching it by title
 // the first time. Throws Error (401 when the service signed SCANCORE out).

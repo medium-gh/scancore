@@ -711,7 +711,7 @@ QVariantList Trackers::services() const {
         {"bangumi", {"token", "https://bgm.tv/"}},
         {"simkl", {"pin", "https://simkl.com/"}},
         {"novellist", {"token", "https://www.novellist.co/"}},
-        {"mangabaka", {"token", "https://mangabaka.org/"}},
+        {"mangabaka", {tracking::mangabakaOAuth() ? "oauth" : "token", "https://mangabaka.org/"}},
     };
     QVariantList out;
     auto add = [&](const QString &key, const QString &label, const QStringList &media, const QString &auth, const QString &site) {
@@ -774,6 +774,22 @@ Task *Trackers::signIn(const QString &service) {
         QDesktopServices::openUrl(QUrl(shikimoriAuthorizeUrl(redirect, m_state)));
         auto *task = Task::run([pending, redirect]() -> QVariant {
             return shikimoriCode(waitForCode(pending, QStringLiteral("Shikimori")), redirect);
+        });
+        watch(task);
+        return task;
+    }
+    if (service == QLatin1String("mangabaka") && tracking::mangabakaOAuth()) {
+        QString problem;
+        const auto pending = std::static_pointer_cast<Pending>(listen(QStringLiteral("/mangabaka"), &problem));
+        if (!pending)
+            return Task::run([problem]() -> QVariant { throw Error(problem); });
+        const auto redirect = QStringLiteral("http://127.0.0.1:%1/mangabaka").arg(kRedirectPort);
+        const auto verifier = randomText(64);
+        const auto challenge = QString::fromLatin1(QCryptographicHash::hash(verifier.toLatin1(), QCryptographicHash::Sha256)
+                                                       .toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals));
+        QDesktopServices::openUrl(QUrl(tracking::mangabakaAuthorizeUrl(redirect, m_state, challenge)));
+        auto *task = Task::run([pending, redirect, verifier]() -> QVariant {
+            return tracking::mangabakaCode(waitForCode(pending, QStringLiteral("MangaBaka")), redirect, verifier);
         });
         watch(task);
         return task;

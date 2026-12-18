@@ -37,6 +37,7 @@ env:
   # Keys for TV and movies and for Simkl (docs/keys-setup.md); empty hides them.
   SCANCORE_TMDB_API_KEY: ${{ secrets.SCANCORE_TMDB_API_KEY }}
   SCANCORE_SIMKL_CLIENT_ID: ${{ secrets.SCANCORE_SIMKL_CLIENT_ID }}
+  SCANCORE_MANGABAKA_CLIENT_ID: ${{ secrets.SCANCORE_MANGABAKA_CLIENT_ID }}
   QT_VERSION: 6.11.3
 
 jobs:

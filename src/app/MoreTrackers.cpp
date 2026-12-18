@@ -24,6 +24,9 @@
 #ifndef SCANCORE_SHIKIMORI_CLIENT_SECRET
 #define SCANCORE_SHIKIMORI_CLIENT_SECRET ""
 #endif
+#ifndef SCANCORE_MANGABAKA_CLIENT_ID
+#define SCANCORE_MANGABAKA_CLIENT_ID ""
+#endif
 #ifndef SCANCORE_SIMKL_CLIENT_ID
 #define SCANCORE_SIMKL_CLIENT_ID ""
 #endif
@@ -42,6 +45,8 @@ const QString kShikimoriId = QStringLiteral(SCANCORE_SHIKIMORI_CLIENT_ID);
 const QString kShikimoriSecret = QStringLiteral(SCANCORE_SHIKIMORI_CLIENT_SECRET);
 const QString kBangumi = QStringLiteral("https://api.bgm.tv");
 const QString kMangaBaka = QStringLiteral("https://api.mangabaka.org");
+const QString kMangaBakaAuth = QStringLiteral("https://mangabaka.org/auth/oauth2");
+const QString kMangaBakaId = QStringLiteral(SCANCORE_MANGABAKA_CLIENT_ID);
 const QString kSimkl = QStringLiteral("https://api.simkl.com");
 const QString kSimklId = QStringLiteral(SCANCORE_SIMKL_CLIENT_ID);
 const QString kNovelListSite = QStringLiteral("https://www.novellist.co");
@@ -458,11 +463,44 @@ void bangumiPush(const QVariant &id, const QString &media, int progress, int) {
 
 // -------------------------------------------------------------- MangaBaka
 
-// Signed in with a personal access token (Settings → Developer on the site),
-// sent as x-api-key.
+void saveMangaBaka(const QJsonObject &j) {
+    auto a = account(QStringLiteral("mangabaka"));
+    a.remove("token");
+    a.insert("access", j.value("access_token").toString());
+    if (j.contains("refresh_token"))
+        a.insert("refresh", j.value("refresh_token").toString());
+    a.insert("expires", Database::now() + j.value("expires_in").toInteger(3600));
+    setAccount(QStringLiteral("mangabaka"), a);
+}
+
+// The browser sign-in's access token (a week), refreshed when it runs out.
+// The refresh token changes each time and an old one signs every device
+// out, so only one refresh runs at a time.
+QString mangabakaToken() {
+    QMutexLocker lock(&g_refreshMutex);
+    const auto a = account(QStringLiteral("mangabaka"));
+    if (a.value("access").toString().isEmpty())
+        return {};
+    if (a.value("expires").toLongLong() > Database::now() + 300)
+        return a.value("access").toString();
+    const auto response = Http::postForm(QUrl(kMangaBakaAuth + QStringLiteral("/token")),
+                                         {{"grant_type", "refresh_token"},
+                                          {"client_id", kMangaBakaId},
+                                          {"refresh_token", a.value("refresh").toString()}},
+                                         {{"Accept", "application/json"}, {"User-Agent", userAgent()}});
+    if (!response.ok())
+        throw signedOut(QStringLiteral("MangaBaka"));
+    saveMangaBaka(json(response));
+    return account(QStringLiteral("mangabaka")).value("access").toString();
+}
+
+// Signed in through the browser (Bearer), or with a personal access token
+// from Settings → Developer on the site (x-api-key).
 Response mangabakaCall(const QByteArray &method, const QString &path, const QJsonValue &body = {}) {
     Headers headers{{"Accept", "application/json"}, {"User-Agent", userAgent()}};
-    if (const auto token = account(QStringLiteral("mangabaka")).value("token").toString(); !token.isEmpty())
+    if (const auto access = mangabakaToken(); !access.isEmpty())
+        headers.append({"Authorization", "Bearer " + access.toUtf8()});
+    else if (const auto token = account(QStringLiteral("mangabaka")).value("token").toString(); !token.isEmpty())
         headers.append({"x-api-key", token.toUtf8()});
     const auto response = call(method, kMangaBaka + path, headers, body);
     if (response.status == 401)
@@ -856,6 +894,43 @@ QVariantMap tokenSignIn(const QString &key, const QString &pasted) {
     return {{"name", name}};
 }
 
+bool mangabakaOAuth() { return !kMangaBakaId.isEmpty(); }
+
+QString mangabakaAuthorizeUrl(const QString &redirect, const QString &state, const QString &challenge) {
+    QUrl url(kMangaBakaAuth + QStringLiteral("/authorize"));
+    url.setQuery(QUrlQuery{{"response_type", "code"},
+                           {"client_id", kMangaBakaId},
+                           {"redirect_uri", redirect},
+                           {"scope", "openid profile library.read library.write offline_access"},
+                           {"state", state},
+                           {"code_challenge", challenge},
+                           {"code_challenge_method", "S256"}});
+    return url.toString(QUrl::FullyEncoded);
+}
+
+QVariantMap mangabakaCode(const QString &code, const QString &redirect, const QString &verifier) {
+    const auto response = Http::postForm(QUrl(kMangaBakaAuth + QStringLiteral("/token")),
+                                         {{"grant_type", "authorization_code"},
+                                          {"client_id", kMangaBakaId},
+                                          {"code", code},
+                                          {"redirect_uri", redirect},
+                                          {"code_verifier", verifier}},
+                                         {{"Accept", "application/json"}, {"User-Agent", userAgent()}});
+    if (!response.ok())
+        throw Error(QStringLiteral("MangaBaka did not accept the sign-in (%1).").arg(response.status));
+    const auto token = json(response);
+    if (!token.value("scope").toString().isEmpty() && !token.value("scope").toString().contains(QLatin1String("library.write")))
+        throw Error(QStringLiteral("SCANCORE needs permission to update your MangaBaka library. Connect again and allow it."));
+    setAccount(QStringLiteral("mangabaka"), {});
+    saveMangaBaka(token);
+    const auto me = json(mangabakaCall("GET", QStringLiteral("/v1/my/profile"))).value("data").toObject();
+    auto a = account(QStringLiteral("mangabaka"));
+    a.insert("name", me.value("preferred_username").toString(me.value("nickname").toString(QStringLiteral("MangaBaka"))));
+    a.insert("avatar", me.value("picture").toString());
+    setAccount(QStringLiteral("mangabaka"), a);
+    return {{"name", a.value("name")}};
+}
+
 QString shikimoriAuthorizeUrl(const QString &redirect, const QString &state) {
     QUrl url(kShikimori + QStringLiteral("/oauth/authorize"));
     url.setQuery(QUrlQuery{{"client_id", kShikimoriId},
@@ -1006,6 +1081,36 @@ void simklScrobble(const QString &seriesId, const QString &action, double percen
     } catch (const Error &e) {
         qWarning().noquote() << "Simkl:" << e.message();
     }
+}
+
+QVariantList mangabakaLibrary() {
+    if (account(QStringLiteral("mangabaka")).isEmpty())
+        throw Error(QStringLiteral("Connect MangaBaka first."));
+    QVariantList out;
+    for (int page = 1; page <= 200 && !CancelScope::cancelled(); ++page) {
+        const auto response = mangabakaCall("GET", QStringLiteral("/v2/my/library?limit=100&page=%1").arg(page));
+        if (!response.ok())
+            throw Error(QStringLiteral("MangaBaka answered %1.").arg(response.status), response.status);
+        const auto body = json(response);
+        for (const auto &value : body.value("data").toArray()) {
+            const auto entry = value.toObject().value("entry").toObject();
+            const auto series = value.toObject().value("series").toObject();
+            auto item = mangabakaTitle(series);
+            if (item.value("id").toInt() <= 0)
+                continue;
+            const auto source = series.value("source").toObject();
+            item.insert("media", series.value("type").toString() == QLatin1String("novel") ? QStringLiteral("novel") : QStringLiteral("comic"));
+            item.insert("state", entry.value("state").toString());
+            item.insert("progress", int(entry.value("progress_chapter").toVariant().toDouble()));
+            item.insert("anilist", source.value("anilist").toObject().value("id").toInt());
+            item.insert("mal", source.value("my_anime_list").toObject().value("id").toInt());
+            item.insert("updatedAt", entry.value("updated_at").toString());
+            out.append(item);
+        }
+        if (body.value("pagination").toObject().value("next").toString().isEmpty())
+            break;
+    }
+    return out;
 }
 
 int simklPull() {
