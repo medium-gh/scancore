@@ -830,6 +830,20 @@ jobs:
           key: release-Android-${{ matrix.name }}
           max-size: 500M
 
+      # Gradle's downloads (the wrapper, the Android Gradle plugin, Kotlin
+      # and the host's libraries), kept between runs: a warm cache does not
+      # ask Maven Central or Google's repository for anything, which is
+      # where releases failed (a 403 on kotlin-stdlib, "Plugin
+      # com.android.library was not found").
+      - name: Gradle cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-android-${{ hashFiles('host/**/*.kts', 'host/gradle/**', 'host/gradle.properties', 'packaging/android/build.gradle') }}
+          restore-keys: gradle-android-
+
       - name: Signed APK
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -843,8 +857,19 @@ jobs:
           sh "$QT_ROOT_DIR/bin/qt-cmake" -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DQT_HOST_PATH="$HOST_QT" -DANDROID_SDK_ROOT="$ANDROID_HOME" -DANDROID_NDK_ROOT="$ANDROID_NDK_ROOT" \
             -DQT_ANDROID_SIGN_APK=ON -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
-          cmake --build build --parallel
-          cmake --build build --target apk
+          # Gradle fetches over the network inside both builds; a failed
+          # fetch is retried twice, after 30 s and 90 s (Ninja redoes only
+          # what failed).
+          retry() {
+            for wait in 30 90 0; do
+              "$@" && return 0
+              [ "$wait" -eq 0 ] && return 1
+              echo "::warning::\"$*\" failed; retrying in ${wait} s"
+              sleep "$wait"
+            done
+          }
+          retry cmake --build build --parallel
+          retry cmake --build build --target apk
           mkdir -p dist
           cp build/src/android-build/build/outputs/apk/release/android-build-release-signed.apk \
             "dist/SCANCORE-$VERSION-android-${{ matrix.name }}.apk"

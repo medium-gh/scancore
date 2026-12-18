@@ -5,8 +5,16 @@ rootProject.name = "scancore-host"
 
 pluginManagement {
     repositories {
+        // The Android Gradle plugin straight from Google, not looked for
+        // (and missed when a repository hiccups) on the plugin portal.
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
         gradlePluginPortal()
-        google()
         mavenCentral()
     }
 }
