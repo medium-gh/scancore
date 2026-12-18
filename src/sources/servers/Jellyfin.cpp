@@ -159,6 +159,71 @@ public:
 
     QString imageReferer() const override { return QStringLiteral("server:") + m_server.id; }
     bool isServer() const override { return true; }
+
+    // A show or film from its ids: the server's own match (its IMDb, TMDB
+    // or TVDB id), found by name and checked by id, or by the ids alone on
+    // servers that filter by them. A season of a show by its number.
+    QString byIds(const QJsonObject &ids, const QString &kind, int season) override {
+        const auto imdb = ids.value(QStringLiteral("imdb")).toString();
+        const auto tmdb = ids.value(QStringLiteral("tmdb")).toVariant().toString();
+        const auto tvdb = ids.value(QStringLiteral("tvdb")).toVariant().toString();
+        if (imdb.isEmpty() && (tmdb.isEmpty() || tmdb == QLatin1String("0")) && (tvdb.isEmpty() || tvdb == QLatin1String("0")))
+            return {};
+        const bool movie = kind == QLatin1String("movie");
+        auto matches = [&](const QJsonObject &o) {
+            const auto p = o.value(QStringLiteral("ProviderIds")).toObject();
+            auto same = [&](const char *name, const QString &id) {
+                return !id.isEmpty() && id != QLatin1String("0") && p.value(QLatin1String(name)).toString().compare(id, Qt::CaseInsensitive) == 0;
+            };
+            return same("Imdb", imdb) || same("Tmdb", tmdb) || same("Tvdb", tvdb);
+        };
+        QList<QPair<QString, QString>> q{{"IncludeItemTypes", movie ? "Movie" : "Series"},
+                                         {"Recursive", "true"},
+                                         {"Fields", "ProviderIds,ChildCount"},
+                                         {"Limit", "30"}};
+        QString found;
+        try {
+            const auto title = ids.value(QStringLiteral("title")).toString().trimmed();
+            QStringList any;
+            if (!imdb.isEmpty())
+                any.append(QStringLiteral("Imdb.") + imdb);
+            if (!tmdb.isEmpty() && tmdb != QLatin1String("0"))
+                any.append(QStringLiteral("Tmdb.") + tmdb);
+            if (!tvdb.isEmpty() && tvdb != QLatin1String("0"))
+                any.append(QStringLiteral("Tvdb.") + tvdb);
+            for (const auto &extra : {QPair<QString, QString>{"SearchTerm", title}, QPair<QString, QString>{"AnyProviderIdEquals", any.join(QLatin1Char(','))}}) {
+                if (extra.second.isEmpty())
+                    continue;
+                const auto json = getJson(m_server, QStringLiteral("/Users/%1/Items").arg(userId(m_server)), q + QList<QPair<QString, QString>>{extra}).toObject();
+                for (const auto &v : json.value(QStringLiteral("Items")).toArray())
+                    if (matches(v.toObject())) {
+                        found = v.toObject().value(QStringLiteral("Id")).toString();
+                        break;
+                    }
+                if (!found.isEmpty())
+                    break;
+            }
+        } catch (const Error &) {
+            return {};
+        }
+        if (found.isEmpty())
+            return {};
+        if (movie)
+            return ext::wrapUrl(key(), QStringLiteral("movie/") + found);
+        if (season > 0) {
+            try {
+                const auto json = getJson(m_server, QStringLiteral("/Shows/%1/Seasons").arg(found), {{"UserId", userId(m_server)}}).toObject();
+                for (const auto &v : json.value(QStringLiteral("Items")).toArray())
+                    if (v.toObject().value(QStringLiteral("IndexNumber")).toInt(-1) == season)
+                        return ext::wrapUrl(key(), QStringLiteral("season/%1/%2").arg(found, v.toObject().value(QStringLiteral("Id")).toString()));
+            } catch (const Error &) {
+            }
+            // The server has the show but not that season.
+            return {};
+        }
+        return ext::wrapUrl(key(), QStringLiteral("series/") + found);
+    }
+
     QString webUrl(const QString &url) const override {
         const auto link = unwrap(url);
         const auto parts = link.split(QLatin1Char('/'));
