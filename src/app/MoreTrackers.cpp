@@ -1,4 +1,5 @@
 #include "TrackerCommon.h"
+#include "Library.h"
 #include "sources/catalogue/Tmdb.h"
 #include "sources/servers/Servers.h"
 
@@ -954,6 +955,138 @@ void update(const Service &s, const QString &seriesId, const QString &media, con
         saveLink(seriesId, s.key, id, match.value("title").toString());
     }
     s.push(id, media, progress, season);
+}
+
+namespace {
+
+// The ids Simkl can find a series by: its link, then what the series carries.
+QJsonObject simklIds(const QString &seriesId) {
+    QJsonObject ids;
+    const auto linked = allLinks().value(seriesId).toMap().value(QStringLiteral("simkl")).toMap().value("id");
+    if (hasId(linked))
+        ids.insert("simkl", linked.toLongLong());
+    const auto extra = seriesExtra(seriesId);
+    const auto external = extra.value("externalIds").toObject();
+    if (const auto imdb = external.value("imdb").toString(); imdb.startsWith(QLatin1String("tt")))
+        ids.insert("imdb", imdb);
+    if (const int tmdb = external.value("tmdb").toInt(); tmdb > 0)
+        ids.insert("tmdb", tmdb);
+    if (const int anilist = anilistIdOf(seriesId); anilist > 0)
+        ids.insert("anilist", QString::number(anilist));
+    if (const int mal = extra.value("mal").toInt(); mal > 0)
+        ids.insert("mal", QString::number(mal));
+    return ids;
+}
+
+} // namespace
+
+void simklScrobble(const QString &seriesId, const QString &action, double percent, int episode) {
+    static const QStringList actions{QStringLiteral("start"), QStringLiteral("pause"), QStringLiteral("stop")};
+    if (account(QStringLiteral("simkl")).isEmpty() || kSimklId.isEmpty() || !actions.contains(action))
+        return;
+    const auto row = Database::one(QStringLiteral("SELECT media, title FROM series WHERE id = ?"), {seriesId});
+    const auto kind = mediaOf(seriesId, row.value("media").toString());
+    const auto ids = simklIds(seriesId);
+    if (ids.isEmpty() || (kind != QLatin1String("anime") && kind != QLatin1String("show") && kind != QLatin1String("movie")))
+        return;
+    QJsonObject body{{"progress", std::round(std::clamp(percent, 0.0, 100.0) * 100) / 100}};
+    if (kind == QLatin1String("movie"))
+        body.insert("movie", QJsonObject{{"ids", ids}});
+    else {
+        QJsonObject at{{"number", std::max(1, episode)}};
+        if (kind == QLatin1String("show"))
+            at.insert("season", seasonOf(seriesId, row.value("title").toString()));
+        body.insert(kind == QLatin1String("show") ? QStringLiteral("show") : QStringLiteral("anime"), QJsonObject{{"ids", ids}});
+        body.insert("episode", at);
+    }
+    try {
+        const auto response = simklCall("POST", QStringLiteral("/scrobble/%1?client_id=%2").arg(action, kSimklId), body);
+        if (response.status >= 400 && response.status != 409)
+            qInfo("Simkl: %s answered %d", qPrintable(action), response.status);
+    } catch (const Error &e) {
+        qWarning().noquote() << "Simkl:" << e.message();
+    }
+}
+
+int simklPull() {
+    if (account(QStringLiteral("simkl")).isEmpty() || kSimklId.isEmpty())
+        return 0;
+    const auto activities = json(simklCall("GET", QStringLiteral("/sync/activities?client_id=") + kSimklId));
+    const auto stamp = activities.value("all").toString();
+    const auto last = Database::pref(QStringLiteral("simkl.pulledAt")).toString();
+    if (stamp.isEmpty() || stamp == last)
+        return 0;
+    // The library's videos, by every id Simkl might give back.
+    QHash<QString, QStringList> byId;
+    for (const auto &value : Database::query(QStringLiteral(
+             "SELECT s.id FROM library l JOIN series s ON s.id = l.series_id WHERE s.media = 'anime'"))) {
+        const auto seriesId = value.toMap().value("id").toString();
+        const auto ids = simklIds(seriesId);
+        for (auto it = ids.begin(); it != ids.end(); ++it)
+            byId[it.key() + QLatin1Char(':') + it.value().toVariant().toString()].append(seriesId);
+    }
+    if (byId.isEmpty())
+        return 0;
+    int changed = 0;
+    for (const char *type : {"shows", "anime", "movies"}) {
+        auto path = QStringLiteral("/sync/all-items/%1?extended=full&client_id=%2").arg(QLatin1String(type), kSimklId);
+        if (!last.isEmpty())
+            path += QStringLiteral("&date_from=") + encoded(last);
+        const auto page = json(simklCall("GET", path));
+        for (const auto &value : page.value(QLatin1String(type)).toArray()) {
+            const auto item = value.toObject();
+            const auto media = item.value(item.contains("movie") ? "movie" : item.contains("anime") ? "anime" : "show").toObject();
+            const auto remote = media.value("ids").toObject();
+            QSet<QString> matched;
+            for (auto it = remote.begin(); it != remote.end(); ++it)
+                for (const auto &id : byId.value(it.key() + QLatin1Char(':') + it.value().toVariant().toString()))
+                    matched.insert(id);
+            for (const auto &seriesId : matched) {
+                const auto title = Database::scalar(QStringLiteral("SELECT title FROM series WHERE id = ?"), {seriesId}).toString();
+                const auto kind = mediaOf(seriesId, QStringLiteral("anime"));
+                // Episode numbers watched there: a show's own season, or every
+                // season of an anime entry.
+                QSet<int> watched;
+                const bool film = kind == QLatin1String("movie");
+                const int season = kind == QLatin1String("show") ? seasonOf(seriesId, title) : 0;
+                for (const auto &s : item.value("seasons").toArray())
+                    if (season == 0 || s.toObject().value("number").toInt() == season)
+                        for (const auto &e : s.toObject().value("episodes").toArray())
+                            watched.insert(e.toObject().value("number").toInt());
+                if (film && item.value("status").toString() != QLatin1String("completed"))
+                    continue;
+                QSet<QString> done;
+                for (const auto &r : Database::query(QStringLiteral("SELECT unit_key FROM progress WHERE series_id = ? AND completed = 1"), {seriesId}))
+                    done.insert(r.toMap().value("unit_key").toString());
+                int marked = 0;
+                Database::transaction([&] {
+                    for (const auto &u : Library::cachedUnits(seriesId)) {
+                        const auto unit = u.toMap();
+                        if (unit.value("removed").toBool() || done.contains(unit.value("key").toString()))
+                            continue;
+                        const int number = int(unit.value("number").toString().toDouble());
+                        if (!film && !watched.contains(number))
+                            continue;
+                        Database::query(QStringLiteral(R"(
+                            INSERT INTO progress(series_id, unit_key, unit_title, unit_number, unit_url, percent, completed, updated_at)
+                            VALUES(?, ?, ?, ?, ?, 1, 1, ?)
+                            ON CONFLICT(series_id, unit_key) DO UPDATE SET completed = 1, percent = 1
+                        )"), {seriesId, unit.value("key").toString(), unit.value("title").toString(), unit.value("number").toString(),
+                               unit.value("url").toString(), Database::now() - 1});
+                        ++marked;
+                        if (film)
+                            break;
+                    }
+                });
+                if (marked > 0)
+                    ++changed;
+            }
+        }
+    }
+    Database::setPref(QStringLiteral("simkl.pulledAt"), stamp);
+    if (changed > 0)
+        QMetaObject::invokeMethod(Library::instance(), [] { Library::instance()->notifyChanged(); });
+    return changed;
 }
 
 } // namespace sc::tracking

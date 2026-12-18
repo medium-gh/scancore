@@ -277,6 +277,7 @@ Rectangle {
         if (Party.watching === (media.anilistId || 0)) Party.watching = 0
         saveProgress(true)
         stopPlayerEvent()
+        endScrobble()
         if (castDevice) Cast.stop()
         if (phone && fullScreen) Window.window.showNormal()
         if (phone) App.setOrientation("")
@@ -672,6 +673,36 @@ Rectangle {
         eventPlaying = false
     }
 
+    // Simkl hears started, paused and stopped (Trackers.scrobble).
+    property string scrobbled: ""
+    property int scrobbledNumber: 0
+    property bool scrobblePlaying: false
+    property real scrobblePercent: 0
+    property string scrobbleEnded: ""
+    function scrobble(status) {
+        if (App.settings.incognito || !series.id || !episode.key || duration <= 0) return
+        if (status === "Ended" && scrobbleEnded === episode.key) return
+        if (scrobbled !== episode.key) {
+            endScrobble()
+            scrobbled = episode.key
+            scrobbledNumber = Number(episode.number) || 1
+        }
+        scrobblePercent = Math.min(100, position / duration * 100)
+        if (status === "Ended") { endScrobble(); return }
+        const playing = status !== "Paused"
+        if (playing === scrobblePlaying) return
+        scrobblePlaying = playing
+        Trackers.scrobble(series.id, playing ? "start" : "pause", scrobblePercent, scrobbledNumber)
+    }
+    function endScrobble() {
+        if (scrobbled && (scrobblePlaying || scrobblePercent >= 80))
+            Trackers.scrobble(series.id, "stop", scrobblePercent >= 99 ? 100 : scrobblePercent, scrobbledNumber)
+        scrobbleEnded = scrobbled
+        scrobbled = ""
+        scrobblePlaying = false
+        scrobblePercent = 0
+    }
+
     property real lastSaved: 0
     function saveProgress(force) {
         if (!series.id || !episode.key || duration <= 0) return
@@ -709,6 +740,7 @@ Rectangle {
         position = seconds
         saveProgress(false)
         sendPlayerEvent(status !== "Paused" && status !== "Ended")
+        scrobble(status)
         reportParty()
         if (skipsItself(activeSkip)) {
             // A manual seek or resume inside a marker is an explicit request to stay.

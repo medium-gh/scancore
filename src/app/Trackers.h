@@ -98,6 +98,11 @@ public:
     Q_INVOKABLE void link(const QString &seriesId, const QString &service, const QVariant &remoteId, const QString &title);
     Q_INVOKABLE void unlink(const QString &seriesId, const QString &service);
 
+    // The player: Simkl hears what is playing ("start", "pause", "stop").
+    Q_INVOKABLE void scrobble(const QString &seriesId, const QString &action, double percent, int episode);
+    // Simkl: what was watched there comes here (also every few hours).
+    Q_INVOKABLE void pullSimkl();
+
     // A chapter or episode of this series was finished (Library).
     static void unitFinished(const QString &seriesId);
     // A series moved to another source: its links (and misses) go with it.

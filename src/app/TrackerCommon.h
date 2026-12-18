@@ -69,6 +69,16 @@ QString shikimoriAuthorizeUrl(const QString &redirect, const QString &state);
 QVariantMap simklPin();
 QVariantMap simklWait(const QString &userCode, int seconds, int interval);
 
+// Simkl, when connected: what is playing ("start", "pause" or "stop" at
+// `percent` of episode `episode`), found by the ids the series carries.
+// Blocking; failures are only logged.
+void simklScrobble(const QString &seriesId, const QString &action, double percent, int episode);
+// Simkl, when connected: episodes and films marked watched there since the
+// last pull are marked here too, for library series it can match. Cheap
+// when nothing changed (one small request). Blocking. Returns the number of
+// series changed.
+int simklPull();
+
 // Moves the series forward on one of these services, matching it by title
 // the first time. Throws Error (401 when the service signed SCANCORE out).
 void update(const Service &service, const QString &seriesId, const QString &media, const QString &title, int progress);

@@ -11,6 +11,7 @@
 #include "sources/catalogue/Tmdb.h"
 
 #include <algorithm>
+#include <atomic>
 
 #include <QCoreApplication>
 
@@ -24,6 +25,7 @@
 #include <QRandomGenerator>
 #include <QTcpSocket>
 #include <QUrlQuery>
+#include <QTimer>
 #include <QUuid>
 #include <QWaitCondition>
 
@@ -614,7 +616,41 @@ void updateComick(const QString &seriesId, const QString &media, const QString &
 
 using namespace tracking;
 
-Trackers::Trackers(QObject *parent) : QObject(parent) {}
+namespace {
+void signedOut(const QString &service, const QString &label);
+}
+
+Trackers::Trackers(QObject *parent) : QObject(parent) {
+    // Simkl's changes: soon after starting, then every three hours.
+    auto *timer = new QTimer(this);
+    timer->setInterval(3 * 3600 * 1000);
+    connect(timer, &QTimer::timeout, this, &Trackers::pullSimkl);
+    timer->start();
+    QTimer::singleShot(45 * 1000, this, &Trackers::pullSimkl);
+}
+
+void Trackers::scrobble(const QString &seriesId, const QString &action, double percent, int episode) {
+    if (seriesId.isEmpty() || Database::pref(QStringLiteral("tracker.simkl")).toMap().isEmpty())
+        return;
+    runInBackground([seriesId, action, percent, episode] { tracking::simklScrobble(seriesId, action, percent, episode); });
+}
+
+void Trackers::pullSimkl() {
+    static std::atomic_bool running{false};
+    if (Database::pref(QStringLiteral("tracker.simkl")).toMap().isEmpty() || running.exchange(true))
+        return;
+    runInBackground([] {
+        try {
+            if (const int changed = tracking::simklPull(); changed > 0)
+                qInfo("Simkl: %d series brought up to date", changed);
+        } catch (const Error &e) {
+            if (e.status() == 401)
+                signedOut(QStringLiteral("simkl"), QStringLiteral("Simkl"));
+            qWarning().noquote() << "Simkl:" << e.message();
+        }
+        running = false;
+    });
+}
 
 Trackers *Trackers::instance() {
     static auto *trackers = [] {
