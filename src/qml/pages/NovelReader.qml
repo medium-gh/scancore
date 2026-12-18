@@ -1234,7 +1234,7 @@ Rectangle {
         Text {
             visible: !Speech.available
             width: parent.width
-            text: qsTr("No voices are installed on this device. Add one in the system's text-to-speech settings.")
+            text: qsTr("No voices installed.")
             color: Theme.textMuted
             wrapMode: Text.Wrap
             font.family: Theme.fontSans

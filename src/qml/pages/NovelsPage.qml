@@ -366,7 +366,7 @@ Item {
                     empty: !page.wtrLink && page.searchTask && page.searchTask.ok && page.found.books.length === 0
                     emptyTitle: page.browsingLocal ? qsTr("No books on this device yet") : qsTr("No novels found")
                     emptyText: page.browsingLocal
-                        ? qsTr("Choose the folders that hold your EPUB, FB2 and MOBI books in Settings → Sources.")
+                        ? qsTr("Add book folders in Settings → Sources.")
                         : qsTr("Try fewer words, another source, or paste the book's link.")
                     emptyIcon: page.browsingLocal ? "folder-open" : "search"
                     onRetry: page.run(page.query)

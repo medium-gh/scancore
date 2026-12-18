@@ -46,13 +46,11 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Tracking")
-        note: qsTr("Finishing a chapter or episode moves the series forward on every tracker you connect. Shows are matched by their AniList entry, comics and novels by their catalogue entry or title; link one by hand from its page.")
 
         // The catalogues the Comics, Novels and Anime pages browse and search.
         SettingRow {
             iconName: "compass"
             title: qsTr("Comics catalogue")
-            description: qsTr("What the Comics page shows and searches. None searches your sources directly.")
             CataloguePicker { media: "comic" }
         }
         SettingRow {
@@ -65,7 +63,6 @@ SettingsPane {
             visible: Trackers.malAvailable
             iconName: "compass"
             title: qsTr("Anime catalogue")
-            description: qsTr("Whose lists the Anime page shows. Episodes, the schedule and search come from AniList either way.")
             CataloguePicker { media: "anime" }
         }
         Repeater {
@@ -81,8 +78,9 @@ SettingsPane {
                     mangaupdates: ["book-open", Theme.dark ? "#fb923c" : "#c2410c", qsTr("Your MangaUpdates reading list, for comics and novels.")],
                     shikimori: ["list", Theme.dark ? "#94a3b8" : "#475569", qsTr("Comics, novels and anime on Shikimori.")],
                     bangumi: ["list", Theme.dark ? "#f472b6" : "#db2777", qsTr("Comics, novels and anime on Bangumi.")],
-                    simkl: ["play", Theme.dark ? "#a3a3a3" : "#262626", qsTr("Anime on Simkl.")],
-                    novellist: ["book-text", Theme.dark ? "#34d399" : "#047857", qsTr("Your NovelList reading list, for web novels.")]
+                    simkl: ["play", Theme.dark ? "#a3a3a3" : "#262626", qsTr("Anime, TV shows and movies on Simkl.")],
+                    novellist: ["book-text", Theme.dark ? "#34d399" : "#047857", qsTr("Your NovelList reading list, for web novels.")],
+                    mangabaka: ["book-open", Theme.dark ? "#f59e0b" : "#b45309", qsTr("Your MangaBaka library, for comics and novels.")]
                 }[modelData.key] || (modelData.auth === "server"
                     ? ["hard-drive", Theme.textMuted, qsTr("Your server: series read from other sources move forward on it too. It is managed in Settings → Sources → Your servers.")]
                     : ["link", Theme.textMuted, ""]))
@@ -100,7 +98,7 @@ SettingsPane {
     SettingsGroup {
         visible: Presence.available
         title: qsTr("Discord")
-        note: qsTr("Shown while a reader or the player is open, through the Discord app on this computer.")
+        note: qsTr("Needs the Discord app")
         SettingRow {
             iconName: "message-circle"
             iconTint: Theme.dark ? "#8c9eff" : "#5865f2"
@@ -121,7 +119,6 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Bring your library")
-        note: qsTr("Shows come in with the episodes you watched. Comics and novels come in with the chapters you read when one of your sources has them; the others wait below until they are found.")
         SettingRow {
             iconName: "book-open"
             title: qsTr("Comic and anime backup")
@@ -215,9 +212,20 @@ SettingsPane {
             }
         }
         SettingRow {
+            iconName: "book-open"
+            title: "MangaBaka"
+            description: Trackers.account("mangabaka").name ? qsTr("Your MangaBaka library") : qsTr("Connect MangaBaka above first")
+            ScButton {
+                text: qsTr("Import")
+                enabled: !!Trackers.account("mangabaka").name && !(pane.importTask && pane.importTask.loading)
+                loading: pane.importing === "mangabaka" && pane.importTask !== null && pane.importTask.loading
+                onClicked: pane.imported(Importer.importMangaBaka(), "mangabaka")
+            }
+        }
+        SettingRow {
             iconName: "bookmark"
             title: "MyAnimeList"
-            description: qsTr("The anime or manga list file from MyAnimeList's export page.")
+            description: qsTr("From MyAnimeList's export page")
             Row {
                 spacing: 8
                 ScButton {
@@ -282,7 +290,6 @@ SettingsPane {
     SettingsGroup {
         visible: pane.waiting.length > 0
         title: qsTr("Waiting to be found · ") + pane.waiting.length
-        note: qsTr("Adding a source in Settings → Sources, or a site coming back, can find more of them later.")
         SettingRow {
             iconName: "search"
             title: qsTr("Look for them on every source")

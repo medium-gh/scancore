@@ -11,6 +11,7 @@ add_library(scancore_core STATIC
     core/Parallel.cpp
     core/QuietSites.cpp
     core/Text.cpp
+    core/SubtitleSync.cpp
     core/Epub.cpp
     core/Aes.cpp
     core/Ed25519.cpp
@@ -42,6 +43,7 @@ add_library(scancore_core STATIC
     sources/anime/Playback.cpp
     sources/anime/Registry.cpp
     sources/catalogue/Catalogue.cpp
+    sources/catalogue/Tmdb.cpp
     sources/comics/ComicSource.cpp
     sources/comics/Registry.cpp
     sources/local/AudioTags.cpp
@@ -53,6 +55,7 @@ add_library(scancore_core STATIC
     sources/servers/Servers.cpp
     sources/servers/Opds.cpp
     sources/servers/Jellyfin.cpp
+    sources/addons/Addon.cpp
     sources/novels/Registry.cpp
     sources/novels/TextBlocks.cpp
 )
@@ -135,7 +138,9 @@ target_compile_definitions(scancore PRIVATE SCANCORE_VERSION="${SCANCORE_VERSION
     SCANCORE_COMICK_CLIENT_ID="${SCANCORE_COMICK_CLIENT_ID}"
     SCANCORE_SHIKIMORI_CLIENT_ID="${SCANCORE_SHIKIMORI_CLIENT_ID}"
     SCANCORE_SHIKIMORI_CLIENT_SECRET="${SCANCORE_SHIKIMORI_CLIENT_SECRET}"
-    SCANCORE_SIMKL_CLIENT_ID="${SCANCORE_SIMKL_CLIENT_ID}")
+    SCANCORE_SIMKL_CLIENT_ID="${SCANCORE_SIMKL_CLIENT_ID}"
+    SCANCORE_MANGABAKA_CLIENT_ID="${SCANCORE_MANGABAKA_CLIENT_ID}"
+    SCANCORE_TMDB_API_KEY="${SCANCORE_TMDB_API_KEY}")
 file(GLOB_RECURSE SCANCORE_QML RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml)
 if(ANDROID OR IOS)
     list(REMOVE_ITEM SCANCORE_QML qml/components/WebPlayer.qml qml/components/WebCheckView.qml)
@@ -156,7 +161,7 @@ else()
     list(REMOVE_ITEM SCANCORE_QML qml/components/NativeWebView.qml)
     set(SCANCORE_NATIVE_BROWSER_SOURCES)
 endif()
-set_source_files_properties(qml/theme/Theme.qml qml/theme/Motion.qml qml/glass/GlassScene.qml qml/retro/Retro.qml qml/Router.qml qml/ReadingTools.qml qml/Keymap.qml qml/PageLayout.qml qml/VideoPrefs.qml qml/PlayerPage.qml qml/MusicQueue.qml
+set_source_files_properties(qml/theme/Theme.qml qml/theme/Motion.qml qml/glass/GlassScene.qml qml/retro/Retro.qml qml/Router.qml qml/ReadingTools.qml qml/Keymap.qml qml/PageLayout.qml qml/VideoPrefs.qml qml/Keyboard.qml qml/PlayerPage.qml qml/MusicQueue.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(scancore
@@ -182,6 +187,7 @@ qt_add_qml_module(scancore
         app/SiteNotifications.cpp app/SiteNotifications.h
         app/Notifications.cpp app/Notifications.h
         app/Music.cpp app/Music.h
+        app/Shows.cpp app/Shows.h
         app/AudioPlayer.cpp app/AudioPlayer.h
         app/Platform.cpp app/Platform.h
         app/KeepAwake.cpp app/KeepAwake.h

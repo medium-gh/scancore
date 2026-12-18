@@ -177,6 +177,12 @@ private slots:
         QVERIFY(Runtime::call(music, QStringLiteral("lyricsOf"), {song}).toObject().value("synced").toString().startsWith("[00:01.00]"));
         // Optional methods it lacks say so.
         QVERIFY_THROWS_EXCEPTION(Error, Runtime::call(music, QStringLiteral("popularSongs"), {1}));
+        // The home view (docs/music-plugins.md): an item comes back as given.
+        const auto home = Runtime::call(music, QStringLiteral("musicHome"), {QJsonValue()}).toObject();
+        QCOMPARE(home.value("tab").toString(), QStringLiteral("all"));
+        const auto album = home.value("shelves").toArray().at(0).toObject().value("items").toArray().at(0).toObject();
+        QCOMPARE(Runtime::call(music, QStringLiteral("musicOpen"), {album, QJsonValue()}).toObject().value("title").toString(), QStringLiteral("First"));
+        QCOMPARE(Runtime::call(music, QStringLiteral("musicRadio"), {song}).toArray().at(0).toObject().value("title").toString(), QStringLiteral("Ten"));
         // A novel plugin is not a music plugin, nor the other way round.
         const PluginRef wrong{QStringLiteral("music:fixture"), QStringLiteral("fixture"), m_plugin.path};
         QVERIFY_THROWS_EXCEPTION(Error, Runtime::call(wrong, QStringLiteral("searchSongs"), {QStringLiteral("x"), 1}));

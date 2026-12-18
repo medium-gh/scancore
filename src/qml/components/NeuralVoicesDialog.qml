@@ -99,7 +99,7 @@ Dialog {
             bottomPadding: 12
             Text {
                 width: parent.width
-                text: qsTr("Natural voices that read on this computer, with no internet once downloaded. The first one also brings the voice program (Piper, about 25 MB).")
+                text: qsTr("Natural voices that work offline.")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm

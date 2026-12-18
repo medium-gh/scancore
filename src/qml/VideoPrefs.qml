@@ -7,6 +7,25 @@ import Scancore
 // videos with them; SCANCORE's player picks the stream variant and audio
 // track inside one video with them.
 QtObject {
+    // A film saved or watched: one video, no episodes to count.
+    function isFilm(it) {
+        const extra = (it && it.extra) || {}
+        return extra.mediaKind === "movie" || extra.single === true
+    }
+
+    // What a show's card says under its title: the episode, or for a film
+    // the time left.
+    function unitLine(it) {
+        if (!isFilm(it)) return qsTr("Episode ") + (it.unitNumber || it.unitKey || "")
+        if (it.completed) return qsTr("Watched")
+        const at = it.position || {}
+        const left = at.duration > 0 ? at.duration - (at.seconds || 0) : 0
+        if (left < 60) return qsTr("Film")
+        const hours = Math.floor(left / 3600)
+        const minutes = Math.round((left % 3600) / 60)
+        return hours > 0 ? qsTr("%1 h %2 min left").arg(hours).arg(minutes) : qsTr("%1 min left").arg(minutes)
+    }
+
     // Audio choices: mpv's language list for a stream's own tracks, and the
     // words a source's video names use for that language.
     readonly property var languages: [
@@ -24,6 +43,20 @@ QtObject {
 
     readonly property string audio: App.settings.animeAudio || ""
     readonly property int height: Number(App.settings.animeQuality) || 0
+    // Words in a video's name that pick it (the first listed counts most)
+    // or keep it last, comma separated.
+    readonly property var preferWords: wordList(App.settings.streamPrefer)
+    readonly property var avoidWords: wordList(App.settings.streamAvoid)
+    // Seconds to wait for more servers before one plays; 0 picks nothing.
+    readonly property int waitSeconds: App.settings.streamWait === undefined ? 4 : Number(App.settings.streamWait)
+    readonly property bool pickMyself: App.settings.streamPickMyself === true
+    function wordList(text) { return String(text || "").toLowerCase().split(",").map(w => w.trim()).filter(Boolean) }
+    function wordScore(text) {
+        const t = String(text || "").toLowerCase()
+        if (avoidWords.some(w => t.includes(w))) return -5000
+        const i = preferWords.findIndex(w => t.includes(w))
+        return i < 0 ? 0 : Math.max(100, 350 - i * 50)
+    }
     readonly property var language: languages.find(l => l.value === audio) || languages[0]
     readonly property string audioLanguages: language.alang
 
@@ -64,6 +97,6 @@ QtObject {
         const h = heightOf(text)
         if (h > 0)
             s += height > 0 ? (h <= height ? 500 - (height - h) / 10 : 400 - (h - height) / 10) : h / 10
-        return s + (preferred ? 5 : 0)
+        return s + wordScore(text) + (preferred ? 5 : 0)
     }
 }

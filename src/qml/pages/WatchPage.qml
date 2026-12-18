@@ -181,6 +181,9 @@ Rectangle {
     readonly property bool showSkip: !casting && !following && (undoSkip.running || (activeSkip !== null && !skipsItself(activeSkip)))
     readonly property string mediaKind: media.mediaKind || (media.extra || {}).mediaKind || ""
     readonly property bool film: mediaKind === "movie" || media.single === true || (media.extra || {}).single === true
+    // A show or film from the TV catalogue: its ids and season (IntroDB).
+    readonly property var showIds: media.externalIds || (media.extra || {}).externalIds || ({})
+    readonly property int showSeason: Number(media.season || (media.extra || {}).season || 1)
     readonly property bool publishAnimeActivity: mediaKind !== "movie" && mediaKind !== "series"
     readonly property string episodeLine: film ? "" : qsTr("Episode ") + (episode.episode ?? episode.number ?? "")
         + (episode.title && !String(episode.title).startsWith("Episode") ? " · " + episode.title : "")
@@ -200,8 +203,10 @@ Rectangle {
         for (const task of hosterTasks) if (task?.loading) task.cancel()
         pickedHosterTask = null
         nextCountdown.stop()
+        askContinue = false
         index = i
         position = 0
+        loadCarry()
         duration = 0
         ended = false
         unsupported = false
@@ -271,6 +276,8 @@ Rectangle {
         Presence.clear()
         if (Party.watching === (media.anilistId || 0)) Party.watching = 0
         saveProgress(true)
+        stopPlayerEvent()
+        endScrobble()
         if (castDevice) Cast.stop()
         if (phone && fullScreen) Window.window.showNormal()
         if (phone) App.setOrientation("")
@@ -327,7 +334,8 @@ Rectangle {
             if (h.state !== "ready") continue
             for (const v of (h.videos || [])) {
                 if (v.localServer || failedIds[v.id]) continue
-                const s = VideoPrefs.score((h.name || "") + " " + (v.title || ""), v.preferred) + (wanted && h.name === wanted ? 300 : 0)
+                const s = VideoPrefs.score((h.name || "") + " " + (v.title || "") + " " + (v.filename || ""), v.preferred) + (wanted && h.name === wanted ? 300 : 0)
+                    + carryScore(h, v)
                 if (s > topScore) {
                     top = { video: v, hoster: h.name || "" }
                     topScore = s
@@ -336,9 +344,44 @@ Rectangle {
         }
         return top
     }
+    // The release this title was watched from last: the next episode plays
+    // from the same one when the source has it (an add-on's binge group, and
+    // its file named for the next episode), else from the same server.
+    // Kept two weeks, once a video has played for half a minute.
+    property var carry: null
+    property bool carrySaved: false
+    function loadCarry() {
+        const saved = series.id ? Library.seriesSettings(series.id).lastStream : null
+        carry = saved && Date.now() - (saved.at || 0) < 14 * 86400000 ? saved : null
+        carrySaved = false
+    }
+    function nextFilename(name, number) {
+        return (name || "").replace(/([Ss]\d{1,2}[ ._-]?[Ee])(\d{1,3})/, (m, lead, n) => lead + String(number).padStart(n.length, "0"))
+    }
+    function carryScore(h, v) {
+        if (!carry) return 0
+        let s = 0
+        if (carry.bingeGroup && v.bingeGroup === carry.bingeGroup) {
+            s += 1000
+            const want = String(carry.episode) === String(episode.number) ? carry.filename : nextFilename(carry.filename, episode.number)
+            if (want && v.filename && v.filename.toLowerCase() === want.toLowerCase()) s += 1000
+        }
+        if (carry.hoster && (h.name || "") === carry.hoster) s += 400
+        return s
+    }
+    function saveCarry() {
+        if (carrySaved || !series.id || App.settings.incognito || !currentId) return
+        const playing = streams.find(s => s.id === currentId)
+        if (!playing || playing.type !== "video") return
+        carrySaved = true
+        Library.setSeriesSetting(series.id, "lastStream", { hoster: playing.hoster || "", bingeGroup: playing.video.bingeGroup || "",
+                                                            filename: playing.video.filename || "", episode: episode.number ?? "", at: Date.now() })
+    }
+    onPositionChanged: if (position > 30 && !carrySaved) saveCarry()
+
     function applyVideos(result, done) {
         videoState = result
-        if (currentId || pickedHosterTask) return
+        if (currentId || pickedHosterTask || VideoPrefs.pickMyself) return
         const wanted = App.settings.animeHoster || ""
         const h = wanted ? result.hosters.findIndex(x => x.name === wanted) : -1
         if (h >= 0 && result.hosters[h].state === "loading" && !done) return
@@ -353,7 +396,7 @@ Rectangle {
     }
     Timer {
         id: pickGrace
-        interval: 4000
+        interval: Math.max(1, VideoPrefs.waitSeconds) * 1000
         onTriggered: if (!watch.currentId && !watch.pickedHosterTask) {
             const top = watch.rankVideos(watch.videoState)
             if (top) watch.playVideo(watch.streams.find(s => s.id === top.video.id))
@@ -441,7 +484,9 @@ Rectangle {
         const failed = Object.assign({}, failedIds)
         failed[currentId] = true
         failedIds = failed
-        const next = streams.find(s => s.type === "video" && !failedIds[s.id])
+        // The next best by the same ranking, else any video left.
+        const ranked = rankVideos(videoState)
+        const next = (ranked && streams.find(s => s.id === ranked.video.id)) || streams.find(s => s.type === "video" && !failedIds[s.id])
         currentId = ""
         currentUrl = ""
         if (next) {
@@ -605,6 +650,59 @@ Rectangle {
         function onFinished(result) { watch.applyVideos(result, true) }
     }
 
+    // Add-ons the reader lets hear it: started, paused, stopped.
+    property bool eventPlaying: false
+    property string eventEpisode: ""
+    property string eventSource: ""
+    function sendPlayerEvent(playing) {
+        const source = provider.source || ""
+        const url = (videoState && videoState.episodeUrl) || episode.url || ""
+        if (!source.startsWith("aniyomi:server-") || !url) return
+        if (eventEpisode !== url) {
+            stopPlayerEvent()
+            eventEpisode = url
+            eventSource = source
+        }
+        if (playing === eventPlaying) return
+        eventPlaying = playing
+        Anime.playerEvent(source, url, playing ? "start" : "pause", position, duration)
+    }
+    function stopPlayerEvent() {
+        if (eventEpisode && eventPlaying) Anime.playerEvent(eventSource, eventEpisode, "stop", position, duration)
+        eventEpisode = ""
+        eventPlaying = false
+    }
+
+    // Simkl hears started, paused and stopped (Trackers.scrobble).
+    property string scrobbled: ""
+    property int scrobbledNumber: 0
+    property bool scrobblePlaying: false
+    property real scrobblePercent: 0
+    property string scrobbleEnded: ""
+    function scrobble(status) {
+        if (App.settings.incognito || !series.id || !episode.key || duration <= 0) return
+        if (status === "Ended" && scrobbleEnded === episode.key) return
+        if (scrobbled !== episode.key) {
+            endScrobble()
+            scrobbled = episode.key
+            scrobbledNumber = Number(episode.number) || 1
+        }
+        scrobblePercent = Math.min(100, position / duration * 100)
+        if (status === "Ended") { endScrobble(); return }
+        const playing = status !== "Paused"
+        if (playing === scrobblePlaying) return
+        scrobblePlaying = playing
+        Trackers.scrobble(series.id, playing ? "start" : "pause", scrobblePercent, scrobbledNumber)
+    }
+    function endScrobble() {
+        if (scrobbled && (scrobblePlaying || scrobblePercent >= 80))
+            Trackers.scrobble(series.id, "stop", scrobblePercent >= 99 ? 100 : scrobblePercent, scrobbledNumber)
+        scrobbleEnded = scrobbled
+        scrobbled = ""
+        scrobblePlaying = false
+        scrobblePercent = 0
+    }
+
     property real lastSaved: 0
     function saveProgress(force) {
         if (!series.id || !episode.key || duration <= 0) return
@@ -624,6 +722,8 @@ Rectangle {
             duration = total
             if (media.anilistId)
                 skipTask = Anime.skipTimes(media.anilistId, episode.number, Math.round(total))
+            else if (showIds.imdb)
+                skipTask = Anime.showSkipTimes(showIds.imdb, film ? 0 : showSeason, Number(episode.number) || 1)
             // SCANCORE's player starts there by itself; web players are told.
             if (resumeAt > 5 && resumeAt < total - 30 && (nativeStream || seconds < resumeAt - 5)) {
                 if (!nativeStream) player.seek(resumeAt)
@@ -639,6 +739,8 @@ Rectangle {
         if (undoSkip.running && jumped && Math.abs(seconds - afterSkip) > 3) undoSkip.stop()
         position = seconds
         saveProgress(false)
+        sendPlayerEvent(status !== "Paused" && status !== "Ended")
+        scrobble(status)
         reportParty()
         if (skipsItself(activeSkip)) {
             // A manual seek or resume inside a marker is an explicit request to stay.
@@ -650,8 +752,10 @@ Rectangle {
         if ((status === "Ended" || (total > 0 && seconds >= total - 1)) && !ended) {
             ended = true
             saveProgress(true)
+            stopPlayerEvent()
             if (App.settings.autoNext !== false && hasNext) {
-                nextCountdown.start()
+                if (autoPlays >= 3) askContinue = true
+                else nextCountdown.start()
                 wake()
             }
         }
@@ -670,6 +774,13 @@ Rectangle {
         else Window.window.showFullScreen()
     }
 
+    // Episodes played on by themselves in a row; after three, the next
+    // waits for "Still watching?".
+    property int autoPlays: 0
+    property bool askContinue: false
+    readonly property bool nextOffered: nextCountdown.running || askContinue
+    readonly property string nextLabel: askContinue ? qsTr("Play next") : qsTr("Next in ") + Math.ceil(nextCountdown.remaining) + "s"
+    function cancelNext() { nextCountdown.stop(); askContinue = false }
     function wake() {
         idle = false
         idleTimer.restart()
@@ -778,6 +889,8 @@ Rectangle {
     function nextEpisode() {
         if (!hasNext) return
         nextCountdown.stop()
+        askContinue = false
+        autoPlays = 0
         movedOn = true
         saveProgress(true)
         movedOn = false
@@ -788,6 +901,7 @@ Rectangle {
     // keeps keys from reaching this page, so desktop keys are shortcuts. A
     // system web view keeps them from Qt altogether; its page passes them on.
     function pageKey(press) {
+        autoPlays = 0
         if (press.key === "Escape") leave()
         else if (Keymap.matchesWeb("player.next", press)) nextEpisode()
         else if (Keymap.matchesWeb("player.prev", press) && hasPrev) load(index - 1)
@@ -872,7 +986,7 @@ Rectangle {
         id: idleTimer
         interval: 2500
         onTriggered: {
-            if (barHover.hovered || sideHover.hovered || nextCountdown.running) restart()
+            if (barHover.hovered || sideHover.hovered || watch.nextOffered) restart()
             else watch.idle = true
         }
     }
@@ -938,7 +1052,7 @@ Rectangle {
                 function onTime(seconds, total, status) { watch.onPlayerTime(seconds, total, status) }
                 // NativePlayer's controls in use (web players' taps are theirs).
                 function onManuallySeeking() { undoSkip.stop(); manualSeek.restart() }
-                function onInteracted() { watch.wake() }
+                function onInteracted() { watch.autoPlays = 0; watch.wake() }
                 function onKey(press) { watch.pageKey(press) }
                 function onUnsupported() { watch.unsupported = true }
                 function onFailed(message) { watch.videoFailed(message, 0) }
@@ -1087,13 +1201,13 @@ Rectangle {
             color: "#141416"
             border.width: 1
             border.color: "#2a2a30"
-            visible: (!watch.phone || watch.immersed) && !watch.systemView && nextCountdown.running
+            visible: (!watch.phone || watch.immersed) && !watch.systemView && watch.nextOffered
             Column {
                 anchors.fill: parent
                 anchors.margins: 16
                 spacing: 10
                 Text {
-                    text: qsTr("Next episode in ") + Math.ceil(nextCountdown.remaining) + "s"
+                    text: watch.askContinue ? qsTr("Still watching?") : qsTr("Next episode in ") + Math.ceil(nextCountdown.remaining) + "s"
                     color: "white"
                     font.family: Theme.fontSans
                     font.pixelSize: Theme.textMd
@@ -1102,7 +1216,7 @@ Rectangle {
                 Row {
                     spacing: 8
                     ScButton { compact: true; variant: "primary"; text: qsTr("Play now"); onClicked: watch.nextEpisode() }
-                    ScButton { compact: true; text: qsTr("Cancel"); onClicked: nextCountdown.stop() }
+                    ScButton { compact: true; text: qsTr("Cancel"); onClicked: watch.cancelNext() }
                 }
             }
         }
@@ -1118,7 +1232,7 @@ Rectangle {
                 remaining -= 0.1
                 if (remaining <= 0) {
                     stop()
-                    if (watch.hasNext) watch.load(watch.index + 1)
+                    if (watch.hasNext) { watch.autoPlays++; watch.load(watch.index + 1) }
                 }
             }
         }
@@ -1198,17 +1312,17 @@ Rectangle {
             }
             ScButton {
                 id: nextNow
-                visible: nextCountdown.running
+                visible: watch.nextOffered
                 compact: true
                 variant: "primary"
-                text: qsTr("Next in ") + Math.ceil(nextCountdown.remaining) + "s"
+                text: watch.nextLabel
                 onClicked: watch.nextEpisode()
             }
             ScButton {
-                visible: nextCountdown.running
+                visible: watch.nextOffered
                 compact: true
                 text: qsTr("Cancel")
-                onClicked: nextCountdown.stop()
+                onClicked: watch.cancelNext()
             }
         }
         Row {
@@ -1542,7 +1656,7 @@ Rectangle {
             Row {
                 x: 16
                 spacing: 8
-                visible: (watch.showSkip) || nextCountdown.running
+                visible: (watch.showSkip) || watch.nextOffered
                 ScButton {
                     visible: watch.showSkip
                     variant: "primary"
@@ -1552,17 +1666,17 @@ Rectangle {
                     onClicked: watch.pressSkip()
                 }
                 ScButton {
-                    visible: nextCountdown.running
+                    visible: watch.nextOffered
                     variant: "primary"
                     compact: true
-                    text: qsTr("Next in ") + Math.ceil(nextCountdown.remaining) + "s"
+                    text: watch.nextLabel
                     onClicked: watch.nextEpisode()
                 }
                 ScButton {
-                    visible: nextCountdown.running
+                    visible: watch.nextOffered
                     compact: true
                     text: qsTr("Cancel")
-                    onClicked: nextCountdown.stop()
+                    onClicked: watch.cancelNext()
                 }
             }
             Rectangle { width: parent.width; height: 1; color: "#1d1d21" }
@@ -1652,10 +1766,10 @@ Rectangle {
                 onClicked: watch.pressSkip()
             }
             ScButton {
-                visible: !top.overVideo && nextCountdown.running
+                visible: !top.overVideo && watch.nextOffered
                 compact: true
                 variant: "primary"
-                text: qsTr("Next in ") + Math.ceil(nextCountdown.remaining) + "s"
+                text: watch.nextLabel
                 onClicked: watch.nextEpisode()
             }
             IconButton {
@@ -1703,8 +1817,8 @@ Rectangle {
         id: strip
         overVideo: false
         width: watch.width
-        visible: watch.immersed && watch.systemView && (watch.chromeShown || watch.showSkip || nextCountdown.running)
-        enabled: watch.chromeSettled || watch.showSkip || nextCountdown.running
+        visible: watch.immersed && watch.systemView && (watch.chromeShown || watch.showSkip || watch.nextOffered)
+        enabled: watch.chromeSettled || watch.showSkip || watch.nextOffered
     }
 
     PlayerPanel {

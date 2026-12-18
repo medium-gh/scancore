@@ -56,8 +56,11 @@ QString coverFile(const QVariantMap &entry, const QString &dir, int index) {
 QString detailOf(const QVariantMap &entry) {
     const bool anime = entry.value(QStringLiteral("media")).toString() == QLatin1String("anime");
     const auto number = entry.value(QStringLiteral("unitNumber")).toString();
+    const bool film = entry.value(QStringLiteral("extra")).toMap().value(QStringLiteral("mediaKind")).toString() == QLatin1String("movie");
     QString detail;
-    if (!number.isEmpty() && number != QLatin1String("0"))
+    if (film)
+        detail = QCoreApplication::translate("HomeWidget", "Film");
+    else if (!number.isEmpty() && number != QLatin1String("0"))
         detail = (anime ? QCoreApplication::translate("HomeWidget", "Episode %1") : QCoreApplication::translate("HomeWidget", "Chapter %1")).arg(number);
     else
         detail = entry.value(QStringLiteral("unitTitle")).toString();

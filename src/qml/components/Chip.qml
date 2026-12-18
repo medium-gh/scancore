@@ -6,6 +6,9 @@ import Scancore
 AbstractButton {
     id: chip
     property bool selected: checked
+    // A filter turned around ("not downloaded"): outlined in the accent,
+    // struck through.
+    property bool excluded: false
     property string iconName
     property string detail
     // After the label, as a menu's chevron.
@@ -22,13 +25,14 @@ AbstractButton {
     font.weight: Font.Medium
     opacity: enabled ? 1 : 0.45
 
-    readonly property bool glassy: Theme.glass && !selected
+    readonly property bool glassy: Theme.glass && !selected && !excluded
     background: Rectangle {
         radius: Theme.pill(height)
         // Glass: chips are glass (the chosen one keeps the accent).
-        color: chip.glassy ? "transparent" : chip.selected ? Theme.accent : chip.hovered ? Theme.surface3 : Theme.surface2
-        border.width: chip.selected || chip.glassy ? 0 : 1
-        border.color: Theme.border
+        color: chip.glassy ? "transparent" : chip.selected ? Theme.accent : chip.excluded ? Theme.alpha(Theme.accent, 0.14)
+            : chip.hovered ? Theme.surface3 : Theme.surface2
+        border.width: chip.excluded ? 1.5 : chip.selected || chip.glassy ? 0 : 1
+        border.color: chip.excluded ? Theme.accent : Theme.border
         scale: chip.pressed && !chip.glassy ? 0.96 : 1
         GlassControl { visible: chip.glassy; radius: parent.radius; pressed: chip.pressed; hovered: chip.hovered }
         Behavior on color { ColorAnimation { duration: Motion.fast } }
@@ -55,13 +59,16 @@ AbstractButton {
                 visible: chip.iconName.length > 0
                 name: chip.iconName
                 size: 14
-                color: chip.selected ? Theme.accentInk : Theme.textMuted
+                color: chip.selected ? Theme.accentInk : chip.excluded ? Theme.accent : Theme.textMuted
                 anchors.verticalCenter: parent.verticalCenter
             }
             Text {
                 text: chip.text
-                font: chip.font
-                color: chip.selected ? Theme.accentInk : Theme.text
+                font.family: chip.font.family
+                font.pixelSize: chip.font.pixelSize
+                font.weight: chip.font.weight
+                font.strikeout: chip.excluded
+                color: chip.selected ? Theme.accentInk : chip.excluded ? Theme.accent : Theme.text
                 anchors.verticalCenter: parent.verticalCenter
             }
             Text {

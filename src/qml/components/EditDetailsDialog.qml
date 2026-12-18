@@ -46,7 +46,9 @@ Dialog {
     }
 
     parent: Overlay.overlay
-    anchors.centerIn: parent
+    // Centred; with the keyboard up, only as much higher as keeps it clear.
+    x: Math.round(((parent ? parent.width : 0) - width) / 2)
+    y: Keyboard.dialogY(parent, height)
     width: Math.min(560, (parent ? parent.width : 560) - 32)
     height: Math.min(implicitHeight, (parent ? parent.height : 800) - 48)
     modal: true
@@ -82,7 +84,7 @@ Dialog {
             }
             Text {
                 width: parent.width
-                text: qsTr("Leave a field empty to keep the source's. Your changes sync to your other devices.")
+                text: qsTr("Empty fields keep the source's.")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm

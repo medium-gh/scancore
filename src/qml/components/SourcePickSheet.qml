@@ -50,7 +50,9 @@ Dialog {
     readonly property bool anyPinned: sources.some(s => s.pinned)
 
     parent: Overlay.overlay
-    anchors.centerIn: parent
+    // Centred; with the keyboard up, only as much higher as keeps it clear.
+    x: Math.round(((parent ? parent.width : 0) - width) / 2)
+    y: Keyboard.dialogY(parent, height)
     width: Math.min(520, (parent ? parent.width : 520) - (Theme.compact ? 16 : 32))
     height: Math.min(Theme.compact ? 10000 : 640, (parent ? parent.height : 700) - (Theme.compact ? 24 : 64))
     modal: true

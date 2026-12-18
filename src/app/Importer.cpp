@@ -5,6 +5,7 @@
 #include "Downloads.h"
 #include "Library.h"
 #include "Novels.h"
+#include "TrackerCommon.h"
 #include "Trackers.h"
 #include "core/Backups.h"
 #include "core/Database.h"
@@ -52,6 +53,7 @@ QVariantMap toMap(const Item &item) {
     QVariantMap map{{"title", item.title()}, {"titles", item.titles},       {"media", item.media},     {"cover", item.cover},
                     {"category", item.category}, {"source", item.sourceName}, {"anilistId", item.anilistId}, {"malId", item.malId},
                     {"comick", item.comickHid},
+                    {"trackers", item.trackerIds},
                     {"numbers", numbers},        {"count", item.count},       {"read", item.numbers.isEmpty() ? item.count : int(item.numbers.size())}};
     // The extension it came from and its address there, so installing that
     // extension later brings it in where it was, with what was done.
@@ -76,6 +78,7 @@ Item fromMap(const QVariantMap &map) {
     item.anilistId = map.value("anilistId").toInt();
     item.malId = map.value("malId").toInt();
     item.comickHid = map.value("comick").toString();
+    item.trackerIds = map.value("trackers").toMap();
     for (const auto &n : map.value("numbers").toList())
         item.numbers.append(n.toDouble());
     item.count = map.value("count").toInt();
@@ -1352,6 +1355,38 @@ Task *Importer::importComick() {
                 if (!item.anime.isEmpty())
                     storeAnime(item, outcome);
             }
+        }
+        return summary(outcome);
+    }));
+}
+
+Task *Importer::importMangaBaka() {
+    return finish(Task::run([]() -> QVariant {
+        const auto entries = tracking::mangabakaLibrary();
+        if (entries.isEmpty())
+            throw Error(QStringLiteral("Your MangaBaka library is empty."));
+        Tally outcome;
+        static const QHash<QString, QString> categories{
+            {QStringLiteral("reading"), QStringLiteral("reading")},     {QStringLiteral("rereading"), QStringLiteral("reading")},
+            {QStringLiteral("completed"), QStringLiteral("completed")}, {QStringLiteral("paused"), QStringLiteral("paused")},
+            {QStringLiteral("dropped"), QStringLiteral("dropped")},     {QStringLiteral("plan_to_read"), QStringLiteral("planned")},
+            {QStringLiteral("considering"), QStringLiteral("planned")}};
+        for (const auto &value : entries) {
+            const auto entry = value.toMap();
+            Item item;
+            item.media = entry.value("media").toString();
+            item.titles = entry.value("titles").toStringList();
+            if (item.titles.isEmpty())
+                item.titles = {entry.value("title").toString()};
+            item.cover = entry.value("cover").toString();
+            item.category = categories.value(entry.value("state").toString(), QStringLiteral("reading"));
+            item.count = entry.value("progress").toInt();
+            item.anilistId = entry.value("anilist").toInt();
+            item.malId = entry.value("mal").toInt();
+            item.trackerIds.insert(QStringLiteral("mangabaka"), entry.value("id").toInt());
+            item.updatedAt = QDateTime::fromString(entry.value("updatedAt").toString(), Qt::ISODateWithMs).toSecsSinceEpoch();
+            // Found on a source by title, as with Comick.
+            outcome.unmatched.append(item);
         }
         return summary(outcome);
     }));

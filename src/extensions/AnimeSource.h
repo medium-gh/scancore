@@ -96,6 +96,14 @@ public:
     QString unwrap(const QString &url) const;
     // One of the reader's own servers, not an extension.
     virtual bool isServer() const { return false; }
+    // The title straight from its ids, for sources that know them (add-ons,
+    // Jellyfin): `ids` {imdb, tmdb, tvdb, kitsu, mal, anilist, title,
+    // episodes}, `kind` "anime", "series" or "movie", `season` (TV, 1 up;
+    // 0 for the whole show). Its link, wrapped, or empty. Blocking.
+    virtual QString byIds(const QJsonObject &ids, const QString &kind, int season) {
+        Q_UNUSED(ids) Q_UNUSED(kind) Q_UNUSED(season)
+        return {};
+    }
 
 protected:
     // One host call: method and params as above, the answer as JSON.

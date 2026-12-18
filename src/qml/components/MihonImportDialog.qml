@@ -311,8 +311,8 @@ Dialog {
                     Text {
                         width: parent.width
                         text: folderPicker.linking ? qsTr("Looking through the folder…")
-                            : folderPicker.linked ? qsTr("Read from its folder after the import, offline and with your progress. Nothing is copied.")
-                            : qsTr("Choose its storage folder (More → Settings → Data and storage) to read them here offline. Nothing is copied.")
+                            : folderPicker.linked ? qsTr("Read from its folder offline.")
+                            : qsTr("Choose its storage folder to read offline.")
                         color: Theme.textFaint
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textXs
@@ -333,7 +333,7 @@ Dialog {
             Text {
                 width: parent.width
                 visible: dialog.preview !== null && dialog.preview.unknownSources > 0
-                text: qsTr("%1 series come from extensions none of these repositories has; they wait below to be found by title.")
+                text: qsTr("%1 series wait below to be found.")
                       .arg(dialog.preview ? dialog.preview.unknownSources : 0)
                 color: Theme.textMuted
                 font.family: Theme.fontSans

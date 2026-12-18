@@ -134,6 +134,13 @@ QJsonValue musicCall(const ext::SourceEntry &e, const QString &method, const QJs
         params.insert(QStringLiteral("page"), args.at(1));
     } else if (method == QLatin1String("popularSongs")) {
         params.insert(QStringLiteral("page"), args.at(0));
+    } else if (method == QLatin1String("musicHome")) {
+        if (args.at(0).isString())
+            params.insert(QStringLiteral("tab"), args.at(0));
+    } else if (method == QLatin1String("musicOpen")) {
+        params.insert(QStringLiteral("item"), args.at(0));
+        if (args.at(1).isString())
+            params.insert(QStringLiteral("tab"), args.at(1));
     } else {
         params.insert(QStringLiteral("song"), args.at(0));
     }
@@ -484,6 +491,118 @@ Task *Music::searchSource(const QString &key, const QString &query) {
 
 Task *Music::popularSource(const QString &key) {
     return Task::run([key]() -> QVariant { return pluginSongs(key, QStringLiteral("popularSongs"), {1}); });
+}
+
+// Music app mode -----------------------------------------------------------
+
+namespace {
+// An item of a shelf: a song (kind "song", or none), or an album, artist,
+// playlist, radio or category that opens.
+QVariantMap appItem(const QString &key, const QString &name, const QJsonObject &o) {
+    const auto kind = o.value("kind").toString();
+    if (kind.isEmpty() || kind == QLatin1String("song")) {
+        auto song = Music::songOfPlugin(key, name, o);
+        song.insert("kind", QStringLiteral("song"));
+        return song;
+    }
+    return {{"kind", kind},
+            {"id", key + QLatin1Char('|') + kind + QLatin1Char('|') + o.value("id").toVariant().toString()},
+            {"title", o.value("title").toString()},
+            {"subtitle", o.value("subtitle").toString()},
+            {"cover", o.value("cover").toString()},
+            {"color", o.value("color").toString()},
+            {"source", key},
+            {"sourceName", name},
+            {"raw", o.toVariantMap()}};
+}
+
+QVariantList appShelves(const QString &key, const QString &name, const QJsonArray &shelves) {
+    QVariantList out;
+    for (const auto &value : shelves) {
+        const auto s = value.toObject();
+        QVariantList items;
+        for (const auto &i : s.value("items").toArray()) {
+            const auto o = i.toObject();
+            if (o.value("title").toString().isEmpty())
+                continue;
+            items.append(appItem(key, name, o));
+        }
+        if (items.isEmpty())
+            continue;
+        const auto kind = s.value("kind").toString();
+        out.append(QVariantMap{{"title", s.value("title").toString()},
+                               {"subtitle", s.value("subtitle").toString()},
+                               {"kind", kind == QLatin1String("songs") || kind == QLatin1String("categories") ? kind : QStringLiteral("items")},
+                               {"items", items}});
+    }
+    return out;
+}
+
+// One app mode call; a source without it answers {unsupported: true}.
+QVariant appCall(const QString &key, const QString &method, const QJsonArray &args) {
+    const auto plugin = requireSource(key);
+    const auto name = sourceName(key);
+    QJsonValue result;
+    try {
+        result = musicCall(plugin, method, args, 30000);
+    } catch (const Error &e) {
+        if (e.message().contains(QLatin1String("cannot do that")))
+            return QVariantMap{{"unsupported", true}};
+        ext::Manager::recordSourceResult(key, e.message());
+        throw;
+    }
+    ext::Manager::recordSourceResult(key, {});
+    if (method == QLatin1String("musicRadio")) {
+        QVariantList songs;
+        for (const auto &value : result.toArray()) {
+            const auto o = value.toObject();
+            if (!o.value("id").toVariant().toString().isEmpty() && !o.value("title").toString().isEmpty())
+                songs.append(Music::songOfPlugin(key, name, o));
+        }
+        return songs;
+    }
+    const auto o = result.toObject();
+    QVariantList tabs;
+    for (const auto &t : o.value("tabs").toArray())
+        tabs.append(QVariantMap{{"id", t.toObject().value("id").toVariant().toString()}, {"title", t.toObject().value("title").toString()}});
+    QVariantList songs;
+    for (const auto &value : o.value("songs").toArray()) {
+        const auto s = value.toObject();
+        if (!s.value("id").toVariant().toString().isEmpty() && !s.value("title").toString().isEmpty())
+            songs.append(Music::songOfPlugin(key, name, s));
+    }
+    return QVariantMap{{"tabs", tabs},
+                       {"tab", o.value("tab").toVariant().toString()},
+                       {"kind", o.value("kind").toString()},
+                       {"title", o.value("title").toString()},
+                       {"subtitle", o.value("subtitle").toString()},
+                       {"description", o.value("description").toString()},
+                       {"cover", o.value("cover").toString()},
+                       {"background", o.value("background").toString()},
+                       {"radio", o.value("radio").toBool()},
+                       {"songs", songs},
+                       {"shelves", appShelves(key, name, o.value("shelves").toArray())}};
+}
+} // namespace
+
+Task *Music::appHome(const QString &key, const QString &tab) {
+    return Task::run([key, tab]() -> QVariant {
+        return appCall(key, QStringLiteral("musicHome"), {tab.isEmpty() ? QJsonValue() : QJsonValue(tab)});
+    });
+}
+
+Task *Music::appOpen(const QVariantMap &item, const QString &tab) {
+    const auto key = item.value("source").toString();
+    const auto raw = QJsonObject::fromVariantMap(item.value("raw").toMap());
+    return Task::run([key, raw, tab]() -> QVariant {
+        return appCall(key, QStringLiteral("musicOpen"), {raw, tab.isEmpty() ? QJsonValue() : QJsonValue(tab)});
+    });
+}
+
+Task *Music::appRadio(const QVariantMap &song) {
+    const auto key = song.value("source").toString();
+    const auto raw = QJsonObject::fromVariantMap(song.value("raw").toMap());
+    return Task::run([key, raw]() -> QVariant { return appCall(key, QStringLiteral("musicRadio"), {raw}); });
 }
 
 Task *Music::streamOf(const QVariantMap &song) {

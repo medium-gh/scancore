@@ -18,7 +18,7 @@ Dialog {
     readonly property var matches: task && task.ok ? task.result.matches
         : task?.loading && task.partial ? task.partial.matches || [] : []
     readonly property var seasons: seasonsTask && seasonsTask.ok ? seasonsTask.result.seasons : []
-    readonly property var current: Anime.provider(media.anilistId || 0)
+    readonly property var current: media.anilistId ? Anime.provider(media.anilistId) : ({})
     // The extensions looked in: ticked chips, none = all (starts from
     // Settings → Anime).
     property var ticked: []
@@ -80,7 +80,7 @@ Dialog {
             return
         }
         const provider = match.source ? { source: match.source, url: match.url, title: match.title, sourceLabel: match.sourceLabel } : {}
-        Anime.setProvider(media.anilistId || 0, provider)
+        if (media.anilistId) Anime.setProvider(media.anilistId, provider)
         picked = true
         close()
         chosen(provider)
@@ -88,8 +88,10 @@ Dialog {
 
     function decide(result) {
         if (!quiet) return
+        // Found by its ids: exact, so it plays without asking.
+        const exact = result.matches.filter(m => m.byId)
         const preferred = result.matches.filter(m => m.preferred)
-        const only = preferred.length === 1 ? preferred[0] : result.matches.length === 1 ? result.matches[0] : null
+        const only = exact.length === 1 ? exact[0] : preferred.length === 1 ? preferred[0] : result.matches.length === 1 ? result.matches[0] : null
         if (only) choose(only)
         else if (!visible) open()
     }

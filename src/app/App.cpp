@@ -32,6 +32,7 @@
 #include <QJSValue>
 #include <QRegularExpression>
 #include <QSet>
+#include <QTimer>
 
 #include <algorithm>
 #include <QUrlQuery>
@@ -232,6 +233,9 @@ const QVariantMap kDefaults{
     // The screen stays on while a reader is open.
     {"readerKeepAwake", true},
     {"librarySort", "updates"},
+    // Library filters: "" (off), "only" or "not".
+    {"libraryDownloaded", ""},
+    {"libraryUnread", ""},
     // The list a series goes on when it is added to the library.
     {"newSeriesList", "reading"},
     {"comickCatalog", true},
@@ -347,15 +351,37 @@ App::App(QObject *parent) : QObject(parent) {
     // keyboard callback (see keyboardVisible).
     if (!g_windowless)
         if (auto *im = QGuiApplication::inputMethod()) {
-            const auto follow = [this, im] {
+#ifdef Q_OS_ANDROID
+            // The window neither pans nor resizes for the keyboard, so Qt does
+            // not measure it: asked of the system while it is up (it slides in,
+            // and changes height for emoji or a clipboard strip).
+            auto *measure = new QTimer(this);
+            measure->setInterval(50);
+#endif
+            const auto follow = [this, im
+#ifdef Q_OS_ANDROID
+                                 , measure
+#endif
+            ] {
                 const bool visible = im->isVisible();
+#ifdef Q_OS_ANDROID
+                const auto rect = visible ? platform::keyboardRect() : QRectF();
+                if (visible && !measure->isActive())
+                    measure->start();
+                else if (!visible && rect.isEmpty())
+                    measure->stop();
+#else
                 const auto rect = im->keyboardRectangle();
+#endif
                 if (visible == m_keyboardVisible && rect == m_keyboardRect)
                     return;
                 m_keyboardVisible = visible;
                 m_keyboardRect = rect;
                 emit keyboardChanged();
             };
+#ifdef Q_OS_ANDROID
+            connect(measure, &QTimer::timeout, this, follow);
+#endif
             connect(im, &QInputMethod::visibleChanged, this, follow, Qt::QueuedConnection);
             connect(im, &QInputMethod::keyboardRectangleChanged, this, follow, Qt::QueuedConnection);
         }

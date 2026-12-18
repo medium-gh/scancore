@@ -173,8 +173,7 @@ SettingsPane {
             Text {
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: qsTr("The SCANCORE sync server keeps your account, library, progress and activity on a computer, NAS or server of your own. ")
-                    + qsTr("Start it with one Docker command (see How to set it up), then enter its address and sign in here.")
+                text: qsTr("Run your own sync server, then sign in here.")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
@@ -338,8 +337,7 @@ SettingsPane {
             Text {
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: qsTr("Keep a SCANCORE folder on any WebDAV server, such as Nextcloud, ownCloud, Synology or Koofr. ")
-                    + qsTr("Every device you connect to it syncs with the others, no account needed.")
+                text: qsTr("Sync through any WebDAV server.")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
@@ -412,8 +410,7 @@ SettingsPane {
             Text {
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: qsTr("Choose a folder that Syncthing, Dropbox, OneDrive, iCloud Drive or Nextcloud keeps the same on your computers. ")
-                    + qsTr("SCANCORE keeps a small file for each device in it and reads the others'.")
+                text: qsTr("Sync through a shared folder.")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm

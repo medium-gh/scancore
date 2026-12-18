@@ -302,7 +302,7 @@ Column {
             Text {
                 width: parent.width
                 text: form.mode === "sent"
-                    ? qsTr("If an account uses %1, we sent it a 6-digit code. Enter it here, or open the link in the same email on any device.")
+                    ? qsTr("Check %1 for a 6-digit code.")
                         .arg("<b>" + email.text.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</b>")
                     : form.mode === "verify"
                     ? qsTr("We sent a 6-digit code to %1. Enter it to create your account.")
@@ -311,7 +311,7 @@ Column {
                     ? qsTr("Sign in on the page that opened. Go on only if it shows these letters:")
                     : form.mode === "newpass" ? qsTr("Use at least 8 characters. Every device signs out once it's saved.")
                     : form.mode === "done" ? qsTr("Your new password is set, and every device was signed out. Sign in with it now.")
-                    : qsTr("Enter the email on your account. We'll send a code to enter here, and a link that works on any device.")
+                    : qsTr("We'll email you a code.")
                 textFormat: Text.StyledText
                 color: Theme.textMuted
                 font.family: Theme.fontSans
@@ -600,7 +600,7 @@ Column {
                 Text {
                     width: parent.width - 19
                     wrapMode: Text.Wrap
-                    text: qsTr("Passwords found in known data breaches are refused. The check is private: your password is never shared.")
+                    text: qsTr("Breached passwords are refused.")
                     color: Theme.textFaint
                     font.family: Theme.fontSans
                     font.pixelSize: Theme.textXs
@@ -723,7 +723,7 @@ Column {
                 wrapMode: Text.Wrap
                 text: form.mode === "verify"
                     ? qsTr("The code expires in 15 minutes. Nothing there? Look in spam, or send it again.")
-                    : qsTr("The code works once and expires in 30 minutes. Nothing there? Look in spam, or send it again.")
+                    : qsTr("Expires in 30 minutes. Check spam.")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm

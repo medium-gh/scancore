@@ -16,6 +16,10 @@ AbstractButton {
     readonly property bool isCurrent: MusicQueue.current !== null && MusicQueue.current.id === song.id
     signal played()
     property var extraActions: []
+    // Where it is from, as a dot and a name after the artists (lists that
+    // mix sources).
+    property color sourceColor: "transparent"
+    property string sourceName: ""
 
     implicitHeight: 64
     // A finger leaves "hovered" set after it lifts.
@@ -43,7 +47,9 @@ AbstractButton {
                 : Music.isSaved(row.song.id)
                 ? { text: qsTr("Remove from library"), icon: "heart", run: () => Music.setSaved(row.song, false) }
                 : { text: qsTr("Save to library"), icon: "heart", run: () => { Music.setSaved(row.song, true); Router.toast(qsTr("Saved to your library"), "success") } },
-            track.source === ":soundcloud" ? null : { text: qsTr("Watch the video"), icon: "tv", enabled: !!track.video, run: () => Router.openNowPlaying(track, true) }
+            track.source === ":soundcloud" ? null : { text: qsTr("Watch the video"), icon: "tv", enabled: !!track.video, run: () => Router.openNowPlaying(track, true) },
+            MusicQueue.appSources[track.source] ? { text: qsTr("Start radio"), icon: "radio", run: () => { MusicQueue.playList([track], 0); MusicQueue.radioFrom(track, true) } } : null,
+            { text: qsTr("Play from another source"), icon: "arrow-right-left", run: () => { MusicQueue.askFrom = true; Router.openNowPlaying(track) } }
         ], lists))
     }
     ActionMenu { id: menu }
@@ -132,9 +138,18 @@ AbstractButton {
                 font.weight: Theme.retro ? Font.Normal : Font.DemiBold
                 elide: Text.ElideRight
             }
-            Text {
+            Row {
                 width: parent.width
-                text: [(row.song.artists || []).join(", "),
+                spacing: 6
+                Rectangle {
+                    visible: row.sourceName.length > 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 6; height: 6; radius: 3
+                    color: row.sourceColor
+                }
+            Text {
+                width: parent.width - (row.sourceName.length > 0 ? 12 : 0)
+                text: [row.sourceName, (row.song.artists || []).join(", "),
                        row.showAnime ? row.song.anime || row.song.album : "",
                        (row.song.label || "") + (row.song.episodes ? " · " + qsTr("Episodes %1").arg(row.song.episodes) : ""),
                        row.song.local && row.song.duration > 0 ? Math.floor(row.song.duration / 60) + ":" + String(Math.floor(row.song.duration % 60)).padStart(2, "0") : ""].filter(s => s).join(" · ")
@@ -142,6 +157,7 @@ AbstractButton {
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
                 elide: Text.ElideRight
+            }
             }
         }
         IconButton {

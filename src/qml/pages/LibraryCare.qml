@@ -294,7 +294,7 @@ Item {
                         x: Theme.gutter
                         width: column.width - 2 * Theme.gutter
                         wrapMode: Text.Wrap
-                        text: qsTr("Their sources answer but have had no new chapter for months. Another source may be further ahead.")
+                        text: qsTr("No new chapters for months. Another source may be ahead.")
                         color: Theme.textMuted
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textSm
@@ -335,7 +335,7 @@ Item {
                         x: Theme.gutter
                         width: column.width - 2 * Theme.gutter
                         wrapMode: Text.Wrap
-                        text: qsTr("The same series on more than one source. Merging keeps one with everything you read in either, and remembers the other source to move back to.")
+                        text: qsTr("The same series on several sources. Merge keeps all progress.")
                         color: Theme.textMuted
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textSm

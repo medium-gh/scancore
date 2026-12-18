@@ -2,6 +2,7 @@
 
 #include "core/Task.h"
 
+#include <QJsonObject>
 #include <QObject>
 #include <QQmlEngine>
 
@@ -39,6 +40,9 @@ public:
     // How many episodes of these anime have aired, by AniList (worker
     // threads): {id: episodes}; those AniList did not answer for are left out.
     static QHash<int, int> airedEpisodes(const QList<int> &ids);
+    // An AniList anime's ids elsewhere (ani.zip): {anilist, mal, kitsu, imdb,
+    // tmdb, tvdb, tvdbSeason, episodes}. Blocking; cached.
+    static QJsonObject idsOf(int anilistId);
 
     bool webPlayerAvailable() const;
     bool nativePlayerAvailable() const;
@@ -62,6 +66,8 @@ public:
     Q_INVOKABLE sc::Task *recommendations(int anilistId);
     Q_INVOKABLE sc::Task *schedule(qint64 start, qint64 end);
     Q_INVOKABLE sc::Task *skipTimes(int anilistId, int episode, int duration);
+    // A show's episode or a film by its IMDb id (IntroDB), in skipTimes' form.
+    Q_INVOKABLE sc::Task *showSkipTimes(const QString &imdbId, int season, int episode);
 
     // Library series map for an AniList media map.
     Q_INVOKABLE QVariantMap seriesFor(const QVariantMap &media) const;
@@ -71,6 +77,8 @@ public:
     // enabled, disabledReason, nsfw, language, languageName, base,
     // browseLatest, canBrowse, extension}]
     Q_INVOKABLE QVariantList sources() const;
+    // What a saved show's cover is fetched with: its extension, when it has one.
+    Q_INVOKABLE QString imageReferer(const QString &source) const;
     Q_INVOKABLE QString sourceLabel(const QString &key) const;
     // One source a page at a time ("popular", "latest" or "search"):
     // {items: [{id, media, source, sourceUrl, sourceLabel, title, cover,
@@ -109,6 +117,10 @@ public:
     // AniSkip's form.
     Q_INVOKABLE sc::Task *videos(const QString &source, const QString &episodeUrl, const QString &animeUrl = QString(),
                                  double number = -1);
+    // "start", "pause" or "stop" for an add-on the reader lets hear it
+    // (addons::playerEvent); in the background, nothing for other sources.
+    Q_INVOKABLE void playerEvent(const QString &source, const QString &episodeUrl, const QString &action, double seconds,
+                                 double duration);
     // A lazy hoster's videos: [video]
     Q_INVOKABLE sc::Task *hosterVideos(const QString &source, const QString &hosterId);
     // A video's final address, for the one about to play: video

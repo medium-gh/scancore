@@ -182,7 +182,13 @@ void ExtensionSource::installImageWriter() {
         auto source = std::dynamic_pointer_cast<ExtensionSource>(comics::Registry::byKey(key));
         if (!source)
             throw Error(QStringLiteral("The extension for this page is not installed."), 404);
-        source->fetchImage(page, path);
+        try {
+            source->fetchImage(page, path);
+        } catch (const Error &e) {
+            // The reader only says the page did not load: why is kept here.
+            qWarning() << "Page image failed:" << source->label() << e.status() << e.message();
+            throw;
+        }
     });
     // A cover (any plain image link) through the source's own client, for
     // comic and anime sources alike.

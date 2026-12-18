@@ -30,7 +30,6 @@ SettingsPane {
         SettingRow {
             iconName: "book-open"
             title: qsTr("Comic page preloading")
-            description: qsTr("Use less memory or keep more pages ready for fast turns. Next-chapter images wait on metered connections.")
             Segmented {
                 options: [{ value: "low", label: qsTr("Low") }, { value: "balanced", label: qsTr("Balanced") },
                           { value: "high", label: qsTr("High") }]
@@ -41,7 +40,6 @@ SettingsPane {
         SettingRow {
             iconName: "list"
             title: qsTr("Show chapters")
-            description: qsTr("On a comic's or novel's page: every chapter in one list, or ten at a time with page numbers.")
             Segmented {
                 options: [{ value: "list", label: qsTr("One list") }, { value: "pages", label: qsTr("Pages of 10") }]
                 value: App.settings.chapterList || "list"
@@ -51,7 +49,6 @@ SettingsPane {
         SettingRow {
             iconName: "layout-grid"
             title: qsTr("Chapter layout")
-            description: qsTr("Rows, or a grid of two or more for short titles such as volumes. Each series can have its own from the grid button above its chapters.")
             Segmented {
                 options: [{ value: "list", label: qsTr("Rows") }, { value: "grid", label: qsTr("Grid") }]
                 value: App.settings.chapterLayout || "list"
@@ -61,21 +58,18 @@ SettingsPane {
         SettingRow {
             iconName: "sun"
             title: qsTr("Keep the screen on while reading")
-            description: qsTr("The screen does not dim or lock while a reader is open. Videos always keep it on while they play.")
             Toggle { checked: App.settings.readerKeepAwake !== false; onToggled: App.setSetting("readerKeepAwake", checked) }
         }
         SettingRow {
             visible: App.platform === "android"
             iconName: "maximize"
             title: qsTr("Full screen while reading")
-            description: qsTr("The status and navigation bars hide with the reader's controls, so pages fill the screen, beside a punch hole too. Swipe from the edge to see them.")
             Toggle { checked: App.settings.readerHideBars !== false; onToggled: App.setSetting("readerHideBars", checked) }
         }
     }
 
     SettingsGroup {
         title: qsTr("Comic reader")
-        note: qsTr("While reading: M switches layout, Ctrl + scroll changes the strip width (or zooms a page), and F goes full screen. Each series can keep its own settings from the reader's settings button.")
 
         Flow {
             x: 12
@@ -130,22 +124,19 @@ SettingsPane {
         SettingRow {
             visible: !App.mobile
             title: qsTr("Two pages side by side")
-            description: qsTr("In the Pages layout, when the window is wider than it is tall. Covers and double-page spreads stay alone.")
+            description: qsTr("Landscape, Pages layout")
             Toggle { checked: App.settings.readerSpread === "double"; onToggled: App.setSetting("readerSpread", checked ? "double" : "single") }
         }
         SettingRow {
             title: qsTr("Trim page borders")
-            description: qsTr("Cuts the plain white or black margin around scanned pages in the Pages layout.")
             Toggle { checked: App.settings.readerCrop === true; onToggled: App.setSetting("readerCrop", checked) }
         }
         SettingRow {
             title: qsTr("Split wide pages")
-            description: qsTr("Shows a two-page spread as its two halves, one after the other, in the Pages layout.")
             Toggle { checked: App.settings.readerSplitWide === true; onToggled: App.setSetting("readerSplitWide", checked) }
         }
         SettingRow {
             title: qsTr("Tap zones")
-            description: qsTr("Where a tap turns the page back or forward, or shows the controls. The reader shows them when you change them.")
             Select {
                 model: [{ value: "sides", label: qsTr("Left and right") }, { value: "lshape", label: qsTr("L shape") },
                         { value: "kindle", label: qsTr("Kindle") }, { value: "edge", label: qsTr("Edges") }, { value: "off", label: qsTr("Off") }]
@@ -166,13 +157,12 @@ SettingsPane {
         SettingRow {
             visible: App.settings.readerTapZones !== "off"
             title: qsTr("Tap zones in the vertical strip")
-            description: qsTr("A tap scrolls a screen up or down instead of showing the controls.")
             Toggle { checked: App.settings.readerStripTaps === true; onToggled: App.setSetting("readerStripTaps", checked) }
         }
         SettingRow {
             iconName: "zoom-in"
             title: qsTr("Long press to zoom")
-            description: qsTr("Hold a finger or the mouse on the page to see it twice as big until you let go, for small dialogue and notes in the margins. When off, holding a page opens its menu: copy, save or share it.")
+            description: qsTr("Off: holding opens the page menu")
             Toggle { checked: App.settings.readerLongPressZoom !== false; onToggled: App.setSetting("readerLongPressZoom", checked) }
         }
         SettingRow {
@@ -188,19 +178,16 @@ SettingsPane {
         SettingRow {
             iconName: "maximize"
             title: qsTr("Double tap to zoom")
-            description: qsTr("On pages: a double tap in the middle zooms in, another zooms out.")
             Toggle { checked: App.settings.readerDoubleTapZoom !== false; onToggled: App.setSetting("readerDoubleTapZoom", checked) }
         }
         SettingRow {
             iconName: "zoom-out"
             title: qsTr("Zoom out in the vertical strip")
-            description: qsTr("Pinch below the screen's width to see more of the strip at once.")
             Toggle { checked: App.settings.readerZoomOut !== false; onToggled: App.setSetting("readerZoomOut", checked) }
         }
         SettingRow {
             visible: App.platform === "android"
             title: qsTr("Volume keys turn pages")
-            description: qsTr("Volume down goes forward, volume up back, while a comic is open.")
             Toggle { checked: App.settings.readerVolumeKeys === true; onToggled: App.setSetting("readerVolumeKeys", checked) }
         }
         SettingRow {
@@ -230,7 +217,6 @@ SettingsPane {
         }
         SettingRow {
             title: qsTr("Run on into the next chapter")
-            description: qsTr("The next chapter joins the strip as you near the end, so reading never stops for a button.")
             Toggle { checked: App.settings.readerContinuous !== false; onToggled: App.setSetting("readerContinuous", checked) }
         }
         SettingRow {
@@ -247,8 +233,8 @@ SettingsPane {
             iconName: "eye-off"
             title: qsTr("Hidden and erased pictures")
             description: PageFilter.count
-                ? qsTr("Hidden or partly erased wherever they show up. Show one whole again by picking it.")
-                : qsTr("A page's menu (long press or right click) hides a picture, such as an ad or a group's banner, in every chapter, or erases part of it.")
+                ? qsTr("Pick one to show it again.")
+                : qsTr("Hide ads from a page's menu.")
             ScButton {
                 visible: PageFilter.count > 0
                 compact: true
@@ -309,7 +295,6 @@ SettingsPane {
         { label: qsTr("Mint"), unread: "#1c2b25", read: "#34d399", current: "#ecfdf5" }]
     SettingsGroup {
         title: qsTr("Comic progress bar")
-        note: qsTr("How far through the chapter you are. Tap or drag along it in the reader to go to a page.")
         Item {
             width: parent.width
             height: barPicker.height + 28
@@ -593,7 +578,7 @@ SettingsPane {
     // Translating comic pages and novel chapters (Translator).
     SettingsGroup {
         title: qsTr("Translate")
-        note: Translator.pagesReady ? qsTr("Comic readers have Translate the pages in their top bar. Keys stay on this device and are only sent to their own service.")
+        note: Translator.pagesReady ? qsTr("Keys stay on this device")
                                     : Translator.hint
         SettingRow {
             iconName: "languages"
@@ -616,8 +601,8 @@ SettingsPane {
             title: App.mobile ? qsTr("Translate on this device") : qsTr("Translate on this computer")
             description: {
                 App.dependOn(OnDevice.revision)
-                return OnDevice.any() ? qsTr("Pages and chapters translated with nothing sent anywhere. Add or remove languages.")
-                                      : qsTr("Download a language once; pages and chapters are then translated with nothing sent anywhere.")
+                return OnDevice.any() ? qsTr("Offline. Add or remove languages.")
+                                      : qsTr("Download a language to translate offline.")
             }
             ScButton {
                 text: qsTr("Languages…")
@@ -628,7 +613,6 @@ SettingsPane {
         SettingRow {
             iconName: "book-open"
             title: qsTr("Translate novels in other languages")
-            description: qsTr("Chapters from a source in another language open translated. The reader's Translate button decides for each series.")
             Toggle { checked: App.settings.translateNovelsAuto === true; onToggled: App.setSetting("translateNovelsAuto", checked) }
         }
         SettingRow {
@@ -665,7 +649,7 @@ SettingsPane {
         SettingRow {
             iconName: "lock"
             title: qsTr("Google Cloud key")
-            description: qsTr("An API key with Cloud Translation and Cloud Vision turned on.")
+            description: qsTr("Translation and Vision APIs on")
             InlineField {
                 width: 220
                 echoMode: TextInput.PasswordEchoOnEdit
@@ -677,7 +661,7 @@ SettingsPane {
         SettingRow {
             iconName: "server"
             title: qsTr("Language model")
-            description: qsTr("Any OpenAI-compatible service: its address up to /v1 (a local Ollama is http://localhost:11434/v1), a model and a key if it needs one.")
+            description: qsTr("OpenAI-compatible, address up to /v1")
             wide: true
             Column {
                 spacing: 8
@@ -705,7 +689,7 @@ SettingsPane {
         SettingRow {
             iconName: "image"
             title: qsTr("Show the model the page")
-            description: qsTr("Sends the comic page's picture with its text, so the model can see who speaks. Needs a model that reads images; costs more.")
+            description: qsTr("Needs a vision model; costs more")
             Toggle { checked: App.settings.translateChatImage === true; onToggled: App.setSetting("translateChatImage", checked) }
         }
         SettingRow {
@@ -728,7 +712,7 @@ SettingsPane {
         SettingRow {
             visible: !Speech.available
             title: qsTr("No voices are installed on this device")
-            description: Piper.available ? qsTr("Download a neural voice below, or add one in the system's text-to-speech settings.")
+            description: Piper.available ? qsTr("Download one below")
                                          : qsTr("Add one in the system's text-to-speech settings.")
         }
         SettingRow {

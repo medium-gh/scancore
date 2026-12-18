@@ -63,6 +63,29 @@ QtObject {
     readonly property bool busy: resolving || AudioPlayer.loading
 
     function artistsOf(song) { return song ? (song.artists || []).join(", ") : "" }
+    // Where a song is from: "files", "anime", ":soundcloud" or an
+    // extension's key; its name and a colour that stays the same.
+    function sourceKey(song) {
+        if (!song) return ""
+        if (song.local) return "files"
+        if (song.source) return song.source
+        return String(song.id || "").startsWith("animethemes:") ? "anime" : "files"
+    }
+    function sourceName(song) {
+        const key = sourceKey(song)
+        return key === "files" ? qsTr("Your files") : key === "anime" ? qsTr("Anime") : key === ":soundcloud" ? "SoundCloud" : song.sourceName || key
+    }
+    function sourceColor(key) {
+        const pick = (name) => Theme.dark ? Theme.accents[name].dark : Theme.accents[name].light
+        if (key === "files") return Theme.success
+        if (key === "saved") return pick("rose")
+        if (key === "anime") return pick("violet")
+        if (key === ":soundcloud") return "#ff5500"
+        const names = ["sky", "amber", "indigo", "emerald", "ember", "violet"]
+        let h = 0
+        for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0
+        return pick(names[h % names.length])
+    }
 
     // Plays `list` from `start`.
     function playList(list, start) {
@@ -160,21 +183,75 @@ QtObject {
         order = index >= 0 ? [index].concat(rest) : rest
     }
     onShuffleChanged: shuffleOrder()
-    function go(i) {
+    // The player opens its list of sources ("Play from another source").
+    property bool askFrom: false
+    // The song playing, found on another source: it takes its place and
+    // goes on from the same moment.
+    // A music source's radio after `song` (Music app mode): its songs go
+    // after the rest, or in place of them with `replace`. A source without
+    // a radio adds nothing. The last song of a queue asks on its own
+    // (Settings: musicRadio).
+    property var radioTask: null
+    property string radioAfter: ""
+    // Sources known to have an app mode (their songs offer a radio).
+    property var appSources: ({})
+    function markApp(key) {
+        if (appSources[key]) return
+        const all = Object.assign({}, appSources)
+        all[key] = true
+        appSources = all
+    }
+    function radioFrom(song, replace) {
+        if (!song || !song.source || song.local || song.source === ":soundcloud") return
+        radioAfter = song.id
+        const task = Music.appRadio(song)
+        radioTask = task
+        task.finished.connect(r => {
+            if (queue.radioTask !== task) return
+            if (!Array.isArray(r) || !r.length) {
+                if (replace) Router.toast(qsTr("No radio for this song"))
+                return
+            }
+            if (replace && queue.current && queue.current.id === song.id) {
+                queue.songs = [queue.current].concat(r.filter(x => x.id !== song.id))
+                queue.index = 0
+                queue.order = queue.songs.map((_, i) => i)
+                return
+            }
+            const have = {}
+            for (const x of queue.songs) have[x.id] = true
+            const more = r.filter(x => !have[x.id])
+            if (!more.length) return
+            const from = queue.songs.length
+            queue.songs = queue.songs.concat(more)
+            queue.order = queue.order.concat(more.map((_, i) => from + i))
+        })
+    }
+    function swapCurrent(song) {
+        if (!active || !song) return
+        const at = AudioPlayer.position
+        const list = songs.slice()
+        list[index] = song
+        songs = list
+        go(index, at)
+    }
+    function go(i, startAt) {
         index = i
         const song = current
         if (!song) return
         streamTask = null
         if (song.audio) {
-            AudioPlayer.load(song.audio, 0)
+            AudioPlayer.load(song.audio, startAt || 0)
         } else {
             AudioPlayer.stop()
             const task = Music.streamOf(song)
             streamTask = task
-            task.finished.connect(r => { if (queue.streamTask === task && queue.current === song) AudioPlayer.load(r.url, 0, r.headers) })
+            task.finished.connect(r => { if (queue.streamTask === task && queue.current === song) AudioPlayer.load(r.url, startAt || 0, r.headers) })
             task.failed.connect(e => { if (queue.streamTask === task) Router.toast(e, "error") })
         }
         AudioPlayer.showControls(song.title, artistsOf(song) || song.anime || song.album || "", song.cover || "", song.album || song.anime || "")
+        if (repeat === "off" && position(i) === songs.length - 1 && radioAfter !== song.id && App.settings.musicRadio !== false)
+            radioFrom(song, false)
     }
 
     // Time listened, for Wrapped (Activity.listened): written every 15 s

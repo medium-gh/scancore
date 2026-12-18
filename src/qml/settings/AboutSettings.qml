@@ -165,6 +165,8 @@ SettingsPane {
         SettingRow { iconName: "file-text"; title: qsTr("Crash reports and diagnostics"); description: qsTr("To send to the developer when something goes wrong"); clickable: true; onClicked: crashReports.showAll() }
         SettingRow { iconName: "sparkles"; title: qsTr("Welcome tour"); description: qsTr("See the introduction again"); clickable: true; onClicked: Router.shell.showWelcome() }
         SettingRow { iconName: "file-text"; title: qsTr("Licences"); description: qsTr("The open-source software inside SCANCORE"); clickable: true; onClicked: licences.start() }
+        // TMDB's terms: credited in the app's credits.
+        SettingRow { iconName: "tv"; title: qsTr("Show and film data"); description: qsTr("This product uses the TMDB API but is not endorsed or certified by TMDB."); clickable: true; external: true; onClicked: App.openUrl("https://www.themoviedb.org") }
     }
 
     LicencesDialog { id: licences }

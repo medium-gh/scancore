@@ -46,6 +46,15 @@ public:
     // streamOf says where they play.
     Q_INVOKABLE sc::Task *searchSource(const QString &key, const QString &query);
     Q_INVOKABLE sc::Task *popularSource(const QString &key);
+    // Music app mode (docs/music-plugins.md), for a source that has it:
+    // its home {tabs, tab, shelves}, an album, artist, playlist, radio or
+    // category opened {kind, title, subtitle, description, cover, radio,
+    // songs, shelves}, and a radio of songs after a song. A source without
+    // it answers {unsupported: true}. A shelf is {title, subtitle, kind:
+    // songs | items | categories, items}.
+    Q_INVOKABLE sc::Task *appHome(const QString &key, const QString &tab = {});
+    Q_INVOKABLE sc::Task *appOpen(const QVariantMap &item, const QString &tab = {});
+    Q_INVOKABLE sc::Task *appRadio(const QVariantMap &song);
     // {url, headers} for a plugin's song.
     Q_INVOKABLE sc::Task *streamOf(const QVariantMap &song);
     // A plugin's answer as a song (public for the tests).

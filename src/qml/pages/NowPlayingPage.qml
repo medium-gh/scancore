@@ -22,7 +22,49 @@ Rectangle {
     readonly property bool systemBarsDark: !Theme.retro || Theme.dark
     color: Theme.retro ? Theme.base : "#0b0b0d"
 
-    Component.onCompleted: if (startWithVideo && song && song.video) showVideo(true)
+    Component.onCompleted: {
+        if (startWithVideo && song && song.video) showVideo(true)
+        if (MusicQueue.askFrom) Qt.callLater(openFrom)
+    }
+    Connections {
+        target: MusicQueue
+        function onAskFromChanged() { if (MusicQueue.askFrom) page.openFrom() }
+    }
+
+    // The same song from another source: each one is asked for its title
+    // and artists, and picking one plays it on from the same moment.
+    property var fromTasks: []
+    function openFrom() {
+        MusicQueue.askFrom = false
+        if (!song) return
+        const here = MusicQueue.sourceKey(song)
+        const q = [song.title, MusicQueue.artistsOf(song)].filter(x => x).join(" ")
+        const list = []
+        for (const s of Music.sources())
+            if (s.key !== here) list.push({ key: s.key, name: s.key === ":soundcloud" ? "SoundCloud" : s.name, task: Music.searchSource(s.key, q) })
+        if (here !== "files" && (App.settings.musicFolders || []).length)
+            list.push({ key: "files", name: qsTr("Your files"), task: Music.localSongs() })
+        fromTasks = list
+        fromList.open()
+    }
+    function plain(t) { return String(t || "").toLowerCase().replace(/\(.*?\)|\[.*?\]/g, "").replace(/[^a-z0-9\u00c0-\uffff]+/g, " ").trim() }
+    // {song, same} for a source's answer, or null.
+    function matchIn(task) {
+        if (!song || !task || !task.ok) return null
+        const title = plain(song.title)
+        const artists = (song.artists || []).map(plain).filter(a => a)
+        let near = null
+        for (const c of Array.from(task.result)) {
+            const t = plain(c.title)
+            if (!t || !title || !(t === title || t.includes(title) || title.includes(t))) continue
+            const theirs = (c.artists || []).map(plain).filter(a => a)
+            const artistOk = !artists.length || !theirs.length || theirs.some(a => artists.some(b => a.includes(b) || b.includes(a)))
+            if (!artistOk) continue
+            if (t === title) return { song: c, same: true }
+            if (!near) near = { song: c, same: false }
+        }
+        return near
+    }
     onSongChanged: if (video) showVideo(false)
 
     function showVideo(on) {
@@ -138,28 +180,52 @@ Rectangle {
                     tip: qsTr("Close")
                     onClicked: Router.leave(page)
                 }
-                Column {
+                AbstractButton {
+                    id: fromChip
                     anchors.centerIn: parent
-                    width: parent.width - 140
-                    Text {
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        text: qsTr("Now playing")
-                        color: Qt.rgba(1, 1, 1, 0.6)
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textXs
-                        font.weight: Font.DemiBold
-                        font.capitalization: Font.AllUppercase
-                        font.letterSpacing: 1.5
+                    visible: !!page.song
+                    height: 34
+                    width: Math.min(parent.width - 150, fromRow.implicitWidth + 28)
+                    hoverEnabled: !Theme.touch
+                    Accessible.name: fromText.text
+                    onClicked: fromList.opened ? fromList.close() : page.openFrom()
+                    background: Rectangle {
+                        radius: 17
+                        color: Qt.rgba(1, 1, 1, fromChip.pressed ? 0.2 : fromChip.hovered || fromList.opened ? 0.16 : 0.1)
+                        border.width: 1
+                        border.color: Qt.rgba(1, 1, 1, 0.14)
                     }
-                    Text {
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        text: page.cloud ? "SoundCloud" : page.song ? page.song.anime || page.song.album || "" : ""
-                        color: "#ffffff"
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textSm
-                        elide: Text.ElideRight
+                    contentItem: Item {
+                        Row {
+                            id: fromRow
+                            anchors.centerIn: parent
+                            width: Math.min(implicitWidth, parent.width)
+                            spacing: 7
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 7; height: 7; radius: 3.5
+                                color: MusicQueue.sourceColor(MusicQueue.sourceKey(page.song))
+                            }
+                            Text {
+                                id: fromText
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Math.min(implicitWidth, fromChip.width - 52)
+                                text: page.song ? qsTr("From %1").arg(MusicQueue.sourceName(page.song)) : ""
+                                color: "#ffffff"
+                                font.family: Theme.fontSans
+                                font.pixelSize: Theme.textSm
+                                font.weight: Font.DemiBold
+                                elide: Text.ElideRight
+                            }
+                            Icon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                name: "chevron-down"
+                                size: 14
+                                color: Qt.rgba(1, 1, 1, 0.7)
+                                rotation: fromList.opened ? 180 : 0
+                                Behavior on rotation { NumberAnimation { duration: Motion.fast } }
+                            }
+                        }
                     }
                 }
                 IconButton {
@@ -388,21 +454,14 @@ Rectangle {
                     // Glass: room between the card and the chips.
                     Item { visible: Theme.glass && !page.wide; width: 1; height: 6 }
                     // Phones: what the space above shows.
-                    Row {
+                    UnderlineTabs {
                         visible: !page.wide
                         anchors.horizontalCenter: parent.horizontalCenter
-                        spacing: 8
-                        Repeater {
-                            model: [{ key: "song", label: qsTr("Song"), icon: "circle-play" }, { key: "lyrics", label: qsTr("Lyrics"), icon: "type" },
-                                    { key: "queue", label: qsTr("Queue"), icon: "list" }].filter(t => !page.cloud || t.key !== "lyrics")
-                            Chip {
-                                required property var modelData
-                                text: modelData.label
-                                iconName: modelData.icon
-                                selected: page.tab === modelData.key
-                                onClicked: page.tab = modelData.key
-                            }
-                        }
+                        ink: "#ffffff"
+                        model: [{ key: "song", label: qsTr("Song") }, { key: "queue", label: qsTr("Up next") },
+                                { key: "lyrics", label: qsTr("Lyrics") }].filter(t => !page.cloud || t.key !== "lyrics")
+                        current: page.tab
+                        onPicked: (key) => page.tab = key
                     }
                 }
             }
@@ -417,21 +476,14 @@ Rectangle {
                 width: page.wide ? parent.width * 0.52 - 24 : parent.width
                 visible: page.wide || page.tab === "queue"
                 // Wide: lyrics or queue, picked here.
-                Row {
+                UnderlineTabs {
                     id: sideTabs
                     visible: page.wide && !page.cloud
-                    x: 8
-                    spacing: 8
-                    Repeater {
-                        model: [{ key: "lyrics", label: qsTr("Lyrics"), icon: "type" }, { key: "queue", label: qsTr("Queue"), icon: "list" }]
-                        Chip {
-                            required property var modelData
-                            text: modelData.label
-                            iconName: modelData.icon
-                            selected: (page.tab === "queue") === (modelData.key === "queue")
-                            onClicked: page.tab = modelData.key
-                        }
-                    }
+                    x: 20
+                    ink: "#ffffff"
+                    model: [{ key: "queue", label: qsTr("Up next") }, { key: "lyrics", label: qsTr("Lyrics") }]
+                    current: page.tab === "queue" ? "queue" : "lyrics"
+                    onPicked: (key) => page.tab = key
                 }
                 LyricsView {
                     visible: page.wide && !page.cloud && page.tab !== "queue"
@@ -483,6 +535,109 @@ Rectangle {
                         onPlayed: MusicQueue.go(slotIndex)
                     }
                 }
+            }
+        }
+    }
+
+    Popup {
+        id: fromList
+        x: Math.round((page.width - width) / 2)
+        y: page.SafeArea.margins.top + 52
+        width: Math.min(360, page.width - 24)
+        padding: 8
+        modal: false
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
+        enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.fast } }
+        exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Motion.fast } }
+        background: Rectangle {
+            radius: 20
+            color: Qt.rgba(0.09, 0.09, 0.1, 0.97)
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, 0.12)
+        }
+        contentItem: Column {
+            spacing: 2
+            Text {
+                leftPadding: 10
+                topPadding: 4
+                bottomPadding: 6
+                text: qsTr("Play from")
+                color: Qt.rgba(1, 1, 1, 0.55)
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textXs
+                font.weight: Font.DemiBold
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: 0.8
+            }
+            // Where it plays from now.
+            Item {
+                width: parent.width
+                height: 48
+                Rectangle { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 8; height: 8; radius: 4; color: MusicQueue.sourceColor(MusicQueue.sourceKey(page.song)) }
+                Text {
+                    x: 30
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - 70
+                    text: page.song ? MusicQueue.sourceName(page.song) : ""
+                    color: "#ffffff"
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textMd
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                }
+                Icon { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; name: "check"; size: 16; color: Theme.accent }
+            }
+            Repeater {
+                model: page.fromTasks
+                AbstractButton {
+                    id: other
+                    required property var modelData
+                    readonly property var task: modelData.task
+                    readonly property var match: task.loading ? null : page.matchIn(task)
+                    width: parent.width
+                    height: 54
+                    enabled: !!match
+                    hoverEnabled: !Theme.touch
+                    onClicked: { MusicQueue.swapCurrent(match.song); fromList.close() }
+                    background: Rectangle { radius: 14; color: other.hovered ? Qt.rgba(1, 1, 1, 0.08) : "transparent" }
+                    Rectangle { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 8; height: 8; radius: 4; color: MusicQueue.sourceColor(other.modelData.key); opacity: other.enabled || other.task.loading ? 1 : 0.4 }
+                    Column {
+                        x: 30
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - 70
+                        Text {
+                            width: parent.width
+                            text: other.modelData.name
+                            color: other.enabled || other.task.loading ? "#ffffff" : Qt.rgba(1, 1, 1, 0.5)
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textMd
+                            font.weight: Font.DemiBold
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            width: parent.width
+                            text: other.task.loading ? qsTr("Searching…") : !other.task.ok ? qsTr("Not answering")
+                                : !other.match ? qsTr("Not found") : other.match.same ? qsTr("Same song")
+                                : [other.match.song.title, MusicQueue.artistsOf(other.match.song)].filter(x => x).join(" · ")
+                            color: Qt.rgba(1, 1, 1, 0.55)
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textSm
+                            elide: Text.ElideRight
+                        }
+                    }
+                    Spinner { visible: other.task.loading; anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; size: 16; color: Qt.rgba(1, 1, 1, 0.6) }
+                    Icon { visible: other.enabled; anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; name: "play"; size: 16; color: "#ffffff" }
+                }
+            }
+            Text {
+                visible: page.fromTasks.length === 0
+                width: parent.width
+                padding: 10
+                text: qsTr("No other sources")
+                color: Qt.rgba(1, 1, 1, 0.55)
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textSm
             }
         }
     }

@@ -63,7 +63,7 @@ Item {
                          subtitleColor: App.settings.subtitleColor || "#ffffff", subtitleBox: App.settings.subtitleBox === true,
                          sharpen: App.settings.animeSharpen || "off", fit: App.settings.playerFit || "fit" })
                 subtitlePosition: 100
-                onLoadedChanged: if (loaded) paused = root.pipWasPaused
+                onLoadedChanged: if (loaded) { paused = root.pipWasPaused; root.applyTitlePrefs() }
                 onPositionChanged: if (pip.visible) root.time(position, duration, ended ? "Ended" : paused ? "Paused" : "Playing")
                 onFinished: if (pip.visible) root.time(duration, duration, "Ended")
                 onErrorChanged: if (error) root.failed(error)
@@ -102,13 +102,44 @@ Item {
     onSeriesIdChanged: trackPrefs = seriesId ? Library.seriesSettings(seriesId) : ({})
     property int subtitleOffset: 0
     function setOffset(ms) {
-        subtitleOffset = Math.max(-10000, Math.min(10000, ms))
+        subtitleOffset = Math.max(-30000, Math.min(30000, ms))
         player.adjustSubtitleDelay(subtitleOffset)
+        rememberForTitle("subtitleDelay", subtitleOffset)
+    }
+    // Subtitle timing from the speech (MpvPlayer.syncSubtitles).
+    property var syncTask: null
+    function syncToSpeech() {
+        if (syncTask && syncTask.loading) return
+        syncTask = player.syncSubtitles()
+        Router.toast(qsTr("Listening…"))
+    }
+    Connections {
+        target: root.syncTask
+        function onFinished(r) {
+            root.player.setSubtitleSpeed(r.speed)
+            root.setOffset(r.delayMs)
+            Router.toast(Math.abs(r.delayMs) < 100 ? qsTr("Subtitles already match")
+                         : r.delayMs > 0 ? qsTr("Subtitles %1 s later").arg((r.delayMs / 1000).toFixed(1))
+                                         : qsTr("Subtitles %1 s earlier").arg((-r.delayMs / 1000).toFixed(1)), "success")
+        }
+        function onFailed(error) { Router.toast(error, "error") }
+    }
+    // This title's own speed and subtitle timing, kept for its next episode.
+    function rememberForTitle(key, value) {
+        if ((trackPrefs[key] ?? 0) === value) return
+        trackPrefs = Object.assign({}, trackPrefs, { [key]: value })
+        if (seriesId && !App.settings.incognito)
+            Library.setSeriesSetting(seriesId, key, value)
+    }
+    function applyTitlePrefs() {
+        player.speed = Number(trackPrefs.speed || App.settings.playerSpeed || 1)
+        const delay = Number(trackPrefs.subtitleDelay || 0)
+        if (delay) { subtitleOffset = delay; player.adjustSubtitleDelay(delay) }
     }
     onUrlChanged: subtitleOffset = 0
     onPlayerChanged: subtitleOffset = 0
     function selectLanguage(type, track) {
-        if (type === "sub") setOffset(0)
+        if (type === "sub" && subtitleOffset) setOffset(0)
         player.setTrack(type, track ? track.id : 0)
         const key = type === "audio" ? "audioLanguage" : "subtitleLanguage"
         const choice = track ? (track.lang || (type === "sub" ? track.title : "") || "")
@@ -199,16 +230,18 @@ Item {
                            .concat(subs.map(t => ({ label: name(t), selected: t.selected,
                                                     pick: () => root.selectLanguage("sub", t) }))) })
             if (now) out.push({ key: "subtitleTiming", icon: "captions", label: qsTr("Subtitle timing"),
-                value: subtitleOffset + " ms", choices: [-500, -100, 0, 100, 500].map(delta => ({
+                value: subtitleOffset + " ms", choices: (now.external ? [{ label: root.syncTask && root.syncTask.loading ? qsTr("Listening…") : qsTr("Match the speech"),
+                                                                           pick: () => root.syncToSpeech() }] : [])
+                    .concat([-500, -100, 0, 100, 500].map(delta => ({
                     label: !delta ? qsTr("Reset") : delta < 0 ? qsTr("%1 ms earlier").arg(-delta) : qsTr("%1 ms later").arg(delta),
-                    pick: () => root.setOffset(delta ? root.subtitleOffset + delta : 0)
-                })) })
+                    pick: () => { if (!delta) root.player.setSubtitleSpeed(1); root.setOffset(delta ? root.subtitleOffset + delta : 0) }
+                }))) })
         }
         const speeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
         const speedName = (v) => Math.abs(v - 1) < 0.01 ? qsTr("Normal") : v + "×"
         out.push({ key: "speed", icon: "gauge", label: qsTr("Speed"), value: speedName(player.speed),
                    choices: speeds.map(v => ({ label: speedName(v), selected: Math.abs(player.speed - v) < 0.01,
-                                               pick: () => { player.speed = v; App.setSetting("playerSpeed", v) } })) })
+                                               pick: () => { player.speed = v; App.setSetting("playerSpeed", v); root.rememberForTitle("speed", v) } })) })
         const fits = [{ value: "fit", label: qsTr("Fit"), detail: qsTr("The whole picture") },
                       { value: "crop", label: qsTr("Crop to fill"), detail: qsTr("No black bars") },
                       { value: "stretch", label: qsTr("Stretch"), detail: qsTr("Fills the screen, out of shape") },
@@ -265,6 +298,7 @@ Item {
             speed = Number(App.settings.playerSpeed || 1)
         }
         onLoadedChanged: {
+            if (loaded) root.applyTitlePrefs()
             if (loaded && root.returnPending) {
                 paused = root.returnPaused
                 root.returnPending = false

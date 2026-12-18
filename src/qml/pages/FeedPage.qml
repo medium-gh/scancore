@@ -57,7 +57,7 @@ Item {
         while (running < 3 && queue.length) {
             const source = queue.shift()
             const g = generation
-            const task = serviceFor(source.media).browse(source.key, source.listing, 1, "", [])
+            const task = serviceFor(source.media).browse(source.key, source.listing, 1, "", source.filters || [])
             running += 1
             results[source.key].task = task
             task.finished.connect((r) => {
@@ -173,7 +173,7 @@ Item {
                 empty: true
                 emptyIcon: "rss"
                 emptyTitle: qsTr("Your feed is empty")
-                emptyText: qsTr("Install an extension and its newest releases show here, one row for each source.")
+                emptyText: qsTr("New releases from your extensions show here.")
             }
             ScButton {
                 visible: page.sources.length === 0

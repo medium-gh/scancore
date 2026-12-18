@@ -337,6 +337,9 @@ QtObject {
         if (song && (!MusicQueue.current || MusicQueue.current.id !== song.id)) MusicQueue.playSong(song)
         if (shell) shell.openImmersive("pages/NowPlayingPage.qml", { startWithVideo: !!video })
     }
+    // An album, artist, playlist, radio or mood of a music source (Music
+    // app mode).
+    function openMusicItem(item) { push("pages/MusicCollection.qml", { item: item }) }
     function openWatch(media, episodes, index) {
         if (shell) shell.openImmersive("pages/WatchPage.qml", { media: media, episodes: episodes, index: index })
     }
@@ -361,6 +364,11 @@ QtObject {
             return
         }
         if (shell && url) shell.openImmersive("pages/SiteCheck.qml", { url: url })
+    }
+
+    // A TV show or movie from the TV catalogue: kind "tv" or "movie".
+    function openShow(kind, item, fromCover) {
+        if (shell && item) shell.push("pages/ShowDetails.qml", { kind: kind, summary: item }, fromCover, item.cover)
     }
 
     function openAnimeBrowse(filters) {

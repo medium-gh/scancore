@@ -136,7 +136,9 @@ Dialog {
     readonly property var explicit: /rape|sex|breast|blowjob|fellatio|nudity|incest|loli|shota|porn|smut|hentai|bdsm|masturbat|prostitut|tentacle|cuckold|netorare|\bntr\b|oral|anal\b|bondage|nsfw/i
 
     parent: Overlay.overlay
-    anchors.centerIn: parent
+    // Centred; with the keyboard up, only as much higher as keeps it clear.
+    x: Math.round(((parent ? parent.width : 0) - width) / 2)
+    y: Keyboard.dialogY(parent, height)
     width: Math.min(620, (parent ? parent.width : 620) - 24)
     height: Math.min(implicitHeight, (parent ? parent.height : 700) - 48)
     modal: true

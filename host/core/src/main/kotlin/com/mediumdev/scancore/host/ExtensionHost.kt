@@ -418,6 +418,9 @@ class ExtensionHost(
             "popularSongs" -> source.popular(params.int("page", 1))
             "streamOf" -> source.stream(params["song"]?.jsonObject ?: throw HostError("The request has no song.", 400))
             "lyricsOf" -> source.lyrics(params["song"]?.jsonObject ?: throw HostError("The request has no song.", 400))
+            "musicHome" -> source.home(params.optString("tab"))
+            "musicOpen" -> source.open(params["item"]?.jsonObject ?: throw HostError("The request has no item.", 400), params.optString("tab"))
+            "musicRadio" -> source.radio(params["song"]?.jsonObject ?: throw HostError("The request has no song.", 400))
             else -> throw HostError("The host does not know \"$method\" for music.", 400)
         }
 

@@ -14,6 +14,19 @@ Dialog {
         App.dependOn(PageLayout.revision)
         return arranger ? arranger.sections().filter(s => s.removed).map(s => ({ key: s.key, label: s.label })) : []
     }
+    // Add-ons' own catalogues (their Catalogue filter), by source key.
+    property var addonCatalogs: ({})
+    onVisibleChanged: if (visible) loadCatalogs()
+    function loadCatalogs() {
+        for (const s of Anime.sources()) {
+            if (!s.enabled || s.extension || !s.key.startsWith("aniyomi:server-") || addonCatalogs[s.key]) continue
+            const key = s.key
+            Anime.filters(key).finished.connect(r => {
+                if (r.length && r[0].type === "select" && (r[0].values || []).length)
+                    dialog.addonCatalogs = Object.assign({}, dialog.addonCatalogs, { [key]: r[0] })
+            })
+        }
+    }
     // Only while the sheet is open: two options per installed extension
     // (hundreds), which no page should pay for until asked.
     property string query: ""
@@ -24,7 +37,19 @@ Dialog {
         const out = []
         const add = (service, media) => {
             for (const s of service.sources()) {
-                if (!s.extension || !s.enabled || s.canBrowse === false) continue
+                if (!s.enabled || s.canBrowse === false) continue
+                if (!s.extension && !s.key.startsWith("aniyomi:server-")) continue
+                const catalogs = dialog.addonCatalogs[s.key]
+                if (catalogs) {
+                    catalogs.values.forEach((name, i) => {
+                        const key = "src:" + s.key + ":cat:" + i
+                        if (taken.indexOf(key) >= 0) return
+                        const picked = Object.assign({}, catalogs, { state: i })
+                        out.push({ key: key, source: s.key, listing: "search", filters: [picked], media: media,
+                                   sourceLabel: s.label, label: s.label + " · " + name })
+                    })
+                    continue
+                }
                 const options = (s.browseLatest ? ["latest"] : []).concat(["popular"])
                 for (const listing of options) {
                     const key = "src:" + s.key + ":" + listing
@@ -34,6 +59,12 @@ Dialog {
                 }
             }
         }
+        // What is trending on the TV catalogue this week.
+        if (Shows.available)
+            for (const kind of ["tv", "movie"])
+                if (taken.indexOf("src:tmdb:" + kind) < 0)
+                    out.push({ key: "src:tmdb:" + kind, tmdb: kind, source: "", listing: "", media: "anime",
+                               label: kind === "tv" ? qsTr("Trending TV shows") : qsTr("Trending movies") })
         add(Comics, "comic")
         add(Novels, "novel")
         add(Anime, "anime")
@@ -41,7 +72,9 @@ Dialog {
     }
 
     parent: Overlay.overlay
-    anchors.centerIn: parent
+    // Centred; with the keyboard up, only as much higher as keeps it clear.
+    x: Math.round(((parent ? parent.width : 0) - width) / 2)
+    y: Keyboard.dialogY(parent, height)
     width: Math.min(480, (parent ? parent.width : 480) - 32)
     height: Math.min(implicitHeight, (parent ? parent.height : 640) - 48)
     modal: true
@@ -165,7 +198,7 @@ Dialog {
                 visible: dialog.listings.length === 0
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: qsTr("Install an extension that can be browsed to add its latest releases or popular titles here.")
+                text: qsTr("Install an extension first.")
                 color: Theme.textFaint
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
@@ -183,6 +216,7 @@ Dialog {
                     detail: modelData.media === "anime" ? qsTranslate("ShowsPage", "Shows") : modelData.media === "novel" ? qsTr("Novels") : qsTr("Comics")
                     onClicked: {
                         PageLayout.addExtra(dialog.pageKey, { key: modelData.key, source: modelData.source, listing: modelData.listing,
+                                                              filters: modelData.filters || [], tmdb: modelData.tmdb || "",
                                                               media: modelData.media, label: modelData.label })
                         Router.toast(qsTr("Added %1").arg(modelData.label), "success")
                     }

@@ -722,7 +722,7 @@ Item {
                         width: parent.width
                         wrapMode: Text.Wrap
                         text: page.stats && page.stats.since
-                            ? qsTr("Time counts while SCANCORE is in use: in a reader, playing an episode, or browsing. Chapters finished before time was kept come from your reading history.")
+                            ? qsTr("Time in readers, the player and browsing.")
                             : ""
                         color: Theme.textFaint
                         font.family: Theme.fontSans

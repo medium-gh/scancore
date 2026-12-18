@@ -209,7 +209,7 @@ Item {
                 visible: page.shownItems.length === 0
                 task: page.task
                 error: page.timedOut && page.listing !== "search"
-                    ? qsTr("%1 took too long to load this list. Try searching for a title or retry the list.").arg(page.info.label)
+                    ? qsTr("%1 timed out. Retry or search.").arg(page.info.label)
                     : task && !task.loading && task.error !== "Cancelled" ? task.error : ""
                 empty: page.task !== null && page.task.ok && page.shownItems.length === 0
                 emptyTitle: qsTr("Nothing here")

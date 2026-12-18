@@ -14,7 +14,8 @@ AbstractButton {
     // covers themselves).
     property string referer: item.referer
         || (item.sourceUrl
-            ? (item.media === "comic" ? Comics.imageReferer(item.sourceUrl) : item.media === "novel" ? Novels.imageReferer(item.sourceUrl) : "") : "")
+            ? (item.media === "comic" ? Comics.imageReferer(item.sourceUrl) : item.media === "novel" ? Novels.imageReferer(item.sourceUrl)
+               : item.media === "anime" ? Anime.imageReferer(item.source || "") : "") : "")
     property string title: item.title || ""
     property string subtitle: ""
     property string badge: ""
@@ -27,7 +28,7 @@ AbstractButton {
         || (watch.completed && episodes > 0 && Number(watch.episode) >= episodes))
     readonly property string watchLabel: !watch ? "" : finished ? qsTr("Watched")
         : watch.category === "paused" ? qsTr("On hold") : watch.category === "dropped" ? qsTr("Dropped")
-        : watch.episode ? qsTr("Ep %1").arg(watch.episode) + (episodes > 0 ? "/" + episodes : "")
+        : watch.episode && !VideoPrefs.isFilm(item) ? qsTr("Ep %1").arg(watch.episode) + (episodes > 0 ? "/" + episodes : "")
         : watch.completed ? qsTr("Watched") : qsTr("Watching")
     readonly property real shownProgress: {
         if (!watch) return progress

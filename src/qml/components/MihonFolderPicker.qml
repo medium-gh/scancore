@@ -20,7 +20,7 @@ Item {
     property bool pendingWasListed: false
 
     readonly property string summary: linking ? qsTr("Looking through the folder…")
-        : !linked ? qsTr("Choose a storage or downloads folder to read chapters offline without copying them.")
+        : !linked ? qsTr("Read downloads offline, in place.")
         : qsTr("%1 chapters from %2 series available offline").arg(status.chapters || 0).arg(status.series || 0)
           + ((status.unmatchedSeries || 0) > 0 ? " · " + qsTr("%1 series not in your library are under On this device").arg(status.unmatchedSeries) : "")
 

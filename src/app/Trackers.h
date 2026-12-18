@@ -74,6 +74,9 @@ public:
     Q_INVOKABLE QString tokenPage(const QString &service) const;
     // The page of a linked entry on its service.
     Q_INVOKABLE QString entryUrl(const QString &service, const QString &media, const QVariant &id) const;
+    // What trackers see a series of `media` as: its section, or "show" or
+    // "movie" for a TV show or film in the Shows section.
+    Q_INVOKABLE QString mediaOf(const QString &seriesId, const QString &media) const;
     Q_INVOKABLE void signOut(const QString &service);
 
     // Titles on a service for linking a series: [{id, title, detail, cover}].
@@ -94,6 +97,11 @@ public:
     Q_INVOKABLE QString lookupTitle(const QString &seriesId, const QString &title) const;
     Q_INVOKABLE void link(const QString &seriesId, const QString &service, const QVariant &remoteId, const QString &title);
     Q_INVOKABLE void unlink(const QString &seriesId, const QString &service);
+
+    // The player: Simkl hears what is playing ("start", "pause", "stop").
+    Q_INVOKABLE void scrobble(const QString &seriesId, const QString &action, double percent, int episode);
+    // Simkl: what was watched there comes here (also every few hours).
+    Q_INVOKABLE void pullSimkl();
 
     // A chapter or episode of this series was finished (Library).
     static void unitFinished(const QString &seriesId);

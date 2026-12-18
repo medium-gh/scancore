@@ -2,6 +2,7 @@
 
 #include <QByteArray>
 #include <QImage>
+#include <QRectF>
 #include <QString>
 #include <QStringList>
 
@@ -21,6 +22,9 @@ void setSiteCheckDone(std::function<void(const QString &url)> done);
 // Battery optimisation stops the app soon after it leaves the screen
 // (library update checks, downloads, reading aloud).
 bool batteryRestricted();
+// Android: where the keyboard is, in the window's physical pixels (the
+// window neither pans nor resizes for it); empty while it is down.
+QRectF keyboardRect();
 // The system's question to let SCANCORE run unrestricted.
 void askBatteryUnrestricted();
 // Whether the device is charging (Android); true where SCANCORE cannot

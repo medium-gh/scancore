@@ -11,7 +11,6 @@ SettingsPane {
         title: qsTr("Show covers")
         SettingRow {
             title: qsTr("Show watch status")
-            description: qsTr("Show your episode, progress and watch status on show covers.")
             Toggle { checked: App.settings.animeCardStatus !== false; onToggled: App.setSetting("animeCardStatus", checked) }
         }
     }
@@ -65,7 +64,6 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Player")
-        note: qsTr("Episodes resume where you stopped. Skip times come from AniSkip when someone has submitted them.")
         SettingRow {
             iconName: "skip-forward"
             title: qsTr("Play the next episode automatically")
@@ -103,11 +101,10 @@ SettingsPane {
     readonly property var animeExtensions: { App.dependOn(Extensions.revision); return Anime.sources().filter(s => s.enabled).map(s => ({ key: s.key, label: s.label, language: s.language })) }
     SettingsGroup {
         title: qsTr("Anime from AniList and MyAnimeList")
-        note: qsTr("What you pick under Watch from for a show is remembered for it, whatever is set here.")
         SettingRow {
             iconName: "server"
             title: qsTr("Play from")
-            description: trackerPlayer === "extensions" ? qsTr("Your show extensions, when one clearly has it; otherwise you choose.")
+            description: trackerPlayer === "extensions" ? qsTr("Your extensions, or you choose")
                 : qsTr("Asks the first time each show plays.")
             Segmented {
                 options: [{ value: "extensions", label: qsTr("Extensions") }, { value: "ask", label: qsTr("Ask") }]
@@ -140,11 +137,9 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Quality and audio")
-        note: qsTr("What plays first. A source's videos are chosen by their names, and a stream with several resolutions or audio tracks starts on the ones asked for. Change either while watching from the player's settings (the gear).")
         SettingRow {
             iconName: "settings"
             title: qsTr("Preferred quality")
-            description: qsTr("The highest resolution at or under this one; lower ones save data.")
             Select {
                 model: VideoPrefs.heights
                 value: Number(App.settings.animeQuality) || 0
@@ -154,12 +149,47 @@ SettingsPane {
         SettingRow {
             iconName: "languages"
             title: qsTr("Preferred audio")
-            description: qsTr("A dub when the source has one, or the original language with subtitles.")
             Select {
                 model: VideoPrefs.languages
                 value: App.settings.animeAudio || ""
                 onPicked: (v) => App.setSetting("animeAudio", v)
             }
+        }
+        SettingRow {
+            iconName: "star"
+            title: qsTr("Prefer")
+            InlineField {
+                width: Theme.compact ? 160 : 220
+                placeholderText: qsTr("hevc, web-dl")
+                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                text: App.settings.streamPrefer || ""
+                onEditingFinished: App.setSetting("streamPrefer", text.trim())
+            }
+        }
+        SettingRow {
+            iconName: "eye-off"
+            title: qsTr("Avoid")
+            InlineField {
+                width: Theme.compact ? 160 : 220
+                placeholderText: qsTr("cam, hdcam")
+                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                text: App.settings.streamAvoid || ""
+                onEditingFinished: App.setSetting("streamAvoid", text.trim())
+            }
+        }
+        SettingRow {
+            iconName: "clock"
+            title: qsTr("Wait for more servers")
+            Segmented {
+                options: [{ value: 2, label: "2 s" }, { value: 4, label: "4 s" }, { value: 10, label: "10 s" }, { value: 30, label: "30 s" }]
+                value: VideoPrefs.waitSeconds
+                onPicked: (v) => App.setSetting("streamWait", v)
+            }
+        }
+        SettingRow {
+            iconName: "hand"
+            title: qsTr("Pick a server myself")
+            Toggle { checked: VideoPrefs.pickMyself; onToggled: App.setSetting("streamPickMyself", checked) }
         }
     }
 
@@ -167,7 +197,6 @@ SettingsPane {
     SettingsGroup {
         visible: Anime.nativePlayerAvailable
         title: qsTr("Subtitles")
-        note: qsTr("For SCANCORE's player. Subtitles with their own styling keep it, apart from the size.")
         SettingRow {
             iconName: "zoom-in"
             title: qsTr("Size")
@@ -211,8 +240,8 @@ SettingsPane {
         SettingRow {
             iconName: "sparkles"
             title: qsTr("Sharpen (Anime4K)")
-            description: App.mobile ? qsTr("Cleaner lines and upscaling for lower-resolution episodes.")
-                : qsTr("Cleaner lines and upscaling for lower-resolution episodes. Best needs a strong graphics card.")
+            description: App.mobile ? qsTr("Sharper low-resolution video.")
+                : qsTr("Sharper low-resolution video. Best needs a strong GPU.")
             Segmented {
                 // Phones draw with OpenGL ES, where Best's networks garble.
                 options: [{ value: "off", label: qsTr("Off") }, { value: "fast", label: qsTr("Fast") }]
@@ -224,7 +253,6 @@ SettingsPane {
         SettingRow {
             iconName: "crop"
             title: qsTr("Fit")
-            description: qsTr("How the picture fills the player. Also in the player's settings while watching.")
             Select {
                 model: [{ value: "fit", label: qsTr("Fit") }, { value: "crop", label: qsTr("Crop to fill") },
                         { value: "stretch", label: qsTr("Stretch") }, { value: "original", label: qsTr("Original size") }]
@@ -237,7 +265,7 @@ SettingsPane {
             visible: App.platform === "android"
             iconName: "gauge"
             title: qsTr("Video decoding")
-            description: qsTr("Hardware decoding with the frames copied back is steady on every phone. Direct is a little lighter but froze the picture on some phones after the next episode. Takes effect on the next video.")
+            description: qsTr("Copy is steadiest. Applies to the next video.")
             Select {
                 model: [{ value: "copy", label: qsTr("Hardware (steady)") }, { value: "direct", label: qsTr("Hardware, direct") },
                         { value: "off", label: qsTr("Software") }]
@@ -251,11 +279,9 @@ SettingsPane {
     SettingsGroup {
         visible: Anime.nativePlayerAvailable && App.platform === "android"
         title: qsTr("Gestures")
-        note: qsTr("A tap shows or hides the controls. Brightness changes only while SCANCORE is open.")
         SettingRow {
             iconName: "move-vertical"
             title: qsTr("Swipe for brightness, volume and seeking")
-            description: qsTr("Up or down on the left for brightness, on the right for volume; sideways to seek.")
             Toggle { checked: App.settings.playerSwipes !== false; onToggled: App.setSetting("playerSwipes", checked) }
         }
         SettingRow {

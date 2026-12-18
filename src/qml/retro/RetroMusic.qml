@@ -105,7 +105,7 @@ Item {
                     Text {
                         visible: hub.collection.length === 0
                         width: parent.width
-                        text: qsTr("Add your music folders on the full music page to see your artists, albums and songs here.")
+                        text: qsTr("Add music folders on the music page.")
                         color: Theme.textMuted
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textSm

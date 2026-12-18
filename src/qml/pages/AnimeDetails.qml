@@ -34,6 +34,8 @@ Item {
     readonly property var episodes: !episodesTask || !episodesTask.ok ? [] : fromSource ? episodesTask.result.episodes : episodesTask.result
     readonly property var seasons: fromSource && episodesTask && episodesTask.ok ? episodesTask.result.seasons : []
     readonly property string mediaKind: media.mediaKind || (media.extra || {}).mediaKind || ""
+    // What trackers see it as: anime, or a TV show or movie (Simkl only).
+    readonly property string trackMedia: { App.dependOn(Trackers.services); return page.seriesId ? Trackers.mediaOf(page.seriesId, "anime") : "anime" }
     readonly property bool film: fromSource && (mediaKind === "movie" || media.single === true || (media.extra || {}).single === true)
     readonly property var seasonNumbers: Array.from(new Set(episodes
         .filter(ep => ep.season !== undefined && ep.season !== null).map(ep => Number(ep.season)))).sort((a, b) => a - b)
@@ -364,7 +366,7 @@ Item {
                     onClicked: App.openUrl("https://anilist.co/anime/" + page.anilistId)
                 }
                 IconButton {
-                    visible: Trackers.anyConnected && page.mediaKind !== "movie" && page.mediaKind !== "series"
+                    visible: Trackers.anyConnected && Trackers.services.some(s => s.connected && s.media.indexOf(page.trackMedia) >= 0)
                     iconName: "link"
                     filled: true
                     tip: qsTr("Tracking")
@@ -847,7 +849,7 @@ Item {
     TrackingDialog {
         id: tracking
         seriesId: page.seriesId
-        media: "anime"
+        media: page.trackMedia
         seriesTitle: page.media.title || ""
     }
 }

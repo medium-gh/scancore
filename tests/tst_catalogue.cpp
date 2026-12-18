@@ -8,6 +8,7 @@
 #include "core/Text.h"
 #include "sources/anime/Kitsu.h"
 #include "sources/catalogue/Catalogue.h"
+#include "sources/catalogue/Tmdb.h"
 #include "sources/comics/ComicSource.h"
 
 #include <QElapsedTimer>
@@ -80,6 +81,77 @@ private slots:
     void initTestCase() {
         QVERIFY(m_dir.isValid());
         Database::open(m_dir.filePath(QStringLiteral("test.db")));
+    }
+
+    // TMDB's answers in SCANCORE's shape: people and other kinds left out,
+    // the IMDb id from external_ids, regular seasons before specials.
+    void tmdbShapes() {
+        const auto page = QJsonDocument::fromJson(R"({"page":1,"total_pages":3,"results":[
+            {"id":1396,"media_type":"tv","name":"Breaking Bad","original_name":"Breaking Bad","first_air_date":"2008-01-20","vote_average":8.9,"poster_path":"/p.jpg"},
+            {"id":7,"media_type":"person","name":"Someone"},
+            {"id":603,"media_type":"movie","title":"The Matrix"}]})").object();
+        const auto found = catalogue::tmdb::searchOf(page, QStringLiteral("tv"));
+        QCOMPARE(found.value("results").toList().size(), 1);
+        QVERIFY(found.value("hasNextPage").toBool());
+        const auto show = found.value("results").toList().first().toMap();
+        QCOMPARE(show.value("tmdbId").toInt(), 1396);
+        QCOMPARE(show.value("title").toString(), QStringLiteral("Breaking Bad"));
+        QCOMPARE(show.value("year").toInt(), 2008);
+        QCOMPARE(show.value("score").toInt(), 89);
+        QVERIFY(show.value("cover").toString().endsWith(QLatin1String("/w342/p.jpg")));
+
+        const auto details = catalogue::tmdb::detailsOf(QJsonDocument::fromJson(R"({"id":1396,"name":"Breaking Bad",
+            "genres":[{"name":"Drama"}],"episode_run_time":[47],"external_ids":{"imdb_id":"tt0903747"},
+            "seasons":[{"season_number":0,"name":"Specials","episode_count":9},
+                       {"season_number":1,"name":"Season 1","episode_count":7,"air_date":"2008-01-20"}],
+            "last_episode_to_air":{"season_number":1,"episode_number":7,"name":"A No-Rough-Stuff-Type Deal","air_date":"2008-03-09"},
+            "next_episode_to_air":null,
+            "networks":[{"name":"AMC"}],
+            "aggregate_credits":{"cast":[{"id":17419,"name":"Bryan Cranston","profile_path":"/b.jpg","roles":[{"character":"Walter White"}]}]},
+            "recommendations":{"results":[{"id":60059,"name":"Better Call Saul","first_air_date":"2015-02-08"}]},
+            "content_ratings":{"results":[{"iso_3166_1":"US","rating":"TV-MA"}]},
+            "videos":{"results":[{"site":"YouTube","key":"teaser1","type":"Teaser"},{"site":"YouTube","key":"abc","type":"Trailer","official":true}]}})").object(),
+            QStringLiteral("tv"));
+        QCOMPARE(details.value("imdbId").toString(), QStringLiteral("tt0903747"));
+        QCOMPARE(details.value("runtime").toInt(), 47);
+        QCOMPARE(details.value("genres").toStringList(), QStringList{QStringLiteral("Drama")});
+        const auto seasons = details.value("seasons").toList();
+        QCOMPARE(seasons.size(), 2);
+        QCOMPARE(seasons.first().toMap().value("number").toInt(), 1);
+        const auto last = details.value("lastEpisode").toMap();
+        QCOMPARE(last.value("season").toInt(), 1);
+        QCOMPARE(last.value("number").toInt(), 7);
+        QCOMPARE(last.value("airDate").toString(), QStringLiteral("2008-03-09"));
+        QVERIFY(!details.contains("nextEpisode"));
+        QCOMPARE(details.value("makers").toStringList(), QStringList{QStringLiteral("AMC")});
+        const auto cast = details.value("cast").toList();
+        QCOMPARE(cast.size(), 1);
+        QCOMPARE(cast.first().toMap().value("role").toString(), QStringLiteral("Walter White"));
+        QCOMPARE(details.value("recommendations").toList().first().toMap().value("tmdbId").toInt(), 60059);
+        QCOMPARE(details.value("trailer").toString(), QStringLiteral("https://www.youtube.com/watch?v=abc"));
+        QVERIFY(!details.value("rating").toString().isEmpty());
+
+        const auto season = catalogue::tmdb::seasonOf(QJsonDocument::fromJson(R"({"season_number":1,"name":"Season 1",
+            "episodes":[{"episode_number":1,"name":"Pilot","air_date":"2008-01-20","runtime":58,"still_path":"/s.jpg"}]})").object());
+        const auto first = season.value("episodes").toList().first().toMap();
+        QCOMPARE(first.value("title").toString(), QStringLiteral("Pilot"));
+        QCOMPARE(first.value("runtime").toInt(), 58);
+        QVERIFY(first.value("still").toString().endsWith(QLatin1String("/w300/s.jpg")));
+    }
+
+    // The season a title names, and the title without it, for finding the show.
+    void tmdbSeasons() {
+        using namespace catalogue::tmdb;
+        QCOMPARE(seasonInTitle(QStringLiteral("Frieren Season 2")), 2);
+        QCOMPARE(seasonInTitle(QStringLiteral("Mushoku Tensei 2nd Season")), 2);
+        QCOMPARE(seasonInTitle(QStringLiteral("The Bear S03")), 3);
+        QCOMPARE(seasonInTitle(QStringLiteral("Attack on Titan Part 2")), 0);
+        QCOMPARE(seasonInTitle(QStringLiteral("Dune")), 0);
+        QCOMPARE(titleWithoutSeason(QStringLiteral("Frieren Season 2")), QStringLiteral("Frieren"));
+        QCOMPARE(titleWithoutSeason(QStringLiteral("Mushoku Tensei: 2nd Season")), QStringLiteral("Mushoku Tensei"));
+        QCOMPARE(titleWithoutSeason(QStringLiteral("The Bear (S03)")), QStringLiteral("The Bear"));
+        QCOMPARE(titleWithoutSeason(QStringLiteral("Season 2")), QStringLiteral("Season 2"));
+        QCOMPARE(titleWithoutSeason(QStringLiteral("Dune")), QStringLiteral("Dune"));
     }
 
     // Kitsu's anime in AniList's shape: AniList's ids from the mappings,

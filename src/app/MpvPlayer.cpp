@@ -5,10 +5,13 @@
 
 #include "core/Http.h"
 #include "core/StreamRelay.h"
+#include "core/SubtitleSync.h"
 #include "core/Task.h"
 #include "extensions/Host.h"
 
 #include <QColor>
+#include <QDateTime>
+#include <QElapsedTimer>
 #include <algorithm>
 #include <QDir>
 #include <QFile>
@@ -583,7 +586,7 @@ void MpvPlayer::load() {
     // no demuxer named "auto", and asking for it fails every file.
     static const QList<QPair<const char *, const char *>> defaults{
         {"demuxer", ""}, {"demuxer-lavf-format", ""}, {"demuxer-lavf-o", ""}, {"stream-lavf-o", ""}, {"aid", "auto"}, {"sid", "auto"},
-        {"vid", "auto"}, {"sub-delay", "0"}, {"audio-delay", "0"}};
+        {"vid", "auto"}, {"sub-delay", "0"}, {"audio-delay", "0"}, {"sub-speed", "1"}};
     for (const auto &[name, value] : defaults)
         if (!m_options.contains(QLatin1String(name)))
             setString(mpv, name, QString::fromLatin1(value));
@@ -762,6 +765,7 @@ void MpvPlayer::drainEvents() {
                                                   {"lang", m.value("lang")},
                                                   {"selected", m.value("selected")},
                                                   {"external", m.value("external")},
+                                                  {"file", m.value("external-filename")},
                                                   {"height", m.value("demux-h")},
                                                   {"bitrate", m.value("hls-bitrate", m.value("demux-bitrate"))}});
                     }
@@ -908,10 +912,176 @@ void MpvPlayer::setSpeed(double speed) {
 #endif
 }
 
+void MpvPlayer::setSubtitleSpeed(double speed) {
+#ifdef SCANCORE_HAVE_MPV
+    if (m_core->mpv) {
+        double value = std::clamp(speed, 0.5, 2.0);
+        mpv_set_property_async(m_core->mpv, 0, "sub-speed", MPV_FORMAT_DOUBLE, &value);
+    }
+#else
+    Q_UNUSED(speed)
+#endif
+}
+
+namespace {
+
+// `seconds` of the video's audio from `start`, as 16 kHz mono 16-bit
+// samples: a second mpv with no picture and no sound, writing to a file as
+// fast as it decodes. Blocking.
+QByteArray audioSamples(const QString &source, const QVariantMap &headers, const QVariantMap &options, int audioTrack,
+                        double start, double seconds) {
+#ifdef SCANCORE_HAVE_MPV
+    MpvPlayer::prepareAndroid();
+    std::setlocale(LC_NUMERIC, "C");
+    const auto dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    QDir().mkpath(dir);
+    const auto file = dir + QStringLiteral("/subsync-%1.pcm").arg(QDateTime::currentMSecsSinceEpoch());
+    auto *mpv = mpv_create();
+    if (!mpv)
+        throw Error(QStringLiteral("The video player could not start."));
+    const auto option = [mpv](const char *name, const QString &value) { mpv_set_option_string(mpv, name, value.toUtf8().constData()); };
+    for (const auto &[name, value] : {std::pair{"vo", "null"}, {"vid", "no"}, {"sid", "no"}, {"config", "no"}, {"load-scripts", "no"},
+                                      {"ytdl", "no"}, {"terminal", "no"}, {"ao", "pcm"}, {"ao-pcm-waveheader", "no"},
+                                      {"audio-format", "s16"}, {"audio-samplerate", "16000"}, {"audio-channels", "mono"},
+                                      {"network-timeout", "20"}, {"cache", "yes"}})
+        option(name, QString::fromLatin1(value));
+    option("ao-pcm-file", file);
+    option("start", QString::number(start, 'f', 2));
+    option("length", QString::number(seconds, 'f', 2));
+    if (audioTrack > 0)
+        option("aid", QString::number(audioTrack));
+    QString agent = QString::fromUtf8(Http::userAgent());
+    QStringList fields;
+    for (auto it = headers.begin(); it != headers.end(); ++it) {
+        const auto name = it.key().toLower();
+        if (name == QLatin1String("user-agent"))
+            agent = it.value().toString();
+        else if (name == QLatin1String("referer"))
+            option("referrer", it.value().toString());
+        else
+            fields.append(it.key() + QStringLiteral(": ") + it.value().toString());
+    }
+    option("user-agent", agent);
+    static const QSet<QString> skipped{QStringLiteral("start"), QStringLiteral("aid"), QStringLiteral("sid"), QStringLiteral("vid"),
+                                       QStringLiteral("sub-delay"), QStringLiteral("audio-delay"), QStringLiteral("user-agent"),
+                                       QStringLiteral("referrer"), QStringLiteral("http-header-fields")};
+    for (auto it = options.begin(); it != options.end(); ++it)
+        if (allowedOptions().contains(it.key()) && !skipped.contains(it.key()))
+            option(it.key().toUtf8().constData(), it.value().toString());
+    if (mpv_initialize(mpv) < 0) {
+        mpv_terminate_destroy(mpv);
+        throw Error(QStringLiteral("The video player could not start."));
+    }
+    if (!fields.isEmpty()) {
+        QList<QByteArray> utf8;
+        for (const auto &f : fields)
+            utf8.append(f.toUtf8());
+        QList<mpv_node> nodes;
+        for (auto &f : utf8) {
+            mpv_node n;
+            n.format = MPV_FORMAT_STRING;
+            n.u.string = f.data();
+            nodes.append(n);
+        }
+        mpv_node_list list{int(nodes.size()), nodes.data(), nullptr};
+        mpv_node node;
+        node.format = MPV_FORMAT_NODE_ARRAY;
+        node.u.list = &list;
+        mpv_set_property(mpv, "http-header-fields", MPV_FORMAT_NODE, &node);
+    }
+    const auto url = source.toUtf8();
+    const char *args[] = {"loadfile", url.constData(), nullptr};
+    mpv_command(mpv, args);
+    QElapsedTimer clock;
+    clock.start();
+    bool failed = false;
+    while (clock.elapsed() < 150000) {
+        const auto *event = mpv_wait_event(mpv, 0.5);
+        if (event->event_id == MPV_EVENT_END_FILE) {
+            const auto *end = static_cast<mpv_event_end_file *>(event->data);
+            failed = end && end->reason == MPV_END_FILE_REASON_ERROR;
+            break;
+        }
+        if (CancelScope::cancelled())
+            break;
+    }
+    mpv_terminate_destroy(mpv);
+    QFile pcm(file);
+    QByteArray samples;
+    if (pcm.open(QIODevice::ReadOnly))
+        samples = pcm.readAll();
+    pcm.close();
+    QFile::remove(file);
+    if (failed && samples.size() < 16000 * 2 * 30)
+        throw Error(QStringLiteral("The audio could not be read."));
+    return samples;
+#else
+    Q_UNUSED(source) Q_UNUSED(headers) Q_UNUSED(options) Q_UNUSED(audioTrack) Q_UNUSED(start) Q_UNUSED(seconds)
+    throw Error(QStringLiteral("This build has no video player."));
+#endif
+}
+
+} // namespace
+
+Task *MpvPlayer::syncSubtitles() {
+    QString file;
+    int audioTrack = 0;
+    for (const auto &value : std::as_const(m_tracks)) {
+        const auto t = value.toMap();
+        if (!t.value("selected").toBool())
+            continue;
+        if (t.value("type") == QLatin1String("sub") && t.value("external").toBool())
+            file = t.value("file").toString();
+        else if (t.value("type") == QLatin1String("audio") && !t.value("external").toBool())
+            audioTrack = t.value("id").toInt();
+    }
+    const auto source = m_source;
+    const auto headers = m_headers;
+    const auto options = m_options;
+    const double position = m_position, duration = m_duration;
+    return Task::run([=]() -> QVariant {
+        if (file.isEmpty() || source.isEmpty())
+            throw Error(QObject::tr("Only downloaded subtitles can be matched."));
+        QByteArray text;
+        if (file.startsWith(QLatin1String("http://")) || file.startsWith(QLatin1String("https://"))) {
+            const auto response = Http::get(QUrl(file), {}, 15000);
+            if (!response.ok())
+                throw Error(QObject::tr("The subtitles could not be read."));
+            text = response.body;
+        } else {
+            QFile local(file.startsWith(QLatin1String("file:")) ? QUrl(file).toLocalFile() : file);
+            if (local.open(QIODevice::ReadOnly))
+                text = local.readAll();
+        }
+        const auto cues = subsync::parseCues(text);
+        if (cues.size() < 10)
+            throw Error(QObject::tr("The subtitles could not be read."));
+        // Three minutes near here (ten minutes either way) with the most
+        // subtitles showing, inside the video.
+        const double length = duration > 0 ? std::min(180.0, duration) : 180.0;
+        const double last = duration > 0 ? std::max(0.0, duration - length) : position + 600;
+        double start = std::clamp(position - 60, 0.0, last), most = -1;
+        for (double at = std::max(0.0, position - 600); at <= std::min(last, position + 600); at += 15) {
+            double shown = 0;
+            for (const auto &[a, b] : cues)
+                shown += std::max(0.0, std::min(b, at + length) - std::max(a, at));
+            if (shown > most + 1 || (shown > most - 1 && std::abs(at - position) < std::abs(start - position))) {
+                most = std::max(most, shown);
+                start = at;
+            }
+        }
+        const auto pcm = audioSamples(source, headers, options, audioTrack, start, length);
+        const auto match = subsync::alignSpeech(reinterpret_cast<const int16_t *>(pcm.constData()), size_t(pcm.size() / 2), 16000, start, cues);
+        if (!match)
+            throw Error(QObject::tr("No clear match with the speech."));
+        return QVariantMap{{"delayMs", int(std::lround(match->delay * 1000))}, {"speed", match->speed}, {"confidence", match->confidence}};
+    });
+}
+
 void MpvPlayer::adjustSubtitleDelay(int milliseconds) {
 #ifdef SCANCORE_HAVE_MPV
     if (m_core->mpv) {
-        double value = m_options.value(QStringLiteral("sub-delay")).toDouble() + std::clamp(milliseconds, -10000, 10000) / 1000.0;
+        double value = m_options.value(QStringLiteral("sub-delay")).toDouble() + std::clamp(milliseconds, -30000, 30000) / 1000.0;
         mpv_set_property_async(m_core->mpv, 0, "sub-delay", MPV_FORMAT_DOUBLE, &value);
     }
 #else

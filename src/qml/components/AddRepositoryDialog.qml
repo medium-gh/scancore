@@ -84,10 +84,8 @@ Dialog {
 
     parent: Overlay.overlay
     x: Math.round(((parent ? parent.width : 460) - width) / 2)
-    // On a phone with the keyboard up it sits near the top, not under it,
-    // and below the status bar.
-    y: Math.round(Theme.touch && App.keyboardVisible ? Math.min(24 + (parent ? parent.SafeArea.margins.top : 0), ((parent ? parent.height : 600) - height) / 2)
-                                                         : ((parent ? parent.height : 600) - height) / 2)
+    // With the keyboard up, only as much higher as keeps it clear.
+    y: Keyboard.dialogY(parent, height)
     width: Math.min(460, (parent ? parent.width : 460) - 32)
     modal: true
     focus: true
@@ -210,7 +208,7 @@ Dialog {
                 text: !dialog.preview ? ""
                     : dialog.preview.added ? qsTr("It is already added. Adding it again reads it afresh.")
                     : dialog.preview.autoInstall.length > 0
-                      ? qsTr("Install the %1 in %2 now, or add it only and pick extensions under Available. Installing goes on in the background.")
+                      ? qsTr("Install the %1 in %2 now, or pick later.")
                             .arg(dialog.preview.autoInstall.length).arg(dialog.preview.languageName)
                     : qsTr("None of them is in ") + dialog.preview.languageName + qsTr(", so nothing is installed yet. Pick extensions under Available.")
                 color: Theme.textMuted

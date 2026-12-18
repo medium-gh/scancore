@@ -214,7 +214,7 @@ Column {
             visible: panel.ownPoints.length === 0 && !panel.suggesting
             width: parent.width
             wrapMode: Text.Wrap
-            text: qsTr("Nobody has said yet where the story goes on after this. Know it? Suggest the chapter.")
+            text: qsTr("Know where it continues? Suggest it.")
             color: Theme.textMuted
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm

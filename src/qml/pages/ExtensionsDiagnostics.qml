@@ -191,7 +191,7 @@ Item {
                 x: Theme.gutter
                 width: parent.width - 2 * Theme.gutter
                 title: qsTr("Sites the extensions contacted")
-                note: qsTr("This session only, counted in the extensions runtime. Nothing but the sites' names is kept.")
+                note: qsTr("This session only.")
                 SettingRow {
                     visible: page.networkRows.length === 0
                     iconName: "globe"

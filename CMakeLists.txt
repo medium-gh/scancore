@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.28)
 
 project(SCANCORE
-    VERSION 3.4.8
+    VERSION 3.5.0
     DESCRIPTION "Read comics and novels and watch anime, entirely on your own machine"
     HOMEPAGE_URL "https://github.com/medium-gh/scancore"
     LANGUAGES C CXX)
@@ -44,7 +44,10 @@ set(SCANCORE_COMICK_CLIENT_ID "DKZVIvYfXDqpWlEEBNfXDMqFKlAPsfaz" CACHE STRING "C
 # Mihon's); Simkl only the id (PIN sign-in). Empty hides that tracker.
 set(SCANCORE_SHIKIMORI_CLIENT_ID "" CACHE STRING "Shikimori OAuth application id, for tracking")
 set(SCANCORE_SHIKIMORI_CLIENT_SECRET "" CACHE STRING "Shikimori OAuth application secret, for tracking")
-set(SCANCORE_SIMKL_CLIENT_ID "" CACHE STRING "Simkl API client id, for tracking")
+set(SCANCORE_MANGABAKA_CLIENT_ID "$ENV{SCANCORE_MANGABAKA_CLIENT_ID}" CACHE STRING "MangaBaka OAuth client id (public, PKCE), for tracking")
+set(SCANCORE_SIMKL_CLIENT_ID "$ENV{SCANCORE_SIMKL_CLIENT_ID}" CACHE STRING "Simkl API client id, for tracking")
+# TMDB: search and details for TV shows and movies. Empty hides them.
+set(SCANCORE_TMDB_API_KEY "$ENV{SCANCORE_TMDB_API_KEY}" CACHE STRING "TMDB API key, for TV and movie search")
 
 find_package(Qt6 6.9 REQUIRED COMPONENTS
     Core Gui Network Sql Qml Quick QuickControls2 Svg Concurrent OpenGL)

@@ -613,7 +613,7 @@ Rectangle {
                 width: start.side ? root.width * 0.42 - root.gutter : Math.min(root.columnWidth, 760)
                 kicker: qsTr("Welcome")
                 title: qsTr("What do you read, watch and listen to?")
-                body: qsTr("Pick any. The tabs and Home follow, and Settings → Interface brings back the rest.")
+                body: qsTr("Pick any. Change it later in Settings.")
             }
             Item {
                 id: toggles
@@ -803,7 +803,6 @@ Rectangle {
                     Text {
                         visible: coming.comicBackup
                         width: parent.width
-                        text: qsTr("The extensions and repositories your series came from are offered with the backup, so they open on the same sources.")
                         color: Theme.textMuted
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textSm
@@ -813,7 +812,7 @@ Rectangle {
                     Text {
                         visible: root.from === "new"
                         width: parent.width
-                        text: qsTr("Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.")
+                        text: qsTr("Paste a repository link, or skip.")
                         color: Theme.textMuted
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textSm
@@ -1114,7 +1113,7 @@ Rectangle {
                     width: parent.width
                     kicker: qsTr("Reading comics")
                     title: qsTr("Try the reader")
-                    body: qsTr("Scroll the sample, tap the bar, and pick what suits you. All of it is in Settings → Reading too.")
+                    body: qsTr("Try it, then pick what suits you.")
                 }
                 Column {
                     width: parent.width
@@ -1167,7 +1166,7 @@ Rectangle {
                 title: Account.signedIn ? qsTr("You're signed in") : qsTr("Your account")
                 body: Account.localOnly ? qsTr("Your library and progress stay on this device. Sign in to comment and review.")
                     : Account.signedIn ? qsTr("Your library and progress sync from now on.")
-                    : qsTr("A free scancore.onl account keeps everything in step. Skip it if you like; you can sign in later in Settings.")
+                    : qsTr("Sync everything with a free account. Optional.")
             }
 
             Grid {

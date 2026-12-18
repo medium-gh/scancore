@@ -345,7 +345,7 @@ Item {
             visible: page.empty
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
-            text: qsTr("Chapters you finish and time spent reading, watching and listening show up here.")
+            text: qsTr("Your year shows up here.")
             color: page.soft
             font.family: Theme.fontSans
             font.pixelSize: Theme.textMd

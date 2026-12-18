@@ -393,7 +393,7 @@ Item {
                 Shelf {
                     title: qsTr("Continue watching")
                     items: page.history
-                    subtitleFor: (it) => qsTr("Episode ") + (it.unitNumber || it.unitKey || "")
+                    subtitleFor: (it) => VideoPrefs.unitLine(it)
                     progressFor: (it) => it.completed ? 1 : (it.percent || 0)
                     onOpened: (it, cover) => Router.resume(it)
                 }

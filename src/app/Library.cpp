@@ -1,5 +1,6 @@
 #include "Library.h"
 #include "sources/servers/Servers.h"
+#include "sources/addons/Addon.h"
 
 #include "Activity.h"
 #include "Anime.h"
@@ -383,6 +384,7 @@ void Library::save(const QVariantMap &series, const QString &category) {
         return;
     // Called from QML: a series it cannot store (no source) is refused,
     // not thrown through the interface (which ends the app).
+    bool added = false;
     try {
         upsertSeries(series);
         const auto known = Database::scalar(QStringLiteral("SELECT COUNT(*) FROM units WHERE series_id = ?"), {id}).toInt();
@@ -403,6 +405,7 @@ void Library::save(const QVariantMap &series, const QString &category) {
             if (list.isEmpty())
                 list = QStringLiteral("reading");
         }
+        added = !Database::scalar(QStringLiteral("SELECT 1 FROM library WHERE series_id = ?"), {id}).isValid();
         Database::transaction([&] {
             Database::query(QStringLiteral("INSERT INTO library(series_id, category, added_at, known_units, changed_at) "
                                            "VALUES(?, ?, ?, ?, ?) ON CONFLICT(series_id) DO UPDATE SET "
@@ -414,11 +417,22 @@ void Library::save(const QVariantMap &series, const QString &category) {
         qWarning("Library: %s could not be saved: %s", qPrintable(id), e.what());
         return;
     }
+    // An add-on the reader lets hear it (addons::libraryEvent).
+    if (added)
+        if (const auto source = series.value(QStringLiteral("source")).toString(); source.startsWith(QLatin1String("aniyomi:server-")))
+            runInBackground([source, url = series.value(QStringLiteral("sourceUrl")).toString()] {
+                addons::libraryEvent(source, url, QStringLiteral("libraryAdd"));
+            });
     notifyChanged();
     emit saved(id);
 }
 
 void Library::remove(const QString &seriesId) {
+    if (const auto row = Database::one(QStringLiteral("SELECT source, source_url FROM series WHERE id = ?"), {seriesId});
+        row.value(QStringLiteral("source")).toString().startsWith(QLatin1String("aniyomi:server-")))
+        runInBackground([source = row.value(QStringLiteral("source")).toString(), url = row.value(QStringLiteral("source_url")).toString()] {
+            addons::libraryEvent(source, url, QStringLiteral("libraryRemove"));
+        });
     // The removal is kept so file sync can remove it on other devices too.
     Database::transaction([&] {
         Database::query(QStringLiteral("DELETE FROM library WHERE series_id = ?"), {seriesId});
@@ -673,7 +687,8 @@ const QString kBriefSelect = QStringLiteral(R"(
            p.unit_key AS unitKey, p.unit_title AS unitTitle, p.unit_number AS unitNumber,
            p.percent, p.completed, p.updated_at AS progressAt,
            (SELECT COUNT(*) FROM units u WHERE u.series_id = s.id
-                AND NOT EXISTS (SELECT 1 FROM progress q WHERE q.series_id = u.series_id AND q.unit_key = u.unit_key AND q.completed)) AS unread
+                AND NOT EXISTS (SELECT 1 FROM progress q WHERE q.series_id = u.series_id AND q.unit_key = u.unit_key AND q.completed)) AS unread,
+           (SELECT COUNT(*) FROM downloads d WHERE d.series_id = s.id AND d.status = 'done') AS downloaded
 )");
 
 Task *Library::animeCardStatus() {
@@ -781,6 +796,16 @@ Task *Library::continueItems(const QString &media, int limit) {
                 if (category == QLatin1String("planned") || category == QLatin1String("paused") ||
                     category == QLatin1String("dropped") || category == QLatin1String("completed"))
                     continue;
+                // A film or a first episode tried for under two minutes: a
+                // look, not something being watched. Where it stopped is kept.
+                if (entry.value(QStringLiteral("media")).toString() == QLatin1String("anime") && !entry.value(QStringLiteral("completed")).toBool()) {
+                    const auto position = entry.value(QStringLiteral("position")).toMap();
+                    const bool film = entry.value(QStringLiteral("extra")).toMap().value(QStringLiteral("mediaKind")).toString() == QLatin1String("movie");
+                    if (position.value(QStringLiteral("type")).toString() == QLatin1String("video") &&
+                        position.value(QStringLiteral("seconds")).toDouble() < 120 &&
+                        (film || entry.value(QStringLiteral("unitNumber")).toString().toDouble() <= 1))
+                        continue;
+                }
                 if (entry.value(QStringLiteral("media")).toString() == QLatin1String("anime") && entry.value(QStringLiteral("completed")).toBool()) {
                     const int episodes = entry.value(QStringLiteral("extra")).toMap().value(QStringLiteral("episodes")).toInt();
                     if (episodes > 0 && entry.value(QStringLiteral("unitNumber")).toString().toDouble() >= episodes)
@@ -964,6 +989,10 @@ void Library::saveProgress(const QVariantMap &series, const QVariantMap &unit, c
         markCopiesRead(seriesId, {key});
         Activity::unitFinished(seriesId.section(QLatin1Char(':'), 0, 0));
         Trackers::unitFinished(seriesId);
+        if (const auto source = series.value(QStringLiteral("source")).toString(); source.startsWith(QLatin1String("aniyomi:server-")))
+            runInBackground([source, url = series.value(QStringLiteral("sourceUrl")).toString(), key] {
+                addons::libraryEvent(source, url, QStringLiteral("watched"), key);
+            });
         // The reader's own server is told too.
         if (series.value(QStringLiteral("source")).toString().startsWith(QLatin1String("server-")))
             runInBackground([source = series.value(QStringLiteral("source")).toString(), seriesUrl = series.value(QStringLiteral("sourceUrl")).toString(),

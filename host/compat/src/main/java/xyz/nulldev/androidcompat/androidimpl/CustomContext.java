@@ -69,6 +69,7 @@ public class CustomContext extends Context {
     {
         serviceMap.put(Context.CONNECTIVITY_SERVICE, ConnectivityManager.INSTANCE);
         serviceMap.put(Context.POWER_SERVICE, PowerManager.INSTANCE);
+        serviceMap.put(Context.ACTIVITY_SERVICE, android.app.ActivityManager.INSTANCE);
     }
 
     @Override

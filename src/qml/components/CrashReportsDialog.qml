@@ -66,7 +66,7 @@ Dialog {
         Text {
             width: parent.width
             text: dialog.text ? qsTr("Review the text below before sharing it.")
-                : qsTr("Reports from times SCANCORE closed unexpectedly. Diagnostics hold the app's recent log, for problems that are not crashes.")
+                : qsTr("Crashes and recent logs.")
             color: Theme.textMuted
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm
