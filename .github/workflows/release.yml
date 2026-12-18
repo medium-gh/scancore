@@ -32,6 +32,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'push' && github.ref_type == 'branch' }}
 
 env:
+  # Keys for TV and movies and for Simkl (docs/keys-setup.md); empty hides them.
+  SCANCORE_TMDB_API_KEY: ${{ secrets.SCANCORE_TMDB_API_KEY }}
+  SCANCORE_SIMKL_CLIENT_ID: ${{ secrets.SCANCORE_SIMKL_CLIENT_ID }}
   QT_VERSION: 6.11.3
   # The AppImage's Qt. Its Qt WebEngine is rebuilt with H.264 from Qt's
   # published sources (qtwebengine.yml), and Qt has not published 6.11.3's.
