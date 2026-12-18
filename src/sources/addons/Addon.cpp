@@ -218,7 +218,8 @@ private:
     QJsonValue answer(const QString &method, const QJsonObject &params) {
         const auto url = params.value(QStringLiteral("url")).toString();
         if (method == QLatin1String("popular") || method == QLatin1String("latest") || method == QLatin1String("search"))
-            return listing(method, params.value(QStringLiteral("page")).toInt(1), params.value(QStringLiteral("query")).toString());
+            return listing(method, params.value(QStringLiteral("page")).toInt(1), params.value(QStringLiteral("query")).toString(),
+                           params.value(QStringLiteral("filters")).toArray());
         if (method == QLatin1String("details"))
             return details(url);
         if (method == QLatin1String("episodes"))
@@ -227,7 +228,9 @@ private:
             return seasons(url);
         if (method == QLatin1String("hosters"))
             return hosters(url);
-        if (method == QLatin1String("filters") || method == QLatin1String("preferences"))
+        if (method == QLatin1String("filters"))
+            return filters();
+        if (method == QLatin1String("preferences"))
             return QJsonArray();
         if (method == QLatin1String("setPreference"))
             return QJsonValue();
@@ -262,32 +265,110 @@ private:
         return out;
     }
 
+    static QStringList required(const QJsonObject &c) {
+        QStringList names;
+        for (const auto &e : c.value(QStringLiteral("extra")).toArray())
+            if (e.toObject().value(QStringLiteral("isRequired")).toBool())
+                names.append(e.toObject().value(QStringLiteral("name")).toString());
+        for (const auto &e : c.value(QStringLiteral("extraRequired")).toArray())
+            names.append(e.toString());
+        return names;
+    }
+    static bool supports(const QJsonObject &c, const QString &name) {
+        for (const auto &e : c.value(QStringLiteral("extra")).toArray())
+            if (e.toObject().value(QStringLiteral("name")).toString() == name)
+                return true;
+        for (const auto &e : c.value(QStringLiteral("extraSupported")).toArray())
+            if (e.toString() == name)
+                return true;
+        return false;
+    }
+    static QStringList genresOf(const QJsonObject &c) {
+        QStringList out;
+        for (const auto &e : c.value(QStringLiteral("extra")).toArray())
+            if (e.toObject().value(QStringLiteral("name")).toString() == QLatin1String("genre"))
+                for (const auto &o : e.toObject().value(QStringLiteral("options")).toArray())
+                    out.append(o.toString());
+        for (const auto &o : c.value(QStringLiteral("genres")).toArray())
+            out.append(o.toString());
+        out.removeAll(QString());
+        out.removeDuplicates();
+        return out;
+    }
+    // The catalogues to browse one by one: those that need nothing but a
+    // genre (which the Genre filter gives them).
+    QList<QJsonObject> browsable() {
+        QList<QJsonObject> out;
+        for (const auto &v : manifest(m_server).value(QStringLiteral("catalogs")).toArray()) {
+            auto need = required(v.toObject());
+            need.removeAll(QStringLiteral("genre"));
+            if (need.isEmpty())
+                out.append(v.toObject());
+        }
+        return out;
+    }
+
+    // Catalogue (each one the add-on lists) and Genre (every one they
+    // offer), for browsing an add-on.
+    QJsonArray filters() {
+        const auto catalogs = browsable();
+        if (catalogs.isEmpty())
+            return {};
+        QJsonArray names;
+        QStringList genres;
+        QSet<QString> taken;
+        for (const auto &c : catalogs) {
+            auto name = c.value(QStringLiteral("name")).toString(c.value(QStringLiteral("id")).toString());
+            const auto type = c.value(QStringLiteral("type")).toString();
+            if (taken.contains(name) && !type.isEmpty())
+                name += QStringLiteral(" (%1)").arg(type);
+            taken.insert(name);
+            names.append(name);
+            genres += genresOf(c);
+        }
+        genres.removeDuplicates();
+        QJsonArray out{QJsonObject{{"type", "select"}, {"name", QObject::tr("Catalogue")}, {"values", names}, {"state", 0}}};
+        if (!genres.isEmpty())
+            out.append(QJsonObject{{"type", "select"}, {"name", QObject::tr("Genre")},
+                                   {"values", QJsonArray::fromStringList(QStringList{QObject::tr("Any")} + genres)}, {"state", 0}});
+        return out;
+    }
+
     // The catalogues of shows and films (and anime) the add-on lists, a
     // page at a time ("skip"). Popular: the first; Latest: the second when
-    // there is one; a search asks every catalogue that can search.
-    QJsonObject listing(const QString &method, int page, const QString &query) {
+    // there is one; a search asks every catalogue that can search, or the
+    // one the Catalogue filter picked, in the Genre picked.
+    QJsonObject listing(const QString &method, int page, const QString &query, const QJsonArray &filterStates = {}) {
         const auto m = manifest(m_server);
         const auto catalogs = m.value(QStringLiteral("catalogs")).toArray();
-        auto required = [](const QJsonObject &c) {
-            QStringList names;
-            for (const auto &e : c.value(QStringLiteral("extra")).toArray())
-                if (e.toObject().value(QStringLiteral("isRequired")).toBool())
-                    names.append(e.toObject().value(QStringLiteral("name")).toString());
-            for (const auto &e : c.value(QStringLiteral("extraRequired")).toArray())
-                names.append(e.toString());
-            return names;
-        };
-        auto supports = [](const QJsonObject &c, const QString &name) {
-            for (const auto &e : c.value(QStringLiteral("extra")).toArray())
-                if (e.toObject().value(QStringLiteral("name")).toString() == name)
-                    return true;
-            for (const auto &e : c.value(QStringLiteral("extraSupported")).toArray())
-                if (e.toString() == name)
-                    return true;
-            return false;
-        };
+        QString genre;
         QList<QJsonObject> chosen;
-        if (method == QLatin1String("search")) {
+        if (method == QLatin1String("search") && !filterStates.isEmpty()) {
+            const auto list = browsable();
+            QStringList genres{QString()};
+            for (const auto &c : list)
+                genres += genresOf(c);
+            genres.removeDuplicates();
+            for (const auto &v : filterStates) {
+                const auto f = v.toObject();
+                const int state = f.value(QStringLiteral("state")).toInt();
+                if (f.value(QStringLiteral("name")).toString() == QObject::tr("Catalogue") && state >= 0 && state < list.size())
+                    chosen.append(list.at(state));
+                else if (f.value(QStringLiteral("name")).toString() == QObject::tr("Genre") && state > 0)
+                    genre = genres.value(state);
+            }
+            // A search in a catalogue that cannot search: every one that can.
+            if (!chosen.isEmpty() && !query.trimmed().isEmpty() && !supports(chosen.first(), QStringLiteral("search")))
+                chosen.clear();
+            // A catalogue that needs a genre, with none picked: its first.
+            if (!chosen.isEmpty() && genre.isEmpty() && required(chosen.first()).contains(QStringLiteral("genre")))
+                genre = genresOf(chosen.first()).value(0);
+            if (!chosen.isEmpty() && !genre.isEmpty() && !supports(chosen.first(), QStringLiteral("genre")))
+                genre.clear();
+        }
+        if (!chosen.isEmpty()) {
+            // Picked with the filters above.
+        } else if (method == QLatin1String("search")) {
             for (const auto &v : catalogs)
                 if (const auto c = v.toObject(); supports(c, QStringLiteral("search")) && required(c).value(0, QStringLiteral("search")) == QLatin1String("search"))
                     chosen.append(c);
@@ -304,8 +385,10 @@ private:
         bool more = false;
         for (const auto &c : std::as_const(chosen)) {
             QList<QPair<QString, QString>> extra;
-            if (method == QLatin1String("search"))
+            if (method == QLatin1String("search") && !query.trimmed().isEmpty())
                 extra.append({QStringLiteral("search"), query.trimmed()});
+            if (!genre.isEmpty())
+                extra.append({QStringLiteral("genre"), genre});
             const int pageSize = [&] {
                 QMutexLocker lock(&m_lock);
                 return m_pageSize;
@@ -325,7 +408,7 @@ private:
                     throw;
                 continue;
             }
-            if (page == 1 && method != QLatin1String("search")) {
+            if (page == 1 && query.trimmed().isEmpty()) {
                 QMutexLocker lock(&m_lock);
                 m_pageSize = int(metas.size());
             }
