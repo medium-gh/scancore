@@ -26,6 +26,14 @@ Task *Shows::details(const QString &kind, int tmdbId) {
     return Task::run([kind, tmdbId]() -> QVariant { return catalogue::tmdb::details(kKey, kind, tmdbId); });
 }
 
+Task *Shows::season(int tmdbId, int number) {
+    return Task::run([tmdbId, number]() -> QVariant { return catalogue::tmdb::season(kKey, tmdbId, number); });
+}
+
+Task *Shows::collection(int collectionId) {
+    return Task::run([collectionId]() -> QVariant { return catalogue::tmdb::collection(kKey, collectionId); });
+}
+
 Task *Shows::upcoming(const QVariantList &shows) {
     return Task::run([shows]() -> QVariant {
         QList<std::function<QVariantMap()>> jobs;

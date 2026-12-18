@@ -21,8 +21,15 @@ QVariantMap search(const QString &apiKey, const QString &kind, const QString &qu
 // {kind, tmdbId, imdbId, title, originalTitle, year, overview, cover,
 //  backdrop, genres, status, runtime, score, seasons: [{number, name,
 //  episodes, year, cover}], nextEpisode, lastEpisode: {season, number,
-//  title, airDate}}
+//  title, airDate}, cast: [{personId, title, role, cover}], recommendations:
+//  [title], rating, trailer (a YouTube address), makers (networks or
+//  studios), collection: {id, name}}
 QVariantMap details(const QString &apiKey, const QString &kind, int tmdbId);
+// A TV season: {number, name, episodes: [{number, title, overview, still,
+// airDate, runtime}]}.
+QVariantMap season(const QString &apiKey, int tmdbId, int number);
+// A film series: {name, parts: [title]}, oldest first.
+QVariantMap collection(const QString &apiKey, int collectionId);
 
 // For tests: TMDB's answers in SCANCORE's shape.
 // A title: {kind, tmdbId, title, originalTitle, year, overview, cover,
@@ -30,6 +37,7 @@ QVariantMap details(const QString &apiKey, const QString &kind, int tmdbId);
 QVariantMap titleOf(const QJsonObject &result, const QString &kind);
 QVariantMap searchOf(const QJsonObject &page, const QString &kind);
 QVariantMap detailsOf(const QJsonObject &object, const QString &kind);
+QVariantMap seasonOf(const QJsonObject &object);
 
 // The season a show's title names ("Season 2", "S02", "2nd Season",
 // "Part 2" does not count), or 0 when it names none.

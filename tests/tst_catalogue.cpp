@@ -105,7 +105,12 @@ private slots:
             "seasons":[{"season_number":0,"name":"Specials","episode_count":9},
                        {"season_number":1,"name":"Season 1","episode_count":7,"air_date":"2008-01-20"}],
             "last_episode_to_air":{"season_number":1,"episode_number":7,"name":"A No-Rough-Stuff-Type Deal","air_date":"2008-03-09"},
-            "next_episode_to_air":null})").object(),
+            "next_episode_to_air":null,
+            "networks":[{"name":"AMC"}],
+            "aggregate_credits":{"cast":[{"id":17419,"name":"Bryan Cranston","profile_path":"/b.jpg","roles":[{"character":"Walter White"}]}]},
+            "recommendations":{"results":[{"id":60059,"name":"Better Call Saul","first_air_date":"2015-02-08"}]},
+            "content_ratings":{"results":[{"iso_3166_1":"US","rating":"TV-MA"}]},
+            "videos":{"results":[{"site":"YouTube","key":"teaser1","type":"Teaser"},{"site":"YouTube","key":"abc","type":"Trailer","official":true}]}})").object(),
             QStringLiteral("tv"));
         QCOMPARE(details.value("imdbId").toString(), QStringLiteral("tt0903747"));
         QCOMPARE(details.value("runtime").toInt(), 47);
@@ -118,6 +123,20 @@ private slots:
         QCOMPARE(last.value("number").toInt(), 7);
         QCOMPARE(last.value("airDate").toString(), QStringLiteral("2008-03-09"));
         QVERIFY(!details.contains("nextEpisode"));
+        QCOMPARE(details.value("makers").toStringList(), QStringList{QStringLiteral("AMC")});
+        const auto cast = details.value("cast").toList();
+        QCOMPARE(cast.size(), 1);
+        QCOMPARE(cast.first().toMap().value("role").toString(), QStringLiteral("Walter White"));
+        QCOMPARE(details.value("recommendations").toList().first().toMap().value("tmdbId").toInt(), 60059);
+        QCOMPARE(details.value("trailer").toString(), QStringLiteral("https://www.youtube.com/watch?v=abc"));
+        QVERIFY(!details.value("rating").toString().isEmpty());
+
+        const auto season = catalogue::tmdb::seasonOf(QJsonDocument::fromJson(R"({"season_number":1,"name":"Season 1",
+            "episodes":[{"episode_number":1,"name":"Pilot","air_date":"2008-01-20","runtime":58,"still_path":"/s.jpg"}]})").object());
+        const auto first = season.value("episodes").toList().first().toMap();
+        QCOMPARE(first.value("title").toString(), QStringLiteral("Pilot"));
+        QCOMPARE(first.value("runtime").toInt(), 58);
+        QVERIFY(first.value("still").toString().endsWith(QLatin1String("/w300/s.jpg")));
     }
 
     // The season a title names, and the title without it, for finding the show.

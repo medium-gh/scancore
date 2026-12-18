@@ -30,6 +30,9 @@ public:
     // date: each of `shows` ({tmdbId, ...}) as given, with season, number,
     // episodeTitle, airDate and aired.
     Q_INVOKABLE sc::Task *upcoming(const QVariantList &shows);
+    // A TV season's episodes and a film series (Tmdb.h).
+    Q_INVOKABLE sc::Task *season(int tmdbId, int number);
+    Q_INVOKABLE sc::Task *collection(int collectionId);
     // The title's page on TMDB.
     Q_INVOKABLE QString pageUrl(const QString &kind, int tmdbId) const;
 };
