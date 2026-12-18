@@ -932,6 +932,46 @@ Task *Anime::skipTimes(int anilistId, int episode, int duration) {
     });
 }
 
+Task *Anime::showSkipTimes(const QString &imdbId, int season, int episode) {
+    return Task::run([imdbId, season, episode]() -> QVariant {
+        QVariantList out;
+        static const QRegularExpression valid(QStringLiteral("^tt\\d{7,9}$"));
+        if (!valid.match(imdbId).hasMatch())
+            return out;
+        const bool film = season <= 0;
+        const auto key = QStringLiteral("introdb:%1:%2:%3").arg(imdbId).arg(season).arg(episode);
+        QByteArray body;
+        if (auto cached = Database::cacheGet(key))
+            body = *cached;
+        else {
+            QUrl url(QStringLiteral("https://api.introdb.app/segments"));
+            QUrlQuery q;
+            q.addQueryItem(QStringLiteral("imdb_id"), imdbId);
+            if (film)
+                q.addQueryItem(QStringLiteral("is_movie"), QStringLiteral("true"));
+            else {
+                q.addQueryItem(QStringLiteral("season"), QString::number(season));
+                q.addQueryItem(QStringLiteral("episode"), QString::number(std::max(1, episode)));
+            }
+            url.setQuery(q);
+            const auto response = Http::get(url, {{"Accept", "application/json"}}, 8000);
+            if (response.status != 200 && response.status != 404)
+                return out;
+            body = response.status == 404 ? QByteArray("{}") : response.body;
+            Database::cachePut(key, body, 86400);
+        }
+        const auto root = QJsonDocument::fromJson(body).object();
+        // AniSkip's names, which the player already knows.
+        for (const auto &[field, type] : {std::pair{"intro", "op"}, std::pair{"recap", "recap"}, std::pair{"outro", "ed"}}) {
+            const auto row = root.value(QLatin1String(field)).toObject();
+            const double start = row.value("start_sec").toDouble(-1), end = row.value("end_sec").toDouble(-1);
+            if (start >= 0 && end > start)
+                out.append(QVariantMap{{"type", QString::fromLatin1(type)}, {"start", start}, {"end", end}});
+        }
+        return out;
+    });
+}
+
 // ---------------------------------------------------------------- extensions
 
 namespace {

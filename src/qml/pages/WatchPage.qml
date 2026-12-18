@@ -181,6 +181,9 @@ Rectangle {
     readonly property bool showSkip: !casting && !following && (undoSkip.running || (activeSkip !== null && !skipsItself(activeSkip)))
     readonly property string mediaKind: media.mediaKind || (media.extra || {}).mediaKind || ""
     readonly property bool film: mediaKind === "movie" || media.single === true || (media.extra || {}).single === true
+    // A show or film from the TV catalogue: its ids and season (IntroDB).
+    readonly property var showIds: media.externalIds || (media.extra || {}).externalIds || ({})
+    readonly property int showSeason: Number(media.season || (media.extra || {}).season || 1)
     readonly property bool publishAnimeActivity: mediaKind !== "movie" && mediaKind !== "series"
     readonly property string episodeLine: film ? "" : qsTr("Episode ") + (episode.episode ?? episode.number ?? "")
         + (episode.title && !String(episode.title).startsWith("Episode") ? " · " + episode.title : "")
@@ -687,6 +690,8 @@ Rectangle {
             duration = total
             if (media.anilistId)
                 skipTask = Anime.skipTimes(media.anilistId, episode.number, Math.round(total))
+            else if (showIds.imdb)
+                skipTask = Anime.showSkipTimes(showIds.imdb, film ? 0 : showSeason, Number(episode.number) || 1)
             // SCANCORE's player starts there by itself; web players are told.
             if (resumeAt > 5 && resumeAt < total - 30 && (nativeStream || seconds < resumeAt - 5)) {
                 if (!nativeStream) player.seek(resumeAt)

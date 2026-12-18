@@ -66,6 +66,8 @@ public:
     Q_INVOKABLE sc::Task *recommendations(int anilistId);
     Q_INVOKABLE sc::Task *schedule(qint64 start, qint64 end);
     Q_INVOKABLE sc::Task *skipTimes(int anilistId, int episode, int duration);
+    // A show's episode or a film by its IMDb id (IntroDB), in skipTimes' form.
+    Q_INVOKABLE sc::Task *showSkipTimes(const QString &imdbId, int season, int episode);
 
     // Library series map for an AniList media map.
     Q_INVOKABLE QVariantMap seriesFor(const QVariantMap &media) const;
