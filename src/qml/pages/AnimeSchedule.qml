@@ -2,10 +2,32 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Scancore
 
-// Airing schedule for the next seven days in local time.
+// Airing schedule for the next seven days in local time; saved TV shows'
+// episodes from TMDB air dates.
 Item {
     id: page
     property int day: 0
+    property bool tv: false
+    property var libraryTask: null
+    property var showsTask: null
+    function loadShows() {
+        showsTask = null
+        libraryTask = Library.entries("anime")
+        libraryTask.finished.connect(rows => {
+            const shows = rows.filter(r => r.extra && r.extra.mediaKind === "series" && r.extra.externalIds && r.extra.externalIds.tmdb)
+                .map(r => ({ tmdbId: r.extra.externalIds.tmdb, title: r.title, cover: r.cover || "", entry: r }))
+            showsTask = Shows.upcoming(shows)
+        })
+    }
+    onTvChanged: if (tv && !showsTask) loadShows()
+    readonly property var shownTask: tv ? (showsTask || libraryTask) : task
+    readonly property var rows: shownTask && shownTask.ok && (!tv || showsTask) ? shownTask.result : []
+    function dayName(iso) {
+        const d = new Date(iso + "T00:00:00")
+        const today = new Date(); today.setHours(0, 0, 0, 0)
+        const diff = Math.round((d - today) / 86400000)
+        return diff === 0 ? qsTr("Today") : diff === 1 ? qsTr("Tomorrow") : diff === -1 ? qsTr("Yesterday") : Qt.formatDate(d, "ddd d")
+    }
     readonly property var days: Array.from({ length: 7 }, (_, i) => {
         const d = new Date()
         d.setHours(0, 0, 0, 0)
@@ -37,7 +59,16 @@ Item {
                 showBack: true
             }
 
+            Segmented {
+                x: Theme.gutter
+                visible: Shows.available
+                options: [{ value: "anime", label: qsTr("Anime") }, { value: "tv", label: qsTr("TV shows") }]
+                value: page.tv ? "tv" : "anime"
+                onPicked: (v) => page.tv = v === "tv"
+            }
+
             ChipRow {
+                visible: !page.tv
                 Repeater {
                     model: page.days
                     Chip {
@@ -55,16 +86,16 @@ Item {
                 width: parent.width - 2 * Theme.gutter
                 spacing: 6
                 Repeater {
-                    model: page.task && page.task.ok ? page.task.result : []
+                    model: page.rows
                     delegate: AbstractButton {
                         id: row
                         required property var modelData
                         required property int index
-                        readonly property bool aired: modelData.airingAt * 1000 < Date.now()
+                        readonly property bool aired: page.tv ? modelData.aired : modelData.airingAt * 1000 < Date.now()
                         width: parent.width
                         height: 86
                         hoverEnabled: true
-                        onClicked: Router.openSeries(modelData, cover)
+                        onClicked: Router.openSeries(page.tv ? modelData.entry : modelData, cover)
                         opacity: 0
                         Component.onCompleted: appear.start()
                         SequentialAnimation {
@@ -83,7 +114,9 @@ Item {
                             Text {
                                 width: 64
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: Qt.formatTime(new Date(row.modelData.airingAt * 1000), "hh:mm")
+                                text: page.tv ? page.dayName(row.modelData.airDate) : Qt.formatTime(new Date(row.modelData.airingAt * 1000), "hh:mm")
+                                fontSizeMode: Text.HorizontalFit
+                                minimumPixelSize: Theme.textMd
                                 color: row.aired ? Theme.textFaint : Theme.text
                                 font.family: Theme.fontDisplay
                                 font.pixelSize: Theme.textXl
@@ -114,7 +147,9 @@ Item {
                                     width: parent.width
                                     elide: Text.ElideRight
                                     // No episode number when it is not known (AniList down).
-                                    text: (!row.modelData.airingEpisode ? ""
+                                    text: page.tv ? qsTr("S%1 E%2").arg(row.modelData.season).arg(row.modelData.number)
+                                                    + (row.modelData.episodeTitle ? " · " + row.modelData.episodeTitle : "")
+                                        : (!row.modelData.airingEpisode ? ""
                                           : (row.modelData.airingEpisodeLast
                                              ? qsTr("Episodes ") + row.modelData.airingEpisode + "–" + row.modelData.airingEpisodeLast
                                              : qsTr("Episode ") + row.modelData.airingEpisode)
@@ -132,11 +167,11 @@ Item {
 
             StateView {
                 width: parent.width
-                task: page.task
-                empty: page.task && page.task.ok && page.task.result.length === 0
-                emptyTitle: qsTr("Nothing airs this day")
+                task: page.shownTask
+                empty: page.shownTask && page.shownTask.ok && (!page.tv || page.showsTask) && page.rows.length === 0
+                emptyTitle: page.tv ? qsTr("Nothing coming up") : qsTr("Nothing airs this day")
                 emptyIcon: "calendar"
-                onRetry: page.task = page.load()
+                onRetry: { if (page.tv) page.loadShows(); else page.task = page.load() }
             }
         }
     }

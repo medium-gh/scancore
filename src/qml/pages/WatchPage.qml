@@ -203,6 +203,7 @@ Rectangle {
         for (const task of hosterTasks) if (task?.loading) task.cancel()
         pickedHosterTask = null
         nextCountdown.stop()
+        askContinue = false
         index = i
         position = 0
         loadCarry()
@@ -721,7 +722,8 @@ Rectangle {
             saveProgress(true)
             stopPlayerEvent()
             if (App.settings.autoNext !== false && hasNext) {
-                nextCountdown.start()
+                if (autoPlays >= 3) askContinue = true
+                else nextCountdown.start()
                 wake()
             }
         }
@@ -740,6 +742,13 @@ Rectangle {
         else Window.window.showFullScreen()
     }
 
+    // Episodes played on by themselves in a row; after three, the next
+    // waits for "Still watching?".
+    property int autoPlays: 0
+    property bool askContinue: false
+    readonly property bool nextOffered: nextCountdown.running || askContinue
+    readonly property string nextLabel: askContinue ? qsTr("Play next") : qsTr("Next in ") + Math.ceil(nextCountdown.remaining) + "s"
+    function cancelNext() { nextCountdown.stop(); askContinue = false }
     function wake() {
         idle = false
         idleTimer.restart()
@@ -848,6 +857,8 @@ Rectangle {
     function nextEpisode() {
         if (!hasNext) return
         nextCountdown.stop()
+        askContinue = false
+        autoPlays = 0
         movedOn = true
         saveProgress(true)
         movedOn = false
@@ -858,6 +869,7 @@ Rectangle {
     // keeps keys from reaching this page, so desktop keys are shortcuts. A
     // system web view keeps them from Qt altogether; its page passes them on.
     function pageKey(press) {
+        autoPlays = 0
         if (press.key === "Escape") leave()
         else if (Keymap.matchesWeb("player.next", press)) nextEpisode()
         else if (Keymap.matchesWeb("player.prev", press) && hasPrev) load(index - 1)
@@ -942,7 +954,7 @@ Rectangle {
         id: idleTimer
         interval: 2500
         onTriggered: {
-            if (barHover.hovered || sideHover.hovered || nextCountdown.running) restart()
+            if (barHover.hovered || sideHover.hovered || watch.nextOffered) restart()
             else watch.idle = true
         }
     }
@@ -1008,7 +1020,7 @@ Rectangle {
                 function onTime(seconds, total, status) { watch.onPlayerTime(seconds, total, status) }
                 // NativePlayer's controls in use (web players' taps are theirs).
                 function onManuallySeeking() { undoSkip.stop(); manualSeek.restart() }
-                function onInteracted() { watch.wake() }
+                function onInteracted() { watch.autoPlays = 0; watch.wake() }
                 function onKey(press) { watch.pageKey(press) }
                 function onUnsupported() { watch.unsupported = true }
                 function onFailed(message) { watch.videoFailed(message, 0) }
@@ -1157,13 +1169,13 @@ Rectangle {
             color: "#141416"
             border.width: 1
             border.color: "#2a2a30"
-            visible: (!watch.phone || watch.immersed) && !watch.systemView && nextCountdown.running
+            visible: (!watch.phone || watch.immersed) && !watch.systemView && watch.nextOffered
             Column {
                 anchors.fill: parent
                 anchors.margins: 16
                 spacing: 10
                 Text {
-                    text: qsTr("Next episode in ") + Math.ceil(nextCountdown.remaining) + "s"
+                    text: watch.askContinue ? qsTr("Still watching?") : qsTr("Next episode in ") + Math.ceil(nextCountdown.remaining) + "s"
                     color: "white"
                     font.family: Theme.fontSans
                     font.pixelSize: Theme.textMd
@@ -1172,7 +1184,7 @@ Rectangle {
                 Row {
                     spacing: 8
                     ScButton { compact: true; variant: "primary"; text: qsTr("Play now"); onClicked: watch.nextEpisode() }
-                    ScButton { compact: true; text: qsTr("Cancel"); onClicked: nextCountdown.stop() }
+                    ScButton { compact: true; text: qsTr("Cancel"); onClicked: watch.cancelNext() }
                 }
             }
         }
@@ -1188,7 +1200,7 @@ Rectangle {
                 remaining -= 0.1
                 if (remaining <= 0) {
                     stop()
-                    if (watch.hasNext) watch.load(watch.index + 1)
+                    if (watch.hasNext) { watch.autoPlays++; watch.load(watch.index + 1) }
                 }
             }
         }
@@ -1268,17 +1280,17 @@ Rectangle {
             }
             ScButton {
                 id: nextNow
-                visible: nextCountdown.running
+                visible: watch.nextOffered
                 compact: true
                 variant: "primary"
-                text: qsTr("Next in ") + Math.ceil(nextCountdown.remaining) + "s"
+                text: watch.nextLabel
                 onClicked: watch.nextEpisode()
             }
             ScButton {
-                visible: nextCountdown.running
+                visible: watch.nextOffered
                 compact: true
                 text: qsTr("Cancel")
-                onClicked: nextCountdown.stop()
+                onClicked: watch.cancelNext()
             }
         }
         Row {
@@ -1612,7 +1624,7 @@ Rectangle {
             Row {
                 x: 16
                 spacing: 8
-                visible: (watch.showSkip) || nextCountdown.running
+                visible: (watch.showSkip) || watch.nextOffered
                 ScButton {
                     visible: watch.showSkip
                     variant: "primary"
@@ -1622,17 +1634,17 @@ Rectangle {
                     onClicked: watch.pressSkip()
                 }
                 ScButton {
-                    visible: nextCountdown.running
+                    visible: watch.nextOffered
                     variant: "primary"
                     compact: true
-                    text: qsTr("Next in ") + Math.ceil(nextCountdown.remaining) + "s"
+                    text: watch.nextLabel
                     onClicked: watch.nextEpisode()
                 }
                 ScButton {
-                    visible: nextCountdown.running
+                    visible: watch.nextOffered
                     compact: true
                     text: qsTr("Cancel")
-                    onClicked: nextCountdown.stop()
+                    onClicked: watch.cancelNext()
                 }
             }
             Rectangle { width: parent.width; height: 1; color: "#1d1d21" }
@@ -1722,10 +1734,10 @@ Rectangle {
                 onClicked: watch.pressSkip()
             }
             ScButton {
-                visible: !top.overVideo && nextCountdown.running
+                visible: !top.overVideo && watch.nextOffered
                 compact: true
                 variant: "primary"
-                text: qsTr("Next in ") + Math.ceil(nextCountdown.remaining) + "s"
+                text: watch.nextLabel
                 onClicked: watch.nextEpisode()
             }
             IconButton {
@@ -1773,8 +1785,8 @@ Rectangle {
         id: strip
         overVideo: false
         width: watch.width
-        visible: watch.immersed && watch.systemView && (watch.chromeShown || watch.showSkip || nextCountdown.running)
-        enabled: watch.chromeSettled || watch.showSkip || nextCountdown.running
+        visible: watch.immersed && watch.systemView && (watch.chromeShown || watch.showSkip || watch.nextOffered)
+        enabled: watch.chromeSettled || watch.showSkip || watch.nextOffered
     }
 
     PlayerPanel {

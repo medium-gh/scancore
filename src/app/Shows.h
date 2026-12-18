@@ -26,6 +26,10 @@ public:
     Q_INVOKABLE sc::Task *search(const QString &kind, const QString &query, int page = 1);
     // One title with genres, seasons and its IMDb id (Tmdb.h).
     Q_INVOKABLE sc::Task *details(const QString &kind, int tmdbId);
+    // Saved shows' episodes airing soon or aired this past week, by air
+    // date: each of `shows` ({tmdbId, ...}) as given, with season, number,
+    // episodeTitle, airDate and aired.
+    Q_INVOKABLE sc::Task *upcoming(const QVariantList &shows);
     // The title's page on TMDB.
     Q_INVOKABLE QString pageUrl(const QString &kind, int tmdbId) const;
 };

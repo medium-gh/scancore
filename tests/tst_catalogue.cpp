@@ -103,7 +103,9 @@ private slots:
         const auto details = catalogue::tmdb::detailsOf(QJsonDocument::fromJson(R"({"id":1396,"name":"Breaking Bad",
             "genres":[{"name":"Drama"}],"episode_run_time":[47],"external_ids":{"imdb_id":"tt0903747"},
             "seasons":[{"season_number":0,"name":"Specials","episode_count":9},
-                       {"season_number":1,"name":"Season 1","episode_count":7,"air_date":"2008-01-20"}]})").object(),
+                       {"season_number":1,"name":"Season 1","episode_count":7,"air_date":"2008-01-20"}],
+            "last_episode_to_air":{"season_number":1,"episode_number":7,"name":"A No-Rough-Stuff-Type Deal","air_date":"2008-03-09"},
+            "next_episode_to_air":null})").object(),
             QStringLiteral("tv"));
         QCOMPARE(details.value("imdbId").toString(), QStringLiteral("tt0903747"));
         QCOMPARE(details.value("runtime").toInt(), 47);
@@ -111,6 +113,11 @@ private slots:
         const auto seasons = details.value("seasons").toList();
         QCOMPARE(seasons.size(), 2);
         QCOMPARE(seasons.first().toMap().value("number").toInt(), 1);
+        const auto last = details.value("lastEpisode").toMap();
+        QCOMPARE(last.value("season").toInt(), 1);
+        QCOMPARE(last.value("number").toInt(), 7);
+        QCOMPARE(last.value("airDate").toString(), QStringLiteral("2008-03-09"));
+        QVERIFY(!details.contains("nextEpisode"));
     }
 
     // The season a title names, and the title without it, for finding the show.

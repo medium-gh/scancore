@@ -20,7 +20,8 @@ QVariantMap search(const QString &apiKey, const QString &kind, const QString &qu
 // One title with its genres, seasons (TV) and external ids:
 // {kind, tmdbId, imdbId, title, originalTitle, year, overview, cover,
 //  backdrop, genres, status, runtime, score, seasons: [{number, name,
-//  episodes, year, cover}]}
+//  episodes, year, cover}], nextEpisode, lastEpisode: {season, number,
+//  title, airDate}}
 QVariantMap details(const QString &apiKey, const QString &kind, int tmdbId);
 
 // For tests: TMDB's answers in SCANCORE's shape.

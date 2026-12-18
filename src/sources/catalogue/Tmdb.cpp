@@ -122,6 +122,17 @@ QVariantMap detailsOf(const QJsonObject &o, const QString &kind) {
         (number > 0 ? seasons : specials).append(season);
     }
     out.insert("seasons", seasons + specials);
+    // TV: the episode airing next and the latest one aired, {season, number,
+    // title, airDate (yyyy-MM-dd)}.
+    for (const auto &[field, name] : {std::pair{"next_episode_to_air", "nextEpisode"}, std::pair{"last_episode_to_air", "lastEpisode"}}) {
+        const auto e = o.value(QLatin1String(field)).toObject();
+        if (e.value("air_date").toString().isEmpty() || e.value("episode_number").toInt() <= 0)
+            continue;
+        out.insert(QLatin1String(name), QVariantMap{{"season", e.value("season_number").toInt()},
+                                                    {"number", e.value("episode_number").toInt()},
+                                                    {"title", e.value("name").toString()},
+                                                    {"airDate", e.value("air_date").toString()}});
+    }
     return out;
 }
 
