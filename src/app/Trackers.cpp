@@ -675,6 +675,7 @@ QVariantList Trackers::services() const {
         {"bangumi", {"token", "https://bgm.tv/"}},
         {"simkl", {"pin", "https://simkl.com/"}},
         {"novellist", {"token", "https://www.novellist.co/"}},
+        {"mangabaka", {"token", "https://mangabaka.org/"}},
     };
     QVariantList out;
     auto add = [&](const QString &key, const QString &label, const QStringList &media, const QString &auth, const QString &site) {
@@ -761,6 +762,8 @@ Task *Trackers::useToken(const QString &service, const QString &token) {
 QString Trackers::tokenPage(const QString &service) const {
     if (service == QLatin1String("novellist"))
         return QStringLiteral("https://www.novellist.co/sign-in");
+    if (service == QLatin1String("mangabaka"))
+        return QStringLiteral("https://mangabaka.org/my/settings/developer");
     return service == QLatin1String("bangumi") ? QStringLiteral("https://next.bgm.tv/demo/access-token") : anilistAuthorizeUrl();
 }
 
@@ -786,6 +789,8 @@ QString Trackers::entryUrl(const QString &service, const QString &media, const Q
         return QStringLiteral("https://shikimori.io/%1/%2").arg(anime ? "animes" : media == QLatin1String("novel") ? "ranobe" : "mangas", key);
     if (service == QLatin1String("bangumi"))
         return QStringLiteral("https://bgm.tv/subject/") + key;
+    if (service == QLatin1String("mangabaka"))
+        return QStringLiteral("https://mangabaka.org/manga/") + key;
     if (service == QLatin1String("simkl"))
         return QStringLiteral("https://simkl.com/%1/").arg(media == QLatin1String("movie") ? QStringLiteral("movies") : media == QLatin1String("show") ? QStringLiteral("tv") : QStringLiteral("anime")) + key;
     return {};
@@ -1129,7 +1134,7 @@ void signedOut(const QString &service, const QString &label) {
 
 void Trackers::unitFinished(const QString &seriesId) {
     bool any = false;
-    for (const auto *key : {"anilist", "mal", "comick", "kitsu", "mangaupdates", "shikimori", "bangumi", "simkl", "novellist"})
+    for (const auto *key : {"anilist", "mal", "comick", "kitsu", "mangaupdates", "shikimori", "bangumi", "simkl", "novellist", "mangabaka"})
         any = any || !Database::pref(QStringLiteral("tracker.") + QLatin1String(key)).toMap().isEmpty();
     // The reader's Komga and Kavita servers track as well.
     for (const auto &server : servers::load())

@@ -40,6 +40,7 @@ const QString kShikimori = QStringLiteral("https://shikimori.io");
 const QString kShikimoriId = QStringLiteral(SCANCORE_SHIKIMORI_CLIENT_ID);
 const QString kShikimoriSecret = QStringLiteral(SCANCORE_SHIKIMORI_CLIENT_SECRET);
 const QString kBangumi = QStringLiteral("https://api.bgm.tv");
+const QString kMangaBaka = QStringLiteral("https://api.mangabaka.org");
 const QString kSimkl = QStringLiteral("https://api.simkl.com");
 const QString kSimklId = QStringLiteral(SCANCORE_SIMKL_CLIENT_ID);
 const QString kNovelListSite = QStringLiteral("https://www.novellist.co");
@@ -454,6 +455,107 @@ void bangumiPush(const QVariant &id, const QString &media, int progress, int) {
         bangumiCall("PATCH", path + QStringLiteral("/episodes"), QJsonObject{{"episode_id", ids}, {"type", 2}});
 }
 
+// -------------------------------------------------------------- MangaBaka
+
+// Signed in with a personal access token (Settings → Developer on the site),
+// sent as x-api-key.
+Response mangabakaCall(const QByteArray &method, const QString &path, const QJsonValue &body = {}) {
+    Headers headers{{"Accept", "application/json"}, {"User-Agent", userAgent()}};
+    if (const auto token = account(QStringLiteral("mangabaka")).value("token").toString(); !token.isEmpty())
+        headers.append({"x-api-key", token.toUtf8()});
+    const auto response = call(method, kMangaBaka + path, headers, body);
+    if (response.status == 401)
+        throw signedOut(QStringLiteral("MangaBaka"));
+    return response;
+}
+
+QVariantMap mangabakaTitle(const QJsonObject &s) {
+    auto cover = s.value("cover").toObject().value("url_template").toString();
+    cover = cover.isEmpty() ? s.value("cover").toObject().value("raw").toObject().value("url").toString()
+                            : cover.replace(QLatin1String("{width}"), QLatin1String("320")).replace(QLatin1String("{format}"), QLatin1String("webp"));
+    const auto titles = cleanTitles({s.value("title").toString(), s.value("romanized_title").toString(), s.value("native_title").toString()});
+    return {{"id", s.value("id").toInt()},
+            {"title", titles.value(0)},
+            {"titles", titles},
+            {"detail", detailOf(s.value("type").toString(), s.value("year").isNull() ? QString() : QString::number(s.value("year").toInt()))},
+            {"cover", cover},
+            {"total", int(s.value("total_chapters").toVariant().toDouble())}};
+}
+
+QVariantList mangabakaSearch(const QString &media, const QString &title) {
+    // Novels are their own type there; everything else is a comic.
+    const auto filter = media == QLatin1String("novel") ? QStringLiteral("&type=novel") : QStringLiteral("&type_not=novel");
+    const auto response = mangabakaCall("GET", QStringLiteral("/v1/series/search?limit=15&q=") + encoded(title.left(80)) + filter);
+    if (!response.ok())
+        throw Error(QStringLiteral("MangaBaka answered %1.").arg(response.status), response.status);
+    QVariantList out;
+    for (const auto &value : json(response).value("data").toArray())
+        if (value.toObject().value("state").toString() == QLatin1String("active"))
+            out.append(mangabakaTitle(value.toObject()));
+    return out;
+}
+
+// Straight from the AniList or MyAnimeList entry SCANCORE already linked.
+QVariant mangabakaLookup(const QJsonObject &extra, const QString &) {
+    const auto links = extra.value("links").toObject();
+    const QList<QPair<const char *, QString>> sources{
+        {"anilist", links.value("anilist").toObject().value("id").toVariant().toString()},
+        {"my-anime-list", links.value("mal").toObject().value("id").toVariant().toString()},
+    };
+    for (const auto &[source, id] : sources) {
+        if (id.isEmpty() || id == QLatin1String("0"))
+            continue;
+        const auto response = mangabakaCall("GET", QStringLiteral("/v1/source/%1/%2").arg(QLatin1String(source), encoded(id)));
+        if (!response.ok())
+            continue;
+        for (const auto &value : json(response).value("data").toObject().value("series").toArray())
+            if (const int found = value.toObject().value("id").toInt(); found > 0)
+                return found;
+    }
+    return {};
+}
+
+void mangabakaPush(const QVariant &id, const QString &, int progress, int) {
+    if (account(QStringLiteral("mangabaka")).isEmpty())
+        return;
+    const auto path = QStringLiteral("/v1/my/library/") + id.toString();
+    const auto current = mangabakaCall("GET", path);
+    if (!current.ok() && current.status != 404)
+        throw Error(QStringLiteral("MangaBaka answered %1.").arg(current.status), current.status);
+    const auto entry = current.ok() ? json(current).value("data").toObject() : QJsonObject();
+    if (!entry.isEmpty() && entry.value("progress_chapter").toDouble() >= progress)
+        return;
+    int total = 0;
+    if (const auto info = mangabakaCall("GET", QStringLiteral("/v1/series/") + id.toString()); info.ok())
+        total = int(json(info).value("data").toObject().value("total_chapters").toVariant().toDouble());
+    QJsonObject body{{"progress_chapter", progress}};
+    // Left as it is when the reader set it (on hold, dropped, rereading).
+    const auto state = entry.value("state").toString();
+    if (total > 0 && progress >= total)
+        body.insert("state", "completed");
+    else if (entry.isEmpty() || state == QLatin1String("plan_to_read") || state == QLatin1String("considering") || state == QLatin1String("completed"))
+        body.insert("state", "reading");
+    const auto response = mangabakaCall(entry.isEmpty() ? "POST" : "PATCH", path, body);
+    if (!response.ok())
+        throw Error(QStringLiteral("MangaBaka answered %1.").arg(response.status), response.status);
+}
+
+QVariantMap mangabakaSignIn(const QString &pasted) {
+    const auto token = pasted.trimmed();
+    if (token.isEmpty())
+        throw Error(QStringLiteral("Paste the token MangaBaka showed."));
+    setAccount(QStringLiteral("mangabaka"), {{"token", token}});
+    const auto response = mangabakaCall("GET", QStringLiteral("/v1/my/profile"));
+    if (!response.ok()) {
+        setAccount(QStringLiteral("mangabaka"), {});
+        throw Error(QStringLiteral("MangaBaka did not accept that token."));
+    }
+    const auto me = json(response).value("data").toObject();
+    const auto name = me.value("preferred_username").toString(me.value("nickname").toString(QStringLiteral("MangaBaka")));
+    setAccount(QStringLiteral("mangabaka"), {{"token", token}, {"name", name}, {"avatar", me.value("picture").toString()}});
+    return {{"name", name}};
+}
+
 // ------------------------------------------------------------------ Simkl
 
 Response simklCall(const QByteArray &method, const QString &path, const QJsonValue &body = {}) {
@@ -653,10 +755,13 @@ const QList<Service> &services() {
         {QStringLiteral("bangumi"), QStringLiteral("Bangumi"), {"comic", "novel", "anime"}, [] { return true; }, bangumiSearch, bangumiPush},
         {QStringLiteral("simkl"), QStringLiteral("Simkl"), {"anime", "show", "movie"}, [] { return !kSimklId.isEmpty(); }, simklSearch, simklPush},
         {QStringLiteral("novellist"), QStringLiteral("NovelList"), {"novel"}, [] { return true; }, novelListSearch, novelListPush},
+        {QStringLiteral("mangabaka"), QStringLiteral("MangaBaka"), {"comic", "novel"}, [] { return true; }, mangabakaSearch, mangabakaPush},
     };
     for (auto &s : list)
         if (s.key == QLatin1String("simkl"))
             s.lookup = simklLookup;
+        else if (s.key == QLatin1String("mangabaka"))
+            s.lookup = mangabakaLookup;
     return list;
     }();
     return list;
@@ -717,6 +822,8 @@ QVariantMap tokenSignIn(const QString &key, const QString &pasted) {
         setAccount(key, {{"token", token}, {"name", name.isEmpty() ? QStringLiteral("NovelList") : name}});
         return {{"name", name}};
     }
+    if (key == QLatin1String("mangabaka"))
+        return mangabakaSignIn(pasted);
     const auto token = pasted.trimmed();
     if (key != QLatin1String("bangumi"))
         throw Error(QStringLiteral("Unknown service."));
@@ -814,7 +921,9 @@ void update(const Service &s, const QString &seriesId, const QString &media, con
     auto id = allLinks().value(seriesId).toMap().value(s.key).toMap().value("id");
     if (!hasId(id) && s.lookup) {
         // Straight from the ids the series carries (IMDb, TMDB).
-        id = s.lookup(seriesExtra(seriesId), media);
+        auto known = seriesExtra(seriesId);
+        known.insert("links", QJsonObject::fromVariantMap(allLinks().value(seriesId).toMap()));
+        id = s.lookup(known, media);
         if (hasId(id))
             saveLink(seriesId, s.key, id, title);
     }
