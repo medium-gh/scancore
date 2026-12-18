@@ -202,6 +202,7 @@ Rectangle {
         nextCountdown.stop()
         index = i
         position = 0
+        loadCarry()
         duration = 0
         ended = false
         unsupported = false
@@ -328,7 +329,8 @@ Rectangle {
             if (h.state !== "ready") continue
             for (const v of (h.videos || [])) {
                 if (v.localServer || failedIds[v.id]) continue
-                const s = VideoPrefs.score((h.name || "") + " " + (v.title || ""), v.preferred) + (wanted && h.name === wanted ? 300 : 0)
+                const s = VideoPrefs.score((h.name || "") + " " + (v.title || "") + " " + (v.filename || ""), v.preferred) + (wanted && h.name === wanted ? 300 : 0)
+                    + carryScore(h, v)
                 if (s > topScore) {
                     top = { video: v, hoster: h.name || "" }
                     topScore = s
@@ -337,9 +339,44 @@ Rectangle {
         }
         return top
     }
+    // The release this title was watched from last: the next episode plays
+    // from the same one when the source has it (an add-on's binge group, and
+    // its file named for the next episode), else from the same server.
+    // Kept two weeks, once a video has played for half a minute.
+    property var carry: null
+    property bool carrySaved: false
+    function loadCarry() {
+        const saved = series.id ? Library.seriesSettings(series.id).lastStream : null
+        carry = saved && Date.now() - (saved.at || 0) < 14 * 86400000 ? saved : null
+        carrySaved = false
+    }
+    function nextFilename(name, number) {
+        return (name || "").replace(/([Ss]\d{1,2}[ ._-]?[Ee])(\d{1,3})/, (m, lead, n) => lead + String(number).padStart(n.length, "0"))
+    }
+    function carryScore(h, v) {
+        if (!carry) return 0
+        let s = 0
+        if (carry.bingeGroup && v.bingeGroup === carry.bingeGroup) {
+            s += 1000
+            const want = String(carry.episode) === String(episode.number) ? carry.filename : nextFilename(carry.filename, episode.number)
+            if (want && v.filename && v.filename.toLowerCase() === want.toLowerCase()) s += 1000
+        }
+        if (carry.hoster && (h.name || "") === carry.hoster) s += 400
+        return s
+    }
+    function saveCarry() {
+        if (carrySaved || !series.id || App.settings.incognito || !currentId) return
+        const playing = streams.find(s => s.id === currentId)
+        if (!playing || playing.type !== "video") return
+        carrySaved = true
+        Library.setSeriesSetting(series.id, "lastStream", { hoster: playing.hoster || "", bingeGroup: playing.video.bingeGroup || "",
+                                                            filename: playing.video.filename || "", episode: episode.number ?? "", at: Date.now() })
+    }
+    onPositionChanged: if (position > 30 && !carrySaved) saveCarry()
+
     function applyVideos(result, done) {
         videoState = result
-        if (currentId || pickedHosterTask) return
+        if (currentId || pickedHosterTask || VideoPrefs.pickMyself) return
         const wanted = App.settings.animeHoster || ""
         const h = wanted ? result.hosters.findIndex(x => x.name === wanted) : -1
         if (h >= 0 && result.hosters[h].state === "loading" && !done) return
@@ -354,7 +391,7 @@ Rectangle {
     }
     Timer {
         id: pickGrace
-        interval: 4000
+        interval: Math.max(1, VideoPrefs.waitSeconds) * 1000
         onTriggered: if (!watch.currentId && !watch.pickedHosterTask) {
             const top = watch.rankVideos(watch.videoState)
             if (top) watch.playVideo(watch.streams.find(s => s.id === top.video.id))
@@ -442,7 +479,9 @@ Rectangle {
         const failed = Object.assign({}, failedIds)
         failed[currentId] = true
         failedIds = failed
-        const next = streams.find(s => s.type === "video" && !failedIds[s.id])
+        // The next best by the same ranking, else any video left.
+        const ranked = rankVideos(videoState)
+        const next = (ranked && streams.find(s => s.id === ranked.video.id)) || streams.find(s => s.type === "video" && !failedIds[s.id])
         currentId = ""
         currentUrl = ""
         if (next) {

@@ -43,6 +43,20 @@ QtObject {
 
     readonly property string audio: App.settings.animeAudio || ""
     readonly property int height: Number(App.settings.animeQuality) || 0
+    // Words in a video's name that pick it (the first listed counts most)
+    // or keep it last, comma separated.
+    readonly property var preferWords: wordList(App.settings.streamPrefer)
+    readonly property var avoidWords: wordList(App.settings.streamAvoid)
+    // Seconds to wait for more servers before one plays; 0 picks nothing.
+    readonly property int waitSeconds: App.settings.streamWait === undefined ? 4 : Number(App.settings.streamWait)
+    readonly property bool pickMyself: App.settings.streamPickMyself === true
+    function wordList(text) { return String(text || "").toLowerCase().split(",").map(w => w.trim()).filter(Boolean) }
+    function wordScore(text) {
+        const t = String(text || "").toLowerCase()
+        if (avoidWords.some(w => t.includes(w))) return -5000
+        const i = preferWords.findIndex(w => t.includes(w))
+        return i < 0 ? 0 : Math.max(100, 350 - i * 50)
+    }
     readonly property var language: languages.find(l => l.value === audio) || languages[0]
     readonly property string audioLanguages: language.alang
 
@@ -83,6 +97,6 @@ QtObject {
         const h = heightOf(text)
         if (h > 0)
             s += height > 0 ? (h <= height ? 500 - (height - h) / 10 : 400 - (h - height) / 10) : h / 10
-        return s + (preferred ? 5 : 0)
+        return s + wordScore(text) + (preferred ? 5 : 0)
     }
 }

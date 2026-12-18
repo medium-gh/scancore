@@ -155,6 +155,42 @@ SettingsPane {
                 onPicked: (v) => App.setSetting("animeAudio", v)
             }
         }
+        SettingRow {
+            iconName: "star"
+            title: qsTr("Prefer")
+            InlineField {
+                width: Theme.compact ? 160 : 220
+                placeholderText: qsTr("hevc, web-dl")
+                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                text: App.settings.streamPrefer || ""
+                onEditingFinished: App.setSetting("streamPrefer", text.trim())
+            }
+        }
+        SettingRow {
+            iconName: "eye-off"
+            title: qsTr("Avoid")
+            InlineField {
+                width: Theme.compact ? 160 : 220
+                placeholderText: qsTr("cam, hdcam")
+                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+                text: App.settings.streamAvoid || ""
+                onEditingFinished: App.setSetting("streamAvoid", text.trim())
+            }
+        }
+        SettingRow {
+            iconName: "clock"
+            title: qsTr("Wait for more servers")
+            Segmented {
+                options: [{ value: 2, label: "2 s" }, { value: 4, label: "4 s" }, { value: 10, label: "10 s" }, { value: 30, label: "30 s" }]
+                value: VideoPrefs.waitSeconds
+                onPicked: (v) => App.setSetting("streamWait", v)
+            }
+        }
+        SettingRow {
+            iconName: "hand"
+            title: qsTr("Pick a server myself")
+            Toggle { checked: VideoPrefs.pickMyself; onToggled: App.setSetting("streamPickMyself", checked) }
+        }
     }
 
     // SCANCORE's own player (anime from extensions); web players draw their own.
