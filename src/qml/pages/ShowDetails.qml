@@ -189,16 +189,6 @@ Item {
                 onRetry: page.task = Shows.details(page.kind, page.tmdbId)
             }
 
-            // TMDB's terms ask for this wherever its data shows.
-            Text {
-                x: Theme.gutter
-                width: parent.width - 2 * Theme.gutter
-                text: qsTr("Data from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.")
-                color: Theme.textFaint
-                font.family: Theme.fontSans
-                font.pixelSize: Theme.textXs
-                wrapMode: Text.Wrap
-            }
         }
     }
 }
