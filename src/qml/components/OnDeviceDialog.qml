@@ -95,7 +95,7 @@ Dialog {
             bottomPadding: 12
             Text {
                 width: parent.width
-                text: qsTr("Each language is 140 to 300 MB.").arg((Translator.targets.find(l => l.value === Translator.target) || { label: Translator.target }).label)
+                text: qsTr("Each language is 140 to 300 MB.")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm

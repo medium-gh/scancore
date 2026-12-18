@@ -603,6 +603,7 @@ Item {
             // Nothing to show yet.
             StateView {
                 width: parent.width
+                implicitHeight: 240
                 readonly property bool noFiles: page.from === "files" && page.folders.length === 0
                 readonly property bool noSaved: page.from === "saved" && page.saved.length === 0
                 readonly property bool nothing: page.from === "all" && page.quick.length === 0 && !page.extensionsOn.some(s => page.popular[s.key] && page.popular[s.key].loading)

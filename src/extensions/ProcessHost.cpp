@@ -273,9 +273,9 @@ ProcessHost::Launch ProcessHost::find(const QString &runtimeDir, const QString &
     // stacks are large because Java's regular expressions recurse per
     // character where Android's do not, and some extensions run theirs over
     // whole pages (AniZone); only what is used is taken. The heap allows
-    // for converting a large video extension once (StreamPlay took over
-    // 768 MB); it grows only when needed.
-    launch.jvmArgs << QStringLiteral("-Xss16m") << QStringLiteral("-Xmx1536m") << QStringLiteral("-XX:+UseSerialGC")
+    // for converting a large video extension once (a later StreamPlay ran out
+    // at 1.5 GB); it grows only when needed.
+    launch.jvmArgs << QStringLiteral("-Xss16m") << QStringLiteral("-Xmx3g") << QStringLiteral("-XX:+UseSerialGC")
                    << QStringLiteral("-XX:TieredStopAtLevel=1") << QStringLiteral("-Dfile.encoding=UTF-8");
     return launch;
 }
