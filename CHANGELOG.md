@@ -2,6 +2,19 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.5.0 — 2026-12-19
+
+Shows and films alongside anime, new Settings and Music, and MangaBaka tracking.
+
+- **Shows and films.** Browse TV shows and movies by genre and trending lists, with cast, episodes, the franchise and similar titles on each page. Track them on Simkl, which also scrobbles what you watch and brings back what you watched there. Pin catalogues and trending lists to Home.
+- **Watching.** Skip intros, recaps and credits where the data exists. Each title remembers its speed and subtitle timing, and subtitles can be matched to the speech on your device. After three episodes in a row SCANCORE asks before playing a fourth. The next episode stays on the same release, and films show as films in Continue.
+- **Schedule.** Saved shows' air dates appear in the Schedule.
+- **MangaBaka.** Track comics and novels on MangaBaka and import your MangaBaka library from Settings → Connections.
+- **Library filters.** Downloaded and Unread each cycle through on, reversed and off, and work together.
+- **Settings.** A new layout: quick tiles, settings you can change in place, a search that finds single settings, section chips, and Undo for recent changes.
+- **Music.** Every source gets its own pill: your files, saved songs and each music extension. Search all of them at once, reorder or switch sources off, and play the current song from another source. Extensions that offer a home show moods, albums, artists, playlists and a radio that keeps playing.
+- **Fixed.** Large video extensions no longer run out of memory while loading on computers. The keyboard no longer pushes the page out of view.
+
 ## 3.4.8 — 2026-12-18
 
 The phone tab bar, closer to its design.
