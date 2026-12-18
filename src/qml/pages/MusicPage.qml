@@ -651,7 +651,7 @@ Item {
             // Nothing to show yet.
             StateView {
                 width: parent.width
-                implicitHeight: 240
+                implicitHeight: 180
                 readonly property bool noFiles: page.from === "files" && page.folders.length === 0
                 readonly property bool noSaved: page.from === "saved" && page.saved.length === 0
                 readonly property bool nothing: page.from === "all" && page.quick.length === 0 && !page.extensionsOn.some(s => page.popular[s.key] && page.popular[s.key].loading)
@@ -663,7 +663,7 @@ Item {
                 loading: extLoading || (page.from === "files" && !!page.localTask && page.localTask.loading)
                 empty: !loading
                 emptyTitle: noFiles ? qsTr("Add a folder with your music") : noSaved ? qsTr("Nothing saved yet")
-                    : extEmpty ? qsTr("Nothing popular here") : qsTr("Add a source")
+                    : extEmpty ? qsTr("Nothing popular here") : qsTr("No music yet")
                 emptyText: noFiles ? qsTr("MP3, FLAC, Ogg, Opus and M4A, with covers and .lrc lyrics.") : ""
                 emptyIcon: noFiles ? "folder-open" : noSaved ? "heart" : "music"
             }
