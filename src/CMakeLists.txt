@@ -187,6 +187,7 @@ qt_add_qml_module(scancore
         app/SiteNotifications.cpp app/SiteNotifications.h
         app/Notifications.cpp app/Notifications.h
         app/Music.cpp app/Music.h
+        app/YtMusic.cpp app/YtMusic.h
         app/Shows.cpp app/Shows.h
         app/AudioPlayer.cpp app/AudioPlayer.h
         app/Platform.cpp app/Platform.h
@@ -268,6 +269,7 @@ qt_add_resources(scancore assets
         ${PROJECT_SOURCE_DIR}/resources/fonts/Selawik-Semibold.ttf
         ${PROJECT_SOURCE_DIR}/resources/fonts/Selawik-Bold.ttf
         ${PROJECT_SOURCE_DIR}/resources/branding/scancore.svg
+        ${PROJECT_SOURCE_DIR}/resources/branding/google.svg
         ${PROJECT_SOURCE_DIR}/resources/branding/shadow.png
         ${PROJECT_SOURCE_DIR}/resources/branding/music-covers.png
         ${PROJECT_SOURCE_DIR}/resources/shaders/cover.frag.qsb

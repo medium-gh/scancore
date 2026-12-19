@@ -47,10 +47,21 @@ AbstractButton {
                 : Music.isSaved(row.song.id)
                 ? { text: qsTr("Remove from library"), icon: "heart", run: () => Music.setSaved(row.song, false) }
                 : { text: qsTr("Save to library"), icon: "heart", run: () => { Music.setSaved(row.song, true); Router.toast(qsTr("Saved to your library"), "success") } },
-            track.source === ":soundcloud" ? null : { text: qsTr("Watch the video"), icon: "tv", enabled: !!track.video, run: () => Router.openNowPlaying(track, true) },
+            track.source === ":soundcloud" || track.source === ":ytm" ? null : { text: qsTr("Watch the video"), icon: "tv", enabled: !!track.video, run: () => Router.openNowPlaying(track, true) },
             MusicQueue.appSources[track.source] ? { text: qsTr("Start radio"), icon: "radio", run: () => { MusicQueue.playList([track], 0); MusicQueue.radioFrom(track, true) } } : null,
             { text: qsTr("Play from another source"), icon: "arrow-right-left", run: () => { MusicQueue.askFrom = true; Router.openNowPlaying(track) } }
-        ], lists))
+        ], lists, track.source === ":ytm" ? ytmLinks(track) : []))
+    }
+    // YouTube Music: the way to its artists and album.
+    function ytmLinks(track) {
+        const out = (track.artistLinks || []).filter(a => a.id).slice(0, 3).map(a => ({
+            text: qsTr("Go to %1").arg(a.name), icon: "user-round",
+            run: () => Router.openMusicItem({ kind: "artist", title: a.name, source: ":ytm", raw: { browseId: a.id, kind: "artist" } })
+        }))
+        if (track.albumId)
+            out.push({ text: qsTr("Go to album"), icon: "square-library",
+                       run: () => Router.openMusicItem({ kind: "album", title: track.album || "", cover: track.cover || "", source: ":ytm", raw: { browseId: track.albumId, kind: "album" } }) })
+        return out
     }
     ActionMenu { id: menu }
 
@@ -152,7 +163,7 @@ AbstractButton {
                 text: [row.sourceName, (row.song.artists || []).join(", "),
                        row.showAnime ? row.song.anime || row.song.album : "",
                        (row.song.label || "") + (row.song.episodes ? " · " + qsTr("Episodes %1").arg(row.song.episodes) : ""),
-                       row.song.local && row.song.duration > 0 ? Math.floor(row.song.duration / 60) + ":" + String(Math.floor(row.song.duration % 60)).padStart(2, "0") : ""].filter(s => s).join(" · ")
+                       (row.song.local || row.song.source === ":ytm") && row.song.duration > 0 ? Math.floor(row.song.duration / 60) + ":" + String(Math.floor(row.song.duration % 60)).padStart(2, "0") : ""].filter(s => s).join(" · ")
                 color: Theme.alpha(row.ink, 0.65)
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm

@@ -12,7 +12,7 @@ No ads or account required. Read offline or sync your progress when you want.
 [![Discord](https://img.shields.io/badge/discord-join-5865F2?logo=discord&logoColor=white&labelColor=27303D)](https://scancore.onl/discord)
 [![Downloads](https://img.shields.io/github/downloads/medium-gh/scancore/total?label=downloads&labelColor=27303D&color=0D1117&logo=github&logoColor=white)](https://github.com/medium-gh/scancore/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/medium-gh/scancore/ci.yml?branch=main&label=build&labelColor=27303D)](https://github.com/medium-gh/scancore/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-0877d2?labelColor=27303D)](LICENSE)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-0877d2?labelColor=27303D)](LICENSE)
 
 ## Download
 
@@ -30,11 +30,12 @@ No ads or account required. Read offline or sync your progress when you want.
 
 <br><br>
 
-<img src="docs/screenshots/phone-anime.webp" alt="Anime" width="160">
-<img src="docs/screenshots/phone-anime-details.webp" alt="An anime's page" width="160">
-<img src="docs/screenshots/phone-comics.webp" alt="Comics" width="160">
-<img src="docs/screenshots/phone-novels.webp" alt="Novels" width="160">
-<img src="docs/screenshots/phone-progress-bar.webp" alt="Picking a progress bar" width="160">
+<img src="docs/screenshots/phone-setup.webp" alt="First-run setup" width="132">
+<img src="docs/screenshots/phone-anime.webp" alt="Shows" width="132">
+<img src="docs/screenshots/phone-anime-details.webp" alt="A show's page" width="132">
+<img src="docs/screenshots/phone-comics.webp" alt="Comics" width="132">
+<img src="docs/screenshots/phone-novels.webp" alt="Novels" width="132">
+<img src="docs/screenshots/phone-music.webp" alt="YouTube Music" width="132">
 
 ## Features
 
@@ -82,6 +83,6 @@ SCANCORE hosts no content and is not affiliated with any site or extension. Exte
 
 ### License
 
-[MIT](LICENSE) © Medium Dev. Fonts, icons and libraries keep their own licences: see Settings → About → Licences and [host/NOTICE.md](host/NOTICE.md).
+[GPL-3.0-or-later](LICENSE) © Medium Dev; see [NOTICE.md](NOTICE.md). Fonts, icons and libraries keep their own licences: see Settings → About → Licences and [host/NOTICE.md](host/NOTICE.md).
 
 </div>

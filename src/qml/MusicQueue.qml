@@ -73,7 +73,7 @@ QtObject {
     }
     function sourceName(song) {
         const key = sourceKey(song)
-        return key === "files" ? qsTr("Your files") : key === "anime" ? qsTr("Anime") : key === ":soundcloud" ? "SoundCloud" : song.sourceName || key
+        return key === "files" ? qsTr("Your files") : key === "anime" ? qsTr("Anime") : key === ":soundcloud" ? "SoundCloud" : key === ":ytm" ? "YouTube Music" : song.sourceName || key
     }
     function sourceColor(key) {
         const pick = (name) => Theme.dark ? Theme.accents[name].dark : Theme.accents[name].light
@@ -81,6 +81,7 @@ QtObject {
         if (key === "saved") return pick("rose")
         if (key === "anime") return pick("violet")
         if (key === ":soundcloud") return "#ff5500"
+        if (key === ":ytm") return "#ff2d55"
         const names = ["sky", "amber", "indigo", "emerald", "ember", "violet"]
         let h = 0
         for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0
@@ -194,7 +195,7 @@ QtObject {
     property var radioTask: null
     property string radioAfter: ""
     // Sources known to have an app mode (their songs offer a radio).
-    property var appSources: ({})
+    property var appSources: ({ ":ytm": true })
     function markApp(key) {
         if (appSources[key]) return
         const all = Object.assign({}, appSources)
@@ -226,6 +227,19 @@ QtObject {
             queue.songs = queue.songs.concat(more)
             queue.order = queue.order.concat(more.map((_, i) => from + i))
         })
+    }
+    // YouTube Music: a radio from an album, artist or playlist
+    // ({playlistId, params, videoId}) played from its first song.
+    property var stationTask: null
+    function playRadio(from) {
+        const task = Music.ytmRadio(from)
+        stationTask = task
+        task.finished.connect(r => {
+            if (queue.stationTask !== task) return
+            if (!r.songs || !r.songs.length) { Router.toast(qsTr("No radio for this"), "info"); return }
+            queue.playList(r.songs, 0)
+        })
+        task.failed.connect(e => { if (queue.stationTask === task) Router.toast(e, "error") })
     }
     function swapCurrent(song) {
         if (!active || !song) return

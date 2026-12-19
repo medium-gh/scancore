@@ -7,6 +7,7 @@ import Scancore
 Item {
     id: sheet
     property var music: null
+    readonly property bool ytm: App.settings.musicMode === "ytm"
     property bool open: false
     // Opened at "Add a source".
     property bool adding: false
@@ -75,7 +76,7 @@ Item {
                 x: 20
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 4
-                text: qsTr("Music sources")
+                text: sheet.ytm ? qsTr("Music") : qsTr("Music sources")
                 color: Theme.text
                 font.family: Theme.fontDisplay
                 font.pixelSize: Theme.textXl
@@ -109,8 +110,18 @@ Item {
                 width: body.width
                 spacing: 4
 
+                Segmented {
+                    x: 20
+                    width: parent.width - 40
+                    fill: true
+                    options: [{ value: "sources", label: qsTr("Sources") }, { value: "ytm", label: "YouTube Music" }]
+                    value: sheet.ytm ? "ytm" : "sources"
+                    onPicked: (v) => App.setSetting("musicMode", v)
+                }
+                Item { width: 1; height: 10 }
                 Column {
                     id: list
+                    visible: !sheet.ytm
                     x: 10
                     width: parent.width - 20
                     spacing: 4
@@ -122,6 +133,7 @@ Item {
                 }
 
                 Text {
+                    visible: !sheet.ytm
                     x: 20
                     topPadding: 18
                     bottomPadding: 6
@@ -132,6 +144,7 @@ Item {
                     font.weight: Font.DemiBold
                 }
                 Flow {
+                    visible: !sheet.ytm
                     x: 20
                     width: parent.width - 40
                     spacing: 8

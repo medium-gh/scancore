@@ -17,6 +17,34 @@ Rectangle {
     // Phones: one of the song, its lyrics or the queue at a time.
     property string tab: cloud && wide ? "queue" : "song"
     property bool video: false
+    // YouTube Music: what goes with the song (more like it, its artists).
+    readonly property bool ytmSong: !!song && song.source === ":ytm"
+    property var relatedTask: null
+    property string relatedFor: ""
+    function loadRelated() {
+        if (!ytmSong || relatedFor === song.id) return
+        relatedFor = song.id
+        relatedTask = Music.ytmRelated(song)
+    }
+    onTabChanged: if (tab === "related") loadRelated()
+    // Played now, the queue going on after it.
+    function playRelated(s) {
+        MusicQueue.playNext(s)
+        if (!MusicQueue.current || MusicQueue.current.id !== s.id) MusicQueue.next()
+    }
+    onYtmSongChanged: if (!ytmSong && tab === "related") tab = wide ? "queue" : "song"
+    readonly property var relatedRows: {
+        if (!relatedTask || !relatedTask.ok) return []
+        const out = []
+        for (const sh of relatedTask.result.shelves || []) {
+            const items = sh.items.filter(i => i.kind === "song" || i.kind === "artist" || i.kind === "album" || i.kind === "playlist").slice(0, 10)
+            if (!items.length) continue
+            out.push({ type: "heading", title: sh.title })
+            const songs = items.filter(i => i.kind === "song")
+            for (const i of items) out.push({ type: i.kind === "song" ? "song" : "item", item: i, songs: songs })
+        }
+        return out
+    }
     // Retro follows the theme (Windows Phone's black or white); the usual
     // look is always dark over the cover's colours.
     readonly property bool systemBarsDark: !Theme.retro || Theme.dark
@@ -266,7 +294,7 @@ Rectangle {
                 Item {
                     id: picture
                     readonly property bool small: !page.wide && page.tab === "lyrics"
-                    visible: page.wide || page.tab !== "queue"
+                    visible: page.wide || (page.tab !== "queue" && page.tab !== "related")
                     x: small ? 20 : (parent.width - width) / 2
                     y: small ? 8 : Math.max(8, (controls.y - height) / 2 - 10)
                     width: small ? 56 : Math.min(parent.width - 48, controls.y - 40, page.video ? 900 : 520)
@@ -459,7 +487,8 @@ Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         ink: "#ffffff"
                         model: [{ key: "song", label: qsTr("Song") }, { key: "queue", label: qsTr("Up next") },
-                                { key: "lyrics", label: qsTr("Lyrics") }].filter(t => !page.cloud || t.key !== "lyrics")
+                                { key: "lyrics", label: qsTr("Lyrics") }, { key: "related", label: qsTr("Related") }]
+                            .filter(t => (!page.cloud || t.key !== "lyrics") && (page.ytmSong || t.key !== "related"))
                         current: page.tab
                         onPicked: (key) => page.tab = key
                     }
@@ -474,7 +503,7 @@ Rectangle {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: page.SafeArea.margins.bottom
                 width: page.wide ? parent.width * 0.52 - 24 : parent.width
-                visible: page.wide || page.tab === "queue"
+                visible: page.wide || page.tab === "queue" || page.tab === "related"
                 // Wide: lyrics or queue, picked here.
                 UnderlineTabs {
                     id: sideTabs
@@ -482,11 +511,12 @@ Rectangle {
                     x: 20
                     ink: "#ffffff"
                     model: [{ key: "queue", label: qsTr("Up next") }, { key: "lyrics", label: qsTr("Lyrics") }]
-                    current: page.tab === "queue" ? "queue" : "lyrics"
+                        .concat(page.ytmSong ? [{ key: "related", label: qsTr("Related") }] : [])
+                    current: page.tab === "queue" || page.tab === "related" ? page.tab : "lyrics"
                     onPicked: (key) => page.tab = key
                 }
                 LyricsView {
-                    visible: page.wide && !page.cloud && page.tab !== "queue"
+                    visible: page.wide && !page.cloud && page.tab !== "queue" && page.tab !== "related"
                     anchors.fill: parent
                     anchors.topMargin: 48
                     anchors.rightMargin: 24
@@ -497,6 +527,56 @@ Rectangle {
                     position: page.position
                     duration: page.duration
                     onSeekRequested: (t) => page.seek(t)
+                }
+                ListView {
+                    id: relatedList
+                    visible: page.tab === "related"
+                    anchors.fill: parent
+                    anchors.topMargin: page.wide ? 48 : 0
+                    anchors.bottomMargin: page.wide ? 24 : controls.height + 32
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 12
+                    clip: true
+                    model: page.relatedRows
+                    maximumFlickVelocity: Motion.flickVelocity
+                    flickDeceleration: Motion.flickDeceleration
+                    WheelScroll {}
+                    footer: Item {
+                        width: relatedList.width
+                        height: page.relatedTask && page.relatedTask.loading ? 120 : 0
+                        Spinner { anchors.centerIn: parent; visible: parent.height > 0; size: 22 }
+                    }
+                    delegate: Item {
+                        id: rel
+                        required property var modelData
+                        width: relatedList.width
+                        height: modelData.type === "heading" ? 44 : 64
+                        Text {
+                            visible: rel.modelData.type === "heading"
+                            x: 8
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 6
+                            text: rel.modelData.title || ""
+                            color: "#ffffff"
+                            font.family: Theme.fontDisplay
+                            font.pixelSize: Theme.textLg
+                            font.weight: Font.DemiBold
+                        }
+                        Loader {
+                            active: rel.modelData.type === "song"
+                            anchors.fill: parent
+                            sourceComponent: SongRow {
+                                song: rel.modelData.item
+                                ink: "#ffffff"
+                                onPlayed: page.playRelated(rel.modelData.item)
+                            }
+                        }
+                        Loader {
+                            active: rel.modelData.type === "item"
+                            anchors.fill: parent
+                            sourceComponent: YtmItemRow { item: rel.modelData.item; ink: "#ffffff" }
+                        }
+                    }
                 }
                 ListView {
                     id: queueList

@@ -314,6 +314,16 @@ SettingsPane {
                 onToggled: Router.setMusicShown(checked)
             }
         }
+        SettingRow {
+            visible: App.settings.musicSection === true
+            iconName: "music"
+            title: qsTr("Music from")
+            Segmented {
+                options: [{ value: "sources", label: qsTr("Sources") }, { value: "ytm", label: "YouTube Music" }]
+                value: App.settings.musicMode === "ytm" ? "ytm" : "sources"
+                onPicked: (v) => App.setSetting("musicMode", v)
+            }
+        }
     }
 
     SettingsGroup {

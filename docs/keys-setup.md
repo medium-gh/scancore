@@ -27,7 +27,7 @@ Without this, MangaBaka still works, but each user pastes a token. With it, user
 1. Sign in at https://mangabaka.org and open https://mangabaka.org/my/apps/new.
 2. Name it SCANCORE. Type: **Native app**, client: **Public** (PKCE, no secret).
 3. Redirect URI: `http://127.0.0.1:52817/mangabaka` (exactly).
-4. Scopes: openid, profile, library.read, library.write, offline_access.
+4. Scopes: none to set; SCANCORE asks for them when signing in.
 5. Copy the **Client ID** and add the secret **`SCANCORE_MANGABAKA_CLIENT_ID`** = that Client ID.
 
 ## Nothing needed for

@@ -13,4 +13,4 @@
 <li>Themes with your own colours and background pictures, and a gallery of shared ones</li>
 <li>In English, Spanish, French, Brazilian Portuguese and Indonesian</li>
 </ul>
-<p>SCANCORE is free and open source (MIT). It hosts no content, ships no sources for scan sites and runs no extension repository.</p>
+<p>SCANCORE is free and open source (GPL-3.0-or-later). It hosts no content, ships no sources for scan sites and runs no extension repository.</p>

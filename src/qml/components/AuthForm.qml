@@ -53,6 +53,10 @@ Column {
           && (!needsCode || code.complete))
     // Seconds before "Send again" works after a reset email.
     property int cooldown: 0
+    // The device-wide privacy switches above the form (Settings; not the welcome).
+    property bool privacy: true
+    // Its own Continue with Google (the welcome has one before the form).
+    property bool offerGoogle: true
     signal done()
 
     function loadRules() {
@@ -336,11 +340,11 @@ Column {
         }
     }
 
-    AccountPrivacy { visible: form.account; enabled: !form.busy }
+    AccountPrivacy { visible: form.privacy && form.account; enabled: !form.busy }
 
     // Continue with Google, when the site offers it.
     Reveal {
-        open: form.account && form.signupRules.google === true
+        open: form.offerGoogle && form.account && form.signupRules.google === true
         gap: 18
         Column {
             width: parent.width

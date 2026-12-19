@@ -17,8 +17,8 @@ loader. On desktop its jars are `lib/cloudstream` in the Extensions runtime;
 on Android they are one dex (`./gradlew :cloudstream:androidRuntime`)
 published as `SCANCORE-cloudstream-runtime-<host version>-android.jar` in
 the same `extensions-runtime-<host version>` release, which the app
-downloads when the first CloudStream plugin is installed. The SCANCORE app
-stays MIT; this module, and the runtimes that contain it, are GPL-3.0.
+downloads when the first CloudStream plugin is installed. This module, and the runtimes that contain it, are GPL-3.0, like the rest
+of SCANCORE (GPL-3.0-or-later).
 
 To update the library: copy `library/src/{commonMain,jvmCommonMain,androidMain}`
 from a newer CloudStream commit over `library/`, delete

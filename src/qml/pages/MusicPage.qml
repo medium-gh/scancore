@@ -46,8 +46,12 @@ Item {
         return live.some(s => s.key === f) ? f : "all"
     }
     readonly property var current: sourceOf(from)
-    readonly property bool cloud: from === ":soundcloud"
+    readonly property bool cloud: !ytm && from === ":soundcloud"
+    // YouTube Music in place of the sources (Settings: musicMode).
+    readonly property bool ytm: App.settings.musicMode === "ytm"
+    onYtmChanged: { view = 0; if (!ytm) askAll() }
     function musicBack() {
+        if (ytmSearch.open) { ytmSearch.close(); return true }
         if (search.open) { search.close(); return true }
         if (sheet.open) { sheet.close(); return true }
         return cloud && !!hub.item?.handleBack()
@@ -61,7 +65,7 @@ Item {
     property var appTasks: ({})
     property var appLast: ({})
     readonly property var appOff: Array.from(App.settings.musicAppOff || [])
-    readonly property bool appOn: !!current && current.kind === "extension" && appOff.indexOf(from) < 0
+    readonly property bool appOn: !ytm && !!current && current.kind === "extension" && appOff.indexOf(from) < 0
     readonly property var app: appOn ? appLast[from] || null : null
     readonly property var appTask: appTasks[from] || null
     readonly property bool appLoading: appOn && !!appTask && appTask.loading
@@ -89,10 +93,11 @@ Item {
 
     // A source's own views (the strip under the pills): an app's tabs.
     property int view: 0
-    readonly property var views: app && app.tabs.length > 1 ? app.tabs.map(t => t.title)
+    readonly property var views: ytm ? [qsTr("Home"), qsTr("Explore"), qsTr("Library")]
+        : app && app.tabs.length > 1 ? app.tabs.map(t => t.title)
         : from === "files" ? [qsTr("Songs"), qsTr("Albums"), qsTr("Artists"), qsTr("Folders")]
         : from === "saved" ? [qsTr("Songs"), qsTr("Artists")] : []
-    readonly property string viewName: app ? "app"
+    readonly property string viewName: ytm ? "ytm" : app ? "app"
         : from === "files" ? ["songs", "albums", "artists", "folders"][view] || "songs"
         : from === "saved" ? ["songs", "artists"][view] || "songs" : "songs"
     function pickView(i) {
@@ -117,6 +122,7 @@ Item {
         popular = p
     }
     function askAll() {
+        if (ytm) return
         const p = {}
         for (const s of extensionsOn) p[s.key] = popular[s.key] && !popular[s.key].loading && popular[s.key].ok ? popular[s.key] : Music.popularSource(s.key)
         popular = p
@@ -233,9 +239,9 @@ Item {
                     diameter: 42
                     filled: true
                     iconName: "search"
-                    tip: qsTr("Search every source")
+                    tip: page.ytm ? qsTr("Search") : qsTr("Search every source")
                     Accessible.name: tip
-                    onClicked: search.show()
+                    onClicked: page.ytm ? ytmSearch.show() : search.show()
                 }
                 IconButton {
                     diameter: 42
@@ -250,8 +256,9 @@ Item {
         // The pills.
         Flickable {
             id: pills
+            visible: !page.ytm
             width: parent.width
-            height: 52
+            height: visible ? 52 : 0
             contentWidth: pillRow.width + 2 * page.side
             flickableDirection: Flickable.HorizontalFlick
             boundsBehavior: Flickable.StopAtBounds
@@ -368,11 +375,19 @@ Item {
         active: page.cloud
         source: "SoundCloudHub.qml"
     }
+    Loader {
+        id: ytmHub
+        anchors.fill: parent
+        anchors.topMargin: head.height
+        active: page.ytm
+        source: "YtmHub.qml"
+        onLoaded: item.tab = Qt.binding(() => ["home", "explore", "library"][page.view] || "home")
+    }
 
     // ---------------------------------------------------------------- body
     ListView {
         id: list
-        visible: !page.cloud
+        visible: !page.cloud && !page.ytm
         anchors.fill: parent
         anchors.topMargin: head.height
         model: page.listed
@@ -698,6 +713,10 @@ Item {
         id: search
         anchors.fill: parent
         music: page
+    }
+    YtmSearch {
+        id: ytmSearch
+        anchors.fill: parent
     }
     MusicSourcesSheet {
         id: sheet

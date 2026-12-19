@@ -3,23 +3,25 @@ import QtQuick.Controls.Basic
 import QtQuick.Dialogs
 import Scancore
 
-// First-run welcome, seven steps:
-//   start   the opening (covers drifting behind the mark), then what the
-//           reader reads and watches;
-//   coming  coming from Mihon, Tachiyomi, Komikku, Aniyomi or LNReader:
-//           the backup, the downloads folder and the extensions at once;
-//   look    layout, theme, accent and glass beside a live preview;
-//   reader  a sample chapter to try the reading mode and progress bar on;
-//   account the scancore.onl account, a step of its own (optional: Skip);
-//   extras  trackers and notifications;
-//   done    what was chosen, with ways back, and where to go first.
-// Swipe, the dots, the arrow keys and Back move between steps; a TV's
-// D-pad moves between controls. Settings can show it again.
+// First-run welcome, five steps:
+//   welcome  what the reader reads, watches and hears (covers drift behind
+//            the mark as it opens);
+//   look     layout, theme, accent and how comics open, beside a live preview;
+//   library  a backup from another app (library, downloads and extensions at
+//            once), or a fresh start;
+//   account  the scancore.onl account: what it gives, drawn, and Google or
+//            email right there. "Not now" skips it;
+//   ready    what was chosen, the optional extras, and Start.
+// Swipe, the bar at the top, the arrow keys and Back move between steps; a
+// TV's D-pad moves between controls. Settings can show it again.
 Rectangle {
     id: root
     property int step: Math.max(0, Math.min(steps - 1, App.startAction.onboardingStep || 0))
-    readonly property var stepKeys: ["start", "coming", "look", "reader", "account", "extras", "done"]
+    readonly property var stepKeys: ["welcome", "look", "library", "account", "ready"]
+    readonly property var stepNames: [qsTr("Welcome"), qsTr("Look"), qsTr("Library"), qsTr("Account"), qsTr("Ready")]
     readonly property int steps: stepKeys.length
+    readonly property int accountStep: 3
+    readonly property string key: stepKeys[step]
     signal finished()
 
     color: Theme.base
@@ -28,11 +30,13 @@ Rectangle {
     // Layout: phones in portrait are compact; phones on their side low.
     readonly property bool wide: width >= 720
     readonly property bool low: height < 520
-    readonly property int gutter: wide ? 40 : 20
-    readonly property real columnWidth: Math.min(width - 2 * gutter, 1100)
-    readonly property real columnX: Math.max(gutter, (width - columnWidth) / 2)
+    readonly property int gutter: wide ? Math.round(Math.max(32, Math.min(80, width * 0.058))) : 20
+    readonly property real columnWidth: Math.min(width - 2 * gutter, 1180)
     readonly property real topInset: parent ? parent.SafeArea.margins.top : 0
     readonly property real bottomInset: parent ? parent.SafeArea.margins.bottom : 0
+    readonly property color strong: Theme.retro ? Theme.tile : Theme.text
+    readonly property color strongInk: Theme.retro ? Theme.tileInk : Theme.base
+    readonly property color mark: Theme.retro ? Theme.tile : Theme.accent
 
     // ------------------------------------------------------------ steps
     function go(next) {
@@ -75,13 +79,17 @@ Rectangle {
         Router.setShownMedia(media)
         Router.setMusicShown(music)
     }
+    readonly property var mediaNames: ({ comic: qsTr("Comics"), novel: qsTr("Novels"), anime: qsTranslate("ShowsPage", "Shows"), music: qsTr("Music") })
 
-    // ------------------------------------------------------------ coming from
+    // ------------------------------------------------------------ library
+    // "mihon" (a comic and anime backup), "lnreader" (a novel backup), "new".
     property string from: ""
-    readonly property string backupLabel: from === "lnreader" ? qsTr("Novel backup") : qsTr("Comic and anime backup")
+    readonly property bool backup: from === "mihon" || from === "lnreader"
     property var importTask: null
     readonly property var importResult: importTask && importTask.ok ? importTask.result : null
     readonly property var preview: mihonImport.preview
+    readonly property bool previewing: mihonImport.task !== null && mihonImport.task.loading
+    readonly property bool importing: importTask !== null && importTask.loading
     function importSummary(r) {
         if (!r) return ""
         const parts = [r.imported === 1 ? qsTr("1 series added") : qsTr("%1 series added").arg(r.imported)]
@@ -91,6 +99,17 @@ Rectangle {
         if (r.unmatched > 0) parts.push(qsTr("%1 waiting to be found").arg(r.unmatched))
         return parts.join(" · ")
     }
+    function importFile(file) {
+        importTask = null
+        if (from === "lnreader") importTask = Importer.importLNReader(file)
+        else mihonImport.start(file)
+    }
+    readonly property string importStatus: importing ? qsTr("Bringing your library over…")
+        : importResult ? importSummary(importResult)
+        : previewing ? qsTr("Reading the backup…")
+        : preview && from === "mihon" ? qsTr("%1 comics and %2 shows · %3 extensions to install")
+            .arg(preview.comics).arg(preview.anime).arg(preview.extensions.length)
+        : qsTr("Most backup files work")
 
     MihonImportDialog {
         id: mihonImport
@@ -103,11 +122,7 @@ Rectangle {
         nameFilters: root.from === "lnreader"
             ? [qsTr("Novel backup (*.zip)"), qsTr("All files (*)")]
             : [qsTr("Comic and anime backup (*.tachibk *.proto.gz)"), qsTr("All files (*)")]
-        onAccepted: {
-            root.importTask = null
-            if (root.from === "lnreader") root.importTask = Importer.importLNReader(selectedFile)
-            else mihonImport.start(selectedFile)
-        }
+        onAccepted: root.importFile(selectedFile)
     }
     Connections {
         target: root.importTask
@@ -125,11 +140,9 @@ Rectangle {
     }
 
     // ------------------------------------------------------------ opening
-    // The covers fill the screen while the mark draws in, then make room:
-    // they stay as a band at the top of the first step.
+    // The covers fill the screen while the mark draws in, then sink back:
+    // a quiet wall behind the first step.
     property bool settled: Motion.reduced || step !== 0
-    property real band: settled ? (wide ? 0.42 : 0.3) : 1
-    Behavior on band { NumberAnimation { duration: Motion.reduced ? 0 : 700; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
 
     WelcomeWall {
         id: wall
@@ -137,18 +150,16 @@ Rectangle {
         covers: coverSource
         moving: root.step === 0
         visible: opacity > 0.01
-        opacity: root.step !== 0 ? 0 : root.settled ? 0.28 : 0.5
+        opacity: root.step !== 0 ? 0 : root.settled ? 0.16 : 0.5
         Behavior on opacity { NumberAnimation { duration: Motion.slow } }
     }
-    // The covers fade into the page below the band.
     Rectangle {
         anchors.fill: parent
         visible: wall.visible
         gradient: Gradient {
-            GradientStop { position: 0; color: Theme.alpha(Theme.base, root.settled ? 0.25 : 0.55) }
-            GradientStop { position: Math.max(0.01, root.band * 0.55); color: Theme.alpha(Theme.base, root.settled ? 0.55 : 0.8) }
-            GradientStop { position: root.band; color: Theme.alpha(Theme.base, root.settled ? 1 : 0.55) }
-            GradientStop { position: 1; color: Theme.alpha(Theme.base, root.settled ? 1 : 0.55) }
+            GradientStop { position: 0; color: Theme.alpha(Theme.base, root.settled ? 0.4 : 0.55) }
+            GradientStop { position: 0.75; color: Theme.alpha(Theme.base, root.settled ? 0.92 : 0.6) }
+            GradientStop { position: 1; color: Theme.alpha(Theme.base, root.settled ? 1 : 0.6) }
         }
     }
 
@@ -209,17 +220,22 @@ Rectangle {
     }
 
     // ------------------------------------------------------------ top bar
+    // The mark, where you are in the five steps (each a tap away), and the
+    // language; "Not now" on the account step.
     Item {
         id: topBar
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.topMargin: root.topInset
-        height: 56
+        height: root.wide && !root.low ? 76 : 56
         opacity: root.settled ? 1 : 0
         visible: opacity > 0.01
         Behavior on opacity { NumberAnimation { duration: Motion.slow } }
+
         Row {
+            id: brand
+            visible: root.wide || root.step === 0
             x: root.gutter
             anchors.verticalCenter: parent.verticalCenter
             spacing: 10
@@ -232,32 +248,86 @@ Rectangle {
                 font.family: Theme.fontDisplay
                 font.pixelSize: 14
                 font.weight: Theme.retro ? Font.Normal : Font.DemiBold
-                font.letterSpacing: Theme.retro ? 0 : 2
+                font.letterSpacing: Theme.retro ? 0 : 3
             }
         }
+
+        // The steps: labelled on laptops, a thin bar on phones.
         Row {
+            id: progress
+            visible: root.wide || root.step > 0
+            readonly property bool labelled: root.wide && root.width >= 940
+            readonly property real segment: labelled ? 96 : root.wide ? 44
+                : (parent.width - 2 * root.gutter - (rightControls.visible ? rightControls.width + 16 : 0) - 4 * spacing) / 5
+            x: root.wide ? (parent.width - width) / 2 : root.gutter
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: root.wide ? 8 : 6
+            Repeater {
+                model: root.steps
+                AbstractButton {
+                    id: seg
+                    required property int index
+                    width: progress.segment
+                    height: progress.labelled ? 34 : 28
+                    focusPolicy: App.tv ? Qt.NoFocus : Qt.TabFocus
+                    hoverEnabled: true
+                    Accessible.name: qsTr("Step %1 of %2: %3").arg(index + 1).arg(root.steps).arg(root.stepNames[index])
+                    onClicked: root.go(index)
+                    background: null
+                    contentItem: Item {
+                        Rectangle {
+                            y: progress.labelled ? 4 : (parent.height - height) / 2
+                            width: parent.width
+                            height: 3
+                            radius: Theme.retro ? 0 : 2
+                            color: seg.index <= root.step ? root.mark : Theme.alpha(Theme.text, seg.hovered ? 0.3 : 0.14)
+                            Behavior on color { ColorAnimation { duration: Motion.normal } }
+                        }
+                        Text {
+                            visible: progress.labelled
+                            y: 14
+                            text: root.stepNames[seg.index]
+                            color: seg.index <= root.step ? Theme.text : Theme.textFaint
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textXs
+                            font.weight: Font.DemiBold
+                            font.capitalization: Theme.retro ? Font.AllLowercase : Font.MixedCase
+                        }
+                    }
+                }
+            }
+        }
+
+        Row {
+            id: rightControls
+            // From the conditions, not the children: a child of a hidden row
+            // reads as hidden, so the row would never show again.
+            readonly property bool notNowShown: root.step === root.accountStep && !Account.signedIn
+            readonly property bool languageShown: root.wide ? !notNowShown : root.step === 0
+            visible: notNowShown || languageShown
             anchors.right: parent.right
             anchors.rightMargin: root.gutter - 8
             anchors.verticalCenter: parent.verticalCenter
             spacing: 4
             // The interface language first, so the rest is in it.
             Select {
+                id: language
+                visible: rightControls.languageShown
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(170, root.width * 0.42)
-                implicitHeight: 34
+                width: Math.min(160, root.width * 0.4)
+                implicitHeight: 36
                 Accessible.name: qsTr("Language")
                 model: [{ value: "system", label: qsTr("System") }].concat(Customize.languages)
                 value: Customize.language
                 onPicked: (v) => Customize.setLanguage(v)
             }
             ScButton {
+                id: notNow
+                visible: rightControls.notNowShown
                 anchors.verticalCenter: parent.verticalCenter
-                visible: root.step < root.steps - 1
                 variant: "plain"
-                compact: true
-                text: Theme.retro ? qsTr("skip") : qsTr("Skip")
-                Accessible.description: qsTr("Close the welcome and start using SCANCORE")
-                onClicked: root.finish()
+                text: Theme.retro ? qsTr("not now") : qsTr("Not now")
+                onClicked: root.go(root.accountStep + 1)
             }
         }
     }
@@ -286,13 +356,12 @@ Rectangle {
                 height: stage.height
                 active: Math.abs(root.step - index) <= 1
                 // A step made ready beside the current one is built a bit
-                // at a time; going back to the first step made the start
-                // step at once and held a swipe for ~60 ms (FrameTimes).
+                // at a time, so a swipe never waits on it (FrameTimes).
                 asynchronous: !current
                 visible: active && (Motion.reduced ? opacity > 0.01 : Math.abs(x) < stage.width)
                 enabled: current
-                sourceComponent: ({ start: startStep, coming: comingStep, look: lookStep, reader: readerStep,
-                                    account: accountStep, extras: extrasStep, done: doneStep })[modelData]
+                sourceComponent: ({ welcome: welcomeStep, look: lookStep, library: libraryStep,
+                                    account: accountStepView, ready: readyStep })[modelData]
                 // Slides with the finger and settles; reduce motion fades.
                 x: Motion.reduced ? 0 : (index - root.step) * stage.width + stage.pull
                 opacity: Motion.reduced ? (current ? 1 : 0) : 1
@@ -332,118 +401,78 @@ Rectangle {
     }
 
     // ------------------------------------------------------------ footer
+    // Back and Continue. The account step's own buttons are on it (Continue
+    // comes once signed in); the last step's Start is on it on laptops.
     Item {
         id: footer
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.bottomMargin: root.bottomInset
-        height: Theme.retro ? (root.low ? 60 : 72) : 68
+        height: root.low ? 68 : root.wide ? 88 : 80
         opacity: root.settled ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Motion.slow } }
-        readonly property string nextLabel: root.step === 1 && !root.from ? (Theme.retro ? qsTr("not now") : qsTr("Not now"))
-            : root.stepKeys[root.step] === "account" && !Account.signedIn ? (Theme.retro ? qsTr("skip") : qsTr("Skip for now"))
-            : Theme.retro ? qsTr("next") : qsTr("Continue")
+        readonly property bool showNext: root.key === "ready" ? !root.wide
+            : root.key === "account" ? Account.signedIn : true
+        readonly property string nextLabel: root.key === "welcome" ? (Theme.retro ? qsTr("get started") : qsTr("Get started"))
+            : root.key === "ready" ? (Theme.retro ? qsTr("start reading") : qsTr("Start reading"))
+            : Theme.retro ? qsTr("continue") : qsTr("Continue")
+        function next() {
+            if (root.key === "ready") root.finish()
+            else root.go(root.step + 1)
+        }
 
-        Rectangle {
-            visible: Theme.retro
-            anchors.fill: parent
-            anchors.bottomMargin: -root.bottomInset
-            color: Theme.surface2
-        }
-        // The dots: where you are, and a tap away from any step.
+        // Laptops: Back and Continue at the right.
         Row {
-            id: dots
-            x: root.gutter - 6
-            anchors.verticalCenter: parent.verticalCenter
-            Repeater {
-                model: root.steps
-                AbstractButton {
-                    id: dot
-                    required property int index
-                    width: (index === root.step ? 30 : 14) + 8
-                    height: 36
-                    // Not on a TV: the remote's Down from a step landed on
-                    // a dot and Select skipped steps; Back and Continue go.
-                    focusPolicy: App.tv ? Qt.NoFocus : Qt.TabFocus
-                    Accessible.name: qsTr("Step %1 of %2").arg(index + 1).arg(root.steps)
-                    onClicked: root.go(index)
-                    Behavior on width { NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } }
-                    background: null
-                    contentItem: Item {
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: dot.width - 14
-                            height: 8
-                            radius: Theme.retro ? 0 : 4
-                            color: dot.index === root.step ? (Theme.retro ? Theme.tile : Theme.text)
-                                 : Theme.alpha(Theme.text, dot.hovered ? 0.6 : dot.index < root.step ? 0.45 : 0.2)
-                            Behavior on color { ColorAnimation { duration: Motion.normal } }
-                        }
-                    }
-                }
-            }
-        }
-        // Retro: Windows Phone's app bar, round buttons with a word under.
-        Row {
-            visible: Theme.retro
+            visible: root.wide
             anchors.right: parent.right
             anchors.rightMargin: root.gutter
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 24
-            Repeater {
-                model: (root.step > 0 ? [{ icon: "chevron-left", label: qsTr("back"), next: false }] : [])
-                    .concat(root.step < root.steps - 1 ? [{ icon: "chevron-right", label: footer.nextLabel, next: true }] : [])
-                AbstractButton {
-                    id: appButton
-                    required property var modelData
-                    width: 56
-                    height: footer.height
-                    focusPolicy: Qt.TabFocus
-                    Accessible.name: modelData.label
-                    onClicked: root.go(root.step + (modelData.next ? 1 : -1))
-                    background: null
-                    contentItem: Column {
-                        spacing: 2
-                        topPadding: (appButton.height - 40 - 16) / 2
-                        Rectangle {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            width: 40; height: 40; radius: 20
-                            color: appButton.pressed ? Theme.text : "transparent"
-                            border.width: 2
-                            border.color: Theme.text
-                            Icon { anchors.centerIn: parent; name: appButton.modelData.icon; size: 20; color: appButton.pressed ? Theme.base : Theme.text }
-                        }
-                        Text {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            text: appButton.modelData.label
-                            color: Theme.text
-                            font.family: Theme.fontSans
-                            font.pixelSize: 11
-                        }
-                    }
-                }
-            }
-        }
-        Row {
-            visible: !Theme.retro
-            anchors.right: parent.right
-            anchors.rightMargin: root.gutter
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 8
-            ScButton {
-                visible: root.step > 0 && root.width >= 520
-                variant: "ghost"
-                text: qsTr("Back")
+            anchors.verticalCenterOffset: root.low ? 0 : -6
+            spacing: 12
+            Pill {
+                visible: root.step > 0 && root.key !== "ready"
+                primary: false
+                text: Theme.retro ? qsTr("back") : qsTr("Back")
                 onClicked: root.go(root.step - 1)
             }
-            ScButton {
-                visible: root.step < root.steps - 1
-                variant: "primary"
+            Pill {
+                visible: footer.showNext
                 text: footer.nextLabel
                 iconName: "chevron-right"
                 iconAfter: true
-                onClicked: root.go(root.step + 1)
+                onClicked: footer.next()
+            }
+        }
+        // Phones: a round Back and a wide Continue.
+        Row {
+            visible: !root.wide
+            x: root.gutter
+            width: parent.width - 2 * root.gutter
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 10
+            AbstractButton {
+                id: roundBack
+                visible: root.step > 0
+                width: 52; height: 52
+                focusPolicy: Qt.TabFocus
+                Accessible.name: qsTr("Back")
+                onClicked: root.go(root.step - 1)
+                background: Rectangle {
+                    radius: Theme.retro ? 0 : width / 2
+                    color: roundBack.pressed ? Theme.surface2 : "transparent"
+                    border.width: 1
+                    border.color: Theme.borderStrong
+                }
+                contentItem: Item { Icon { anchors.centerIn: parent; name: "chevron-left"; size: 20; color: Theme.text } }
+            }
+            Pill {
+                visible: footer.showNext
+                width: parent.width - (roundBack.visible ? roundBack.width + parent.spacing : 0)
+                text: footer.nextLabel
+                // Where a TV's remote lands on the last step.
+                readonly property bool remoteFirst: root.key === "ready"
+                onClicked: footer.next()
             }
         }
     }
@@ -472,8 +501,6 @@ Rectangle {
         // The step's own controls first, not the language at the top.
         start: stage
     }
-    // A step's Continue gone (the last step has none): the focus goes to
-    // the new step, once it has slid in.
     onStepChanged: if (App.tv) stepFocus.restart()
     Timer {
         id: stepFocus
@@ -488,23 +515,91 @@ Rectangle {
     }
 
     // ------------------------------------------------------------ pieces
-    component Kicker: Text {
-        color: Theme.retro ? Theme.tile : Theme.textMuted
+    // The big round button: filled (Continue, Start) or outlined (Back).
+    component Pill: AbstractButton {
+        id: pill
+        property bool primary: true
+        property string iconName
+        property string imageSource
+        property bool iconAfter: false
+        property bool loading: false
+        property real tall: root.wide && !root.low ? 48 : 52
+        readonly property color ink: primary ? root.strongInk : Theme.text
+        implicitHeight: tall
+        implicitWidth: Math.max(implicitHeight, pillRow.implicitWidth + 52)
+        focusPolicy: Qt.TabFocus
+        hoverEnabled: true
+        opacity: enabled ? 1 : 0.45
         font.family: Theme.fontSans
-        font.pixelSize: Theme.textXs
-        font.weight: Theme.retro ? Font.DemiBold : Font.Bold
-        font.capitalization: Font.AllUppercase
-        font.letterSpacing: Theme.retro ? 0.5 : 2
+        font.pixelSize: tall >= 56 ? Theme.textLg : Theme.textMd
+        font.weight: Font.Bold
+        font.capitalization: Theme.retro ? Font.AllLowercase : Font.MixedCase
+        background: Rectangle {
+            radius: Theme.retro ? 0 : height / 2
+            color: pill.primary ? root.strong : "transparent"
+            border.width: pill.primary ? 0 : 1
+            border.color: Theme.borderStrong
+            scale: pill.pressed ? 0.97 : 1
+            Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                color: pill.primary ? root.strongInk : Theme.text
+                opacity: pill.pressed ? 0.12 : pill.hovered ? 0.06 : 0
+                Behavior on opacity { NumberAnimation { duration: Motion.fast } }
+            }
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 2
+                radius: parent.radius
+                color: "transparent"
+                border.width: 1.5
+                border.color: pill.primary ? Theme.alpha(root.strongInk, 0.7) : Theme.alpha(Theme.text, 0.55)
+                visible: pill.visualFocus
+            }
+        }
+        contentItem: Item {
+            implicitWidth: pillRow.implicitWidth
+            implicitHeight: pillRow.implicitHeight
+            Row {
+                id: pillRow
+                anchors.centerIn: parent
+                spacing: 10
+                layoutDirection: pill.iconAfter ? Qt.RightToLeft : Qt.LeftToRight
+                Spinner { visible: pill.loading; size: 16; color: pill.ink; anchors.verticalCenter: parent.verticalCenter }
+                Image {
+                    visible: pill.imageSource.length > 0 && !pill.loading
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: pill.imageSource
+                    width: 18; height: 18
+                    sourceSize: Qt.size(36, 36)
+                }
+                Icon {
+                    visible: pill.iconName.length > 0 && !pill.loading && pill.imageSource.length === 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: pill.iconName
+                    size: 17
+                    color: pill.ink
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: pill.text
+                    font: pill.font
+                    color: pill.ink
+                }
+            }
+        }
     }
     component Title: Text {
+        property real big: root.wide ? 48 : 36
         color: Theme.text
         font.family: Theme.fontDisplay
-        font.pixelSize: root.low ? (Theme.retro ? 32 : 26) : Theme.retro ? (root.wide ? 54 : 38) : (root.wide ? 42 : 29)
+        font.pixelSize: root.low ? Math.min(big, 30) : big
         font.weight: Theme.retro ? Font.Light : Font.Bold
-        font.letterSpacing: -1
+        font.letterSpacing: Theme.retro ? 0 : -big / 30
         font.capitalization: Theme.retro ? Font.AllLowercase : Font.MixedCase
         wrapMode: Text.Wrap
-        lineHeight: Theme.retro ? 0.95 : 1.04
+        lineHeight: Theme.retro ? 0.95 : 0.92
         Accessible.role: Accessible.Heading
     }
     component Body: Text {
@@ -512,16 +607,7 @@ Rectangle {
         font.family: Theme.fontSans
         font.pixelSize: root.wide ? Theme.textLg : Theme.textMd
         wrapMode: Text.Wrap
-        lineHeight: 1.35
-    }
-    component Heading: Column {
-        property string kicker
-        property string title
-        property string body
-        spacing: 10
-        Kicker { visible: text.length > 0; text: parent.kicker }
-        Title { width: parent.width; text: parent.title }
-        Body { visible: text.length > 0; width: parent.width; text: parent.body }
+        lineHeight: 1.3
     }
     // A label above a control.
     component Label: Text {
@@ -531,12 +617,14 @@ Rectangle {
         font.weight: Font.DemiBold
         font.capitalization: Theme.retro ? Font.AllLowercase : Font.MixedCase
     }
-    // A scrolling step with its column centred on wide screens.
+    // A scrolling column, centred in its height when it fits.
     component Page: Flickable {
         id: pageFlick
         default property alias content: column.data
-        property real columnWidth: root.columnWidth
-        contentHeight: Math.max(height, column.height + (root.wide ? 48 : 24))
+        property real columnWidth: Math.min(width - 2 * root.gutter, root.columnWidth)
+        property bool centred: root.wide
+        property real gap: root.wide && !root.low ? 26 : 18
+        contentHeight: Math.max(height, column.height + (root.wide ? 32 : 24))
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         maximumFlickVelocity: Motion.flickVelocity
@@ -545,287 +633,679 @@ Rectangle {
         Column {
             id: column
             x: Math.max(0, (pageFlick.width - width) / 2)
-            y: root.wide ? Math.max(24, (pageFlick.height - height) / 2 - 8) : 16
+            y: pageFlick.centred ? Math.max(16, (pageFlick.height - height) / 2 - 8) : 12
             width: pageFlick.columnWidth
-            spacing: root.wide ? 24 : 18
+            spacing: pageFlick.gap
         }
     }
-    // An optional card on the extras step.
-    component Card: Rectangle {
-        id: card
-        property string iconName
-        property string title
-        property string body
-        default property alias content: cardColumn.data
-        radius: Theme.retro ? 0 : Theme.radiusXl
+    // A round-cornered panel.
+    component Panel: Rectangle {
+        radius: Theme.retro ? 0 : 22
         color: Theme.retro ? Theme.surface2 : Theme.surface
         border.width: Theme.retro ? 0 : 1
         border.color: Theme.border
-        implicitHeight: cardColumn.implicitHeight + 40
-        Column {
-            id: cardColumn
-            x: 20
-            y: 20
-            width: card.width - 40
-            spacing: 12
-            Row {
-                width: parent.width
-                spacing: 12
-                Rectangle {
-                    width: 40; height: 40; radius: Theme.retro ? 0 : 11
-                    color: Theme.retro ? Theme.tile : Theme.surface2
-                    Icon { anchors.centerIn: parent; name: card.iconName; size: 19; color: Theme.retro ? Theme.tileInk : Theme.text }
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - 52
-                    text: card.title
-                    color: Theme.text
-                    font.family: Theme.fontDisplay
-                    font.pixelSize: Theme.retro ? 22 : Theme.textLg
-                    font.weight: Theme.retro ? Font.Light : Font.DemiBold
-                    font.capitalization: Theme.retro ? Font.AllLowercase : Font.MixedCase
-                    wrapMode: Text.Wrap
-                }
-            }
+    }
+    // A coloured square with an icon (a choice, an extra).
+    component IconTile: Rectangle {
+        property string iconName
+        property color tint: Theme.surface2
+        property color ink: Theme.text
+        width: 44; height: 44
+        radius: Theme.retro ? 0 : 14
+        color: Theme.retro ? Theme.tile : tint
+        Icon { anchors.centerIn: parent; name: parent.iconName; size: 20; color: Theme.retro ? Theme.tileInk : parent.ink }
+    }
+    // A filled pill when chosen, outlined when not (theme, a summary).
+    component Choice: AbstractButton {
+        id: choice
+        property bool on: false
+        implicitHeight: 40
+        implicitWidth: choiceText.implicitWidth + 32
+        focusPolicy: Qt.TabFocus
+        hoverEnabled: true
+        Accessible.role: Accessible.RadioButton
+        Accessible.checked: on
+        background: Rectangle {
+            radius: Theme.retro ? 0 : height / 2
+            color: choice.on ? root.strong : choice.hovered ? Theme.surface2 : "transparent"
+            border.width: choice.on ? 0 : 1
+            border.color: Theme.borderStrong
+        }
+        contentItem: Text {
+            id: choiceText
+            text: choice.text
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            color: choice.on ? root.strongInk : Theme.text
+            font.family: Theme.fontSans
+            font.pixelSize: Theme.textSm
+            font.weight: Font.DemiBold
+            font.capitalization: Theme.retro ? Font.AllLowercase : Font.MixedCase
+        }
+    }
+    // A small grey pill with a coloured dot or an icon.
+    component Tag: Rectangle {
+        property string text
+        property string iconName
+        property color dot: root.mark
+        implicitWidth: tagRow.implicitWidth + 26
+        height: 34
+        radius: Theme.retro ? 0 : 17
+        color: Theme.surface2
+        Row {
+            id: tagRow
+            anchors.centerIn: parent
+            spacing: 8
+            Rectangle { visible: parent.parent.iconName.length === 0; anchors.verticalCenter: parent.verticalCenter; width: 9; height: 9; radius: Theme.retro ? 0 : 5; color: parent.parent.dot }
+            Icon { visible: parent.parent.iconName.length > 0; anchors.verticalCenter: parent.verticalCenter; name: parent.parent.iconName; size: 14; color: root.mark }
             Text {
-                width: parent.width
-                text: card.body
-                color: Theme.textMuted
+                anchors.verticalCenter: parent.verticalCenter
+                text: parent.parent.text
+                color: Theme.text
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
-                wrapMode: Text.Wrap
-                lineHeight: 1.3
+                font.weight: Font.DemiBold
             }
         }
     }
+    // A round avatar with the first letter.
+    component Avatar: Rectangle {
+        property string name
+        width: 44; height: 44
+        radius: Theme.retro ? 0 : width / 2
+        color: root.mark
+        Text {
+            anchors.centerIn: parent
+            text: String(parent.name || "?").charAt(0).toUpperCase()
+            color: Theme.retro ? Theme.tileInk : Theme.accentInk
+            font.family: Theme.fontDisplay
+            font.pixelSize: parent.width * 0.42
+            font.weight: Font.Bold
+        }
+    }
 
-    // ------------------------------------------------------------ 1. start
+    // ------------------------------------------------------------ 1. welcome
     Component {
-        id: startStep
+        id: welcomeStep
         Item {
-            id: start
-            readonly property bool side: root.low && root.wide
-            Heading {
-                id: startHeading
-                x: root.columnX
-                y: start.side ? 8 : root.wide ? Math.max(24, start.height * 0.14) : 12
-                width: start.side ? root.width * 0.42 - root.gutter : Math.min(root.columnWidth, 760)
-                kicker: qsTr("Welcome")
-                title: qsTr("What do you read, watch and listen to?")
-                body: qsTr("Pick any. Change it later in Settings.")
-            }
+            id: welcome
+            readonly property var kinds: [
+                { kind: "comic", icon: "book-open", label: qsTr("Comics"), detail: qsTr("Manhwa, manga and webtoons") },
+                { kind: "novel", icon: "book-text", label: qsTr("Novels"), detail: qsTr("Web novels and your EPUB books") },
+                { kind: "anime", icon: "tv", label: qsTranslate("ShowsPage", "Shows"), detail: qsTr("Episodes that resume where you stopped") },
+                { kind: "music", icon: "volume-2", label: qsTr("Music"), detail: qsTr("Songs and albums, with lyrics") }]
+            readonly property string signInLink: (Theme.retro ? qsTr("used scancore before?") : qsTr("Used SCANCORE before?"))
+                + " <a href=\"signin\">" + (Theme.retro ? qsTr("sign in") : qsTr("Sign in")) + "</a>"
+
+            // Laptops: the words at the left, the four media as a 2×2 grid.
             Item {
-                id: toggles
-                x: start.side ? root.width * 0.42 + 16 : root.columnX
-                y: start.side ? 8 : startHeading.y + startHeading.height + (root.wide ? 32 : 20)
-                width: start.side ? root.width * 0.58 - 16 - root.gutter : root.columnWidth
-                height: start.height - y - 12
-                // Wide Standard: four tall cards in a row. Phones and the
-                // side layout: four rows. Retro: one big tile, two squares
-                // and a strip (phones), or the big tile beside three.
-                readonly property bool row: root.wide && !Theme.retro && !start.side
-                readonly property bool tiles: Theme.retro && !start.side
-                readonly property real rowHeight: start.side ? (height - 24) / 4 : Math.max(72, Math.min(124, (height - 32) / 4))
-                readonly property real cardHeight: Math.min(380, height)
-                readonly property real half: (width - 12) / 2
-                // Retro on phones: the big tile, two squares, the strip.
-                readonly property real bigHeight: Math.min(height * 0.42, width * 0.55)
-                readonly property real squareHeight: Math.min(half, (height - bigHeight - 24) * 0.6)
-                readonly property real stripHeight: Math.max(56, Math.min(110, height - bigHeight - squareHeight - 24))
-                // Retro wide: three stacked beside the big tile.
-                readonly property real third: (cardHeight - 24) / 3
-                Repeater {
-                    model: [{ kind: "comic", icon: "book-open", label: qsTr("Comics"), detail: qsTr("Manhwa, manga and webtoons") },
-                            { kind: "novel", icon: "book-text", label: qsTr("Novels"), detail: qsTr("Web novels and your EPUB books") },
-                            { kind: "anime", icon: "tv", label: qsTranslate("ShowsPage", "Shows"), detail: qsTr("Episodes that resume where you stopped") },
-                            { kind: "music", icon: "volume-2", label: qsTr("Music"), detail: qsTr("Songs from shows and your files, with lyrics") }]
-                    WelcomeMedia {
-                        required property var modelData
-                        required property int index
-                        kind: modelData.kind
-                        iconName: modelData.icon
-                        text: modelData.label
-                        detail: modelData.detail
-                        covers: coverSource
-                        on: root.hasMedia(modelData.kind)
-                        onClicked: root.toggleMedia(modelData.kind)
-                        x: toggles.row ? index * (toggles.width + 16) / 4
-                           : toggles.tiles && root.wide ? [0, toggles.half + 12, toggles.half + 12, toggles.half + 12][index]
-                           : toggles.tiles ? [0, 0, toggles.half + 12, 0][index] : 0
-                        y: toggles.row ? 0
-                           : toggles.tiles && root.wide ? [0, 0, toggles.third + 12, 2 * (toggles.third + 12)][index]
-                           : toggles.tiles ? [0, toggles.bigHeight + 12, toggles.bigHeight + 12, toggles.bigHeight + toggles.squareHeight + 24][index]
-                           : index * (toggles.rowHeight + 8)
-                        width: toggles.row ? (toggles.width - 48) / 4
-                               : toggles.tiles ? ((index === 0 || index === 3) && !root.wide ? toggles.width : toggles.half)
-                               : toggles.width
-                        height: toggles.row ? toggles.cardHeight
-                                : toggles.tiles && root.wide ? (index === 0 ? toggles.cardHeight : toggles.third)
-                                : toggles.tiles ? [toggles.bigHeight, toggles.squareHeight, toggles.squareHeight, toggles.stripHeight][index]
-                                : toggles.rowHeight
+                visible: root.wide
+                anchors.fill: parent
+                Column {
+                    id: words
+                    x: root.gutter
+                    width: Math.min(420, parent.width * 0.34)
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 20
+                    Title { width: parent.width; big: 56; text: qsTr("Everything you read, watch and hear.") }
+                    Body { width: parent.width; text: qsTr("Pick what you're into. Change it any time.") }
+                    Text {
+                        topPadding: 6
+                        text: welcome.signInLink
+                        textFormat: Text.StyledText
+                        linkColor: Theme.text
+                        color: Theme.textMuted
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textMd
+                        onLinkActivated: root.go(root.accountStep)
+                        HoverHandler { cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
                     }
+                }
+                Grid {
+                    id: grid
+                    x: words.x + words.width + Math.min(64, parent.width * 0.045)
+                    width: parent.width - x - root.gutter
+                    readonly property real cell: (width - columnSpacing) / 2
+                    readonly property real cellHeight: Math.min(250, (parent.height - 24 - rowSpacing) / 2)
+                    anchors.verticalCenter: parent.verticalCenter
+                    columns: 2
+                    columnSpacing: 16
+                    rowSpacing: 16
+                    Repeater {
+                        model: welcome.kinds
+                        WelcomeMedia {
+                            required property var modelData
+                            width: grid.cell
+                            height: grid.cellHeight
+                            kind: modelData.kind
+                            iconName: modelData.icon
+                            text: modelData.label
+                            detail: modelData.detail
+                            covers: coverSource
+                            on: root.hasMedia(modelData.kind)
+                            onClicked: root.toggleMedia(modelData.kind)
+                        }
+                    }
+                }
+            }
+
+            // Phones: the words, then four rows.
+            Page {
+                visible: !root.wide
+                anchors.fill: parent
+                centred: false
+                Title { width: parent.width; big: 38; text: qsTr("Everything you read, watch and hear.") }
+                Column {
+                    width: parent.width
+                    spacing: 10
+                    Repeater {
+                        model: welcome.kinds
+                        WelcomeMedia {
+                            required property var modelData
+                            width: parent.width
+                            height: Math.max(80, Math.min(112, (stage.height - 230) / 4))
+                            kind: modelData.kind
+                            iconName: modelData.icon
+                            text: modelData.label
+                            detail: modelData.detail
+                            covers: coverSource
+                            on: root.hasMedia(modelData.kind)
+                            onClicked: root.toggleMedia(modelData.kind)
+                        }
+                    }
+                }
+                Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    text: welcome.signInLink
+                    textFormat: Text.StyledText
+                    linkColor: Theme.text
+                    color: Theme.textMuted
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textMd
+                    onLinkActivated: root.go(root.accountStep)
                 }
             }
         }
     }
 
-    // ------------------------------------------------------------ 2. coming from
+    // ------------------------------------------------------------ 2. look
     Component {
-        id: comingStep
-        Page {
-            id: coming
-            readonly property bool comicBackup: root.from === "mihon"
-            readonly property bool previewing: mihonImport.task !== null && mihonImport.task.loading
-            readonly property bool importing: root.importTask !== null && root.importTask.loading
-            Heading {
-                width: parent.width
-                kicker: qsTr("Switching?")
-                title: qsTr("Coming from another app?")
-                body: root.wide ? qsTr("Your library, your downloads and your extensions come over in one go.")
-                                : qsTr("Library, downloads and extensions, in one go.")
+        id: lookStep
+        Item {
+            id: look
+            readonly property bool besides: root.wide
+            WelcomePreview {
+                id: preview
+                covers: coverSource
+                phone: !look.besides
+                x: look.besides ? choices.x + choices.width + Math.min(56, look.width * 0.04) : root.gutter
+                width: look.besides ? Math.min(look.width - x - root.gutter, 860) : look.width - 2 * root.gutter
+                height: look.besides ? Math.min(look.height - 32, width * 0.68) : Math.min(look.height * 0.32, 250)
+                y: look.besides ? (look.height - height) / 2 : 4
             }
-            Flow {
-                width: parent.width
-                spacing: 8
-                Repeater {
-                    model: [{ key: "mihon", label: qsTr("Comic and anime backup") },
-                            { key: "lnreader", label: qsTr("Novel backup") },
-                            { key: "new", label: qsTr("I'm new here") }]
-                    Chip {
-                        required property var modelData
-                        text: modelData.label
-                        selected: root.from === modelData.key
-                        iconName: selected ? "check" : ""
-                        implicitHeight: root.wide ? 40 : 36
-                        onClicked: root.from = root.from === modelData.key ? "" : modelData.key
-                    }
-                }
-            }
-            // What comes over, counted as it is read.
-            Rectangle {
-                visible: root.from.length > 0
-                width: parent.width
-                height: details.implicitHeight + 40
-                radius: Theme.retro ? 0 : Theme.radiusXl
-                color: Theme.retro ? Theme.surface2 : Theme.surface
-                border.width: Theme.retro ? 0 : 1
-                border.color: Theme.border
+            Page {
+                id: choices
+                x: look.besides ? root.gutter : 0
+                y: look.besides ? 0 : preview.y + preview.height + 4
+                width: look.besides ? Math.min(440, look.width * (root.low ? 0.55 : 0.38)) : look.width
+                height: look.height - y
+                columnWidth: look.besides ? width : width - 2 * root.gutter
+                gap: root.wide && !root.low ? 24 : 16
+                Title { width: parent.width; text: qsTr("Make it yours.") }
+                // The layout, as three pictures.
                 Column {
-                    id: details
-                    x: 20
-                    y: 20
-                    width: parent.width - 40
-                    spacing: 14
-                    Text {
-                        width: parent.width
-                        text: root.from === "new" ? qsTr("Welcome aboard") : root.backupLabel
-                        color: Theme.text
-                        font.family: Theme.fontDisplay
-                        font.pixelSize: Theme.retro ? 28 : Theme.textXl
-                        font.weight: Theme.retro ? Font.Light : Font.DemiBold
-                        font.capitalization: Theme.retro ? Font.AllLowercase : Font.MixedCase
-                    }
-                    Text {
-                        visible: coming.comicBackup || root.from === "lnreader"
-                        width: parent.width
-                        text: root.from === "lnreader" ? qsTr("Choose a .zip backup.")
-                            : qsTr("Choose a .tachibk or .proto.gz file.")
-                        color: Theme.textFaint
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textSm
-                        wrapMode: Text.Wrap
-                    }
-                    // The backup.
+                    width: parent.width
+                    spacing: 10
+                    Label { text: qsTr("Style") }
                     Row {
-                        visible: root.from !== "new"
                         width: parent.width
-                        spacing: 12
-                        Column {
-                            width: parent.width - backupButton.width - 12
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 2
-                            Label { text: qsTr("Backup") }
-                            Text {
-                                width: parent.width
-                                text: coming.importing ? qsTr("Bringing your library over…")
-                                    : root.importResult ? root.importSummary(root.importResult)
-                                    : coming.previewing ? qsTr("Reading the backup…")
-                                    : root.preview && coming.comicBackup ? qsTr("%1 comics and %2 shows · %3 extensions to install")
-                                        .arg(root.preview.comics).arg(root.preview.anime).arg(root.preview.extensions.length)
-                                    : qsTr("Your series, lists, progress and trackers.")
-                                color: root.importResult ? Theme.success : Theme.text
-                                font.family: Theme.fontSans
-                                font.pixelSize: Theme.textSm
-                                wrapMode: Text.Wrap
+                        spacing: 10
+                        Repeater {
+                            model: [{ value: "standard", label: qsTr("Classic") }, { value: "glass", label: qsTr("Glass") }, { value: "retro", label: qsTr("Retro tiles") }]
+                            AbstractButton {
+                                id: layoutChoice
+                                required property var modelData
+                                readonly property bool on: (Theme.retro ? "retro" : Theme.glass ? "glass" : "standard") === modelData.value
+                                width: (parent.width - 20) / 3
+                                height: picture.height + 26
+                                focusPolicy: Qt.TabFocus
+                                Accessible.name: modelData.label
+                                Accessible.role: Accessible.RadioButton
+                                Accessible.checked: on
+                                onClicked: App.setSetting("uiMode", modelData.value)
+                                background: null
+                                contentItem: Column {
+                                    spacing: 6
+                                    Rectangle {
+                                        id: picture
+                                        width: layoutChoice.width
+                                        height: root.wide && !root.low ? 74 : 56
+                                        radius: Theme.retro ? 0 : 14
+                                        color: Theme.surface
+                                        border.width: layoutChoice.on ? 2 : 1
+                                        border.color: layoutChoice.on ? root.mark : Theme.border
+                                        clip: true
+                                        // Glass: a cover's colours under a floating glass capsule.
+                                        WelcomeArt {
+                                            visible: layoutChoice.modelData.value === "glass"
+                                            anchors.fill: parent
+                                            anchors.margins: 2
+                                            seed: 4
+                                            source: coverSource.pick(4)
+                                        }
+                                        Rectangle {
+                                            visible: layoutChoice.modelData.value === "glass"
+                                            x: 8; width: parent.width - 16; height: 18; radius: height / 2
+                                            anchors.bottom: parent.bottom; anchors.bottomMargin: 8
+                                            color: "#38ffffff"
+                                            border.width: 1
+                                            border.color: "#b0ffffff"
+                                            Rectangle { x: 3; y: 3; width: (parent.width - 6) / 4; height: parent.height - 6; radius: height / 2; color: "#55ffffff" }
+                                        }
+                                        Row {
+                                            visible: layoutChoice.modelData.value === "standard"
+                                            x: 9; y: 9
+                                            spacing: 5
+                                            Rectangle { width: 12; height: picture.height - 18; radius: 3; color: Theme.surface3 }
+                                            Repeater {
+                                                model: 3
+                                                WelcomeArt {
+                                                    required property int index
+                                                    width: (picture.width - 46) / 3.4
+                                                    height: width * 1.4
+                                                    seed: index + 2
+                                                    source: coverSource.pick(index + 2)
+                                                }
+                                            }
+                                        }
+                                        Grid {
+                                            visible: layoutChoice.modelData.value === "retro"
+                                            anchors.centerIn: parent
+                                            columns: 4
+                                            spacing: 4
+                                            Repeater {
+                                                model: 8
+                                                Rectangle {
+                                                    required property int index
+                                                    width: Math.min(16, (picture.height - 24) / 2); height: width
+                                                    color: index % 5 === 1 ? Theme.alpha(Theme.tile, 0.6) : Theme.tile
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Text {
+                                        width: parent.width
+                                        horizontalAlignment: Text.AlignHCenter
+                                        text: layoutChoice.modelData.label
+                                        elide: Text.ElideRight
+                                        color: layoutChoice.on ? Theme.text : Theme.textMuted
+                                        font.family: Theme.fontSans
+                                        font.pixelSize: Theme.textSm
+                                        font.weight: layoutChoice.on ? Font.DemiBold : Font.Normal
+                                        font.capitalization: Theme.retro ? Font.AllLowercase : Font.MixedCase
+                                    }
+                                }
                             }
                         }
-                        ScButton {
-                            id: backupButton
-                            anchors.verticalCenter: parent.verticalCenter
-                            variant: root.importResult ? "ghost" : "primary"
-                            iconName: "folder-open"
-                            loading: coming.previewing || coming.importing
-                            text: root.importResult ? qsTr("Another") : qsTr("Choose backup")
+                    }
+                }
+                Column {
+                    width: parent.width
+                    spacing: 10
+                    Label { text: qsTr("Theme") }
+                    Row {
+                        width: parent.width
+                        spacing: 8
+                        Repeater {
+                            model: [{ v: "system", l: qsTr("System") }, { v: "light", l: qsTr("Light") }, { v: "dark", l: qsTr("Dark") }, { v: "black", l: qsTr("Black") }]
+                            Choice {
+                                required property var modelData
+                                width: (parent.width - 24) / 4
+                                text: modelData.l
+                                on: modelData.v === (App.settings.theme || "system")
+                                onClicked: App.setSetting("theme", modelData.v)
+                            }
+                        }
+                    }
+                }
+                // Accent: Retro's own colours in Retro.
+                Column {
+                    width: parent.width
+                    spacing: 10
+                    Label { text: qsTr("Accent") }
+                    Flow {
+                        width: parent.width
+                        spacing: root.wide ? 12 : 10
+                        Repeater {
+                            model: Theme.retro ? ["retro-lime", "retro-cyan", "retro-cobalt", "retro-violet", "retro-magenta", "retro-red", "retro-orange", "retro-amber"]
+                                               : ["mono", "violet", "indigo", "sky", "emerald", "amber", "ember", "rose"]
+                            AbstractButton {
+                                id: accentDot
+                                required property string modelData
+                                readonly property bool on: App.settings.accent === modelData || (!App.settings.accent && modelData === "mono")
+                                width: root.wide ? 34 : 32
+                                height: width
+                                focusPolicy: Qt.TabFocus
+                                Accessible.name: modelData.replace("retro-", "")
+                                Accessible.role: Accessible.RadioButton
+                                Accessible.checked: on
+                                onClicked: App.setSetting("accent", modelData)
+                                background: Rectangle {
+                                    radius: Theme.retro ? 0 : width / 2
+                                    color: Theme.retro ? Theme.retroAccents[accentDot.modelData]
+                                         : (Theme.dark ? Theme.accents[accentDot.modelData].dark : Theme.accents[accentDot.modelData].light)
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        anchors.margins: -4
+                                        radius: Theme.retro ? 0 : width / 2
+                                        color: "transparent"
+                                        border.width: 2
+                                        border.color: Theme.text
+                                        visible: accentDot.on
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Column {
+                    visible: root.hasMedia("comic")
+                    width: parent.width
+                    spacing: 10
+                    Label { text: qsTr("Comics open as") }
+                    Segmented {
+                        options: [{ value: "strip", label: qsTr("Vertical strip"), icon: "move-vertical" }, { value: "paged", label: qsTr("Pages"), icon: "layers" }]
+                        value: App.settings.readerMode === "paged" ? "paged" : "strip"
+                        onPicked: (v) => App.setSetting("readerMode", v)
+                    }
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ 3. library
+    Component {
+        id: libraryStep
+        Page {
+            id: library
+            columnWidth: Math.min(width - 2 * root.gutter, 1180)
+            readonly property var choices: [
+                { key: "mihon", icon: "book-open", tint: "#3b5bdb", label: qsTr("Comic & anime backup"), detail: qsTr("From another comic app") },
+                { key: "lnreader", icon: "book-text", tint: "#a0703a", label: qsTr("Novel backup"), detail: qsTr("From another novel app") },
+                { key: "new", icon: "sparkles", tint: "#2e9e7f", label: qsTr("I'm new here"), detail: qsTr("Start from scratch") }]
+            readonly property var comesOver: root.from === "lnreader"
+                ? [qsTr("Novels and categories"), qsTr("Reading progress"), qsTr("Downloaded chapters")]
+                : [qsTr("Series and categories"), qsTr("Chapter and episode progress"), qsTr("Tracker links"), qsTr("Extensions")]
+
+            Column {
+                width: parent.width
+                spacing: 10
+                Title { width: parent.width; text: qsTr("Bring your library.") }
+                Body {
+                    width: parent.width
+                    text: root.wide ? qsTr("Series, progress, trackers, downloads and extensions, in one go.")
+                                    : qsTr("Progress, trackers and downloads come too.")
+                }
+            }
+
+            Grid {
+                id: choiceGrid
+                width: parent.width
+                columns: root.wide ? 3 : 1
+                columnSpacing: 16
+                rowSpacing: 10
+                Repeater {
+                    model: library.choices
+                    AbstractButton {
+                        id: choice
+                        required property var modelData
+                        readonly property bool on: root.from === modelData.key
+                        width: (choiceGrid.width - (choiceGrid.columns - 1) * choiceGrid.columnSpacing) / choiceGrid.columns
+                        height: root.wide ? (root.low ? 96 : 150) : 76
+                        focusPolicy: Qt.TabFocus
+                        hoverEnabled: true
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.checked: on
+                        Accessible.name: modelData.label + ". " + modelData.detail
+                        onClicked: root.from = on ? "" : modelData.key
+                        background: Rectangle {
+                            radius: Theme.retro ? 0 : root.wide ? 22 : 20
+                            color: Theme.retro ? Theme.surface2 : choice.hovered ? Theme.surface2 : Theme.surface
+                            border.width: 2
+                            border.color: choice.on ? root.mark : (Theme.retro ? "transparent" : Theme.border)
+                            scale: choice.pressed ? 0.98 : 1
+                            Behavior on scale { NumberAnimation { duration: Motion.fast } }
+                        }
+                        contentItem: Item {
+                            IconTile {
+                                id: choiceTile
+                                x: root.wide ? 22 - choice.leftPadding : 16 - choice.leftPadding
+                                y: root.wide && !root.low ? 22 - choice.topPadding : (choice.height - height) / 2 - choice.topPadding
+                                iconName: choice.modelData.icon
+                                tint: choice.modelData.tint
+                                ink: "#ffffff"
+                            }
+                            Column {
+                                readonly property bool below: root.wide && !root.low
+                                x: below ? choiceTile.x : choiceTile.x + choiceTile.width + 14
+                                y: below ? choice.height - choice.topPadding - height - 20 : (choice.height - height) / 2 - choice.topPadding
+                                width: choice.width - x - 20
+                                spacing: 3
+                                Text {
+                                    width: parent.width
+                                    text: choice.modelData.label
+                                    elide: Text.ElideRight
+                                    color: Theme.text
+                                    font.family: Theme.fontDisplay
+                                    font.pixelSize: root.wide ? 20 : 17
+                                    font.weight: Theme.retro ? Font.Normal : Font.DemiBold
+                                    font.capitalization: Theme.retro ? Font.AllLowercase : Font.MixedCase
+                                }
+                                Text {
+                                    width: parent.width
+                                    text: choice.modelData.detail
+                                    elide: Text.ElideRight
+                                    color: Theme.textMuted
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: Theme.textSm
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // A backup: drop or choose it, and what comes over with it.
+            Grid {
+                id: backupGrid
+                visible: root.backup
+                width: parent.width
+                columns: root.wide ? 2 : 1
+                columnSpacing: 16
+                rowSpacing: 10
+                readonly property real side: root.wide ? Math.min(420, width * 0.4) : width
+                DropArea {
+                    id: drop
+                    width: root.wide ? backupGrid.width - backupGrid.side - backupGrid.columnSpacing : backupGrid.width
+                    height: root.wide ? Math.max(200, comesCard.height) : 150
+                    keys: ["text/uri-list"]
+                    onDropped: (event) => {
+                        if (event.hasUrls && event.urls.length) root.importFile(event.urls[0])
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: Theme.retro ? 0 : 22
+                        color: drop.containsDrag ? Theme.alpha(root.mark, 0.08) : "transparent"
+                        border.width: 1.5
+                        border.color: drop.containsDrag ? root.mark : Theme.borderStrong
+                    }
+                    Column {
+                        anchors.centerIn: parent
+                        width: parent.width - 40
+                        spacing: 10
+                        Icon {
+                            visible: root.wide
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            name: root.importResult ? "check" : "download"
+                            size: 28
+                            color: root.importResult ? Theme.success : root.mark
+                        }
+                        Text {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: root.wide && App.platform !== "android" ? qsTr("Drop your backup here") : qsTr("Pick a backup file")
+                            color: Theme.text
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textLg
+                            font.weight: Font.DemiBold
+                        }
+                        Pill {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            tall: 40
+                            primary: !root.importResult
+                            loading: root.previewing || root.importing
+                            text: root.importResult ? qsTr("Another") : qsTr("Choose file")
                             onClicked: backupDialog.open()
                         }
+                        Text {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            text: root.importStatus
+                            wrapMode: Text.Wrap
+                            color: root.importResult ? Theme.success : Theme.textMuted
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textSm
+                        }
                     }
-                    // Mihon's downloads, read where they are.
-                    Row {
-                        visible: coming.comicBackup
-                        width: parent.width
+                }
+                Panel {
+                    id: comesCard
+                    width: backupGrid.side
+                    height: comesColumn.implicitHeight + 44
+                    Column {
+                        id: comesColumn
+                        x: 24; y: 22
+                        width: parent.width - 48
                         spacing: 12
-                        Column {
-                            width: parent.width - folderButton.width - 12
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 2
-                            Label { text: qsTr("Downloads folder") }
-                            Text {
-                                width: parent.width
-                                text: mihonFolder.summary
-                                color: mihonFolder.linked ? Theme.success : Theme.text
-                                font.family: Theme.fontSans
-                                font.pixelSize: Theme.textSm
-                                wrapMode: Text.Wrap
+                        Label { text: qsTr("Comes over") }
+                        Repeater {
+                            model: library.comesOver
+                            Row {
+                                required property string modelData
+                                spacing: 12
+                                Rectangle {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 22; height: 22; radius: Theme.retro ? 0 : 11
+                                    color: Theme.alpha(root.mark, 0.18)
+                                    Icon { anchors.centerIn: parent; name: "check"; size: 12; color: root.mark }
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modelData
+                                    color: Theme.text
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: Theme.textMd
+                                }
                             }
                         }
-                        ScButton {
-                            id: folderButton
-                            anchors.verticalCenter: parent.verticalCenter
-                            variant: "ghost"
-                            iconName: "folder-open"
-                            loading: mihonFolder.linking
-                            text: mihonFolder.linked ? qsTr("Change") : qsTr("Choose")
-                            onClicked: mihonFolder.open()
+                        // The other app's downloads, read where they are.
+                        Row {
+                            visible: root.from === "mihon"
+                            width: parent.width
+                            spacing: 12
+                            Column {
+                                width: parent.width - folderButton.width - 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 2
+                                Text {
+                                    text: qsTr("Downloads folder")
+                                    color: Theme.text
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: Theme.textMd
+                                }
+                                Text {
+                                    width: parent.width
+                                    text: mihonFolder.summary
+                                    elide: Text.ElideRight
+                                    color: mihonFolder.linked ? Theme.success : Theme.textMuted
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: Theme.textSm
+                                }
+                            }
+                            ScButton {
+                                id: folderButton
+                                anchors.verticalCenter: parent.verticalCenter
+                                variant: "ghost"
+                                compact: true
+                                loading: mihonFolder.linking
+                                text: mihonFolder.linked ? qsTr("Change") : qsTr("Choose")
+                                onClicked: mihonFolder.open()
+                            }
                         }
                     }
-                    // Extensions come with the backup.
-                    Text {
-                        visible: coming.comicBackup
+                }
+            }
+
+            // New here: a clean shelf, and a repository link if there is one.
+            Panel {
+                visible: root.from === "new"
+                width: parent.width
+                height: freshColumn.implicitHeight + 48
+                Column {
+                    id: freshColumn
+                    x: 24; y: 24
+                    width: parent.width - 48
+                    spacing: 18
+                    Row {
                         width: parent.width
-                        color: Theme.textMuted
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textSm
-                        wrapMode: Text.Wrap
-                    }
-                    // New here: reading and watching come from extensions.
-                    Text {
-                        visible: root.from === "new"
-                        width: parent.width
-                        text: qsTr("Paste a repository link, or skip.")
-                        color: Theme.textMuted
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textSm
-                        wrapMode: Text.Wrap
+                        spacing: root.wide ? 28 : 16
+                        Row {
+                            id: freshCovers
+                            spacing: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            Repeater {
+                                model: 3
+                                WelcomeArt {
+                                    required property int index
+                                    width: root.wide ? 64 : 44
+                                    height: width * 1.45
+                                    seed: 21 + index
+                                    source: coverSource.pick(21 + index)
+                                }
+                            }
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - freshCovers.width - parent.spacing
+                            spacing: 4
+                            Text {
+                                width: parent.width
+                                text: qsTr("Start with a clean shelf.")
+                                wrapMode: Text.Wrap
+                                color: Theme.text
+                                font.family: Theme.fontDisplay
+                                font.pixelSize: root.wide ? 24 : 18
+                                font.weight: Theme.retro ? Font.Light : Font.DemiBold
+                                font.capitalization: Theme.retro ? Font.AllLowercase : Font.MixedCase
+                            }
+                            Text {
+                                width: parent.width
+                                text: qsTr("Popular picks wait on Home.")
+                                wrapMode: Text.Wrap
+                                color: Theme.textMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: Theme.textMd
+                            }
+                        }
                     }
                     Row {
-                        visible: root.from === "new"
                         width: parent.width
                         spacing: 10
                         SearchField {
                             id: linkField
                             width: parent.width - addLink.width - 10
-                            placeholderText: qsTr("Repository link")
+                            placeholderText: qsTr("Repository link (optional)")
                             onSubmitted: (text) => { if (text.trim()) Router.addRepository(text.trim()) }
                         }
                         ScButton {
@@ -842,747 +1322,537 @@ Rectangle {
         }
     }
 
-    // ------------------------------------------------------------ 3. look
+    // ------------------------------------------------------------ 4. account
+    // The scancore.onl account as something worth having: your shelf on a
+    // laptop and a phone at once, friends beside it, and Google or email
+    // right there. "Not now" (top right) skips it; everything works without.
     Component {
-        id: lookStep
+        id: accountStepView
         Item {
-            id: look
-            readonly property bool besides: root.wide
-            WelcomePreview {
-                id: preview
-                covers: coverSource
-                phone: !look.besides
-                x: look.besides ? choices.x + choices.width + 40 : root.gutter
-                // Short screens (phones on their side) keep more for the choices.
-                width: look.besides ? Math.min(look.width - x - root.gutter, root.low ? look.width * 0.38 : 900) : look.width - 2 * root.gutter
-                height: look.besides ? Math.min(look.height - 40, width * 0.68) : Math.min(look.height * 0.4, 290)
-                y: look.besides ? (look.height - height) / 2 : 8
+            id: account
+            property bool opened: false
+            readonly property bool google: form.signupRules.google === true
+            readonly property bool signedIn: Account.signedIn
+            readonly property string who: Account.user.username || Account.user.email || ""
+            // A sign in carries on to the next step by itself.
+            Timer { id: onward; interval: 1100; onTriggered: if (root.key === "account") root.go(root.accountStep + 1) }
+            Connections {
+                target: Account
+                function onChanged() { if (Account.signedIn && root.key === "account") onward.restart() }
             }
-            Page {
-                id: choices
-                x: look.besides ? Math.max(root.gutter, (look.width - width - 40 - Math.min(look.width * (root.low ? 0.38 : 0.53), 900)) / 2) : 0
-                y: look.besides ? 0 : preview.y + preview.height + 8
-                width: look.besides ? Math.min(look.width * (root.low ? 0.62 : 0.47) - root.gutter - 40, 520) : look.width
-                height: look.height - y
-                columnWidth: look.besides ? width : width - 2 * root.gutter
-                Heading {
-                    visible: look.besides
-                    width: parent.width
-                    kicker: qsTr("Make it yours")
-                    title: qsTr("Pick a look")
-                }
-                // The layout, as two pictures.
-                Row {
-                    width: parent.width
-                    spacing: 12
-                    Repeater {
-                        model: [{ value: "standard", label: qsTr("Classic") }, { value: "retro", label: qsTr("Retro tiles") }, { value: "glass", label: qsTr("Glass") }]
-                        AbstractButton {
-                            id: layoutChoice
-                            required property var modelData
-                            readonly property bool on: (Theme.retro ? "retro" : Theme.glass ? "glass" : "standard") === modelData.value
-                            width: (parent.width - 24) / 3
-                            height: picture.height + 28
-                            focusPolicy: Qt.TabFocus
-                            Accessible.name: modelData.label
-                            Accessible.role: Accessible.RadioButton
-                            Accessible.checked: on
-                            onClicked: App.setSetting("uiMode", modelData.value)
-                            background: null
-                            contentItem: Column {
-                                spacing: 6
-                                Rectangle {
-                                    id: picture
-                                    width: layoutChoice.width
-                                    height: root.wide ? 88 : 62
-                                    radius: Theme.retro ? 0 : 12
-                                    color: Theme.surface
-                                    border.width: layoutChoice.on ? 2 : 1
-                                    border.color: layoutChoice.on ? (Theme.retro ? Theme.tile : Theme.accent) : Theme.border
-                                    clip: true
-                                    // Glass: a cover's colours under a floating glass capsule.
-                                    WelcomeArt {
-                                        visible: layoutChoice.modelData.value === "glass"
-                                        anchors.fill: parent
-                                        seed: 4
-                                        source: coverSource.pick(4)
-                                    }
-                                    Rectangle {
-                                        visible: layoutChoice.modelData.value === "glass"
-                                        x: 8; width: parent.width - 16; height: root.wide ? 22 : 18; radius: height / 2
-                                        anchors.bottom: parent.bottom; anchors.bottomMargin: 8
-                                        color: "#38ffffff"
-                                        border.width: 1
-                                        border.color: "#b0ffffff"
-                                        Rectangle { x: 3; y: 3; width: (parent.width - 6) / 4; height: parent.height - 6; radius: height / 2; color: "#55ffffff" }
-                                    }
-                                    Row {
-                                        visible: layoutChoice.modelData.value === "standard"
-                                        x: 10; y: 10
+            function withGoogle() {
+                opened = true
+                form.continueInBrowser()
+            }
+            function withEmail() {
+                opened = true
+                form.go("signin")
+            }
+
+            // The picture: drawn at 580×540 and scaled to fit.
+            Item {
+                id: scene
+                visible: root.wide ? !root.low : !account.opened && !account.signedIn && !root.low
+                x: root.wide ? root.gutter : root.gutter
+                y: root.wide ? (account.height - height) / 2 : 0
+                width: root.wide ? account.width - 2 * root.gutter - side.width - Math.min(64, account.width * 0.045) : account.width - 2 * root.gutter
+                height: root.wide ? Math.min(540, account.height - 24) : Math.min(260, account.height * 0.34)
+                Item {
+                    id: art
+                    width: 580; height: 540
+                    anchors.centerIn: parent
+                    scale: Math.min(scene.width / width, scene.height / height)
+                    // The laptop: Continue reading, synced.
+                    Rectangle {
+                        id: laptop
+                        x: 0; y: 40
+                        width: 520; height: 340
+                        radius: Theme.retro ? 0 : 18
+                        color: Theme.surface
+                        border.width: 1
+                        border.color: Theme.borderStrong
+                        clip: true
+                        Rectangle {
+                            x: 1; y: 1
+                            width: 110; height: parent.height - 2
+                            radius: parent.radius
+                            color: Theme.surface2
+                            Column {
+                                x: 14; y: 18
+                                spacing: 12
+                                Icon { name: "scancore-mark"; size: 26; height: 13; color: Theme.text }
+                                Rectangle { width: 82; height: 22; radius: Theme.retro ? 0 : 7; color: Theme.surface3 }
+                                Rectangle { width: 50; height: 8; radius: 4; color: Theme.surface3 }
+                                Rectangle { width: 42; height: 8; radius: 4; color: Theme.surface3 }
+                                Rectangle { width: 58; height: 8; radius: 4; color: Theme.surface3 }
+                            }
+                        }
+                        Column {
+                            x: 130; y: 20
+                            spacing: 12
+                            Text {
+                                text: qsTr("Continue reading")
+                                color: Theme.text
+                                font.family: Theme.fontDisplay
+                                font.pixelSize: 18
+                                font.weight: Font.Bold
+                            }
+                            Row {
+                                spacing: 10
+                                Repeater {
+                                    model: [0.72, 0.88, 0.45, 0.12]
+                                    Column {
+                                        required property real modelData
+                                        required property int index
                                         spacing: 6
-                                        Rectangle { width: 16; height: picture.height - 20; radius: 4; color: Theme.surface3 }
-                                        Repeater {
-                                            model: 3
-                                            WelcomeArt {
-                                                required property int index
-                                                width: (picture.width - 56) / 3.4
-                                                height: width * 1.4
-                                                seed: index + 2
-                                                source: coverSource.pick(index + 2)
-                                            }
+                                        WelcomeArt {
+                                            width: 82; height: 118
+                                            seed: 11 + index
+                                            source: coverSource.pick(11 + index)
                                         }
+                                        Rectangle {
+                                            width: 82; height: 3; radius: 2
+                                            color: Theme.surface3
+                                            Rectangle { width: parent.width * modelData; height: 3; radius: 2; color: root.mark }
+                                        }
+                                    }
+                                }
+                            }
+                            Row {
+                                spacing: 8
+                                topPadding: 4
+                                Rectangle {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 8; height: 8; radius: 4
+                                    color: Theme.success
+                                    SequentialAnimation on opacity {
+                                        running: !Motion.reduced && root.key === "account"
+                                        loops: Animation.Infinite
+                                        NumberAnimation { to: 0.35; duration: 1000 }
+                                        NumberAnimation { to: 1; duration: 1000 }
+                                    }
+                                }
+                                Text {
+                                    text: qsTr("Synced just now")
+                                    color: Theme.textMuted
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: 12
+                                }
+                            }
+                        }
+                    }
+                    // The phone, on the same page.
+                    Rectangle {
+                        id: phone
+                        x: 400; y: 150
+                        width: 170; height: 350
+                        radius: Theme.retro ? 0 : 30
+                        color: Theme.base
+                        border.width: 6
+                        border.color: Theme.borderStrong
+                        clip: true
+                        property real bob: 0
+                        transform: Translate { y: phone.bob }
+                        SequentialAnimation on bob {
+                            running: !Motion.reduced && root.key === "account"
+                            loops: Animation.Infinite
+                            NumberAnimation { to: -6; duration: 3000; easing.type: Easing.InOutSine }
+                            NumberAnimation { to: 0; duration: 3000; easing.type: Easing.InOutSine }
+                        }
+                        WelcomeArt {
+                            x: 6; y: 6
+                            width: parent.width - 12; height: 214
+                            corner: Theme.retro ? 0 : 22
+                            seed: 11
+                            source: coverSource.pick(11)
+                        }
+                        Column {
+                            x: 16; y: 232
+                            width: parent.width - 32
+                            spacing: 9
+                            Text { text: qsTr("Page 18"); color: Theme.textMuted; font.family: Theme.fontSans; font.pixelSize: 11 }
+                            Rectangle {
+                                width: parent.width; height: 4; radius: 2
+                                color: Theme.surface3
+                                Rectangle { width: parent.width * 0.72; height: 4; radius: 2; color: root.mark }
+                            }
+                            Rectangle {
+                                width: parent.width; height: 30
+                                radius: Theme.retro ? 0 : 15
+                                color: root.strong
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: qsTr("Resume")
+                                    color: root.strongInk
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: 11
+                                    font.weight: Font.Bold
+                                }
+                            }
+                        }
+                    }
+                    // Friends beside it.
+                    Column {
+                        x: 20; y: 410
+                        spacing: 10
+                        Repeater {
+                            model: [{ letter: "M", tint: "#ffc53d", text: qsTr("Mira finished a series"), icon: "flame" },
+                                    { letter: "J", tint: "#4cc2ff", text: qsTr("Jun reacted to your comment"), icon: "heart" }]
+                            Rectangle {
+                                required property var modelData
+                                width: bubble.implicitWidth + 24
+                                height: 44
+                                radius: Theme.retro ? 0 : 22
+                                color: Theme.surface2
+                                border.width: 1
+                                border.color: Theme.border
+                                Row {
+                                    id: bubble
+                                    x: 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 10
+                                    Rectangle {
+                                        width: 28; height: 28; radius: Theme.retro ? 0 : 14
+                                        color: modelData.tint
+                                        Text { anchors.centerIn: parent; text: modelData.letter; color: "#0b0b0d"; font.family: Theme.fontSans; font.pixelSize: 12; font.weight: Font.Bold }
                                     }
                                     Text {
-                                        visible: layoutChoice.modelData.value === "retro"
-                                        x: 8; y: -4
-                                        text: "scancore"
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: modelData.text
                                         color: Theme.text
-                                        font.family: "Selawik"
-                                        font.weight: Font.Light
-                                        font.pixelSize: root.wide ? 28 : 21
+                                        font.family: Theme.fontSans
+                                        font.pixelSize: 13
                                     }
-                                    Grid {
-                                        visible: layoutChoice.modelData.value === "retro"
-                                        x: 10
-                                        anchors.bottom: parent.bottom
-                                        anchors.bottomMargin: 8
-                                        columns: 6
-                                        spacing: 4
-                                        Repeater {
-                                            model: 12
-                                            Rectangle {
-                                                required property int index
-                                                width: root.wide ? 17 : 12; height: width
-                                                color: index % 5 === 1 ? Theme.alpha(Theme.tile, 0.6) : Theme.tile
-                                            }
-                                        }
-                                    }
-                                }
-                                Text {
-                                    text: layoutChoice.modelData.label
-                                    color: layoutChoice.on ? Theme.text : Theme.textMuted
-                                    font.family: Theme.fontSans
-                                    font.pixelSize: Theme.textSm
-                                    font.weight: layoutChoice.on ? Font.DemiBold : Font.Normal
-                                    font.capitalization: Theme.retro ? Font.AllLowercase : Font.MixedCase
+                                    Icon { anchors.verticalCenter: parent.verticalCenter; name: modelData.icon; size: 15; color: root.mark }
                                 }
                             }
                         }
                     }
                 }
-                // Theme, as four swatches.
-                Row {
-                    spacing: 10
-                    Repeater {
-                        model: [{ v: "system", l: qsTr("System"), c: ["#f7f7f8", "#0c0c0d"] }, { v: "light", l: qsTr("Light"), c: ["#f7f7f8", "#f7f7f8"] },
-                                { v: "dark", l: qsTr("Dark"), c: ["#1c1c1f", "#1c1c1f"] }, { v: "black", l: qsTr("Black"), c: ["#000000", "#000000"] }]
-                        AbstractButton {
-                            id: swatch
-                            required property var modelData
-                            readonly property bool on: modelData.v === (App.settings.theme || "system")
-                            width: Math.max(52, swatchLabel.implicitWidth)
-                            height: (root.wide ? 50 : 44) + 22
-                            focusPolicy: Qt.TabFocus
-                            Accessible.name: modelData.l
-                            Accessible.role: Accessible.RadioButton
-                            Accessible.checked: on
-                            onClicked: App.setSetting("theme", modelData.v)
-                            background: null
-                            contentItem: Column {
-                                spacing: 5
-                                Rectangle {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    width: root.wide ? 50 : 44; height: width
-                                    radius: Theme.retro ? 0 : width / 2
-                                    border.width: swatch.on ? 2 : 1
-                                    border.color: swatch.on ? (Theme.retro ? Theme.tile : Theme.accent) : Theme.borderStrong
-                                    gradient: Gradient {
-                                        orientation: Gradient.Horizontal
-                                        GradientStop { position: 0.499; color: swatch.modelData.c[0] }
-                                        GradientStop { position: 0.5; color: swatch.modelData.c[1] }
-                                    }
-                                }
-                                Text {
-                                    id: swatchLabel
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    text: swatch.modelData.l
-                                    color: swatch.on ? Theme.text : Theme.textMuted
-                                    font.family: Theme.fontSans
-                                    font.pixelSize: Theme.textXs
-                                    font.capitalization: Theme.retro ? Font.AllLowercase : Font.MixedCase
-                                }
-                            }
-                        }
-                    }
-                }
-                // Accent: Retro's own colours in Retro.
-                Flow {
-                    width: parent.width
-                    spacing: root.wide ? 10 : 8
-                    Repeater {
-                        model: Theme.retro ? ["retro-lime", "retro-cyan", "retro-cobalt", "retro-violet", "retro-magenta", "retro-red", "retro-orange", "retro-amber"]
-                                           : ["mono", "violet", "indigo", "sky", "emerald", "amber", "ember", "rose"]
-                        AbstractButton {
-                            id: accentDot
-                            required property string modelData
-                            readonly property bool on: App.settings.accent === modelData || (!App.settings.accent && modelData === "mono")
-                            width: root.wide ? 34 : 30
-                            height: width
-                            focusPolicy: Qt.TabFocus
-                            Accessible.name: modelData.replace("retro-", "")
-                            Accessible.role: Accessible.RadioButton
-                            Accessible.checked: on
-                            onClicked: App.setSetting("accent", modelData)
-                            background: Rectangle {
-                                radius: Theme.retro ? 0 : width / 2
-                                color: Theme.retro ? Theme.retroAccents[accentDot.modelData]
-                                     : (Theme.dark ? Theme.accents[accentDot.modelData].dark : Theme.accents[accentDot.modelData].light)
-                                Rectangle {
-                                    anchors.fill: parent
-                                    anchors.margins: -4
-                                    radius: Theme.retro ? 0 : width / 2
-                                    color: "transparent"
-                                    border.width: 2
-                                    border.color: Theme.text
-                                    visible: accentDot.on
-                                }
-                            }
-                        }
-                    }
-                }
-                Row {
+            }
+
+            // The words and the ways in.
+            Page {
+                id: side
+                x: root.wide ? account.width - root.gutter - width : 0
+                y: root.wide ? 0 : (scene.visible ? scene.height + 8 : 0)
+                width: root.wide ? Math.min(440, account.width * 0.4) : account.width
+                height: account.height - y
+                columnWidth: root.wide ? width : width - 2 * root.gutter
+                gap: 20
+                Column {
                     width: parent.width
                     spacing: 12
-                    Text {
-                        width: parent.width - motionToggle.width - 12
+                    Title {
+                        width: parent.width
+                        text: account.signedIn ? qsTr("You're signed in.") : qsTr("Your shelf, everywhere.")
+                    }
+                    Body {
+                        width: parent.width
+                        text: account.signedIn ? qsTr("Your library syncs from now on.") : qsTr("Pick up on any device. Read with friends.")
+                    }
+                }
+                Flow {
+                    visible: !account.signedIn && !account.opened
+                    width: parent.width
+                    spacing: 8
+                    Tag { iconName: "refresh-cw"; text: qsTr("Sync") }
+                    Tag { iconName: "users"; text: qsTr("Friends") }
+                    Tag { iconName: "message-circle"; text: qsTr("Comments") }
+                }
+                // Signed in: who.
+                Row {
+                    visible: account.signedIn
+                    spacing: 14
+                    Avatar { name: account.who; width: 52; height: 52 }
+                    Column {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("Reduce motion")
+                        spacing: 2
+                        Text {
+                            text: account.who
+                            color: Theme.text
+                            font.family: Theme.fontDisplay
+                            font.pixelSize: Theme.textLg
+                            font.weight: Font.DemiBold
+                        }
+                        Row {
+                            spacing: 6
+                            Icon { anchors.verticalCenter: parent.verticalCenter; name: "check"; size: 14; color: Theme.success }
+                            Text { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Syncing"); color: Theme.textMuted; font.family: Theme.fontSans; font.pixelSize: Theme.textSm }
+                        }
+                    }
+                }
+                // Two big ways in.
+                Column {
+                    visible: !account.signedIn && !account.opened
+                    width: parent.width
+                    spacing: 10
+                    Pill {
+                        visible: account.google
+                        width: parent.width
+                        tall: 54
+                        imageSource: "qrc:/branding/google.svg"
+                        text: qsTr("Continue with Google")
+                        onClicked: account.withGoogle()
+                    }
+                    Pill {
+                        width: parent.width
+                        tall: 54
+                        primary: !account.google
+                        iconName: "mail"
+                        text: qsTr("Continue with email")
+                        onClicked: account.withEmail()
+                    }
+                }
+                // The form, once asked for.
+                AuthForm {
+                    id: form
+                    visible: account.opened && !account.signedIn
+                    width: parent.width
+                    privacy: false
+                    offerGoogle: false
+                }
+                ScButton {
+                    visible: account.opened && !account.signedIn && form.mode !== "browser"
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    variant: "plain"
+                    text: qsTr("Other ways")
+                    onClicked: account.opened = false
+                }
+                Text {
+                    visible: !account.signedIn
+                    width: parent.width
+                    text: qsTr("Your library stays on this device too.")
+                    wrapMode: Text.Wrap
+                    color: Theme.textFaint
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textSm
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ 5. ready
+    Component {
+        id: readyStep
+        Item {
+            id: ready
+            readonly property var trackers: Trackers.services.filter(t => ["anilist", "mal", "mangabaka"].indexOf(t.key) >= 0)
+            readonly property bool allowed: { App.dependOn(Qt.application.state); return Notifications.systemAllowed() }
+            readonly property string who: Account.user.username || Account.user.email || ""
+            readonly property var summary: {
+                const out = []
+                out.push({ text: [Theme.retro ? qsTr("Retro tiles") : Theme.glass ? qsTr("Glass") : qsTr("Classic"),
+                                  ({ system: qsTr("System"), light: qsTr("Light"), dark: qsTr("Dark"), black: qsTr("Black") })[App.settings.theme || "system"] || ""]
+                                  .filter(s => s).join(" · "), dot: root.mark })
+                out.push({ text: root.media.concat(root.music ? ["music"] : []).map(m => root.mediaNames[m]).join(", "), dot: "#4cc2ff" })
+                if (root.importResult)
+                    out.push({ text: root.importResult.imported === 1 ? qsTr("1 series added") : qsTr("%1 series added").arg(root.importResult.imported), dot: "#ffc53d" })
+                if (Account.signedIn) out.push({ text: qsTr("Sync on"), dot: "#3ddc97" })
+                return out
+            }
+
+            // Laptops: the words and Start at the left, the extras at the right.
+            Column {
+                id: readyWords
+                visible: root.wide
+                x: root.gutter
+                width: ready.width - 2 * root.gutter - extras.width - Math.min(72, ready.width * 0.05)
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 24
+                Row {
+                    visible: Account.signedIn
+                    spacing: 14
+                    Avatar { name: ready.who }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Signed in as %1").arg(ready.who)
+                        color: Theme.textMuted
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textMd
+                        font.weight: Font.DemiBold
+                    }
+                }
+                Title { width: parent.width; big: 64; text: qsTr("You're all set.") }
+                Flow {
+                    width: parent.width
+                    spacing: 8
+                    Repeater {
+                        model: ready.summary
+                        Tag { required property var modelData; text: modelData.text; dot: modelData.dot }
+                    }
+                }
+                Row {
+                    spacing: 12
+                    topPadding: 8
+                    Pill {
+                        tall: 60
+                        text: Theme.retro ? qsTr("start reading") : qsTr("Start reading")
+                        iconName: "chevron-right"
+                        iconAfter: true
+                        // Where a TV's remote lands on this step.
+                        readonly property bool remoteFirst: true
+                        onClicked: root.finish()
+                    }
+                    Pill {
+                        visible: !!root.importResult && root.importResult.imported > 0
+                        tall: 60
+                        primary: false
+                        text: qsTr("Open your library")
+                        onClicked: { root.finish(); Router.go("library") }
+                    }
+                }
+            }
+
+            Page {
+                id: extras
+                x: root.wide ? ready.width - root.gutter - width : 0
+                width: root.wide ? Math.min(460, ready.width * 0.4) : ready.width
+                height: ready.height
+                columnWidth: root.wide ? width : width - 2 * root.gutter
+                gap: 12
+                // Phones: the words above the extras (Start is at the bottom).
+                Column {
+                    visible: !root.wide
+                    width: parent.width
+                    spacing: 16
+                    bottomPadding: 8
+                    Title { width: parent.width; big: 44; text: qsTr("You're all set.") }
+                    Flow {
+                        width: parent.width
+                        spacing: 6
+                        Repeater {
+                            model: ready.summary
+                            Tag { required property var modelData; text: modelData.text; dot: modelData.dot }
+                        }
+                    }
+                }
+                Label { text: qsTr("Optional") }
+                // New chapter alerts (and the system's permission with it).
+                Panel {
+                    width: parent.width
+                    height: 76
+                    IconTile { x: 18; anchors.verticalCenter: parent.verticalCenter; width: 40; height: 40; iconName: "bell" }
+                    Text {
+                        x: 72
+                        width: parent.width - x - alertsToggle.width - 36
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("New chapter alerts")
+                        elide: Text.ElideRight
                         color: Theme.text
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textMd
                         font.weight: Font.DemiBold
-                        font.capitalization: Theme.retro ? Font.AllLowercase : Font.MixedCase
                     }
                     Toggle {
-                        id: motionToggle
+                        id: alertsToggle
+                        anchors.right: parent.right
+                        anchors.rightMargin: 18
                         anchors.verticalCenter: parent.verticalCenter
-                        checked: App.settings.reducedMotion === true
-                        Accessible.name: qsTr("Reduce motion")
-                        onToggled: App.setSetting("reducedMotion", checked)
-                    }
-                }
-                Column {
-                    visible: root.hasMedia("comic")
-                    width: parent.width
-                    spacing: 8
-                    Label { text: qsTr("Comic sources in") }
-                    Select {
-                        width: Math.min(parent.width, 320)
-                        Accessible.name: qsTr("Comic sources in")
-                        model: [{ value: "", label: qsTr("All languages") }].concat(Comics.languages())
-                        value: App.settings.sourceLanguages || ""
-                        onPicked: (v) => App.setSetting("sourceLanguages", v)
-                    }
-                }
-            }
-        }
-    }
-
-    // ------------------------------------------------------------ 4. reader
-    Component {
-        id: readerStep
-        Item {
-            id: reader
-            readonly property bool besides: root.wide
-            WelcomeStrip {
-                id: strip
-                x: reader.besides ? Math.max(root.gutter, (reader.width - width - 48 - readerChoices.width) / 2) : root.gutter
-                y: reader.besides ? (reader.height - height) / 2 : 8
-                height: reader.besides ? reader.height - 32 : Math.min(reader.height * 0.42, 340)
-                width: reader.besides ? Math.min(height * 0.6, reader.width * 0.4) : reader.width - 2 * root.gutter
-            }
-            Page {
-                id: readerChoices
-                x: reader.besides ? strip.x + strip.width + 48 : 0
-                y: reader.besides ? 0 : strip.y + strip.height + 8
-                width: reader.besides ? Math.min(560, reader.width - strip.width - 48 - 2 * root.gutter) : reader.width
-                height: reader.height - y
-                columnWidth: reader.besides ? width : width - 2 * root.gutter
-                Heading {
-                    visible: reader.besides
-                    width: parent.width
-                    kicker: qsTr("Reading comics")
-                    title: qsTr("Try the reader")
-                    body: qsTr("Try it, then pick what suits you.")
-                }
-                Column {
-                    width: parent.width
-                    spacing: 8
-                    Label { text: qsTr("Comics open as") }
-                    Segmented {
-                        options: [{ value: "strip", label: qsTr("Vertical strip"), icon: "move-vertical" }, { value: "paged", label: qsTr("Pages"), icon: "layers" }]
-                        value: App.settings.readerMode === "paged" ? "paged" : "strip"
-                        onPicked: (v) => App.setSetting("readerMode", v)
-                    }
-                }
-                Column {
-                    width: parent.width
-                    spacing: 8
-                    Label { text: qsTr("Progress bar") }
-                    ProgressBarPicker {
-                        width: parent.width
-                        tileWidth: Math.min(root.wide ? 120 : 150, Math.floor((width - 3 * spacing) / 4))
-                    }
-                }
-            }
-        }
-    }
-
-    // ------------------------------------------------------------ 5. account
-    // The scancore.onl account, on a step of its own: what it gives beside
-    // a picture of it, and the form right there. Skipping is one tap, and
-    // everything works without it.
-    Component {
-        id: accountStep
-        Page {
-            id: account
-            columnWidth: Math.min(root.columnWidth, 1000)
-            readonly property var perks: [
-                { icon: "refresh-cw", title: qsTr("Progress on every device"), body: qsTr("Pick up on your phone where the laptop left off.") },
-                { icon: "users", title: qsTr("Friends"), body: qsTr("See what they read and watch.") },
-                { icon: "list-checks", title: qsTr("Shared lists"), body: qsTr("Make lists others can follow.") },
-                { icon: "message-circle", title: qsTr("Comments and reactions"), body: qsTr("On chapters, episodes and pages.") }
-            ]
-            // A sign in carries on to the next step by itself.
-            Timer { id: onward; interval: 1100; onTriggered: if (root.stepKeys[root.step] === "account") root.go(root.step + 1) }
-            Connections {
-                target: Account
-                function onChanged() { if (Account.signedIn && root.stepKeys[root.step] === "account") onward.restart() }
-            }
-
-            Heading {
-                width: parent.width
-                kicker: qsTr("Optional")
-                title: Account.signedIn ? qsTr("You're signed in") : qsTr("Your account")
-                body: Account.localOnly ? qsTr("Your library and progress stay on this device. Sign in to comment and review.")
-                    : Account.signedIn ? qsTr("Your library and progress sync from now on.")
-                    : qsTr("Sync everything with a free account. Optional.")
-            }
-
-            Grid {
-                id: accountGrid
-                width: parent.width
-                columns: root.wide ? 2 : 1
-                columnSpacing: 32
-                rowSpacing: 24
-                readonly property real cell: (width - (columns - 1) * columnSpacing) / columns
-
-                // What it gives: the devices in step, then each perk.
-                Column {
-                    width: accountGrid.cell
-                    spacing: 20
-                    Item {
-                        id: devices
-                        width: parent.width
-                        height: root.wide ? 210 : (root.low ? 0 : 190)
-                        visible: height > 0
-                        // A laptop and a phone showing the same covers, and the
-                        // sync between them.
-                        Rectangle {
-                            id: laptop
-                            // On a phone the picture fits its own height, so the
-                            // phone in it stays clear of the first perk.
-                            width: Math.min(parent.width * 0.68, root.wide ? 300 : parent.height * 1.2)
-                            height: width * 0.62
-                            x: parent.width / 2 - width * 0.62
-                            anchors.verticalCenter: parent.verticalCenter
-                            radius: Theme.retro ? 0 : 12
-                            color: Theme.surface
-                            border.width: 1
-                            border.color: Theme.borderStrong
-                            Row {
-                                anchors.centerIn: parent
-                                spacing: 8
-                                Repeater {
-                                    model: 3
-                                    WelcomeArt {
-                                        required property int index
-                                        width: (laptop.width - 56) / 3
-                                        height: width * 1.45
-                                        seed: 11 + index
-                                        source: coverSource.pick(11 + index)
-                                    }
-                                }
-                            }
-                        }
-                        Rectangle {
-                            id: phone
-                            width: laptop.width * 0.34
-                            height: width * 2.05
-                            x: laptop.x + laptop.width - width * 0.45
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.verticalCenterOffset: height * 0.08
-                            radius: Theme.retro ? 0 : width * 0.16
-                            color: Theme.base
-                            border.width: 2
-                            border.color: Theme.borderStrong
-                            WelcomeArt {
-                                anchors.fill: parent
-                                anchors.margins: 6
-                                corner: Theme.retro ? 0 : phone.radius - 6
-                                seed: 12
-                                source: coverSource.pick(12)
-                            }
-                            // Where you were, on the other device too.
-                            Rectangle {
-                                anchors.bottom: parent.bottom
-                                anchors.bottomMargin: 14
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                width: parent.width - 24
-                                height: 4
-                                radius: 2
-                                color: Theme.alpha("#ffffff", 0.35)
-                                Rectangle { width: parent.width * 0.62; height: parent.height; radius: 2; color: Theme.accent }
-                            }
-                        }
-                        Rectangle {
-                            width: 40; height: 40; radius: Theme.retro ? 0 : 20
-                            x: phone.x - width * 0.7
-                            y: laptop.y - height * 0.35
-                            color: Theme.retro ? Theme.tile : Theme.accent
-                            Icon {
-                                anchors.centerIn: parent
-                                name: Account.signedIn ? "check" : "refresh-cw"
-                                size: 18
-                                color: Theme.retro ? Theme.tileInk : Theme.accentInk
-                                RotationAnimation on rotation {
-                                    running: !Account.signedIn && !Motion.reduced && root.stepKeys[root.step] === "account"
-                                    loops: Animation.Infinite
-                                    from: 0; to: 360; duration: 6000
-                                }
-                            }
-                        }
-                    }
-                    Grid {
-                        id: perkGrid
-                        width: parent.width
-                        columns: width >= 420 ? 2 : 1
-                        columnSpacing: 16
-                        rowSpacing: 14
-                        Repeater {
-                            model: account.perks
-                            Row {
-                                required property var modelData
-                                width: (perkGrid.width - (perkGrid.columns - 1) * perkGrid.columnSpacing) / perkGrid.columns
-                                spacing: 12
-                                Rectangle {
-                                    width: 36; height: 36; radius: Theme.retro ? 0 : 10
-                                    color: Theme.retro ? Theme.tile : Theme.alpha(Theme.accent, 0.14)
-                                    Icon { anchors.centerIn: parent; name: modelData.icon; size: 17; color: Theme.retro ? Theme.tileInk : Theme.accent }
-                                }
-                                Column {
-                                    width: parent.width - 48
-                                    spacing: 2
-                                    Text {
-                                        width: parent.width
-                                        text: modelData.title
-                                        color: Theme.text
-                                        font.family: Theme.fontSans
-                                        font.pixelSize: Theme.textMd
-                                        font.weight: Font.DemiBold
-                                        wrapMode: Text.Wrap
-                                    }
-                                    Text {
-                                        width: parent.width
-                                        text: modelData.body
-                                        color: Theme.textMuted
-                                        font.family: Theme.fontSans
-                                        font.pixelSize: Theme.textSm
-                                        wrapMode: Text.Wrap
-                                    }
-                                }
+                        checked: App.settings.notifyUpdates !== false
+                        Accessible.name: qsTr("New chapter alerts")
+                        onToggled: {
+                            App.setSetting("notifyUpdates", checked)
+                            if (checked && !ready.allowed) {
+                                App.setSetting("notificationsAsked", true)
+                                Notifications.askPermission()
                             }
                         }
                     }
                 }
-
-                // The form, or who is signed in.
-                Rectangle {
-                    width: accountGrid.cell
-                    implicitHeight: formColumn.implicitHeight + 48
-                    height: implicitHeight
-                    radius: Theme.retro ? 0 : Theme.radiusXl
-                    color: Theme.retro ? Theme.surface2 : Theme.surface
-                    border.width: Theme.retro ? 0 : 1
-                    border.color: Theme.border
+                // Trackers.
+                Panel {
+                    visible: ready.trackers.length > 0
+                    width: parent.width
+                    height: trackerColumn.implicitHeight + 36
                     Column {
-                        id: formColumn
-                        x: 24
-                        y: 24
-                        width: parent.width - 48
-                        spacing: 16
-                        AuthForm {
-                            visible: !Account.signedIn
-                            width: parent.width
-                        }
+                        id: trackerColumn
+                        x: 18; y: 18
+                        width: parent.width - 36
+                        spacing: 10
                         Row {
-                            visible: Account.signedIn
-                            width: parent.width
                             spacing: 14
-                            Rectangle {
-                                width: 52; height: 52; radius: Theme.retro ? 0 : 26
-                                color: Theme.retro ? Theme.tile : Theme.accent
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: String(Account.user.username || Account.user.email || "?").charAt(0).toUpperCase()
-                                    color: Theme.retro ? Theme.tileInk : Theme.accentInk
-                                    font.family: Theme.fontDisplay
-                                    font.pixelSize: 22
-                                    font.weight: Font.Bold
-                                }
-                            }
-                            Column {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - 66
-                                spacing: 2
-                                Text {
-                                    width: parent.width
-                                    text: Account.user.username || Account.user.email || ""
-                                    elide: Text.ElideRight
-                                    color: Theme.text
-                                    font.family: Theme.fontDisplay
-                                    font.pixelSize: Theme.textLg
-                                    font.weight: Font.DemiBold
-                                }
-                                Row {
-                                    spacing: 6
-                                    Icon { anchors.verticalCenter: parent.verticalCenter; name: "check"; size: 14; color: Theme.success }
-                                    Text {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: qsTr("Syncing")
-                                        color: Theme.textMuted
-                                        font.family: Theme.fontSans
-                                        font.pixelSize: Theme.textSm
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // ------------------------------------------------------------ 6. extras
-    Component {
-        id: extrasStep
-        Page {
-            id: extras
-            readonly property var trackers: Trackers.services.filter(t => ["anilist", "mal", "comick"].indexOf(t.key) >= 0)
-            readonly property bool allowed: { App.dependOn(Qt.application.state); return Notifications.systemAllowed() }
-            Heading {
-                width: parent.width
-                kicker: qsTr("Optional")
-                title: qsTr("A few extras")
-                body: qsTr("Each takes a tap now, or later in Settings.")
-            }
-            Grid {
-                id: cards
-                width: parent.width
-                columns: root.wide ? 2 : 1
-                columnSpacing: 16
-                rowSpacing: 16
-                readonly property real cell: (width - (columns - 1) * columnSpacing) / columns
-                Card {
-                    visible: extras.trackers.length > 0
-                    width: cards.cell
-                    iconName: "list-checks"
-                    title: qsTr("Keep your lists in step")
-                    body: qsTr("Finishing a chapter or episode moves it forward on your trackers.")
-                    Repeater {
-                        model: extras.trackers.map(t => ({ service: t.key }))
-                        Item {
-                            required property var modelData
-                            width: parent.width
-                            height: Math.max(40, connector.height)
+                            IconTile { width: 40; height: 40; iconName: "link" }
                             Text {
-                                anchors.left: parent.left
-                                anchors.right: connector.left
-                                anchors.rightMargin: 8
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: connector.label
+                                text: qsTr("Connect a tracker")
                                 color: Theme.text
                                 font.family: Theme.fontSans
                                 font.pixelSize: Theme.textMd
                                 font.weight: Font.DemiBold
-                                elide: Text.ElideRight
                             }
-                            TrackerConnect {
-                                id: connector
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                                service: modelData.service
+                        }
+                        Repeater {
+                            model: ready.trackers.map(t => ({ service: t.key }))
+                            Item {
+                                required property var modelData
+                                width: parent.width
+                                height: Math.max(40, connector.height)
+                                Text {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 54
+                                    anchors.right: connector.left
+                                    anchors.rightMargin: 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: connector.label
+                                    color: Theme.text
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: Theme.textMd
+                                    elide: Text.ElideRight
+                                }
+                                TrackerConnect {
+                                    id: connector
+                                    anchors.right: parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    service: modelData.service
+                                }
                             }
                         }
                     }
                 }
-                Card {
-                    width: cards.cell
-                    iconName: "bell"
-                    title: qsTr("Get notified")
-                    body: qsTr("New chapters of what you follow, and news from SCANCORE.")
-                    Repeater {
-                        model: [{ key: "notifyUpdates", title: qsTr("New chapters and episodes") }, { key: "announcements", title: qsTr("News from SCANCORE") }]
-                        Row {
-                            required property var modelData
-                            width: parent.width
-                            spacing: 12
-                            Text {
-                                width: parent.width - notifyToggle.width - 12
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: modelData.title
-                                color: Theme.text
-                                font.family: Theme.fontSans
-                                font.pixelSize: Theme.textMd
-                                wrapMode: Text.Wrap
-                            }
-                            Toggle {
-                                id: notifyToggle
-                                anchors.verticalCenter: parent.verticalCenter
-                                checked: App.settings[modelData.key] !== false
-                                Accessible.name: modelData.title
-                                onToggled: App.setSetting(modelData.key, checked)
-                            }
-                        }
+                // Where music comes from (when music was picked).
+                Panel {
+                    id: musicPanel
+                    visible: root.music
+                    width: parent.width
+                    // Narrow: the choice goes under its name.
+                    readonly property bool stacked: width < 420
+                    readonly property var options: [{ value: "sources", label: qsTr("Sources") }, { value: "ytm", label: qsTr("YouTube Music") }]
+                    readonly property string mode: App.settings.musicMode === "ytm" ? "ytm" : "sources"
+                    height: stacked ? 128 : 76
+                    IconTile { x: 18; y: 18; width: 40; height: 40; iconName: "volume-2" }
+                    Text {
+                        x: 72
+                        y: 18
+                        height: 40
+                        width: parent.width - x - (musicPanel.stacked ? 18 : musicFrom.width + 36)
+                        verticalAlignment: Text.AlignVCenter
+                        text: qsTr("Music from")
+                        elide: Text.ElideRight
+                        color: Theme.text
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textMd
+                        font.weight: Font.DemiBold
                     }
-                    ScButton {
-                        visible: !extras.allowed
-                        variant: "primary"
-                        iconName: "bell"
-                        text: qsTr("Allow notifications")
-                        onClicked: {
-                            App.setSetting("notificationsAsked", true)
-                            Notifications.askPermission()
-                        }
+                    Segmented {
+                        id: musicFrom
+                        visible: !musicPanel.stacked
+                        anchors.right: parent.right
+                        anchors.rightMargin: 18
+                        y: 18 + (40 - height) / 2
+                        options: musicPanel.options
+                        value: musicPanel.mode
+                        onPicked: (v) => App.setSetting("musicMode", v)
                     }
-                    Row {
-                        visible: extras.allowed
-                        spacing: 8
-                        Icon { anchors.verticalCenter: parent.verticalCenter; name: "check"; size: 16; color: Theme.success }
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: App.platform === "android" ? qsTr("Notifications are allowed") : qsTr("Your system shows them")
-                            color: Theme.text
-                            font.family: Theme.fontSans
-                            font.pixelSize: Theme.textSm
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // ------------------------------------------------------------ 7. done
-    Component {
-        id: doneStep
-        Page {
-            id: done
-            columnWidth: Math.min(root.columnWidth, 640)
-            readonly property var mediaNames: ({ comic: qsTr("Comics"), novel: qsTr("Novels"), anime: qsTranslate("ShowsPage", "Shows"), music: qsTr("Music") })
-            readonly property var connected: Trackers.services.filter(t => t.connected).map(t => t.label)
-            Rectangle {
-                width: 64; height: 64; radius: Theme.retro ? 0 : 32
-                color: Theme.retro ? Theme.tile : Theme.accent
-                scale: 0.4
-                Component.onCompleted: pop.start()
-                NumberAnimation on scale { id: pop; running: false; to: 1; duration: Motion.reduced ? 0 : Motion.page; easing.type: Easing.OutBack }
-                Icon { anchors.centerIn: parent; name: "check"; size: 30; color: Theme.retro ? Theme.tileInk : Theme.accentInk }
-            }
-            Heading {
-                width: parent.width
-                title: qsTr("You're all set")
-                body: qsTr("Here is what you picked. Tap one to change it.")
-            }
-            // The answers, each a way back to its step.
-            Column {
-                width: parent.width
-                Repeater {
-                    model: [
-                        { step: 0, icon: "layers", label: qsTr("Reading and watching"), value: root.media.concat(root.music ? ["music"] : []).map(m => done.mediaNames[m]).join(", ") },
-                        { step: 1, icon: "download", label: qsTr("Coming from"),
-                          value: root.importResult ? root.importSummary(root.importResult)
-                               : root.from === "new" || !root.from ? qsTr("Starting fresh") : root.backupLabel },
-                        { step: 2, icon: "palette", label: qsTr("Look"),
-                          value: [Theme.retro ? qsTr("Retro tiles") : Theme.glass ? qsTr("Glass") : qsTr("Classic"),
-                                  ({ system: qsTr("System"), light: qsTr("Light"), dark: qsTr("Dark"), black: qsTr("Black") })[App.settings.theme || "system"] || ""].filter(s => s).join(" · ") },
-                        { step: 3, icon: "book-open", label: qsTr("Reader"),
-                          value: [App.settings.readerMode === "paged" ? qsTr("Pages") : qsTr("Vertical strip"),
-                                  App.settings.readerProgressBar === false ? qsTr("No progress bar")
-                                  : ({ segments: qsTr("Pages bar"), line: qsTr("Line"), floating: qsTr("Floating bar") })[App.settings.readerProgressLook || "segments"] || ""].join(" · ") },
-                        { step: 4, icon: "user", label: qsTr("Account"),
-                          value: Account.signedIn ? (Account.user.username || Account.user.email || qsTr("Signed in")) : qsTr("Not signed in") },
-                        { step: 5, icon: "sparkles", label: qsTr("Extras"),
-                          value: [done.connected.length ? done.connected.join(", ") : "",
-                                  App.settings.notifyUpdates !== false ? qsTr("Notifications on") : qsTr("Notifications off")].filter(s => s).join(" · ") }]
-                    AbstractButton {
-                        id: answer
-                        required property var modelData
-                        width: parent.width
-                        height: Math.max(56, answerText.implicitHeight + 20)
-                        focusPolicy: Qt.TabFocus
-                        hoverEnabled: true
-                        Accessible.name: modelData.label + ": " + modelData.value
-                        onClicked: root.go(modelData.step)
-                        background: Rectangle {
-                            radius: Theme.retro ? 0 : Theme.radiusMd
-                            color: answer.hovered || answer.activeFocus ? Theme.surface2 : "transparent"
-                        }
-                        contentItem: Row {
-                            spacing: 14
-                            leftPadding: 8
-                            Icon { anchors.verticalCenter: parent.verticalCenter; name: answer.modelData.icon; size: 18; color: Theme.textMuted }
-                            Column {
-                                id: answerText
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: answer.width - 84
-                                Text { text: answer.modelData.label; color: Theme.textMuted; font.family: Theme.fontSans; font.pixelSize: Theme.textXs; font.weight: Font.DemiBold }
-                                Text { width: parent.width; text: answer.modelData.value; color: Theme.text; font.family: Theme.fontSans; font.pixelSize: Theme.textMd; wrapMode: Text.Wrap }
-                            }
-                            Icon { anchors.verticalCenter: parent.verticalCenter; name: "pencil"; size: 14; color: Theme.textFaint }
-                        }
-                    }
-                }
-            }
-            // Where to go first, from the answers.
-            Flow {
-                width: parent.width
-                spacing: 10
-                ScButton {
-                    variant: "primary"
-                    iconName: "chevron-right"
-                    iconAfter: true
-                    text: qsTr("Start exploring")
-                    // Where a TV's remote lands on this step.
-                    readonly property bool remoteFirst: true
-                    onClicked: root.finish()
-                }
-                ScButton {
-                    visible: !!root.importResult && root.importResult.imported > 0
-                    iconName: "library"
-                    text: qsTr("Open your library")
-                    onClicked: { root.finish(); Router.go("library") }
-                }
-                Repeater {
-                    model: [{ kind: "comic", section: "comics", icon: "book-open", label: qsTr("Browse comics") },
-                            { kind: "anime", section: "anime", icon: "tv", label: qsTr("Watch shows") },
-                            { kind: "novel", section: "novels", icon: "book-text", label: qsTr("Read novels") },
-                            { kind: "music", section: "music", icon: "volume-2", label: qsTr("Play music") }].filter(a => root.hasMedia(a.kind))
-                    ScButton {
-                        required property var modelData
-                        variant: "ghost"
-                        iconName: modelData.icon
-                        text: modelData.label
-                        onClicked: { root.finish(); Router.go(modelData.section) }
+                    Segmented {
+                        visible: musicPanel.stacked
+                        x: 18
+                        y: 72
+                        width: parent.width - 36
+                        fill: true
+                        options: musicPanel.options
+                        value: musicPanel.mode
+                        onPicked: (v) => App.setSetting("musicMode", v)
                     }
                 }
             }
