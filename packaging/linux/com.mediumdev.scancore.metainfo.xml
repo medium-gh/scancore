@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.5.1" date="2026-12-19">
+      <description>
+        <p>YouTube Music built into the Music tab, with home, explore, search, artist and album pages, radio, related songs and synced lyrics; a shorter first-run setup with an optional account; SCANCORE is now licensed under the GPL, version 3 or later.</p>
+      </description>
+    </release>
     <release version="3.5.0" date="2026-12-19">
       <description>
         <p>Shows and films with Simkl tracking, intro and credit skips and on-device subtitle sync; redesigned Settings and Music with music extension home views and radio; MangaBaka tracking and import; Downloaded and Unread library filters.</p>

@@ -2,11 +2,12 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
-## Unreleased
+## 3.5.1 — 2026-12-19
 
-YouTube Music built in, and a new licence.
+YouTube Music built in, a new first-run setup, and a new licence.
 
 - **YouTube Music.** Settings → Interface → Music from switches the Music tab between your sources and YouTube Music, no account needed. Home has moods, Speed dial, Quick picks and Forgotten favourites from what you play, then YouTube Music’s own shelves. Explore has new releases, charts, and moods and genres. Search suggests as you type and narrows to songs, videos, albums, artists or playlists. Artist pages have a banner, top songs, albums and an about section. Albums and playlists open in full, long playlists load as you scroll, and every song starts a radio. Now Playing adds a Related tab and synced lyrics. Library keeps your saved songs, albums, followed artists, playlists and history on this device.
+- **Setup.** Five steps instead of seven: what you’re into, the look, bringing your library over, an optional account, and a last screen with alerts, trackers and where music comes from. Sign in with Google or email, or tap Not now.
 - **Licence.** SCANCORE is now licensed under the GNU GPL, version 3 or later. Releases up to 3.5.0 stay under the MIT licence (see NOTICE.md).
 
 ## 3.5.0 — 2026-12-19

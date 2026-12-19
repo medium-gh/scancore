@@ -1,0 +1,3 @@
+YouTube Music built in: home, explore, search, artists, albums, radio and lyrics.
+A shorter first-run setup with an optional account.
+SCANCORE is now licensed under the GPL, version 3 or later.
