@@ -30,11 +30,12 @@ No ads or account required. Read offline or sync your progress when you want.
 
 <br><br>
 
-<img src="docs/screenshots/phone-anime.webp" alt="Anime" width="160">
-<img src="docs/screenshots/phone-anime-details.webp" alt="An anime's page" width="160">
-<img src="docs/screenshots/phone-comics.webp" alt="Comics" width="160">
-<img src="docs/screenshots/phone-novels.webp" alt="Novels" width="160">
-<img src="docs/screenshots/phone-progress-bar.webp" alt="Picking a progress bar" width="160">
+<img src="docs/screenshots/phone-setup.webp" alt="First-run setup" width="132">
+<img src="docs/screenshots/phone-anime.webp" alt="Shows" width="132">
+<img src="docs/screenshots/phone-anime-details.webp" alt="A show's page" width="132">
+<img src="docs/screenshots/phone-comics.webp" alt="Comics" width="132">
+<img src="docs/screenshots/phone-novels.webp" alt="Novels" width="132">
+<img src="docs/screenshots/phone-music.webp" alt="YouTube Music" width="132">
 
 ## Features
 
