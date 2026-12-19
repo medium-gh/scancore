@@ -103,6 +103,8 @@ Rectangle {
         }
         // A menu over the page: see-through with glass, solid without.
         Rectangle {
+            // Only where it fits whole (a short phone preview cut it off).
+            visible: y + height <= parent.height - 6 * pv.u
             x: parent.width - width - 18 * pv.u
             y: (pv.phoneShape ? 150 : 170) * pv.u
             width: 130 * pv.u

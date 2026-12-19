@@ -269,6 +269,7 @@ qt_add_resources(scancore assets
         ${PROJECT_SOURCE_DIR}/resources/fonts/Selawik-Semibold.ttf
         ${PROJECT_SOURCE_DIR}/resources/fonts/Selawik-Bold.ttf
         ${PROJECT_SOURCE_DIR}/resources/branding/scancore.svg
+        ${PROJECT_SOURCE_DIR}/resources/branding/google.svg
         ${PROJECT_SOURCE_DIR}/resources/branding/shadow.png
         ${PROJECT_SOURCE_DIR}/resources/branding/music-covers.png
         ${PROJECT_SOURCE_DIR}/resources/shaders/cover.frag.qsb

@@ -48,7 +48,10 @@ std::shared_ptr<Source> requireSource(const QString &url) {
     if (!source) {
         if (const auto wrapped = ext::unwrapUrl(url))
             throw Error(QStringLiteral("The comic extension for %1 is missing. Reinstall it in Extensions or migrate this title.").arg(wrapped->key));
-        throw Error(QStringLiteral("Could not identify a unique comic source for %1. Check installed extensions or open this title from its source.").arg(QUrl(url).host()));
+        const QString host = QUrl(url).host();
+        if (host.isEmpty())
+            throw Error(QStringLiteral("Could not identify the comic source for this title. Check installed extensions or open it from its source."));
+        throw Error(QStringLiteral("Could not identify a unique comic source for %1. Check installed extensions or open this title from its source.").arg(host));
     }
     if (!source->enabled() && source->config().engine == QLatin1String("mihon"))
         throw Error(source->config().disabledReason.isEmpty()
