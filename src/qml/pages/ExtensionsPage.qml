@@ -509,6 +509,8 @@ Item {
                     onPicked: (v) => page.repo = v
                 }
                 Chip {
+                    // A profile kept from adult titles has no such choice.
+                    visible: !Profiles.restricted
                     text: qsTr("18+")
                     selected: App.settings.showNsfwSources === true
                     onClicked: App.setSetting("showNsfwSources", !selected)

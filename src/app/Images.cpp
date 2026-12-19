@@ -326,10 +326,19 @@ QImage IconProvider::requestImage(const QString &id, QSize *size, const QSize &r
     svg.replace("currentColor", (parsed.isValid() ? parsed.name(QColor::HexRgb) : color).toUtf8());
     if (!stroke.isEmpty())
         svg.replace("stroke-width=\"2\"", QStringLiteral("stroke-width=\"%1\"").arg(stroke).toUtf8());
-    const QSize target = requestedSize.isValid() && !requestedSize.isEmpty() ? requestedSize : QSize(48, 48);
+    QSvgRenderer renderer(svg);
+    // One side asked for (sourceSize.width alone): the other from the
+    // icon's own shape, so a wide one (the mark) is never squeezed square.
+    const QSizeF own = renderer.viewBoxF().isEmpty() ? QSizeF(renderer.defaultSize()) : renderer.viewBoxF().size();
+    QSize target(48, 48);
+    if (requestedSize.width() > 0 && requestedSize.height() > 0)
+        target = requestedSize;
+    else if (requestedSize.width() > 0 && own.width() > 0)
+        target = QSize(requestedSize.width(), qMax(1, qRound(requestedSize.width() * own.height() / own.width())));
+    else if (requestedSize.height() > 0 && own.height() > 0)
+        target = QSize(qMax(1, qRound(requestedSize.height() * own.width() / own.height())), requestedSize.height());
     QImage image(target, QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
-    QSvgRenderer renderer(svg);
     QPainter painter(&image);
     painter.setRenderHint(QPainter::Antialiasing);
     if (opacity < 1.0) {

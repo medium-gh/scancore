@@ -151,6 +151,10 @@ Item {
     property real startAt: 0
     // WatchPage's chrome: the controls show and hide with it.
     property bool chromeShown: true
+    // False: another's controls over the video (the TV's), these hidden;
+    // subtitles then keep subtitleLift pixels above the bottom.
+    property bool ownControls: true
+    property real subtitleLift: 0
     // The same server's other videos ([{id, label, height, current}]),
     // offered beside the stream's own variants under Quality.
     property var alternatives: []
@@ -292,7 +296,8 @@ Item {
         audioLanguages: root.trackPrefs.audioLanguage || VideoPrefs.audioLanguages
         subtitleChoice: root.trackPrefs.subtitleLanguage || App.settings.subtitleChoice || ""
         // Above the controls while they show.
-        subtitlePosition: root.controlsShown && bar.visible ? Math.round(100 - (bar.height + 6) / Math.max(1, root.height) * 100) : 100
+        subtitlePosition: !root.ownControls ? (root.subtitleLift > 0 ? Math.round(100 - root.subtitleLift / Math.max(1, root.height) * 100) : 100)
+            : root.controlsShown && bar.visible ? Math.round(100 - (bar.height + 6) / Math.max(1, root.height) * 100) : 100
         Component.onCompleted: {
             volume = Number(App.settings.playerVolume ?? 100)
             speed = Number(App.settings.playerSpeed || 1)
@@ -512,7 +517,7 @@ Item {
         anchors.bottom: parent.bottom
         width: parent.width
         height: root.phone ? 64 : 76
-        visible: opacity > 0.01 && player.available
+        visible: opacity > 0.01 && player.available && root.ownControls
         opacity: root.controlsShown ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Motion.slow } }
         gradient: Gradient {

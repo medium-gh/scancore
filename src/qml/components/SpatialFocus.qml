@@ -283,7 +283,11 @@ Item {
         return true
     }
     // Where the focus starts: startItem, else the first control in start.
+    // Or this, where the start is another's to decide (the TV's own
+    // screens): true when it took the focus.
+    property var startHook: null
     function focusStart() {
+        if (startHook && startHook()) return true
         if (startItem && isStop(startItem) && onScreen(startItem)) {
             focusOn(startItem)
             return true
@@ -370,6 +374,8 @@ Item {
         parent: Window.window ? Window.window.Overlay.overlay : spatial
         z: 100000
         visible: spatial.active && spatial.current !== null && spatial.isStop(spatial.current)
+            // TV controls draw their own focus.
+            && spatial.current.tvOwnFocus !== true
         color: "transparent"
         radius: Theme.radiusMd + 3
         border.width: 3

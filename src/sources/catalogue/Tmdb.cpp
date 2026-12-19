@@ -3,6 +3,7 @@
 #include "core/Database.h"
 #include "core/Http.h"
 
+#include <QDate>
 #include <QJsonArray>
 #include <QLocale>
 #include <QJsonDocument>
@@ -11,6 +12,7 @@
 #include <QUrlQuery>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 
 namespace sc::catalogue::tmdb {
@@ -74,6 +76,28 @@ QJsonObject get(const QString &apiKey, const QString &path, const QList<QPair<QS
 
 } // namespace
 
+namespace {
+std::atomic_bool g_family{false};
+} // namespace
+
+void setFamilyOnly(bool on) { g_family = on; }
+bool familyOnly() { return g_family; }
+
+bool familySafe(const QJsonObject &result) {
+    // Animation, family, kids; horror, crime, thriller, war (and TV's war and
+    // politics), news, talk, soap.
+    static const QList<int> family{16, 10751, 10762};
+    static const QList<int> kept{27, 80, 53, 10752, 10768, 10763, 10767, 10766};
+    bool any = false;
+    for (const auto &g : result.value("genre_ids").toArray()) {
+        const int id = g.toInt();
+        if (kept.contains(id))
+            return false;
+        any = any || family.contains(id);
+    }
+    return any;
+}
+
 QVariantMap titleOf(const QJsonObject &r, const QString &kind) {
     const bool tv = kind == QLatin1String("tv");
     const double vote = r.value("vote_average").toDouble();
@@ -96,7 +120,7 @@ QVariantMap searchOf(const QJsonObject &page, const QString &kind) {
         // belong.
         const auto type = r.value("media_type").toString(kind);
         if ((kind == QLatin1String("all") ? !validKind(type) : type != kind) || r.value("adult").toBool()
-            || r.value("id").toInt() <= 0)
+            || r.value("id").toInt() <= 0 || (g_family && !familySafe(r)))
             continue;
         results.append(titleOf(r, type));
     }
@@ -213,11 +237,67 @@ QVariantMap detailsOf(const QJsonObject &o, const QString &kind) {
     return out;
 }
 
+// A kids' profile's lists: TMDB's discover kept to family titles.
+static QVariantMap familyList(const QString &apiKey, const QString &kind, const QString &list, int page) {
+    if (kind == QLatin1String("all")) {
+        // Films and series by turns.
+        const auto films = familyList(apiKey, QStringLiteral("movie"), list, page);
+        const auto series = familyList(apiKey, QStringLiteral("tv"), list, page);
+        const auto a = films.value("results").toList(), b = series.value("results").toList();
+        QVariantList mixed;
+        for (qsizetype i = 0; i < std::max(a.size(), b.size()); ++i) {
+            if (i < b.size())
+                mixed.append(b[i]);
+            if (i < a.size())
+                mixed.append(a[i]);
+        }
+        return {{"results", mixed}, {"hasNextPage", films.value("hasNextPage").toBool() || series.value("hasNextPage").toBool()}};
+    }
+    if (!validKind(kind))
+        throw Error(QStringLiteral("Unknown kind of title."), 400);
+    const bool tv = kind == QLatin1String("tv");
+    int genre = 0;
+    if (list.startsWith(QLatin1String("genre:"))) {
+        bool ok = false;
+        genre = list.mid(6).toInt(&ok);
+        if (!ok || genre <= 0)
+            throw Error(QStringLiteral("Unknown list."), 400);
+    }
+    const auto today = QDate::currentDate().toString(Qt::ISODate);
+    QList<QPair<QString, QString>> params{
+        qMakePair(QStringLiteral("page"), QString::number(std::clamp(page, 1, 500))),
+        qMakePair(QStringLiteral("include_adult"), QStringLiteral("false")),
+        qMakePair(QStringLiteral("with_genres"), genre > 0 ? QString::number(genre) : tv ? QStringLiteral("10762|10751|16") : QStringLiteral("16|10751")),
+        qMakePair(QStringLiteral("without_genres"), tv ? QStringLiteral("27,80,10768,10763,10767,10766") : QStringLiteral("27,80,53,10752"))};
+    if (!tv) {
+        params.append(qMakePair(QStringLiteral("certification_country"), QStringLiteral("US")));
+        params.append(qMakePair(QStringLiteral("certification.lte"), QStringLiteral("PG")));
+    }
+    const auto dateKey = tv ? QStringLiteral("first_air_date") : QStringLiteral("primary_release_date");
+    if (list == QLatin1String("top")) {
+        params.append(qMakePair(QStringLiteral("sort_by"), QStringLiteral("vote_average.desc")));
+        params.append(qMakePair(QStringLiteral("vote_count.gte"), QStringLiteral("200")));
+    } else if (list == QLatin1String("now")) {
+        params.append(qMakePair(QStringLiteral("sort_by"), dateKey + QStringLiteral(".desc")));
+        params.append(qMakePair(dateKey + QStringLiteral(".lte"), today));
+        params.append(qMakePair(QStringLiteral("vote_count.gte"), QStringLiteral("20")));
+    } else if (list == QLatin1String("upcoming")) {
+        params.append(qMakePair(QStringLiteral("sort_by"), QStringLiteral("popularity.desc")));
+        params.append(qMakePair(dateKey + QStringLiteral(".gte"), today));
+    } else {
+        params.append(qMakePair(QStringLiteral("sort_by"), QStringLiteral("popularity.desc")));
+        params.append(qMakePair(QStringLiteral("vote_count.gte"), QStringLiteral("50")));
+    }
+    return searchOf(get(apiKey, QStringLiteral("/discover/%1").arg(kind), params, 6 * 3600), kind);
+}
+
 QVariantMap search(const QString &apiKey, const QString &kind, const QString &query, int page) {
     if (!validListKind(kind))
         throw Error(QStringLiteral("Unknown kind of title."), 400);
     const auto q = query.simplified().left(100);
     const auto p = QString::number(std::clamp(page, 1, 500));
+    if (q.isEmpty() && g_family)
+        return familyList(apiKey, kind, QStringLiteral("popular"), page);
     if (q.isEmpty())
         return searchOf(get(apiKey, QStringLiteral("/trending/%1/week").arg(kind), {{"page", p}}, 6 * 3600), kind);
     return searchOf(get(apiKey, QStringLiteral("/search/%1").arg(kind == QLatin1String("all") ? QStringLiteral("multi") : kind),
@@ -225,6 +305,8 @@ QVariantMap search(const QString &apiKey, const QString &kind, const QString &qu
 }
 
 QVariantMap list(const QString &apiKey, const QString &kind, const QString &list, int page) {
+    if (g_family)
+        return familyList(apiKey, kind, list, page);
     if (list == QLatin1String("trending"))
         return search(apiKey, kind, QString(), page);
     if (!validKind(kind))

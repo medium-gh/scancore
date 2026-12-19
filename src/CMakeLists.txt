@@ -161,7 +161,7 @@ else()
     list(REMOVE_ITEM SCANCORE_QML qml/components/NativeWebView.qml)
     set(SCANCORE_NATIVE_BROWSER_SOURCES)
 endif()
-set_source_files_properties(qml/theme/Theme.qml qml/theme/Motion.qml qml/glass/GlassScene.qml qml/retro/Retro.qml qml/Router.qml qml/ReadingTools.qml qml/Keymap.qml qml/PageLayout.qml qml/VideoPrefs.qml qml/Keyboard.qml qml/PlayerPage.qml qml/MusicQueue.qml
+set_source_files_properties(qml/theme/Theme.qml qml/theme/Motion.qml qml/glass/GlassScene.qml qml/retro/Retro.qml qml/Router.qml qml/ReadingTools.qml qml/Keymap.qml qml/PageLayout.qml qml/VideoPrefs.qml qml/Keyboard.qml qml/PlayerPage.qml qml/MusicQueue.qml qml/tv/Tv.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(scancore

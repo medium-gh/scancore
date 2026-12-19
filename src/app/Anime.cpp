@@ -9,6 +9,7 @@
 #include "MpvPlayer.h"
 #include "Resolve.h"
 #include "core/Database.h"
+#include "core/Profiles.h"
 #include "core/Html.h"
 #include "core/ImageCache.h"
 #include "core/Parallel.h"
@@ -233,10 +234,29 @@ QVariantMap card(const QJsonObject &m) {
     return map;
 }
 
+// What the profile in use may see (core/Profiles.h): a profile kept from
+// adult titles never gets AniList's adult ones; a kids' profile not those
+// for older viewers either.
+bool shownToProfile(const QJsonObject &m) {
+    const int maturity = sc::profiles::maturity();
+    if (maturity == sc::profiles::All)
+        return true;
+    if (m.value("isAdult").toBool())
+        return false;
+    if (maturity < sc::profiles::Kids)
+        return true;
+    static const QSet<QString> older{QStringLiteral("Ecchi"), QStringLiteral("Hentai"), QStringLiteral("Horror"),
+                                     QStringLiteral("Psychological"), QStringLiteral("Thriller")};
+    for (const auto &g : m.value("genres").toArray())
+        if (older.contains(g.toString()))
+            return false;
+    return true;
+}
+
 QVariantList cards(const QJsonArray &media) {
     QVariantList out;
     for (const auto &m : media)
-        if (m.isObject())
+        if (m.isObject() && shownToProfile(m.toObject()))
             out.append(card(m.toObject()));
     return out;
 }

@@ -10,10 +10,16 @@ Item {
     property string source
     property string referer
     property string title
+    // The title shown when there is no picture (larger on a TV).
+    property real titleSize: 13
+    property int titleMargin: 12
     property int radius: Theme.radiusMd
     property real zoom: 1
     property color tint: Theme.surface2
     property bool retryOnError: false
+    // Drawn scaled (the TV interface, laid out at 1080p): decoded at the
+    // size it shows on the screen, not at its own.
+    property real pixelScale: 1
     readonly property bool ready: image.status === Image.Ready
     readonly property bool failed: image.status === Image.Error
     // A cover still loading after a while (a request an extension's site
@@ -38,14 +44,15 @@ Item {
         // makes covers as it scrolls, and most arrive already loaded.
         Loader {
             anchors.fill: parent
-            anchors.margins: 12
+            anchors.margins: root.titleMargin
             active: image.status === Image.Error || root.source.length === 0
             sourceComponent: Text {
                 text: root.title
                 textFormat: Text.PlainText
                 color: Theme.textFaint
                 font.family: Theme.fontDisplay
-                font.pixelSize: 13
+                font.pixelSize: root.titleSize
+                maximumLineCount: 4
                 wrapMode: Text.Wrap
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -69,7 +76,7 @@ Item {
         // after a third "~").
         readonly property string address: root.source && root.width > 0 ? App.image(root.source, root.referer) : ""
         source: root.retries > 0 && address.startsWith("image://remote/") ? address + "~" + root.retries : address
-        sourceSize.width: Math.max(1, Math.ceil(root.width * Screen.devicePixelRatio * 1.15))
+        sourceSize.width: Math.max(1, Math.ceil(root.width * root.pixelScale * Screen.devicePixelRatio * 1.15))
         asynchronous: true
         cache: true
         smooth: true

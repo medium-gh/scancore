@@ -618,6 +618,16 @@ bool isTv() {
 #endif
 }
 
+bool relaunch() {
+#ifdef Q_OS_ANDROID
+    QJniObject::callStaticMethod<void>("com/mediumdev/scancore/Relaunch", "start", "(Landroid/content/Context;)V",
+                                       QNativeInterface::QAndroidApplication::context().object());
+    return true;
+#else
+    return false;
+#endif
+}
+
 void setSystemBars(bool shown) {
 #ifdef Q_OS_ANDROID
     QJniObject::callStaticMethod<void>(kScreenClass, "systemBars", "(Landroid/app/Activity;Z)V",

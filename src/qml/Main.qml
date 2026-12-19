@@ -11,6 +11,12 @@ ApplicationWindow {
     // computer layout cut off at the side.
     readonly property bool phoneOs: Qt.platform.os === "android" || Qt.platform.os === "ios"
     readonly property bool androidLaunch: Qt.platform.os === "android" && !App.tv
+    // A TV: its own interface (tv/TvShell.qml) instead of the sections and bars.
+    readonly property bool tvUi: App.tv
+    // Development hook: the TV's opening held at this moment (ms), set by
+    // SCANCORE_START's script ({"prop": "tvOpeningAt", "value": ms}).
+    property real tvOpeningAt: -1
+    readonly property var tvShell: tvLoader.item
     width: androidLaunch ? (App.androidLaunchSize.width > 0 ? App.androidLaunchSize.width : 360) : phoneOs ? Screen.width : 1360
     height: androidLaunch ? (App.androidLaunchSize.height > 0 ? App.androidLaunchSize.height : 640) : phoneOs ? Screen.height : 860
     minimumWidth: 360
@@ -67,7 +73,7 @@ ApplicationWindow {
         : ["sidebar", "floating", "rail", "dock"].indexOf(App.settings.navStyle) >= 0 ? App.settings.navStyle : "sidebar"
     readonly property string navSide: navStyle === "dock" ? (App.settings.dockSide === "top" ? "top" : "bottom")
         : App.settings.navSide === "right" ? "right" : "left"
-    readonly property bool sidebarShown: navStyle === "sidebar" || navStyle === "floating" || navStyle === "rail"
+    readonly property bool sidebarShown: !tvUi && (navStyle === "sidebar" || navStyle === "floating" || navStyle === "rail")
     readonly property int navInset: navStyle === "floating" ? 10 : 0
 
     // A .sct theme dropped on the window, or opened from Settings.
@@ -312,6 +318,7 @@ ApplicationWindow {
                 return
             }
             if (immersive.depth > 0) immersive.clear()
+            if (window.tvUi) { if (window.tvShell) window.tvShell.goSection(name); return }
             if (!sectionRepeater.model.includes(name)) return
             if (name === failedSection) {
                 failedSection = ""
@@ -336,6 +343,7 @@ ApplicationWindow {
         function push(path, props, fromCover, coverSource) {
             seriesActions.dismiss()
             if (immersive.depth > 0) immersive.clear()
+            if (window.tvUi) { if (window.tvShell) window.tvShell.push(path, props); return }
             const stack = stackFor(section)
             if (!stack) return
             if (fromCover && coverSource) hero.launch(fromCover, coverSource)
@@ -420,6 +428,7 @@ ApplicationWindow {
                 immersive.popCurrentItem()
                 return true
             }
+            if (window.tvUi) return window.tvShell ? window.tvShell.back() : false
             if (failedSection && displayedSection !== failedSection) {
                 goSection(displayedSection)
                 return true
@@ -460,6 +469,7 @@ ApplicationWindow {
             const page = immersive.currentItem
             if (immersive.depth > 0 && page && typeof page.handleBack === "function" && page.handleBack()) return
             if (back() || App.platform !== "android") return
+            if (window.tvUi) { App.moveToBackground(); return }
             // A TV (as its own apps do): Back first takes the focus to the
             // sidebar's current section, and leaves only from there (Back
             // was pressed to get out of a row and SCANCORE went away).
@@ -597,6 +607,7 @@ ApplicationWindow {
         Item {
             id: glassStage
             anchors.fill: parent
+            visible: !window.tvUi
             // Under the bars (the sidebar comes earlier in this scope).
             z: -1
             layer.enabled: Theme.glass
@@ -650,7 +661,7 @@ ApplicationWindow {
                         onSelectedChanged: if (selected) Qt.callLater(checkPage)
                         onStatusChanged: if (selected) Qt.callLater(checkPage)
                         anchors.fill: parent
-                        active: shell.visited[key] === true && shell.failedSection !== key
+                        active: !window.tvUi && shell.visited[key] === true && shell.failedSection !== key
                         asynchronous: shell.settled
                         enabled: selected && current
                         visible: opacity > 0.001 && !shell.failedSection
@@ -696,6 +707,19 @@ ApplicationWindow {
                 }
             }
         }
+    }
+
+    // A TV: its own interface over the shell.
+    Loader {
+        id: tvLoader
+        parent: shellView
+        anchors.fill: parent
+        z: 4
+        // After the welcome: its opening plays once that is done, and it
+        // takes no focus from under it.
+        active: window.tvUi && !onboarding.active
+        focus: active
+        source: "tv/TvShell.qml"
     }
 
     // Wide windows with the dock style: a floating bar along the top or bottom.
@@ -976,12 +1000,15 @@ ApplicationWindow {
         // The welcome has its own: the shell behind it takes no focus.
         handOff: onboarding.item ? onboarding.item.remote : null
         startItem: sidebar.visible ? sidebar.currentButton : null
+        // The TV's screens: their own place for the focus, never a control
+        // of the computer's layout under them.
+        startHook: window.tvUi ? () => !!window.tvShell && window.tvShell.takeFocus() : null
         Component.onCompleted: if (App.tv) App.routeTvKeys(window, spatialFocus)
     }
     // A TV opens with the focus on the current section (or the first
     // control).
     Timer {
-        running: spatialFocus.active
+        running: spatialFocus.active && !window.tvUi
         interval: 1500
         onTriggered: if (!spatialFocus.current || !spatialFocus.isStop(spatialFocus.current)) spatialFocus.focusStart() || spatialFocus.move("down")
     }

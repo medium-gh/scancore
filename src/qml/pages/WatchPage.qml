@@ -92,6 +92,9 @@ Rectangle {
     Timer { id: settleTimer; interval: 350; onTriggered: watch.chromeSettled = watch.chromeShown }
     // Phone landscape: full screen, the controls over the video.
     readonly property bool immersed: phone && landscape
+    // A TV with SCANCORE's own player: the TV's controls (tv/TvPlayerChrome)
+    // in place of these.
+    readonly property bool tvChrome: App.tv && nativeStream && !casting
 
     // The server chips: ReAnime's servers, or every video of the hosters
     // that answered (and a chip for each hoster that only loads on request).
@@ -781,6 +784,8 @@ Rectangle {
     readonly property bool nextOffered: nextCountdown.running || askContinue
     readonly property string nextLabel: askContinue ? qsTr("Play next") : qsTr("Next in ") + Math.ceil(nextCountdown.remaining) + "s"
     function cancelNext() { nextCountdown.stop(); askContinue = false }
+    // What is left of the countdown, 1 to 0 (the TV's Next episode fills).
+    readonly property real nextLeft: nextCountdown.running ? Math.max(0, nextCountdown.remaining / nextCountdown.length) : 0
     function wake() {
         idle = false
         idleTimer.restart()
@@ -799,6 +804,8 @@ Rectangle {
     // be left.
     function handleBack() {
         if (panel.back() || comments.visible && (comments.close(), true)) return true
+        // The TV's controls: a scrub, a menu, the controls themselves.
+        if (tvControls.item && tvControls.item.back()) return true
         // The site's own menu (quality, subtitles) in the web player.
         if (systemView && App.closeWebPlayerMenu()) return true
         if (phone && landscape && !App.tv) {
@@ -917,10 +924,10 @@ Rectangle {
     // them and Back returns to the video; so does the controls hiding.
     readonly property bool remoteOnControl: App.tv && !!Window.activeFocusItem && !!Router.shell
         && Window.activeFocusItem !== watch && Router.shell.isStop(Window.activeFocusItem)
-    readonly property bool remoteOnVideo: App.tv && watch.visible && !remoteOnControl && !panel.opened && !!player.item
-    function remoteToVideo() { watch.forceActiveFocus() }
-    function remotePause() { if (player.item && player.item.togglePause) player.item.togglePause(); wake() }
-    function remoteSeek(seconds) { if (player.item && player.item.seekBy) player.item.seekBy(seconds); wake() }
+    readonly property bool remoteOnVideo: App.tv && watch.visible && !remoteOnControl && !panel.opened && !!player.item && !tvChrome
+    function remoteToVideo() { if (tvControls.item) tvControls.item.takeFocus(); else watch.forceActiveFocus() }
+    function remotePause() { if (player.item && player.item.togglePause) player.item.togglePause(); wake(); if (tvControls.item) tvControls.item.wake() }
+    function remoteSeek(seconds) { if (player.item && player.item.seekBy) player.item.seekBy(seconds); wake(); if (tvControls.item) tvControls.item.wake() }
     // Up or down off the video. A system web view on Windows (WebView2) can
     // hold the keyboard (the window has no focused item then): the app
     // window takes it back first, and the control gets the focus a moment
@@ -973,7 +980,7 @@ Rectangle {
     Shortcut { sequences: ["Down"]; enabled: watch.remoteOnVideo; onActivated: watch.remoteControls(true) }
 
     // The keys come from Settings → Keyboard (see Keymap).
-    Shortcut { sequence: "Esc"; enabled: !watch.phone; onActivated: watch.remoteOnControl ? watch.remoteToVideo() : watch.leave() }
+    Shortcut { sequence: "Esc"; enabled: !watch.phone && !watch.tvChrome; onActivated: watch.remoteOnControl ? watch.remoteToVideo() : watch.leave() }
     Shortcut { sequences: Keymap.sequences("player.fullscreen"); enabled: !watch.phone; onActivated: watch.toggleFullScreen() }
     Shortcut { sequences: Keymap.sequences("player.next"); enabled: !watch.phone && watch.hasNext; onActivated: watch.load(watch.index + 1) }
     Shortcut { sequences: Keymap.sequences("player.prev"); enabled: !watch.phone && watch.hasPrev; onActivated: watch.load(watch.index - 1) }
@@ -1035,6 +1042,8 @@ Rectangle {
                 item.startAt = Qt.binding(() => watch.resumeAt > 5 ? watch.resumeAt : 0)
                 item.url = Qt.binding(() => watch.currentUrl)
                 item.chromeShown = Qt.binding(() => watch.chromeShown)
+                item.ownControls = Qt.binding(() => !watch.tvChrome)
+                item.subtitleLift = Qt.binding(() => tvControls.item ? tvControls.item.coverHeight : 0)
                 item.alternatives = Qt.binding(() => watch.alternatives)
                 item.hasPrev = Qt.binding(() => watch.hasPrev)
                 item.hasNext = Qt.binding(() => watch.hasNext)
@@ -1184,7 +1193,7 @@ Rectangle {
             anchors.bottom: parent.bottom
             anchors.rightMargin: 40
             anchors.bottomMargin: 80
-            visible: (!watch.phone || watch.immersed) && !watch.systemView && watch.showSkip
+            visible: (!watch.phone || watch.immersed) && !watch.systemView && watch.showSkip && !watch.tvChrome
             variant: "primary"
             iconName: "skip-forward"
             text: watch.skipLabel
@@ -1201,7 +1210,7 @@ Rectangle {
             color: "#141416"
             border.width: 1
             border.color: "#2a2a30"
-            visible: (!watch.phone || watch.immersed) && !watch.systemView && watch.nextOffered
+            visible: (!watch.phone || watch.immersed) && !watch.systemView && watch.nextOffered && !watch.tvChrome
             Column {
                 anchors.fill: parent
                 anchors.margins: 16
@@ -1245,7 +1254,7 @@ Rectangle {
         id: bar
         width: parent.width
         height: watch.phone ? 52 : watch.docked ? 64 : 72
-        visible: watch.phone ? !watch.landscape : watch.docked ? watch.chromeShown : opacity > 0.01
+        visible: !watch.tvChrome && (watch.phone ? !watch.landscape : watch.docked ? watch.chromeShown : opacity > 0.01)
         opacity: watch.phone || watch.docked || watch.chromeShown ? 1 : 0
         // Fading or just back: looks, takes no clicks (see chromeSettled).
         enabled: watch.phone || watch.docked || watch.chromeSettled
@@ -1805,7 +1814,7 @@ Rectangle {
         parent: stage
         z: 4
         width: stage.width
-        visible: watch.immersed && !watch.systemView && opacity > 0.01
+        visible: watch.immersed && !watch.systemView && !watch.tvChrome && opacity > 0.01
         opacity: watch.chromeShown ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Motion.normal } }
         enabled: watch.chromeSettled
@@ -1820,6 +1829,20 @@ Rectangle {
         visible: watch.immersed && watch.systemView && (watch.chromeShown || watch.showSkip || watch.nextOffered)
         enabled: watch.chromeSettled || watch.showSkip || watch.nextOffered
     }
+
+    Loader {
+        id: tvControls
+        anchors.fill: parent
+        z: 6
+        active: watch.tvChrome
+        source: "../tv/TvPlayerChrome.qml"
+        onLoaded: {
+            item.watch = watch
+            item.np = Qt.binding(() => player.item)
+            Qt.callLater(() => { if (item) item.takeFocus() })
+        }
+    }
+    onVisibleChanged: if (visible && tvControls.item) Qt.callLater(tvControls.item.takeFocus)
 
     PlayerPanel {
         id: panel

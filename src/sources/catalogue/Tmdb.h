@@ -41,6 +41,13 @@ QVariantMap collection(const QString &apiKey, int collectionId);
 // backdrop, score}.
 QVariantMap titleOf(const QJsonObject &result, const QString &kind);
 QVariantMap searchOf(const QJsonObject &page, const QString &kind);
+
+// Kids' profiles: lists and search keep to animation, family and kids'
+// titles (films rated PG or under), never horror, crime, thrillers or war.
+void setFamilyOnly(bool on);
+bool familyOnly();
+// Whether a raw TMDB result (with genre_ids) is one of those.
+bool familySafe(const QJsonObject &result);
 QVariantMap detailsOf(const QJsonObject &object, const QString &kind);
 QVariantMap seasonOf(const QJsonObject &object);
 

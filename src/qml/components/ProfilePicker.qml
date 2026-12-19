@@ -3,7 +3,9 @@ import QtQuick.Controls.Basic
 import Scancore
 
 // "Who is reading?" at start, when Settings → Profiles asks (Profiles.askNow):
-// the profile in use carries on, another starts SCANCORE again on it.
+// the profile in use carries on, another starts SCANCORE again on it. A
+// locked profile asks for its PIN first; the one in use, when locked, cannot
+// be passed without it. TVs have their own (tv/TvProfiles).
 Popup {
     id: picker
     parent: Overlay.overlay
@@ -15,17 +17,29 @@ Popup {
     padding: 0
     modal: true
     focus: true
-    closePolicy: Popup.CloseOnEscape
+    // A locked profile in use stays covered until its PIN.
+    closePolicy: Profiles.needsPin(Profiles.active) ? Popup.NoAutoClose : Popup.CloseOnEscape
     Overlay.modal: Item {}
     background: Rectangle { color: Theme.base }
     enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.fast } }
     exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Motion.normal; easing.type: Easing.OutCubic } }
 
-    Component.onCompleted: if (Profiles.askNow) open()
+    Component.onCompleted: if (Profiles.askNow && !App.tv) open()
 
     function pick(profile) {
+        if (Profiles.needsPin(profile.id)) {
+            pinAsk.ask(profile, qsTr("%1 is locked").arg(profile.name || qsTr("Main")), pin => Profiles.unlock(profile.id, pin))
+            return
+        }
+        go(profile)
+    }
+    function go(profile) {
         if (profile.active) close()
         else Profiles.switchTo(profile.id)
+    }
+    PinDialog {
+        id: pinAsk
+        onAccepted2: picker.go(pinAsk.profile)
     }
 
     contentItem: Item {
@@ -49,31 +63,52 @@ Popup {
                 Repeater {
                     model: Profiles.list
                     delegate: Rectangle {
+                        id: tile
                         required property var modelData
                         width: 120
-                        height: 150
+                        height: 160
                         radius: Theme.radiusLg
                         color: hover.hovered ? Theme.surface2 : "transparent"
                         border.width: modelData.active ? 1 : 0
                         border.color: Theme.border
                         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: picker.pick(parent.modelData) }
+                        TapHandler { onTapped: picker.pick(tile.modelData) }
                         Column {
                             anchors.centerIn: parent
-                            spacing: 12
+                            spacing: 10
                             PersonMark {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 size: 72
-                                profile: parent.parent.modelData
+                                profile: tile.modelData
+                            }
+                            Row {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                spacing: 6
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: Math.min(implicitWidth, tile.modelData.locked ? 86 : 108)
+                                    text: tile.modelData.name || qsTr("Main")
+                                    color: Theme.text
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: Theme.textMd
+                                    elide: Text.ElideRight
+                                }
+                                Icon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    visible: tile.modelData.locked === true
+                                    name: "lock"
+                                    size: 14
+                                    color: Theme.textFaint
+                                }
                             }
                             Text {
-                                width: 108
-                                horizontalAlignment: Text.AlignHCenter
-                                text: parent.parent.modelData.name || qsTr("Main")
-                                color: Theme.text
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                visible: tile.modelData.maturity === 2
+                                text: qsTr("Kids")
+                                color: Theme.textMuted
                                 font.family: Theme.fontSans
-                                font.pixelSize: Theme.textMd
-                                elide: Text.ElideRight
+                                font.pixelSize: Theme.textXs
+                                font.weight: Font.DemiBold
                             }
                         }
                     }
