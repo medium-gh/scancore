@@ -53,13 +53,16 @@ Column {
                     }
                     ScButton {
                         id: shuffle
-                        visible: shelf.s.kind === "songs" && shelf.s.items.length > 4
+                        readonly property bool more: !!shelf.s.more && !!shelf.s.more.kind && shelf.s.more.kind !== "search"
+                        visible: more || (shelf.s.kind === "songs" && shelf.s.items.length > 4)
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         compact: true
-                        iconName: "play"
-                        text: qsTr("Play all")
-                        onClicked: MusicQueue.playList(shelf.s.items, 0)
+                        variant: more ? "ghost" : "secondary"
+                        iconName: more ? "chevron-right" : "play"
+                        iconAfter: more
+                        text: more ? qsTr("More") : qsTr("Play all")
+                        onClicked: more ? shelves.open(shelf.s.more) : MusicQueue.playList(shelf.s.items, 0)
                     }
                 }
             }
@@ -107,15 +110,21 @@ Column {
                 width: parent.width
                 title: shelf.s.title
                 subtitle: shelf.s.subtitle
-                coverRatio: 1
+                coverRatio: shelf.s.wide ? 0.5625 : 1
+                cardWidth: Math.round((Theme.compact ? 118 : 156) * Theme.coverScale * (shelf.s.wide ? 1.55 : 1))
+                actionText: !!shelf.s.more && !!shelf.s.more.kind && shelf.s.more.kind !== "search" ? qsTr("More") : ""
+                onAction: shelves.open(shelf.s.more)
                 items: shelf.s.kind === "items" ? shelf.s.items.map((it, i) => ({ id: String(i), title: it.title, cover: it.cover || "" })) : []
                 subtitleFor: (item) => {
                     const it = shelf.s.items[Number(item.id)]
-                    return !it ? "" : it.subtitle || ({ album: qsTr("Album"), artist: qsTr("Artist"), playlist: qsTr("Playlist"), radio: qsTr("Radio") })[it.kind] || ""
+                    return !it ? "" : it.kind === "song" ? (it.artists || []).join(", ") : it.subtitle || ({ album: qsTr("Album"), artist: qsTr("Artist"), playlist: qsTr("Playlist"), radio: qsTr("Radio") })[it.kind] || ""
                 }
                 onOpened: (item) => {
                     const it = shelf.s.items[Number(item.id)]
-                    if (it.kind === "song") MusicQueue.playList(shelf.s.items.filter(x => x.kind === "song"), 0)
+                    if (it.kind === "song") {
+                        const songs = shelf.s.items.filter(x => x.kind === "song")
+                        MusicQueue.playList(songs, songs.indexOf(it))
+                    }
                     else shelves.open(it)
                 }
             }

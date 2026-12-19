@@ -187,6 +187,7 @@ qt_add_qml_module(scancore
         app/SiteNotifications.cpp app/SiteNotifications.h
         app/Notifications.cpp app/Notifications.h
         app/Music.cpp app/Music.h
+        app/YtMusic.cpp app/YtMusic.h
         app/Shows.cpp app/Shows.h
         app/AudioPlayer.cpp app/AudioPlayer.h
         app/Platform.cpp app/Platform.h

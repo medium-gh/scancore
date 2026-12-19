@@ -16,6 +16,9 @@ class Music : public QObject {
     QML_SINGLETON
     // Raised whenever songs are saved to or removed from the library.
     Q_PROPERTY(int libraryRevision READ libraryRevision NOTIFY libraryChanged)
+    // Raised when YouTube Music's saved albums, artists and playlists, its
+    // history or its recent searches change.
+    Q_PROPERTY(int ytmRevision READ ytmRevision NOTIFY ytmChanged)
 
 public:
     static Music *instance();
@@ -60,6 +63,33 @@ public:
     // A plugin's answer as a song (public for the tests).
     static QVariantMap songOfPlugin(const QString &key, const QString &name, const QJsonObject &o);
 
+    // YouTube Music, built in (Settings: musicMode "ytm"); see YtMusic.h for
+    // the shapes. Its songs and items carry source ":ytm" and go through
+    // appOpen, appRadio, streamOf and lyrics like an app source's. A
+    // continuation token ('next' of an answer) asks for what follows.
+    Q_INVOKABLE sc::Task *ytmHome(const QString &tab, const QString &next = {});
+    Q_INVOKABLE sc::Task *ytmExplore();
+    Q_INVOKABLE sc::Task *ytmOpen(const QVariantMap &item, const QString &next = {});
+    Q_INVOKABLE sc::Task *ytmSearch(const QString &query, const QString &filter = {}, const QString &next = {});
+    Q_INVOKABLE sc::Task *ytmSuggest(const QString &query);
+    // {songs, next}: a radio after a song ({videoId}) or of an album or
+    // artist ({playlistId, params}).
+    Q_INVOKABLE sc::Task *ytmRadio(const QVariantMap &from, const QString &next = {});
+    Q_INVOKABLE sc::Task *ytmRelated(const QVariantMap &song);
+    // On this device only: albums, artists and playlists saved, songs
+    // played ({...song, plays, playedAt}, the latest first) and searches.
+    int ytmRevision() const { return m_ytmRevision; }
+    Q_INVOKABLE QVariantList ytmSaved() const;
+    Q_INVOKABLE bool ytmIsSaved(const QString &id) const;
+    Q_INVOKABLE void ytmSetSaved(const QVariantMap &item, bool saved);
+    Q_INVOKABLE QVariantList ytmHistory() const;
+    Q_INVOKABLE void ytmClearHistory();
+    Q_INVOKABLE void ytmForget(const QString &id);
+    Q_INVOKABLE QStringList ytmSearches() const;
+    Q_INVOKABLE void ytmAddSearch(const QString &query);
+    Q_INVOKABLE void ytmClearSearches();
+    void ytmPlayed(const QVariantMap &song);
+
     // Songs saved to the library, the latest first:
     // files of yours and plugins' songs alike, each as it was when saved.
     int libraryRevision() const { return m_libraryRevision; }
@@ -74,10 +104,12 @@ public:
 
 signals:
     void libraryChanged();
+    void ytmChanged();
 
 private:
     explicit Music(QObject *parent = nullptr);
     int m_libraryRevision = 0;
+    int m_ytmRevision = 0;
     QByteArray m_cloudVerifier;
     quint64 m_cloudAttempt = 0;
     QString m_cloudUser;

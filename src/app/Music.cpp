@@ -1,5 +1,6 @@
 #include "Music.h"
 #include "SoundCloud.h"
+#include "YtMusic.h"
 
 #include "core/Database.h"
 #include "core/Http.h"
@@ -307,9 +308,19 @@ QVariantList Music::parseLrc(const QString &lrc) {
     return out;
 }
 
-Task *Music::lyrics(const QVariantMap &song, double) {
+Task *Music::lyrics(const QVariantMap &song, double duration) {
     if (song.value("source").toString() == QLatin1String(":soundcloud"))
         return Task::run([]() -> QVariant { return QVariantMap{{"found", false}}; });
+    if (song.value("source").toString() == ytm::Key)
+        return Task::run([song, duration]() -> QVariant {
+            const auto r = ytm::lyrics(song, duration);
+            const auto synced = parseLrc(r.value("lrc").toString());
+            return QVariantMap{{"found", r.value("found").toBool()},
+                               {"synced", synced},
+                               {"plain", synced.isEmpty() ? r.value("plain").toString() : QString()},
+                               {"instrumental", r.value("instrumental").toBool()},
+                               {"credit", r.value("source").toString()}};
+        });
     const auto file = song.value("file").toString();
     const auto lrc = song.value("lrc").toString();
     const auto source = song.value("source").toString();
@@ -586,6 +597,8 @@ QVariant appCall(const QString &key, const QString &method, const QJsonArray &ar
 } // namespace
 
 Task *Music::appHome(const QString &key, const QString &tab) {
+    if (key == ytm::Key)
+        return ytmHome(tab);
     return Task::run([key, tab]() -> QVariant {
         return appCall(key, QStringLiteral("musicHome"), {tab.isEmpty() ? QJsonValue() : QJsonValue(tab)});
     });
@@ -593,6 +606,8 @@ Task *Music::appHome(const QString &key, const QString &tab) {
 
 Task *Music::appOpen(const QVariantMap &item, const QString &tab) {
     const auto key = item.value("source").toString();
+    if (key == ytm::Key)
+        return ytmOpen(item);
     const auto raw = QJsonObject::fromVariantMap(item.value("raw").toMap());
     return Task::run([key, raw, tab]() -> QVariant {
         return appCall(key, QStringLiteral("musicOpen"), {raw, tab.isEmpty() ? QJsonValue() : QJsonValue(tab)});
@@ -601,6 +616,8 @@ Task *Music::appOpen(const QVariantMap &item, const QString &tab) {
 
 Task *Music::appRadio(const QVariantMap &song) {
     const auto key = song.value("source").toString();
+    if (key == ytm::Key)
+        return Task::run([raw = song.value("raw").toMap()]() -> QVariant { return ytm::radio(raw, {}).value("songs"); });
     const auto raw = QJsonObject::fromVariantMap(song.value("raw").toMap());
     return Task::run([key, raw]() -> QVariant { return appCall(key, QStringLiteral("musicRadio"), {raw}); });
 }
@@ -608,6 +625,10 @@ Task *Music::appRadio(const QVariantMap &song) {
 Task *Music::streamOf(const QVariantMap &song) {
     if (song.value("source").toString() == QLatin1String(":soundcloud"))
         return Task::run([id = song.value("id").toString()]() -> QVariant { return soundcloud::stream(id); });
+    if (song.value("source").toString() == ytm::Key) {
+        ytmPlayed(song);
+        return Task::run([id = song.value("raw").toMap().value("videoId").toString()]() -> QVariant { return ytm::stream(id); });
+    }
     const auto key = song.value("source").toString();
     const auto raw = song.value("raw").toMap();
     return Task::run([key, raw]() -> QVariant {
@@ -618,6 +639,150 @@ Task *Music::streamOf(const QVariantMap &song) {
             throw Error(QStringLiteral("The extension gave no address to play this song from."));
         return QVariantMap{{"url", url.toString()}, {"headers", o.value("headers").toObject().toVariantMap()}};
     });
+}
+
+
+// YouTube Music ------------------------------------------------------------
+
+namespace {
+const QString kYtmSaved = QStringLiteral("music.ytmSaved");
+const QString kYtmHistory = QStringLiteral("music.ytmHistory");
+const QString kYtmSearches = QStringLiteral("music.ytmSearches");
+
+QVariantList withoutId(QVariantList list, const QString &id) {
+    list.removeIf([&](const QVariant &v) { return v.toMap().value("id").toString() == id; });
+    return list;
+}
+} // namespace
+
+Task *Music::ytmHome(const QString &tab, const QString &next) {
+    return Task::run([tab, next]() -> QVariant { return ytm::home(tab, next); });
+}
+
+Task *Music::ytmExplore() {
+    return Task::run([]() -> QVariant { return ytm::explore(); });
+}
+
+Task *Music::ytmOpen(const QVariantMap &item, const QString &next) {
+    auto raw = item.value("raw").toMap();
+    if (raw.value("kind").toString().isEmpty())
+        raw.insert("kind", item.value("kind"));
+    if (raw.value("title").toString().isEmpty())
+        raw.insert("title", item.value("title"));
+    return Task::run([raw, next]() -> QVariant { return ytm::open(raw, next); });
+}
+
+Task *Music::ytmSearch(const QString &query, const QString &filter, const QString &next) {
+    const auto q = query.simplified().left(200);
+    return Task::run([q, filter, next]() -> QVariant {
+        if (q.isEmpty() && next.isEmpty())
+            return QVariantMap{};
+        return ytm::search(q, filter, next);
+    });
+}
+
+Task *Music::ytmSuggest(const QString &query) {
+    const auto q = query.simplified().left(200);
+    return Task::run([q]() -> QVariant { return q.isEmpty() ? QVariantMap{} : ytm::suggest(q); });
+}
+
+Task *Music::ytmRadio(const QVariantMap &from, const QString &next) {
+    return Task::run([from, next]() -> QVariant { return ytm::radio(from, next); });
+}
+
+Task *Music::ytmRelated(const QVariantMap &song) {
+    return Task::run([id = song.value("raw").toMap().value("videoId").toString()]() -> QVariant {
+        return id.isEmpty() ? QVariantMap{{"shelves", QVariantList()}} : ytm::related(id);
+    });
+}
+
+QVariantList Music::ytmSaved() const {
+    return Database::pref(kYtmSaved).toList();
+}
+
+bool Music::ytmIsSaved(const QString &id) const {
+    const auto all = ytmSaved();
+    return !id.isEmpty() && std::any_of(all.begin(), all.end(), [&](const QVariant &v) { return v.toMap().value("id").toString() == id; });
+}
+
+void Music::ytmSetSaved(const QVariantMap &item, bool saved) {
+    const auto id = item.value("id").toString();
+    if (id.isEmpty())
+        return;
+    auto all = withoutId(ytmSaved(), id);
+    if (saved) {
+        QVariantMap kept;
+        for (const auto *key : {"kind", "id", "title", "subtitle", "cover", "round", "source", "sourceName", "raw"})
+            kept.insert(QLatin1String(key), item.value(QLatin1String(key)));
+        kept.insert("savedAt", QDateTime::currentMSecsSinceEpoch());
+        all.prepend(kept);
+    }
+    Database::setPref(kYtmSaved, all);
+    ++m_ytmRevision;
+    emit ytmChanged();
+}
+
+QVariantList Music::ytmHistory() const {
+    return Database::pref(kYtmHistory).toList();
+}
+
+void Music::ytmPlayed(const QVariantMap &song) {
+    const auto id = song.value("id").toString();
+    if (id.isEmpty())
+        return;
+    auto all = ytmHistory();
+    int plays = 0;
+    for (const auto &v : all)
+        if (v.toMap().value("id").toString() == id)
+            plays = v.toMap().value("plays").toInt();
+    all = withoutId(all, id);
+    QVariantMap kept;
+    for (const auto *key : {"kind", "id", "title", "artists", "artistLinks", "album", "albumId", "cover", "duration", "isVideo", "source", "sourceName", "raw"})
+        kept.insert(QLatin1String(key), song.value(QLatin1String(key)));
+    kept.insert("plays", plays + 1);
+    kept.insert("playedAt", QDateTime::currentMSecsSinceEpoch());
+    all.prepend(kept);
+    while (all.size() > 300)
+        all.removeLast();
+    Database::setPref(kYtmHistory, all);
+    ++m_ytmRevision;
+    emit ytmChanged();
+}
+
+void Music::ytmForget(const QString &id) {
+    Database::setPref(kYtmHistory, withoutId(ytmHistory(), id));
+    ++m_ytmRevision;
+    emit ytmChanged();
+}
+
+void Music::ytmClearHistory() {
+    Database::setPref(kYtmHistory, QVariantList());
+    ++m_ytmRevision;
+    emit ytmChanged();
+}
+
+QStringList Music::ytmSearches() const {
+    return Database::pref(kYtmSearches).toStringList();
+}
+
+void Music::ytmAddSearch(const QString &query) {
+    const auto q = query.simplified().left(200);
+    if (q.isEmpty())
+        return;
+    auto all = ytmSearches();
+    all.removeIf([&](const QString &x) { return x.compare(q, Qt::CaseInsensitive) == 0; });
+    all.prepend(q);
+    while (all.size() > 12)
+        all.removeLast();
+    Database::setPref(kYtmSearches, all);
+    ++m_ytmRevision;
+    emit ytmChanged();
+}
+
+void Music::ytmClearSearches() {
+    Database::setPref(kYtmSearches, QStringList());
+    ++m_ytmRevision;
+    emit ytmChanged();
 }
 
 } // namespace sc
