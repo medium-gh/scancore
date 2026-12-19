@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>com.mediumdev.scancore</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>MIT</project_license>
+  <project_license>GPL-3.0-or-later</project_license>
   <name>SCANCORE</name>
   <summary>Read comics and novels and watch anime</summary>
   <developer id="com.mediumdev">

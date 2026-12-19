@@ -2,8 +2,8 @@
  {
   "name": "SCANCORE",
   "use": "The app",
-  "licence": "MIT",
-  "file": "MIT.txt"
+  "licence": "GPL-3.0-or-later",
+  "file": "GPL-3.0-only.txt"
  },
  {
   "name": "Qt 6",

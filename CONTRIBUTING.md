@@ -112,7 +112,7 @@ The extension host ships on its own: raise its version (`Runtime.h`, `Main.kt`, 
 - Keep each pull request to one change, and match the style of the surrounding code.
 - Run `ctest` (and the live probe for source changes) before opening it.
 - For interface changes, attach a screenshot. Check the phone layout too: a window narrower than 720 px uses it.
-- By contributing you agree that your work is released under the [MIT licence](LICENSE).
+- By contributing you agree that your work is released under the [GNU GPL, version 3 or later](LICENSE).
 
 ## Contributors
 

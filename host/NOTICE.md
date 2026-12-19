@@ -1,6 +1,6 @@
 # Third-party code in the extension host
 
-SCANCORE is MIT-licensed. The extension host contains code from other
+SCANCORE is under the GNU GPL, version 3 or later. The extension host contains code from other
 projects under their own licences, kept with their notices:
 
 | Path | From | Licence |

@@ -31,7 +31,7 @@ are its latest GitHub release, as Echo's app reads them. Each extension is
 signed by its author: SCANCORE keeps the key of the first install and
 refuses updates signed with another.
 
-The SCANCORE app stays MIT; this module, and the runtimes that contain it,
+SCANCORE is GPL-3.0-or-later; this module, and the runtimes that contain it,
 are under Echo's licence.
 
 Test: `./gradlew :desktop:test --tests '*echoExtension'` (the test
