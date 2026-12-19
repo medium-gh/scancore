@@ -30,8 +30,11 @@ Item {
     readonly property var picks: (App.settings.animeSearchPicks || []).filter(k => sources.some(s => s.key === k))
     readonly property var pickedRows: picks.map(k => sources.find(s => s.key === k))
     // Anime (AniList and the sources), or TV shows or movies from the TV
-    // catalogue ("tv", "movie"), when this build has one.
-    property string catalog: Shows.available && (initialFilters.catalog === "tv" || initialFilters.catalog === "movie") ? initialFilters.catalog : "anime"
+    // catalogue ("tv", "movie", or "all" for both), when this build has one.
+    property string catalog: Shows.available && ["all", "tv", "movie"].includes(initialFilters.catalog) ? initialFilters.catalog : "anime"
+    // One of the TV catalogue's lists (Shows.list) while nothing is typed,
+    // from a row's More on the Shows page.
+    property string list: initialFilters.list || ""
     readonly property bool tv: catalog !== "anime"
     readonly property bool useSources: !tv && mode !== "catalogue"
     property var sourceTask: null
@@ -78,7 +81,7 @@ Item {
             results = []
         }
         if (tv) {
-            task = Shows.search(catalog, q.trim(), pageNumber)
+            task = list && !q.trim() ? Shows.list(catalog, list, pageNumber) : Shows.search(catalog, q.trim(), pageNumber)
             return
         }
         task = byStudio ? Anime.search({ studio: studio, studioId: studioId, sort: sort, page: pageNumber })
@@ -91,7 +94,10 @@ Item {
         run(true)
     }
 
-    Component.onCompleted: run(true)
+    Component.onCompleted: {
+        run(true)
+        if (initialFilters.focus) Qt.callLater(() => field.forceActiveFocus())
+    }
     Connections {
         target: page.task
         function onFinished(result) {
@@ -119,7 +125,7 @@ Item {
             spacing: 20
 
             PageHeader {
-                title: page.byStudio ? page.studio : qsTr("Browse shows")
+                title: page.byStudio ? page.studio : page.list && !page.q.trim() && page.initialFilters.title ? page.initialFilters.title : qsTr("Browse shows")
                 subtitle: page.byStudio ? qsTr("Shows by this studio") : ""
                 showBack: true
             }
@@ -127,9 +133,9 @@ Item {
             Segmented {
                 x: Theme.gutter
                 visible: Shows.available && !page.byStudio
-                options: [{ value: "anime", label: qsTr("Anime") }, { value: "tv", label: qsTr("TV shows") }, { value: "movie", label: qsTr("Movies") }]
+                options: [{ value: "all", label: qsTr("All") }, { value: "movie", label: qsTr("Movies") }, { value: "tv", label: qsTr("Series") }, { value: "anime", label: qsTr("Anime") }]
                 value: page.catalog
-                onPicked: (v) => { page.catalog = v; page.run(true) }
+                onPicked: (v) => { page.catalog = v; page.list = ""; page.run(true) }
             }
 
             SearchScope {
@@ -152,7 +158,7 @@ Item {
                     visible: !page.byStudio
                     width: Math.min(360, parent.width)
                     text: page.q
-                    placeholderText: page.catalog === "tv" ? qsTr("Search TV shows") : page.catalog === "movie" ? qsTr("Search movies")
+                    placeholderText: page.catalog === "all" ? qsTranslate("AnimePage", "Search shows") : page.catalog === "tv" ? qsTr("Search TV shows") : page.catalog === "movie" ? qsTr("Search movies")
                         : page.mode === "catalogue" ? qsTr("Search AniList")
                         : page.mode === "picked" ? qsTr("Search your selected sources") : qsTr("Search every source")
                     onTextChanged: if (text !== page.q) { page.q = text; debounce.restart() }
@@ -274,8 +280,8 @@ Item {
             CoverGrid {
                 visible: !page.useSources
                 items: page.results
-                subtitleFor: (it) => [it.format, it.year, it.score ? it.score + "%" : ""].filter(Boolean).join(" · ")
-                onOpened: (it, cover) => page.tv ? Router.openShow(page.catalog, it, cover) : Router.openSeries(it, cover)
+                subtitleFor: (it) => [page.catalog === "all" ? (it.kind === "movie" ? qsTr("Movie") : qsTr("Series")) : it.format, it.year, it.score ? it.score + "%" : ""].filter(Boolean).join(" · ")
+                onOpened: (it, cover) => page.tv ? Router.openShow(it.kind || page.catalog, it, cover) : Router.openSeries(it, cover)
             }
 
             // When the results do not fill the page there is no scrolling to

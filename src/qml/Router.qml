@@ -371,6 +371,11 @@ QtObject {
         if (shell && item) shell.push("pages/ShowDetails.qml", { kind: kind, summary: item }, fromCover, item.cover)
     }
 
+    // The same, going straight on to "Watch from".
+    function watchShow(kind, item) {
+        if (shell && item) shell.push("pages/ShowDetails.qml", { kind: kind, summary: item, autoWatch: true }, null, item.cover)
+    }
+
     function openAnimeBrowse(filters) {
         if (shell) shell.push("pages/AnimeBrowse.qml", { initialFilters: filters || {} })
     }

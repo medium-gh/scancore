@@ -22,6 +22,10 @@ Task *Shows::search(const QString &kind, const QString &query, int page) {
     return Task::run([kind, query, page]() -> QVariant { return catalogue::tmdb::search(kKey, kind, query, page); });
 }
 
+Task *Shows::list(const QString &kind, const QString &list, int page) {
+    return Task::run([kind, list, page]() -> QVariant { return catalogue::tmdb::list(kKey, kind, list, page); });
+}
+
 Task *Shows::details(const QString &kind, int tmdbId) {
     return Task::run([kind, tmdbId]() -> QVariant { return catalogue::tmdb::details(kKey, kind, tmdbId); });
 }

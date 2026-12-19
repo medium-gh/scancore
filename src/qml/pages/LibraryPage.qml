@@ -65,11 +65,20 @@ Item {
     readonly property var inMedia: all.filter(e => e.media === media
         && (downloadedFilter === "" || ((e.downloaded || 0) > 0) === (downloadedFilter === "only"))
         && (unreadFilter === "" || ((e.unread || 0) > 0) === (unreadFilter === "only")))
+    // Lists kept out of All: their series show only under their own chip.
+    readonly property var outOfAll: Array.from(App.settings.libraryOutOfAll || [])
+    function inAll(e) { return outOfAll.indexOf(e.category || "reading") < 0 }
+    function setOutOfAll(id, out) {
+        const next = outOfAll.filter(x => x !== id)
+        if (out) next.push(id)
+        App.setSetting("libraryOutOfAll", next)
+    }
     // How many series each chip holds.
     readonly property var counts: {
-        const c = { all: inMedia.length, favourites: 0 }
+        const c = { all: 0, favourites: 0 }
         for (const e of inMedia) {
             const k = e.category || "reading"
+            if (inAll(e)) c.all += 1
             c[k] = (c[k] || 0) + 1
             if (e.favourite) c.favourites += 1
         }
@@ -77,7 +86,7 @@ Item {
     }
     readonly property var entries: {
         const f = filter.trim().toLowerCase()
-        const out = inMedia.filter(e => (category === "all" || (category === "favourites" ? !!e.favourite : (e.category || "reading") === category))
+        const out = inMedia.filter(e => ((category === "all" && inAll(e)) || (category === "favourites" ? !!e.favourite : (e.category || "reading") === category))
                                         && (!f || (e.title || "").toLowerCase().includes(f)))
         // "updates" keeps the stored order: new chapters first, then recent.
         if (sort === "recent") out.sort((a, b) => (b.progressAt || 0) - (a.progressAt || 0))
@@ -210,6 +219,9 @@ Item {
             { text: qsTr("Move right"), icon: "chevron-right", enabled: at < page.categories.length - 1,
               run: () => Library.moveCategory(list.value, 1, true) },
             null,
+            page.outOfAll.indexOf(list.value) >= 0
+                ? { text: qsTr("Show in All"), icon: "eye", run: () => page.setOutOfAll(list.value, false) }
+                : { text: qsTr("Keep out of All"), icon: "eye-off", run: () => page.setOutOfAll(list.value, true) },
             { text: qsTr("Hide list"), icon: "eye-off", run: () => page.hideList(list) },
             list.custom ? { text: qsTr("Remove list"), icon: "trash", danger: true, run: () => { listRemove.list = list; listRemove.open() } }
                         : undefined].filter(i => i !== undefined))
@@ -553,6 +565,7 @@ Item {
                         id: listChip
                         required property var modelData
                         text: modelData.label
+                        iconName: page.outOfAll.indexOf(modelData.value) >= 0 ? "eye-off" : ""
                         detail: String(page.counts[modelData.value] || 0)
                         selected: page.category === modelData.value
                         onClicked: App.setSetting("libraryCategory", modelData.value)

@@ -17,6 +17,15 @@ Item {
     readonly property var seasons: (show.seasons || []).filter(s => s.number > 0)
     // The season "Watch from" looks for.
     property int season: 1
+    // Opened with Watch: "Watch from" as soon as the title is in.
+    property bool autoWatch: false
+    function watchNow() {
+        if (!autoWatch || !task || !task.done) return
+        autoWatch = false
+        if (task.ok) watch(movie ? 0 : 1)
+    }
+    Connections { target: page.task; function onFinished() { page.watchNow() } }
+    Component.onCompleted: Qt.callLater(watchNow)
     // A season opened to its episodes.
     property int openSeason: -1
     property var seasonTask: null

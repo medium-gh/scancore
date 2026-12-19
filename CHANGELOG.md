@@ -2,6 +2,13 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.5.2 — 2026-12-19
+
+A new Shows page, and lists you can keep out of All.
+
+- **Shows.** One page for films, series and anime: a spotlight to start, Continue watching, then trending, popular, in cinemas, top rated and genre rows, anime and your video sources, each loading as you reach it. All, Movies, Series and Anime narrow the page, and search covers films and series together. Watch on the spotlight goes straight to where to watch it.
+- **Library.** Hold or right-click a list and choose Keep out of All: its series stay under their own chip but leave All ([#63](https://github.com/medium-gh/scancore/issues/63)).
+
 ## 3.5.1 — 2026-12-19
 
 YouTube Music built in, a new first-run setup, and a new licence.

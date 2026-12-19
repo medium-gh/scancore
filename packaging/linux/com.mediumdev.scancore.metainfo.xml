@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.5.2" date="2026-12-19">
+      <description>
+        <p>A new Shows page that mixes films, series and anime with a spotlight and rows that load by themselves; lists can be kept out of the library's All view.</p>
+      </description>
+    </release>
     <release version="3.5.1" date="2026-12-19">
       <description>
         <p>YouTube Music built into the Music tab, with home, explore, search, artist and album pages, radio, related songs and synced lyrics; a shorter first-run setup with an optional account; SCANCORE is now licensed under the GPL, version 3 or later.</p>

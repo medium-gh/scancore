@@ -100,6 +100,13 @@ private slots:
         QCOMPARE(show.value("score").toInt(), 89);
         QVERIFY(show.value("cover").toString().endsWith(QLatin1String("/w342/p.jpg")));
 
+        // Mixed: TV and movies, each with its kind; people still left out.
+        const auto mixed = catalogue::tmdb::searchOf(page, QStringLiteral("all")).value("results").toList();
+        QCOMPARE(mixed.size(), 2);
+        QCOMPARE(mixed.at(0).toMap().value("kind").toString(), QStringLiteral("tv"));
+        QCOMPARE(mixed.at(1).toMap().value("kind").toString(), QStringLiteral("movie"));
+        QCOMPARE(mixed.at(1).toMap().value("title").toString(), QStringLiteral("The Matrix"));
+
         const auto details = catalogue::tmdb::detailsOf(QJsonDocument::fromJson(R"({"id":1396,"name":"Breaking Bad",
             "genres":[{"name":"Drama"}],"episode_run_time":[47],"external_ids":{"imdb_id":"tt0903747"},
             "seasons":[{"season_number":0,"name":"Specials","episode_count":9},
