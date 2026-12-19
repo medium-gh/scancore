@@ -1,37 +1,15 @@
 import QtQuick
 import Scancore
 
+// The Shows section: one page for films, series and anime (ShowsPage), or
+// the anime home when the section is set to anime.
 Item {
     id: page
     readonly property bool shows: App.settings.videoSection === "shows"
-    property bool animeSelected: false
-    property bool animeCreated: false
-    onShowsChanged: animeSelected = false
-    function search(text) {
-        if (shows && !animeSelected) catalogue.item?.search(text)
-        else anime.item?.search(text)
-    }
+    function search(text) { view.item?.search(text) }
     Loader {
-        id: catalogue
+        id: view
         anchors.fill: parent
-        active: page.shows && !page.animeSelected
-        sourceComponent: ShowsPage { onAnimePicked: page.animeSelected = true }
-    }
-    Loader {
-        id: anime
-        anchors.fill: parent
-        anchors.topMargin: returnButton.visible ? returnButton.implicitHeight + 8 : 0
-        visible: !page.shows || page.animeSelected
-        active: visible || page.animeCreated
-        sourceComponent: AnimePage {}
-        onLoaded: page.animeCreated = true
-    }
-    ScButton {
-        id: returnButton
-        x: Theme.gutter
-        visible: page.shows && page.animeSelected
-        text: qsTranslate("ShowsPage", "Shows")
-        iconName: "arrow-left"
-        onClicked: page.animeSelected = false
+        source: page.shows ? "ShowsPage.qml" : "AnimePage.qml"
     }
 }

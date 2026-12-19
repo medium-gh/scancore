@@ -23,7 +23,10 @@ public:
 
     // {results: [{kind, tmdbId, title, originalTitle, year, overview,
     // cover, backdrop, score}], hasNextPage}. No query: the week's trending.
+    // Kind "all": TV and movies together.
     Q_INVOKABLE sc::Task *search(const QString &kind, const QString &query, int page = 1);
+    // One of TMDB's lists (Tmdb.h list()), same shape as search().
+    Q_INVOKABLE sc::Task *list(const QString &kind, const QString &list, int page = 1);
     // One title with genres, seasons and its IMDb id (Tmdb.h).
     Q_INVOKABLE sc::Task *details(const QString &kind, int tmdbId);
     // Saved shows' episodes airing soon or aired this past week, by air

@@ -21,6 +21,7 @@ const QString kBase = QStringLiteral("https://api.themoviedb.org/3");
 const QString kImages = QStringLiteral("https://image.tmdb.org/t/p/");
 
 bool validKind(const QString &kind) { return kind == QLatin1String("tv") || kind == QLatin1String("movie"); }
+bool validListKind(const QString &kind) { return validKind(kind) || kind == QLatin1String("all"); }
 
 QString image(const QJsonValue &path, const char *size) {
     const auto p = path.toString();
@@ -91,11 +92,13 @@ QVariantMap searchOf(const QJsonObject &page, const QString &kind) {
     QVariantList results;
     for (const auto &value : page.value("results").toArray()) {
         const auto r = value.toObject();
-        // Trending mixes kinds when asked for "all"; people never belong.
+        // Trending and search mix kinds when asked for "all"; people never
+        // belong.
         const auto type = r.value("media_type").toString(kind);
-        if (type != kind || r.value("adult").toBool() || r.value("id").toInt() <= 0)
+        if ((kind == QLatin1String("all") ? !validKind(type) : type != kind) || r.value("adult").toBool()
+            || r.value("id").toInt() <= 0)
             continue;
-        results.append(titleOf(r, kind));
+        results.append(titleOf(r, type));
     }
     return {{"results", results}, {"hasNextPage", page.value("page").toInt() < page.value("total_pages").toInt()}};
 }
@@ -211,14 +214,54 @@ QVariantMap detailsOf(const QJsonObject &o, const QString &kind) {
 }
 
 QVariantMap search(const QString &apiKey, const QString &kind, const QString &query, int page) {
-    if (!validKind(kind))
+    if (!validListKind(kind))
         throw Error(QStringLiteral("Unknown kind of title."), 400);
     const auto q = query.simplified().left(100);
     const auto p = QString::number(std::clamp(page, 1, 500));
     if (q.isEmpty())
         return searchOf(get(apiKey, QStringLiteral("/trending/%1/week").arg(kind), {{"page", p}}, 6 * 3600), kind);
-    return searchOf(get(apiKey, QStringLiteral("/search/%1").arg(kind),
+    return searchOf(get(apiKey, QStringLiteral("/search/%1").arg(kind == QLatin1String("all") ? QStringLiteral("multi") : kind),
                         {{"query", q}, {"page", p}, {"include_adult", "false"}}, 24 * 3600), kind);
+}
+
+QVariantMap list(const QString &apiKey, const QString &kind, const QString &list, int page) {
+    if (list == QLatin1String("trending"))
+        return search(apiKey, kind, QString(), page);
+    if (!validKind(kind))
+        throw Error(QStringLiteral("Unknown kind of title."), 400);
+    const bool tv = kind == QLatin1String("tv");
+    const auto p = QString::number(std::clamp(page, 1, 500));
+    QString path;
+    QList<QPair<QString, QString>> params{{"page", p}};
+    // TV's own popular list is mostly news, talk and soaps; discover
+    // without them reads like a streaming service's.
+    if (list == QLatin1String("popular") && tv) {
+        path = QStringLiteral("/discover/tv");
+        params += {{"sort_by", "popularity.desc"}, {"without_genres", "10763,10767,10766"},
+                   {"vote_count.gte", "100"}, {"include_adult", "false"}};
+    } else if (list == QLatin1String("popular"))
+        path = QStringLiteral("/%1/popular").arg(kind);
+    else if (list == QLatin1String("top"))
+        path = QStringLiteral("/%1/top_rated").arg(kind);
+    else if (list == QLatin1String("now"))
+        path = tv ? QStringLiteral("/tv/on_the_air") : QStringLiteral("/movie/now_playing");
+    else if (list == QLatin1String("upcoming") && !tv)
+        path = QStringLiteral("/movie/upcoming");
+    else if (list.startsWith(QLatin1String("genre:"))) {
+        bool ok = false;
+        const int genre = list.mid(6).toInt(&ok);
+        if (!ok || genre <= 0)
+            throw Error(QStringLiteral("Unknown list."), 400);
+        path = QStringLiteral("/discover/%1").arg(kind);
+        params += {{"with_genres", QString::number(genre)}, {"sort_by", "popularity.desc"},
+                   {"include_adult", "false"}, {"vote_count.gte", "50"}};
+        if (tv)
+            params.append(qMakePair(QStringLiteral("without_genres"), QStringLiteral("10763,10767,10766")));
+    } else
+        throw Error(QStringLiteral("Unknown list."), 400);
+    if (!tv && (list == QLatin1String("now") || list == QLatin1String("upcoming")))
+        params.append(qMakePair(QStringLiteral("region"), region()));
+    return searchOf(get(apiKey, path, params, 6 * 3600), kind);
 }
 
 QVariantMap details(const QString &apiKey, const QString &kind, int tmdbId) {

@@ -15,7 +15,12 @@ namespace sc::catalogue::tmdb {
 // `kind` is "tv" or "movie".
 
 // {results: [title], hasNextPage}. An empty query lists the week's trending.
+// Kind "all" searches TV and movies together; each title keeps its kind.
 QVariantMap search(const QString &apiKey, const QString &kind, const QString &query, int page);
+// One of TMDB's lists: "trending" (kind may be "all"), "popular", "top",
+// "now" (in cinemas, or on the air this week), "upcoming" (movies), or
+// "genre:<id>" (popular in that genre). Same shape as search().
+QVariantMap list(const QString &apiKey, const QString &kind, const QString &list, int page);
 
 // One title with its genres, seasons (TV) and external ids:
 // {kind, tmdbId, imdbId, title, originalTitle, year, overview, cover,

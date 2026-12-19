@@ -222,6 +222,8 @@ const QVariantMap kDefaults{
     // Router.libraryCategories) and view (grid, compact, list).
     {"libraryMedia", "comic"},
     {"libraryCategory", "all"},
+    // Lists whose series stay out of All (shown under their own chip only).
+    {"libraryOutOfAll", QVariantList()},
     {"libraryView", "grid"},
     {"anonymousPosts", false},
     {"coverSize", "default"},
