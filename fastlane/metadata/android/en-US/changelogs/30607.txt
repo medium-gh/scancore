@@ -1,0 +1,2 @@
+A new Shows page mixing films, series and anime, with rows that load by themselves.
+Lists can be kept out of the library's All view.
