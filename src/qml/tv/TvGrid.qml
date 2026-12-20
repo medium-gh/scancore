@@ -49,23 +49,31 @@ TvControl {
     }
     onActivated: if (currentItem) opened(currentItem, current)
 
+    // Only instantiate the rows around the viewport. Search can return
+    // several sets of covers in quick succession.
+    readonly property int firstRow: Math.max(0, currentRow - 1)
     Repeater {
-        model: grid.items
-        TvCard {
-            required property var modelData
+        model: Math.min(grid.columns * 4, Math.max(0, grid.items.length - grid.firstRow * grid.columns))
+        Loader {
+            id: slot
             required property int index
-            x: (index % grid.columns) * (grid.cardWidth + grid.columnGap)
-            y: Math.floor(index / grid.columns) * grid.rowPitch
+            readonly property int at: grid.firstRow * grid.columns + index
+            x: (at % grid.columns) * (grid.cardWidth + grid.columnGap)
+            y: Math.floor(at / grid.columns) * grid.rowPitch
             width: grid.cardWidth
-            shape: "poster"
-            showTitle: grid.showTitles
-            item: modelData
-            focused: grid.focused && grid.current === index
-            TapHandler {
-                onTapped: {
-                    grid.forceActiveFocus(Qt.MouseFocusReason)
-                    grid.current = parent.index
-                    grid.opened(parent.modelData, parent.index)
+            asynchronous: true
+            sourceComponent: TvCard {
+                shape: "poster"
+                showTitle: grid.showTitles
+                item: grid.items[slot.at] || ({})
+                focused: grid.focused && grid.current === slot.at
+                TapHandler {
+                    onTapped: {
+                        grid.forceActiveFocus(Qt.MouseFocusReason)
+                        const at = slot.at
+                        grid.current = at
+                        grid.opened(grid.items[at], at)
+                    }
                 }
             }
         }

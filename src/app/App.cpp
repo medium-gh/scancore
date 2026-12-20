@@ -213,6 +213,9 @@ const QVariantMap kDefaults{
     {"notifyUpdates", true},
     {"notifyDigest", false},
     {"showNsfwSources", false},
+    {"localFolders", QVariantList()},
+    {"comicDownloadFolder", QString()},
+    {"comicDownloadFormat", QStringLiteral("cbz")},
     {"imageCacheMB", ImageCache::kDefaultMb},
     {"closeToTray", false},
     // Android: the one-time question about battery optimisation was asked.
@@ -515,6 +518,13 @@ protected:
         if (watched != m_window || event->type() != QEvent::KeyPress || !m_spatial)
             return false;
         const auto *key = static_cast<QKeyEvent *>(event);
+#ifdef Q_OS_ANDROID
+        if (m_spatial->property("typing").toBool()) {
+            QVariant handled;
+            QMetaObject::invokeMethod(m_spatial, "typeKey", Q_RETURN_ARG(QVariant, handled), Q_ARG(QVariant, key->key()));
+            if (handled.toBool()) return true;
+        }
+#endif
         switch (key->key()) {
         case Qt::Key_Left: case Qt::Key_Right: case Qt::Key_Up: case Qt::Key_Down:
         case Qt::Key_Select: case Qt::Key_Enter: case Qt::Key_Return:
@@ -530,9 +540,17 @@ protected:
         // to its buttons). One hidden with the focus still on it (a
         // dialog's next step) keeps none: the D-pad went nowhere.
         if (const auto *focus = m_window->activeFocusItem(); focus && focus->isVisible()) {
-            if (focus->inherits("QQuickTextEdit"))
-                return false;
-            if (focus->inherits("QQuickTextInput")) {
+#ifdef Q_OS_ANDROID
+            // Select opens the TV keyboard. Sending Return directly to an
+            // empty field would submit the form or skip to the next field.
+            if ((key->key() == Qt::Key_Select || key->key() == Qt::Key_Return || key->key() == Qt::Key_Enter)
+                && (focus->inherits("QQuickTextInput") || focus->inherits("QQuickTextEdit"))
+                && !focus->property("readOnly").toBool() && App::instance()->keyboardRect().isEmpty()) {
+                QMetaObject::invokeMethod(m_spatial, "startTyping");
+                return true;
+            }
+#endif
+            if (focus->inherits("QQuickTextInput") || focus->inherits("QQuickTextEdit")) {
                 if (key->key() != Qt::Key_Up && key->key() != Qt::Key_Down)
                     return false;
                 // As the window would: the field, then up its parents, but

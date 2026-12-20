@@ -357,6 +357,7 @@ QVariantMap Anime::seriesFor(const QVariantMap &media) const {
                       {"color", media.value("color")},         {"format", media.value("format")},
                       {"episodes", media.value("episodes")},   {"score", media.value("score")},
                       {"year", media.value("year")}};
+    if (media.contains("isAdult")) extra.insert("isAdult", media.value("isAdult"));
     return {{"id", seriesId(media.value("anilistId").toInt())},
             {"media", QStringLiteral("anime")},
             {"source", QStringLiteral("anilist")},

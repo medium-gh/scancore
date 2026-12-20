@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 QtObject {
+    property string settingsJump: ""
     property var animeStatus: ({})
     readonly property bool showAnimeStatus: true
     property int menus: 0

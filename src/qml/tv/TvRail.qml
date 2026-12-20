@@ -71,19 +71,25 @@ TvControl {
         interactive: false
         spacing: rail.gap
         cacheBuffer: rail.pitch * 3
-        model: rail.items
+        // Keep the slots alive when sync updates progress or refreshes the same list.
+        model: rail.items.length
         contentX: rail.current * rail.pitch
         Behavior on contentX {
             NumberAnimation { duration: Tv.ms(380); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide }
         }
-        delegate: TvCard {
-            required property var modelData
+        delegate: Loader {
+            id: slot
             required property int index
+            readonly property var modelData: rail.items[index] || ({})
             width: rail.cardWidth
-            item: modelData
-            shape: rail.shape
-            showTitle: rail.showTitles
-            focused: rail.focused && index === rail.current
+            height: list.height
+            asynchronous: true
+            sourceComponent: TvCard {
+                item: slot.modelData
+                shape: rail.shape
+                showTitle: rail.showTitles
+                focused: rail.focused && slot.index === rail.current
+            }
             // Those gone past dim a little at the edge.
             opacity: index < rail.current ? 0.5 : 1
             Behavior on opacity { NumberAnimation { duration: Tv.move } }
@@ -103,7 +109,7 @@ TvControl {
         visible: rail.items.length === 0 && rail.loading
         spacing: rail.gap
         Repeater {
-            model: 7
+            model: rail.items.length === 0 && rail.loading ? 7 : 0
             Rectangle {
                 width: rail.cardWidth
                 height: rail.shape === "poster" ? Math.round(rail.cardWidth * 1.5) : Math.round(rail.cardWidth * 9 / 16)

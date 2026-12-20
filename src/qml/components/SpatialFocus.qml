@@ -141,7 +141,14 @@ Item {
     // `fromLast`: with the focus lost, from where it was last.
     function move(direction, within, fromLast) {
         const stops = []
-        const root = popupScope() || within || scope
+        // A control that handles arrows itself (e.g. a closed dropdown)
+        // must use the same boundary as the page handling those arrows.
+        let boundary = within
+        if (!boundary && current) {
+            for (let p = current.parent; p; p = p.parent)
+                if (p.remoteBoundary) { boundary = p.remoteBoundary; break }
+        }
+        const root = popupScope() || boundary || scope
         for (let i = 0; i < root.children.length; ++i) collect(root.children[i], stops)
         if (stops.length === 0) return false
         const from = current && isStop(current) && inside(current, root) ? shownRectOf(current)

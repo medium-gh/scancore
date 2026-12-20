@@ -218,9 +218,15 @@ TvStage {
             }
         }
 
-        // The lists.
+        // Scroll long custom lists along with the remote.
         Row {
-            x: 120
+            property real offset: 0
+            x: 120 - offset
+            Behavior on x { NumberAnimation { duration: Tv.move; easing.type: Easing.OutCubic } }
+            function reveal(stop) {
+                const end = stop.x + stop.width - (library.width - 240)
+                offset = Math.max(0, Math.min(stop.x, Math.max(offset, end)))
+            }
             y: 290
             spacing: 12
             opacity: library.rise(60) * (library.scroll > 0 ? 0 : 1)
@@ -234,9 +240,9 @@ TvStage {
                     required property var modelData
                     required property int index
                     readonly property bool on: library.category === modelData.value
-                    width: listLabel.implicitWidth + 52
+                    width: Math.min(library.width - 240, listLabel.implicitWidth + 52)
                     height: 56
-                    onActiveFocusChanged: if (activeFocus) { library.zone = "lists"; library.listAt = index }
+                    onActiveFocusChanged: if (activeFocus) { library.zone = "lists"; library.listAt = index; parent.reveal(listStop) }
                     onActivated: { library.category = modelData.value; grid.current = 0 }
                     Rectangle {
                         anchors.fill: parent
@@ -249,6 +255,8 @@ TvStage {
                     }
                     Text {
                         id: listLabel
+                        width: Math.min(implicitWidth, parent.width - 52)
+                        elide: Text.ElideRight
                         anchors.centerIn: parent
                         textFormat: Text.StyledText
                         text: listStop.modelData.label + "&nbsp;&nbsp;<font color='" + (listStop.on ? "#52525b" : "#6c6c75") + "'>" + library.countOf(listStop.modelData.value) + "</font>"

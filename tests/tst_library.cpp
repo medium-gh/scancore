@@ -10,16 +10,20 @@
 #include "core/ListOrder.h"
 #include "core/Migration.h"
 #include "core/Proto.h"
+#include "core/Profiles.h"
 #include "sources/local/Local.h"
+#include "sources/local/ComicExport.h"
 #include "sources/local/LocalSources.h"
 #include "sources/local/MihonLayout.h"
 #include "core/ThemeLook.h"
 #include "core/UpdateRules.h"
 
 #include <QBuffer>
+#include <QRandomGenerator>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
+#include <QStandardPaths>
 #include <QThread>
 #include <QtCore/private/qzipwriter_p.h>
 #include <QtTest>
@@ -52,6 +56,82 @@ private slots:
     void initTestCase() {
         QVERIFY(m_dir.isValid());
         Database::open(m_dir.filePath(QStringLiteral("library.db")));
+    }
+
+    void profileIsolation() {
+        QTemporaryDir scratch;
+        QVERIFY(scratch.isValid());
+        profiles::load(scratch.path());
+        const auto child = profiles::add("Test", {});
+        QVERIFY(!child.isEmpty());
+        profiles::setMaturity(child, profiles::Kids);
+        QCOMPARE(profiles::maturity(child), int(profiles::Kids));
+        QVERIFY(profiles::databasePath(child) != profiles::databasePath());
+        QVERIFY(profiles::cookiesPath(child) != profiles::cookiesPath());
+        const auto pin = QString::number(QRandomGenerator::global()->bounded(1000, 10000));
+        QVERIFY(profiles::setPin(child, pin));
+        QVERIFY(profiles::locked(child));
+        QVERIFY(!profiles::checkPin(child, QString()));
+        QVERIFY(profiles::checkPin(child, pin));
+        QVERIFY(profiles::remove(child));
+    }
+
+    void restrictedSync() {
+        const QVariantMap unknown{{"title", "Book"}};
+        const QVariantMap mature{{"extra", QVariantMap{{"isAdult", true}}}};
+        const QVariantMap thriller{{"genres", "Drama, Thriller"}, {"isAdult", false}};
+        for (int level : {profiles::NoAdult, profiles::Kids}) {
+            QVERIFY(!profiles::allowsSeries(unknown, level, true));
+            QVERIFY(!profiles::allowsSeries(mature, level));
+            QVERIFY(!profiles::allowsSeries({{"genres", "Drama, Adult"}, {"isAdult", false}}, level, true));
+            QVERIFY(!profiles::allowsSeries({{"extra", R"({"isAdult":true})"}}, level));
+            QVERIFY(!profiles::allowsSeries({{"nsfw", true}}, level, true));
+            QVERIFY(profiles::allowsSeries({{"isAdult", false}}, level, true));
+        }
+        QVERIFY(!profiles::allowsSeries(thriller, profiles::Kids, true));
+        QVERIFY(profiles::allowsSeries(thriller, profiles::NoAdult, true));
+        QVERIFY(profiles::allowsSeries(unknown, profiles::All, true));
+    }
+
+    void comicDownloadFolder() {
+        QTemporaryDir scratch;
+        QVERIFY(scratch.isValid());
+        QStandardPaths::setTestModeEnabled(true);
+        QCOMPARE(local::comicFolderName(" ../A:B*?<>|. "), QString(".. A B"));
+        QCOMPARE(local::comicFolderName(".."), QString("Comic"));
+        QCOMPARE(local::comicFolderName("CON"), QString("_CON"));
+        QCOMPARE(local::chapterName("1", ""), QString("Chapter 001"));
+        QCOMPARE(local::chapterName("", "Ch. 12.5 - Part 2"), QString("Chapter 012.5"));
+        QCOMPARE(local::chapterName("1000", ""), QString("Chapter 1000"));
+        const QStringList files{scratch.filePath("a.jpg"), scratch.filePath("b.png")};
+        for (const auto &path : files) {
+            QFile f(path);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            QVERIFY(f.write(path.toUtf8()) > 0);
+        }
+        const auto save = [&](bool images) {
+            return local::exportComic(scratch.path(), "Title?", local::chapterName("12.5", ""), files, images);
+        };
+        const auto archive = save(false);
+        const auto path = archive.value("cbz").toString();
+        QCOMPARE(path, scratch.filePath("SCANCORE/Title/Chapter 012.5.cbz"));
+        QCOMPARE(local::zipEntries(path), QStringList({"001.jpg", "002.png"}));
+        QCOMPARE(local::zipEntry(path, "002.png"), files.last().toUtf8());
+        QCOMPARE(local::comicPages(archive).size(), 2);
+        const auto other = save(false);
+        QVERIFY(other != archive);
+        QVERIFY(local::removeComic(other));
+        QVERIFY(QFileInfo::exists(path));
+        const auto images = save(true);
+        QCOMPARE(local::comicPages(images).size(), 2);
+        const auto first = scratch.filePath("SCANCORE/Title/Chapter 012.5/001.jpg");
+        QVERIFY(QFileInfo::exists(first));
+        QVERIFY(QFile::copy(first, first + ".mine"));
+        QVERIFY(local::removeComic(images));
+        QVERIFY(!QFileInfo::exists(first));
+        QVERIFY(QFileInfo::exists(first + ".mine"));
+        QVERIFY(local::removeComic(archive));
+        QVERIFY(!QFileInfo::exists(path));
     }
 
     void libraryCooldown() {

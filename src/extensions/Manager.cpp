@@ -5,6 +5,7 @@
 #include "Index.h"
 #include "Runtime.h"
 #include "core/Database.h"
+#include "core/Profiles.h"
 #include "core/Http.h"
 #include "core/Parallel.h"
 #include "core/Text.h"
@@ -1316,7 +1317,10 @@ QList<SourceEntry> Manager::sources(std::optional<Kind> kind) {
         // Registry rebuilds need only installed metadata. Avoid walking
         // every repository for update candidates on the UI thread.
         QList<Installed> all;
+        const bool restricted = profiles::maturity() != profiles::All;
         for (const auto &installed : s.installed) {
+            if (restricted && installed.package.warning == ContentWarning::Nsfw)
+                continue;
             if (kind && installed.package.kind != *kind)
                 continue;
             all.append(installed);

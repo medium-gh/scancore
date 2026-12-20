@@ -19,6 +19,43 @@ SettingsPane {
         task.failed.connect((error) => Router.toast(error, "error"))
     }
 
+    FolderDialog {
+        id: comicFolder
+        onAccepted: App.setSetting("comicDownloadFolder", App.localPath(selectedFolder))
+    }
+    SettingsGroup {
+        visible: Qt.platform.os !== "ios" && Downloads.hasFolderPicker()
+        title: qsTr("Comic downloads")
+        readonly property string folder: App.settings.comicDownloadFolder || ""
+        id: comics
+        SettingRow {
+            title: qsTr("Download folder")
+            description: !comics.folder ? qsTr("App storage") : Qt.platform.os === "android"
+                ? decodeURIComponent(comics.folder.split("/").pop()) : comics.folder
+            Row {
+                spacing: 6
+                ScButton {
+                    visible: !!comics.folder
+                    text: qsTr("Reset")
+                    onClicked: App.setSetting("comicDownloadFolder", "")
+                }
+                ScButton {
+                    text: qsTr("Choose")
+                    onClicked: Qt.platform.os === "android" ? Downloads.pickFolder() : comicFolder.open()
+                }
+            }
+        }
+        SettingRow {
+            visible: !!comics.folder
+            title: qsTr("Format")
+            Select {
+                model: [{ value: "cbz", label: "CBZ" }, { value: "images", label: qsTr("Images") }]
+                value: App.settings.comicDownloadFormat || "cbz"
+                onPicked: v => App.setSetting("comicDownloadFormat", v)
+            }
+        }
+    }
+
     SettingsGroup {
         title: qsTr("On this device")
         SettingRow {

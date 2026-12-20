@@ -17,10 +17,11 @@ import Scancore
 Rectangle {
     id: root
     property int step: Math.max(0, Math.min(steps - 1, App.startAction.onboardingStep || 0))
-    readonly property var stepKeys: ["welcome", "look", "library", "account", "ready"]
-    readonly property var stepNames: [qsTr("Welcome"), qsTr("Look"), qsTr("Library"), qsTr("Account"), qsTr("Ready")]
+    readonly property var stepKeys: App.tv ? ["welcome", "library", "account", "ready"] : ["welcome", "look", "library", "account", "ready"]
+    readonly property var stepNames: App.tv ? [qsTr("Welcome"), qsTr("Library"), qsTr("Account"), qsTr("Ready")]
+                                            : [qsTr("Welcome"), qsTr("Look"), qsTr("Library"), qsTr("Account"), qsTr("Ready")]
     readonly property int steps: stepKeys.length
-    readonly property int accountStep: 3
+    readonly property int accountStep: stepKeys.indexOf("account")
     readonly property string key: stepKeys[step]
     signal finished()
 

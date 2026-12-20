@@ -17,7 +17,10 @@ FocusScope {
     property string phase: "opening"
     property string section: "home"
     property var visited: ({ home: true })
-    readonly property Item sectionItem: sectionItemFor(section)
+    // An asynchronous Repeater can report its full count before itemAt()
+    // has a Loader. Publish each section when its page is actually ready.
+    property var sectionPages: ({})
+    readonly property Item sectionItem: sectionPages[section] || null
     readonly property Item page: stack.depth > 0 ? stack.currentItem : sectionItem
     readonly property bool onSection: stack.depth === 0
 
@@ -47,14 +50,6 @@ FocusScope {
         return ""
     }
     readonly property var sectionKeys: ["home", "comics", "novels", "anime", "music", "library", "search", "settings"]
-    function sectionItemFor(key) {
-        for (let i = 0; i < sections.count; ++i) {
-            const l = sections.itemAt(i)
-            if (l && l.key === key) return l.item
-        }
-        return null
-    }
-
     function goSection(name) {
         if (name === "notifications") return
         if (sectionKeys.indexOf(name) < 0) name = name === "history" || name === "downloads" ? "library" : "home"
@@ -68,6 +63,7 @@ FocusScope {
         v[name] = true
         visited = v
         section = name
+        if (App.profiling) App.profilePlace(name)
         Router.section = name
         Qt.callLater(() => {
             const it = sectionItem
@@ -76,6 +72,18 @@ FocusScope {
         })
     }
 
+    // Load the two heavier pages in the background, without creating a
+    // player or requesting any title until one is selected.
+    property var detailsComponent
+    property var playerComponent
+    Timer {
+        interval: 900
+        running: tv.phase === "app" && !tv.detailsComponent
+        onTriggered: {
+            tv.detailsComponent = Qt.createComponent(Qt.resolvedUrl("TvDetails.qml"), Component.Asynchronous, tv)
+            tv.playerComponent = Qt.createComponent(Qt.resolvedUrl("../pages/WatchPage.qml"), Component.Asynchronous, tv)
+        }
+    }
     // A page opened from anywhere (Router): the TV's own where there is one.
     function push(path, props) {
         props = props || {}
@@ -95,7 +103,9 @@ FocusScope {
             p = { path: path, props: props }
         }
         p.tv = tv
-        stack.push(Qt.resolvedUrl(url), p)
+        const ready = url === "TvDetails.qml" && detailsComponent?.status === Component.Ready
+        if (App.profiling) App.profilePlace(path)
+        stack.push(ready ? detailsComponent : Qt.resolvedUrl(url), p)
     }
 
     // Back (the remote's, Escape): the page's own steps first, then the
@@ -126,13 +136,9 @@ FocusScope {
             Qt.callLater(focusPage)
             return true
         }
-        if (!topBar.engaged && topBar.shown !== false) {
-            if (it && typeof it.toTop === "function") it.toTop()
-            topBar.enterBar(section)
-            return true
-        }
         if (!topBar.engaged) {
-            topBar.enterBar(section)
+            if (it && typeof it.toTop === "function") it.toTop()
+            toBar()
             return true
         }
         if (section !== "home") {
@@ -190,11 +196,13 @@ FocusScope {
     }
 
     // --------------------------------------------------------------- start
-    function startApp() {
+    function startApp(fromOpening) {
         phase = "app"
         topBar.shown = true
         const it = sectionItem
-        if (it && typeof it.enterFromStart === "function") it.enterFromStart()
+        // The opening already started Home as the logo moved into place.
+        // Only coming from the profile picker needs a fresh entrance.
+        if (!fromOpening && it && typeof it.enterFromStart === "function") it.enterFromStart()
         Qt.callLater(focusPage)
     }
     function picked(profile) {
@@ -282,16 +290,21 @@ FocusScope {
                     active: tv.visited[key] === true
                     visible: current
                     focus: current && stack.depth === 0
-                    asynchronous: key !== "home"
+                    asynchronous: true
                     source: tv.sectionPath(key) ? Qt.resolvedUrl(tv.sectionPath(key).replace("tv/", "")) : Qt.resolvedUrl("TvClassic.qml")
                     onLoaded: {
                         if (!item) return
+                        // Keep Home hidden under the fading cover until onEntering.
+                        if (key === "home" && tv.phase === "opening" && !opening.enteredSent) item.enterT = 0
                         if (item.tv !== undefined) item.tv = tv
                         if (item.section !== undefined) item.section = key
                         if (!tv.sectionPath(key)) {
                             item.topInset = 168
                             item.path = key === "music" ? "pages/MusicPage.qml" : "pages/HomePage.qml"
                         }
+                        const pages = Object.assign({}, tv.sectionPages)
+                        pages[key] = item
+                        tv.sectionPages = pages
                         if (current && tv.phase === "app") Qt.callLater(tv.focusPage)
                         // Loaded after goSection looked: the bar as this page wants it.
                         if (current && tv.phase === "app" && stack.depth === 0) topBar.shown = item.wantsBar !== false
@@ -326,7 +339,10 @@ FocusScope {
                 }
             }
             onCurrentItemChanged: if (currentItem) Qt.callLater(tv.focusPage)
-            onDepthChanged: topBar.shown = depth === 0 && (!tv.sectionItem || tv.sectionItem.wantsBar !== false)
+            onDepthChanged: {
+                topBar.shown = depth === 0 && (!tv.sectionItem || tv.sectionItem.wantsBar !== false)
+                if (App.profiling && depth === 0) App.profilePlace(tv.section)
+            }
         }
 
         TvTopBar {
@@ -462,7 +478,7 @@ FocusScope {
                 if (tv.needPicker) {
                     tv.phase = "profiles"
                     tv.picker().showLockup = true
-                } else tv.startApp()
+                } else tv.startApp(true)
             }
             Timer {
                 id: readyTimer

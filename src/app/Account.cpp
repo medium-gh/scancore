@@ -1,4 +1,5 @@
 #include "Account.h"
+#include "SignInQr.h"
 
 #include "Activity.h"
 #include "App.h"
@@ -8,6 +9,7 @@
 #include "Sync.h"
 #include "core/Cookies.h"
 #include "core/Migration.h"
+#include "core/Profiles.h"
 #include "core/Database.h"
 #include "sources/comics/Registry.h"
 #include "sources/novels/Registry.h"
@@ -373,6 +375,7 @@ int pullAnimeProgress() {
             continue;
         if (!Database::scalar(QStringLiteral("SELECT 1 FROM series WHERE id = ?"), {id}).isValid()) {
             const auto anime = latest.value("anime").toObject();
+            if (!profiles::allowsSeries(anime.toVariantMap(), profiles::maturity(), true)) continue;
             const auto cover = anime.value("coverImage").toObject();
             Library::upsertSeries({{"id", id},
                                    {"media", "anime"},
@@ -620,7 +623,7 @@ Task *Account::sendSignupCode(const QString &email, const QString &username) {
 }
 
 Task *Account::signInWithBrowser() {
-    auto *task = Task::run([]() -> QVariant {
+    auto *task = Task::run([tv = App::instance()->tv()]() -> QVariant {
         // A secret only this app knows; the site keeps its hash, and answers
         // with the session only to whoever holds the secret.
         QByteArray random(32, Qt::Uninitialized);
@@ -630,7 +633,11 @@ Task *Account::signInWithBrowser() {
         const auto hash = QCryptographicHash::hash(secret.toLatin1(), QCryptographicHash::Sha256).toHex();
         const auto started = postAuth(QStringLiteral("/api/auth/app-sign-in"), {{"secretHash", QString::fromLatin1(hash)}});
         const auto id = started.value("id").toString();
-        Task::report(QVariantMap{{"code", started.value("code").toString()}, {"url", started.value("url").toString()}});
+        const auto url = started.value("url").toString();
+        const auto code = started.value("code").toString();
+        if (id.isEmpty() || url.isEmpty() || code.isEmpty())
+            throw Error(QObject::tr("Sign in didn't work. Try again."));
+        Task::report(QVariantMap{{"code", code}, {"url", url}, {"qr", tv ? signInQr(url) : QString()}});
         const auto interval = std::clamp(started.value("interval").toInt(2), 1, 10) * 1000;
         const auto deadline = QDateTime::currentMSecsSinceEpoch() + std::clamp(started.value("expiresIn").toInt(600), 60, 1800) * 1000LL;
         const auto body = QJsonDocument(QJsonObject{{"id", id}, {"secret", secret}}).toJson(QJsonDocument::Compact);
@@ -983,6 +990,8 @@ QVariantMap Account::importAll(const QJsonObject &session) {
                 continue;
             }
             if (!Library::instance()->isSaved(id)) {
+                const auto remote = entry.value("series").toObject().toVariantMap();
+                if (!profiles::allowsSeries(remote, profiles::maturity(), true)) continue;
                 Library::upsertSeries(series);
                 Database::exec(QStringLiteral("INSERT OR IGNORE INTO library(series_id, category, added_at, changed_at) "
                                               "VALUES(?, ?, ?, ?)"),
@@ -1073,7 +1082,7 @@ QVariantMap Account::importAll(const QJsonObject &session) {
         const auto url = comic.value("url").toString();
         const auto chapterUrl = chapter.value("episode_url").toString();
         auto source = comics::Registry::forUrl(url);
-        if (!source || chapterUrl.isEmpty())
+        if (!source || chapterUrl.isEmpty() || !profiles::allowsSeries(comic.toVariantMap(), profiles::maturity(), true))
             continue;
         const auto id = Library::idFor(QStringLiteral("comic"), source->key(), url);
         const auto updated = qint64(entry.value("updatedAt").toDouble() / 1000);

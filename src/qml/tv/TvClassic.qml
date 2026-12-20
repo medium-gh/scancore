@@ -15,6 +15,14 @@ FocusScope {
     // Room kept at the top (the TV's bar over a section), in canvas pixels.
     property real topInset: 0
     readonly property alias stack: pages
+    readonly property Item remoteBoundary: pages.currentItem
+    Keys.onPressed: event => {
+        const dirs = { [Qt.Key_Left]: "left", [Qt.Key_Right]: "right", [Qt.Key_Up]: "up", [Qt.Key_Down]: "down" }
+        const dir = dirs[event.key]
+        if (!dir || !Router.shell || !pages.currentItem) return
+        if (!Router.shell.moveFocus(dir, pages.currentItem) && dir === "up" && topInset && tv) tv.toBar()
+        event.accepted = true
+    }
 
     Rectangle {
         anchors.fill: parent

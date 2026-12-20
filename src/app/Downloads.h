@@ -57,6 +57,8 @@ public:
     Q_INVOKABLE void retryFailed();
     Q_INVOKABLE void clearFinished();
     Q_INVOKABLE QString folder() const;
+    Q_INVOKABLE bool hasFolderPicker() const;
+    Q_INVOKABLE void pickFolder();
     // The novel's downloaded chapters as an EPUB for e-readers: in the
     // computer's Downloads folder ({path}), or on Android shared through the
     // share sheet ({shared: true}). Fails when nothing is downloaded.
@@ -91,6 +93,7 @@ public:
     static QString unitFolder(const QString &seriesId, const QString &unitKey);
 
 signals:
+    void storageNotice(const QString &message);
     void policyChanged();
     void changed();
     void finished(const QString &title);

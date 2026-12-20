@@ -194,11 +194,16 @@ Column {
             form.browserCode = partial.code
             form.browserUrl = partial.url
             form.go("browser")
-            App.openUrl(partial.url)
+            if (App.tv) {
+                phone.image = partial.qr || ""
+                phone.open()
+            } else App.openUrl(partial.url)
         })
         task.finished.connect(() => form.done())
         task.failed.connect((message) => {
+            if (phone.visible) phone.close()
             if (form.mode === "browser") form.go(back)
+            if (App.tv && google.visible) Qt.callLater(() => google.forceActiveFocus())
             if (message !== "Cancelled") form.error = message
         })
     }
@@ -271,7 +276,7 @@ Column {
     // ------------------------------------------------------------ recovery header
 
     Reveal {
-        open: form.recovering
+        open: form.recovering && !(App.tv && form.mode === "browser")
         Column {
             width: parent.width
             spacing: 10
@@ -350,6 +355,7 @@ Column {
             width: parent.width
             spacing: 14
             ScButton {
+                id: google
                 width: parent.width
                 implicitHeight: 44
                 variant: "secondary"
@@ -466,9 +472,67 @@ Column {
         }
     }
 
+    Popup {
+        id: phone
+        property string image: ""
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        focus: true
+        width: Math.min(600, (parent?.width || 640) - 40)
+        padding: 20
+        onOpened: cancelPhone.forceActiveFocus()
+        onClosed: {
+            if (form.mode === "browser" && form.busy) form.task.cancel()
+            image = ""
+        }
+        background: Rectangle { color: Theme.surface; radius: Theme.radiusLg }
+        contentItem: Column {
+            spacing: 12
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Scan, match the letters and sign in on your phone.")
+                color: Theme.text
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textMd
+            }
+            Image {
+                anchors.horizontalCenter: parent.horizontalCenter
+                source: phone.image
+                cache: false
+                smooth: false
+                visible: source != ""
+                width: Math.min(315, Math.floor(((phone.parent?.height || 540) - 230) / 45) * 45)
+                height: width
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: form.browserCode
+                color: Theme.text
+                font.pixelSize: 28
+                font.letterSpacing: 8
+            }
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WrapAnywhere
+                textFormat: Text.PlainText
+                text: form.browserUrl
+                color: Theme.textMuted
+                font.pixelSize: Theme.textSm
+            }
+            ScButton {
+                id: cancelPhone
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Cancel")
+                onClicked: phone.close()
+            }
+        }
+    }
+
     // Waiting for the browser: its letters, and a way out.
     Reveal {
-        open: form.mode === "browser"
+        open: !App.tv && form.mode === "browser"
         gap: 18
         Column {
             width: parent.width

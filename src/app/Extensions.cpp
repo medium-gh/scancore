@@ -10,6 +10,7 @@
 #include "extensions/Manager.h"
 #include "extensions/ProcessHost.h"
 #include "core/Database.h"
+#include "core/Profiles.h"
 #include "core/Parallel.h"
 #include "core/Text.h"
 #include "extensions/Runtime.h"
@@ -601,6 +602,8 @@ QVariantList Extensions::installedRows(const QString &kind, bool brief, const QS
                 pinnedExtensions.insert(it.key());
     const auto idOf = [](const ext::Installed &i) { return ext::kindName(i.package.kind) + QLatin1Char(':') + i.package.pkg; };
     auto list = ext::Manager::installed(kindOf(kind));
+    if (profiles::maturity() != profiles::All)
+        list.removeIf([](const ext::Installed &i) { return i.package.warning == ext::ContentWarning::Nsfw; });
     std::sort(list.begin(), list.end(), [&](const ext::Installed &a, const ext::Installed &b) {
         // Updates and extensions waiting for trust first, then pinned ones.
         const bool aNeeds = a.update || !a.trusted, bNeeds = b.update || !b.trusted;

@@ -23,6 +23,7 @@ TvStage {
     signal done()
 
     function open(p) {
+        field.visible = false
         profile = p || null
         name = p ? p.name : ""
         colorIndex = Math.max(0, colors.indexOf(p ? p.color : colors[Profiles.list.length % colors.length]))
@@ -58,6 +59,7 @@ TvStage {
 
     // Back: the sheet or the PIN first.
     function back() {
+        if (field.visible) { field.visible = false; nameRow.forceActiveFocus(); return true }
         if (confirm.visible) { confirm.close(); return true }
         if (pinLoader.active) { pinLoader.active = false; lockRow.forceActiveFocus(); return true }
         return false
@@ -67,6 +69,7 @@ TvStage {
         field.visible = true
         field.forceActiveFocus()
         field.selectAll()
+        Router.shell.showTvKeyboard()
     }
     function choosePin() {
         pinLoader.active = true
@@ -151,6 +154,7 @@ TvStage {
             label: qsTr("Profile")
             TvRow {
                 id: nameRow
+                editing: field.activeFocus
                 width: parent.width
                 label: qsTr("Name")
                 icon: "user"

@@ -6,6 +6,8 @@ import Scancore
 // Select; colours and segmented choices step with Left and Right.
 TvControl {
     id: row
+    property bool editing: false
+    readonly property bool highlighted: focused || editing
     property string label
     property string sub
     property string icon
@@ -27,8 +29,8 @@ TvControl {
     signal stepped(int delta)
 
     implicitHeight: person ? 100 : 88
-    readonly property color ink: focused ? Tv.focusInk : danger ? Tv.danger : Tv.text
-    readonly property color soft: focused ? Qt.rgba(Tv.focusInk.r, Tv.focusInk.g, Tv.focusInk.b, 0.62) : Tv.textMuted
+    readonly property color ink: highlighted ? Tv.focusInk : danger ? Tv.danger : Tv.text
+    readonly property color soft: highlighted ? Qt.rgba(Tv.focusInk.r, Tv.focusInk.g, Tv.focusInk.b, 0.62) : Tv.textMuted
 
     keys: (event) => {
         if (kind !== "swatches" && kind !== "segmented") return false
@@ -43,7 +45,7 @@ TvControl {
     Rectangle {
         anchors.fill: parent
         radius: 18
-        color: row.focused ? Tv.focus : "transparent"
+        color: row.highlighted ? Tv.focus : "transparent"
         scale: row.pressedNow ? 0.985 : 1
         Behavior on color { ColorAnimation { duration: Tv.quick } }
         Behavior on scale { NumberAnimation { duration: Tv.ms(120) } }
@@ -65,12 +67,12 @@ TvControl {
             width: 52
             height: 52
             radius: 26
-            color: row.focused ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(row.tint.r, row.tint.g, row.tint.b, 0.16)
+            color: row.highlighted ? Qt.rgba(0, 0, 0, 0.08) : Qt.rgba(row.tint.r, row.tint.g, row.tint.b, 0.16)
             Icon {
                 anchors.centerIn: parent
                 name: row.icon
                 size: 26
-                color: row.focused ? Tv.focusInk : row.tint
+                color: row.highlighted ? Tv.focusInk : row.tint
             }
         }
         Column {
@@ -108,7 +110,7 @@ TvControl {
             radius: 20
             color: "transparent"
             border.width: 1.5
-            border.color: row.focused ? Qt.rgba(Tv.focusInk.r, Tv.focusInk.g, Tv.focusInk.b, 0.35) : Tv.borderStrong
+            border.color: row.highlighted ? Qt.rgba(Tv.focusInk.r, Tv.focusInk.g, Tv.focusInk.b, 0.35) : Tv.borderStrong
             Text {
                 id: chipText
                 anchors.centerIn: parent
@@ -160,7 +162,7 @@ TvControl {
                     height: 40
                     radius: 20
                     color: modelData
-                    scale: on && row.focused ? 1.12 : 1
+                    scale: on && row.highlighted ? 1.12 : 1
                     Behavior on scale { NumberAnimation { duration: Tv.quick; easing.type: Easing.OutBack } }
                     Rectangle {
                         anchors.fill: parent
@@ -168,7 +170,7 @@ TvControl {
                         radius: 27
                         color: "transparent"
                         border.width: 3
-                        border.color: row.focused ? Tv.focusInk : Tv.text
+                        border.color: row.highlighted ? Tv.focusInk : Tv.text
                         visible: parent.on
                     }
                 }
@@ -184,7 +186,7 @@ TvControl {
             radius: 29
             color: "transparent"
             border.width: 1.5
-            border.color: row.focused ? Qt.rgba(Tv.focusInk.r, Tv.focusInk.g, Tv.focusInk.b, 0.25) : Tv.border
+            border.color: row.highlighted ? Qt.rgba(Tv.focusInk.r, Tv.focusInk.g, Tv.focusInk.b, 0.25) : Tv.border
             Rectangle {
                 // The chosen one, sliding between them.
                 readonly property Item at: segRepeater.count > row.choice ? segRepeater.itemAt(row.choice) : null
@@ -193,7 +195,7 @@ TvControl {
                 width: at ? at.width : 0
                 height: 48
                 radius: 24
-                color: row.focused ? Tv.focusInk : Tv.text
+                color: row.highlighted ? Tv.focusInk : Tv.text
                 Behavior on x { NumberAnimation { duration: Tv.move; easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
                 Behavior on width { NumberAnimation { duration: Tv.move; easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
             }
@@ -214,7 +216,7 @@ TvControl {
                             id: segLabel
                             anchors.centerIn: parent
                             text: parent.modelData
-                            color: parent.index === row.choice ? (row.focused ? Tv.focus : Tv.bg) : row.soft
+                            color: parent.index === row.choice ? (row.highlighted ? Tv.focus : Tv.bg) : row.soft
                             font.family: Tv.sans
                             font.pixelSize: 21
                             font.weight: Font.DemiBold
@@ -233,7 +235,7 @@ TvControl {
             width: 76
             height: 44
             radius: 22
-            color: row.checked ? (row.focused ? Tv.focusInk : Tv.text) : (row.focused ? Qt.rgba(Tv.focusInk.r, Tv.focusInk.g, Tv.focusInk.b, 0.22) : Tv.borderStrong)
+            color: row.checked ? (row.highlighted ? Tv.focusInk : Tv.text) : (row.highlighted ? Qt.rgba(Tv.focusInk.r, Tv.focusInk.g, Tv.focusInk.b, 0.22) : Tv.borderStrong)
             Behavior on color { ColorAnimation { duration: Tv.quick } }
             Rectangle {
                 y: 5
@@ -241,7 +243,7 @@ TvControl {
                 width: 34
                 height: 34
                 radius: 17
-                color: row.checked ? (row.focused ? Tv.focus : Tv.bg) : (row.focused ? Tv.focusInk : Tv.textMuted)
+                color: row.checked ? (row.highlighted ? Tv.focus : Tv.bg) : (row.highlighted ? Tv.focusInk : Tv.textMuted)
                 Behavior on x { NumberAnimation { duration: Tv.move; easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
             }
         }

@@ -49,6 +49,7 @@ add_library(scancore_core STATIC
     sources/local/AudioTags.cpp
     sources/local/Ebooks.cpp
     sources/local/Local.cpp
+    sources/local/ComicExport.cpp
     sources/local/LocalComics.cpp
     sources/local/LocalNovels.cpp
     sources/local/MihonLayout.cpp

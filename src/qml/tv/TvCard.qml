@@ -38,7 +38,7 @@ Item {
                 width: Math.round(parent.height * 2 / 3)
                 height: parent.height
                 radius: 16
-                source: card.item.poster || ""
+                source: parent.visible ? (card.item.poster || "") : ""
                 referer: card.item.referer || ""
                 title: card.item.title || ""
                 pixelScale: Tv.unit

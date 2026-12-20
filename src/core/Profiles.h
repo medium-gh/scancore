@@ -40,6 +40,9 @@ void setLook(const QString &id, const QString &avatar);
 void setMaturity(const QString &id, int maturity);
 // The active profile's when id is empty.
 int maturity(const QString &id = {});
+// Remote data can arrive without a rating. Do not introduce unclassified
+// titles into a restricted profile.
+bool allowsSeries(const QVariantMap &series, int level, bool incoming = false);
 // A four-digit PIN asked before opening a profile; empty removes it.
 bool setPin(const QString &id, const QString &pin);
 bool locked(const QString &id);

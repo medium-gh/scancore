@@ -14,6 +14,11 @@
 #include "extensions/Host.h"
 #include "sources/comics/Registry.h"
 #include "sources/local/Local.h"
+#include "sources/local/ComicExport.h"
+#include "core/Profiles.h"
+#ifdef Q_OS_ANDROID
+#include <QtCore/private/qandroidextras_p.h>
+#endif
 #include "sources/local/MihonLayout.h"
 
 #include <QCoreApplication>
@@ -173,12 +178,51 @@ void writeJson(const QString &path, const QJsonDocument &doc) {
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly))
         throw Error(QStringLiteral("Could not write to the downloads folder."));
-    file.write(doc.toJson(QJsonDocument::Compact));
-    if (!file.commit())
+    const auto bytes = doc.toJson(QJsonDocument::Compact);
+    if (file.write(bytes) != bytes.size() || !file.commit())
         throw Error(QStringLiteral("Could not write to the downloads folder."));
 }
 
 } // namespace
+
+static QJsonObject comicRecord(const QString &folder) {
+    QFile index(folder + QStringLiteral("/index.json"));
+    if (!index.open(QIODevice::ReadOnly)) return {};
+    return QJsonDocument::fromJson(index.readAll()).object().value("export").toObject();
+}
+
+#ifdef Q_OS_ANDROID
+static QJniObject downloadPicker() {
+    return QJniObject::callStaticObjectMethod("com/mediumdev/scancore/Folders", "downloadPicker",
+        "(Landroid/content/Context;)Landroid/content/Intent;", QNativeInterface::QAndroidApplication::context().object());
+}
+#endif
+
+bool Downloads::hasFolderPicker() const {
+#ifdef Q_OS_ANDROID
+    return downloadPicker().isValid();
+#else
+    return true;
+#endif
+}
+
+void Downloads::pickFolder() {
+#ifdef Q_OS_ANDROID
+    const auto intent = downloadPicker();
+    if (!intent.isValid()) return;
+    QtAndroidPrivate::startActivity(intent, 6401, [this](int, int result, const QJniObject &data) {
+        if (result != -1 || !data.isValid()) return;
+        const auto tree = QJniObject::callStaticObjectMethod("com/mediumdev/scancore/Folders", "keepDownloadFolder",
+            "(Landroid/content/Context;Landroid/content/Intent;)Ljava/lang/String;",
+            QNativeInterface::QAndroidApplication::context().object(), data.object());
+        const auto path = tree.isValid() ? tree.toString() : QString();
+        QMetaObject::invokeMethod(this, [this, path] {
+            if (!path.isEmpty()) App::instance()->setSetting("comicDownloadFolder", path);
+            else emit storageNotice(tr("Folder access denied."));
+        }, Qt::QueuedConnection);
+    });
+#endif
+}
 
 static bool suitableNetwork(bool restricted);
 
@@ -227,7 +271,16 @@ int Downloads::pending() const {
 }
 
 QString Downloads::unitFolder(const QString &seriesId, const QString &unitKey) {
-    return QStringLiteral("%1/%2/%3").arg(root(), hashed(seriesId), hashed(unitKey));
+    const auto relative = hashed(seriesId) + '/' + hashed(unitKey);
+    const auto legacy = root() + '/' + relative;
+    const auto profile = profiles::active();
+    if (profile == "default") return legacy;
+    // Keep downloads already recorded in the shared folder. New downloads
+    // need independent indexes even when two profiles pick the same book.
+    if (QDir(legacy).exists() && Database::scalar(
+            "SELECT path FROM downloads WHERE series_id=? AND unit_key=?", {seriesId, unitKey}).toString() == legacy)
+        return legacy;
+    return root() + "/profiles/" + hashed(profile) + '/' + relative;
 }
 
 void Downloads::enqueue(const QVariantMap &series, const QVariantList &units) {
@@ -464,7 +517,39 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                     Database::exec(QStringLiteral("UPDATE downloads SET done = ? WHERE id = ?"), {int(panels.size()) + i, id});
                     QMetaObject::invokeMethod(this, [this] { notify(); });
                 });
-            writeJson(folder + QStringLiteral("/index.json"), QJsonDocument(QJsonObject{{"panels", index}}));
+            const auto destination = Database::pref("setting.comicDownloadFolder").toString();
+            QJsonObject record;
+            QStringList files;
+            if (!destination.isEmpty()) {
+                for (const auto &page : index)
+                    files.append(folder + '/' + page.toObject().value("file").toString());
+                const auto number = Database::scalar("SELECT number FROM units WHERE series_id=? AND unit_key=?", {seriesId, unitKey});
+                try {
+                    if (local::writableFolder(destination))
+                        record = local::exportComic(destination, row.value("series_title").toString(),
+                            local::chapterName(number.toString(), row.value("unit_title").toString()),
+                            files, Database::pref("setting.comicDownloadFormat").toString() == "images");
+                } catch (const Error &e) {
+                    if (e.status() == 499 || local::writableFolder(destination)) throw;
+                }
+                if (record.isEmpty()) QMetaObject::invokeMethod(this, [this, destination] {
+                    auto *app = App::instance();
+                    if (app->settings().value("comicDownloadFolder").toString() != destination) return;
+                    app->setSetting("comicDownloadFolder", QString());
+                    emit storageNotice(tr("Folder unavailable. Using app storage."));
+                });
+            }
+            if (record.isEmpty()) {
+                writeJson(folder + QStringLiteral("/index.json"), QJsonDocument(QJsonObject{{"panels", index}}));
+            } else {
+                try {
+                    writeJson(folder + QStringLiteral("/index.json"), QJsonDocument(QJsonObject{{"export", record}}));
+                } catch (...) {
+                    local::removeComic(record);
+                    throw;
+                }
+                for (const auto &page : files) QFile::remove(page);
+            }
             for (int i = 0; i < panels.size(); ++i)
                 QFile::remove(folder + QStringLiteral("/.page-%1").arg(i));
         } else if (seriesId.startsWith(QLatin1String("anime:"))) {
@@ -556,6 +641,7 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
         m_flags.remove(id);
         // Removed while it ran: what it had written goes too.
         if (m_removing.remove(id)) {
+            local::removeComic(comicRecord(folder));
             QDir(folder).removeRecursively();
             Database::exec(QStringLiteral("DELETE FROM downloads WHERE id = ?"), {id});
         } else if (*flag && !ok) {
@@ -676,8 +762,27 @@ void Downloads::remove(int id) {
             *flag = true;
         return;
     }
-    QDir(unitFolder(row.value(QStringLiteral("series_id")).toString(), row.value(QStringLiteral("unit_key")).toString()))
-        .removeRecursively();
+    const auto folder = unitFolder(row.value("series_id").toString(), row.value("unit_key").toString());
+    const auto record = comicRecord(folder);
+    if (!record.isEmpty()) {
+        if (m_removing.contains(id)) return;
+        m_removing.insert(id);
+        runInBackground([this, id, record, folder] {
+            const bool ok = local::removeComic(record);
+            QMetaObject::invokeMethod(this, [this, id, folder, ok] {
+                m_removing.remove(id);
+                if (!ok) {
+                    emit storageNotice(tr("Could not delete the download. Check folder access."));
+                    return;
+                }
+                QDir(folder).removeRecursively();
+                Database::exec("DELETE FROM downloads WHERE id = ?", {id});
+                notify();
+            });
+        });
+        return;
+    }
+    QDir(folder).removeRecursively();
     Database::exec(QStringLiteral("DELETE FROM downloads WHERE id = ?"), {id});
     notify();
 }
@@ -1001,7 +1106,17 @@ QVariantList Downloads::localPanels(const QString &seriesId, const QString &unit
     if (!file.open(QIODevice::ReadOnly))
         return {};
     QVariantList out;
-    for (const auto &value : QJsonDocument::fromJson(file.readAll()).object().value("panels").toArray()) {
+    const auto index = QJsonDocument::fromJson(file.readAll()).object();
+    if (index.contains("export")) {
+        try {
+            for (const auto &url : local::comicPages(index.value("export").toObject()))
+                out.append(QVariantMap{{"url", url}, {"width", 0}, {"height", 0}});
+        } catch (const Error &) {
+            return {};
+        }
+        return out;
+    }
+    for (const auto &value : index.value("panels").toArray()) {
         const auto p = value.toObject();
         out.append(QVariantMap{{"url", QUrl::fromLocalFile(folder + QLatin1Char('/') + p.value("file").toString()).toString()},
                                {"width", p.value("width").toInt()},

@@ -32,7 +32,7 @@ TvStage {
     // ------------------------------------------------------------ results
     property var tasks: ({})
     property var found: ({})
-    onQueryChanged: { found = ({}); grid.current = 0; debounce.restart() }
+    onQueryChanged: { tasks = ({}); found = ({}); grid.current = 0; debounce.restart() }
     Timer {
         id: debounce
         interval: 450
@@ -56,7 +56,7 @@ TvStage {
                 search.found = f
             }
             if (task.done) done()
-            else task.finished.connect(done)
+            else { task.finished.connect(done); task.failed.connect(done) }
         }
     }
     readonly property bool searching: Object.keys(tasks).some(k => found[k] === undefined)
@@ -174,7 +174,7 @@ TvStage {
             height: 80
             onActiveFocusChanged: if (activeFocus) search.zone = "field"
             // The TV's own keyboard (and its voice search).
-            onActivated: { field.text = search.query; field.forceActiveFocus(); Qt.inputMethod.show() }
+            onActivated: { field.text = search.query; field.forceActiveFocus(); Router.shell.showTvKeyboard() }
             Rectangle {
                 anchors.fill: parent
                 radius: 40
@@ -221,7 +221,7 @@ TvStage {
                 font.family: Tv.sans
                 font.pixelSize: 30
                 inputMethodHints: Qt.ImhNoPredictiveText
-                onTextEdited: search.query = text
+                onTextChanged: if (activeFocus) search.query = text
                 onAccepted: { search.remember(text); search.zone = "kinds"; search.focusIn() }
                 Keys.onEscapePressed: { search.zone = "field"; search.focusIn() }
                 Keys.onBackPressed: { search.zone = "field"; search.focusIn() }

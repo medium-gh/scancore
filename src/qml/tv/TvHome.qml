@@ -54,8 +54,10 @@ TvStage {
     }
     function sourceCard(it, source) {
         const item = Object.assign({ media: "anime", source: source }, it)
+        const genres = it.genres || item.extra?.genres || []
+        const details = Array.isArray(genres) ? genres.slice(0, 2).join(", ") : String(genres)
         return { key: "src:" + source + ":" + (it.url || it.title), title: it.title, poster: it.cover || "", wide: "",
-                 referer: Anime.imageReferer(source), meta: Anime.sourceLabel(source), overview: strip(it.description),
+                 referer: Anime.imageReferer(source), meta: join([Anime.sourceLabel(source), it.year || item.extra?.year, details]), overview: strip(it.description),
                  watchable: true, open: () => Router.openSeries(item, null), play: () => Router.openSeries(item, null) }
     }
     function continueCard(e) {
@@ -175,6 +177,7 @@ TvStage {
         t[row.key] = task
         tasks = t
         const done = () => {
+            if (tasks[row.key] !== task) return
             const d = Object.assign({}, rowData)
             let items = []
             try { items = task.ok ? row.map(task.result) : (rowData[row.key] || {}).items || [] } catch (e) { items = [] }
@@ -182,9 +185,13 @@ TvStage {
             const title = row.titleOf && task.ok ? row.titleOf(task.result) : row.title
             d[row.key] = { items: items, done: true, note: note, title: title }
             rowData = d
+            if (!items.length && zone === "rows" && currentRail && currentRail.key === row.key && home.activeFocus) {
+                if (!shownRows.length && heroItem) zone = "hero"
+                Qt.callLater(focusIn)
+            }
         }
         if (task.done) done()
-        else task.finished.connect(done)
+        else { task.finished.connect(done); task.failed.connect(done) }
     }
     function dataOf(row) { return rowData[row.key] || { items: [], done: false } }
     // Rows near the one in view ask for their titles.
@@ -267,7 +274,7 @@ TvStage {
             zone = "rows"
             if (shownRows.indexOf(rowIndex) < 0 && shownRows.length) rowIndex = shownRows[0]
             const r = railRepeater.itemAt(rowIndex)
-            if (r) r.forceActiveFocus()
+            if (r && r.visible) r.forceActiveFocus()
             else home.forceActiveFocus()
         }
     }

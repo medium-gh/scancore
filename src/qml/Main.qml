@@ -179,6 +179,7 @@ ApplicationWindow {
     }
     Connections {
         target: Downloads
+        function onStorageNotice(message) { shell.toast(message) }
         function onFinished(title) { shell.toast(qsTr("Downloaded ") + title, "success") }
     }
     // A crash last time: the report, to send.
@@ -370,6 +371,10 @@ ApplicationWindow {
         function focusFirst(within) { return spatialFocus.owner.focusFirst(within) }
         function onControl(within) { return spatialFocus.owner.onControl(within) }
         function pressFocus() { return spatialFocus.owner.activate() }
+        function showTvKeyboard() {
+            if (Qt.platform.os === "android") spatialFocus.startTyping()
+            else Qt.inputMethod.show()
+        }
         function isStop(item) { return spatialFocus.owner.isStop(item) }
         function focusEdge(within, bottom) { return spatialFocus.owner.focusEdge(within, bottom) }
         // A page shown in `stack` (PageStack): the focus goes to it unless
@@ -424,7 +429,8 @@ ApplicationWindow {
 
         function openImmersive(path, props) {
             seriesActions.dismiss()
-            immersive.push(Qt.resolvedUrl(path), props)
+            const player = path === "pages/WatchPage.qml" && window.tvShell ? window.tvShell.playerComponent : null
+            immersive.push(player && player.status === Component.Ready ? player : Qt.resolvedUrl(path), props)
             if (App.profiling) App.profilePlace(path)
         }
 
@@ -465,6 +471,7 @@ ApplicationWindow {
         // background, as Back does on an app's first screen. Android does not
         // close an app's last window.
         function systemBack() {
+            if (spatialFocus.typing) { remoteKeys.active = false; return }
             // The welcome: its previous step. On its first step, Back closes
             // it when Settings showed it again, or, on the first run, sends
             // SCANCORE to the background as on any first screen (nothing
@@ -730,6 +737,7 @@ ApplicationWindow {
         // After the welcome: its opening plays once that is done, and it
         // takes no focus from under it.
         active: window.tvUi && !onboarding.active
+        asynchronous: true
         focus: active
         source: "tv/TvShell.qml"
     }
@@ -867,7 +875,10 @@ ApplicationWindow {
             // A TV's remote: back on the control that opened the reader or
             // player when the last one closes (Qt left the focus on it).
             if (depth > 0 && tvDepth === 0) tvOpener = shell.lastControl()
-            if (depth === 0 && tvDepth > 0) tvBack.restart()
+            if (depth === 0 && tvDepth > 0) {
+                tvBack.restart()
+                if (App.profiling && window.tvShell) App.profilePlace(window.tvShell.section)
+            }
             tvDepth = depth
         }
         property int tvDepth: 0
@@ -1017,6 +1028,35 @@ ApplicationWindow {
         startHook: window.tvUi ? () => !!window.tvShell && window.tvShell.takeFocus() : null
         idleRoot: window.tvUi ? window.tvShell : null
         Component.onCompleted: if (App.tv) App.routeTvKeys(window, spatialFocus)
+        readonly property bool typing: !!remoteKeys.item
+        function typeKey(key) { return remoteKeys.item && remoteKeys.item.press(key) }
+        function startTyping() {
+            tryKeyboard.field = window.activeFocusItem
+            Qt.inputMethod.show()
+            tryKeyboard.restart()
+        }
+    }
+    // Some TV keyboards acknowledge show() without displaying an input view.
+    Timer {
+        id: tryKeyboard
+        property Item field
+        interval: 500
+        onTriggered: {
+            if (!field || !field.activeFocus || !field.visible || App.keyboardRect.height > 0) return
+            Qt.inputMethod.hide()
+            remoteKeys.active = true
+        }
+    }
+    Loader {
+        id: remoteKeys
+        active: false
+        parent: Overlay.overlay
+        z: 10000
+        anchors.fill: parent
+        sourceComponent: TvKeyboard {
+            field: tryKeyboard.field
+            onDone: remoteKeys.active = false
+        }
     }
     // A TV opens with the focus on the current section (or the first
     // control).

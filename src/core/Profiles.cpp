@@ -164,6 +164,29 @@ int maturity(const QString &id) {
     return std::clamp(find(id.isEmpty() ? g_active : id).value(QStringLiteral("maturity")).toInt(), 0, 2);
 }
 
+bool allowsSeries(const QVariantMap &series, int level, bool incoming) {
+    if (level == All) return true;
+    auto extra = series.value("extra").toMap();
+    if (extra.isEmpty() && series.value("extra").typeId() == QMetaType::QString)
+        extra = QJsonDocument::fromJson(series.value("extra").toByteArray()).object().toVariantMap();
+    bool classified = false;
+    for (const auto *key : {"isAdult", "adult", "nsfw"}) {
+        for (const auto &flag : {series.value(key), extra.value(key)}) {
+            if (flag.toBool()) return false;
+            if (flag.typeId() == QMetaType::Bool) classified = true;
+        }
+    }
+    if (incoming && !classified) return false;
+    const auto raw = series.value("genres");
+    const auto genres = raw.typeId() == QMetaType::QString ? raw.toString().split(',') : raw.toStringList();
+    for (auto name : genres) {
+        name = name.trimmed().toLower();
+        if (name == "hentai" || name == "adult" || name == "18+" || name == "smut" || name == "erotica") return false;
+        if (level == Kids && (name == "ecchi" || name == "horror" || name == "psychological" || name == "thriller")) return false;
+    }
+    return true;
+}
+
 bool setPin(const QString &id, const QString &pin) {
     if (!pin.isEmpty() && (pin.size() != 4 || !std::all_of(pin.begin(), pin.end(), [](QChar c) { return c.isDigit(); })))
         return false;

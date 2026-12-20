@@ -169,6 +169,7 @@ Item {
         flickDeceleration: Motion.flickDeceleration
         WheelScroll {}
         id: list
+        keyNavigationEnabled: !App.tv
         anchors.fill: parent
         clip: true
         bottomMargin: 40 + GlassScene.clearance

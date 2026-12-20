@@ -11,6 +11,7 @@ TvStage {
     property var tv: null
     property string section: "settings"
     readonly property bool ready: true
+    readonly property Item remoteBoundary: classicPane ? paneLoader.item : null
     readonly property bool wantsBar: false
 
     readonly property var tints: ({ violet: "#a78bfa", sky: "#38bdf8", rose: "#fb7185", indigo: "#818cf8", emerald: "#34d399",
@@ -18,7 +19,8 @@ TvStage {
     readonly property var cats: [
         { group: qsTr("You") },
         { key: "profiles", label: qsTr("Profiles"), icon: "users", tint: "violet" },
-        { key: "account", label: qsTr("Account"), icon: "user", tint: "violet", pane: "AccountSettings.qml" },
+        { key: "account", label: qsTr("Account"), icon: "user", tint: "violet", pane: "ProfileSettings.qml" },
+        { key: "sync", label: qsTr("Sync"), icon: "cloud", tint: "sky", pane: "AccountSettings.qml" },
         { key: "privacy", label: qsTr("Privacy"), icon: "lock", tint: "rose", pane: "PrivacySettings.qml" },
         { group: qsTr("Look and feel") },
         { key: "look", label: qsTr("Look"), icon: "palette", tint: "violet" },
@@ -44,7 +46,7 @@ TvStage {
                                           { value: 1.25, label: qsTr("Large"), sample: 32 }, { value: 1.5, label: qsTr("Huge"), sample: 38 }]
 
     readonly property var groups: {
-        App.dependOn(App.settings, Profiles.list)
+        if (cat !== "profiles") App.dependOn(App.settings)
         switch (cat) {
         case "profiles":
             return [{ label: qsTr("Who watches here"), rows: Profiles.list.map(p => ({
@@ -119,6 +121,7 @@ TvStage {
     function focusIn() {
         if (zone === "pane") {
             if (classicPane) {
+                if (paneLoader.status === Loader.Loading) return
                 if (paneLoader.item && Router.shell && Router.shell.focusFirst(paneLoader.item)) return
                 zone = "nav"
             } else {
@@ -140,7 +143,31 @@ TvStage {
         }
         return null
     }
-    function toTop() { zone = "nav" }
+    function toTop() { zone = "nav"; focusIn() }
+    readonly property bool signedIn: Account.signedIn
+    onSignedInChanged: {
+        if (visible && cat === "account" && zone === "pane" && tv && tv.page === settings)
+            Qt.callLater(focusIn)
+    }
+    function jump() {
+        const i = cats.findIndex(c => c.key && c.key === Router.settingsJump)
+        if (i < 0 || !visible) return
+        Router.settingsJump = ""
+        navAt = i
+        cat = cats[i].key
+        rowAt = 0
+        toTop()
+    }
+    Component.onCompleted: Qt.callLater(jump)
+    onVisibleChanged: if (visible) Qt.callLater(jump)
+    Connections {
+        target: Router
+        function onSettingsJumpChanged() { if (Router.settingsJump) Qt.callLater(settings.jump) }
+    }
+    onGroupsChanged: {
+        if (!classicPane && zone === "pane" && tv?.phase === "app" && tv.page === settings)
+            Qt.callLater(focusIn)
+    }
     function shownAgain() { enter(0); Qt.callLater(focusIn) }
     function enterFromStart() { shownAgain() }
     function back() {
@@ -171,7 +198,13 @@ TvStage {
             // went to Home's covers under these screens.
             const dirs = { [Qt.Key_Left]: "left", [Qt.Key_Right]: "right", [Qt.Key_Up]: "up", [Qt.Key_Down]: "down" }
             const dir = dirs[event.key]
-            if (dir === undefined || !Router.shell || !paneLoader.item) return
+            if (dir === undefined || !Router.shell) return
+            if (!paneLoader.item) {
+                zone = "nav"
+                focusIn()
+                event.accepted = true
+                return
+            }
             if (!Router.shell.moveFocus(dir, paneLoader.item) && dir === "left") { zone = "nav"; focusIn() }
             event.accepted = true
             return
@@ -418,9 +451,14 @@ TvStage {
                     Loader {
                         id: paneLoader
                         width: paneFlick.width
+                        asynchronous: true
                         active: settings.classicPane
                         source: settings.classicPane ? Qt.resolvedUrl("../settings/" + settings.catInfo.pane) : ""
-                        onLoaded: paneFlick.contentY = 0
+                        onLoaded: {
+                            if (item.showHeader !== undefined) item.showHeader = false
+                            paneFlick.contentY = 0
+                            if (settings.visible && settings.zone === "pane") Qt.callLater(settings.focusIn)
+                        }
                     }
                 }
             }
