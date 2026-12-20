@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.6.2" date="2026-12-20">
+      <description>
+        <p>Preview reading progress before jumping, keep your place when playback fails, merge library backups and export illustrated novels.</p>
+      </description>
+    </release>
     <release version="3.6.1" date="2026-12-20">
       <description>
         <p>Adult content filtering on Comick, two-way scrolling and progress in novels, a built-in source browser and single-file anime downloads with FFmpeg.</p>
