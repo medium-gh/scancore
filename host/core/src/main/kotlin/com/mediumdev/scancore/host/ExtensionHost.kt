@@ -62,7 +62,7 @@ interface ExtensionLoader {
         signer: String?,
     ): LoadedExtension
 
-    // Lib versions this host runs: Mihon's (e.g. "1.4", "1.5", "1.6") and
+    // Lib versions this host runs: Mihon's (e.g. "1.4", "1.5", "1.6", "1.7") and
     // Aniyomi's ("14", "16", "17").
     val libs: List<String>
     val animeLibs: List<String>
@@ -179,7 +179,7 @@ class ExtensionHost(
                                 source as Source
                                 put("id", source.id.toString())
                                 put("name", source.name)
-                                put("lang", source.lang)
+                                put("lang", source.lang.ifBlank { source.language })
                                 put("baseUrl", (source as? HttpSource)?.baseUrl)
                                 put("supportsLatest", (source as? CatalogueSource)?.supportsLatest ?: false)
                                 put("configurable", source is ConfigurableSource)
@@ -377,14 +377,16 @@ class ExtensionHost(
             "details" ->
                 checkInWebView(source, { (it as HttpSource).getMangaUrl(manga(source, params.string("url"))) }) {
                     val update = mangaUpdate(source, params.string("url"), details = true, chapters = false)
-                    remember(source, listOf(update.manga))
-                    Codec.details(update.manga, base(source))
+                    val details = update.manga()
+                    remember(source, listOf(details))
+                    Codec.details(details, base(source))
                 }
             "chapters" ->
                 checkInWebView(source, { (it as HttpSource).getMangaUrl(manga(source, params.string("url"))) }) {
                     val update = mangaUpdate(source, params.string("url"), details = false, chapters = true)
-                    for (c in update.chapters) if (c.memo.isNotEmpty()) memos.putChapter(source.id, c.url, c.memo)
-                    Codec.chapters(update.chapters)
+                    val chapters = update.chapters()
+                    for (c in chapters) if (c.memo.isNotEmpty()) memos.putChapter(source.id, c.url, c.memo)
+                    Codec.chapters(chapters, base(source))
                 }
             "pages" -> {
                 val chapter = chapter(source, params.string("url"), params.optString("name"))

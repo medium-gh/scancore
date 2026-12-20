@@ -155,7 +155,7 @@ QString normalizedFingerprint(const QString &fingerprint) {
 
 QStringList supportedLibs(Kind kind) {
     switch (kind) {
-    case Kind::Mihon: return {QStringLiteral("1.4"), QStringLiteral("1.5"), QStringLiteral("1.6")};
+    case Kind::Mihon: return {QStringLiteral("1.4"), QStringLiteral("1.5"), QStringLiteral("1.6"), QStringLiteral("1.7")};
     case Kind::Aniyomi: return {QStringLiteral("14"), QStringLiteral("16"), QStringLiteral("17")};
     case Kind::CloudStream:
     case Kind::Echo: return {QStringLiteral("1")};

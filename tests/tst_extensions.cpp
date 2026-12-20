@@ -358,6 +358,7 @@ private slots:
     }
 
     void libVersions() {
+        QCOMPARE(libSupport(Kind::Mihon, QStringLiteral("1.7")), LibSupport::Supported);
         QCOMPARE(libSupport(Kind::Mihon, QStringLiteral("1.4")), LibSupport::Supported);
         QCOMPARE(libSupport(Kind::Mihon, QStringLiteral("1.9")), LibSupport::TooNew);
         QCOMPARE(libSupport(Kind::Mihon, QStringLiteral("1.2")), LibSupport::TooOld);

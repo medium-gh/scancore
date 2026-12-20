@@ -29,7 +29,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 class ApkLoader(
     private val cacheDir: File,
 ) : ExtensionLoader {
-    override val libs = listOf("1.4", "1.5", "1.6")
+    override val libs = listOf("1.4", "1.5", "1.6", "1.7")
     override val animeLibs = listOf("14", "16", "17")
 
     companion object {

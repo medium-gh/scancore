@@ -68,6 +68,16 @@ class AnimeCalls(
                 remember(source, listOf(updated))
                 AnimeCodec.details(updated, base)
             }
+            "related" -> {
+                val current = anime(source, params)
+                val items = if (source.supportsRelatedAnime) {
+                    source.getRelatedAnimeList(current).flatMap { it.animes }
+                        .filter { it.url.isNotBlank() && it.url != current.url && it.title.isNotBlank() }
+                        .distinctBy { it.url }.take(24)
+                } else emptyList()
+                remember(source, items)
+                AnimeCodec.seasons(items, base)
+            }
             "episodes" -> {
                 val update = source.getAnimeEpisodeUpdate(anime(source, params), emptyList(), fetchDetails = false, fetchEpisodes = true)
                 for (e in update.episodes) if (e.memo.isNotEmpty()) memos.putEpisode(source.id, e.url, e.memo)
