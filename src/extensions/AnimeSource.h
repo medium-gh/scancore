@@ -79,6 +79,7 @@ public:
     QJsonObject details(const QString &url, const QString &title = {}, bool seasons = false);
     // Oldest first, links wrapped; `number` is -1 when the source has none.
     QJsonArray episodes(const QString &url, const QString &title = {});
+    QList<AnimeItem> related(const QString &url, const QString &title, bool seasons);
     QList<AnimeItem> seasons(const QString &url, const QString &title = {});
     QJsonArray hosters(const QString &episodeUrl, const QString &name = {});
     QJsonArray hosterVideos(const QString &hosterId);

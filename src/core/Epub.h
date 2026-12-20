@@ -2,6 +2,7 @@
 
 #include <QByteArray>
 #include <QList>
+#include <QMap>
 #include <QString>
 #include <QVariantList>
 
@@ -22,6 +23,7 @@ struct EpubBook {
     QString language; // BCP 47, "en" when unknown
     QByteArray cover; // JPEG or PNG, or empty
     QList<EpubChapter> chapters;
+    QMap<QString, QByteArray> illustrations; // keyed by original URL
 };
 
 // The book as EPUB bytes. A block's own markup is kept where it is well

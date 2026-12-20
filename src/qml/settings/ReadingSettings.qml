@@ -56,6 +56,11 @@ SettingsPane {
             }
         }
         SettingRow {
+            iconName: "image"
+            title: qsTr("Chapter thumbnails")
+            Toggle { checked: App.settings.chapterThumbnails === true; onToggled: App.setSetting("chapterThumbnails", checked) }
+        }
+        SettingRow {
             iconName: "sun"
             title: qsTr("Keep the screen on while reading")
             Toggle { checked: App.settings.readerKeepAwake !== false; onToggled: App.setSetting("readerKeepAwake", checked) }

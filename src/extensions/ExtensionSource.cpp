@@ -4,6 +4,8 @@
 #include "LineHost.h"
 #include "Manager.h"
 #include "core/Cookies.h"
+#include "core/Database.h"
+#include "core/Profiles.h"
 #include "core/ImageCache.h"
 #include "sources/anime/Registry.h"
 #include "sources/comics/Registry.h"
@@ -90,11 +92,21 @@ QJsonValue ExtensionSource::call(const QString &method, QJsonObject params) {
     }
 }
 
+static bool visibleRating(const QString &rating, bool adult, int maturity) {
+    if (rating.isEmpty() || rating == QLatin1String("Everyone")) return true;
+    if (maturity == profiles::Kids) return false;
+    if (rating == QLatin1String("Teen")) return true;
+    return adult && maturity == profiles::All;
+}
+
 comics::Listing ExtensionSource::listing(const QJsonValue &result) const {
     comics::Listing out;
+    const bool adult = Database::pref(QStringLiteral("setting.showNsfwSources"), false).toBool();
+    const int maturity = profiles::maturity();
     const auto o = result.toObject();
     for (const auto &value : o.value("items").toArray()) {
         const auto item = value.toObject();
+        if (!visibleRating(item.value("rating").toString(), adult, maturity)) continue;
         comics::Summary s;
         s.title = item.value("title").toString().trimmed();
         s.url = wrapUrl(key(), item.value("url").toString());
@@ -132,7 +144,12 @@ QList<comics::Chapter> ExtensionSource::chapters(const QString &seriesUrl) {
         const auto c = (--it)->toObject();
         comics::Chapter ch;
         const double number = c.value("number").toDouble(-1);
-        ch.number = number >= 0 ? text(number) : comics::chapterNumberFrom(c.value("name").toString());
+        ch.number = c.value("label").toString().trimmed();
+        if (ch.number.isEmpty())
+            ch.number = number >= 0 ? text(number) : comics::chapterNumberFrom(c.value("name").toString());
+        const auto thumb = c.value("thumbnail").toString();
+        if (thumb.startsWith(QLatin1String("https://")) || thumb.startsWith(QLatin1String("http://")))
+            ch.thumbnail = thumb;
         ch.title = c.value("name").toString().trimmed();
         if (ch.title.isEmpty())
             ch.title = chapterLabel(ch.number);
@@ -249,6 +266,9 @@ QString ExtensionSource::statusName(int status) {
 
 std::optional<comics::Details> ExtensionSource::details(const QString &seriesUrl) {
     const auto o = call(QStringLiteral("details"), {{"url", unwrap(seriesUrl)}}).toObject();
+    if (!visibleRating(o.value("rating").toString(), Database::pref(QStringLiteral("setting.showNsfwSources"), false).toBool(),
+                       profiles::maturity()))
+        throw Error(QStringLiteral("This title is restricted."));
     comics::Details d;
     d.title = o.value("title").toString();
     d.cover = o.value("cover").toString();

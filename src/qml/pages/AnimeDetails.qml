@@ -25,6 +25,7 @@ Item {
     }
     property var mediaTask: fromSource || anilistId === 0 ? null : Anime.media(anilistId)
     property var episodesTask: fromSource ? Anime.sourceAnime(sourceUrl, summary) : anilistId === 0 ? null : Anime.episodes(anilistId)
+    property var relatedTask: fromSource ? Anime.sourceRelated(sourceUrl, summary) : null
     property var recsTask: fromSource || anilistId === 0 ? null : Anime.recommendations(anilistId)
 
     readonly property var media: fromSource ? (episodesTask && episodesTask.ok ? episodesTask.result.series : summary)
@@ -829,8 +830,8 @@ Item {
 
             Shelf {
                 title: qsTr("Related")
-                items: (page.media.relations || []).map(r => Object.assign({ media: "anime", id: Anime.seriesId(r.anilistId) }, r))
-                subtitleFor: (it) => it.relation + (it.format ? " · " + it.format : "")
+                items: page.fromSource ? (page.relatedTask?.ok ? page.relatedTask.result : []) : (page.media.relations || []).map(r => Object.assign({ media: "anime", id: Anime.seriesId(r.anilistId) }, r))
+                subtitleFor: (it) => page.fromSource ? it.sourceLabel : it.relation + (it.format ? " · " + it.format : "")
                 onOpened: (it, cover) => Router.openSeries(it, cover)
             }
             Shelf {

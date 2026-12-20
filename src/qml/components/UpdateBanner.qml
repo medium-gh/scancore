@@ -11,7 +11,8 @@ Rectangle {
     readonly property bool shown: elsewhere || Updater.state === "ready" || (Updater.state === "available" && !Updater.canInstall)
     property bool dismissed: false
 
-    width: Math.min(parent.width - 32, 420)
+    readonly property bool android: Qt.platform.os === "android"
+    width: Math.min(parent.width - 32, android && Updater.error ? 520 : 420)
     height: content.implicitHeight + 28
     radius: Theme.radiusLg
     color: Theme.surface
@@ -53,10 +54,11 @@ Rectangle {
             Text {
                 width: parent.width
                 text: banner.elsewhere ? qsTr("This copy is %1. Open the new one; you can uninstall this one after.").arg(App.version)
+                    : banner.android && Updater.state === "ready" ? (Updater.error || qsTr("Ready to install."))
                     : Updater.state === "ready" ? (Updater.retrying ? qsTr("It did not install last time. The installer will open.")
                                                                     : qsTr("Restart to finish updating."))
                     : qsTr("Get it from the releases page.")
-                wrapMode: banner.elsewhere ? Text.Wrap : Text.NoWrap
+                wrapMode: banner.elsewhere || banner.android ? Text.Wrap : Text.NoWrap
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
@@ -70,7 +72,7 @@ Rectangle {
             ScButton {
                 compact: true
                 variant: "primary"
-                text: banner.elsewhere ? qsTr("Open it") : Updater.state === "ready" ? (Updater.retrying ? qsTr("Install") : qsTr("Restart")) : qsTr("Open")
+                text: banner.elsewhere ? qsTr("Open it") : Updater.state === "ready" ? (banner.android ? (Updater.error ? qsTr("Retry") : qsTr("Install")) : Updater.retrying ? qsTr("Install") : qsTr("Restart")) : qsTr("Open")
                 onClicked: banner.elsewhere ? Updater.openOtherInstall()
                     : Updater.state === "ready" ? Updater.install() : App.openUrl(Updater.pageUrl)
             }

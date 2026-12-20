@@ -6,7 +6,7 @@ Item {
     Component.onCompleted: {
         const args = App.startAction
         operation = args.backupMode === "export" ? App.exportBackup(args.backupUrl)
-                    : App.importBackup(args.backupUrl, args.backupMode === "preview")
+                    : App.importBackup(args.backupUrl, args.backupMode === "preview", args.backupMode === "merge")
         operation.finished.connect(result => {
             const matches = args.backupMode !== "preview" ||
                 (result.entries === args.expectedEntries && result.progress === args.expectedEntries)

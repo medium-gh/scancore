@@ -77,6 +77,8 @@ TvStage {
                           get: () => App.settings.autoSkip === true, set: (v) => App.setSetting("autoSkip", v) },
                         { kind: "toggle", label: qsTr("Skip endings"), icon: "skip-forward", tint: "mono",
                           get: () => App.settings.autoSkipEndings === true, set: (v) => App.setSetting("autoSkipEndings", v) },
+                        { kind: "toggle", label: qsTr("Software decoding"), icon: "sliders-horizontal", tint: "mono",
+                          get: () => App.settings.playerHwdec === "off", set: (v) => App.setSetting("playerHwdec", v ? "off" : "copy") },
                         { kind: "choice", label: qsTr("Quality"), icon: "layout-grid", tint: "mono", options: VideoPrefs.heights,
                           get: () => Number(App.settings.animeQuality) || 0, set: (v) => App.setSetting("animeQuality", v) },
                         { kind: "choice", label: qsTr("Audio"), icon: "languages", tint: "mono", options: VideoPrefs.languages,

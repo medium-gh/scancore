@@ -25,6 +25,7 @@
 
 #ifdef Q_OS_ANDROID
 #include <QJniObject>
+#include <QGuiApplication>
 #include <QtCore/qnativeinterface.h>
 #endif
 #ifdef Q_OS_WIN
@@ -104,6 +105,14 @@ const QByteArray kReleaseKey = QByteArray::fromHex("79f296044adac851512ffa765784
 } // namespace
 
 Updater::Updater(QObject *parent) : QObject(parent), m_nam(new QNetworkAccessManager(this)) {
+#ifdef Q_OS_ANDROID
+    connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+        if (state != Qt::ApplicationActive || !m_waitingForSettings) return;
+        m_waitingForSettings = false;
+        if (m_state == QLatin1String("ready"))
+            requestAndroidInstall(downloadPath(), true);
+    });
+#endif
     m_nam->setRedirectPolicy(QNetworkRequest::NoLessSafeRedirectPolicy);
     connect(&m_timer, &QTimer::timeout, this, [this] { check(true); });
 }
@@ -417,7 +426,22 @@ void Updater::install() {
         return;
     }
 #if defined(Q_OS_ANDROID)
-    installAndroid(path);
+    if (m_checkingPackage) return;
+    m_checkingPackage = true;
+    offThread(this, [path] {
+        return bool(QJniObject::callStaticMethod<jboolean>("com/mediumdev/scancore/UpdateInstall", "compatible",
+            "(Landroid/content/Context;Ljava/lang/String;)Z", QNativeInterface::QAndroidApplication::context().object(),
+            QJniObject::fromString(path).object<jstring>()));
+    }, [this, path](bool compatible) {
+        m_checkingPackage = false;
+        if (m_state != QLatin1String("ready") || path != downloadPath()) return;
+        if (!compatible) {
+            m_error = tr("Incompatible app signature. Keep this copy and back up your library.");
+            emit changed();
+            return;
+        }
+        requestAndroidInstall(path, false);
+    });
 #elif defined(Q_OS_WIN)
     // The installer closes this app, upgrades it and starts it again.
     // Once, however often Install is pressed while it starts.
@@ -490,6 +514,25 @@ void Updater::install() {
     startProgram(target, {}, [](bool) { QCoreApplication::quit(); });
 #endif
 }
+
+#ifdef Q_OS_ANDROID
+void Updater::requestAndroidInstall(const QString &path, bool afterSettings) {
+    const auto context = QNativeInterface::QAndroidApplication::context();
+    const auto helper = "com/mediumdev/scancore/UpdateInstall";
+    if (QJniObject::callStaticMethod<jboolean>(helper, "allowed", "(Landroid/content/Context;)Z", context.object())) {
+        m_error.clear();
+        emit changed();
+        installAndroid(path);
+        return;
+    }
+    if (!afterSettings) {
+        m_waitingForSettings = QJniObject::callStaticMethod<jboolean>(helper, "settings", "(Landroid/content/Context;)Z", context.object());
+        if (m_waitingForSettings) return;
+    }
+    m_error = tr("Allow SCANCORE to install apps on the active profile, then retry.");
+    emit changed();
+}
+#endif
 
 void Updater::installAndroid(const QString &apk) {
 #ifdef Q_OS_ANDROID

@@ -112,4 +112,27 @@ QtObject {
             s += height > 0 ? (h <= height ? 500 - (height - h) / 10 : 400 - (h - height) / 10) : h / 10
         return s + wordScore(text) + (preferred ? 5 : 0)
     }
+
+    function rankVideos(state, failedIds, carryScore) {
+        const wanted = App.settings.animeHoster || ""
+        let top = null
+        let topScore = -Infinity
+        for (const h of (state ? state.hosters : [])) {
+            if (h.state !== "ready") continue
+            for (const v of (h.videos || [])) {
+                if (v.localServer || v.id === undefined || v.id === null || v.id === "" || failedIds[v.id]) continue
+                const s = score((h.name || "") + " " + (v.title || "") + " " + (v.filename || ""), v.preferred) + (wanted && h.name === wanted ? 300 : 0)
+                    + (carryScore ? carryScore(h, v) : 0)
+                if (!top || s > topScore) {
+                    top = { id: String(v.id), url: v.url, type: "video", video: v, hoster: h.name || "" }
+                    topScore = s
+                }
+            }
+        }
+        return top
+    }
+
+    function confirmedSample(advanced, status, resume, seconds, manual) {
+        return manual || (advanced && status !== "Paused" && status !== "Ended" && seconds >= resume - 3)
+    }
 }

@@ -142,7 +142,7 @@ QList<novels::Block> PluginSource::chapter(const QString &url, QString &title) {
     if (html.trimmed().isEmpty())
         throw Error(QStringLiteral("The plugin found no text in this chapter."));
     HtmlDocument document(html);
-    return novels::textBlocks(document.body());
+    return novels::textBlocks(document.body(), {}, QUrl(origin()).resolved(QUrl(unwrap(url))).toString());
 }
 
 QString PluginSource::webUrl(const QString &url, bool novel) {

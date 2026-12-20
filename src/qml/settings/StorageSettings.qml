@@ -232,8 +232,14 @@ SettingsPane {
             Row {
                 spacing: 8
                 ScButton { text: qsTr("Export"); iconName: "download"; onClicked: exportDialog.open() }
-                ScButton { text: qsTr("Restore"); variant: "ghost"; onClicked: importDialog.open() }
+                ScButton { text: qsTr("Restore"); variant: "ghost"; onClicked: { pane.mergeMode = false; importDialog.open() } }
             }
+        }
+        SettingRow {
+            iconName: "book-open"
+            title: qsTr("Merge reading data")
+            description: qsTr("Keep newer changes and sign-ins")
+            ScButton { text: qsTr("Merge"); variant: "ghost"; onClicked: { pane.mergeMode = true; importDialog.open() } }
         }
     }
 
@@ -249,13 +255,16 @@ SettingsPane {
         id: importDialog
         fileMode: FileDialog.OpenFile
         nameFilters: [qsTr("SCANCORE backup (*.scancore)"), qsTr("All files (*)")]
-        onAccepted: pane.preview(selectedFile)
+        onAccepted: pane.preview(selectedFile, pane.mergeMode)
     }
-    function preview(file) {
+    property bool mergeMode: false
+    function preview(file, merging = false) {
             const task = App.importBackup(file, true)
             task.finished.connect(info => {
                 restore.file = file
-                restore.message = qsTr("This backup contains %1 library entries and %2 progress records. Restoring replaces all data in this profile, including settings and sign-ins, at the next start.")
+                restore.merging = merging
+                restore.message = merging ? qsTr("Merge library entries, progress, bookmarks and notes? Newer changes and removals win. Local books and sign-ins stay on this device.")
+                    : qsTr("This backup contains %1 library entries and %2 progress records. Restoring replaces all data in this profile, including settings and sign-ins, at the next start.")
                     .arg(info.entries).arg(info.progress)
                 restore.open()
             })
@@ -264,9 +273,10 @@ SettingsPane {
     ConfirmDialog {
         id: restore
         property url file
-        heading: qsTr("Restore this library?")
-        confirmText: qsTr("Restore")
-        destructive: true
-        onConfirmed: pane.report(App.importBackup(file), r => r)
+        property bool merging: false
+        heading: merging ? qsTr("Merge reading data?") : qsTr("Restore this library?")
+        confirmText: merging ? qsTr("Merge") : qsTr("Restore")
+        destructive: !merging
+        onConfirmed: pane.report(App.importBackup(file, false, merging), r => r)
     }
 }

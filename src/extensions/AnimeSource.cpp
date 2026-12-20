@@ -102,6 +102,17 @@ QJsonArray AnimeSource::episodes(const QString &url, const QString &title) {
     return out;
 }
 
+QList<AnimeItem> AnimeSource::related(const QString &url, const QString &title, bool seasons) {
+    if (m_entry.kind != Kind::Aniyomi)
+        return {};
+    const auto items = call(QStringLiteral("related"), {{"url", unwrap(url)}, {"title", title},
+                            {"fetchType", seasons ? QStringLiteral("seasons") : QStringLiteral("episodes")}}).toArray();
+    QList<AnimeItem> out;
+    for (const auto &value : items)
+        out.append(item(value.toObject()));
+    return out;
+}
+
 QList<AnimeItem> AnimeSource::seasons(const QString &url, const QString &title) {
     QList<AnimeItem> out;
     for (const auto &value : call(QStringLiteral("seasons"), {{"url", unwrap(url)}, {"title", title}}).toArray())

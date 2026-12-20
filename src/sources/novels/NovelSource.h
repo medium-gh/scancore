@@ -39,6 +39,7 @@ struct Block {
     QString kind; // paragraph | heading | quote | break
     QString text;
     QString html;
+    QString image;
 };
 
 struct Shelf {
@@ -116,7 +117,7 @@ protected:
 
 
 // Converts a chapter container into reader blocks.
-QList<Block> textBlocks(const HtmlNode &container, const QHash<QString, QString> &notes = {});
+QList<Block> textBlocks(const HtmlNode &container, const QHash<QString, QString> &notes = {}, const QString &imageBase = {});
 QString imgSrc(const HtmlNode &img, const QString &base);
 
 } // namespace sc::novels

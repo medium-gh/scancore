@@ -15,6 +15,8 @@
 #include <QRandomGenerator>
 #include <QSGRendererInterface>
 #include <QTemporaryDir>
+#include <QStandardPaths>
+#include <QScopeGuard>
 #include <QTimer>
 #include <QtTest>
 
@@ -132,6 +134,63 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(selectedAudio(), QString(), 5000);
     }
 
+    void tvPictureRecovery() {
+        QQuickWindow window;
+        window.resize(320, 180);
+        window.show();
+        if (!MpvPlayer::supported() || !QTest::qWaitForWindowExposed(&window)
+            || window.rendererInterface()->graphicsApi() != QSGRendererInterface::OpenGL)
+            QSKIP("no OpenGL scene here");
+        const auto old = qgetenv("SCANCORE_TV");
+        qputenv("SCANCORE_TV", "1");
+        const auto restore = qScopeGuard([old] {
+            if (old.isNull())
+                qunsetenv("SCANCORE_TV");
+            else
+                qputenv("SCANCORE_TV", old);
+        });
+        QTemporaryDir media;
+        QFile wave(media.filePath("audio.wav"));
+        QVERIFY(wave.open(QIODevice::WriteOnly));
+        QDataStream out(&wave);
+        out.setByteOrder(QDataStream::LittleEndian);
+        constexpr quint32 bytes = 8000 * 2 * 10;
+        out.writeRawData("RIFF", 4);
+        out << quint32(36 + bytes);
+        out.writeRawData("WAVEfmt ", 8);
+        out << quint32(16) << quint16(1) << quint16(1) << quint32(8000) << quint32(16000) << quint16(2) << quint16(16);
+        out.writeRawData("data", 4);
+        out << bytes;
+        wave.write(QByteArray(bytes, 0));
+        wave.close();
+        const auto marker = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + "/tv-video-starting";
+        const bool interrupted = qEnvironmentVariableIsSet("SCANCORE_TEST_TV_INTERRUPTED");
+        if (interrupted) {
+            QDir().mkpath(QFileInfo(marker).absolutePath());
+            QFile pending(marker);
+            QVERIFY(pending.open(QIODevice::WriteOnly));
+        } else {
+            QFile::remove(marker);
+        }
+        auto *player = new MpvPlayer(window.contentItem());
+        player->setSize(QSizeF(320, 180));
+        int loaded = 0;
+        connect(player, &MpvPlayer::loadedChanged, this, [&] { if (player->loaded()) ++loaded; });
+        QSignalSpy finished(player, &MpvPlayer::finished);
+        player->setSource(QUrl::fromLocalFile(wave.fileName()).toString());
+        QVERIFY(QFile::exists(marker));
+        player->setSpeed(2);
+        QTRY_VERIFY_WITH_TIMEOUT(!player->error().isEmpty(), 18000);
+        QCOMPARE(loaded, interrupted ? 1 : 2);
+        QCOMPARE(finished.size(), 0);
+        QCOMPARE(player->position(), 0.0);
+        player->setSource(QUrl::fromLocalFile(QStringLiteral(SCANCORE_SOURCE_DIR "/tests/fixtures/video/a.mp4")).toString());
+        QTRY_VERIFY_WITH_TIMEOUT(player->position() > 0.3, 5000);
+        QVERIFY(player->error().isEmpty());
+        player->stop();
+        QVERIFY(!QFile::exists(marker));
+    }
+
     void nextEpisodeKeepsDrawing() {
         if (!MpvPlayer::supported())
             QSKIP("built without libmpv");
@@ -197,6 +256,7 @@ int main(int argc, char **argv) {
         qputenv("SCANCORE_MPV_OPTIONS", "ao=null");
     QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
     QGuiApplication app(argc, argv);
+    QStandardPaths::setTestModeEnabled(true);
     PlayerTests tests;
     return QTest::qExec(&tests, argc, argv);
 }

@@ -1264,6 +1264,22 @@ Task *Anime::filters(const QString &key) {
     return Task::run([key]() -> QVariant { return requireSource(key)->filters().toVariantList(); });
 }
 
+Task *Anime::sourceRelated(const QString &url, const QVariantMap &summary) {
+    return Task::run([url, summary]() -> QVariant {
+        const auto wrapped = ext::unwrapUrl(url);
+        auto source = requireSource(wrapped ? wrapped->key : QString());
+        QVariantList items;
+        // Related entries have no individual age certification.
+        if (profiles::maturity() == profiles::Kids ||
+            (source->nsfw() && (profiles::maturity() != profiles::All ||
+                               !Database::pref(QStringLiteral("setting.showNsfwSources"), false).toBool())))
+            return items;
+        for (const auto &item : source->related(url, summary.value("title").toString(), summary.value("seasons").toBool()))
+            items.append(itemMap(*source, item));
+        return items;
+    });
+}
+
 Task *Anime::sourceAnime(const QString &url, const QVariantMap &summary) {
     return Task::run([url, summary]() -> QVariant {
         const auto wrapped = ext::unwrapUrl(url);

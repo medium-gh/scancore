@@ -312,9 +312,20 @@ private:
                                             })
                                             .Get(),
                                         &token);
-        // Pop-ups stay shut, as they did in Qt WebEngine's view.
-        m_view->add_NewWindowRequested(Callback<ICoreWebView2NewWindowRequestedEventHandler>([](ICoreWebView2 *, ICoreWebView2NewWindowRequestedEventArgs *args) -> HRESULT {
+        // Keep interactive sign-in on this WebView and in its cookie store.
+        m_view->add_NewWindowRequested(Callback<ICoreWebView2NewWindowRequestedEventHandler>([weak](ICoreWebView2 *, ICoreWebView2NewWindowRequestedEventArgs *args) -> HRESULT {
                                            args->put_Handled(TRUE);
+                                           const auto self = weak.lock();
+                                           BOOL tapped = FALSE;
+                                           args->get_IsUserInitiated(&tapped);
+                                           if (!self || !tapped || self->m_owner->home() != QUrl(QStringLiteral("https://www.novellist.co/sign-in")))
+                                               return S_OK;
+                                           LPWSTR uri = nullptr;
+                                           if (SUCCEEDED(args->get_Uri(&uri))) {
+                                               const QUrl url(take(uri));
+                                               if (url.scheme() == QLatin1String("https") && self->m_owner->allowNavigation(url))
+                                                   self->load(url, {});
+                                           }
                                            return S_OK;
                                        }).Get(),
                                        &token);

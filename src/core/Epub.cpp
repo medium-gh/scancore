@@ -30,12 +30,21 @@ QString inlineMarkup(const QString &html) {
     return xml.hasError() ? QString() : out;
 }
 
-QString chapterXhtml(const EpubChapter &chapter, const QString &language) {
+QString chapterXhtml(const EpubChapter &chapter, const QString &language, const QMap<QString, QString> &images) {
     QString body;
     body += QStringLiteral("<h2>%1</h2>\n").arg(escaped(chapter.title));
     for (const auto &value : chapter.blocks) {
         const auto block = value.toMap();
         const auto kind = block.value(QStringLiteral("kind")).toString();
+        if (kind == QLatin1String("image")) {
+            const auto path = images.value(block.value("image").toString());
+            const auto alt = escaped(block.value("text").toString());
+            if (!path.isEmpty())
+                body += QStringLiteral("<p><img src=\"%1\" alt=\"%2\" style=\"max-width:100%;height:auto\"/></p>\n").arg(path, alt);
+            else if (!alt.isEmpty())
+                body += QStringLiteral("<p>%1</p>\n").arg(alt);
+            continue;
+        }
         if (kind == QLatin1String("break")) {
             body += QStringLiteral("<p class=\"break\">⁂</p>\n");
             continue;
@@ -88,9 +97,20 @@ QByteArray writeEpub(const EpubBook &book) {
         manifest += QStringLiteral("<item id=\"cover-image\" href=\"%1\" media-type=\"%2\" properties=\"cover-image\"/>\n")
                         .arg(name, png ? QStringLiteral("image/png") : QStringLiteral("image/jpeg"));
     }
+    QMap<QString, QString> images;
+    for (auto it = book.illustrations.cbegin(); it != book.illustrations.cend(); ++it) {
+        const bool png = it.value().startsWith("\x89PNG");
+        if (!png && !it.value().startsWith("\xff\xd8")) continue;
+        const auto id = QStringLiteral("illustration-%1").arg(images.size() + 1);
+        const auto name = id + (png ? QStringLiteral(".png") : QStringLiteral(".jpg"));
+        images.insert(it.key(), name);
+        zip.addFile(QStringLiteral("OEBPS/") + name, it.value());
+        manifest += QStringLiteral("<item id=\"%1\" href=\"%2\" media-type=\"%3\"/>\n")
+                        .arg(id, name, png ? QStringLiteral("image/png") : QStringLiteral("image/jpeg"));
+    }
     for (int i = 0; i < book.chapters.size(); ++i) {
         const auto file = QStringLiteral("chapter-%1.xhtml").arg(i + 1, 4, 10, QLatin1Char('0'));
-        zip.addFile(QStringLiteral("OEBPS/") + file, chapterXhtml(book.chapters[i], language).toUtf8());
+        zip.addFile(QStringLiteral("OEBPS/") + file, chapterXhtml(book.chapters[i], language, images).toUtf8());
         manifest += QStringLiteral("<item id=\"c%1\" href=\"%2\" media-type=\"application/xhtml+xml\"/>\n").arg(i + 1).arg(file);
         spine += QStringLiteral("<itemref idref=\"c%1\"/>\n").arg(i + 1);
         nav += QStringLiteral("<li><a href=\"%1\">%2</a></li>\n").arg(file, escaped(book.chapters[i].title));

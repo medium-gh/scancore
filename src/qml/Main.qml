@@ -253,6 +253,7 @@ ApplicationWindow {
         function onBrowserCheckWanted(url) { Router.openSiteCheck(url) }
         // A browser check has been left; pages waiting on it load again.
         function onSiteChecked(url) {
+            if (url === Trackers.tokenPage("novellist")) return
             shell.toast(qsTr("Browser check done for %1").arg(url.replace(/^https?:\/\//, "").replace(/\/.*$/, "")), "success")
         }
     }
@@ -261,6 +262,10 @@ ApplicationWindow {
     Connections {
         target: Extensions
         function onSetupOfferChanged() {
+            if (window.tvUi) {
+                tvSetup.schedule()
+                return
+            }
             const offer = Extensions.setupOffer()
             const count = (offer.packages || []).length
             if (!offer.key || count === 0 || !(offer.devices || []).length || App.settings.setupOfferToasted === offer.key) return
@@ -471,6 +476,7 @@ ApplicationWindow {
         // background, as Back does on an app's first screen. Android does not
         // close an app's last window.
         function systemBack() {
+            if (tvSetup.visible) { tvSetup.dismiss(); return }
             if (spatialFocus.typing) { remoteKeys.active = false; return }
             // The welcome: its previous step. On its first step, Back closes
             // it when Settings showed it again, or, on the first run, sends
@@ -1142,6 +1148,14 @@ ApplicationWindow {
     }
     AddRepositoryDialog { id: repositorySheet }
     ExtensionSetupDialog { id: setupSheet }
+    TvExtensionSetup {
+        id: tvSetup
+        service: Extensions
+        available: window.tvUi && !!window.tvShell && window.tvShell.phase === "app"
+                   && !window.immersiveOpen && !spatialFocus.openPopup && Profiles.maturity !== 2
+                   && !Sync.syncing && !Account.syncing && Extensions.installing.length === 0
+                   && (Account.signedIn || Sync.kind !== "") && Qt.application.state === Qt.ApplicationActive
+    }
     SeriesMenu { id: seriesActions }
     NotificationsPanel { id: notificationsPanel }
     Timer { interval: 1500; running: true; onTriggered: shell.settled = true }

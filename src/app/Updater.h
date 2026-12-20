@@ -87,6 +87,11 @@ private:
     QString assetSuffix() const;
     QString downloadPath() const;
     void installAndroid(const QString &apk);
+#ifdef Q_OS_ANDROID
+    bool m_waitingForSettings = false;
+    bool m_checkingPackage = false;
+    void requestAndroidInstall(const QString &path, bool afterSettings);
+#endif
     // Installers of this version or older, and unfinished downloads of
     // other versions, are deleted (each is 150 MB or more).
     void removeOldDownloads() const;

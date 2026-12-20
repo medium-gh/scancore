@@ -85,6 +85,7 @@ public:
     // This device's library, progress and activity as a snapshot, and
     // another device's merged into the local database.
     static QJsonObject snapshot();
+    static int mergeBackup(const QString &path);
     // `own`: this device's own copy, read back after its library was taken
     // off it (signed out); otherwise skipped.
     static int merge(const QJsonObject &snapshot, bool own = false);

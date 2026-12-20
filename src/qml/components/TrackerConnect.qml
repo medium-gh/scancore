@@ -40,7 +40,7 @@ Column {
         target: App
         enabled: root.awaitingNovelList
         function onSiteChecked(address) {
-            if (String(address).indexOf("novellist.co") < 0) return
+            if (String(address) !== Trackers.tokenPage("novellist")) return
             root.awaitingNovelList = false
             root.track(Trackers.useToken("novellist", ""))
         }
@@ -99,7 +99,13 @@ Column {
         if (siteSignIn) {
             awaitingNovelList = true
             entering = true
-            Router.openSiteCheck(Trackers.tokenPage(service))
+            const page = Trackers.tokenPage(service)
+            if (App.platform === "android") {
+                if (!App.openSiteCheck(page, qsTr("Sign in to NovelList, then press Done."), qsTr("Done"))) {
+                    awaitingNovelList = false
+                    App.openUrl(page)
+                }
+            } else Router.openSiteCheck(page)
             return
         }
         if (auth === "token") {
@@ -118,6 +124,12 @@ Column {
             variant: root.entering ? "ghost" : "primary"
             text: root.entering ? qsTr("Open again") : root.waiting ? qsTr("Cancel") : root.expired ? qsTr("Connect again") : qsTr("Connect")
             onClicked: root.connect()
+        }
+        ScButton {
+            visible: root.siteSignIn && root.entering && !root.connected
+            text: qsTr("Browser")
+            variant: "ghost"
+            onClicked: App.openUrl(Trackers.tokenPage(root.service))
         }
         ScButton {
             visible: root.connected

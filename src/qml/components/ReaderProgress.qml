@@ -40,7 +40,12 @@ Item {
     readonly property real length: horizontal ? width - (floating ? 2 * margin : 0) : height - inset - insetBottom - (floating ? 2 * margin : 0)
     readonly property real margin: floating ? Math.max(24, (horizontal ? width : height) * 0.2) : 0
     readonly property real drawn: floating ? Math.max(6, thickness + 3) : thickness
-    readonly property real done: count > 0 ? (finished ? 1 : (current + 1) / count) : 0
+    property int preview: -1
+    readonly property int displayed: preview >= 0 ? preview : current
+    readonly property bool atEnd: preview < 0 && finished
+    readonly property real done: count > 0 ? (atEnd ? 1 : (displayed + 1) / count) : 0
+    onCountChanged: preview = -1
+    onInteractiveChanged: if (!interactive) preview = -1
 
     opacity: strength
 
@@ -69,8 +74,8 @@ Item {
                 y: bar.horizontal ? 0 : start
                 width: bar.horizontal ? Math.max(1, end - start - gap) : track.width
                 height: bar.horizontal ? track.height : Math.max(1, end - start - gap)
-                color: index === bar.current && !bar.finished ? bar.currentColor
-                     : index < bar.current || bar.finished ? bar.read : bar.unread
+                color: index === bar.displayed && !bar.atEnd ? bar.currentColor
+                     : index < bar.displayed || bar.atEnd ? bar.read : bar.unread
             }
         }
 
@@ -92,7 +97,7 @@ Item {
                 Behavior on height { enabled: !bar.horizontal; NumberAnimation { duration: Motion.fast } }
                 // Where you are: the end of the fill.
                 Rectangle {
-                    visible: !bar.finished
+                    visible: !bar.atEnd
                     readonly property real size: Math.max(bar.drawn, 4)
                     width: bar.horizontal ? Math.min(size, parent.width) : parent.width
                     height: bar.horizontal ? parent.height : Math.min(size, parent.height)
@@ -126,8 +131,8 @@ Item {
 
     // The floating bar's page number, beside it.
     Text {
-        visible: bar.floating && bar.count > 0
-        text: (bar.current + 1) + " / " + bar.count
+        visible: (bar.floating || bar.preview >= 0) && bar.count > 0
+        text: (bar.displayed + 1) + " / " + bar.count
         color: "white"
         style: Text.Outline
         styleColor: Qt.rgba(0, 0, 0, 0.6)
@@ -148,13 +153,21 @@ Item {
         width: bar.horizontal ? track.width : reach
         height: bar.horizontal ? reach : track.height
         cursorShape: Qt.PointingHandCursor
-        // The page moves with the finger; the strip does not take the drag.
+        // Preview without loading intermediate pages or writing history.
         preventStealing: true
         function pick(pos) {
             const along = bar.horizontal ? (bar.reversed ? track.width - pos : pos) : pos
-            bar.picked(Math.max(0, Math.min(bar.count - 1, Math.floor(along / track[bar.horizontal ? "width" : "height"] * bar.count))))
+            bar.preview = Math.max(0, Math.min(bar.count - 1, Math.floor(along / Math.max(1, bar.length) * bar.count)))
         }
         onPressed: (mouse) => pick(bar.horizontal ? mouse.x : mouse.y)
-        onPositionChanged: (mouse) => { if (pressed) pick(bar.horizontal ? mouse.x : mouse.y) }
+        onPositionChanged: (mouse) => { if (pressed && bar.preview >= 0) pick(bar.horizontal ? mouse.x : mouse.y) }
+        onCanceled: bar.preview = -1
+        onReleased: (mouse) => {
+            if (bar.preview < 0) return
+            pick(bar.horizontal ? mouse.x : mouse.y)
+            const index = bar.preview
+            bar.preview = -1
+            bar.picked(index)
+        }
     }
 }

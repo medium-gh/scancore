@@ -285,14 +285,22 @@ private slots:
         EpubBook book;
         book.id = QStringLiteral("novel:test:1");
         book.title = QStringLiteral("The Lantern & the Hill");
+        // A 1 x 1 PNG used by two image blocks.
+        book.illustrations.insert("https://example.org/p.png", QByteArray::fromBase64(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="));
         book.author = QStringLiteral("Test Author");
         book.chapters.append({QStringLiteral("One"),
                               {QVariantMap{{"kind", "paragraph"}, {"text", "Plain text."}, {"html", "Plain <i>text</i>."}},
+                               QVariantMap{{"kind", "image"}, {"image", "https://example.org/p.png"}, {"text", "Hill & sky"}},
+                               QVariantMap{{"kind", "image"}, {"image", "https://example.org/p.png"}},
+                               QVariantMap{{"kind", "image"}, {"image", "https://example.org/missing.jpg"}, {"text", "The lantern"}},
                                QVariantMap{{"kind", "break"}},
                                QVariantMap{{"kind", "paragraph"}, {"text", "Broken < markup"}, {"html", "Broken <b>markup"}}}});
         book.chapters.append({QStringLiteral("Two"), {QVariantMap{{"kind", "paragraph"}, {"text", "Second."}, {"html", "Second."}}}});
         const auto bytes = writeEpub(book);
         QVERIFY(bytes.mid(30, 8) == "mimetype");
+        QVERIFY(bytes.contains("illustration-1.png"));
+        QVERIFY(!bytes.contains("illustration-2"));
         QTemporaryDir dir;
         const auto path = dir.filePath(QStringLiteral("book.epub"));
         QFile file(path);
@@ -313,6 +321,7 @@ private slots:
         QStringList texts;
         for (const auto &b : blocks)
             texts.append(b.text);
+        QVERIFY(texts.contains(QStringLiteral("The lantern")));
         QVERIFY2(texts.contains(QStringLiteral("Plain text.")), qPrintable(texts.join(" | ")));
         QVERIFY2(texts.contains(QStringLiteral("Broken < markup")), qPrintable(texts.join(" | ")));
     }

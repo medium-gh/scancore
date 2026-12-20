@@ -234,7 +234,7 @@ public:
     Q_INVOKABLE void configureRecovery(const QUrl &folder, bool enabled);
     Q_INVOKABLE bool recoveryEnabled() const;
     Q_INVOKABLE sc::Task *exportBackup(const QUrl &file);
-    Q_INVOKABLE sc::Task *importBackup(const QUrl &file, bool previewOnly = false);
+    Q_INVOKABLE sc::Task *importBackup(const QUrl &file, bool previewOnly = false, bool merge = false);
 
     void startBackgroundWork();
     void setTrayIcon(QSystemTrayIcon *tray) { m_tray = tray; }

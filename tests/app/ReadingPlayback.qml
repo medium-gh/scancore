@@ -23,6 +23,7 @@ Item {
                 episodes: [{ key: "first", number: 1, title: "First" }, { key: "next", number: 2, title: "Second" }]
             })
             video.offline = true
+            video.currentUrl = "file:///sample.mp4"
             const markers = {skips: [{ type: "op", start: 5, end: 25 }]}
             video.currentVideo = markers
             video.onPlayerTime(3, 300, "Playing")
@@ -37,6 +38,7 @@ Item {
             video.load(1)
             check(!video.showSkip && Object.keys(video.consumed).length === 0, "next episode")
             video.offline = true
+            video.currentUrl = "file:///sample.mp4"
             video.currentVideo = markers
             video.onPlayerTime(14, 300, "Playing")
             check(video.showSkip && !video.skipsItself(video.activeSkip), "manual seek")

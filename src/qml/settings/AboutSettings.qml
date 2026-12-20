@@ -12,6 +12,7 @@ SettingsPane {
         : Updater.state === "current" ? qsTr("You have the latest version.")
         : Updater.state === "available" ? qsTr("Version ") + Updater.version + qsTr(" is available.")
         : Updater.state === "downloading" ? qsTr("Downloading ") + Updater.version + " · " + Math.round(Updater.progress * 100) + "%"
+        : Updater.state === "ready" && Updater.error ? Updater.error
         : Updater.state === "ready" ? qsTr("Version ") + Updater.version + qsTr(" is ready to install.")
         : Updater.state === "error" ? Updater.error
         : qsTr("Free and open source, by Medium Dev.")
@@ -127,7 +128,7 @@ SettingsPane {
                     id: updateNow
                     visible: Updater.state === "available" || Updater.state === "ready"
                     variant: "primary"
-                    text: Updater.state === "ready" ? qsTr("Restart to update") : Updater.canInstall ? qsTr("Update") : qsTr("Download")
+                    text: Updater.state === "ready" ? (Qt.platform.os === "android" ? qsTr("Install update") : qsTr("Restart to update")) : Updater.canInstall ? qsTr("Update") : qsTr("Download")
                     onClicked: Updater.canInstall ? (Updater.state === "ready" ? Updater.install() : Updater.download()) : App.openUrl(Updater.pageUrl)
                 }
                 ScButton {

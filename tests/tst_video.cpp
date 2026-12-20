@@ -112,6 +112,40 @@ class Video : public QObject {
     }
 
 private slots:
+    void insufficientSpaceKeepsPartialFile() {
+        Fixture server;
+        server.files.insert("/movie", {"video/mp4", QByteArray(300000, 'm')});
+        const QUrl url(QStringLiteral("http://127.0.0.1:%1/movie").arg(server.port()));
+        const auto path = m_dir.filePath("storage.mp4");
+        QFile part(path + ".part");
+        QVERIFY(part.open(QIODevice::WriteOnly));
+        QCOMPARE(part.write(QByteArray(1000, 'm')), 1000);
+        part.close();
+        qint64 seen = 0;
+        try {
+            video::streamToFile(url, {}, path, [](qint64, qint64) {}, [&](qint64 have, qint64 total) {
+                seen = total - have;
+                throw Error(QStringLiteral("Insufficient space"), 507);
+            });
+            QFAIL("Storage error ignored");
+        } catch (const Error &error) {
+            QCOMPARE(error.status(), 507);
+        }
+        QCOMPARE(seen, 299000);
+        QVERIFY(!QFile::exists(path));
+        QVERIFY(part.exists());
+        video::streamToFile(url, {}, path, [](qint64, qint64) {});
+        QCOMPARE(QFileInfo(path).size(), 300000);
+    }
+
+    void peakStorage() {
+        constexpr qint64 mb = 1024 * 1024;
+        QCOMPARE(video::requiredBytes(0, 100 * mb, false), 108 * mb);
+        QCOMPARE(video::requiredBytes(50 * mb, 100 * mb, true), 160 * mb);
+        QCOMPARE(video::requiredBytes(100 * mb, 100 * mb, true), 110 * mb);
+        QCOMPARE(video::requiredBytes(0, -1, false), 8 * mb);
+    }
+
     void episodeNames() {
         QCOMPARE(video::episodeName("Title:One/Two", "15.5"), QString("Title_One_Two - Episode 15.5"));
         QCOMPARE(video::episodeName("Show", "Special?"), QString("Show - Special_"));

@@ -774,17 +774,25 @@ void novelListPush(const QVariant &id, const QString &, int progress, int) {
 // URL-safe base64 session, whose access_token is the JWT. Its refresh
 // token is not kept.
 QString novelListTokenFromCookies() {
+    QByteArray whole;
     QMap<int, QByteArray> chunks;
     for (const auto &cookie : CookieJar::shared().cookiesForUrl(QUrl(kNovelListSite + QStringLiteral("/")))) {
         const auto name = cookie.name();
         if (name == "novellist")
-            chunks.insert(0, cookie.value());
-        else if (name.startsWith("novellist."))
-            chunks.insert(name.mid(10).toInt(), cookie.value());
+            whole = cookie.value();
+        else if (name.startsWith("novellist.")) {
+            bool valid = false;
+            const auto part = name.mid(10).toInt(&valid);
+            if (valid && part >= 0) chunks.insert(part, cookie.value());
+        }
     }
-    QByteArray joined;
-    for (const auto &chunk : std::as_const(chunks))
-        joined += chunk;
+    QByteArray joined = whole;
+    if (joined.isEmpty()) {
+        for (int i = 0; i < chunks.size(); ++i) {
+            if (!chunks.contains(i)) return {};
+            joined += chunks.value(i);
+        }
+    }
     joined = QByteArray::fromPercentEncoding(joined);
     const auto at = joined.indexOf("base64-");
     if (at < 0)

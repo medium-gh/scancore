@@ -29,12 +29,15 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
+#include <QBuffer>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocale>
 #include <QMimeDatabase>
 #include <QMutex>
+#include <QLocale>
+#include <QScopeGuard>
 #include <QNetworkInformation>
 #include <QRandomGenerator>
 #include <QRegularExpression>
@@ -172,6 +175,57 @@ void upscalePages(const QString &folder, QJsonArray &index, const std::function<
             qWarning("Upscaling %s: %s", qPrintable(path), e.what());
             return;
         }
+    }
+}
+
+// Reservations cover only bytes still to be written, including the temporary
+// second copy made when remuxing. Jobs on different volumes stay independent.
+struct SpaceClaim { QString volume; qint64 remaining; qint64 estimate; };
+QMutex spaceLock;
+QHash<int, SpaceClaim> spaceClaims;
+
+void reserveSpace(int id, const QString &folder, qint64 have, qint64 estimate, bool merge) {
+    const QStorageInfo disk(folder);
+    QMutexLocker locker(&spaceLock);
+    const auto required = video::requiredBytes(have, estimate, merge);
+    auto available = disk.bytesAvailable();
+    if (disk.isValid() && disk.isReady() && available >= 0) {
+        for (auto it = spaceClaims.cbegin(); it != spaceClaims.cend(); ++it)
+            if (it.key() != id && it->volume == disk.rootPath()) available -= it->remaining;
+        if (available < required)
+            throw Error(QObject::tr("Not enough space on %1. Need %2 free.").arg(disk.rootPath(), QLocale().formattedDataSize(required)), 507);
+    }
+    spaceClaims.insert(id, {disk.rootPath(), required, estimate});
+}
+
+QString illustrationPath(const QString &folder, const QString &url) {
+    return folder + QStringLiteral("/image-") + QString::fromLatin1(QCryptographicHash::hash(url.toUtf8(), QCryptographicHash::Sha256).toHex());
+}
+
+void saveIllustrations(const QString &folder, const QVariantMap &chapter) {
+    for (const auto &value : chapter.value("blocks").toList()) {
+        const auto block = value.toMap();
+        const auto url = block.value("image").toString();
+        if (url.isEmpty()) continue;
+        const auto path = illustrationPath(folder, url);
+        if (QFile::exists(path)) continue;
+        QByteArray bytes;
+        try {
+            bytes = ImageCache::fetch(url, block.value("referer").toString());
+        } catch (const Error &e) {
+            if (e.status() == 499) throw;
+            continue; // Keep the chapter text and alternative text.
+        }
+        if (bytes.isEmpty()) continue;
+        if (!bytes.startsWith("\xff\xd8") && !bytes.startsWith("\x89PNG")) {
+            const auto image = QImage::fromData(bytes);
+            bytes.clear();
+            QBuffer buffer(&bytes);
+            if (image.isNull() || !buffer.open(QIODevice::WriteOnly) || !image.save(&buffer, "PNG")) continue;
+        }
+        QSaveFile file(path);
+        if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit())
+            throw Error(QStringLiteral("Could not save a chapter illustration. Check free space."));
     }
 }
 
@@ -356,6 +410,8 @@ static bool suitableNetwork(bool restricted) {
     return !net->isMetered() && (medium == Net::TransportMedium::WiFi || medium == Net::TransportMedium::Ethernet);
 }
 
+bool Downloads::canPreload() const { return suitableNetwork(true); }
+
 void Downloads::setPaused(bool value) {
     Database::setPref("queue.paused", value);
     m_paused = value;
@@ -447,6 +503,7 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
             throw Error(QStringLiteral("Storage is almost full. Free some space and retry the download."));
         if (seriesId.startsWith(QLatin1String("novel:"))) {
             const auto chapter = fetchNovelChapterPaced(unitUrl);
+            saveIllustrations(folder, chapter);
             writeJson(folder + QStringLiteral("/chapter.json"), QJsonDocument::fromVariant(chapter));
             Database::exec(QStringLiteral("UPDATE downloads SET done = 1, total = 1 WHERE id = ?"), {id});
         } else if (seriesId.startsWith(QLatin1String("comic:"))) {
@@ -589,6 +646,14 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                 work = staging->path();
             }
 #endif
+            const auto releaseSpace = qScopeGuard([id] {
+                QMutexLocker locker(&spaceLock);
+                spaceClaims.remove(id);
+            });
+            const auto space = [&](qint64 have, qint64 total) {
+                reserveSpace(id, work, have, total, bool(staging));
+            };
+            space(0, 0);
             const auto from = QJsonDocument::fromJson(row.value(QStringLiteral("extra")).toByteArray()).object();
             if (from.value("source").toString().isEmpty())
                 throw Error(QStringLiteral("Only episodes from an anime source can be downloaded."));
@@ -618,19 +683,22 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
             auto headers = headersOf(video);
             video::Saved saved;
             try {
-                saved = video::save(QUrl(video.value(QStringLiteral("url")).toString()), headers, work, progress);
+                saved = video::save(QUrl(video.value(QStringLiteral("url")).toString()), headers, work, progress, space);
             } catch (const Error &e) {
                 // A player's address can expire (signed links); the source
                 // is asked once more.
-                if (e.status() == 499 || !from.contains("video"))
+                if (e.status() == 499 || e.status() == 507 || !from.contains("video"))
                     throw;
                 video = ask();
                 headers = headersOf(video);
-                saved = video::save(QUrl(video.value(QStringLiteral("url")).toString()), headers, work, progress);
+                saved = video::save(QUrl(video.value(QStringLiteral("url")).toString()), headers, work, progress, space);
             }
             // Subtitles and separate audio tracks beside it. One that cannot
             // be fetched leaves the episode without it, not undownloaded.
             QJsonObject index{{"file", saved.file}, {"hls", saved.hls}, {"skips", QJsonArray::fromVariantList(video.value("skips").toList())}};
+            qint64 parts = 0;
+            for (const auto &part : QDir(work).entryInfoList(QDir::Files | QDir::Hidden))
+                parts += part.size();
             int n = 0;
             for (const auto *kind : {"subtitles", "audio"}) {
                 const bool subtitles = QLatin1String(kind) == QLatin1String("subtitles");
@@ -645,10 +713,15 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                         suffix = subtitles ? QStringLiteral("vtt") : QStringLiteral("m4a");
                     const auto name = QStringLiteral("%1-%2.%3").arg(subtitles ? QStringLiteral("sub") : QStringLiteral("audio")).arg(++n).arg(suffix);
                     try {
-                        video::streamToFile(url, headers, work + QLatin1Char('/') + name, [](qint64, qint64) {});
+                        const auto path = work + QLatin1Char('/') + name;
+                        const auto base = parts - QFileInfo(path + QStringLiteral(".part")).size() - QFileInfo(path).size();
+                        video::streamToFile(url, headers, path, [](qint64, qint64) {}, [&](qint64 have, qint64 total) {
+                            space(base + have, base + std::max(have, total));
+                        });
+                        parts = base + QFileInfo(path).size();
                         tracks.append(QJsonObject{{"file", name}, {"lang", track.value(QStringLiteral("lang")).toString()}});
                     } catch (const Error &e) {
-                        if (e.status() == 499)
+                        if (e.status() == 499 || e.status() == 507)
                             throw;
                         qWarning().noquote() << "Track not downloaded:" << e.message();
                     }
@@ -662,6 +735,9 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                 const auto number = from.value("number").toDouble(-1);
                 const auto name = video::episodeName(row.value("series_title").toString(),
                     number >= 0 ? QString::number(number) : row.value("unit_title").toString());
+                parts = 0;
+                for (const auto &part : QDir(work).entryInfoList(QDir::Files | QDir::Hidden)) parts += part.size();
+                space(parts, parts);
                 exported = video::mergeEpisode(program, work, name, index);
                 const QFileInfo info(exported);
                 index = QJsonObject{{"exported", exported}, {"bytes", info.size()},
@@ -755,9 +831,13 @@ Task *Downloads::items() {
             "WHERE d.status = 'done' AND d.path NOT LIKE ? ESCAPE '\\' GROUP BY d.series_id ORDER BY s.title COLLATE NOCASE"),
                                                 {ownPattern()});
         rows.append(linked);
+        QMutexLocker locker(&spaceLock);
         // The series' extra (an AniList anime's id) as an object.
         for (auto &value : rows) {
             auto row = value.toMap();
+            const auto claim = spaceClaims.constFind(row.value("id").toInt());
+            if (claim != spaceClaims.cend() && claim->estimate > 0)
+                row.insert("estimatedSize", QLocale().formattedDataSize(claim->estimate));
             row.insert(QStringLiteral("extra"), QJsonDocument::fromJson(row.value(QStringLiteral("extra")).toByteArray()).toVariant());
             value = row;
         }
@@ -1229,7 +1309,15 @@ Task *Downloads::exportEpub(const QString &seriesId) {
             auto title = chapter.value(QStringLiteral("title")).toString();
             if (title.isEmpty())
                 title = unit.value(QStringLiteral("title")).toString();
-            book.chapters.append({title, chapter.value(QStringLiteral("blocks")).toList()});
+            const auto blocks = chapter.value(QStringLiteral("blocks")).toList();
+            const auto folder = unitFolder(seriesId, unit.value(QStringLiteral("key")).toString());
+            for (const auto &v : blocks) {
+                const auto url = v.toMap().value("image").toString();
+                if (url.isEmpty() || book.illustrations.contains(url)) continue;
+                QFile image(illustrationPath(folder, url));
+                if (image.open(QIODevice::ReadOnly)) book.illustrations.insert(url, image.readAll());
+            }
+            book.chapters.append({title, blocks});
         }
         if (book.chapters.isEmpty())
             throw Error(tr("No chapters of this novel are downloaded. Download some first."));
@@ -1273,7 +1361,18 @@ QVariantMap Downloads::localNovelChapter(const QString &seriesId, const QString 
     QFile file(unitFolder(seriesId, unitKey) + QStringLiteral("/chapter.json"));
     if (!file.open(QIODevice::ReadOnly))
         return {};
-    return QJsonDocument::fromJson(file.readAll()).toVariant().toMap();
+    auto chapter = QJsonDocument::fromJson(file.readAll()).toVariant().toMap();
+    auto blocks = chapter.value("blocks").toList();
+    for (auto &v : blocks) {
+        auto block = v.toMap();
+        const auto url = block.value("image").toString();
+        if (url.isEmpty()) continue;
+        const auto path = illustrationPath(QFileInfo(file).absolutePath(), url);
+        block.insert("offlineImage", QFile::exists(path) ? QUrl::fromLocalFile(path).toString() : QString());
+        v = block;
+    }
+    if (!blocks.isEmpty()) chapter.insert("blocks", blocks);
+    return chapter;
 }
 
 } // namespace sc

@@ -134,6 +134,16 @@ Rectangle {
     onSystemBarsHiddenChanged: App.setSystemBars(!systemBarsHidden)
     property real lastY: 0
     property var resumePosition: null
+    component Illustration: Image {
+        required property var dataBlock
+        width: parent.width
+        asynchronous: true
+        sourceSize.width: 1200
+        fillMode: Image.PreserveAspectFit
+        source: dataBlock.offlineImage !== undefined ? dataBlock.offlineImage :
+                dataBlock.image ? App.image(dataBlock.image, dataBlock.referer || "") : ""
+        height: status === Image.Ready ? width * implicitHeight / Math.max(1, implicitWidth) : 0
+    }
     property bool finished: false
 
     readonly property var themes: Theme.readingThemes
@@ -584,7 +594,13 @@ Rectangle {
                 id: block
                 x: (parent.width - width) / 2
                 width: reader.columnWidth
-                height: modelData.kind === "break" ? reader.fontSize * 1.6 : text.implicitHeight
+                height: modelData.kind === "image" ? textPicture.height : modelData.kind === "break" ? reader.fontSize * 1.6 : text.implicitHeight
+                Loader {
+                    id: textPicture
+                    active: modelData.kind === "image"
+                    width: parent.width
+                    sourceComponent: Illustration { dataBlock: modelData }
+                }
                 // The paragraph being read aloud, and its sentence.
                 Rectangle {
                     visible: reader.spokenBlock === index
@@ -596,7 +612,7 @@ Rectangle {
 
                 Text {
                     id: text
-                    visible: modelData.kind !== "break"
+                    visible: modelData.kind !== "break" && modelData.kind !== "image"
                     width: parent.width
                     leftPadding: modelData.kind === "quote" ? 22 : 0
                     text: (reader.indent && modelData.kind === "paragraph" ? "\u2003" : "")
@@ -685,10 +701,16 @@ Rectangle {
                     Item {
                         required property var modelData
                         width: preview.width
-                        height: modelData.kind === "break" ? reader.fontSize * 1.6 : line.implicitHeight
+                        height: modelData.kind === "image" ? linePicture.height : modelData.kind === "break" ? reader.fontSize * 1.6 : line.implicitHeight
+                        Loader {
+                            id: linePicture
+                            active: modelData.kind === "image"
+                            width: parent.width
+                            sourceComponent: Illustration { dataBlock: modelData }
+                        }
                         Text {
                             id: line
-                            visible: modelData.kind !== "break"
+                            visible: modelData.kind !== "break" && modelData.kind !== "image"
                             width: parent.width
                             leftPadding: modelData.kind === "quote" ? 22 : 0
                             text: (reader.indent && modelData.kind === "paragraph" ? "\u2003" : "") + modelData.html
@@ -876,7 +898,7 @@ Rectangle {
         color: Theme.alpha(reader.look.muted, 0.25)
         Rectangle {
             height: parent.height
-            width: parent.width * flick.progress
+            width: parent.width * seekArea.displayed
             color: Theme.accent
         }
         MouseArea {
@@ -885,12 +907,22 @@ Rectangle {
             anchors.margins: -9
             enabled: reader.barsShown
             preventStealing: true
-            function seek(x) {
-                const fraction = Math.max(0, Math.min(1, (x - 9) / parent.width))
-                flick.scrollTo(flick.originY + flick.chapterRange * fraction, false)
+            property real preview: -1
+            property int chapter: -1
+            readonly property real displayed: preview >= 0 ? preview : flick.progress
+            function fraction(x) { return Math.max(0, Math.min(1, (x - 9) / Math.max(1, parent.width))) }
+            onPressed: mouse => {
+                flick.cancelFlick()
+                chapter = reader.index
+                preview = fraction(mouse.x)
             }
-            onPressed: mouse => seek(mouse.x)
-            onPositionChanged: mouse => { if (pressed) seek(mouse.x) }
+            onPositionChanged: mouse => { if (pressed && preview >= 0) preview = fraction(mouse.x) }
+            onCanceled: preview = -1
+            onReleased: mouse => {
+                const commit = preview >= 0 && chapter === reader.index
+                preview = -1
+                if (commit) flick.scrollTo(flick.originY + flick.chapterRange * fraction(mouse.x), false)
+            }
         }
     }
 
@@ -967,7 +999,7 @@ Rectangle {
             }
             Text {
                 id: novelUnitLine
-                text: Math.round(flick.progress * 100) + "% · " + (reader.index + 1) + qsTr(" of ") + reader.chapters.length + " · " + (reader.unit.title || "")
+                text: Math.round(seekArea.displayed * 100) + "% · " + (reader.index + 1) + qsTr(" of ") + reader.chapters.length + " · " + (reader.unit.title || "")
                     + (reader.task && reader.task.ok && reader.task.result.offline ? qsTr(" · Downloaded") : "")
                     + (App.settings.incognito === true ? qsTr(" · Incognito") : "")
                 color: reader.look.muted

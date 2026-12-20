@@ -8,6 +8,7 @@ Rectangle {
     id: page
     property string url
     property bool browsing: false
+    readonly property bool signingIn: url === "https://www.novellist.co/sign-in"
     readonly property bool systemView: browsing && Qt.platform.os === "ios"
     function back() {
         if (browsing && loader.item) {
@@ -39,7 +40,7 @@ Rectangle {
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 Text {
-                    text: page.browsing ? page.host : qsTr("Browser check for ") + page.host
+                    text: page.signingIn ? qsTr("Sign in to NovelList") : page.browsing ? page.host : qsTr("Browser check for ") + page.host
                     width: page.browsing ? Math.max(32, page.width - 245) : implicitWidth
                     elide: Text.ElideRight
                     color: Theme.text
@@ -49,7 +50,7 @@ Rectangle {
                 }
                 Text {
                     visible: !page.browsing
-                    text: qsTr("Complete any check the site shows. When its normal page appears, press Done.")
+                    text: page.signingIn ? qsTr("Press Done after signing in.") : qsTr("Complete any check the site shows. When its normal page appears, press Done.")
                     color: Theme.textMuted
                     font.family: Theme.fontSans
                     font.pixelSize: Theme.textSm
@@ -86,7 +87,7 @@ Rectangle {
     Connections {
         target: App
         function onSiteCleared(domain) {
-            if (!page.browsing && (page.host === domain || page.host.endsWith("." + domain))) clearedDelay.restart()
+            if (!page.browsing && !page.signingIn && (page.host === domain || page.host.endsWith("." + domain))) clearedDelay.restart()
         }
     }
     // A moment for the site's own page to load behind the check.
