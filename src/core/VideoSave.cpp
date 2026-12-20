@@ -3,7 +3,12 @@
 #include "core/Parallel.h"
 #include "core/StreamRelay.h"
 
+#include <QCoreApplication>
 #include <QDir>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QProcess>
+#include <QStandardPaths>
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFile>
@@ -390,6 +395,105 @@ Saved save(const QUrl &url, const Headers &headers, const QString &folder,
     }
     writeFile(folder + QStringLiteral("/video.m3u8"), out.toUtf8());
     return {QStringLiteral("video.m3u8"), true};
+}
+
+QString ffmpeg() {
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+    const auto bundled = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"), {QCoreApplication::applicationDirPath()});
+    return bundled.isEmpty() ? QStandardPaths::findExecutable(QStringLiteral("ffmpeg")) : bundled;
+#else
+    return {};
+#endif
+}
+
+QString episodeName(QString title, QString episode) {
+    const auto clean = [](QString text) {
+        text.replace(QRegularExpression(QStringLiteral("[\\x00-\\x1f<>:\"/\\\\|?*]")), QStringLiteral("_"));
+        text = text.simplified().left(100);
+        while (!text.isEmpty() && (text.back() == '.' || text.back().isSpace() || text.back().isHighSurrogate()))
+            text.chop(1);
+        return text;
+    };
+    title = clean(title);
+    episode = clean(episode);
+    if (title.isEmpty()) title = QStringLiteral("SCANCORE");
+    if (episode.isEmpty()) episode = QStringLiteral("Episode");
+    if (episode.front().isDigit()) episode.prepend(QStringLiteral("Episode "));
+    return title + QStringLiteral(" - ") + episode;
+}
+
+QString mergeEpisode(const QString &program, const QString &folder, const QString &name, const QJsonObject &index) {
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+    QStringList args{"-nostdin", "-loglevel", "error", "-xerror", "-n"};
+    const auto input = [&](const QString &file) {
+        args << "-protocol_whitelist" << "file,crypto,data";
+        if (file.endsWith(".m3u8")) args << "-allowed_extensions" << "ALL";
+        args << "-i" << file;
+    };
+    input(index.value("file").toString());
+    QStringList maps{"-map", "0:v:0", "-map", "0:a?", "-map", "0:s?"};
+    if (!index.value("subtitles").toArray().isEmpty()) {
+        maps.removeLast();
+        maps.removeLast();
+    }
+    int n = 0;
+    for (const auto &kind : {QStringLiteral("audio"), QStringLiteral("subtitles")}) {
+        for (const auto &item : index.value(kind).toArray()) {
+            const auto track = item.toObject();
+            input(track.value("file").toString());
+            maps << "-map" << QString::number(++n) + (kind == "audio" ? ":a:0" : ":s:0");
+        }
+    }
+    // Keep the original video and audio. Caption titles are attached to the
+    // output subtitle streams in the same order as the source's tracks.
+    args << maps << "-c" << "copy";
+    const auto captions = index.value("subtitles").toArray();
+    for (int i = 0; i < captions.size(); ++i) {
+        const auto caption = captions.at(i).toObject();
+        const auto stream = QStringLiteral(":s:%1").arg(i);
+        args << "-metadata" + stream << "title=" + caption.value("lang").toString();
+        if (!caption.value("file").toString().endsWith(".ass"))
+            args << "-c" + stream << "srt";
+    }
+    const auto output = QStringLiteral("merged.mkv");
+    QProcess process;
+    process.setWorkingDirectory(folder);
+    process.setStandardOutputFile(QProcess::nullDevice());
+    process.setStandardErrorFile(QProcess::nullDevice());
+    process.start(program, args << output);
+    if (!process.waitForStarted(10000))
+        throw Error(QStringLiteral("Could not start FFmpeg."));
+    QElapsedTimer timer;
+    timer.start();
+    while (!process.waitForFinished(150) && process.state() != QProcess::NotRunning) {
+        if (CancelScope::cancelled() || timer.elapsed() > 30 * 60 * 1000) {
+            process.kill();
+            process.waitForFinished();
+            if (CancelScope::cancelled()) throw Error(QStringLiteral("Cancelled"), 499);
+            throw Error(QStringLiteral("Merging timed out."));
+        }
+    }
+    QFile file(QDir(folder).filePath(output));
+    if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0 || file.size() <= 0)
+        throw Error(QStringLiteral("FFmpeg could not merge this episode. Check the tracks and free space."));
+    if (CancelScope::cancelled()) throw Error(QStringLiteral("Cancelled"), 499);
+    QDir parent(folder);
+    if (parent.cdUp()) {
+        for (int i = 1; i <= 9999; ++i) {
+            const auto path = parent.filePath(name + (i == 1 ? QString() : QStringLiteral(" (%1)").arg(i)) + ".mkv");
+            if (QFileInfo::exists(path)) continue;
+            if (file.rename(path)) return path;
+            if (!QFileInfo::exists(path)) break;
+        }
+    }
+    throw Error(QStringLiteral("Could not save the merged episode."));
+#else
+    Q_UNUSED(program)
+    Q_UNUSED(folder)
+    Q_UNUSED(name)
+    Q_UNUSED(index)
+    throw Error(QStringLiteral("FFmpeg unavailable."));
+#endif
 }
 
 } // namespace sc::video

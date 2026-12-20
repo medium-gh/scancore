@@ -215,6 +215,7 @@ const QVariantMap kDefaults{
     {"showNsfwSources", false},
     {"localFolders", QVariantList()},
     {"comicDownloadFolder", QString()},
+    {"animeDownloadFolder", QString()},
     {"comicDownloadFormat", QStringLiteral("cbz")},
     {"imageCacheMB", ImageCache::kDefaultMb},
     {"closeToTray", false},

@@ -228,6 +228,10 @@ Item {
                 readonly property var g: entry.modelData.group || null
                 readonly property var first: g ? g.first : ({})
                 readonly property int active: g ? g.items.filter(i => i.status === "running" || i.status === "queued").length : 0
+                readonly property bool merging: first.media === "anime" && !!g && g.items.some(i => {
+                    const c = page.progress[i.id]
+                    return i.status === "running" && c && c.total > 0 && c.done === c.total
+                })
                 readonly property int failed: g ? g.items.filter(i => i.status === "failed").length : 0
                 readonly property int saved: g ? g.items.filter(i => i.status === "done").length : 0
                 readonly property var count: {
@@ -294,7 +298,7 @@ Item {
                             text: [
                                 group.saved > 0 ? (group.first.media === "anime" ? (group.saved === 1 ? qsTr("1 episode") : qsTr("%1 episodes").arg(group.saved))
                                                    : (group.saved === 1 ? qsTr("1 chapter") : qsTr("%1 chapters").arg(group.saved))) : "",
-                                group.active > 0 ? qsTr("%1 downloading").arg(group.active) : "",
+                                group.merging ? qsTr("Merging") : group.active > 0 ? qsTr("%1 downloading").arg(group.active) : "",
                                 group.failed > 0 ? qsTr("%1 failed").arg(group.failed) : ""
                             ].filter(Boolean).join(" · ")
                             color: group.failed > 0 && group.active === 0 && group.saved === 0 ? Theme.danger : Theme.textMuted
@@ -401,6 +405,7 @@ Item {
                         }
                         Text {
                             text: row.modelData.status === "running" ? (!row.count.total ? qsTr("Starting…")
+                                    : row.modelData.media === "anime" && row.count.done === row.count.total ? qsTr("Merging")
                                     : row.modelData.media === "anime" ? Math.floor(row.count.done / row.count.total * 100) + "%"
                                     : row.count.done + qsTr(" of ") + row.count.total + qsTr(" pages"))
                                 : row.modelData.status === "queued" ? qsTr("Waiting")

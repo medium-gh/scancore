@@ -11,6 +11,7 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkAccessManager>
@@ -111,6 +112,46 @@ class Video : public QObject {
     }
 
 private slots:
+    void episodeNames() {
+        QCOMPARE(video::episodeName("Title:One/Two", "15.5"), QString("Title_One_Two - Episode 15.5"));
+        QCOMPARE(video::episodeName("Show", "Special?"), QString("Show - Special_"));
+    }
+
+    void mergedEpisode() {
+        const auto tool = video::ffmpeg();
+        if (tool.isEmpty()) QSKIP("FFmpeg unavailable");
+        QTemporaryDir root;
+        QTemporaryDir parts(root.filePath("work XXXXXX"));
+        QVERIFY(parts.isValid());
+        QProcess fixture;
+        fixture.setWorkingDirectory(parts.path());
+        fixture.start(tool, {"-nostdin", "-f", "lavfi", "-i", "color=size=128x96:rate=24",
+                             "-f", "lavfi", "-i", "sine", "-t", "3", "-c:v", "mpeg2video", "-c:a", "aac",
+                             "-f", "hls", "-hls_time", "1", "video.m3u8"});
+        QVERIFY(fixture.waitForFinished());
+        QVERIFY2(fixture.exitCode() == 0, fixture.readAllStandardError().constData());
+        QFile captions(parts.filePath("sub-1.vtt"));
+        QVERIFY(captions.open(QIODevice::WriteOnly));
+        captions.write("WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nHello\n");
+        captions.close();
+        QFile existing(root.filePath("Show - Episode 1.mkv"));
+        QVERIFY(existing.open(QIODevice::WriteOnly));
+        existing.write("original");
+        existing.close();
+        const QJsonObject index{{"file", "video.m3u8"},
+            {"subtitles", QJsonArray{QJsonObject{{"file", "sub-1.vtt"}, {"lang", "English"}}}}};
+        const auto result = video::mergeEpisode(tool, parts.path(), "Show - Episode 1", index);
+        QCOMPARE(result, root.filePath("Show - Episode 1 (2).mkv"));
+        QCOMPARE(existing.size(), 8);
+        QVERIFY(parts.remove());
+        fixture.setWorkingDirectory(root.path());
+        fixture.start(tool, {"-nostdin", "-v", "error", "-i", result, "-map", "0:v", "-map", "0:a",
+                             "-f", "null", "-", "-map", "0:s", "-f", "srt", "pipe:1"});
+        QVERIFY(fixture.waitForFinished());
+        QVERIFY2(fixture.exitCode() == 0, fixture.readAllStandardError().constData());
+        QVERIFY(fixture.readAllStandardOutput().contains("Hello"));
+    }
+
     void initTestCase() {
         Http::setTestHandler([this](const Request &request) -> std::optional<Response> {
             if (request.url.host() != QLatin1String("video.test"))
