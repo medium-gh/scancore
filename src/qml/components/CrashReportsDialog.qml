@@ -13,6 +13,8 @@ Dialog {
     property var reports: []
     property string diagnosticsPreview: ""
     readonly property string text: file ? App.crashReport(file) : diagnosticsPreview
+    // On a TV the remote starts on Close: a stray Select shared the report.
+    onOpened: if (App.tv) closeButton.forceActiveFocus(Qt.TabFocusReason)
 
     function showLatest() {
         const unseen = App.unseenCrashReports()
@@ -130,7 +132,7 @@ Dialog {
             }
         }
         DialogActions {
-            ScButton { text: qsTr("Close"); variant: "ghost"; onClicked: dialog.close() }
+            ScButton { id: closeButton; text: qsTr("Close"); variant: "ghost"; onClicked: dialog.close() }
             ScButton {
                 visible: dialog.file !== ""
                 text: qsTr("Report on GitHub")

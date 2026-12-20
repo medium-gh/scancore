@@ -31,6 +31,24 @@ QtObject {
         function onChanged() { statusRefresh.restart() }
     }
     readonly property bool showAnimeStatus: App.settings.animeCardStatus !== false
+    // A history entry's chapter or episode without the title it repeats (a
+    // film's is its own title; "Iron Man (2026) Issue 3" is "Issue 3").
+    function unitDetail(entry) {
+        const unit = String(entry.unitTitle || "").trim()
+        const title = String(entry.title || "").trim()
+        if (!title || !unit.toLowerCase().startsWith(title.toLowerCase())) return unit
+        return unit.slice(title.length).replace(/^[\s:·\-–—|]+/, "").trim()
+    }
+    // A show seen to the end (its card's Watched): moved to Completed, the
+    // last episode (or the film) watched, or every episode marked, in any order.
+    function seenToEnd(item, watch) {
+        if (!watch) return false
+        const episodes = Number(item.episodes || (item.extra && item.extra.episodes) || watch.episodes || 0)
+        return watch.category === "completed"
+            || (!!watch.completed && episodes > 0 && Number(watch.episode) >= episodes)
+            || (!!watch.completed && VideoPrefs.isFilm(item))
+            || (episodes > 0 && Number(watch.known || 0) >= episodes && Number(watch.unwatched) === 0)
+    }
     onShowAnimeStatusChanged: if (statusRefresh) statusRefresh.restart()
 
     property int friendRequests: 0
@@ -164,8 +182,11 @@ QtObject {
     // The library's categories, as anime or reading media call them.
     // The built-in lists, then the user's own (custom: true).
     // The library's lists in the user's order: [{value, label, custom,
-    // hidden, renamed}]. Hidden ones only with includeHidden (Settings) or
-    // when `keep` is one of them (the list a series is on).
+    // hidden, renamed, media}]. Hidden ones only with includeHidden (Settings) or
+    // when `keep` is one of them (the list a series is on). With a media,
+    // only the lists of that part of the library: a list made there, or one
+    // of every part (older ones: where they hold something, else everywhere).
+    // Without one (Settings), every list.
     function libraryCategories(media, includeHidden, keep) {
         App.dependOn(Library.listsRevision)
         const anime = media === "anime"
@@ -176,15 +197,27 @@ QtObject {
                           planned: anime ? qsTr("Plan to watch") : qsTr("Plan to read"),
                           paused: qsTr("On hold"), completed: qsTr("Completed"), dropped: qsTr("Dropped") }
         const own = {}
-        for (const c of Array.from(Library.customCategories())) own[c.id] = c.name
+        const ownMedia = {}
+        const customs = Array.from(Library.customCategories())
+        for (const c of customs) { own[c.id] = c.name; ownMedia[c.id] = c.media || "" }
+        // What the older lists hold, only when there are some to place.
+        let held = ({})
+        if (media && customs.some(c => !c.media)) { App.dependOn(Library.revision); held = Library.listMedia() }
+        const belongs = (id) => {
+            if (!media || id === keep) return true
+            if (ownMedia[id]) return ownMedia[id] === media
+            const holds = Array.from(held[id] || [])
+            return holds.length === 0 || holds.indexOf(media) >= 0
+        }
         const out = []
         for (const id of Array.from(layout.order || [])) {
             const isBuiltin = builtin[id] !== undefined
-            if (!isBuiltin && own[id] === undefined) continue
+            if (!isBuiltin && (own[id] === undefined || !belongs(id))) continue
             const isHidden = hidden.indexOf(id) >= 0
             if (isHidden && !includeHidden && id !== keep) continue
             out.push({ value: id, label: isBuiltin ? (names[id] || builtin[id]) : own[id], custom: !isBuiltin,
-                       hidden: isHidden, renamed: isBuiltin && !!names[id], defaultLabel: isBuiltin ? builtin[id] : "" })
+                       hidden: isHidden, renamed: isBuiltin && !!names[id], defaultLabel: isBuiltin ? builtin[id] : "",
+                       media: isBuiltin ? "" : ownMedia[id] })
         }
         return out
     }

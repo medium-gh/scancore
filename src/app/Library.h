@@ -41,10 +41,14 @@ public:
     // reading (watching, for anime), planned, paused (on hold), completed,
     // dropped.
     Q_INVOKABLE void setCategory(const QString &seriesId, const QString &category);
-    // The user's own lists (issue #9): [{id, name}] in their order.
-    // Removing one moves its series to reading.
+    // The user's own lists (issue #9): [{id, name, media}] in their order.
+    // Removing one moves its series to reading. A list made in one part of
+    // the library (media: comic, novel, anime, music) belongs to it; one
+    // without (older, or made in Settings) to every part.
     Q_INVOKABLE QVariantList customCategories() const { return storedCategories(); }
-    Q_INVOKABLE QString addCategory(const QString &name);
+    Q_INVOKABLE QString addCategory(const QString &name, const QString &media = {});
+    // Which media each list holds: {list id: [media]}.
+    Q_INVOKABLE QVariantMap listMedia() const;
     // Built-in lists keep their ids (trackers, sync and backups rely on
     // them); renaming one changes only its display name, and an empty name
     // gives it back its own.
@@ -158,7 +162,7 @@ public:
     static const QStringList &builtinCategories();
     // The custom list with this name (case aside), made when there is none
     // (imports from other apps); any thread.
-    static QString categoryNamed(const QString &name);
+    static QString categoryNamed(const QString &name, const QString &media = {});
     // Returns the list as stored: with the chapters kept that the source
     // no longer lists (withKeptUnits).
     static QVariantList storeUnits(const QString &seriesId, const QVariantList &units);

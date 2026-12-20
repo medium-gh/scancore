@@ -11,6 +11,12 @@ ApplicationWindow {
     // computer layout cut off at the side.
     readonly property bool phoneOs: Qt.platform.os === "android" || Qt.platform.os === "ios"
     readonly property bool androidLaunch: Qt.platform.os === "android" && !App.tv
+    // A TV: its own interface (tv/TvShell.qml) instead of the sections and bars.
+    readonly property bool tvUi: App.tv
+    // Development hook: the TV's opening held at this moment (ms), set by
+    // SCANCORE_START's script ({"prop": "tvOpeningAt", "value": ms}).
+    property real tvOpeningAt: -1
+    readonly property var tvShell: tvLoader.item
     width: androidLaunch ? (App.androidLaunchSize.width > 0 ? App.androidLaunchSize.width : 360) : phoneOs ? Screen.width : 1360
     height: androidLaunch ? (App.androidLaunchSize.height > 0 ? App.androidLaunchSize.height : 640) : phoneOs ? Screen.height : 860
     minimumWidth: 360
@@ -67,7 +73,7 @@ ApplicationWindow {
         : ["sidebar", "floating", "rail", "dock"].indexOf(App.settings.navStyle) >= 0 ? App.settings.navStyle : "sidebar"
     readonly property string navSide: navStyle === "dock" ? (App.settings.dockSide === "top" ? "top" : "bottom")
         : App.settings.navSide === "right" ? "right" : "left"
-    readonly property bool sidebarShown: navStyle === "sidebar" || navStyle === "floating" || navStyle === "rail"
+    readonly property bool sidebarShown: !tvUi && (navStyle === "sidebar" || navStyle === "floating" || navStyle === "rail")
     readonly property int navInset: navStyle === "floating" ? 10 : 0
 
     // A .sct theme dropped on the window, or opened from Settings.
@@ -173,10 +179,21 @@ ApplicationWindow {
     }
     Connections {
         target: Downloads
+        function onStorageNotice(message) { shell.toast(message) }
         function onFinished(title) { shell.toast(qsTr("Downloaded ") + title, "success") }
     }
     // A crash last time: the report, to send.
-    CrashReportsDialog { id: crashPrompt }
+    // Made only when there is a report to show.
+    Loader {
+        id: crashPrompt
+        active: false
+        sourceComponent: CrashReportsDialog {}
+        function showLatest() {
+            if (App.unseenCrashReports().length === 0) return
+            active = true
+            item.showLatest()
+        }
+    }
     Timer { running: true; interval: 2500; onTriggered: crashPrompt.showLatest() }
 
     // A watch party joined from elsewhere: its anime opens once the host's
@@ -312,6 +329,7 @@ ApplicationWindow {
                 return
             }
             if (immersive.depth > 0) immersive.clear()
+            if (window.tvUi) { if (window.tvShell) window.tvShell.goSection(name); return }
             if (!sectionRepeater.model.includes(name)) return
             if (name === failedSection) {
                 failedSection = ""
@@ -333,13 +351,16 @@ ApplicationWindow {
             Router.section = name
         }
 
-        function push(path, props, fromCover, coverSource) {
+        function push(path, props, fromCover, coverSource, growFrom) {
             seriesActions.dismiss()
             if (immersive.depth > 0) immersive.clear()
+            if (window.tvUi) { if (window.tvShell) window.tvShell.push(path, props); return }
             const stack = stackFor(section)
             if (!stack) return
             if (fromCover && coverSource) hero.launch(fromCover, coverSource)
-            stack.push(Qt.resolvedUrl(path), props)
+            // From a control (a Settings category): the page grows out of it.
+            if (growFrom && stack.pushFrom) stack.pushFrom(growFrom, Qt.resolvedUrl(path), props)
+            else stack.push(Qt.resolvedUrl(path), props)
             if (App.profiling) App.profilePlace(path)
         }
 
@@ -350,6 +371,10 @@ ApplicationWindow {
         function focusFirst(within) { return spatialFocus.owner.focusFirst(within) }
         function onControl(within) { return spatialFocus.owner.onControl(within) }
         function pressFocus() { return spatialFocus.owner.activate() }
+        function showTvKeyboard() {
+            if (Qt.platform.os === "android") spatialFocus.startTyping()
+            else Qt.inputMethod.show()
+        }
         function isStop(item) { return spatialFocus.owner.isStop(item) }
         function focusEdge(within, bottom) { return spatialFocus.owner.focusEdge(within, bottom) }
         // A page shown in `stack` (PageStack): the focus goes to it unless
@@ -404,7 +429,8 @@ ApplicationWindow {
 
         function openImmersive(path, props) {
             seriesActions.dismiss()
-            immersive.push(Qt.resolvedUrl(path), props)
+            const player = path === "pages/WatchPage.qml" && window.tvShell ? window.tvShell.playerComponent : null
+            immersive.push(player && player.status === Component.Ready ? player : Qt.resolvedUrl(path), props)
             if (App.profiling) App.profilePlace(path)
         }
 
@@ -420,6 +446,7 @@ ApplicationWindow {
                 immersive.popCurrentItem()
                 return true
             }
+            if (window.tvUi) return window.tvShell ? window.tvShell.back() : false
             if (failedSection && displayedSection !== failedSection) {
                 goSection(displayedSection)
                 return true
@@ -444,6 +471,7 @@ ApplicationWindow {
         // background, as Back does on an app's first screen. Android does not
         // close an app's last window.
         function systemBack() {
+            if (spatialFocus.typing) { remoteKeys.active = false; return }
             // The welcome: its previous step. On its first step, Back closes
             // it when Settings showed it again, or, on the first run, sends
             // SCANCORE to the background as on any first screen (nothing
@@ -460,6 +488,7 @@ ApplicationWindow {
             const page = immersive.currentItem
             if (immersive.depth > 0 && page && typeof page.handleBack === "function" && page.handleBack()) return
             if (back() || App.platform !== "android") return
+            if (window.tvUi) { App.moveToBackground(); return }
             // A TV (as its own apps do): Back first takes the focus to the
             // sidebar's current section, and leaves only from there (Back
             // was pressed to get out of a row and SCANCORE went away).
@@ -597,6 +626,7 @@ ApplicationWindow {
         Item {
             id: glassStage
             anchors.fill: parent
+            visible: !window.tvUi
             // Under the bars (the sidebar comes earlier in this scope).
             z: -1
             layer.enabled: Theme.glass
@@ -650,7 +680,7 @@ ApplicationWindow {
                         onSelectedChanged: if (selected) Qt.callLater(checkPage)
                         onStatusChanged: if (selected) Qt.callLater(checkPage)
                         anchors.fill: parent
-                        active: shell.visited[key] === true && shell.failedSection !== key
+                        active: !window.tvUi && shell.visited[key] === true && shell.failedSection !== key
                         asynchronous: shell.settled
                         enabled: selected && current
                         visible: opacity > 0.001 && !shell.failedSection
@@ -696,6 +726,20 @@ ApplicationWindow {
                 }
             }
         }
+    }
+
+    // A TV: its own interface over the shell.
+    Loader {
+        id: tvLoader
+        parent: shellView
+        anchors.fill: parent
+        z: 4
+        // After the welcome: its opening plays once that is done, and it
+        // takes no focus from under it.
+        active: window.tvUi && !onboarding.active
+        asynchronous: true
+        focus: active
+        source: "tv/TvShell.qml"
     }
 
     // Wide windows with the dock style: a floating bar along the top or bottom.
@@ -831,7 +875,10 @@ ApplicationWindow {
             // A TV's remote: back on the control that opened the reader or
             // player when the last one closes (Qt left the focus on it).
             if (depth > 0 && tvDepth === 0) tvOpener = shell.lastControl()
-            if (depth === 0 && tvDepth > 0) tvBack.restart()
+            if (depth === 0 && tvDepth > 0) {
+                tvBack.restart()
+                if (App.profiling && window.tvShell) App.profilePlace(window.tvShell.section)
+            }
             tvDepth = depth
         }
         property int tvDepth: 0
@@ -976,19 +1023,64 @@ ApplicationWindow {
         // The welcome has its own: the shell behind it takes no focus.
         handOff: onboarding.item ? onboarding.item.remote : null
         startItem: sidebar.visible ? sidebar.currentButton : null
+        // The TV's screens: their own place for the focus, never a control
+        // of the computer's layout under them.
+        startHook: window.tvUi ? () => !!window.tvShell && window.tvShell.takeFocus() : null
+        idleRoot: window.tvUi ? window.tvShell : null
         Component.onCompleted: if (App.tv) App.routeTvKeys(window, spatialFocus)
+        readonly property bool typing: !!remoteKeys.item
+        function typeKey(key) { return remoteKeys.item && remoteKeys.item.press(key) }
+        function startTyping() {
+            tryKeyboard.field = window.activeFocusItem
+            Qt.inputMethod.show()
+            tryKeyboard.restart()
+        }
+    }
+    // Some TV keyboards acknowledge show() without displaying an input view.
+    Timer {
+        id: tryKeyboard
+        property Item field
+        interval: 500
+        onTriggered: {
+            if (!field || !field.activeFocus || !field.visible || App.keyboardRect.height > 0) return
+            Qt.inputMethod.hide()
+            remoteKeys.active = true
+        }
+    }
+    Loader {
+        id: remoteKeys
+        active: false
+        parent: Overlay.overlay
+        z: 10000
+        anchors.fill: parent
+        sourceComponent: TvKeyboard {
+            field: tryKeyboard.field
+            onDone: remoteKeys.active = false
+        }
     }
     // A TV opens with the focus on the current section (or the first
     // control).
     Timer {
-        running: spatialFocus.active
+        running: spatialFocus.active && !window.tvUi
         interval: 1500
         onTriggered: if (!spatialFocus.current || !spatialFocus.isStop(spatialFocus.current)) spatialFocus.focusStart() || spatialFocus.move("down")
     }
 
-    CommandPalette {
+    // Built in the background once the first page has settled (it is not
+    // needed to start), or at once if asked for before.
+    Loader {
         id: commandPalette
-        z: 30
+        active: shell.settled
+        asynchronous: true
+        sourceComponent: CommandPalette { z: 30 }
+        function ready() {
+            asynchronous = false
+            active = true
+            return item
+        }
+        function open() { ready().open() }
+        function openFrom(from) { ready().openFrom(from) }
+        function close() { if (item) item.close() }
     }
 
     ProfilePicker {}
@@ -1082,7 +1174,8 @@ ApplicationWindow {
     }
     Timer {
         interval: 2500
-        running: App.platform === "android" && App.batteryRestricted && App.settings.onboarded === true
+        // Not on TV: the desktop dialog would sit over the TV shell.
+        running: App.platform === "android" && !window.tvUi && App.batteryRestricted && App.settings.onboarded === true
             && App.settings.batteryAsked !== true && !onboarding.active
             && App.settings.notificationsAsked === true && Qt.application.state === Qt.ApplicationActive
         onTriggered: {

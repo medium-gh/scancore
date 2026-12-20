@@ -1,6 +1,10 @@
 package com.mediumdev.scancore;
 
 import android.content.Context;
+import android.content.Intent;
+import android.content.UriPermission;
+import java.io.FileInputStream;
+import java.io.OutputStream;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
@@ -13,6 +17,64 @@ import java.util.Locale;
 // file and attribute, which made a big Mihon downloads folder take minutes.
 public final class Folders {
     private Folders() {}
+
+    public static Intent downloadPicker(Context context) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+        return intent.resolveActivity(context.getPackageManager()) == null ? null : intent;
+    }
+
+    public static String keepDownloadFolder(Context context, Intent result) {
+        try {
+            Uri tree = result.getData();
+            context.getContentResolver().takePersistableUriPermission(tree,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            return tree.toString();
+        } catch (Exception ignored) { return null; }
+    }
+
+    public static boolean writable(Context context, String address) {
+        Uri tree = Uri.parse(address);
+        for (UriPermission grant : context.getContentResolver().getPersistedUriPermissions())
+            if (tree.equals(grant.getUri()) && grant.isReadPermission() && grant.isWritePermission())
+                return list(context, address) != null;
+        return false;
+    }
+
+    // An empty path creates a directory. Files are copied from private staging.
+    public static String create(Context context, String parent, String name, String path) {
+        Uri output = null;
+        try {
+            Uri dir = Uri.parse(parent);
+            if (!DocumentsContract.isDocumentUri(context, dir))
+                dir = DocumentsContract.buildDocumentUriUsingTree(dir, DocumentsContract.getTreeDocumentId(dir));
+            String mime = path.isEmpty() ? DocumentsContract.Document.MIME_TYPE_DIR :
+                    android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substring(name.lastIndexOf('.') + 1));
+            output = DocumentsContract.createDocument(context.getContentResolver(), dir,
+                    mime == null ? "application/octet-stream" : mime, name);
+            if (output == null) return null;
+            if (!path.isEmpty()) {
+                try (FileInputStream input = new FileInputStream(path);
+                     OutputStream out = context.getContentResolver().openOutputStream(output, "w")) {
+                    byte[] buffer = new byte[65536];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) out.write(buffer, 0, count);
+                }
+            }
+            return output.toString();
+        } catch (Exception ignored) {
+            if (output != null) remove(context, output.toString(), path.isEmpty());
+            return null;
+        }
+    }
+
+    public static boolean remove(Context context, String address, boolean folder) {
+        try {
+            if (folder && !"".equals(list(context, address))) return false;
+            return DocumentsContract.deleteDocument(context.getContentResolver(), Uri.parse(address));
+        } catch (Exception ignored) { return false; }
+    }
 
     // Document IDs need not contain the file name. Some providers expose
     // only the MIME type, others only a display name.

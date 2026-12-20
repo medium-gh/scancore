@@ -94,6 +94,7 @@ Dialog {
         id: layout
         spacing: 14
         Keys.onEscapePressed: editor.cancel()
+        Keys.onBackPressed: editor.cancel()
         Text {
             width: parent.width
             text: editor.file ? qsTr("Crop") : editor.editing ? qsTr("Edit profile") : editor.password ? qsTr("Change password") : editor.mode === "blocked" ? qsTr("Blocked people") : qsTr("Signed-in devices")

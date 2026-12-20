@@ -62,6 +62,7 @@ No ads or account required. Read offline or sync your progress when you want.
 <div align="left">
 
 * **Android:** open the APK and allow installs from your browser when asked. Older 32-bit phones take the `armv7` APK. Updates are offered inside the app.
+* **Android TV and Google TV.** Pick `android-armv7.apk` for most TVs or `android-arm64.apk` for newer 64-bit TVs. Get the APK from [Releases](https://github.com/medium-gh/scancore/releases/latest) with Downloader, or transfer it with Send Files to TV. Open it and allow that app to install from unknown sources when prompted.
 * **Windows:** if SmartScreen warns about an unknown app, choose *More info*, then *Run anyway*.
 * **macOS:** the app is not notarised yet, so the first time, right-click it and choose *Open*.
 * **Linux:** make the AppImage executable (it needs FUSE 2), or install the `.flatpak` with `flatpak install --user`. [AUR, Homebrew, Scoop and WinGet](docs/package-managers.md) packages are kept by the community.

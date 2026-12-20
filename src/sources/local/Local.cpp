@@ -1,4 +1,6 @@
 #include "Local.h"
+#include "ComicExport.h"
+#include <QJsonArray>
 
 #include "core/Database.h"
 #include "core/Http.h"
@@ -174,15 +176,15 @@ void unpackOther(const QString &archive, const QString &target) {
 }
 
 // The archive's pages, unpacked once into the cache.
-QStringList unpacked(const QFileInfo &info) {
+QStringList unpacked(const QFileInfo &info, const QString &cbz = {}) {
     const auto target = cacheFor(info);
     const auto done = target + QStringLiteral("/.done");
     QMutexLocker lock(&g_unpackMutex);
     if (!QFileInfo::exists(done)) {
         QDir(target).removeRecursively();
         QDir().mkpath(target);
-        if (kZip.contains(info.suffix().toLower()))
-            unpackZip(info.absoluteFilePath(), target);
+        if (!cbz.isEmpty() || kZip.contains(info.suffix().toLower()))
+            unpackZip(cbz.isEmpty() ? info.absoluteFilePath() : cbz, target);
         else
             unpackOther(info.absoluteFilePath(), target);
         touch(done);
@@ -253,6 +255,17 @@ QString titleFrom(const QString &path) {
     auto name = info.isDir() ? info.fileName() : info.completeBaseName();
     name.replace(QLatin1Char('_'), QLatin1Char(' '));
     return name.simplified();
+}
+
+QStringList comicPages(const QJsonObject &record) {
+    // A document provider may return an opaque URI with no .cbz suffix.
+    const auto cbz = record.value("cbz").toString();
+    if (!cbz.isEmpty())
+        return asFileUrls(unpacked(QFileInfo(cbz), cbz));
+    QStringList paths;
+    for (const auto &file : record.value("images").toArray())
+        paths.append(file.toString());
+    return asFileUrls(paths);
 }
 
 QStringList pages(const QString &path) {

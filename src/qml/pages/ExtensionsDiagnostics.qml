@@ -190,6 +190,7 @@ Item {
             SettingsGroup {
                 x: Theme.gutter
                 width: parent.width - 2 * Theme.gutter
+                activeFocusOnTab: App.tv
                 title: qsTr("Sites the extensions contacted")
                 note: qsTr("This session only.")
                 SettingRow {
@@ -214,6 +215,7 @@ Item {
                 x: Theme.gutter
                 width: parent.width - 2 * Theme.gutter
                 visible: (page.report.log || "").length > 0
+                activeFocusOnTab: App.tv
                 title: qsTr("Host log")
                 note: qsTr("The end of extensions/host.log.")
                 Text {

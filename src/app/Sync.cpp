@@ -6,6 +6,7 @@
 #include "Library.h"
 #include "Live.h"
 #include "core/Migration.h"
+#include "core/Profiles.h"
 #include "core/Database.h"
 
 #include <QCoreApplication>
@@ -361,10 +362,12 @@ bool Sync::mergeUnit(const QJsonObject &payload) {
     const auto local = Database::scalar(QStringLiteral("SELECT updated_at FROM progress WHERE series_id = ? AND unit_key = ?"), {id, key});
     if (local.isValid() && at <= local.toLongLong())
         return false;
+    auto map = payload.value("series").toObject().toVariantMap();
+    if (!profiles::allowsSeries(map, profiles::maturity(), true))
+        return false;
     bool merged = false;
     Database::transaction([&] {
         if (!Database::scalar(QStringLiteral("SELECT 1 FROM series WHERE id = ?"), {id}).isValid()) {
-            auto map = payload.value("series").toObject().toVariantMap();
             if (map.value(QStringLiteral("title")).toString().isEmpty())
                 return;
             map.insert(QStringLiteral("id"), id);
@@ -451,16 +454,21 @@ int Sync::merge(const QJsonObject &s, bool own) {
     QSet<QString> ensured;
     // A series the progress or library refers to, from the snapshot, unless
     // stored here already.
+    const auto level = profiles::maturity();
     const auto ensureSeries = [&](const QString &id) {
         if (ensured.contains(id))
             return true;
-        ensured.insert(id);
-        if (Database::scalar(QStringLiteral("SELECT 1 FROM series WHERE id = ?"), {id}).isValid())
-            return true;
         const auto row = series.value(id).toObject();
+        if (level != profiles::All && !profiles::allowsSeries(row.toVariantMap(), level, true))
+            return false;
+        if (Database::scalar(QStringLiteral("SELECT 1 FROM series WHERE id = ?"), {id}).isValid()) {
+            ensured.insert(id);
+            return true;
+        }
         if (row.isEmpty())
             return false;
         auto map = row.toVariantMap();
+        ensured.insert(id);
         map.insert(QStringLiteral("id"), id);
         Library::upsertSeries(map);
         return true;

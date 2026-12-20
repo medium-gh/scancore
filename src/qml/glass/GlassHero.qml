@@ -16,10 +16,10 @@ Item {
     readonly property bool anime: entry.media === "anime"
     readonly property real percent: entry.completed ? 1 : (entry.percent || 0)
     readonly property real unitNumber: Number(entry.unitNumber)
-    readonly property bool upNext: anime && entry.completed && unitNumber > 0
+    readonly property bool upNext: anime && entry.completed && unitNumber > 0 && !VideoPrefs.isFilm(entry)
     readonly property string unitLine: upNext ? qsTranslate("ResumeCard", "Up next: episode %1").arg(Math.floor(unitNumber) + 1)
-                                       : anime ? qsTranslate("ResumeCard", "Episode ") + (entry.unitNumber || entry.unitKey || "")
-                                       : (entry.unitTitle || "")
+                                       : anime ? VideoPrefs.unitLine(entry)
+                                       : Router.unitDetail(entry)
     // Phones: the tall cover fits a tall hero; computers: the wide banner.
     readonly property string art: Theme.compact ? (entry.cover || (entry.extra && entry.extra.banner) || "")
                                                 : ((entry.extra && entry.extra.banner) || entry.cover || "")

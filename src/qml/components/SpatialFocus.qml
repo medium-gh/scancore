@@ -103,6 +103,8 @@ Item {
     function lost() {
         const w = Window.window
         if (!current || !w || current === w.contentItem || !current.visible || !current.enabled) return true
+        // A shell holding the focus itself, none of its controls (the TV's, back from another app).
+        if (current === idleRoot) return true
         const ov = w.Overlay.overlay
         if (current === ov || (ov && inside(current, ov) && !popupScope())) return true
         if (current instanceof TextInput || current instanceof TextEdit) return false
@@ -139,7 +141,14 @@ Item {
     // `fromLast`: with the focus lost, from where it was last.
     function move(direction, within, fromLast) {
         const stops = []
-        const root = popupScope() || within || scope
+        // A control that handles arrows itself (e.g. a closed dropdown)
+        // must use the same boundary as the page handling those arrows.
+        let boundary = within
+        if (!boundary && current) {
+            for (let p = current.parent; p; p = p.parent)
+                if (p.remoteBoundary) { boundary = p.remoteBoundary; break }
+        }
+        const root = popupScope() || boundary || scope
         for (let i = 0; i < root.children.length; ++i) collect(root.children[i], stops)
         if (stops.length === 0) return false
         const from = current && isStop(current) && inside(current, root) ? shownRectOf(current)
@@ -283,7 +292,13 @@ Item {
         return true
     }
     // Where the focus starts: startItem, else the first control in start.
+    // Or this, where the start is another's to decide (the TV's own
+    // screens): true when it took the focus.
+    property var startHook: null
+    // Holding the focus itself counts as lost (the TV shell).
+    property Item idleRoot: null
     function focusStart() {
+        if (startHook && startHook()) return true
         if (startItem && isStop(startItem) && onScreen(startItem)) {
             focusOn(startItem)
             return true
@@ -317,7 +332,13 @@ Item {
     property int freshPopup: 0
     onCurrentChanged: {
         if (current && isStop(current) && regionOf(current)) regionLeft = current
-        if (active && !openPopup && current && isStop(current) && !popupScope()) opener = current
+        if (active && !openPopup && current && isStop(current) && !popupScope() && !inOverlay(current)) opener = current
+    }
+    // In a popup, also one still fading in (it does not count as open yet:
+    // its own field became "the control that opened it", gone once it closed).
+    function inOverlay(item) {
+        const ov = Window.window ? Window.window.Overlay.overlay : null
+        return !!ov && inside(item, ov)
     }
     function firstStop(root) {
         const stops = []
@@ -336,7 +357,7 @@ Item {
             const p = spatial.popupScope()
             // The last control focused with no popup open: the one that
             // opens the next.
-            if (!p && !spatial.openPopup && spatial.current && spatial.isStop(spatial.current)) spatial.opener = spatial.current
+            if (!p && !spatial.openPopup && spatial.current && spatial.isStop(spatial.current) && !spatial.inOverlay(spatial.current)) spatial.opener = spatial.current
             // A popup that fills in after it opens (Read it from's sources):
             // its first control, until a key is pressed (two seconds at most).
             if (p && p === spatial.openPopup && spatial.freshPopup > 0) {
@@ -370,6 +391,8 @@ Item {
         parent: Window.window ? Window.window.Overlay.overlay : spatial
         z: 100000
         visible: spatial.active && spatial.current !== null && spatial.isStop(spatial.current)
+            // TV controls draw their own focus.
+            && spatial.current.tvOwnFocus !== true
         color: "transparent"
         radius: Theme.radiusMd + 3
         border.width: 3

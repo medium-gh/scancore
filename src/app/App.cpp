@@ -16,6 +16,9 @@
 #include "Profiler.h"
 #include "core/Cookies.h"
 #include "core/Database.h"
+#include "core/Profiles.h"
+#include "Profiles.h"
+#include "sources/catalogue/Tmdb.h"
 #include "core/Http.h"
 #include "core/ImageCache.h"
 #include "extensions/ExtensionSource.h"
@@ -65,6 +68,10 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QKeyEvent>
+#include <QThreadPool>
+#include <QQmlExpression>
+#include <QQmlContext>
+#include <memory>
 #ifdef Q_OS_WIN
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -206,7 +213,10 @@ const QVariantMap kDefaults{
     {"notifyUpdates", true},
     {"notifyDigest", false},
     {"showNsfwSources", false},
-    {"imageCacheMB", 1024},
+    {"localFolders", QVariantList()},
+    {"comicDownloadFolder", QString()},
+    {"comicDownloadFormat", QStringLiteral("cbz")},
+    {"imageCacheMB", ImageCache::kDefaultMb},
     {"closeToTray", false},
     // Android: the one-time question about battery optimisation was asked.
     {"batteryAsked", false},
@@ -292,7 +302,78 @@ bool g_windowless = false;
 void App::setWindowless(bool on) { g_windowless = on; }
 bool App::windowless() { return g_windowless; }
 
+// Development hook: SCANCORE_START {"script": [{"at": ms, "key": "Down"},
+// {"at": ms, "shot": "/path.png"}, {"at": ms, "quit": true}]}: keys as a
+// remote sends them and the window's frames, at times after the window's
+// first frame (tests of the TV interface).
+static void runStartSteps(QObject *owner, const QVariantList &script);
+static void runStartScript(QObject *owner, const QVariantList &script) {
+    auto *poll = new QTimer(owner);
+    poll->setInterval(20);
+    QObject::connect(poll, &QTimer::timeout, owner, [owner, poll, script] {
+        for (auto *w : QGuiApplication::topLevelWindows()) {
+            auto *quick = qobject_cast<QQuickWindow *>(w);
+            if (!quick || !quick->isVisible())
+                continue;
+            poll->stop();
+            poll->deleteLater();
+            auto connection = std::make_shared<QMetaObject::Connection>();
+            *connection = QObject::connect(quick, &QQuickWindow::frameSwapped, owner, [owner, script, connection] {
+                QObject::disconnect(*connection);
+                runStartSteps(owner, script);
+            }, Qt::QueuedConnection);
+            return;
+        }
+    });
+    poll->start();
+}
+static void runStartSteps(QObject *owner, const QVariantList &script) {
+    static const QHash<QString, int> names{
+        {"Left", Qt::Key_Left}, {"Right", Qt::Key_Right}, {"Up", Qt::Key_Up}, {"Down", Qt::Key_Down},
+        {"Select", Qt::Key_Return}, {"Return", Qt::Key_Return}, {"Escape", Qt::Key_Escape},
+        {"Back", Qt::Key_Back}, {"Backspace", Qt::Key_Backspace}, {"Space", Qt::Key_Space}};
+    for (const auto &stepValue : script) {
+        const auto step = stepValue.toMap();
+        QTimer::singleShot(step.value(QStringLiteral("at")).toInt(), owner, [step] {
+            QQuickWindow *window = nullptr;
+            for (auto *w : QGuiApplication::topLevelWindows())
+                if (auto *quick = qobject_cast<QQuickWindow *>(w); quick && quick->isVisible())
+                    window = quick;
+            if (!window)
+                return;
+            if (step.contains(QStringLiteral("shot"))) {
+                // Saved off the interface thread: a large PNG takes seconds,
+                // which would hold up the steps after it.
+                QThreadPool::globalInstance()->start([image = window->grabWindow(), path = step.value(QStringLiteral("shot")).toString()] { image.save(path, "PNG", 90); });
+            } else if (step.contains(QStringLiteral("key"))) {
+                const auto name = step.value(QStringLiteral("key")).toString();
+                const int key = names.value(name, name.size() == 1 ? name.at(0).toUpper().unicode() : 0);
+                const auto text = name.size() == 1 ? name : QString();
+                QKeyEvent press(QEvent::KeyPress, key, Qt::NoModifier, text);
+                QKeyEvent release(QEvent::KeyRelease, key, Qt::NoModifier, text);
+                QCoreApplication::sendEvent(window, &press);
+                QCoreApplication::sendEvent(window, &release);
+            } else if (step.contains(QStringLiteral("eval"))) {
+                // A QML expression in the window's scope, its value logged.
+                const auto expression = step.value(QStringLiteral("eval")).toString();
+                QQmlExpression evaluate(qmlContext(window), window, expression);
+                const auto value = evaluate.evaluate();
+                qWarning().noquote() << "EVAL" << expression << "=>"
+                                     << QJsonDocument::fromVariant(QVariantList{value.metaType() == QMetaType::fromType<QJSValue>() ? value.value<QJSValue>().toVariant() : value}).toJson(QJsonDocument::Compact)
+                                     << (evaluate.hasError() ? evaluate.error().toString() : QString());
+            } else if (step.contains(QStringLiteral("prop"))) {
+                window->setProperty(step.value(QStringLiteral("prop")).toString().toUtf8().constData(), step.value(QStringLiteral("value")));
+            } else if (step.value(QStringLiteral("quit")).toBool()) {
+                QThreadPool::globalInstance()->waitForDone(10000);
+                QCoreApplication::quit();
+            }
+        });
+    }
+}
+
 App::App(QObject *parent) : QObject(parent) {
+    if (const auto script = startAction().value(QStringLiteral("script")).toList(); !script.isEmpty())
+        runStartScript(this, script);
     // Settings restored before the event loop runs are not changes.
     QTimer::singleShot(0, this, [this] {
         m_running = true;
@@ -308,6 +389,14 @@ App::App(QObject *parent) : QObject(parent) {
     // Before 2.0 the only catalogue was Comick's, switched by comickCatalog.
     if (!Database::pref(QStringLiteral("setting.catalogComic")).isValid() && m_settings.value("comickCatalog") == false)
         m_settings.insert(QStringLiteral("catalogComic"), QStringLiteral("none"));
+    // A profile kept from adult titles never sees adult sources, whatever
+    // was set before; a kids' one sees family films and series alone.
+    if (Profiles::instance()->restricted()) {
+        m_settings.insert(QStringLiteral("showNsfwSources"), false);
+        Database::setPref(QStringLiteral("setting.showNsfwSources"), false);
+    }
+    catalogue::tmdb::setFamilyOnly(Profiles::instance()->maturity() == profiles::Kids);
+    profiles::setAskByDefault(platform::isTv());
     // The network's kind (metered, cellular) for "only on Wi-Fi" checks.
     QNetworkInformation::loadDefaultBackend();
     m_libraryTimer.setSingleShot(false);
@@ -429,6 +518,13 @@ protected:
         if (watched != m_window || event->type() != QEvent::KeyPress || !m_spatial)
             return false;
         const auto *key = static_cast<QKeyEvent *>(event);
+#ifdef Q_OS_ANDROID
+        if (m_spatial->property("typing").toBool()) {
+            QVariant handled;
+            QMetaObject::invokeMethod(m_spatial, "typeKey", Q_RETURN_ARG(QVariant, handled), Q_ARG(QVariant, key->key()));
+            if (handled.toBool()) return true;
+        }
+#endif
         switch (key->key()) {
         case Qt::Key_Left: case Qt::Key_Right: case Qt::Key_Up: case Qt::Key_Down:
         case Qt::Key_Select: case Qt::Key_Enter: case Qt::Key_Return:
@@ -438,9 +534,40 @@ protected:
         }
         if (key->modifiers() & ~(Qt::KeypadModifier))
             return false;
-        if (const auto *focus = m_window->activeFocusItem();
-            focus && (focus->inherits("QQuickTextInput") || focus->inherits("QQuickTextEdit")))
-            return false;
+        // A field shown keeps its keys. A one-line field has no use for Up
+        // and Down unless its view does (a palette's list): offered to it
+        // first, they move on when nothing took them (a dialog's link field
+        // to its buttons). One hidden with the focus still on it (a
+        // dialog's next step) keeps none: the D-pad went nowhere.
+        if (const auto *focus = m_window->activeFocusItem(); focus && focus->isVisible()) {
+#ifdef Q_OS_ANDROID
+            // Select opens the TV keyboard. Sending Return directly to an
+            // empty field would submit the form or skip to the next field.
+            if ((key->key() == Qt::Key_Select || key->key() == Qt::Key_Return || key->key() == Qt::Key_Enter)
+                && (focus->inherits("QQuickTextInput") || focus->inherits("QQuickTextEdit"))
+                && !focus->property("readOnly").toBool() && App::instance()->keyboardRect().isEmpty()) {
+                QMetaObject::invokeMethod(m_spatial, "startTyping");
+                return true;
+            }
+#endif
+            if (focus->inherits("QQuickTextInput") || focus->inherits("QQuickTextEdit")) {
+                if (key->key() != Qt::Key_Up && key->key() != Qt::Key_Down)
+                    return false;
+                // As the window would: the field, then up its parents, but
+                // not into a popup's own item, which takes every key.
+                QKeyEvent copy(key->type(), key->key(), key->modifiers(), key->text(), key->isAutoRepeat(), key->count());
+                bool taken = false;
+                for (auto *item = const_cast<QQuickItem *>(focus); item && !item->inherits("QQuickPopupItem"); item = item->parentItem()) {
+                    copy.accept();
+                    QCoreApplication::sendEvent(item, &copy);
+                    if ((taken = copy.isAccepted()))
+                        break;
+                }
+                if (!taken)
+                    QMetaObject::invokeMethod(m_spatial, "windowKey", Q_ARG(QVariant, key->key()));
+                return true;
+            }
+        }
         QVariant taken;
         QMetaObject::invokeMethod(m_spatial, "windowKey", Q_RETURN_ARG(QVariant, taken), Q_ARG(QVariant, key->key()));
         return taken.toBool();
@@ -554,7 +681,14 @@ QVariantMap App::startAction() const {
     if (!fromFile.isEmpty())
         return fromFile;
 #endif
-    return QJsonDocument::fromJson(qgetenv("SCANCORE_START")).object().toVariantMap();
+    // "@path": the JSON in that file (long test scripts).
+    const auto start = qgetenv("SCANCORE_START");
+    if (start.startsWith('@')) {
+        QFile file(QString::fromLocal8Bit(start.mid(1)));
+        if (file.open(QIODevice::ReadOnly))
+            return QJsonDocument::fromJson(file.readAll()).object().toVariantMap();
+    }
+    return QJsonDocument::fromJson(start).object().toVariantMap();
 }
 
 QVariant App::plain(const QVariant &value) {
@@ -589,9 +723,14 @@ constexpr auto kLookChangedPref = "sync.lookChangedAt";
 
 } // namespace
 
+// Settings a restricted profile cannot turn on.
+static bool keptFromProfile(const QString &key, const QVariant &value) {
+    return key == QLatin1String("showNsfwSources") && value.toBool() && Profiles::instance()->restricted();
+}
+
 void App::setSetting(const QString &key, const QVariant &input) {
     const auto value = plain(input);
-    if (m_settings.value(key) == value)
+    if (m_settings.value(key) == value || keptFromProfile(key, value))
         return;
     m_settings.insert(key, value);
     Database::setPref(QStringLiteral("setting.") + key, value);
@@ -657,7 +796,7 @@ bool App::mergeLook(const QJsonArray &look) {
 
 void App::rememberSetting(const QString &key, const QVariant &input) {
     const auto value = plain(input);
-    if (m_settings.value(key) == value)
+    if (m_settings.value(key) == value || keptFromProfile(key, value))
         return;
     m_settings.insert(key, value);
     Database::setPref(QStringLiteral("setting.") + key, value);

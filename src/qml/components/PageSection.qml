@@ -95,99 +95,106 @@ Item {
         width: parent.width - 2 * Theme.gutter
         height: section.editing ? 48 : 0
 
-        Row {
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 10
-            Item {
-                width: 28
-                height: 36
-                visible: !Theme.touch
-                Icon {
-                    anchors.centerIn: parent
-                    name: "grip-vertical"
-                    size: 18
-                    color: grip.active ? Theme.accent : Theme.textMuted
-                }
-                HoverHandler { cursorShape: grip.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor }
-                DragHandler {
-                    id: grip
-                    target: null
-                    xAxis.enabled: false
-                    onActiveChanged: {
-                        if (active) {
-                            section.arranger.dragHeight = section.height + (section.parent ? section.parent.spacing || 0 : 0)
-                            section.arranger.dragging = section.key
-                        } else {
-                            section.dragOffset = 0
-                            section.arranger.drop(section.key)
+        // Built in edit mode only: a page has many sections and is rarely arranged.
+        Loader {
+            anchors.fill: parent
+            active: section.editing
+            sourceComponent: Item {
+                Row {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 10
+                    Item {
+                        width: 28
+                        height: 36
+                        visible: !Theme.touch
+                        Icon {
+                            anchors.centerIn: parent
+                            name: "grip-vertical"
+                            size: 18
+                            color: grip.active ? Theme.accent : Theme.textMuted
+                        }
+                        HoverHandler { cursorShape: grip.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor }
+                        DragHandler {
+                            id: grip
+                            target: null
+                            xAxis.enabled: false
+                            onActiveChanged: {
+                                if (active) {
+                                    section.arranger.dragHeight = section.height + (section.parent ? section.parent.spacing || 0 : 0)
+                                    section.arranger.dragging = section.key
+                                } else {
+                                    section.dragOffset = 0
+                                    section.arranger.drop(section.key)
+                                }
+                            }
+                            onTranslationChanged: {
+                                if (!active) return
+                                section.dragOffset = translation.y
+                                section.arranger.dropIndex = section.arranger.indexAt(section.key, section.y + translation.y + section.height / 2)
+                            }
                         }
                     }
-                    onTranslationChanged: {
-                        if (!active) return
-                        section.dragOffset = translation.y
-                        section.arranger.dropIndex = section.arranger.indexAt(section.key, section.y + translation.y + section.height / 2)
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: bar.width - tools.width - 48
+                        spacing: 1
+                        Text {
+                            width: parent.width
+                            text: section.label
+                            elide: Text.ElideRight
+                            color: Theme.text
+                            font.family: Theme.fontDisplay
+                            font.pixelSize: Theme.textLg
+                            font.weight: Font.DemiBold
+                        }
+                        Text {
+                            width: parent.width
+                            visible: section.userHidden || !section.shown
+                            text: section.userHidden ? qsTr("Hidden") : qsTr("Nothing to show right now")
+                            elide: Text.ElideRight
+                            color: Theme.textFaint
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textXs
+                        }
                     }
                 }
-            }
-            Column {
-                anchors.verticalCenter: parent.verticalCenter
-                width: bar.width - tools.width - 48
-                spacing: 1
-                Text {
-                    width: parent.width
-                    text: section.label
-                    elide: Text.ElideRight
-                    color: Theme.text
-                    font.family: Theme.fontDisplay
-                    font.pixelSize: Theme.textLg
-                    font.weight: Font.DemiBold
+                Row {
+                    id: tools
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 2
+                    IconButton {
+                        visible: section.hasLook && !section.userHidden
+                        iconName: "sliders-horizontal"
+                        tip: qsTr("Look")
+                        active: !!section.lookPanel && section.lookPanel.opened
+                        onClicked: section.toggleLook()
+                    }
+                    IconButton {
+                        iconName: "chevron-up"
+                        tip: qsTr("Move up")
+                        onClicked: section.arranger.move(section.key, -1)
+                    }
+                    IconButton {
+                        iconName: "chevron-down"
+                        tip: qsTr("Move down")
+                        onClicked: section.arranger.move(section.key, 1)
+                    }
+                    IconButton {
+                        visible: !section.extra
+                        iconName: section.userHidden ? "eye-off" : "eye"
+                        tip: section.userHidden ? qsTr("Show") : qsTr("Hide")
+                        onClicked: section.arranger.setHidden(section.key, !section.userHidden)
+                    }
+                    IconButton {
+                        visible: section.arranger && section.arranger.removable
+                        iconName: "trash"
+                        tip: qsTr("Remove")
+                        onClicked: section.extra ? PageLayout.removeExtra(section.arranger.page, section.key)
+                                                 : PageLayout.setRemoved(section.arranger.page, section.key, true)
+                    }
                 }
-                Text {
-                    width: parent.width
-                    visible: section.userHidden || !section.shown
-                    text: section.userHidden ? qsTr("Hidden") : qsTr("Nothing to show right now")
-                    elide: Text.ElideRight
-                    color: Theme.textFaint
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textXs
-                }
-            }
-        }
-        Row {
-            id: tools
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 2
-            IconButton {
-                visible: section.hasLook && !section.userHidden
-                iconName: "sliders-horizontal"
-                tip: qsTr("Look")
-                active: lookPanel.opened
-                onClicked: lookPanel.opened ? lookPanel.close() : lookPanel.open()
-            }
-            IconButton {
-                iconName: "chevron-up"
-                tip: qsTr("Move up")
-                onClicked: section.arranger.move(section.key, -1)
-            }
-            IconButton {
-                iconName: "chevron-down"
-                tip: qsTr("Move down")
-                onClicked: section.arranger.move(section.key, 1)
-            }
-            IconButton {
-                visible: !section.extra
-                iconName: section.userHidden ? "eye-off" : "eye"
-                tip: section.userHidden ? qsTr("Show") : qsTr("Hide")
-                onClicked: section.arranger.setHidden(section.key, !section.userHidden)
-            }
-            IconButton {
-                visible: section.arranger && section.arranger.removable
-                iconName: "trash"
-                tip: qsTr("Remove")
-                onClicked: section.extra ? PageLayout.removeExtra(section.arranger.page, section.key)
-                                         : PageLayout.setRemoved(section.arranger.page, section.key, true)
             }
         }
     }
@@ -206,87 +213,96 @@ Item {
     }
 
     // ------------------------------------------------ look
-    Popup {
-        id: lookPanel
-        x: Math.max(Theme.gutter, parent.width - width - Theme.gutter)
-        y: bar.height
-        width: Math.min(360, section.width - 2 * Theme.gutter)
-        padding: 16
-        // Kept inside the window (it moves up near the bottom edge).
-        margins: 12
-        modal: false
-        background: SurfacePanel {
-            radius: Theme.radiusLg
-            fill: Theme.surface
-            border.width: 1
-            border.color: Theme.border
-        }
-        contentItem: Column {
-            spacing: 14
-            Loader {
-                active: section.feedOptions.length > 1
-                visible: active
-                width: parent.width
-                sourceComponent: LookRow {
-                    title: qsTr("What to show")
-                    Select {
-                        width: parent.width
-                        model: section.feedOptions
-                        value: section.look.feed || "auto"
-                        onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "feed", v)
+    // Made the first time it opens.
+    property Popup lookPanel: null
+    function toggleLook() {
+        if (!lookPanel) lookPanel = lookComponent.createObject(section)
+        if (lookPanel.opened) lookPanel.close()
+        else lookPanel.open()
+    }
+    Component {
+        id: lookComponent
+        Popup {
+            x: Math.max(Theme.gutter, parent.width - width - Theme.gutter)
+            y: bar.height
+            width: Math.min(360, section.width - 2 * Theme.gutter)
+            padding: 16
+            // Kept inside the window (it moves up near the bottom edge).
+            margins: 12
+            modal: false
+            background: SurfacePanel {
+                radius: Theme.radiusLg
+                fill: Theme.surface
+                border.width: 1
+                border.color: Theme.border
+            }
+            contentItem: Column {
+                spacing: 14
+                Loader {
+                    active: section.feedOptions.length > 1
+                    visible: active
+                    width: parent.width
+                    sourceComponent: LookRow {
+                        title: qsTr("What to show")
+                        Select {
+                            width: parent.width
+                            model: section.feedOptions
+                            value: section.look.feed || "auto"
+                            onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "feed", v)
+                        }
                     }
                 }
-            }
-            LookRow {
-                title: qsTr("Show as")
-                Segmented {
-                    options: [{ value: "row", label: qsTr("Row") }, { value: "grid", label: qsTr("Grid") }]
-                    value: section.look.style
-                    onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "style", v)
+                LookRow {
+                    title: qsTr("Show as")
+                    Segmented {
+                        options: [{ value: "row", label: qsTr("Row") }, { value: "grid", label: qsTr("Grid") }]
+                        value: section.look.style
+                        onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "style", v)
+                    }
                 }
-            }
-            LookRow {
-                title: qsTr("Card size")
-                Segmented {
-                    options: [{ value: "small", label: qsTr("Small") }, { value: "medium", label: qsTr("Medium") }, { value: "large", label: qsTr("Large") }]
-                    value: section.look.size
-                    onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "size", v)
+                LookRow {
+                    title: qsTr("Card size")
+                    Segmented {
+                        options: [{ value: "small", label: qsTr("Small") }, { value: "medium", label: qsTr("Medium") }, { value: "large", label: qsTr("Large") }]
+                        value: section.look.size
+                        onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "size", v)
+                    }
                 }
-            }
-            LookRow {
-                title: qsTr("How many")
-                Segmented {
-                    options: [{ value: 0, label: qsTr("All") }, { value: 6, label: "6" }, { value: 12, label: "12" }, { value: 24, label: "24" }]
-                    value: section.look.count
-                    onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "count", v)
+                LookRow {
+                    title: qsTr("How many")
+                    Segmented {
+                        options: [{ value: 0, label: qsTr("All") }, { value: 6, label: "6" }, { value: 12, label: "12" }, { value: 24, label: "24" }]
+                        value: section.look.count
+                        onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "count", v)
+                    }
                 }
-            }
-            Row {
-                spacing: 10
-                Toggle {
-                    checked: section.look.subtitles
-                    onToggled: PageLayout.setLook(section.arranger.page, section.key, "subtitles", checked)
+                Row {
+                    spacing: 10
+                    Toggle {
+                        checked: section.look.subtitles
+                        onToggled: PageLayout.setLook(section.arranger.page, section.key, "subtitles", checked)
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Details under covers")
+                        color: Theme.text
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textMd
+                    }
                 }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Details under covers")
-                    color: Theme.text
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textMd
-                }
-            }
-            Row {
-                spacing: 10
-                Toggle {
-                    checked: section.look.progress
-                    onToggled: PageLayout.setLook(section.arranger.page, section.key, "progress", checked)
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Progress bars")
-                    color: Theme.text
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textMd
+                Row {
+                    spacing: 10
+                    Toggle {
+                        checked: section.look.progress
+                        onToggled: PageLayout.setLook(section.arranger.page, section.key, "progress", checked)
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Progress bars")
+                        color: Theme.text
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textMd
+                    }
                 }
             }
         }

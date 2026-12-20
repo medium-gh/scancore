@@ -96,6 +96,9 @@ void setMediaVolume(double level);
 void setBarIcons(bool darkScreen);
 // A television (Android TV): a D-pad, no touch screen.
 bool isTv();
+// Android: SCANCORE ended and opened again (Relaunch.java). False where
+// it cannot (the caller quits instead).
+bool relaunch();
 // A TV's interface at about 1280 wide (Screen.tvScale): call before the
 // application is made.
 void scaleForTv();

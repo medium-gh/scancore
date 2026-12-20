@@ -18,6 +18,9 @@ import Scancore
 // of the way while the keyboard is up for anything else.
 Item {
     id: bar
+    // Its springs move only while it shows, and not while the window is
+    // still finding its size at launch (the pieces slid into place).
+    readonly property bool springsLive: visible && (!Router.shell || Router.shell.settled === true)
     property string current: "home"
     signal navigate(string section)
 
@@ -141,7 +144,7 @@ Item {
 
     // ------------------------------------------------------------ springs
     // Stiffness and damping at mass 1, as the design gives them.
-    LiquidSpring { id: capW; stiffness: 170; damping: 22; target: bar.shrunk ? bar.barH : bar.capFull }
+    LiquidSpring { live: bar.springsLive; id: capW; stiffness: 170; damping: 22; target: bar.shrunk ? bar.barH : bar.capFull }
     // The pill's edges, in the capsule's inner coordinates.
     property bool towardRight: true
     property int lastIndex: -1
@@ -151,13 +154,13 @@ Item {
     }
     readonly property bool pillShown: currentIndex >= 0 || shrunk
     readonly property real pillIndex: currentIndex >= 0 ? currentIndex : 0
-    LiquidSpring {
+    LiquidSpring { live: bar.springsLive;
         id: pillL
         stiffness: bar.towardRight ? 170 : 420
         damping: bar.towardRight ? 22 : 30
         target: bar.leftOf(bar.pillIndex)
     }
-    LiquidSpring {
+    LiquidSpring { live: bar.springsLive;
         id: pillR
         stiffness: bar.towardRight ? 420 : 170
         damping: bar.towardRight ? 30 : 22
@@ -165,8 +168,8 @@ Item {
     }
     // The finger's drag along the capsule, and the pill leaning with it.
     property real drag: 0
-    LiquidSpring { id: lean; stiffness: 420; damping: 30; target: bar.drag * 0.3 }
-    LiquidSpring { id: orbPress; stiffness: 520; damping: 20 }
+    LiquidSpring { live: bar.springsLive; id: lean; stiffness: 420; damping: 30; target: bar.drag * 0.3 }
+    LiquidSpring { live: bar.springsLive; id: orbPress; stiffness: 520; damping: 20 }
 
     // ------------------------------------------------------------ player
     // Above the bar, docked beside the folded capsule, or opened out in
@@ -194,24 +197,24 @@ Item {
     readonly property real dockW: width - 2 * (side + barH + gap)
     readonly property real sheetH: Math.min(448, height - 40)
     // Sideways bouncy, up and down soft, as the design has them.
-    LiquidSpring { id: accX; stiffness: 300; damping: 18; target: bar.playerOpen ? 10 : bar.docked ? bar.dockX : bar.side }
-    LiquidSpring { id: accW; stiffness: 300; damping: 18; target: bar.playerOpen ? bar.width - 20 : bar.docked ? bar.dockW : bar.width - 2 * bar.side }
-    LiquidSpring {
+    LiquidSpring { live: bar.springsLive; id: accX; stiffness: 300; damping: 18; target: bar.playerOpen ? 10 : bar.docked ? bar.dockX : bar.side }
+    LiquidSpring { live: bar.springsLive; id: accW; stiffness: 300; damping: 18; target: bar.playerOpen ? bar.width - 20 : bar.docked ? bar.dockW : bar.width - 2 * bar.side }
+    LiquidSpring { live: bar.springsLive;
         id: accY
         stiffness: 170; damping: 22
         target: bar.playerOpen ? bar.height - 10 - bar.sheetH : bar.docked ? bar.baseY - bar.barH : bar.baseY - bar.barH - bar.gap - bar.accH
     }
-    LiquidSpring { id: accH2; stiffness: 170; damping: 22; target: bar.playerOpen ? bar.sheetH : bar.docked ? bar.barH : bar.accH }
-    LiquidSpring { id: accShow; stiffness: 260; damping: 24; target: bar.music && !bar.searching ? 1 : 0 }
+    LiquidSpring { live: bar.springsLive; id: accH2; stiffness: 170; damping: 22; target: bar.playerOpen ? bar.sheetH : bar.docked ? bar.barH : bar.accH }
+    LiquidSpring { live: bar.springsLive; id: accShow; stiffness: 260; damping: 24; target: bar.music && !bar.searching ? 1 : 0 }
     // The cover: at the left, round when docked, large on the sheet.
-    LiquidSpring { id: coverX; stiffness: 300; damping: 18; target: bar.playerOpen ? (bar.width - 20 - 220) / 2 : bar.docked ? 12 : 9 }
-    LiquidSpring { id: coverY; stiffness: 170; damping: 22; target: bar.playerOpen ? 40 : bar.docked ? 12 : 9 }
-    LiquidSpring { id: coverS; stiffness: 300; damping: 18; target: bar.playerOpen ? 220 : 40 }
-    LiquidSpring { id: textL; stiffness: 300; damping: 18; target: bar.docked ? 62 : 60 }
-    LiquidSpring { id: textR; stiffness: 170; damping: 22; target: bar.docked ? 56 : 104 }
-    LiquidSpring { id: nextW; stiffness: 170; damping: 22; target: bar.docked ? 0 : 44 }
-    LiquidSpring { id: sheetY; stiffness: 170; damping: 22; target: bar.sheetIn ? 0 : 20 }
-    LiquidSpring { id: barHide; stiffness: 170; damping: 22; target: bar.playerOpen ? 1 : 0 }
+    LiquidSpring { live: bar.springsLive; id: coverX; stiffness: 300; damping: 18; target: bar.playerOpen ? (bar.width - 20 - 220) / 2 : bar.docked ? 12 : 9 }
+    LiquidSpring { live: bar.springsLive; id: coverY; stiffness: 170; damping: 22; target: bar.playerOpen ? 40 : bar.docked ? 12 : 9 }
+    LiquidSpring { live: bar.springsLive; id: coverS; stiffness: 300; damping: 18; target: bar.playerOpen ? 220 : 40 }
+    LiquidSpring { live: bar.springsLive; id: textL; stiffness: 300; damping: 18; target: bar.docked ? 62 : 60 }
+    LiquidSpring { live: bar.springsLive; id: textR; stiffness: 170; damping: 22; target: bar.docked ? 56 : 104 }
+    LiquidSpring { live: bar.springsLive; id: nextW; stiffness: 170; damping: 22; target: bar.docked ? 0 : 44 }
+    LiquidSpring { live: bar.springsLive; id: sheetY; stiffness: 170; damping: 22; target: bar.sheetIn ? 0 : 20 }
+    LiquidSpring { live: bar.springsLive; id: barHide; stiffness: 170; damping: 22; target: bar.playerOpen ? 1 : 0 }
     function clock(s) {
         const t = Math.max(0, Math.floor(s || 0))
         return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0")
@@ -304,9 +307,9 @@ Item {
 
     // How open the search is: the panel and field (bouncy, as the design's
     // 560 ms), and the field a beat behind the orb's stretch.
-    LiquidSpring { id: openness; stiffness: 300; damping: 18; target: bar.searching ? 1 : 0 }
-    LiquidSpring { id: boxW; stiffness: 300; damping: 18; target: bar.searching ? bar.capFull : bar.barH }
-    LiquidSpring { id: fieldIn; stiffness: 170; damping: 22 }
+    LiquidSpring { live: bar.springsLive; id: openness; stiffness: 300; damping: 18; target: bar.searching ? 1 : 0 }
+    LiquidSpring { live: bar.springsLive; id: boxW; stiffness: 300; damping: 18; target: bar.searching ? bar.capFull : bar.barH }
+    LiquidSpring { live: bar.springsLive; id: fieldIn; stiffness: 170; damping: 22 }
     Timer { id: fieldBeat; interval: Math.max(1, Motion.ms(140)); onTriggered: fieldIn.target = 1 }
     onSearchingChanged: {
         if (searching) fieldBeat.restart()
@@ -323,7 +326,7 @@ Item {
     readonly property bool keyboardUp: App.keyboardVisible && App.keyboardRect.height > 0
     // The keyboard the search had takes a moment to go: not a reason to step away.
     Timer { id: closing; interval: 600 }
-    LiquidSpring { id: away; stiffness: 300; damping: 30; target: bar.keyboardUp && !bar.searching && !closing.running ? 1 : 0 }
+    LiquidSpring { live: bar.springsLive; id: away; stiffness: 300; damping: 30; target: bar.keyboardUp && !bar.searching && !closing.running ? 1 : 0 }
     readonly property real covered: {
         if (!keyboardUp || !searching) return 0
         const bottom = bar.mapToItem(null, 0, bar.height).y
@@ -390,7 +393,7 @@ Item {
                     required property int index
                     width: panelColumn.width
                     height: 44
-                    LiquidSpring { id: rowIn; stiffness: 300; damping: 18 }
+                    LiquidSpring { live: bar.springsLive; id: rowIn; stiffness: 300; damping: 18 }
                     Timer { id: rowBeat; interval: Math.max(1, Motion.ms(150 + row.index * 35)); onTriggered: rowIn.target = 1 }
                     Component.onCompleted: {
                         if (bar.settled || Motion.reduced) rowIn.snap(1)
@@ -475,7 +478,7 @@ Item {
                         required property int index
                         height: 44
                         width: chipRow.implicitWidth + 26
-                        LiquidSpring { id: chipIn; stiffness: 300; damping: 18 }
+                        LiquidSpring { live: bar.springsLive; id: chipIn; stiffness: 300; damping: 18 }
                         Timer { id: chipBeat; interval: Math.max(1, Motion.ms(230 + chip.index * 28)); onTriggered: chipIn.target = 1 }
                         Component.onCompleted: {
                             if (bar.settled || Motion.reduced) chipIn.snap(1)
@@ -930,9 +933,9 @@ Item {
                             readonly property bool lit: isCurrent || standIn
                             readonly property bool labelled: isCurrent && !bar.shrunk
                                 && bar.activeW - bar.pillChrome >= bar.labelWidth(modelData.label, bar.fit.size)
-                            LiquidSpring { id: tabW; stiffness: 300; damping: 18; target: bar.widthOf(tab.index) }
+                            LiquidSpring { live: bar.springsLive; id: tabW; stiffness: 300; damping: 18; target: bar.widthOf(tab.index) }
                             // Coming back: one after another, out from the current tab.
-                            LiquidSpring { id: tabShow; stiffness: 300; damping: 22 }
+                            LiquidSpring { live: bar.springsLive; id: tabShow; stiffness: 300; damping: 22 }
                             readonly property bool shown: !bar.shrunk || tab.lit
                             Timer {
                                 id: showBeat
@@ -996,7 +999,7 @@ Item {
                                     // The name opens out beside the icon.
                                     Item {
                                         id: name
-                                        LiquidSpring { id: nameW; stiffness: 170; damping: 22; target: tab.labelled ? Math.ceil(label.implicitWidth) : 0 }
+                                        LiquidSpring { live: bar.springsLive; id: nameW; stiffness: 170; damping: 22; target: tab.labelled ? Math.ceil(label.implicitWidth) : 0 }
                                         width: Math.max(0, nameW.value)
                                         height: label.implicitHeight
                                         anchors.verticalCenter: parent.verticalCenter

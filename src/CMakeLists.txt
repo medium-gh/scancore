@@ -49,6 +49,7 @@ add_library(scancore_core STATIC
     sources/local/AudioTags.cpp
     sources/local/Ebooks.cpp
     sources/local/Local.cpp
+    sources/local/ComicExport.cpp
     sources/local/LocalComics.cpp
     sources/local/LocalNovels.cpp
     sources/local/MihonLayout.cpp
@@ -161,7 +162,7 @@ else()
     list(REMOVE_ITEM SCANCORE_QML qml/components/NativeWebView.qml)
     set(SCANCORE_NATIVE_BROWSER_SOURCES)
 endif()
-set_source_files_properties(qml/theme/Theme.qml qml/theme/Motion.qml qml/glass/GlassScene.qml qml/retro/Retro.qml qml/Router.qml qml/ReadingTools.qml qml/Keymap.qml qml/PageLayout.qml qml/VideoPrefs.qml qml/Keyboard.qml qml/PlayerPage.qml qml/MusicQueue.qml
+set_source_files_properties(qml/theme/Theme.qml qml/theme/Motion.qml qml/glass/GlassScene.qml qml/retro/Retro.qml qml/Router.qml qml/ReadingTools.qml qml/Keymap.qml qml/PageLayout.qml qml/VideoPrefs.qml qml/Keyboard.qml qml/PlayerPage.qml qml/MusicQueue.qml qml/tv/Tv.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(scancore
@@ -271,7 +272,7 @@ qt_add_resources(scancore assets
         ${PROJECT_SOURCE_DIR}/resources/branding/scancore.svg
         ${PROJECT_SOURCE_DIR}/resources/branding/google.svg
         ${PROJECT_SOURCE_DIR}/resources/branding/shadow.png
-        ${PROJECT_SOURCE_DIR}/resources/branding/music-covers.png
+        ${PROJECT_SOURCE_DIR}/resources/branding/music-covers.jpg
         ${PROJECT_SOURCE_DIR}/resources/shaders/cover.frag.qsb
         ${PROJECT_SOURCE_DIR}/resources/shaders/title.frag.qsb
         ${PROJECT_SOURCE_DIR}/resources/shaders/panel.vert.qsb

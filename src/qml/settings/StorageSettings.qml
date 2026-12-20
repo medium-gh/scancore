@@ -12,11 +12,48 @@ SettingsPane {
     // Downloads' size, measured in the background too.
     property var downloadsTask: Downloads.sizeOnDisk()
     readonly property real cacheBytes: cacheTask && cacheTask.ok ? Number(cacheTask.result) : 0
-    readonly property real cacheLimit: (App.settings.imageCacheMB || 1024) * 1024 * 1024
+    readonly property real cacheLimit: (App.settings.imageCacheMB || 512) * 1024 * 1024
 
     function report(task, success) {
         task.finished.connect(() => Router.toast(typeof success === "function" ? success(task.result) : success, "success"))
         task.failed.connect((error) => Router.toast(error, "error"))
+    }
+
+    FolderDialog {
+        id: comicFolder
+        onAccepted: App.setSetting("comicDownloadFolder", App.localPath(selectedFolder))
+    }
+    SettingsGroup {
+        visible: Qt.platform.os !== "ios" && Downloads.hasFolderPicker()
+        title: qsTr("Comic downloads")
+        readonly property string folder: App.settings.comicDownloadFolder || ""
+        id: comics
+        SettingRow {
+            title: qsTr("Download folder")
+            description: !comics.folder ? qsTr("App storage") : Qt.platform.os === "android"
+                ? decodeURIComponent(comics.folder.split("/").pop()) : comics.folder
+            Row {
+                spacing: 6
+                ScButton {
+                    visible: !!comics.folder
+                    text: qsTr("Reset")
+                    onClicked: App.setSetting("comicDownloadFolder", "")
+                }
+                ScButton {
+                    text: qsTr("Choose")
+                    onClicked: Qt.platform.os === "android" ? Downloads.pickFolder() : comicFolder.open()
+                }
+            }
+        }
+        SettingRow {
+            visible: !!comics.folder
+            title: qsTr("Format")
+            Select {
+                model: [{ value: "cbz", label: "CBZ" }, { value: "images", label: qsTr("Images") }]
+                value: App.settings.comicDownloadFormat || "cbz"
+                onPicked: v => App.setSetting("comicDownloadFormat", v)
+            }
+        }
     }
 
     SettingsGroup {
@@ -30,7 +67,7 @@ SettingsPane {
                 Select {
                     model: [{ value: 256, label: qsTr("256 MB") }, { value: 512, label: qsTr("512 MB") }, { value: 1024, label: qsTr("1 GB") },
                             { value: 2048, label: qsTr("2 GB") }, { value: 4096, label: qsTr("4 GB") }]
-                    value: App.settings.imageCacheMB || 1024
+                    value: App.settings.imageCacheMB || 512
                     onPicked: (v) => {
                         App.setSetting("imageCacheMB", v)
                         refreshCache.start()

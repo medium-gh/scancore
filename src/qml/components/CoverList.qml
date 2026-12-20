@@ -54,6 +54,9 @@ Item {
             readonly property real progress: row.entry ? list.progressFor(row.entry) : -1
             readonly property string badge: row.entry ? list.badgeFor(row.entry) : ""
             readonly property bool marked: row.entry ? list.markedFor(row.entry) : false
+            // A show seen to the end: a check on its cover.
+            readonly property bool seen: !!row.entry && row.entry.media === "anime" && Router.showAnimeStatus
+                && Router.seenToEnd(row.entry, Router.animeStatus[row.entry.id] || null)
             readonly property string referer: !row.entry ? ""
                 : row.entry.referer || (row.entry.sourceUrl && !row.entry.sourceUrl.startsWith("http")
                     ? (row.entry.media === "comic" ? Comics.imageReferer(row.entry.sourceUrl)
@@ -100,6 +103,16 @@ Item {
                     source: row.entry ? (row.entry.cover || "") : ""
                     referer: row.referer
                     title: row.entry ? (row.entry.title || "") : ""
+                }
+                Rectangle {
+                    visible: row.seen
+                    x: cover.x + cover.width - width / 2 - 2
+                    y: cover.y - 3
+                    width: 18
+                    height: 18
+                    radius: 9
+                    color: "#146447"
+                    Icon { anchors.centerIn: parent; name: "check"; size: 10; color: "white" }
                 }
                 Column {
                     anchors.left: cover.right

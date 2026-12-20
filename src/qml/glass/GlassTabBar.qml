@@ -11,6 +11,9 @@ import Scancore
 // grows back. Everything moves on velocity-keeping springs (LiquidSpring).
 Item {
     id: bar
+    // Its springs move only while it shows, and not while the window is
+    // still finding its size at launch (the pieces slid into place).
+    readonly property bool springsLive: visible && (!Router.shell || Router.shell.settled === true)
     property string current: "home"
     signal navigate(string section)
     signal openPalette(var from)
@@ -51,15 +54,15 @@ Item {
     readonly property real clearance: barH + 20 + 12 + (accessory && !accDown ? accH + gap : 0)
 
     // ---------------------------------------------------------------- springs
-    LiquidSpring { id: barW; target: bar.minimized ? bar.barH : bar.fullW }
-    LiquidSpring { id: lensX; stiffness: 300; damping: 18; target: bar.minimized ? bar.side + 4 : bar.side + 4 + bar.currentIndex * bar.slot }
-    LiquidSpring { id: lensW; stiffness: 300; damping: 18; target: bar.minimized ? bar.barH - 8 : bar.slot }
-    LiquidSpring { id: labels; stiffness: 280; damping: 22; target: bar.minimized ? 0 : 1 }
-    LiquidSpring { id: accX; target: bar.accDown ? bar.side + bar.barH + bar.gap : bar.side }
-    LiquidSpring { id: accW; target: !bar.accessory ? 0 : bar.accDown ? bar.width - 2 * bar.side - 2 * (bar.barH + bar.gap) : bar.width - 2 * bar.side }
-    LiquidSpring { id: accY; target: bar.accDown ? bar.baseY - bar.barH + (bar.barH - bar.accH) / 2 : bar.baseY - bar.barH - bar.gap - bar.accH }
-    LiquidSpring { id: press; stiffness: 520; damping: 14 }
-    LiquidSpring { id: orbPress; stiffness: 520; damping: 14 }
+    LiquidSpring { live: bar.springsLive; id: barW; target: bar.minimized ? bar.barH : bar.fullW }
+    LiquidSpring { live: bar.springsLive; id: lensX; stiffness: 300; damping: 18; target: bar.minimized ? bar.side + 4 : bar.side + 4 + bar.currentIndex * bar.slot }
+    LiquidSpring { live: bar.springsLive; id: lensW; stiffness: 300; damping: 18; target: bar.minimized ? bar.barH - 8 : bar.slot }
+    LiquidSpring { live: bar.springsLive; id: labels; stiffness: 280; damping: 22; target: bar.minimized ? 0 : 1 }
+    LiquidSpring { live: bar.springsLive; id: accX; target: bar.accDown ? bar.side + bar.barH + bar.gap : bar.side }
+    LiquidSpring { live: bar.springsLive; id: accW; target: !bar.accessory ? 0 : bar.accDown ? bar.width - 2 * bar.side - 2 * (bar.barH + bar.gap) : bar.width - 2 * bar.side }
+    LiquidSpring { live: bar.springsLive; id: accY; target: bar.accDown ? bar.baseY - bar.barH + (bar.barH - bar.accH) / 2 : bar.baseY - bar.barH - bar.gap - bar.accH }
+    LiquidSpring { live: bar.springsLive; id: press; stiffness: 520; damping: 14 }
+    LiquidSpring { live: bar.springsLive; id: orbPress; stiffness: 520; damping: 14 }
 
     function speed(s, scale) { return Math.min(1, Math.abs(s.velocity) / scale) }
 

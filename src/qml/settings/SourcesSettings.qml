@@ -82,6 +82,8 @@ SettingsPane {
             }
         }
         SettingRow {
+            // A profile kept from adult titles has no such choice.
+            visible: !Profiles.restricted
             iconName: "eye"
             title: qsTr("Show adult sources")
             Toggle { checked: App.settings.showNsfwSources === true; onToggled: App.setSetting("showNsfwSources", checked) }

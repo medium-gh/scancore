@@ -960,6 +960,7 @@ jobs:
           | macOS 13+ | \`macos-universal.dmg\` |
           | Linux | \`linux-x86_64.AppImage\` or \`.flatpak\` |
           | Android 9+ | \`android-arm64.apk\` (32-bit phones: \`android-armv7.apk\`) |
+          | Android TV and Google TV | \`android-armv7.apk\` for most TVs or \`android-arm64.apk\` for newer 64-bit TVs |
           EOF
           if ls artifacts/*.ipa > /dev/null 2>&1; then
             echo '| iPhone and iPad | `ios-unsigned.ipa`: sign and install it with AltStore, SideStore or Sideloadly (no extensions there) |' >> notes.md

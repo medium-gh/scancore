@@ -13,10 +13,12 @@
 #include <QJsonObject>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QPointer>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QThreadPool>
 #include <QVersionNumber>
 
 #include <cstdio>
@@ -36,6 +38,24 @@
 #endif
 
 namespace sc {
+
+namespace {
+
+// File work on the downloaded installer runs off the interface thread:
+// Windows' virus scan holds the first open (and the close after writing)
+// of a fresh program for seconds, and the signature reads all of it
+// (3.4.8 stopped answering for 8 s once an update had downloaded).
+// `done` runs back on `owner`'s thread, unless it has gone.
+void offThread(QObject *owner, std::function<bool()> work, std::function<void(bool)> done) {
+    QPointer<QObject> guard(owner);
+    QThreadPool::globalInstance()->start([guard, work = std::move(work), done = std::move(done)] {
+        const bool result = work();
+        if (guard)
+            QMetaObject::invokeMethod(guard, [done, result] { done(result); }, Qt::QueuedConnection);
+    });
+}
+
+} // namespace
 
 #ifdef Q_OS_WIN
 namespace {
@@ -319,7 +339,7 @@ void Updater::download() {
         });
         return;
     }
-    m_file = new QFile(path + QStringLiteral(".part"), this);
+    m_file = new QFile(path + QStringLiteral(".part"));
     if (!m_file->open(QIODevice::WriteOnly)) {
         setState(QStringLiteral("error"), QStringLiteral("Could not save the update."));
         return;
@@ -337,20 +357,28 @@ void Updater::download() {
     connect(m_reply, &QNetworkReply::finished, this, [this, path] {
         m_reply->deleteLater();
         m_file->write(m_reply->readAll());
-        m_file->close();
-        const bool ok = m_reply->error() == QNetworkReply::NoError && (m_size <= 0 || m_file->size() == m_size);
-        if (!ok) {
-            m_file->remove();
-            m_file->deleteLater();
-            m_file = nullptr;
-            setState(QStringLiteral("error"), QStringLiteral("The update download did not finish. It will be retried later."));
-            return;
-        }
-        QFile::remove(path);
-        m_file->rename(path);
-        m_file->deleteLater();
+        const bool received = m_reply->error() == QNetworkReply::NoError;
+        // Closed, checked and renamed on a worker; nothing else touches it.
+        QFile *file = m_file;
         m_file = nullptr;
-        checkSignature(path, [this] { setState(QStringLiteral("ready")); });
+        const qint64 size = m_size;
+        offThread(this, [file, path, received, size] {
+            file->close();
+            bool ok = received && (size <= 0 || file->size() == size);
+            if (ok) {
+                QFile::remove(path);
+                ok = file->rename(path);
+            } else
+                file->remove();
+            delete file;
+            return ok;
+        }, [this, path](bool ok) {
+            if (!ok) {
+                setState(QStringLiteral("error"), QStringLiteral("The update download did not finish. It will be retried later."));
+                return;
+            }
+            checkSignature(path, [this] { setState(QStringLiteral("ready")); });
+        });
     });
 }
 
@@ -360,21 +388,25 @@ void Updater::checkSignature(const QString &path, const std::function<void()> &r
     auto *reply = m_nam->get(request);
     connect(reply, &QNetworkReply::finished, this, [this, reply, path, ready] {
         reply->deleteLater();
-        const auto signature = reply->readAll();
-        QFile file(path);
-        const bool good = reply->error() == QNetworkReply::NoError && file.open(QIODevice::ReadOnly) &&
-                          ed25519::verify(signature.trimmed().size() == 88 ? QByteArray::fromBase64(signature.trimmed()) : signature,
-                                          kReleaseKey, file);
-        file.close();
-        if (!good) {
-            QFile::remove(path);
-            setState(QStringLiteral("error"),
-                     reply->error() == QNetworkReply::NoError
-                         ? QStringLiteral("The update's signature does not match, so it was not installed.")
-                         : QStringLiteral("Could not check the update's signature. It will be retried later."));
-            return;
-        }
-        ready();
+        const bool fetched = reply->error() == QNetworkReply::NoError;
+        const auto raw = reply->readAll();
+        const auto signature = raw.trimmed().size() == 88 ? QByteArray::fromBase64(raw.trimmed()) : raw;
+        offThread(this, [fetched, signature, path] {
+            QFile file(path);
+            const bool good = fetched && file.open(QIODevice::ReadOnly) && ed25519::verify(signature, kReleaseKey, file);
+            file.close();
+            if (!good)
+                QFile::remove(path);
+            return good;
+        }, [this, fetched, ready](bool good) {
+            if (!good) {
+                setState(QStringLiteral("error"),
+                         fetched ? QStringLiteral("The update's signature does not match, so it was not installed.")
+                                 : QStringLiteral("Could not check the update's signature. It will be retried later."));
+                return;
+            }
+            ready();
+        });
     });
 }
 

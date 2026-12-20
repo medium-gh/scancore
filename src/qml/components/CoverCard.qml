@@ -23,9 +23,9 @@ AbstractButton {
     property bool showStatus: true
     readonly property var watch: showStatus && item.media === "anime" && Router.showAnimeStatus
         ? Router.animeStatus[item.id] || null : null
-    readonly property int episodes: Number(item.episodes || item.extra?.episodes || 0)
-    readonly property bool finished: !!watch && (watch.category === "completed"
-        || (watch.completed && episodes > 0 && Number(watch.episode) >= episodes))
+    // (The library's cards have only the status's count.)
+    readonly property int episodes: Number(item.episodes || item.extra?.episodes || watch?.episodes || 0)
+    readonly property bool finished: Router.seenToEnd(item, watch)
     readonly property string watchLabel: !watch ? "" : finished ? qsTr("Watched")
         : watch.category === "paused" ? qsTr("On hold") : watch.category === "dropped" ? qsTr("Dropped")
         : watch.episode && !VideoPrefs.isFilm(item) ? qsTr("Ep %1").arg(watch.episode) + (episodes > 0 ? "/" + episodes : "")
@@ -163,14 +163,26 @@ AbstractButton {
                 anchors.left: parent.left
                 anchors.margins: 6
                 sourceComponent: Rectangle {
-                    width: Math.min(watchText.implicitWidth + 12, Math.max(0, coverWrap.width - 12))
+                    // Seen to the end: a check before the word, to read at a glance.
+                    readonly property int lead: card.finished ? 16 : 0
+                    width: Math.min(watchText.implicitWidth + 12 + lead, Math.max(0, coverWrap.width - 12))
                     height: 22
                     radius: 11
                     color: card.finished ? "#146447" : "#e5191c24"
+                    Icon {
+                        visible: card.finished
+                        x: 7
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "check"
+                        size: 12
+                        color: "white"
+                    }
                     Text {
                         id: watchText
-                        anchors.centerIn: parent
-                        width: Math.max(0, parent.width - 12)
+                        x: 6 + parent.lead
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.max(0, parent.width - 12 - parent.lead)
+                        horizontalAlignment: parent.lead ? Text.AlignLeft : Text.AlignHCenter
                         elide: Text.ElideRight
                         text: card.watchLabel
                         color: "white"

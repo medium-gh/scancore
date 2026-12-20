@@ -88,7 +88,7 @@ SettingsPane {
                     }
                 }
                 AuthForm {
-                    width: Math.min(parent.width, 420)
+                    width: App.tv ? parent.width : Math.min(parent.width, 420)
                     onDone: Router.toast(qsTr("Signed in"), "success")
                 }
             }

@@ -77,7 +77,9 @@
 #include <QOpenGLContext>
 #include <QPointer>
 #include <QSurfaceFormat>
+#include <QFontMetrics>
 #include <QQmlApplicationEngine>
+#include <QThreadPool>
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QResizeEvent>
@@ -117,6 +119,23 @@ void loadFonts() {
     font.setPixelSize(14);
     font.setHintingPreference(QFont::PreferNoHinting);
     QGuiApplication::setFont(font);
+    // Titles in Korean, Japanese and Chinese need the system's fallback
+    // fonts, which the first such title looks up on the interface thread:
+    // on a cold start (after an update or a restart) Windows took many
+    // seconds there, long enough for a hang report. Looked up here instead,
+    // in the background, while the interface loads.
+    // (Windows only: elsewhere the fallback fonts are found quickly, and a
+    // phone would map its large CJK fonts for nothing.)
+#ifdef Q_OS_WIN
+    QThreadPool::globalInstance()->start([font] {
+        static const QString scripts = QStringLiteral("\uB098 \uD63C\uC790 \u8EE2\u751F\u3057\u305F \u3042\u30AB \u5168\u804C\u6CD5\u5E08 \u0E44\u0E17\u0E22 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0420\u0443\u0441");
+        for (const auto weight : {QFont::Normal, QFont::DemiBold}) {
+            QFont f = font;
+            f.setWeight(weight);
+            QFontMetrics(f).horizontalAdvance(scripts);
+        }
+    });
+#endif
 }
 
 #if defined(Q_OS_MACOS) || defined(SCANCORE_PHONE)
@@ -327,7 +346,7 @@ void openStorage() {
     profiles::carryExtensions();
     CookieJar::shared().load(profiles::cookiesPath());
     // The size chosen in Settings → Storage (it was always 1 GB before).
-    const qint64 cacheMb = std::max<qint64>(128, Database::pref(QStringLiteral("setting.imageCacheMB"), 1024).toLongLong());
+    const qint64 cacheMb = std::max<qint64>(128, Database::pref(QStringLiteral("setting.imageCacheMB"), ImageCache::kDefaultMb).toLongLong());
     ImageCache::init(cache + QStringLiteral("/images"), cacheMb * 1024 * 1024);
     // Covers kept apart from the cache: the library's and those of the
     // series read lately (Continue reading, History).

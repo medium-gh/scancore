@@ -172,7 +172,7 @@ Item {
     // Each cell has a small inset to keep adjacent covers out at fractional scales.
     component Artwork: Image {
         required property int cell
-        source: visible ? "qrc:/branding/music-covers.png" : ""
+        source: visible ? "qrc:/branding/music-covers.jpg" : ""
         sourceClipRect: Qt.rect(Math.round(cell % 4 * 313.5) + 3, Math.round(Math.floor(cell / 4) * 313.5) + 3, 307, 307)
         fillMode: Image.PreserveAspectCrop
         mipmap: true

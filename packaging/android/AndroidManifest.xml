@@ -30,6 +30,9 @@
          text-to-speech engines they declare they look for. -->
     <queries>
         <intent>
+            <action android:name="android.intent.action.OPEN_DOCUMENT_TREE" />
+        </intent>
+        <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
     </queries>
@@ -108,6 +111,15 @@
                 android:name="android.app.background_running"
                 android:value="true" />
         </activity>
+
+        <!-- SCANCORE started again on another profile (Relaunch.java), from a
+             process of its own. -->
+        <activity
+            android:name="com.mediumdev.scancore.Relaunch"
+            android:process=":relaunch"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:exported="false" />
 
         <!-- Sites' browser checks, in Android's web view. -->
         <activity

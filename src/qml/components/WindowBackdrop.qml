@@ -15,6 +15,7 @@ Item {
     readonly property string source: Theme.backgroundSource
     readonly property real dim: Theme.clamp(Number(settings.backgroundDim), 0, 0.95, 0.55)
     readonly property real blur: Theme.clamp(Number(settings.backgroundBlur), 0, 1, 0)
+    readonly property int screenEdge: Math.ceil(Math.max(Screen.width, Screen.height) * Screen.devicePixelRatio)
     readonly property int fill: {
         switch (settings.backgroundFit) {
         case "contain": return Image.PreserveAspectFit
@@ -51,6 +52,9 @@ Item {
                 fillMode: backdrop.fill
                 asynchronous: true
                 cache: false
+                // Decoded no larger than the screen (a phone photo is 12 MP, 48 MB
+                // as a texture); a square, so either way round it still covers.
+                sourceSize: backdrop.fill === Image.Tile ? undefined : Qt.size(backdrop.screenEdge, backdrop.screenEdge)
                 smooth: true
             }
             MultiEffect {

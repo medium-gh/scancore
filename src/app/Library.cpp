@@ -20,6 +20,7 @@
 #include "core/Text.h"
 #include "core/UpdateRules.h"
 #include "sources/comics/Registry.h"
+#include "sources/anime/Registry.h"
 
 #include <QElapsedTimer>
 #include <QJsonArray>
@@ -130,13 +131,15 @@ QVariantList withAllEdits(const QVariantList &rows) {
     const QDir dir(coversDir());
     for (const auto &name : dir.entryList(QDir::Files, QDir::Name))
         covers.insert(name.section(QLatin1Char('-'), 0, 0), dir.absoluteFilePath(name));
-    if (edits.isEmpty() && covers.isEmpty())
+    const auto level = profiles::maturity();
+    if (level == profiles::All && edits.isEmpty() && covers.isEmpty())
         return rows;
     QVariantList out;
     out.reserve(rows.size());
     for (const auto &value : rows) {
         const auto row = value.toMap();
         const auto id = row.value(QStringLiteral("id")).toString();
+        if (!profiles::allowsSeries(row, level)) continue;
         const auto file = covers.isEmpty() ? QString() : covers.value(coverStem(id));
         out.append(edits.contains(id) || !file.isEmpty() ? applyEdits(row, edits.value(id), file) : row);
     }
@@ -255,6 +258,9 @@ void Library::upsertSeries(const QVariantMap &shownSeries) {
         if (const auto original = originalKey(key); s.contains(original))
             s.insert(key, s.value(original));
     }
+    auto extra = s.value("extra").toMap();
+    for (const auto *flag : {"adult", "isAdult", "nsfw"})
+        if (s.contains(flag)) extra.insert(flag, s.value(flag));
     const auto id = s.value(QStringLiteral("id")).toString();
     if (id.isEmpty())
         return;
@@ -265,6 +271,15 @@ void Library::upsertSeries(const QVariantMap &shownSeries) {
     auto source = s.value(QStringLiteral("source")).toString();
     if (source.isEmpty())
         source = id.section(QLatin1Char(':'), 1, 1);
+    // Keep the source's own restriction when a title is synced to another device.
+    if (media == "anime") {
+        if (const auto src = anime::Registry::byKey(source); src && src->nsfw())
+            extra.insert("nsfw", true);
+    } else if (media == "comic") {
+        if (const auto src = comics::Registry::byKey(source); src && src->config().nsfw)
+            extra.insert("nsfw", true);
+    }
+    if (!extra.isEmpty()) s.insert("extra", extra);
     // A summary without a link or title (a download or a mark from a page
     // that only had the id) keeps the id's own link: those columns may not
     // be NULL, and a null QString is bound as NULL.
@@ -538,7 +553,7 @@ QVariantMap Library::listLayout() const {
     return layout;
 }
 
-QString Library::categoryNamed(const QString &name) {
+QString Library::categoryNamed(const QString &name, const QString &media) {
     const auto wanted = name.trimmed();
     if (wanted.isEmpty())
         return QStringLiteral("reading");
@@ -550,21 +565,42 @@ QString Library::categoryNamed(const QString &name) {
         if (it.value().toString().compare(wanted, Qt::CaseInsensitive) == 0)
             return it.key();
     auto list = storedCategories();
-    for (const auto &c : std::as_const(list))
-        if (c.toMap().value(QStringLiteral("name")).toString().compare(wanted, Qt::CaseInsensitive) == 0)
+    // The same name in another part of the library is another list.
+    for (const auto &c : std::as_const(list)) {
+        const auto m = c.toMap();
+        const auto own = m.value(QStringLiteral("media")).toString();
+        if (m.value(QStringLiteral("name")).toString().compare(wanted, Qt::CaseInsensitive) == 0
+            && (own.isEmpty() || media.isEmpty() || own == media))
             return listId(c);
+    }
     const auto id = QStringLiteral("c-") + QUuid::createUuid().toString(QUuid::Id128).left(10);
-    list.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("name"), wanted.left(60)}});
+    QVariantMap made{{QStringLiteral("id"), id}, {QStringLiteral("name"), wanted.left(60)}};
+    if (!media.isEmpty())
+        made.insert(QStringLiteral("media"), media);
+    list.append(made);
     storeCategories(list, Database::now());
     checkListForUpdates(id);
     return id;
 }
 
-QString Library::addCategory(const QString &name) {
+QString Library::addCategory(const QString &name, const QString &media) {
     const auto wanted = name.trimmed();
     if (wanted.isEmpty())
         return {};
-    return categoryNamed(wanted);
+    return categoryNamed(wanted, media);
+}
+
+QVariantMap Library::listMedia() const {
+    QVariantMap out;
+    for (const auto &row : Database::query(QStringLiteral(
+             "SELECT DISTINCT l.category, s.media FROM library l JOIN series s ON s.id = l.series_id"))) {
+        const auto r = row.toMap();
+        const auto id = r.value(QStringLiteral("category")).toString();
+        auto media = out.value(id).toStringList();
+        media.append(r.value(QStringLiteral("media")).toString());
+        out.insert(id, media);
+    }
+    return out;
 }
 
 void Library::renameCategory(const QString &id, const QString &name) {
@@ -696,7 +732,11 @@ Task *Library::animeCardStatus() {
     // lastProgress's tie break when several episodes were marked together.
     return Task::run([]() -> QVariant {
         const auto rows = Database::query(QStringLiteral(R"(
-            SELECT s.id, l.category, p.unit_number AS episode, p.percent, p.completed
+            SELECT s.id, l.category, p.unit_number AS episode, p.percent, p.completed,
+                   CAST(CASE WHEN json_valid(s.extra) THEN COALESCE(json_extract(s.extra, '$.episodes'), 0) ELSE 0 END AS INTEGER) AS episodes,
+                   (SELECT COUNT(*) FROM units u WHERE u.series_id = s.id) AS known,
+                   (SELECT COUNT(*) FROM units u WHERE u.series_id = s.id AND NOT EXISTS (SELECT 1 FROM progress q
+                        WHERE q.series_id = u.series_id AND q.unit_key = u.unit_key AND q.completed)) AS unwatched
             FROM series s LEFT JOIN library l ON l.series_id = s.id
             LEFT JOIN progress p ON p.rowid = (
                 SELECT rowid FROM progress WHERE series_id = s.id
@@ -715,7 +755,8 @@ Task *Library::animeCardStatus() {
 
 Task *Library::entries(const QString &media, bool brief) {
     return Task::run([media, brief]() -> QVariant {
-        const auto rows = Database::query((brief ? kBriefSelect : kEntrySelect) + QStringLiteral(R"(
+        const bool compact = brief && profiles::maturity() == profiles::All;
+        const auto rows = Database::query((compact ? kBriefSelect : kEntrySelect) + QStringLiteral(R"(
             FROM library l JOIN series s ON s.id = l.series_id
             LEFT JOIN progress p ON p.series_id = s.id AND p.updated_at =
                 (SELECT MAX(updated_at) FROM progress WHERE series_id = s.id)
@@ -724,7 +765,7 @@ Task *Library::entries(const QString &media, bool brief) {
             ORDER BY l.new_units > 0 DESC, COALESCE(p.updated_at, l.added_at) DESC
         )"),
                                           {media.isNull() ? QStringLiteral("") : media, media.isNull() ? QStringLiteral("") : media});
-        if (brief)
+        if (compact)
             return withAllEdits(rows);
         QVariantList out;
         for (const auto &row : rows)

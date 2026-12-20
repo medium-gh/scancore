@@ -29,6 +29,13 @@ public:
     // fetch downloads it again.
     static void forget(const QString &url);
     static void setBudget(qint64 bytes);
+    // The size unless one was chosen (MB): phones keep less, where it
+    // counts against the app's size in the system's storage settings.
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
+    static constexpr int kDefaultMb = 512;
+#else
+    static constexpr int kDefaultMb = 1024;
+#endif
     // What the budget and clear() apply to: kept covers are not counted.
     static qint64 sizeOnDisk();
     static void clear();

@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 QtObject {
+    property string settingsJump: ""
     property var animeStatus: ({})
     readonly property bool showAnimeStatus: true
     property int menus: 0
@@ -15,4 +16,16 @@ QtObject {
     }
     function openSource() { throw new Error("Source selection must stay inline") }
     function shelfTitle(key) { return key }
+    function unitDetail(entry) {
+        const unit = String(entry.unitTitle || "").trim()
+        const title = String(entry.title || "").trim()
+        if (!title || !unit.toLowerCase().startsWith(title.toLowerCase())) return unit
+        return unit.slice(title.length).replace(/^[\s:\-|]+/, "").trim()
+    }
+    function seenToEnd(item, watch) {
+        if (!watch) return false
+        const episodes = Number(item.episodes || (item.extra && item.extra.episodes) || watch.episodes || 0)
+        return watch.category === "completed" || (!!watch.completed && episodes > 0 && Number(watch.episode) >= episodes)
+            || (episodes > 0 && Number(watch.known || 0) >= episodes && Number(watch.unwatched) === 0)
+    }
 }

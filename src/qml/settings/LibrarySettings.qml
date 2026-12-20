@@ -63,8 +63,10 @@ SettingsPane {
 
     // Every list in the library's order (issue #9): the built-in ones can
     // be renamed, moved and hidden; the user's own can be removed too.
-    readonly property var allLists: Router.libraryCategories("comic", true)
+    readonly property var allLists: Router.libraryCategories("", true)
     readonly property int ownCount: allLists.filter(l => l.custom).length
+    // A list made in one part of the library: which.
+    readonly property var partNames: ({ comic: qsTr("Comics"), novel: qsTr("Novels"), anime: qsTranslate("ShowsPage", "Shows"), music: qsTr("Music") })
     ConfirmDialog {
         id: listName
         property string listId: ""
@@ -107,7 +109,8 @@ SettingsPane {
                 iconName: modelData.custom ? "list" : "bookmark"
                 title: modelData.label
                 description: modelData.hidden ? qsTr("Hidden from the library")
-                    : modelData.renamed ? qsTr("Built-in list, first called %1").arg(modelData.defaultLabel) : ""
+                    : modelData.renamed ? qsTr("Built-in list, first called %1").arg(modelData.defaultLabel)
+                    : pane.partNames[modelData.media] || ""
                 opacity: modelData.hidden ? 0.7 : 1
                 Row {
                     spacing: 2
@@ -149,7 +152,7 @@ SettingsPane {
         width: Math.min(520, pane.width - 120)
         spacing: 6
         Repeater {
-            model: Router.libraryCategories("comic", true)
+            model: Router.libraryCategories("", true)
             Chip {
                 required property var modelData
                 text: modelData.label
