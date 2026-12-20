@@ -88,13 +88,32 @@ Item {
         const url = file("smoke/smoke-novel.epub")
         hold(Novels.book(url, { title: "Smoke Novel", source: "local", sourceUrl: url, media: "novel" }), (book, error) => {
             if (!book || !book.chapters || book.chapters.length === 0) { report("novel", false, error || "no chapters"); next(); return }
-            Router.openNovelReader(book, book.chapters, 0)
+            // Reuse the local chapter with a different key to exercise
+            // continuous reading in both directions without a network.
+            const second = Object.assign({}, book.chapters[0], { key: "second", title: "Second" })
+            Router.openNovelReader(book, [book.chapters[0], second], 0)
             until(() => current() && current().blocks && current().blocks.length > 0, (ok) => {
                 later(1500, () => {
                     picture("novel")
                     report("novel", ok, ok ? current().blocks.length + " blocks" : "the reader showed no text")
-                    Router.back()
-                    later(1000, next)
+                    const reader = current()
+                    const list = ok && reader.children.find(c => c.footerItem && c.chapterRange !== undefined)
+                    const close = () => { Router.back(); later(1000, next) }
+                    if (!list) { report("chapter list", false); close(); return }
+                    until(() => reader.nextReady, ready => {
+                        if (!ready) { report("chapter preview", false); close(); return }
+                        list.forceLayout()
+                        list.scrollTo(list.footerItem.y + list.footerItem.startsAt - reader.headTop + 15, false)
+                        until(() => reader.index === 1, forward => {
+                            report("scroll into next chapter", forward)
+                            if (!forward) { close(); return }
+                            list.scrollTo(list.originY - 72, false)
+                            until(() => reader.index === 0, back => {
+                                report("scroll back into previous chapter", back && list.progress > 0.9)
+                                close()
+                            })
+                        })
+                    })
                 })
             })
         })
