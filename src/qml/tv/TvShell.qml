@@ -156,6 +156,20 @@ FocusScope {
         focusPage()
         return true
     }
+    // Back from another app (Android's settings, the home screen): the
+    // focus where this screen keeps it, if it came back to nothing.
+    Connections {
+        target: Qt.application
+        function onStateChanged() {
+            if (Qt.application.state === Qt.ApplicationActive) Qt.callLater(() => { if (tv.focusNowhere()) tv.takeFocus() })
+        }
+    }
+    // No one has the focus, or only the shell itself (never a player or a
+    // page of the app's over it).
+    function focusNowhere() {
+        const f = Window.activeFocusItem
+        return !f || f === tv || (Window.window && f === Window.window.contentItem)
+    }
     // Nothing of the TV's has the focus (none yet, or a closed popup took it).
     function focusLost() {
         const f = Window.activeFocusItem

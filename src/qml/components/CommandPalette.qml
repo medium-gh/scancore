@@ -69,7 +69,7 @@ Popup {
             if (out.length > 14) break
             if (lower && !(entry.title || "").toLowerCase().includes(lower)) continue
             out.push({ group: qsTr("Recent"), icon: entry.media === "anime" ? "tv" : entry.media === "novel" ? "book-text" : "book-open",
-                       label: entry.title, detail: entry.unitTitle || "", cover: entry.cover, run: () => Router.resume(entry) })
+                       label: entry.title, detail: entry.media === "anime" ? VideoPrefs.unitLine(entry) : Router.unitDetail(entry), cover: entry.cover, run: () => Router.resume(entry) })
         }
         const pages = [["home", "Home", "house"], ["comics", qsTr("Comics"), "book-open"], ["novels", qsTr("Novels"), "book-text"],
                        ["anime", qsTranslate("ShowsPage", "Shows"), "tv"],

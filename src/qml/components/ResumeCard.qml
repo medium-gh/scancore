@@ -14,7 +14,7 @@ Item {
     readonly property bool upNext: anime && entry.completed && unitNumber > 0 && !VideoPrefs.isFilm(entry)
     readonly property string unitLine: upNext ? qsTr("Up next: episode %1").arg(Math.floor(unitNumber) + 1)
                                        : anime ? VideoPrefs.unitLine(entry)
-                                       : (entry.unitTitle || "")
+                                       : Router.unitDetail(entry)
 
     width: parent ? parent.width : 800
     implicitHeight: Theme.compact ? 148 : 176

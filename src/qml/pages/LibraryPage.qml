@@ -192,7 +192,7 @@ Item {
         confirmText: listId ? qsTr("Rename") : qsTr("Add")
         onConfirmed: {
             if (listId) Library.renameCategory(listId, value)
-            else App.setSetting("libraryCategory", Library.addCategory(value))
+            else App.setSetting("libraryCategory", Library.addCategory(value, page.media))
         }
         function ask(id, name) { listId = id; value = name; open() }
     }

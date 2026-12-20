@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import Scancore
 
 // The TV's opening, SCANCORE's signature (and the time the first screen
@@ -79,12 +80,42 @@ Item {
                 opening.fadeLeft -= step
                 return
             }
+            if (!opening.gliding) opening.glide()
             opening.t = Math.min(opening.endAt, opening.t + step)
             if (!opening.enteredSent && opening.t >= opening.enterAt) {
                 opening.enteredSent = true
                 opening.entering()
             }
-            if (opening.t >= opening.endAt) opening.finished()
+        }
+    }
+
+    // The trip to the corner runs on the render thread: the first screen
+    // coming in (its rows, pictures and focus) works on the interface
+    // thread at the same time, and must not hold the lockup back.
+    property bool gliding: false
+    function glide() {
+        gliding = true
+        // Where the timeline left them, as values (the animators own them now).
+        lockup.x = lockup.x
+        lockup.y = lockup.y
+        lockup.scale = lockup.scale
+        cover.opacity = cover.opacity
+        glideAnimation.start()
+    }
+    readonly property var exitCurve: still ? [0.4, 0, 0.2, 1, 1, 1] : Tv.shrink
+    ParallelAnimation {
+        id: glideAnimation
+        XAnimator { target: lockup; to: 96; duration: opening.exitLength; easing.type: Easing.BezierSpline; easing.bezierCurve: opening.exitCurve }
+        YAnimator { target: lockup; to: 66.3 - 1.2 * 0.25; duration: opening.exitLength; easing.type: Easing.BezierSpline; easing.bezierCurve: opening.exitCurve }
+        ScaleAnimator { target: lockup; to: 0.25; duration: opening.exitLength; easing.type: Easing.BezierSpline; easing.bezierCurve: opening.exitCurve }
+        SequentialAnimation {
+            PauseAnimation { duration: Math.max(0, opening.enterAt - 150 - opening.exitAt) }
+            OpacityAnimator { target: cover; to: 0; duration: 500; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.4, 0, 0.2, 1, 1, 1] }
+        }
+        onFinished: {
+            if (!opening.enteredSent) { opening.enteredSent = true; opening.entering() }
+            opening.t = opening.endAt
+            opening.finished()
         }
     }
 
@@ -98,6 +129,7 @@ Item {
     readonly property real fadeIn: still ? Tv.phase(t, 0, 300, [0.4, 0, 0.2, 1]) : 1
 
     Rectangle {
+        id: cover
         anchors.fill: parent
         color: Tv.bg
         // Gone as the first screen comes in under the lockup.
@@ -203,27 +235,61 @@ Item {
         }
     }
 
-    // Loading runs long: a thin bar under the lockup.
+    // Loading runs long: a ring under the lockup, its arc turning. Both
+    // turn on the render thread, so the wait looks steady however busy
+    // loading keeps the app.
     Item {
-        x: Math.round((opening.width - 160) / 2)
+        id: waiting
+        readonly property int size: 44
+        readonly property real line: 3
+        x: Math.round((opening.width - size) / 2)
         y: 700
-        width: 160
-        height: 3
-        clip: true
+        width: size
+        height: size
         opacity: opening.waitShown ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: opening.waitShown ? Tv.ms(400) : Tv.ms(250) } }
-        Rectangle { anchors.fill: parent; radius: 2; color: Tv.surface3 }
-        Rectangle {
-            id: segment
-            width: 56
-            height: 3
-            radius: 2
-            color: Tv.text
-            SequentialAnimation on x {
-                running: segment.visible && segment.parent.opacity > 0
+        Behavior on opacity { NumberAnimation { duration: opening.waitShown ? Tv.ms(400) : Tv.ms(250); easing.type: Easing.OutCubic } }
+
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeColor: Tv.surface3
+                strokeWidth: waiting.line
+                fillColor: "transparent"
+                PathAngleArc {
+                    centerX: waiting.size / 2
+                    centerY: waiting.size / 2
+                    radiusX: (waiting.size - waiting.line) / 2
+                    radiusY: radiusX
+                    startAngle: 0
+                    sweepAngle: 360
+                }
+            }
+        }
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            RotationAnimator on rotation {
+                from: 0
+                to: 360
+                duration: 1100
                 loops: Animation.Infinite
-                NumberAnimation { from: -56; to: 160; duration: 1200; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.45, 0, 0.55, 1, 1, 1] }
+                running: waiting.visible && !Tv.still
+            }
+            ShapePath {
+                strokeColor: Tv.text
+                strokeWidth: waiting.line
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+                PathAngleArc {
+                    centerX: waiting.size / 2
+                    centerY: waiting.size / 2
+                    radiusX: (waiting.size - waiting.line) / 2
+                    radiusY: radiusX
+                    startAngle: -90
+                    sweepAngle: 96
+                }
             }
         }
     }

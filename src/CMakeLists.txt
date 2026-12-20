@@ -271,7 +271,7 @@ qt_add_resources(scancore assets
         ${PROJECT_SOURCE_DIR}/resources/branding/scancore.svg
         ${PROJECT_SOURCE_DIR}/resources/branding/google.svg
         ${PROJECT_SOURCE_DIR}/resources/branding/shadow.png
-        ${PROJECT_SOURCE_DIR}/resources/branding/music-covers.png
+        ${PROJECT_SOURCE_DIR}/resources/branding/music-covers.jpg
         ${PROJECT_SOURCE_DIR}/resources/shaders/cover.frag.qsb
         ${PROJECT_SOURCE_DIR}/resources/shaders/title.frag.qsb
         ${PROJECT_SOURCE_DIR}/resources/shaders/panel.vert.qsb

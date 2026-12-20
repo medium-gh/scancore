@@ -188,8 +188,13 @@ Rectangle {
     readonly property var showIds: media.externalIds || (media.extra || {}).externalIds || ({})
     readonly property int showSeason: Number(media.season || (media.extra || {}).season || 1)
     readonly property bool publishAnimeActivity: mediaKind !== "movie" && mediaKind !== "series"
+    // The episode's own name, without numbering the line already shows
+    // ("S0 E1 · Episode 1" from a source says nothing more than "Episode 1").
+    readonly property string episodeName: String(episode.title || "").split(/\s+[·|\-–—:]\s+/)
+        .filter(part => !/^(s(eason)?\s*\d+\s*)?(e|ep|episode)?\.?\s*\d+$/i.test(part.trim()) && !/^s(eason)?\s*\d+$/i.test(part.trim()))
+        .join(" · ").trim()
     readonly property string episodeLine: film ? "" : qsTr("Episode ") + (episode.episode ?? episode.number ?? "")
-        + (episode.title && !String(episode.title).startsWith("Episode") ? " · " + episode.title : "")
+        + (episodeName ? " · " + episodeName : "")
         + (offline ? qsTr(" · Downloaded") : "") + (App.settings.incognito === true ? qsTr(" · Incognito") : "")
 
     color: "#000000"
@@ -1011,10 +1016,15 @@ Rectangle {
 
     Item {
         id: stage
-        x: 0
+        // Phone on its side: the player spans the whole screen, side cutouts
+        // included, so its picture and controls sit in the screen's middle
+        // rather than in what the cutout leaves.
+        readonly property real cutoutLeft: watch.immersed && watch.StackView.view ? watch.StackView.view.cutoutLeft || 0 : 0
+        readonly property real cutoutRight: watch.immersed && watch.StackView.view ? watch.StackView.view.cutoutRight || 0 : 0
+        x: -cutoutLeft
         y: watch.phone ? (watch.landscape ? (strip.visible ? strip.height : 0) : bar.height)
          : watch.docked ? (watch.chromeShown ? bar.height : edge.visible ? edge.height : 0) : 0
-        width: watch.docked ? watch.width - side.width : watch.width
+        width: watch.docked ? watch.width - side.width : watch.width + cutoutLeft + cutoutRight
         height: watch.phone && !watch.landscape ? Math.round(Math.min(watch.width * 9 / 16, watch.height * 0.45))
               : watch.height - y
 
@@ -1049,9 +1059,6 @@ Rectangle {
                 item.hasNext = Qt.binding(() => watch.hasNext)
                 item.panelOpen = Qt.binding(() => panel.opened)
                 item.fullScreen = Qt.binding(() => watch.immersed || watch.fullScreen)
-                // Phone landscape: the picture may go under a side cutout.
-                item.bleedLeft = Qt.binding(() => watch.immersed && watch.StackView.view ? watch.StackView.view.cutoutLeft : 0)
-                item.bleedRight = Qt.binding(() => watch.immersed && watch.StackView.view ? watch.StackView.view.cutoutRight : 0)
             }
             function seek(seconds) { if (item) item.seek(seconds) }
             Connections {
@@ -1715,6 +1722,9 @@ Rectangle {
     component LandscapeTop: Item {
         id: top
         property bool overVideo: true
+        // Over the whole screen (the stage spans side cutouts): clear of its
+        // rounded corners, as NativePlayer's bar is.
+        readonly property real edge: overVideo && watch.immersed ? 20 : 0
         height: 56
         Rectangle {
             anchors.fill: parent
@@ -1727,7 +1737,7 @@ Rectangle {
         Rectangle { anchors.fill: parent; visible: !top.overVideo; color: "#0b0b0c" }
         IconButton {
             id: closeButton
-            x: 8
+            x: 8 + top.edge
             anchors.verticalCenter: parent.verticalCenter
             diameter: 44
             iconName: "arrow-left"
@@ -1762,7 +1772,7 @@ Rectangle {
         Row {
             id: topActions
             anchors.right: parent.right
-            anchors.rightMargin: 8
+            anchors.rightMargin: 8 + top.edge
             anchors.verticalCenter: parent.verticalCenter
             spacing: 4
             // A web player has no bar of ours: skip and next sit here.

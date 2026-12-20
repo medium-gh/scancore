@@ -224,7 +224,9 @@ TvStage {
     // spotlight) the first row under the bar.
     readonly property bool lead: zone === "hero" || (!hasHero && shownRows.indexOf(rowIndex) <= 0)
     readonly property bool wantsBar: lead
-    readonly property bool ready: hasHero ? (heroTask && heroTask.done && (!heroItem || backdrop.settledOnce))
+    // (The first row too: nothing arrives while the lockup is on its way.)
+    readonly property bool ready: hasHero ? (heroTask && heroTask.done && (!heroItem || backdrop.settledOnce)
+                                             && (rows.length === 0 || dataOf(rows[0]).done))
                                           : (rows.length > 0 && dataOf(rows[0]).done)
 
     function focusIn() {

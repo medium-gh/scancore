@@ -68,10 +68,10 @@ Rectangle {
             if (row.children[i] instanceof AbstractButton) return row.children[i]
         return null
     }
-    LiquidSpring { id: dropY; target: Math.max(0, sidebar.itemY(sidebar.current)) }
-    LiquidSpring { id: hoverY; stiffness: 300; damping: 19; target: sidebar.hovering ? Math.max(0, sidebar.itemY(sidebar.hoverKey)) : hoverY.target }
-    LiquidSpring { id: hoverSize; stiffness: 280; damping: 16; target: sidebar.hovering ? 1 : 0 }
-    LiquidSpring { id: press; stiffness: 520; damping: 15; target: sidebar.pressedKey !== "" ? 1 : 0 }
+    LiquidSpring { id: dropY; live: sidebar.visible && Theme.glass; target: Math.max(0, sidebar.itemY(sidebar.current)) }
+    LiquidSpring { id: hoverY; live: sidebar.visible && Theme.glass; stiffness: 300; damping: 19; target: sidebar.hovering ? Math.max(0, sidebar.itemY(sidebar.hoverKey)) : hoverY.target }
+    LiquidSpring { id: hoverSize; live: sidebar.visible && Theme.glass; stiffness: 280; damping: 16; target: sidebar.hovering ? 1 : 0 }
+    LiquidSpring { id: press; live: sidebar.visible && Theme.glass; stiffness: 520; damping: 15; target: sidebar.pressedKey !== "" ? 1 : 0 }
     GlassSurface {
         id: glassPanel
         visible: Theme.glass

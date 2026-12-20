@@ -103,6 +103,8 @@ Item {
     function lost() {
         const w = Window.window
         if (!current || !w || current === w.contentItem || !current.visible || !current.enabled) return true
+        // A shell holding the focus itself, none of its controls (the TV's, back from another app).
+        if (current === idleRoot) return true
         const ov = w.Overlay.overlay
         if (current === ov || (ov && inside(current, ov) && !popupScope())) return true
         if (current instanceof TextInput || current instanceof TextEdit) return false
@@ -286,6 +288,8 @@ Item {
     // Or this, where the start is another's to decide (the TV's own
     // screens): true when it took the focus.
     property var startHook: null
+    // Holding the focus itself counts as lost (the TV shell).
+    property Item idleRoot: null
     function focusStart() {
         if (startHook && startHook()) return true
         if (startItem && isStop(startItem) && onScreen(startItem)) {

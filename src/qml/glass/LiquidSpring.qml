@@ -19,11 +19,16 @@ QtObject {
     property real stiffness: 240
     property real damping: 17
     readonly property bool moving: driver.running
+    // Off (its piece hidden, as the bars of the other looks are): it
+    // follows its target at once and costs no frames.
+    property bool live: true
+    // (Not snap(): assigning target would break its binding for good.)
+    onLiveChanged: if (!live) { driver.running = false; value = target; velocity = 0 }
 
     function snap(v) { target = v; value = v; velocity = 0 }
 
     onTargetChanged: {
-        if (!started || Motion.reduced) { value = target; velocity = 0; return }
+        if (!started || !live || Motion.reduced) { value = target; velocity = 0; return }
         driver.running = true
     }
 

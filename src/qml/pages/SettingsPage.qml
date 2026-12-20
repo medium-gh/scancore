@@ -167,8 +167,9 @@ Item {
     // The wide layout lists changes itself.
     property bool showsLog: false
 
-    function open(section, group) {
-        Router.shell.push("pages/SettingsDetail.qml", { section: section, tint: page.tint(section.tint), focusGroup: group || "" })
+    // From: the tile it opens from (phones), which the page grows out of.
+    function open(section, group, from) {
+        Router.shell.push("pages/SettingsDetail.qml", { section: section, tint: page.tint(section.tint), focusGroup: group || "" }, null, null, from || null)
     }
     // Router.openSettings(category) on a phone: straight to that category,
     // once this page is the one showing (its stack is still being made on
@@ -218,6 +219,8 @@ Item {
         signal opened()
         property alias pressed: cover.pressed
         radius: 22
+        // The card a page grows out of (PageStack.pushFrom).
+        readonly property color growColor: Theme.glass ? Theme.alpha(Theme.surface, 0.5) : Theme.surface
         color: Theme.glass ? "transparent" : cover.pressed ? Theme.surface2 : Theme.surface
         border.width: Theme.glass ? 0 : 1
         border.color: Theme.border
@@ -841,7 +844,7 @@ Item {
                             width: parent.width
                             height: 80
                             radius: 24
-                            onOpened: page.open(page.sectionFor("account"))
+                            onOpened: page.open(page.sectionFor("account"), "", this)
                             Rectangle {
                                 x: 12
                                 anchors.verticalCenter: parent.verticalCenter
@@ -909,7 +912,7 @@ Item {
                         Tile {
                             width: parent.width
                             height: themeCol.height + 28
-                            onOpened: page.open(page.sectionFor("theme"))
+                            onOpened: page.open(page.sectionFor("theme"), "", this)
                             Column {
                                 id: themeCol
                                 x: 14
@@ -962,7 +965,7 @@ Item {
                             Tile {
                                 width: phone.half
                                 height: 138
-                                onOpened: page.open(page.sectionFor("interface"))
+                                onOpened: page.open(page.sectionFor("interface"), "", this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTr("Interface") }
                                 Rectangle {
                                     x: 14
@@ -992,7 +995,7 @@ Item {
                             Tile {
                                 width: phone.half
                                 height: 138
-                                onOpened: page.open(page.sectionFor("interface"), qsTranslate("InterfaceSettings", "Size"))
+                                onOpened: page.open(page.sectionFor("interface"), qsTranslate("InterfaceSettings", "Size"), this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTranslate("InterfaceSettings", "Text size") }
                                 Text {
                                     x: 14
@@ -1041,7 +1044,7 @@ Item {
                                 width: phone.half
                                 height: 266
                                 readonly property bool paged: App.settings.readerMode === "paged"
-                                onOpened: page.open(page.sectionFor("reading"))
+                                onOpened: page.open(page.sectionFor("reading"), "", this)
                                 Row {
                                     x: 14
                                     y: 14
@@ -1089,7 +1092,7 @@ Item {
                                 Tile {
                                     width: phone.half
                                     height: 128
-                                    onOpened: page.open(page.sectionFor("anime"))
+                                    onOpened: page.open(page.sectionFor("anime"), "", this)
                                     Column {
                                         x: 14
                                         y: 14
@@ -1119,7 +1122,7 @@ Item {
                                 Tile {
                                     width: phone.half
                                     height: 128
-                                    onOpened: page.open(page.sectionFor("library"))
+                                    onOpened: page.open(page.sectionFor("library"), "", this)
                                     readonly property int hours: Number(App.settings.libraryCheckHours) || 0
                                     Canvas {
                                         id: ring
@@ -1177,7 +1180,7 @@ Item {
                                 width: phone.half
                                 height: 120
                                 readonly property var on: page.connected()
-                                onOpened: page.open(page.sectionFor("connections"))
+                                onOpened: page.open(page.sectionFor("connections"), "", this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTr("Connections") }
                                 Row {
                                     x: 14
@@ -1228,7 +1231,7 @@ Item {
                                 width: phone.half
                                 height: 120
                                 readonly property int count: { App.dependOn(Extensions.revision); return Extensions.installedCount() }
-                                onOpened: page.open(page.sectionFor("sources"))
+                                onOpened: page.open(page.sectionFor("sources"), "", this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTr("Sources") }
                                 Row {
                                     x: 14
@@ -1268,7 +1271,7 @@ Item {
                         Tile {
                             width: parent.width
                             height: storageCol.height + 28
-                            onOpened: page.open(page.sectionFor("storage"))
+                            onOpened: page.open(page.sectionFor("storage"), "", this)
                             Column {
                                 id: storageCol
                                 x: 14
@@ -1334,7 +1337,7 @@ Item {
                                 width: phone.half
                                 height: 116
                                 readonly property var people: Profiles.list
-                                onOpened: page.open(page.sectionFor("profiles"))
+                                onOpened: page.open(page.sectionFor("profiles"), "", this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTr("Profiles") }
                                 Row {
                                     x: 14
@@ -1376,7 +1379,7 @@ Item {
                             Tile {
                                 width: phone.half
                                 height: 116
-                                onOpened: page.open(page.sectionFor("privacy"))
+                                onOpened: page.open(page.sectionFor("privacy"), "", this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTr("Privacy") }
                                 Column {
                                     x: 14
@@ -1400,7 +1403,7 @@ Item {
                         Tile {
                             width: parent.width
                             height: 64
-                            onOpened: page.open(page.sectionFor("sync"))
+                            onOpened: page.open(page.sectionFor("sync"), "", this)
                             Rectangle {
                                 x: 14
                                 anchors.verticalCenter: parent.verticalCenter
@@ -1430,7 +1433,7 @@ Item {
                             id: about
                             width: parent.width
                             height: 52
-                            onClicked: page.open(page.sectionFor("about"))
+                            onClicked: page.open(page.sectionFor("about"), "", about.background)
                             background: Rectangle {
                                 radius: 26
                                 color: about.pressed ? Theme.surface2 : "transparent"

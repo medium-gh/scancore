@@ -167,12 +167,6 @@ Item {
     property bool hasPrev: false
     // Full screen now (WatchPage: phones in landscape, desktops' window).
     property bool fullScreen: false
-    // How far the picture may reach past the sides (a phone's cutout, kept
-    // clear by the page): Stretch and Crop to fill use it, so they fill
-    // the whole screen; the controls stay clear of it.
-    property real bleedLeft: 0
-    property real bleedRight: 0
-    readonly property bool fills: ["stretch", "crop"].includes(App.settings.playerFit)
     property bool hasNext: false
     readonly property bool controlsShown: chromeShown || player.paused || player.buffering || seekBar.pressed || panelOpen
 
@@ -280,8 +274,6 @@ Item {
         id: mpv
         parent: root
         anchors.fill: parent
-        anchors.leftMargin: root.fills ? -root.bleedLeft : 0
-        anchors.rightMargin: root.fills ? -root.bleedRight : 0
         source: pip.visible ? "" : root.url
         headers: root.video.headers || ({})
         options: root.video.mpvArgs || ({})
@@ -517,6 +509,8 @@ Item {
         anchors.bottom: parent.bottom
         width: parent.width
         height: root.phone ? 64 : 76
+        // A phone on its side: clear of the screen's rounded corners, the same both sides.
+        readonly property real edge: root.phone && root.fullScreen ? 20 : 0
         visible: opacity > 0.01 && player.available && root.ownControls
         opacity: root.controlsShown ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Motion.slow } }
@@ -529,8 +523,8 @@ Item {
         // Seek bar with what is downloaded already.
         Slider {
             id: seekBar
-            x: 12
-            width: parent.width - 24
+            x: 12 + bar.edge
+            width: parent.width - 24 - 2 * bar.edge
             y: root.phone ? 6 : 12
             height: 22
             from: 0
@@ -648,7 +642,7 @@ Item {
         }
 
         Row {
-            x: 8
+            x: 8 + bar.edge
             anchors.bottom: parent.bottom
             anchors.bottomMargin: root.phone ? 4 : 8
             spacing: 2
@@ -723,7 +717,7 @@ Item {
 
         Row {
             anchors.right: parent.right
-            anchors.rightMargin: 8
+            anchors.rightMargin: 8 + bar.edge
             anchors.bottom: parent.bottom
             anchors.bottomMargin: root.phone ? 4 : 8
             spacing: 2

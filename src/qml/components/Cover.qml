@@ -76,7 +76,9 @@ Item {
         // after a third "~").
         readonly property string address: root.source && root.width > 0 ? App.image(root.source, root.referer) : ""
         source: root.retries > 0 && address.startsWith("image://remote/") ? address + "~" + root.retries : address
-        sourceSize.width: Math.max(1, Math.ceil(root.width * root.pixelScale * Screen.devicePixelRatio * 1.15))
+        // A little larger where a pointer or remote zooms covers; touch screens
+        // show them at their size (a third less memory per cover).
+        sourceSize.width: Math.max(1, Math.ceil(root.width * root.pixelScale * Screen.devicePixelRatio * (Theme.touch ? 1 : 1.15)))
         asynchronous: true
         cache: true
         smooth: true

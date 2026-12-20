@@ -60,7 +60,8 @@ StackView {
             const item = get(i, StackView.DontLoad)
             if (item) item.transform = []
         }
-        if (currentItem) currentItem.opacity = 1
+        if (currentItem) { currentItem.opacity = 1; currentItem.y = 0; currentItem.z = 0 }
+        grower.visible = false
         inTurn.angle = 0
         outTurn.angle = 0
     }
@@ -139,11 +140,140 @@ StackView {
         }
     }
 
+    // ------------------------------------------------------------ grow
+    // A page opened from a control (Settings' categories on a phone) grows
+    // out of it: the control's card stretches to the whole page while the
+    // page fades in over it, and going back folds it into the card again.
+    // Only the card's outline moves (one rectangle), so it costs next to
+    // nothing; the pages themselves only fade.
+    property Item growFrom: null
+    // Each grown page's control (pages that slid in have none).
+    property var originOf: new Map()
+    property int growRevision: 0
+    function pushFrom(origin, url, props) {
+        growFrom = growing && origin && origin.visible ? origin : null
+        grower.origin = growFrom
+        const item = push(url, props || {})
+        if (item && growFrom) originOf.set(item, growFrom)
+        growFrom = null
+        growRevision++
+    }
+    readonly property bool growing: !Theme.retro && !Motion.reduced
+    // The page shown grew from a control still there: back folds it in.
+    readonly property Item growBack: {
+        growRevision
+        const o = growing && currentItem ? originOf.get(currentItem) : null
+        return o && o.width > 0 ? o : null
+    }
+    function growStart(origin, item, opening) {
+        if (!origin || !(origin.width > 0)) return
+        const r = origin.mapToItem(stack, 0, 0, origin.width, origin.height)
+        grower.from = r
+        grower.fromRadius = origin.radius !== undefined ? origin.radius : 22
+        grower.fromColor = origin.growColor !== undefined ? origin.growColor : Theme.surface
+        grower.border.width = Theme.glass ? 0 : 1
+        if (opening) {
+            grower.x = r.x; grower.y = r.y; grower.width = r.width; grower.height = r.height
+            grower.radius = grower.fromRadius
+            // Clear at first: the tile's own face fades under it.
+            grower.color = Theme.alpha(grower.fromColor, 0)
+        } else {
+            grower.x = 0; grower.y = 0; grower.width = stack.width; grower.height = stack.height
+            grower.radius = 0
+            grower.color = Theme.alpha(grower.fromColor, 0)
+        }
+        // The page over the card, the card over the page left behind.
+        grower.z = 1
+        if (item) item.z = 2
+        grower.opacity = 1
+        grower.visible = true
+    }
+    function growEnd(item, closing) {
+        grower.visible = false
+        if (item) item.z = 0
+        if (closing && item) { originOf.delete(item); growRevision++ }
+    }
+    Rectangle {
+        id: grower
+        visible: false
+        property Item origin: null
+        property rect from
+        property real fromRadius: 22
+        property color fromColor: Theme.surface
+        // The border goes with the card's fill (no frame left round the page).
+        border.color: Qt.rgba(Theme.border.r, Theme.border.g, Theme.border.b, Theme.border.a * (fromColor.a > 0 ? Math.min(1, color.a / fromColor.a) : 0))
+        border.width: 1
+    }
+    readonly property int growLength: Motion.ms(460)
+    Transition {
+        id: growIn
+        SequentialAnimation {
+            ScriptAction { script: stack.growStart(grower.origin, growIn.ViewTransition.item, true) }
+            ParallelAnimation {
+                NumberAnimation { target: grower; property: "x"; to: 0; duration: stack.growLength; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
+                NumberAnimation { target: grower; property: "y"; to: 0; duration: stack.growLength; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
+                NumberAnimation { target: grower; property: "width"; to: stack.width; duration: stack.growLength; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
+                NumberAnimation { target: grower; property: "height"; to: stack.height; duration: stack.growLength; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
+                NumberAnimation { target: grower; property: "radius"; to: 0; duration: stack.growLength; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
+                SequentialAnimation {
+                    ColorAnimation { target: grower; property: "color"; to: grower.fromColor; duration: stack.growLength * 0.2; easing.type: Easing.OutCubic }
+                    PauseAnimation { duration: stack.growLength * 0.15 }
+                    ColorAnimation { target: grower; property: "color"; to: Theme.alpha(grower.fromColor, 0); duration: stack.growLength * 0.65; easing.type: Easing.InOutQuad }
+                }
+                SequentialAnimation {
+                    PropertyAction { property: "opacity"; value: 0 }
+                    PauseAnimation { duration: stack.growLength * 0.22 }
+                    NumberAnimation { property: "opacity"; to: 1; duration: stack.growLength * 0.6; easing.type: Easing.OutCubic }
+                }
+                NumberAnimation { property: "y"; from: 36; to: 0; duration: stack.growLength; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
+            }
+            ScriptAction { script: stack.growEnd(growIn.ViewTransition.item) }
+        }
+    }
+    // The page left behind stays while the card grows over it, then goes.
+    Transition {
+        id: growUnder
+        SequentialAnimation {
+            PauseAnimation { duration: stack.growLength * 0.3 }
+            NumberAnimation { property: "opacity"; to: 0; duration: stack.growLength * 0.45; easing.type: Easing.OutCubic }
+        }
+    }
+    Transition {
+        id: shrinkOut
+        SequentialAnimation {
+            ScriptAction { script: stack.growStart(stack.originOf.get(shrinkOut.ViewTransition.item), shrinkOut.ViewTransition.item, false) }
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; to: 0; duration: Motion.fast; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "y"; to: 28; duration: stack.growLength * 0.7; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
+                NumberAnimation { target: grower; property: "x"; to: grower.from.x; duration: stack.growLength * 0.8; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
+                NumberAnimation { target: grower; property: "y"; to: grower.from.y; duration: stack.growLength * 0.8; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
+                NumberAnimation { target: grower; property: "width"; to: grower.from.width; duration: stack.growLength * 0.8; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
+                NumberAnimation { target: grower; property: "height"; to: grower.from.height; duration: stack.growLength * 0.8; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
+                NumberAnimation { target: grower; property: "radius"; to: grower.fromRadius; duration: stack.growLength * 0.8; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized }
+                // Settled on the tile: the card clears and the tile's face shows again.
+                SequentialAnimation {
+                    ColorAnimation { target: grower; property: "color"; to: grower.fromColor; duration: stack.growLength * 0.4; easing.type: Easing.OutCubic }
+                    PauseAnimation { duration: stack.growLength * 0.25 }
+                    NumberAnimation { target: grower; property: "opacity"; to: 0; duration: stack.growLength * 0.25; easing.type: Easing.InOutQuad }
+                }
+            }
+            ScriptAction { script: stack.growEnd(shrinkOut.ViewTransition.item, true) }
+        }
+    }
+    Transition {
+        id: growReturn
+        SequentialAnimation {
+            PropertyAction { property: "opacity"; value: 0 }
+            PauseAnimation { duration: Motion.fast * 0.5 }
+            NumberAnimation { property: "opacity"; to: 1; duration: stack.growLength * 0.45; easing.type: Easing.OutCubic }
+        }
+    }
+
     readonly property bool turnstile: Theme.retro && !Motion.reduced
-    pushEnter: turnstile ? turnForwardIn : slideIn
-    pushExit: turnstile ? turnForwardOut : slideOut
-    popEnter: turnstile ? turnBackIn : slideBackIn
-    popExit: turnstile ? turnBackOut : slideBackOut
+    pushEnter: turnstile ? turnForwardIn : growFrom ? growIn : slideIn
+    pushExit: turnstile ? turnForwardOut : growFrom ? growUnder : slideOut
+    popEnter: turnstile ? turnBackIn : growBack ? growReturn : slideBackIn
+    popExit: turnstile ? turnBackOut : growBack ? shrinkOut : slideBackOut
     replaceEnter: pushEnter
     replaceExit: pushExit
 }

@@ -213,7 +213,7 @@ const QVariantMap kDefaults{
     {"notifyUpdates", true},
     {"notifyDigest", false},
     {"showNsfwSources", false},
-    {"imageCacheMB", 1024},
+    {"imageCacheMB", ImageCache::kDefaultMb},
     {"closeToTray", false},
     // Android: the one-time question about battery optimisation was asked.
     {"batteryAsked", false},

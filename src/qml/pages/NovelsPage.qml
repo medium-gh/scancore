@@ -404,7 +404,7 @@ Item {
                     Shelf {
                         title: qsTr("Continue reading")
                         items: page.history
-                        subtitleFor: (it) => it.unitTitle || ""
+                        subtitleFor: (it) => Router.unitDetail(it)
                         progressFor: (it) => it.completed ? 1 : (it.percent || 0)
                         onOpened: (it, cover) => Router.resume(it)
                     }

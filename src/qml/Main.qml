@@ -182,7 +182,17 @@ ApplicationWindow {
         function onFinished(title) { shell.toast(qsTr("Downloaded ") + title, "success") }
     }
     // A crash last time: the report, to send.
-    CrashReportsDialog { id: crashPrompt }
+    // Made only when there is a report to show.
+    Loader {
+        id: crashPrompt
+        active: false
+        sourceComponent: CrashReportsDialog {}
+        function showLatest() {
+            if (App.unseenCrashReports().length === 0) return
+            active = true
+            item.showLatest()
+        }
+    }
     Timer { running: true; interval: 2500; onTriggered: crashPrompt.showLatest() }
 
     // A watch party joined from elsewhere: its anime opens once the host's
@@ -340,14 +350,16 @@ ApplicationWindow {
             Router.section = name
         }
 
-        function push(path, props, fromCover, coverSource) {
+        function push(path, props, fromCover, coverSource, growFrom) {
             seriesActions.dismiss()
             if (immersive.depth > 0) immersive.clear()
             if (window.tvUi) { if (window.tvShell) window.tvShell.push(path, props); return }
             const stack = stackFor(section)
             if (!stack) return
             if (fromCover && coverSource) hero.launch(fromCover, coverSource)
-            stack.push(Qt.resolvedUrl(path), props)
+            // From a control (a Settings category): the page grows out of it.
+            if (growFrom && stack.pushFrom) stack.pushFrom(growFrom, Qt.resolvedUrl(path), props)
+            else stack.push(Qt.resolvedUrl(path), props)
             if (App.profiling) App.profilePlace(path)
         }
 
@@ -1003,6 +1015,7 @@ ApplicationWindow {
         // The TV's screens: their own place for the focus, never a control
         // of the computer's layout under them.
         startHook: window.tvUi ? () => !!window.tvShell && window.tvShell.takeFocus() : null
+        idleRoot: window.tvUi ? window.tvShell : null
         Component.onCompleted: if (App.tv) App.routeTvKeys(window, spatialFocus)
     }
     // A TV opens with the focus on the current section (or the first
@@ -1013,9 +1026,21 @@ ApplicationWindow {
         onTriggered: if (!spatialFocus.current || !spatialFocus.isStop(spatialFocus.current)) spatialFocus.focusStart() || spatialFocus.move("down")
     }
 
-    CommandPalette {
+    // Built in the background once the first page has settled (it is not
+    // needed to start), or at once if asked for before.
+    Loader {
         id: commandPalette
-        z: 30
+        active: shell.settled
+        asynchronous: true
+        sourceComponent: CommandPalette { z: 30 }
+        function ready() {
+            asynchronous = false
+            active = true
+            return item
+        }
+        function open() { ready().open() }
+        function openFrom(from) { ready().openFrom(from) }
+        function close() { if (item) item.close() }
     }
 
     ProfilePicker {}
@@ -1109,7 +1134,8 @@ ApplicationWindow {
     }
     Timer {
         interval: 2500
-        running: App.platform === "android" && App.batteryRestricted && App.settings.onboarded === true
+        // Not on TV: the desktop dialog would sit over the TV shell.
+        running: App.platform === "android" && !window.tvUi && App.batteryRestricted && App.settings.onboarded === true
             && App.settings.batteryAsked !== true && !onboarding.active
             && App.settings.notificationsAsked === true && Qt.application.state === Qt.ApplicationActive
         onTriggered: {

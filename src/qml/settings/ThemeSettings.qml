@@ -539,7 +539,6 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Share")
-            + (!App.mobile ? qsTr(" You can also drop one on the window.") : "")
         SettingRow {
             visible: pane.custom
             iconName: "type"

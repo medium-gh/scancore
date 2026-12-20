@@ -538,7 +538,7 @@ QVariantMap Library::listLayout() const {
     return layout;
 }
 
-QString Library::categoryNamed(const QString &name) {
+QString Library::categoryNamed(const QString &name, const QString &media) {
     const auto wanted = name.trimmed();
     if (wanted.isEmpty())
         return QStringLiteral("reading");
@@ -550,21 +550,42 @@ QString Library::categoryNamed(const QString &name) {
         if (it.value().toString().compare(wanted, Qt::CaseInsensitive) == 0)
             return it.key();
     auto list = storedCategories();
-    for (const auto &c : std::as_const(list))
-        if (c.toMap().value(QStringLiteral("name")).toString().compare(wanted, Qt::CaseInsensitive) == 0)
+    // The same name in another part of the library is another list.
+    for (const auto &c : std::as_const(list)) {
+        const auto m = c.toMap();
+        const auto own = m.value(QStringLiteral("media")).toString();
+        if (m.value(QStringLiteral("name")).toString().compare(wanted, Qt::CaseInsensitive) == 0
+            && (own.isEmpty() || media.isEmpty() || own == media))
             return listId(c);
+    }
     const auto id = QStringLiteral("c-") + QUuid::createUuid().toString(QUuid::Id128).left(10);
-    list.append(QVariantMap{{QStringLiteral("id"), id}, {QStringLiteral("name"), wanted.left(60)}});
+    QVariantMap made{{QStringLiteral("id"), id}, {QStringLiteral("name"), wanted.left(60)}};
+    if (!media.isEmpty())
+        made.insert(QStringLiteral("media"), media);
+    list.append(made);
     storeCategories(list, Database::now());
     checkListForUpdates(id);
     return id;
 }
 
-QString Library::addCategory(const QString &name) {
+QString Library::addCategory(const QString &name, const QString &media) {
     const auto wanted = name.trimmed();
     if (wanted.isEmpty())
         return {};
-    return categoryNamed(wanted);
+    return categoryNamed(wanted, media);
+}
+
+QVariantMap Library::listMedia() const {
+    QVariantMap out;
+    for (const auto &row : Database::query(QStringLiteral(
+             "SELECT DISTINCT l.category, s.media FROM library l JOIN series s ON s.id = l.series_id"))) {
+        const auto r = row.toMap();
+        const auto id = r.value(QStringLiteral("category")).toString();
+        auto media = out.value(id).toStringList();
+        media.append(r.value(QStringLiteral("media")).toString());
+        out.insert(id, media);
+    }
+    return out;
 }
 
 void Library::renameCategory(const QString &id, const QString &name) {
@@ -696,7 +717,11 @@ Task *Library::animeCardStatus() {
     // lastProgress's tie break when several episodes were marked together.
     return Task::run([]() -> QVariant {
         const auto rows = Database::query(QStringLiteral(R"(
-            SELECT s.id, l.category, p.unit_number AS episode, p.percent, p.completed
+            SELECT s.id, l.category, p.unit_number AS episode, p.percent, p.completed,
+                   CAST(CASE WHEN json_valid(s.extra) THEN COALESCE(json_extract(s.extra, '$.episodes'), 0) ELSE 0 END AS INTEGER) AS episodes,
+                   (SELECT COUNT(*) FROM units u WHERE u.series_id = s.id) AS known,
+                   (SELECT COUNT(*) FROM units u WHERE u.series_id = s.id AND NOT EXISTS (SELECT 1 FROM progress q
+                        WHERE q.series_id = u.series_id AND q.unit_key = u.unit_key AND q.completed)) AS unwatched
             FROM series s LEFT JOIN library l ON l.series_id = s.id
             LEFT JOIN progress p ON p.rowid = (
                 SELECT rowid FROM progress WHERE series_id = s.id
