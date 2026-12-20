@@ -26,6 +26,19 @@ QtObject {
         return hours > 0 ? qsTr("%1 h %2 min left").arg(hours).arg(minutes) : qsTr("%1 min left").arg(minutes)
     }
 
+    // A source's episodes once each: some list every episode twice, subbed
+    // and dubbed. The kind the audio setting asks for (a dub, or else the
+    // original with subtitles), the other only where that one is missing.
+    function oneAudio(episodes) {
+        const list = Array.from(episodes || [])
+        const kinds = new Set(list.map(e => e.language).filter(l => l === "Subbed" || l === "Dubbed"))
+        if (kinds.size < 2) return list
+        const want = audio && audio !== "ja" ? "Dubbed" : "Subbed"
+        const place = e => e.episode !== undefined ? (e.season || 0) + ":" + e.episode : String(e.number)
+        const have = new Set(list.filter(e => e.language === want).map(place))
+        return list.filter(e => e.language === want || !have.has(place(e)))
+    }
+
     // Audio choices: mpv's language list for a stream's own tracks, and the
     // words a source's video names use for that language.
     readonly property var languages: [

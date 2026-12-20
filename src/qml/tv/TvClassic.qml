@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import Scancore
 
 // A page with no TV design of its own (a source's listing, the music
@@ -9,6 +10,8 @@ FocusScope {
     id: classic
     property string path
     property var props: ({})
+    // The shell (TvShell hands it to every page).
+    property var tv: null
     // Room kept at the top (the TV's bar over a section), in canvas pixels.
     property real topInset: 0
     readonly property alias stack: pages
@@ -18,19 +21,28 @@ FocusScope {
         anchors.topMargin: classic.topInset
         color: Theme.base
     }
+    // A page of its own keeps clear of the screen's edges (a TV may
+    // crop them); a section's sits under the bar, its own margins enough.
+    readonly property real edge: topInset > 0 ? 0 : 56
     Item {
-        y: classic.topInset
-        width: parent.width * Tv.unit
-        height: (parent.height - classic.topInset) * Tv.unit
+        x: classic.edge
+        y: classic.topInset + classic.edge * 0.6
+        width: (parent.width - classic.edge * 2) * Tv.unit
+        height: (parent.height - classic.topInset - classic.edge * 1.2) * Tv.unit
         scale: 1 / Tv.unit
         transformOrigin: Item.TopLeft
         PageStack {
             id: pages
             anchors.fill: parent
             focus: true
-            Component.onCompleted: if (classic.path) push(Qt.resolvedUrl("../" + classic.path), classic.props || {}, StackView.Immediate)
         }
     }
+    // The page, once its path is known (a section sets it after loading).
+    function load() {
+        if (path && pages.depth === 0) pages.push(Qt.resolvedUrl("../" + path), props || {}, StackView.Immediate)
+    }
+    onPathChanged: Qt.callLater(load)
+    Component.onCompleted: load()
     function back() {
         if (pages.depth > 1) { pages.pop(); return true }
         return false

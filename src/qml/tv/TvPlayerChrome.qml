@@ -41,6 +41,10 @@ FocusScope {
         interval: 5000
         onTriggered: if (!chrome.scrubbing && !chrome.menusOpen) chrome.awake = false
     }
+    // Playing at last (or again): the controls go a few seconds on, with no
+    // key pressed (they stayed over the picture until one was).
+    readonly property bool playing: !!mpv && mpv.loaded && !mpv.paused
+    onPlayingChanged: if (playing && awake) idle.restart()
     onShownChanged: {
         if (shown) { reveal.restart(); return }
         zone = "video"

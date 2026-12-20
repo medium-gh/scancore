@@ -38,7 +38,7 @@ class Extensions : public QObject {
     // bindings that list them read again.
     Q_PROPERTY(int revision READ revision NOTIFY extensionsChanged)
     // Extensions being installed or updated right now ("<kind>:<pkg>").
-    Q_PROPERTY(QStringList installing READ installing NOTIFY extensionsChanged)
+    Q_PROPERTY(QStringList installing READ installing NOTIFY installingChanged)
     Q_PROPERTY(int updateCount READ updateCount NOTIFY extensionsChanged)
     // When the repositories were last read for updates (seconds), or 0.
     Q_PROPERTY(qint64 checkedAt READ checkedAt NOTIFY extensionsChanged)
@@ -170,6 +170,8 @@ public:
 signals:
     void changed();
     void extensionsChanged();
+    // An install started or ended (the lists themselves follow extensionsChanged).
+    void installingChanged();
     void statusChanged(const QString &status);
     void queueChanged();
     // The background installs are done (or stopped).
@@ -195,6 +197,10 @@ private:
     std::atomic<int> m_queueBatches{0};
     std::atomic<bool> m_stopQueue{false};
     std::atomic<bool> m_progressPending{false};
+    // A refresh of the lists due while installs run (one every 2 s at most:
+    // each one reads every source list again on the interface thread).
+    bool m_listsPending = false;
+    void listsChangedSoon();
     int m_revision = 0;
     mutable int m_updateCount = 0;
     mutable int m_updateCountAt = -1;

@@ -354,7 +354,20 @@ void Extensions::setInstalling(const QString &id, bool on) {
             m_installing.insert(id);
         else
             m_installing.remove(id);
-        emit extensionsChanged();
+        emit installingChanged();
+        // One more installed: its sources show, but not a re-read per install.
+        if (!on)
+            listsChangedSoon();
+    });
+}
+
+void Extensions::listsChangedSoon() {
+    if (m_listsPending)
+        return;
+    m_listsPending = true;
+    QTimer::singleShot(2000, this, [this] {
+        m_listsPending = false;
+        notifyExtensionsChanged();
     });
 }
 

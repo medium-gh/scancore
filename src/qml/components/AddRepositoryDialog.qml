@@ -35,6 +35,13 @@ Dialog {
         open()
         if (!link) Qt.callLater(() => field.forceActiveFocus())
     }
+    // On a TV the remote goes on from the main button once the repository
+    // is read (the field it was typed in is gone).
+    readonly property bool settled: task !== null && !task.loading
+    onSettledChanged: if (settled && App.tv) Qt.callLater(() => {
+        const main = installButton.visible ? installButton : addButton.visible ? addButton : retryButton
+        if (main.visible) main.forceActiveFocus(Qt.TabFocusReason)
+    })
     // The next pasted link, or false when there is none.
     function next() {
         if (queue.length === 0) return false
@@ -244,6 +251,7 @@ Dialog {
                 onClicked: dialog.next()
             }
             ScButton {
+                id: retryButton
                 visible: dialog.task !== null && !dialog.task.loading && !dialog.task.ok
                 text: qsTr("Try again")
                 variant: "primary"
@@ -257,6 +265,7 @@ Dialog {
                 onClicked: dialog.check()
             }
             ScButton {
+                id: addButton
                 visible: dialog.preview !== null
                 text: parent.parent.toInstall > 0 ? qsTr("Add only") : qsTr("Add")
                 variant: parent.parent.toInstall > 0 ? "secondary" : "primary"
@@ -265,6 +274,7 @@ Dialog {
                 onClicked: { dialog.withInstall = false; dialog.addTask = Extensions.addRepository(dialog.preview.url, false) }
             }
             ScButton {
+                id: installButton
                 visible: parent.parent.toInstall > 0
                 text: qsTr("Add and install %1").arg(parent.parent.toInstall)
                 variant: "primary"

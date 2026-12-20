@@ -16,6 +16,8 @@ Item {
     property int settleDelay: 260
     // Darker at the left (text over it), and at the bottom.
     property real leftShade: 1
+    // A poster ends above this (the row in view under it on Home).
+    property real posterBottom: height
 
     clip: true
 
@@ -82,11 +84,13 @@ Item {
         id: tall
         z: 3
         visible: !!backdrop.shownPoster
-        width: Math.round(backdrop.height * 0.62)
-        height: Math.round(width * 1.5)
+        height: Math.round(Math.min(backdrop.height * 0.93, backdrop.posterBottom - 64))
+        width: Math.round(height / 1.5)
         anchors.right: parent.right
         anchors.rightMargin: 120
-        anchors.verticalCenter: parent.verticalCenter
+        y: Math.max(32, Math.round((Math.min(backdrop.height, backdrop.posterBottom) - height) / 2))
+        Behavior on height { NumberAnimation { duration: Tv.ms(450); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
+        Behavior on y { NumberAnimation { duration: Tv.ms(450); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
         radius: 20
         source: backdrop.shownPoster
         referer: backdrop.referer

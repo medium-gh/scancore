@@ -325,7 +325,13 @@ Item {
     property int freshPopup: 0
     onCurrentChanged: {
         if (current && isStop(current) && regionOf(current)) regionLeft = current
-        if (active && !openPopup && current && isStop(current) && !popupScope()) opener = current
+        if (active && !openPopup && current && isStop(current) && !popupScope() && !inOverlay(current)) opener = current
+    }
+    // In a popup, also one still fading in (it does not count as open yet:
+    // its own field became "the control that opened it", gone once it closed).
+    function inOverlay(item) {
+        const ov = Window.window ? Window.window.Overlay.overlay : null
+        return !!ov && inside(item, ov)
     }
     function firstStop(root) {
         const stops = []
@@ -344,7 +350,7 @@ Item {
             const p = spatial.popupScope()
             // The last control focused with no popup open: the one that
             // opens the next.
-            if (!p && !spatial.openPopup && spatial.current && spatial.isStop(spatial.current)) spatial.opener = spatial.current
+            if (!p && !spatial.openPopup && spatial.current && spatial.isStop(spatial.current) && !spatial.inOverlay(spatial.current)) spatial.opener = spatial.current
             // A popup that fills in after it opens (Read it from's sources):
             // its first control, until a key is pressed (two seconds at most).
             if (p && p === spatial.openPopup && spatial.freshPopup > 0) {

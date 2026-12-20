@@ -106,7 +106,35 @@ TvStage {
                  map: r => { const s = (r.shelves || [])[i]; return s ? (s.items || []).map(catalogCard) : [] } }
     }
 
-    readonly property var rows: {
+    // The rows shown: kept by key, so a change to the sources (an extension
+    // installed) adds or takes away only the rows it touches. Rebuilt
+    // whole, every rail and its covers were made again on the interface
+    // thread at each change (installing a repository's extensions froze
+    // the TV for half a minute).
+    property var rows: []
+    readonly property var rowByKey: ({})
+    ListModel { id: rowModel }
+    function syncRows() {
+        // One row per key (the first).
+        const seen = new Set()
+        const next = freshRows.filter(r => !seen.has(r.key) && seen.add(r.key))
+        const keys = next.map(r => r.key)
+        if (keys.join("|") === rows.map(r => r.key).join("|")) return
+        const wanted = new Set(keys)
+        for (let i = rowModel.count - 1; i >= 0; --i)
+            if (!wanted.has(rowModel.get(i).key)) { delete rowByKey[rowModel.get(i).key]; rowModel.remove(i) }
+        for (let i = 0; i < keys.length; ++i) {
+            if (i < rowModel.count && rowModel.get(i).key === keys[i]) continue
+            let from = -1
+            for (let j = i + 1; j < rowModel.count; ++j) if (rowModel.get(j).key === keys[i]) { from = j; break }
+            if (from >= 0) rowModel.move(from, i, 1)
+            else { rowByKey[keys[i]] = next[i]; rowModel.insert(i, { key: keys[i] }) }
+        }
+        // The rows kept are the ones the rails were made with.
+        rows = keys.map(k => rowByKey[k])
+    }
+    onFreshRowsChanged: syncRows()
+    readonly property var freshRows: {
         App.dependOn(Extensions.revision)
         const tmdb = Shows.available
         const src = animeSources.slice(0, 3).map(sourceRow)
@@ -130,7 +158,9 @@ TvStage {
             .concat(tmdb ? [tmdbRow("all", "trending", qsTr("Trending now"))] : [animeRow("trending", qsTr("Trending now"))])
             .concat([continueRow("comic", qsTr("Continue reading"))])
             .concat(tmdb ? [tmdbRow("movie", "popular", qsTr("Popular movies")), tmdbRow("tv", "popular", qsTr("Popular series"))] : [])
-            .concat([animeRow("trending", tmdb ? qsTr("Trending anime") : qsTr("Popular this week")), continueRow("novel", qsTr("Novels you’re reading"))])
+            // Without TMDB, anime's trending is the row at the top already.
+            .concat(tmdb ? [animeRow("trending", qsTr("Trending anime"))] : [])
+            .concat([continueRow("novel", qsTr("Novels you’re reading"))])
             .concat(tmdb ? [tmdbRow("movie", "now", qsTr("In cinemas")), tmdbRow("tv", "top", qsTr("Top rated series"))] : [])
             .concat([animeRow("season", qsTr("This season"))])
     }
@@ -161,7 +191,7 @@ TvStage {
     function loadNear() {
         for (let i = 0; i < rows.length && i <= rowIndex + 3; ++i) load(rows[i])
     }
-    Component.onCompleted: { loadNear(); loadHero() }
+    Component.onCompleted: { syncRows(); loadNear(); loadHero() }
     onRowsChanged: loadNear()
 
     // The library changed (a title watched): its rows again, once shown.
@@ -298,6 +328,8 @@ TvStage {
         poster: home.focusedCard ? home.focusedCard.poster || "" : ""
         referer: home.focusedCard ? home.focusedCard.referer || "" : ""
         settleDelay: home.zone === "hero" ? 0 : 260
+        // Over the row in view, never behind its covers (its title sits 56 above).
+        posterBottom: rowsArea.y + rowsArea.anchorY - 56
         opacity: Tv.phase(home.enterT, 0, 1600, [0.2, 0.6, 0.2, 1])
         Behavior on width { NumberAnimation { duration: Tv.ms(450); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
         Behavior on height { NumberAnimation { duration: Tv.ms(450); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
@@ -516,10 +548,12 @@ TvStage {
             Behavior on y { NumberAnimation { duration: Tv.ms(450); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
             Repeater {
                 id: railRepeater
-                model: home.rows
+                model: rowModel
                 TvRail {
                     id: rail
-                    required property var modelData
+                    required property string key
+                    // Read once: the row stays the one the rail was made for.
+                    readonly property var modelData: home.rowByKey[key]
                     required property int index
                     readonly property var rowInfo: home.dataOf(modelData)
                     width: rowsColumn.width

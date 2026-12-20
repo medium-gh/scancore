@@ -524,9 +524,32 @@ protected:
         }
         if (key->modifiers() & ~(Qt::KeypadModifier))
             return false;
-        if (const auto *focus = m_window->activeFocusItem();
-            focus && (focus->inherits("QQuickTextInput") || focus->inherits("QQuickTextEdit")))
-            return false;
+        // A field shown keeps its keys. A one-line field has no use for Up
+        // and Down unless its view does (a palette's list): offered to it
+        // first, they move on when nothing took them (a dialog's link field
+        // to its buttons). One hidden with the focus still on it (a
+        // dialog's next step) keeps none: the D-pad went nowhere.
+        if (const auto *focus = m_window->activeFocusItem(); focus && focus->isVisible()) {
+            if (focus->inherits("QQuickTextEdit"))
+                return false;
+            if (focus->inherits("QQuickTextInput")) {
+                if (key->key() != Qt::Key_Up && key->key() != Qt::Key_Down)
+                    return false;
+                // As the window would: the field, then up its parents, but
+                // not into a popup's own item, which takes every key.
+                QKeyEvent copy(key->type(), key->key(), key->modifiers(), key->text(), key->isAutoRepeat(), key->count());
+                bool taken = false;
+                for (auto *item = const_cast<QQuickItem *>(focus); item && !item->inherits("QQuickPopupItem"); item = item->parentItem()) {
+                    copy.accept();
+                    QCoreApplication::sendEvent(item, &copy);
+                    if ((taken = copy.isAccepted()))
+                        break;
+                }
+                if (!taken)
+                    QMetaObject::invokeMethod(m_spatial, "windowKey", Q_ARG(QVariant, key->key()));
+                return true;
+            }
+        }
         QVariant taken;
         QMetaObject::invokeMethod(m_spatial, "windowKey", Q_RETURN_ARG(QVariant, taken), Q_ARG(QVariant, key->key()));
         return taken.toBool();

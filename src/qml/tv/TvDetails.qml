@@ -47,7 +47,7 @@ TvStage {
         : mediaTask && mediaTask.ok ? mediaTask.result : Object.assign({ anilistId: anilistId }, summary)
     readonly property var series: tmdb ? null : fromSource ? media : Anime.seriesFor(media)
     readonly property string seriesId: tmdb ? "" : fromSource ? (summary.id || media.id || "") : Anime.seriesId(anilistId)
-    readonly property var episodes: tmdb || !episodesTask || !episodesTask.ok ? [] : fromSource ? episodesTask.result.episodes : episodesTask.result
+    readonly property var episodes: tmdb || !episodesTask || !episodesTask.ok ? [] : fromSource ? VideoPrefs.oneAudio(episodesTask.result.episodes) : episodesTask.result
     readonly property string mediaKind: media.mediaKind || (media.extra || {}).mediaKind || summary.mediaKind || ""
     readonly property bool film: movie || (fromSource && (mediaKind === "movie" || media.single === true || (media.extra || {}).single === true))
     readonly property bool loading: tmdb ? !(showTask && showTask.done) : !(episodesTask && episodesTask.done)

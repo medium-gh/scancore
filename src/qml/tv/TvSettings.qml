@@ -167,7 +167,13 @@ TvStage {
         }
         if (classicPane) {
             // The app's own pane: Left at its edge goes back to the categories.
-            if (event.key === Qt.Key_Left && Router.shell && !Router.shell.moveFocus("left", paneLoader.item)) { zone = "nav"; focusIn(); event.accepted = true }
+            // The D-pad stays inside it: searched from the whole shell, Down
+            // went to Home's covers under these screens.
+            const dirs = { [Qt.Key_Left]: "left", [Qt.Key_Right]: "right", [Qt.Key_Up]: "up", [Qt.Key_Down]: "down" }
+            const dir = dirs[event.key]
+            if (dir === undefined || !Router.shell || !paneLoader.item) return
+            if (!Router.shell.moveFocus(dir, paneLoader.item) && dir === "left") { zone = "nav"; focusIn() }
+            event.accepted = true
             return
         }
         switch (event.key) {
@@ -398,11 +404,24 @@ TvStage {
                 height: parent.height * Tv.unit
                 scale: 1 / Tv.unit
                 transformOrigin: Item.TopLeft
-                Loader {
-                    id: paneLoader
+                // Panes are plain columns: scrolled here, by the remote moving
+                // down them (the focus scrolls its view).
+                Flickable {
+                    id: paneFlick
                     anchors.fill: parent
-                    active: settings.classicPane
-                    source: settings.classicPane ? Qt.resolvedUrl("../settings/" + settings.catInfo.pane) : ""
+                    contentWidth: width
+                    contentHeight: paneLoader.height
+                    bottomMargin: 80
+                    interactive: false
+                    boundsBehavior: Flickable.StopAtBounds
+                    Behavior on contentY { NumberAnimation { duration: Tv.move; easing.type: Easing.OutCubic } }
+                    Loader {
+                        id: paneLoader
+                        width: paneFlick.width
+                        active: settings.classicPane
+                        source: settings.classicPane ? Qt.resolvedUrl("../settings/" + settings.catInfo.pane) : ""
+                        onLoaded: paneFlick.contentY = 0
+                    }
                 }
             }
         }
