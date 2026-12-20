@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.6.0" date="2026-12-20">
+      <description>
+        <p>Separate library categories for anime and manga, watched marks on covers and comic downloads as CBZ files or images in a folder you choose.</p>
+      </description>
+    </release>
     <release version="3.5.2" date="2026-12-19">
       <description>
         <p>A new Shows page that mixes films, series and anime with a spotlight and rows that load by themselves; lists can be kept out of the library's All view.</p>

@@ -2,6 +2,18 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.6.0 — 2026-12-20
+
+SCANCORE comes to Android TV, and you can now download comics to a folder you choose.
+
+- **TV.** A new opening, Home and player controls built for the remote. Give each profile a PIN and choose All titles, No 18+ or Kids. Scan a QR code to sign in with Google on your phone. Add repositories with the remote and keep browsing while extensions install.
+- **TV installation.** Most TVs use the armv7 APK. Use Downloader or Send Files to TV to install it.
+- **Library.** Anime and manga can have separate categories. Watched marks now appear on covers.
+- **Phones.** Settings opens from the tile you tap. The player uses the full width of the screen.
+- **Episodes.** Subbed and dubbed versions share one entry, using your preferred audio when available.
+- **Comic downloads.** Choose a folder in Settings → Storage. Save one CBZ per chapter or keep the individual images ([#64](https://github.com/medium-gh/scancore/issues/64))
+- **Performance.** Lower memory use on phones and faster first opens.
+
 ## 3.5.2 — 2026-12-19
 
 A new Shows page, and lists you can keep out of All.
