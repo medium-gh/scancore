@@ -63,6 +63,8 @@ Item {
         })
     }
 
+    readonly property bool mature: App.settings.showNsfwSources === true
+    onMatureChanged: if (!mature && task) reload()
     Component.onCompleted: reload()
     ReadFromDialog { id: readFrom }
 

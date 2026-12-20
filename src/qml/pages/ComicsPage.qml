@@ -57,6 +57,9 @@ Item {
     // bindings on App.settings again, and a new task here rebuilt every
     // shelf (a quarter-second stall on switching search modes).
     readonly property bool mature: App.settings.showNsfwSources === true
+    onMatureChanged: {
+        if (!mature && searchTask && comick) run(query, pinnedRun)
+    }
     property var feedsTask: catalogueOn ? Comics.catalogFeeds(mature) : null
     readonly property var feeds: feedsTask && feedsTask.ok ? feedsTask.result : ({ shelves: [] })
     // The catalogue's name, for messages.
@@ -643,7 +646,7 @@ Item {
                     items: []
                     loading: page.feedsTask ? page.feedsTask.loading : false
                     error: page.feedsTask && !page.feedsTask.loading ? page.feedsTask.error : ""
-                    onRetry: page.feedsTask = Comics.catalogFeeds(page.mature)
+                    onRetry: page.feedsTask = Qt.binding(() => page.catalogueOn ? Comics.catalogFeeds(page.mature) : null)
                 }
                 Repeater {
                     model: page.catalogueOn ? page.feeds.shelves : []

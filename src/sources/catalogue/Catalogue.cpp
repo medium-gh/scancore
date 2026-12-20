@@ -182,17 +182,13 @@ public:
         return out;
     }
 
-    QList<Entry> search(const QString &, const QString &query, bool, const QVariantMap &filters) override {
+    QList<Entry> search(const QString &, const QString &query, bool mature, const QVariantMap &filters) override {
         QUrl url(QStringLiteral("https://api.comick.dev/v1.0/search/"));
-        url.setQuery(comickQuery(query, filters));
+        url.setQuery(comickQuery(query, filters, mature));
         const auto response = Http::get(url, kComickHeaders);
         if (!response.ok())
             throw Error(QStringLiteral("Comick's catalogue is unavailable right now (%1).").arg(response.status), response.status);
-        QList<Entry> out;
-        for (const auto &value : response.json().array())
-            if (value.toObject().value("media_type").toString() != QLatin1String("anime"))
-                out.append(comickEntry(value.toObject()));
-        return out;
+        return comickEntries(response.json().array(), mature);
     }
 
     QStringList names(const Entry &entry) override {
@@ -213,7 +209,7 @@ private:
     // The lists in /top (3.7 MB of JSON), read at most once each half hour;
     // the last copy when Comick is unreachable.
     static QHash<QString, QList<Entry>> topLists(bool mature) {
-        const auto cacheKey = QStringLiteral("comick-top:%1").arg(mature ? "all" : "sfw");
+        const auto cacheKey = QStringLiteral("comick-top-v2:%1").arg(mature ? "all" : "sfw");
         if (const auto hit = Database::cacheGet(cacheKey))
             return decodeLists(*hit);
         const auto response = Http::get(QUrl(QStringLiteral("https://api.comick.dev/top?accept_mature_content=%1")
@@ -236,16 +232,7 @@ private:
         if (!response.ok())
             throw Error(QStringLiteral("Comick's catalogue is unavailable right now (%1).").arg(response.status), response.status);
         const auto array = response.json().array();
-        ListPage out;
-        for (const auto &value : array) {
-            if (value.toObject().value("media_type").toString() == QLatin1String("anime"))
-                continue;
-            auto e = comickEntry(value.toObject());
-            if (!e.adult || mature)
-                out.entries.append(e);
-        }
-        out.hasNext = array.size() >= limit;
-        return out;
+        return {comickEntries(array, mature), array.size() >= limit};
     }
 };
 
@@ -464,7 +451,21 @@ ListPage Catalogue::list(const QString &, const QString &, int, bool, const QStr
     throw Error(QStringLiteral("%1 has no more of this list.").arg(label()));
 }
 
-QUrlQuery comickQuery(const QString &query, const QVariantMap &f) {
+static void addComickRatings(QUrlQuery &q, bool mature, QStringList include = {}, QStringList exclude = {}) {
+    if (!mature) {
+        // A filter saved before the switch was turned off cannot opt back in.
+        include.removeIf([](const QString &s) { return s != "safe" && s != "suggestive"; });
+        for (const auto &rating : {QStringLiteral("erotica"), QStringLiteral("pornographic")})
+            if (!exclude.contains(rating))
+                exclude.append(rating);
+    }
+    for (const auto &rating : include)
+        q.addQueryItem(QStringLiteral("content_rating"), rating);
+    for (const auto &rating : exclude)
+        q.addQueryItem(QStringLiteral("excluded_content_rating"), rating);
+}
+
+QUrlQuery comickQuery(const QString &query, const QVariantMap &f, bool mature) {
     QUrlQuery q;
     if (!query.isEmpty())
         q.addQueryItem(QStringLiteral("q"), query.left(100));
@@ -491,8 +492,7 @@ QUrlQuery comickQuery(const QString &query, const QVariantMap &f) {
     add(QStringLiteral("excludes"), states("genres", 2, 40));
     add(QStringLiteral("tags"), states("tags", 1, 10));
     add(QStringLiteral("excluded-tags"), states("tags", 2, 30));
-    add(QStringLiteral("content_rating"), states("content", 1, 4));
-    add(QStringLiteral("excluded_content_rating"), states("content", 2, 4));
+    addComickRatings(q, mature, states("content", 1, 4), states("content", 2, 4));
     add(QStringLiteral("violence_rating"), states("violence", 1, 2));
     add(QStringLiteral("excluded_violence_rating"), states("violence", 2, 2));
     add(QStringLiteral("country"), f.value("country").toStringList().mid(0, 10));
@@ -539,22 +539,29 @@ Entry comickEntry(const QJsonObject &c) {
     e.slug = c.value("slug").toString();
     if (!e.slug.isEmpty())
         e.url = QStringLiteral("https://comick.dev/comic/") + e.slug;
-    e.adult = c.value("content_rating").toString() == QLatin1String("erotica");
+    // Only known non-adult ratings can pass when adult sources are off.
+    const auto rating = c.value("content_rating").toString().trimmed().toLower();
+    e.adult = rating != QLatin1String("safe") && rating != QLatin1String("suggestive");
     if (!e.id.isEmpty())
         e.ids.insert(QStringLiteral("comick"), e.id);
     return e;
 }
 
+QList<Entry> comickEntries(const QJsonArray &array, bool mature) {
+    // The API can return excluded ratings even on a filtered request.
+    QList<Entry> out;
+    for (const auto &item : array) {
+        const auto comic = item.toObject();
+        if (comic.value("media_type").toString() == QLatin1String("anime"))
+            continue;
+        auto e = comickEntry(comic);
+        if (!e.id.isEmpty() && (mature || !e.adult))
+            out.append(e);
+    }
+    return out;
+}
+
 QHash<QString, QList<Entry>> comickTopLists(const QJsonObject &top, bool mature) {
-    const auto entries = [mature](const QJsonArray &array) {
-        QList<Entry> out;
-        for (const auto &item : array) {
-            auto e = comickEntry(item.toObject());
-            if (!e.id.isEmpty() && (!e.adult || mature))
-                out.append(e);
-        }
-        return out;
-    };
     QHash<QString, QList<Entry>> out;
     for (const auto &shelf : kComickShelves) {
         if (!shelf.top)
@@ -563,13 +570,13 @@ QHash<QString, QList<Entry>> comickTopLists(const QJsonObject &top, bool mature)
         const auto value = top.value(QLatin1String(shelf.top));
         if (!shelf.periods) {
             // This season's anime adaptations come as {year, season, data: [...]}.
-            out.insert(key, entries(value.isObject() ? value.toObject().value("data").toArray() : value.toArray()));
+            out.insert(key, comickEntries(value.isObject() ? value.toObject().value("data").toArray() : value.toArray(), mature));
             continue;
         }
         const auto byDays = value.toObject();
         for (const char *days : kPeriods)
             if (byDays.contains(QLatin1String(days)))
-                out.insert(key + QLatin1Char('|') + QLatin1String(days), entries(byDays.value(QLatin1String(days)).toArray()));
+                out.insert(key + QLatin1Char('|') + QLatin1String(days), comickEntries(byDays.value(QLatin1String(days)).toArray(), mature));
         // The shelf: the week's, or the first period there is.
         for (const char *days : kPeriods) {
             const auto list = out.value(key + QLatin1Char('|') + QLatin1String(days));
@@ -600,8 +607,7 @@ QUrlQuery comickListQuery(const QString &key, int page, int limit, bool mature) 
     q.addQueryItem(QStringLiteral("page"), QString::number(page));
     q.addQueryItem(QStringLiteral("limit"), QString::number(limit));
     q.addQueryItem(QStringLiteral("showall"), QStringLiteral("false"));
-    if (!mature)
-        q.addQueryItem(QStringLiteral("excluded_content_rating"), QStringLiteral("erotica"));
+    addComickRatings(q, mature);
     return q;
 }
 

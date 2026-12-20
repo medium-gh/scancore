@@ -347,12 +347,16 @@ QVariantList entryMaps(const QList<catalogue::Entry> &entries) {
 
 } // namespace
 
+// Older Comick caches lack the original rating and can contain adult entries.
+static QString cacheCatalogueKey(const QString &key) {
+    return key == QLatin1String("comick") ? QStringLiteral("comick-v2") : key;
+}
+
 QVariantMap Comics::catalogShelves(const QString &media, bool mature, bool refresh) {
     auto catalogue = catalogue::forMedia(catalogue::chosen(media), media);
     if (!catalogue)
         return QVariantMap{{"catalog", QString()}, {"shelves", QVariantList()}};
-    // v2: shelves with "See all" (2.18).
-    const auto cacheKey = QStringLiteral("catalogue2:%1:%2:%3").arg(catalogue->key(), media, mature ? "all" : "sfw");
+    const auto cacheKey = QStringLiteral("catalogue2:%1:%2:%3").arg(cacheCatalogueKey(catalogue->key()), media, mature ? "all" : "sfw");
     if (auto cached = cachedShelf(cacheKey, refresh))
         return cached->toMap();
     QList<catalogue::Shelf> shelves;
@@ -379,7 +383,7 @@ QVariantMap Comics::catalogListing(const QString &media, const QString &key, int
         throw Error(QStringLiteral("No catalogue is chosen. Pick one in Settings → Connections."));
     page = std::max(1, page);
     const auto cacheKey = QStringLiteral("catalogue-list:%1:%2:%3:%4:%5:%6")
-                              .arg(catalogue->key(), media, key, period, mature ? "all" : "sfw")
+                              .arg(cacheCatalogueKey(catalogue->key()), media, key, period, mature ? "all" : "sfw")
                               .arg(page);
     if (auto cached = Database::cacheGet(cacheKey))
         return QJsonDocument::fromJson(*cached).toVariant().toMap();
