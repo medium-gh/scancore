@@ -27,6 +27,7 @@ public:
     virtual QWindow *window() const = 0;
     virtual void load(const QUrl &url, const QJsonObject &headers) = 0;
     virtual void reload() = 0;
+    virtual bool back() = 0;
     virtual void setUserAgent(const QString &agent) = 0;
     // Ad networks blocked from now on (a page becomes a site check).
     virtual void setBlockAds(bool block) = 0;
@@ -89,6 +90,7 @@ public:
     Q_INVOKABLE void load(const QString &url);
     void load(const QUrl &url, const QJsonObject &headers);
     Q_INVOKABLE void reload();
+    Q_INVOKABLE bool back();
     void runJavaScript(const QString &script, std::function<void(const QString &json)> done);
     void cookies(const QUrl &url, std::function<void(const QList<QNetworkCookie> &)> done);
     // The site a check stays on (the first page loaded).

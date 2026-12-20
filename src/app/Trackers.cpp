@@ -18,6 +18,8 @@
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDesktopServices>
+#include <QGuiApplication>
+#include <QThread>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -882,8 +884,10 @@ std::shared_ptr<void> Trackers::listen(const QString &path, QString *problem) {
         previous->error = QStringLiteral("Cancelled");
         previous->arrived.wakeAll();
     }
-    if (m_redirect)
+    if (m_redirect) {
+        m_redirect->close();
         m_redirect->deleteLater();
+    }
     m_state = QUuid::createUuid().toString(QUuid::Id128);
     auto pending = std::make_shared<Pending>();
     m_pending = pending;
@@ -922,11 +926,13 @@ std::shared_ptr<void> Trackers::listen(const QString &path, QString *problem) {
 }
 
 void Trackers::watch(Task *task) {
-    connect(task, &Task::changed, this, [this, task] {
+    connect(task, &Task::changed, this, [this, task, server = m_redirect] {
         if (task->loading())
             return;
-        if (m_redirect)
-            m_redirect->deleteLater();
+        if (server) {
+            server->close();
+            server->deleteLater();
+        }
         if (task->ok())
             emit changed();
     });
@@ -946,10 +952,25 @@ Task *Trackers::malSignIn() {
                                  {"code_challenge_method", "plain"},
                                  {"state", m_state},
                                  {"redirect_uri", kMalRedirect}});
-    QDesktopServices::openUrl(authorize);
+    auto foreground = std::make_shared<std::atomic_bool>(true);
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
+    connect(qGuiApp, &QGuiApplication::applicationStateChanged, m_redirect.data(),
+            [foreground](Qt::ApplicationState state) { *foreground = state == Qt::ApplicationActive; });
+#endif
+    if (!App::instance()->openBrowser(authorize.toString(QUrl::FullyEncoded))) {
+        m_redirect->close();
+        m_redirect->deleteLater();
+        return Task::run([]() -> QVariant { throw Error(QStringLiteral("Could not open MyAnimeList. Check your default browser.")); });
+    }
 
-    auto *task = Task::run([pending, verifier]() -> QVariant {
+    auto *task = Task::run([pending, verifier, foreground]() -> QVariant {
         const auto code = waitForCode(pending, QStringLiteral("MyAnimeList"));
+        // Some phones suspend DNS and network access while the browser is
+        // in front. Wait for the return before exchanging the one-use code.
+        for (int i = 0; !*foreground && i < 3000; ++i) {
+            if (CancelScope::cancelled()) throw Error(QStringLiteral("Cancelled"), 499);
+            QThread::msleep(100);
+        }
         const auto response = Http::postForm(QUrl(QStringLiteral("https://myanimelist.net/v1/oauth2/token")),
                                              {{"client_id", kMalId},
                                               {"grant_type", "authorization_code"},

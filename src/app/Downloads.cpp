@@ -41,6 +41,7 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QStorageInfo>
+#include <QTemporaryDir>
 #include <QThread>
 
 #include <algorithm>
@@ -197,6 +198,26 @@ static QJniObject downloadPicker() {
         "(Landroid/content/Context;)Landroid/content/Intent;", QNativeInterface::QAndroidApplication::context().object());
 }
 #endif
+
+bool Downloads::hasFfmpeg() const { return !video::ffmpeg().isEmpty(); }
+
+static bool removeEpisode(const QString &folder) {
+    QFile file(folder + QStringLiteral("/video.json"));
+    if (!file.exists()) return true;
+    if (!file.open(QIODevice::ReadOnly)) return false;
+    const auto record = QJsonDocument::fromJson(file.readAll()).object();
+    const auto path = record.value("exported").toString();
+    if (path.isEmpty()) return true;
+    const QFileInfo info(path);
+    if (!info.absoluteDir().exists()) return false;
+    if (!info.exists()) return true;
+    // Leave any replacement file at the same path alone.
+    if (!info.isAbsolute() || info.isSymLink() || info.suffix() != "mkv"
+        || info.size() != record.value("bytes").toInteger()
+        || info.lastModified().toMSecsSinceEpoch() != record.value("modified").toInteger())
+        return true;
+    return QFile::remove(path);
+}
 
 bool Downloads::hasFolderPicker() const {
 #ifdef Q_OS_ANDROID
@@ -553,6 +574,21 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
             for (int i = 0; i < panels.size(); ++i)
                 QFile::remove(folder + QStringLiteral("/.page-%1").arg(i));
         } else if (seriesId.startsWith(QLatin1String("anime:"))) {
+            QString work = folder;
+            QString program;
+            std::unique_ptr<QTemporaryDir> staging;
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+            const auto destination = Database::pref("setting.animeDownloadFolder").toString();
+            if (!destination.isEmpty()) {
+                program = video::ffmpeg();
+                if (program.isEmpty()) throw Error(tr("Install FFmpeg or choose app storage."));
+                if (!QDir::isAbsolutePath(destination) || !QDir(destination).exists())
+                    throw Error(tr("Anime download folder unavailable."));
+                staging = std::make_unique<QTemporaryDir>(QDir(destination).filePath(".scancore-XXXXXX"));
+                if (!staging->isValid()) throw Error(tr("Cannot write to the anime download folder."));
+                work = staging->path();
+            }
+#endif
             const auto from = QJsonDocument::fromJson(row.value(QStringLiteral("extra")).toByteArray()).object();
             if (from.value("source").toString().isEmpty())
                 throw Error(QStringLiteral("Only episodes from an anime source can be downloaded."));
@@ -582,7 +618,7 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
             auto headers = headersOf(video);
             video::Saved saved;
             try {
-                saved = video::save(QUrl(video.value(QStringLiteral("url")).toString()), headers, folder, progress);
+                saved = video::save(QUrl(video.value(QStringLiteral("url")).toString()), headers, work, progress);
             } catch (const Error &e) {
                 // A player's address can expire (signed links); the source
                 // is asked once more.
@@ -590,7 +626,7 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                     throw;
                 video = ask();
                 headers = headersOf(video);
-                saved = video::save(QUrl(video.value(QStringLiteral("url")).toString()), headers, folder, progress);
+                saved = video::save(QUrl(video.value(QStringLiteral("url")).toString()), headers, work, progress);
             }
             // Subtitles and separate audio tracks beside it. One that cannot
             // be fetched leaves the episode without it, not undownloaded.
@@ -605,11 +641,11 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                     if (url.scheme() != QLatin1String("https") && url.scheme() != QLatin1String("http"))
                         continue;
                     auto suffix = QFileInfo(url.path()).suffix().toLower();
-                    if (suffix.isEmpty() || suffix.size() > 5)
+                    if (!suffix.contains(QRegularExpression(QStringLiteral("^[a-z0-9]{1,5}$"))))
                         suffix = subtitles ? QStringLiteral("vtt") : QStringLiteral("m4a");
                     const auto name = QStringLiteral("%1-%2.%3").arg(subtitles ? QStringLiteral("sub") : QStringLiteral("audio")).arg(++n).arg(suffix);
                     try {
-                        video::streamToFile(url, headers, folder + QLatin1Char('/') + name, [](qint64, qint64) {});
+                        video::streamToFile(url, headers, work + QLatin1Char('/') + name, [](qint64, qint64) {});
                         tracks.append(QJsonObject{{"file", name}, {"lang", track.value(QStringLiteral("lang")).toString()}});
                     } catch (const Error &e) {
                         if (e.status() == 499)
@@ -619,7 +655,24 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                 }
                 index.insert(QLatin1String(kind), tracks);
             }
-            writeJson(folder + QStringLiteral("/video.json"), QJsonDocument(index));
+            QString exported;
+            if (staging) {
+                Database::exec("UPDATE downloads SET done = total WHERE id = ?", {id});
+                QMetaObject::invokeMethod(this, [this] { notify(); });
+                const auto number = from.value("number").toDouble(-1);
+                const auto name = video::episodeName(row.value("series_title").toString(),
+                    number >= 0 ? QString::number(number) : row.value("unit_title").toString());
+                exported = video::mergeEpisode(program, work, name, index);
+                const QFileInfo info(exported);
+                index = QJsonObject{{"exported", exported}, {"bytes", info.size()},
+                                    {"modified", info.lastModified().toMSecsSinceEpoch()}, {"skips", index.value("skips")}};
+            }
+            try {
+                writeJson(folder + QStringLiteral("/video.json"), QJsonDocument(index));
+            } catch (...) {
+                if (!exported.isEmpty()) QFile::remove(exported);
+                throw;
+            }
             Database::exec(QStringLiteral("UPDATE downloads SET done = 1000 WHERE id = ?"), {id});
         } else {
             throw Error(QStringLiteral("This can not be downloaded."));
@@ -642,6 +695,7 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
         // Removed while it ran: what it had written goes too.
         if (m_removing.remove(id)) {
             local::removeComic(comicRecord(folder));
+            removeEpisode(folder);
             QDir(folder).removeRecursively();
             Database::exec(QStringLiteral("DELETE FROM downloads WHERE id = ?"), {id});
         } else if (*flag && !ok) {
@@ -763,6 +817,10 @@ void Downloads::remove(int id) {
         return;
     }
     const auto folder = unitFolder(row.value("series_id").toString(), row.value("unit_key").toString());
+    if (!removeEpisode(folder)) {
+        emit storageNotice(tr("Could not delete the episode. Check folder access."));
+        return;
+    }
     const auto record = comicRecord(folder);
     if (!record.isEmpty()) {
         if (m_removing.contains(id)) return;
@@ -1131,8 +1189,8 @@ QVariantMap Downloads::localVideo(const QString &seriesId, const QString &unitKe
     if (!file.open(QIODevice::ReadOnly))
         return {};
     const auto index = QJsonDocument::fromJson(file.readAll()).object();
-    const auto path = folder + QLatin1Char('/') + index.value("file").toString();
-    if (index.value("file").toString().isEmpty() || !QFileInfo::exists(path))
+    const auto path = index.value("exported").toString(folder + QLatin1Char('/') + index.value("file").toString());
+    if (!QFileInfo(path).isFile())
         return {};
     const auto tracks = [&](const char *kind) {
         QVariantList out;

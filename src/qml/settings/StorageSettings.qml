@@ -20,6 +20,35 @@ SettingsPane {
     }
 
     FolderDialog {
+        id: animeFolder
+        onAccepted: App.setSetting("animeDownloadFolder", App.localPath(selectedFolder))
+    }
+    SettingsGroup {
+        id: anime
+        visible: !App.mobile
+        title: qsTr("Anime downloads")
+        readonly property string folder: App.settings.animeDownloadFolder || ""
+        readonly property bool ready: visible && Downloads.hasFfmpeg()
+        SettingRow {
+            title: qsTr("Download folder")
+            description: !anime.ready ? qsTr("Install FFmpeg for MKV files") : anime.folder || qsTr("App storage")
+            Row {
+                spacing: 6
+                ScButton {
+                    visible: !!anime.folder
+                    text: qsTr("Reset")
+                    onClicked: App.setSetting("animeDownloadFolder", "")
+                }
+                ScButton {
+                    enabled: anime.ready
+                    text: qsTr("Choose")
+                    onClicked: animeFolder.open()
+                }
+            }
+        }
+    }
+
+    FolderDialog {
         id: comicFolder
         onAccepted: App.setSetting("comicDownloadFolder", App.localPath(selectedFolder))
     }

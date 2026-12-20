@@ -13,6 +13,7 @@ Item {
     readonly property string title: browser.title
     readonly property bool loading: browser.loading
     signal visited(string address)
+    function back() { return browser.back() }
     function reload() { browser.reload() }
 
     NativeBrowser {

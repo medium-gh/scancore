@@ -107,6 +107,11 @@ public:
         [m_view loadRequest:request];
     }
 
+    bool back() override {
+        if (![m_view canGoBack]) return false;
+        [m_view goBack];
+        return true;
+    }
     void reload() override { [m_view reload]; }
 
     void setUserAgent(const QString &agent) override { m_view.customUserAgent = agent.isEmpty() ? nil : ns(agent); }

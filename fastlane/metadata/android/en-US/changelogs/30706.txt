@@ -1,0 +1,2 @@
+Comick filters adult results when adult sources are off. Open source sites inside SCANCORE.
+Scroll both ways between novel chapters and drag the progress bar. Improved Google and MyAnimeList sign-in.

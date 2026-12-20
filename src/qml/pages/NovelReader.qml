@@ -20,6 +20,8 @@ Rectangle {
     readonly property bool hasPrev: index > 0
     readonly property bool hasNext: index < chapters.length - 1
     property var task: null
+    property var previousTask: null
+    readonly property bool runsBack: App.settings.novelContinuous !== false && !translating && hasPrev && blocks.length > 0
     property var nextTask: null
     property int nextFor: -1
     // Continuous reading (on by default): the next chapter runs on below this
@@ -37,8 +39,39 @@ Rectangle {
         nextTask = Novels.chapter(chapters[index + 1].url, series.id)
     }
     property bool runningOn: false
-    // The next chapter's title is at `shownAt` on screen: show that chapter
-    // from there, carrying on any scroll that is under way.
+    // A small pull past the start of the chapter, also reachable by wheel.
+    function runBack() {
+        if (runningOn || !runsBack || flick.dragging || flick.originY - flick.contentY < 32) return
+        if (!previousTask) previousTask = Novels.chapter(chapters[index - 1].url, series.id)
+        if (previousTask.loading) return
+        if (!previousTask.ok || !(previousTask.result.blocks || []).length) {
+            Router.toast(previousTask.error || qsTr("Could not load the previous chapter."), "error")
+            previousTask = null
+            flick.contentY = flick.originY
+            return
+        }
+        const shownAt = headTop + flick.originY - flick.contentY
+        const velocity = flick.flicking ? flick.verticalVelocity : 0
+        const easing = wheel.ease.running ? wheel.target - flick.contentY : null
+        runningOn = true
+        flick.cancelFlick()
+        wheel.ease.stop()
+        load(index - 1, false, true)
+        flick.forceLayout()
+        // The chapter just left is now the footer. Keep its title in place.
+        flick.positionViewAtIndex(blocks.length - 1, ListView.End)
+        flick.forceLayout()
+        flick.contentY = Math.max(flick.originY, flick.footerItem.y + flick.footerItem.startsAt - shownAt)
+        if (velocity < 0) flick.flick(0, -velocity)
+        else if (easing !== null && easing < 0) wheel.scrollTo(flick.contentY + easing)
+        runningOn = false
+    }
+    Connections {
+        target: reader.previousTask
+        function onFinished() { Qt.callLater(reader.runBack) }
+        function onFailed() { Qt.callLater(reader.runBack) }
+    }
+    // Carry the next chapter's title and any scroll over the boundary.
     function runOn() {
         if (runningOn || !nextReady || flick.dragging || !flick.footerItem || !flick.footerItem.runOn) return
         const shownAt = flick.footerItem.y + flick.footerItem.startsAt - flick.contentY
@@ -188,16 +221,20 @@ Rectangle {
         if (!followingVoice && ReadAloud.active && ReadAloud.series.id === series.id && ReadAloud.chapterIndex !== i) stopSpeaking()
         // The next chapter fetched ahead, finished or still on its way.
         const ahead = nextTask && nextFor === i && (nextTask.loading || nextTask.ok)
-        const next = ahead ? nextTask : Novels.chapter(chapters[i].url, series.id)
-        nextTask = null
-        nextFor = -1
+        const behind = previousTask && i === index - 1 && (previousTask.loading || previousTask.ok)
+        const next = ahead ? nextTask : behind ? previousTask : Novels.chapter(chapters[i].url, series.id)
+        // Retain the adjacent chapter so reversing a scroll works offline.
+        previousTask = i === index + 1 && task && task.ok ? task : null
+        nextTask = i === index - 1 && task && task.ok ? task : null
+        nextFor = nextTask ? index : -1
         index = i
         finished = false
         const p = Library.progressMap(series.id)[chapters[i].key]
         resumePosition = startAt ? startAt : !carried && p && !p.completed && p.position ? p.position : null
         startAt = null
         task = next
-        flick.positionViewAtBeginning()
+        flick.forceLayout()
+        flick.contentY = flick.originY
         if (!carried) {
             barsShown = true
             reveal()
@@ -404,7 +441,7 @@ Rectangle {
     }
     Shortcut { sequences: Keymap.sequences("reader.next", reader.keyProfile); enabled: reader.keysHere; onActivated: if (reader.hasNext) reader.load(reader.index + 1) }
     Shortcut { sequences: Keymap.sequences("reader.prev", reader.keyProfile); enabled: reader.keysHere; onActivated: if (reader.hasPrev) reader.load(reader.index - 1) }
-    Shortcut { sequences: Keymap.sequences("reader.first", reader.keyProfile); enabled: reader.keysHere; onActivated: flick.positionViewAtBeginning() }
+    Shortcut { sequences: Keymap.sequences("reader.first", reader.keyProfile); enabled: reader.keysHere; onActivated: flick.contentY = flick.originY }
     Shortcut { sequences: Keymap.sequences("reader.last", reader.keyProfile); enabled: reader.keysHere; onActivated: flick.positionViewAtEnd() }
     Shortcut { sequences: Keymap.sequences("reader.fullscreen", reader.keyProfile); enabled: reader.keysHere; onActivated: reader.toggleFullScreen() }
     Shortcut { sequences: Keymap.sequences("reader.wider", reader.keyProfile); enabled: reader.keysHere; onActivated: App.setSetting("novelSize", Math.min(34, reader.fontSize + 1)) }
@@ -421,6 +458,7 @@ Rectangle {
         spacing: reader.fontSize * reader.paragraphSpacing
         cacheBuffer: Math.max(1200, height * 2)
         boundsBehavior: Flickable.StopAtBounds
+        topMargin: reader.runsBack ? 96 : 0
         maximumFlickVelocity: Motion.flickVelocity
         flickDeceleration: Motion.flickDeceleration
         reuseItems: true
@@ -429,10 +467,9 @@ Rectangle {
         readonly property real target: wheel.ease.running ? wheel.target : contentY
         // How far through the chapter, from 0 to 1 (contentY starts at
         // originY, which moves as paragraph heights become known).
-        readonly property real progress: {
-            const max = footerItem && footerItem.runOn ? footerItem.y - originY - height + reader.fontSize * 3 : contentHeight - height
-            return max > 0 ? Math.min(1, Math.max(0, (contentY - originY) / max)) : 1
-        }
+        readonly property real chapterRange: Math.max(0, footerItem && footerItem.runOn
+            ? footerItem.y - originY - height + reader.fontSize * 3 : contentHeight - height)
+        readonly property real progress: chapterRange > 0 ? Math.min(1, Math.max(0, (contentY - originY) / chapterRange)) : 1
         function scrollTo(y, animated) { wheel.scrollTo(y, animated) }
         // Paragraph `i` at `offset` pixels below the top of the screen.
         function showBlock(i, offset, animated) {
@@ -460,9 +497,11 @@ Rectangle {
         }
 
         onContentYChanged: {
+            if (reader.runningOn) return
+            if (contentY < originY && reader.runsBack) Qt.callLater(reader.runBack)
             const delta = contentY - reader.lastY
             if (Math.abs(delta) > 6) {
-                reader.barsShown = delta < 0 || contentY - originY < 60
+                reader.barsShown = seekArea.pressed || delta < 0 || contentY - originY < 60
                 reader.lastY = contentY
             }
             reader.savePosition(false)
@@ -474,7 +513,23 @@ Rectangle {
             }
             if (footerItem && footerItem.runOn && !reader.runningOn) Qt.callLater(reader.runOn)
         }
-        onDraggingChanged: if (!dragging && footerItem && footerItem.runOn) Qt.callLater(reader.runOn)
+        onDraggingChanged: if (!dragging) {
+            if (contentY < originY) Qt.callLater(reader.runBack)
+            else if (footerItem && footerItem.runOn) Qt.callLater(reader.runOn)
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: flick.originY - 56
+            visible: reader.runsBack && flick.contentY < flick.originY
+            width: reader.columnWidth
+            text: reader.previousTask && reader.previousTask.loading ? qsTr("Loading…")
+                : (reader.chapters[reader.index - 1] || {}).title || ""
+            elide: Text.ElideRight
+            color: reader.look.muted
+            font.family: Theme.fontSans
+            horizontalAlignment: Text.AlignHCenter
+        }
 
         header: Column {
             id: body
@@ -814,11 +869,29 @@ Rectangle {
     // Reading progress along the top edge.
     Rectangle {
         z: 2
-        y: reader.insetTop
-        height: 2
-        width: parent.width * flick.progress
-        color: Theme.accent
-        opacity: 0.8
+        y: Math.max(reader.insetTop, topBar.y + topBar.height)
+        height: reader.barsShown ? 5 : 3
+        width: parent.width
+        visible: reader.blocks.length > 0
+        color: Theme.alpha(reader.look.muted, 0.25)
+        Rectangle {
+            height: parent.height
+            width: parent.width * flick.progress
+            color: Theme.accent
+        }
+        MouseArea {
+            id: seekArea
+            anchors.fill: parent
+            anchors.margins: -9
+            enabled: reader.barsShown
+            preventStealing: true
+            function seek(x) {
+                const fraction = Math.max(0, Math.min(1, (x - 9) / parent.width))
+                flick.scrollTo(flick.originY + flick.chapterRange * fraction, false)
+            }
+            onPressed: mouse => seek(mouse.x)
+            onPositionChanged: mouse => { if (pressed) seek(mouse.x) }
+        }
     }
 
     // Glass: what the bar's glass shows, a live copy of the page (a layer;
@@ -894,7 +967,7 @@ Rectangle {
             }
             Text {
                 id: novelUnitLine
-                text: (reader.index + 1) + qsTr(" of ") + reader.chapters.length + " · " + (reader.unit.title || "")
+                text: Math.round(flick.progress * 100) + "% · " + (reader.index + 1) + qsTr(" of ") + reader.chapters.length + " · " + (reader.unit.title || "")
                     + (reader.task && reader.task.ok && reader.task.result.offline ? qsTr(" · Downloaded") : "")
                     + (App.settings.incognito === true ? qsTr(" · Incognito") : "")
                 color: reader.look.muted

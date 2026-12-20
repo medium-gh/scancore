@@ -114,6 +114,7 @@ public:
     Q_INVOKABLE QString image(const QString &url, const QString &referer = QString()) const;
     Q_INVOKABLE Task *cachedAnimation(const QString &url) const;
     Q_INVOKABLE QString icon(const QString &name, const QString &color) const;
+    Q_INVOKABLE bool openBrowser(const QString &url) const;
     Q_INVOKABLE void openUrl(const QString &url) const;
     // Before an embedded browser view loads anything (see WebBridge.h).
     Q_INVOKABLE void prepareWeb() const;
@@ -122,7 +123,7 @@ public:
     Q_INVOKABLE void moveToBackground() const;
     // Android: a site's browser check in the system web view (see
     // Platform.h); siteChecked(url) follows. False where there is none.
-    Q_INVOKABLE bool openSiteCheck(const QString &url, const QString &title, const QString &doneLabel);
+    Q_INVOKABLE bool openSiteCheck(const QString &url, const QString &title, const QString &doneLabel, bool browsing = false);
     // SCANCORE's own site or the sync server: no browser checks there.
     Q_INVOKABLE bool protectedSite(const QString &url) const;
     // The user agent to pass a site's check with: the extension's own when

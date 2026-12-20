@@ -28,6 +28,13 @@ TvStage {
         return animeHomeTask
     }
     property var feedsTask: null
+    onMatureChanged: {
+        if (!feedsTask || mature) return
+        feedsTask = null
+        tasks = ({})
+        rowData = ({})
+        loadNear()
+    }
     function feeds() {
         if (!feedsTask || (feedsTask.done && !feedsTask.ok))
             feedsTask = section === "novels" ? Novels.catalogFeeds(mature) : Comics.catalogFeeds(mature)

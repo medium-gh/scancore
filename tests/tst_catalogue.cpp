@@ -296,6 +296,41 @@ private slots:
         QCOMPARE(baseLanguage(QStringLiteral("es_419")), QStringLiteral("es"));
     }
 
+    void comickContentRatings() {
+        const QStringList blocked{"erotica", "pornographic"};
+        const auto q = catalogue::comickQuery("Pokemon sun", {}, false);
+        QCOMPARE(q.queryItemValue("q"), QString("Pokemon sun"));
+        QCOMPARE(q.allQueryItemValues("excluded_content_rating"), blocked);
+        QCOMPARE(catalogue::comickListQuery("ongoing", 1, 30, false).allQueryItemValues("excluded_content_rating"), blocked);
+
+        // A saved filter must not override the current setting.
+        const QVariantMap filters{{"content", QVariantMap{{"safe", 1}, {"erotica", 2}, {"pornographic", 1}}}};
+        const auto filtered = catalogue::comickQuery({}, filters, false);
+        QCOMPARE(filtered.allQueryItemValues("content_rating"), QStringList{"safe"});
+        QCOMPARE(filtered.allQueryItemValues("excluded_content_rating"), blocked);
+        const auto optedIn = catalogue::comickQuery({}, filters, true);
+        QVERIFY(optedIn.allQueryItemValues("content_rating").contains("pornographic"));
+        QCOMPARE(optedIn.allQueryItemValues("excluded_content_rating"), QStringList{"erotica"});
+
+        const QJsonArray response{
+            QJsonObject{{"hid", "one"}, {"content_rating", "safe"}},
+            QJsonObject{{"hid", "two"}, {"content_rating", "pornographic"}},
+            QJsonObject{{"hid", "three"}, {"content_rating", "suggestive"}},
+            QJsonObject{{"hid", "four"}, {"content_rating", " Erotica "}},
+            QJsonObject{{"hid", "five"}},
+            QJsonObject{{"hid", "six"}, {"content_rating", "unknown"}},
+            QJsonObject{{"hid", "seven"}, {"media_type", "anime"}, {"content_rating", "safe"}}};
+        const auto visible = catalogue::comickEntries(response, false);
+        QCOMPARE(visible.size(), 2);
+        QCOMPARE(visible[0].id, QString("one"));
+        QCOMPARE(visible[1].id, QString("three"));
+        QCOMPARE(catalogue::comickTopLists({{"news", response}}, false).value("newest").size(), 2);
+        const auto all = catalogue::comickEntries(response, true);
+        QCOMPARE(all.size(), 6);
+        QVERIFY(all[1].adult);
+        QVERIFY(all[3].adult);
+    }
+
     void comickShelves() {
         const auto top = QJsonDocument::fromJson(fixture("catalogue-comick-top.json")).object();
         const auto lists = catalogue::comickTopLists(top, false);

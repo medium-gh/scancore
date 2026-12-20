@@ -108,15 +108,16 @@ bool malAvailable();
 // minimum, maximum, rating, country: [], demographic: [], genres: {slug: 1
 // include | 2 exclude}, tags: {slug: {state, title}}, content: {rating:
 // 1 | 2}, violence: {rating: 1 | 2}}.
-QUrlQuery comickQuery(const QString &query, const QVariantMap &filters);
+QUrlQuery comickQuery(const QString &query, const QVariantMap &filters, bool mature = false);
 
 // Parsers, public for the offline tests.
 Entry comickEntry(const QJsonObject &comic);
+QList<Entry> comickEntries(const QJsonArray &array, bool mature);
 Entry anilistEntry(const QJsonObject &media);
 Entry malEntry(const QJsonObject &node);
 // The lists in Comick's /top answer by shelf key, the lists by period as
 // "key|7", "key|30" and "key|90" (the key alone is the week's); without
-// erotica unless mature.
+// adult content unless mature.
 QHash<QString, QList<Entry>> comickTopLists(const QJsonObject &top, bool mature);
 // Comick's shelves in the order they show, `size` titles each: lists from
 // /top (`top`, as comickTopLists gives them) and searches (`searched`, by

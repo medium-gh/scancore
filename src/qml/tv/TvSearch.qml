@@ -32,7 +32,10 @@ TvStage {
     // ------------------------------------------------------------ results
     property var tasks: ({})
     property var found: ({})
-    onQueryChanged: { tasks = ({}); found = ({}); grid.current = 0; debounce.restart() }
+    readonly property bool mature: App.settings.showNsfwSources === true
+    function resetResults() { tasks = ({}); found = ({}); grid.current = 0; debounce.restart() }
+    onMatureChanged: if (!mature && query) resetResults()
+    onQueryChanged: resetResults()
     Timer {
         id: debounce
         interval: 450

@@ -7,11 +7,23 @@ import Scancore
 Rectangle {
     id: page
     property string url
+    property bool browsing: false
+    readonly property bool systemView: browsing && Qt.platform.os === "ios"
+    function back() {
+        if (browsing && loader.item) {
+            if (App.nativeBrowser && loader.item.back()) return
+            if (!App.nativeBrowser && loader.item.canGoBack) {
+                loader.item.goBack()
+                return
+            }
+        }
+        Router.back()
+    }
     readonly property string host: url.replace(/^https?:\/\//, "").replace(/\/.*$/, "")
     color: Theme.base
     focus: true
     // A shortcut, because the embedded browser keeps keys once it has focus.
-    Shortcut { sequence: "Esc"; onActivated: Router.back() }
+    Shortcut { sequence: "Esc"; onActivated: page.back() }
 
     Rectangle {
         id: bar
@@ -23,17 +35,20 @@ Rectangle {
             x: 16
             anchors.verticalCenter: parent.verticalCenter
             spacing: 12
-            IconButton { iconName: "arrow-left"; tip: qsTr("Close"); onClicked: Router.back() }
+            IconButton { iconName: "arrow-left"; tip: page.browsing ? qsTr("Back") : qsTr("Close"); onClicked: page.back() }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 Text {
-                    text: qsTr("Browser check for ") + page.host
+                    text: page.browsing ? page.host : qsTr("Browser check for ") + page.host
+                    width: page.browsing ? Math.max(32, page.width - 245) : implicitWidth
+                    elide: Text.ElideRight
                     color: Theme.text
                     font.family: Theme.fontSans
                     font.pixelSize: Theme.textMd
                     font.weight: Font.DemiBold
                 }
                 Text {
+                    visible: !page.browsing
                     text: qsTr("Complete any check the site shows. When its normal page appears, press Done.")
                     color: Theme.textMuted
                     font.family: Theme.fontSans
@@ -60,18 +75,18 @@ Rectangle {
     // it try again (App.siteChecked, and Main.qml says so).
     property bool finished: false
     // Closed without passing: a request waiting on it gives up.
-    Component.onDestruction: if (!finished) App.cancelSiteCheck(page.url)
+    Component.onDestruction: if (!browsing && !finished) App.cancelSiteCheck(page.url)
     function finish() {
         if (finished) return
         finished = true
-        App.finishSiteCheck(page.url)
+        if (!browsing) App.finishSiteCheck(page.url)
         Router.back()
     }
     // The site's clearance arrived: the check is passed, no need for Done.
     Connections {
         target: App
         function onSiteCleared(domain) {
-            if (page.host === domain || page.host.endsWith("." + domain)) clearedDelay.restart()
+            if (!page.browsing && (page.host === domain || page.host.endsWith("." + domain))) clearedDelay.restart()
         }
     }
     // A moment for the site's own page to load behind the check.
@@ -83,8 +98,8 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        active: App.embeddedBrowser
-        source: App.nativeBrowser ? "../components/NativeWebView.qml" : "../components/WebCheckView.qml"
+        active: App.embeddedBrowser || page.systemView
+        source: page.systemView ? "../components/BookWebView.qml" : App.nativeBrowser ? "../components/NativeWebView.qml" : "../components/WebCheckView.qml"
         onLoaded: {
             if (App.nativeBrowser) item.check = true
             item.startUrl = page.url
@@ -92,7 +107,7 @@ Rectangle {
     }
     Text {
         anchors.centerIn: parent
-        visible: !App.embeddedBrowser
+        visible: !loader.active
         text: qsTr("This build has no embedded browser. Open ") + page.host + qsTr(" in your browser instead.")
         color: Theme.textMuted
         font.family: Theme.fontSans

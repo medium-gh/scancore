@@ -42,6 +42,10 @@ Dialog {
     function normal(f) {
         const out = JSON.parse(JSON.stringify(f || {}))
         for (const key of ["genres", "tags", "content", "violence"]) out[key] = out[key] || {}
+        if (!mature) {
+            delete out.content.erotica
+            delete out.content.pornographic
+        }
         for (const key of ["country", "demographic"]) out[key] = Array.from(out[key] || [])
         return out
     }
@@ -125,13 +129,12 @@ Dialog {
             const list = allTags.length ? allTags : popularTags
             const out = []
             for (let i = 0; i < list.length && out.length < 40; ++i)
-                if (!chosen[list[i].slug] && list[i].title.toLowerCase().indexOf(needle) >= 0) out.push(list[i])
+                if (!chosen[list[i].slug] && (mature || !explicit.test(list[i].title))
+                        && list[i].title.toLowerCase().indexOf(needle) >= 0) out.push(list[i])
             return out
         }
         return popularTags.filter(t => !chosen[t.slug] && (mature || !explicit.test(t.title))).slice(0, tagsShown)
     }
-    // Without adult sources turned on, the most used tags leave out the
-    // explicit ones (typing still finds them).
     readonly property bool mature: App.settings.showNsfwSources === true
     readonly property var explicit: /rape|sex|breast|blowjob|fellatio|nudity|incest|loli|shota|porn|smut|hentai|bdsm|masturbat|prostitut|tentacle|cuckold|netorare|\bntr\b|oral|anal\b|bondage|nsfw/i
 
@@ -374,6 +377,7 @@ Dialog {
                         model: [{ key: "content", value: "safe", label: qsTr("Safe") }, { key: "content", value: "suggestive", label: qsTr("Suggestive") },
                                 { key: "content", value: "erotica", label: qsTr("Erotica") }, { key: "content", value: "pornographic", label: qsTr("Pornographic") },
                                 { key: "violence", value: "graphic", label: qsTr("Graphic violence") }]
+                            .filter(r => catalogueSheet.mature || (r.value !== "erotica" && r.value !== "pornographic"))
                         TriChip {
                             required property var modelData
                             text: modelData.label

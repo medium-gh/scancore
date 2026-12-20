@@ -185,6 +185,10 @@ namespace {
 
 // A network failure worth one more try: the connection dropped or the
 // network blinked, as opposed to a bad address or a refusal.
+struct LookupError : Error {
+    using Error::Error;
+};
+
 struct TransientError : Error {
     using Error::Error;
 };
@@ -289,8 +293,11 @@ Response sendOnce(const Request &request) {
         const auto error = reply->error();
         if (timedOut || error == QNetworkReply::OperationCanceledError || error == QNetworkReply::TimeoutError)
             throw Error(QStringLiteral("%1 took too long to respond.").arg(slot.host), 504);
-        if (error == QNetworkReply::HostNotFoundError)
-            throw Error(QStringLiteral("Could not find %1. Check your connection.").arg(slot.host), 502);
+        if (error == QNetworkReply::HostNotFoundError) {
+            const auto problem = QStringLiteral("Could not resolve %1. Check DNS or try another network.").arg(response.finalUrl.host());
+            if (response.finalUrl != request.url) throw Error(problem, 502);
+            throw LookupError(problem, 502);
+        }
         if (error == QNetworkReply::SslHandshakeFailedError)
             throw Error(QStringLiteral("Secure connection to %1 failed.").arg(slot.host), 502);
         const auto message = QStringLiteral("Could not reach %1 (%2).").arg(slot.host, reply->errorString());
@@ -355,6 +362,11 @@ Response sendRetrying(const Request &request) {
         const bool gateway = response.status == 502 || response.status == 503 || response.status == 504;
         if ((delay < 0 && !gateway) || !waitBeforeRetry(std::max<qint64>(delay, 400)))
             return response;
+    } catch (const LookupError &) {
+        // A lookup can race a network change as a phone wakes up. There
+        // was no connection yet, so an unredirected POST is safe to retry.
+        if (!waitBeforeRetry(900))
+            throw;
     } catch (const TransientError &) {
         if (!idempotent || !waitBeforeRetry())
             throw;

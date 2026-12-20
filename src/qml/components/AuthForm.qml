@@ -38,6 +38,10 @@ Column {
     // and that page, to open it again.
     property string browserCode: ""
     property string browserUrl: ""
+    property bool browserOpened: false
+    function launchBrowser() {
+        browserOpened = App.openBrowser(browserUrl)
+    }
     property var rulesTask: null
     readonly property bool recovery: signupRules.recovery === true
     readonly property bool needsCode: mode === "signup" && signupRules.accessCode === true
@@ -188,6 +192,9 @@ Column {
         const back = mode
         error = ""
         browserCode = ""
+        browserUrl = ""
+        browserOpened = false
+        if (!App.tv) go("browser")
         task = Account.signInWithBrowser()
         task.progressed.connect((partial) => {
             if (!partial || !partial.url) return
@@ -197,7 +204,7 @@ Column {
             if (App.tv) {
                 phone.image = partial.qr || ""
                 phone.open()
-            } else App.openUrl(partial.url)
+            } else form.launchBrowser()
         })
         task.finished.connect(() => form.done())
         task.failed.connect((message) => {
@@ -317,7 +324,9 @@ Column {
                     ? qsTr("We sent a 6-digit code to %1. Enter it to create your account.")
                         .arg("<b>" + email.text.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</b>")
                     : form.mode === "browser"
-                    ? qsTr("Sign in on the page that opened. Go on only if it shows these letters:")
+                    ? (!form.browserUrl ? qsTr("Starting sign-in…")
+                       : !form.browserOpened ? qsTr("Couldn’t open the browser. Copy the link and open it in your browser.")
+                       : qsTr("Continue only if the letters match."))
                     : form.mode === "newpass" ? qsTr("Use at least 8 characters. Every device signs out once it's saved.")
                     : form.mode === "done" ? qsTr("Your new password is set, and every device was signed out. Sign in with it now.")
                     : qsTr("We'll email you a code.")
@@ -553,7 +562,7 @@ Column {
                 Spinner { size: 16; anchors.verticalCenter: parent.verticalCenter }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Waiting for the browser…")
+                    text: form.browserUrl ? qsTr("Waiting for sign-in…") : qsTr("Connecting…")
                     color: Theme.textMuted
                     font.family: Theme.fontSans
                     font.pixelSize: Theme.textSm
@@ -565,8 +574,14 @@ Column {
                 ScButton {
                     variant: "secondary"
                     iconName: "external-link"
-                    text: qsTr("Open the page again")
-                    onClicked: App.openUrl(form.browserUrl)
+                    visible: !!form.browserUrl
+                    text: qsTr("Open browser")
+                    onClicked: form.launchBrowser()
+                }
+                ScButton {
+                    visible: !!form.browserUrl
+                    text: qsTr("Copy link")
+                    onClicked: { App.copy(form.browserUrl); Router.toast(qsTr("Link copied"), "success") }
                 }
                 ScButton {
                     variant: "plain"

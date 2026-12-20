@@ -28,6 +28,12 @@ Saved save(const QUrl &url, const Headers &headers, const QString &folder,
 void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
                   const std::function<void(qint64 done, qint64 total)> &progress);
 
+QString ffmpeg();
+QString episodeName(QString title, QString episode);
+// Remux a completed download in a private temporary directory. Returns the
+// new file's absolute path in its parent directory without replacing files.
+QString mergeEpisode(const QString &program, const QString &folder, const QString &name, const QJsonObject &index);
+
 // The highest variant at or below `maxHeight` of an HLS master playlist (the
 // tallest when none is), as {uri, audioGroup}; for tests.
 struct Variant {

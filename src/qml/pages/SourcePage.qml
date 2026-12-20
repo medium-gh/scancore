@@ -129,9 +129,16 @@ Item {
                         onClicked: settingsDialog.start(page.sourceKey, page.info.label)
                     }
                     IconButton {
+                        visible: !!page.info.base && (App.embeddedBrowser || App.platform === "android" || Qt.platform.os === "ios")
+                                 && /^https?:\/\//i.test(page.info.base) && !App.protectedSite(page.info.base)
+                        iconName: "globe"
+                        tip: qsTr("Open in WebView")
+                        onClicked: Router.openSiteCheck(page.info.base, true)
+                    }
+                    IconButton {
                         visible: !!page.info.base
                         iconName: "external-link"
-                        tip: qsTr("Open site")
+                        tip: qsTr("Open in browser")
                         onClicked: App.openUrl(page.info.base)
                     }
                 }

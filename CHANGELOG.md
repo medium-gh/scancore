@@ -2,6 +2,16 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.6.1 — 2026-12-20
+
+SCANCORE filters adult results on Comick, scrolls both ways between novel chapters and saves desktop anime downloads as single MKV files.
+
+- **Comick.** Turning off adult sources now hides explicit and unrated titles in search, lists and home shelves.
+- **Sources.** Open a site inside SCANCORE with the globe button or use your browser as before.
+- **Novels.** Scroll back into the previous chapter. Check the percentage or drag the progress bar to move through the chapter.
+- **Sign-in.** Google sign-in shows when it’s connecting and lets you reopen or copy the link. MyAnimeList waits for you to return on phones and retries a failed address lookup.
+- **Anime downloads.** On desktop, install FFmpeg and choose a folder in Settings → Storage. Episodes download and merge on that drive into one MKV each, including downloaded subtitles. ([#65](https://github.com/medium-gh/scancore/issues/65))
+
 ## 3.6.0 — 2026-12-20
 
 SCANCORE comes to Android TV, and you can now download comics to a folder you choose.
