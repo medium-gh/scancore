@@ -383,7 +383,7 @@ QtObject {
     }
 
     // Lets the reader pass a site's browser check (see SiteCheck.qml).
-    function openSiteCheck(url) {
+    function openSiteCheck(url, browsing = false) {
         // Never SCANCORE's own site or the sync server (the account's session).
         if (App.protectedSite(url)) {
             toast(qsTr("SCANCORE does not open browser checks for its own site or your sync server."), "error")
@@ -392,11 +392,15 @@ QtObject {
         if (App.platform === "android") {
             // Android's own web view; its cookies come back to SCANCORE.
             const host = url.replace(/^https?:\/\//, "").replace(/\/.*$/, "")
+            if (browsing) {
+                if (!App.openSiteCheck(url, host, qsTr("Done"), true)) toast(qsTr("WebView unavailable."), "error")
+                return
+            }
             if (!App.openSiteCheck(url, qsTr("Browser check for %1. Complete any check the site shows, then press Done.").arg(host), qsTr("Done")))
                 App.openUrl(url)
             return
         }
-        if (shell && url) shell.openImmersive("pages/SiteCheck.qml", { url: url })
+        if (shell && url) shell.openImmersive("pages/SiteCheck.qml", { url: url, browsing: browsing })
     }
 
     // A TV show or movie from the TV catalogue: kind "tv" or "movie".

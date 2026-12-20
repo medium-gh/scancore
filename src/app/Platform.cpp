@@ -258,7 +258,7 @@ void setVolumeKeys(bool on) {
 #endif
 }
 
-bool openSiteCheck(const QString &url, const QString &title, const QString &doneLabel) {
+bool openSiteCheck(const QString &url, const QString &title, const QString &doneLabel, bool browsing) {
 #ifdef Q_OS_ANDROID
     if (!registerBrowserCheck())
         return false;
@@ -270,15 +270,16 @@ bool openSiteCheck(const QString &url, const QString &title, const QString &done
     const QUrl address(url);
     const bool signInOnly = address.host() == QLatin1String("anilist.co") && address.path().startsWith(QLatin1String("/api/v2/oauth/"));
     QJniObject::callStaticMethod<void>(
-        kBrowserCheckClass, "start", "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+        kBrowserCheckClass, "start", "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V",
         QNativeInterface::QAndroidApplication::context().object(), QJniObject::fromString(url).object<jstring>(),
         QJniObject::fromString(signInOnly ? QString() : ext::ExtensionSource::checkAgent(url)).object<jstring>(),
-        QJniObject::fromString(title).object<jstring>(), QJniObject::fromString(doneLabel).object<jstring>());
+        QJniObject::fromString(title).object<jstring>(), QJniObject::fromString(doneLabel).object<jstring>(), jboolean(browsing));
     return true;
 #else
     Q_UNUSED(url)
     Q_UNUSED(title)
     Q_UNUSED(doneLabel)
+    Q_UNUSED(browsing)
     return false;
 #endif
 }

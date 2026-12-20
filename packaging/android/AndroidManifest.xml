@@ -30,6 +30,11 @@
          text-to-speech engines they declare they look for. -->
     <queries>
         <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
             <action android:name="android.intent.action.OPEN_DOCUMENT_TREE" />
         </intent>
         <intent>

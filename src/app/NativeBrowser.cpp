@@ -66,6 +66,8 @@ void NativeBrowser::load(const QUrl &url, const QJsonObject &headers) {
         m_backend->load(url, headers);
 }
 
+bool NativeBrowser::back() { return m_backend && m_backend->back(); }
+
 void NativeBrowser::reload() {
     if (m_backend)
         m_backend->reload();

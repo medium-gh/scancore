@@ -143,6 +143,11 @@ public:
             navigate();
     }
 
+    bool back() override {
+        BOOL available = FALSE;
+        return m_view && SUCCEEDED(m_view->get_CanGoBack(&available)) && available && SUCCEEDED(m_view->GoBack());
+    }
+
     void reload() override {
         if (m_view)
             m_view->Reload();

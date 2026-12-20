@@ -38,11 +38,29 @@ public final class BrowserCheck extends Activity {
 
     static native void nativeDone(String url, String cookies);
 
-    public static void start(Context context, String url, String userAgent, String title, String done) {
+    // Resolve a generic web address before setting the sign-in URL so a
+    // tracker app's deep link cannot take over the browser callback.
+    public static boolean openBrowser(Context context, String url) {
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://example.org/"))
+            .addCategory(Intent.CATEGORY_BROWSABLE);
+        if (!(context instanceof Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            android.content.ComponentName browser = intent.resolveActivity(context.getPackageManager());
+            if (browser != null && !"android".equals(browser.getPackageName()))
+                intent.setPackage(browser.getPackageName());
+            context.startActivity(intent.setData(Uri.parse(url)));
+            return true;
+        } catch (android.content.ActivityNotFoundException | SecurityException unavailable) {
+            return false;
+        }
+    }
+
+    public static void start(Context context, String url, String userAgent, String title, String done, boolean browsing) {
         Intent intent = new Intent(context, BrowserCheck.class)
             .putExtra("url", url)
             .putExtra("userAgent", userAgent)
             .putExtra("title", title)
+            .putExtra("browsing", browsing)
             .putExtra("done", done);
         if (!(context instanceof Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         context.startActivity(intent);
@@ -129,7 +147,7 @@ public final class BrowserCheck extends Activity {
         // may never quite finish loading (ads, covers), and waiting for it
         // kept the screen open long after the check had passed.
         final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
-        main.postDelayed(new Runnable() {
+        if (!intent.getBooleanExtra("browsing", false)) main.postDelayed(new Runnable() {
             @Override
             public void run() {
                 if (isFinishing() || isDestroyed()) return;
@@ -218,6 +236,7 @@ public final class BrowserCheck extends Activity {
         reported = true;
         CookieManager cookies = CookieManager.getInstance();
         cookies.flush();
+        if (getIntent().getBooleanExtra("browsing", false)) return;
         String header = cookies.getCookie(url);
         nativeDone(handedBack != null ? handedBack : url, header == null ? "" : header);
     }

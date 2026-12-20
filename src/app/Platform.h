@@ -16,7 +16,7 @@ namespace sc::platform {
 // SCANCORE's user agent. When the reader leaves it, the site's cookies go
 // into SCANCORE's cookie jar and to extensions that read the site, and
 // `done(url)` runs on the GUI thread. False when there is no such screen.
-bool openSiteCheck(const QString &url, const QString &title, const QString &doneLabel);
+bool openSiteCheck(const QString &url, const QString &title, const QString &doneLabel, bool browsing = false);
 void setSiteCheckDone(std::function<void(const QString &url)> done);
 
 // Battery optimisation stops the app soon after it leaves the screen

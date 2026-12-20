@@ -826,6 +826,19 @@ QString App::icon(const QString &name, const QString &color) const {
     return QStringLiteral("image://icon/%1?color=%2").arg(name, QString::fromUtf8(QUrl::toPercentEncoding(color)));
 }
 
+bool App::openBrowser(const QString &url) const {
+    const QUrl parsed(url);
+    if (!parsed.isValid() || parsed.host().isEmpty() || (parsed.scheme() != "https" && parsed.scheme() != "http"))
+        return false;
+#ifdef Q_OS_ANDROID
+    return QJniObject::callStaticMethod<jboolean>("com/mediumdev/scancore/BrowserCheck", "openBrowser",
+        "(Landroid/content/Context;Ljava/lang/String;)Z", QNativeInterface::QAndroidApplication::context().object(),
+        QJniObject::fromString(url).object<jstring>());
+#else
+    return QDesktopServices::openUrl(parsed);
+#endif
+}
+
 void App::openUrl(const QString &url) const {
     const QUrl parsed(url);
     if (parsed.scheme() == QLatin1String("https") || parsed.scheme() == QLatin1String("http"))
@@ -845,12 +858,12 @@ void App::moveToBackground() const {
 #endif
 }
 
-bool App::openSiteCheck(const QString &url, const QString &title, const QString &doneLabel) {
+bool App::openSiteCheck(const QString &url, const QString &title, const QString &doneLabel, bool browsing) {
     // Not SCANCORE's own site or the sync server: a check window there would
     // hand the account's session to whoever asked for it.
     if (CookieJar::isProtected(QUrl(url)))
         return true;
-    return platform::openSiteCheck(url, title, doneLabel);
+    return platform::openSiteCheck(url, title, doneLabel, browsing);
 }
 
 bool App::protectedSite(const QString &url) const { return CookieJar::isProtected(QUrl(url)); }
