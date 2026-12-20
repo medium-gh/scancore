@@ -2,6 +2,19 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.6.2 — 2026-12-20
+
+Preview a page before jumping, keep your place when a video fails and merge reading data from another device.
+
+- **Reading.** Drag to preview the page number or chapter percentage. Release to jump. Turn on chapter thumbnails in Reading settings for sources that provide them.
+- **Playback.** Automatic quality selection tries other available streams when one fails. With autoplay on, the player can prepare the next episode’s sources on unmetered Wi-Fi or Ethernet. TV controls show the time and when playback will finish.
+- **TV.** Review extensions from your other devices in one dialog with the remote. If audio starts without a picture, the player retries with software decoding. You can also turn it on in playback settings.
+- **Sources.** Updated comic extension support. Anime sources can show related titles on the details page.
+- **Downloads.** See estimated episode sizes during downloads. SCANCORE checks free space on the target drive, including room to merge files. New novel downloads keep illustrations for EPUB export.
+- **Backups.** Merge library entries, progress, bookmarks and notes under Settings → Storage. Newer changes take priority. Full restore is still available.
+- **NovelList.** Sign-in can follow redirects to the login provider.
+- **Android.** The installer checks the app signature and install permission, and explains what to do if the active profile still blocks the update.
+
 ## 3.6.1 — 2026-12-20
 
 SCANCORE filters adult results on Comick, scrolls both ways between novel chapters and saves desktop anime downloads as single MKV files.

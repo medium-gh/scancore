@@ -47,6 +47,7 @@ object Codec {
                             buildJsonObject {
                                 put("url", manga.url)
                                 put("title", manga.title)
+                                manga.contentRating?.let { put("rating", it.name) }
                                 put("cover", cover(manga.thumbnail_url, base))
                             },
                         )
@@ -63,21 +64,24 @@ object Codec {
         buildJsonObject {
             put("title", manga.title)
             put("cover", cover(manga.thumbnail_url, base))
+            manga.contentRating?.let { put("rating", it.name) }
             put("description", manga.description)
             put("author", manga.author)
             put("artist", manga.artist)
             put("status", manga.status)
-            put("genres", buildJsonArray { manga.getGenres()?.forEach { add(JsonPrimitive(it)) } })
+            put("genres", buildJsonArray { manga.genres.forEach { add(JsonPrimitive(it)) } })
         }
 
-    fun chapters(list: List<SChapter>): JsonArray =
+    fun chapters(list: List<SChapter>, base: String? = null): JsonArray =
         buildJsonArray {
             for (chapter in list) {
                 add(
                     buildJsonObject {
                         put("url", chapter.url)
                         put("name", chapter.name)
-                        put("number", chapter.chapter_number)
+                        put("number", chapter.chapter_number.takeIf { it.isFinite() } ?: -1f)
+                        chapter.number?.takeUnless { it == "nan" }?.let { put("label", it) }
+                        chapter.thumbnail?.let { put("thumbnail", cover(it.url, base)) }
                         put("uploaded", chapter.date_upload)
                         put("scanlator", chapter.scanlator)
                     },

@@ -127,7 +127,8 @@ void jniSiteCheckDone(JNIEnv *env, jclass, jstring jurl, jstring jcookies) {
     // Pages try again once extensions have the cookies too.
     runInBackground([url] {
         try {
-            ext::ExtensionSource::shareCookies(url);
+            if (url != QLatin1String("https://www.novellist.co/sign-in"))
+                ext::ExtensionSource::shareCookies(url);
         } catch (const Error &) {
             // The extension asks again if it still needs the check.
         }
@@ -268,7 +269,8 @@ bool openSiteCheck(const QString &url, const QString &title, const QString &done
     // agent on a TV box's older web view did not match what the page saw,
     // and Cloudflare refused the check.
     const QUrl address(url);
-    const bool signInOnly = address.host() == QLatin1String("anilist.co") && address.path().startsWith(QLatin1String("/api/v2/oauth/"));
+    const bool signInOnly = (address.host() == QLatin1String("anilist.co") && address.path().startsWith(QLatin1String("/api/v2/oauth/"))) ||
+                            url == QLatin1String("https://www.novellist.co/sign-in");
     QJniObject::callStaticMethod<void>(
         kBrowserCheckClass, "start", "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V",
         QNativeInterface::QAndroidApplication::context().object(), QJniObject::fromString(url).object<jstring>(),

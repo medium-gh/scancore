@@ -58,11 +58,13 @@ const QSet<QString> kBoundaries{QStringLiteral("p"),          QStringLiteral("di
 const QSet<QString> kOmitted{QStringLiteral("script"), QStringLiteral("style"),  QStringLiteral("noscript"),
                              QStringLiteral("iframe"), QStringLiteral("form"),   QStringLiteral("object"),
                              QStringLiteral("embed"),  QStringLiteral("svg"),    QStringLiteral("math"),
-                             QStringLiteral("button"), QStringLiteral("ins"),    QStringLiteral("img")};
+                             QStringLiteral("button"), QStringLiteral("ins")};
 
 class Builder {
 public:
     const QHash<QString, QString> *notes = nullptr;
+    QString imageBase;
+    int images = 0;
     int noteBudget = 65536;
     QList<Block> blocks;
 
@@ -90,6 +92,17 @@ public:
         if (kOmitted.contains(tag) || node.hasAttr("hidden") || node.attr("aria-hidden") == QLatin1String("true") ||
             hiddenStyle.match(style).hasMatch())
             return;
+        if (tag == QLatin1String("img")) {
+            if (imageBase.isEmpty() || images >= 80) return;
+            const QUrl image(imgSrc(node, imageBase));
+            if (!image.isValid() || image.host().isEmpty() || !image.userInfo().isEmpty() ||
+                (image.scheme() != QLatin1String("https") && image.scheme() != QLatin1String("http"))) return;
+            if (node.attr("width") == "1" || node.attr("height") == "1") return;
+            finish();
+            blocks.append({QStringLiteral("image"), node.attr("alt").trimmed(), {}, image.toString(QUrl::FullyEncoded)});
+            ++images;
+            return;
+        }
         if (tag == QLatin1String("br")) {
             finish();
             return;
@@ -206,8 +219,9 @@ private:
 
 } // namespace
 
-QList<Block> textBlocks(const HtmlNode &container, const QHash<QString, QString> &notes) {
+QList<Block> textBlocks(const HtmlNode &container, const QHash<QString, QString> &notes, const QString &imageBase) {
     Builder builder;
+    builder.imageBase = imageBase;
     builder.notes = &notes;
     for (const auto &child : container.childNodes())
         builder.walk(child, {}, false);

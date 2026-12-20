@@ -410,6 +410,9 @@ class HostTest {
         assertTrue(details.text("background").endsWith("/img/background.png"))
         assertEquals("episodes", details.text("fetchType"))
 
+        val related = animeCall("Test Anime", "related", mapOf("url" to "/anime/1", "title" to "Original")).jsonArray
+        assertEquals("Sequel", related.single().jsonObject.text("title"))
+
         val episodes = animeCall("Test Anime", "episodes", mapOf("url" to "/anime/1")).jsonArray.map { it.jsonObject }
         assertEquals(listOf("/episode/2", "/episode/1"), episodes.map { it.text("url") })
         assertEquals(listOf(false, true), episodes.map { it["filler"]!!.jsonPrimitive.content.toBoolean() })

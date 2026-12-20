@@ -1,4 +1,10 @@
 #include "Sync.h"
+#include <QSqlDatabase>
+#include <QSqlError>
+#include <QSqlRecord>
+#include <QSqlQuery>
+#include <QScopeGuard>
+#include <QUuid>
 #include "Extensions.h"
 
 #include "Activity.h"
@@ -231,17 +237,37 @@ QJsonObject seriesJson(const QVariantMap &row) {
 
 // ------------------------------------------------------------------ snapshot
 
-QJsonObject Sync::snapshot() {
+// Use the same conflict clocks for backups and live devices. Never import
+// credentials, extensions, local paths or device identity during a merge.
+static QJsonObject readingSnapshot(QSqlDatabase *backup) {
+    const auto rows = [backup](const QString &sql, const QVariantList &binds = {}) -> QVariantList {
+        if (!backup) return Database::query(sql, binds);
+        QSqlQuery q(*backup);
+        if (!q.prepare(sql))
+            throw Error(QStringLiteral("This older backup needs a full restore."));
+        for (const auto &v : binds) q.addBindValue(v);
+        if (!q.exec()) throw Error(QStringLiteral("Could not read the backup."));
+        QVariantList records;
+        const auto fields = q.record();
+        while (q.next()) {
+            QVariantMap row;
+            for (int i = 0; i < fields.count(); ++i) row.insert(fields.fieldName(i), q.value(i));
+            records.append(row);
+        }
+        if (q.lastError().isValid()) throw Error(QStringLiteral("Could not read the backup."));
+        return records;
+    };
+    const auto removalCutoff = backup ? 0 : Database::now() - kRemovalLifetime;
     QJsonObject series;
-    for (const auto &value : Database::query(QStringLiteral(R"(
+    for (const auto &value : rows(QStringLiteral(R"(
             SELECT id, media, source, source_url AS sourceUrl, title, cover, author, status, genres, extra FROM series
-            WHERE id IN (SELECT series_id FROM library UNION SELECT series_id FROM progress) AND source != 'local'
+            WHERE id IN (SELECT series_id FROM library UNION SELECT series_id FROM progress UNION SELECT series_id FROM series_settings UNION SELECT series_id FROM bookmarks) AND source != 'local'
         )"))) {
         const auto row = value.toMap();
         series.insert(row.value("id").toString(), seriesJson(row));
     }
     QJsonObject library;
-    for (const auto &value : Database::query(
+    for (const auto &value : rows(
              QStringLiteral("SELECT series_id, category, added_at, COALESCE(changed_at, added_at) AS changed, favourite FROM library "
                             "WHERE series_id NOT LIKE '%:local:%'"))) {
         const auto row = value.toMap();
@@ -252,13 +278,13 @@ QJsonObject Sync::snapshot() {
                                   row.value("favourite").toInt()});
     }
     QJsonObject removed;
-    for (const auto &value : Database::query(QStringLiteral("SELECT series_id, removed_at FROM library_removed WHERE removed_at > ?"),
-                                             {Database::now() - kRemovalLifetime})) {
+    for (const auto &value : rows(QStringLiteral("SELECT series_id, removed_at FROM library_removed WHERE removed_at > ?"),
+                                             {removalCutoff})) {
         const auto row = value.toMap();
         removed.insert(row.value("series_id").toString(), row.value("removed_at").toLongLong());
     }
     QJsonObject progress;
-    for (const auto &value : Database::query(QStringLiteral(
+    for (const auto &value : rows(QStringLiteral(
              "SELECT series_id, unit_key, unit_title, unit_number, unit_url, position, percent, completed, updated_at FROM progress "
              "WHERE series_id NOT LIKE '%:local:%'"))) {
         const auto row = value.toMap();
@@ -272,15 +298,15 @@ QJsonObject Sync::snapshot() {
     }
     // Bookmarks, and those taken off lately: {series: {chapter: when}}.
     QJsonObject bookmarks;
-    for (const auto &value : Database::query(QStringLiteral("SELECT series_id, unit_key, created_at FROM bookmarks WHERE series_id NOT LIKE '%:local:%'"))) {
+    for (const auto &value : rows(QStringLiteral("SELECT series_id, unit_key, created_at FROM bookmarks WHERE series_id NOT LIKE '%:local:%'"))) {
         const auto row = value.toMap();
         auto units = bookmarks.value(row.value("series_id").toString()).toObject();
         units.insert(row.value("unit_key").toString(), row.value("created_at").toLongLong());
         bookmarks.insert(row.value("series_id").toString(), units);
     }
     QJsonObject bookmarksRemoved;
-    for (const auto &value : Database::query(QStringLiteral("SELECT series_id, unit_key, removed_at FROM bookmarks_removed WHERE removed_at > ?"),
-                                             {Database::now() - kRemovalLifetime})) {
+    for (const auto &value : rows(QStringLiteral("SELECT series_id, unit_key, removed_at FROM bookmarks_removed WHERE removed_at > ?"),
+                                             {removalCutoff})) {
         const auto row = value.toMap();
         auto units = bookmarksRemoved.value(row.value("series_id").toString()).toObject();
         units.insert(row.value("unit_key").toString(), row.value("removed_at").toLongLong());
@@ -288,17 +314,24 @@ QJsonObject Sync::snapshot() {
     }
     // History taken out: {scope: when}, so it goes on every device.
     QJsonObject historyCleared;
-    const auto cleared = Library::historyCleared();
+    QHash<QString, qint64> cleared;
+    for (const auto &value : rows(QStringLiteral("SELECT scope, cleared_at FROM history_cleared"))) {
+        const auto row = value.toMap();
+        cleared.insert(row.value("scope").toString(), row.value("cleared_at").toLongLong());
+    }
     for (auto it = cleared.begin(); it != cleared.end(); ++it)
         if (!it.key().contains(QLatin1String(":local:")))
             historyCleared.insert(it.key(), it.value());
     // Each series' own settings: {series: [settings, changed]}.
     QJsonObject seriesSettings;
-    for (const auto &value : Database::query(QStringLiteral("SELECT series_id, value, changed_at FROM series_settings WHERE series_id NOT LIKE '%:local:%'"))) {
+    for (const auto &value : rows(QStringLiteral("SELECT series_id, value, changed_at FROM series_settings WHERE series_id NOT LIKE '%:local:%'"))) {
         const auto row = value.toMap();
         seriesSettings.insert(row.value("series_id").toString(),
                               QJsonArray{QJsonDocument::fromJson(row.value("value").toByteArray()).object(), row.value("changed_at").toLongLong()});
     }
+    const auto prefs = rows(QStringLiteral("SELECT value FROM prefs WHERE key='libraryCategories'"));
+    const auto categories = prefs.isEmpty() ? QJsonObject{} :
+        QJsonDocument::fromJson(prefs.first().toMap().value("value").toByteArray()).object().value("v").toObject();
     return {{"format", "scancore-sync"},
             {"version", kFormatVersion},
             {"device", QJsonObject{{"id", Activity::deviceId()},
@@ -314,18 +347,29 @@ QJsonObject Sync::snapshot() {
             {"bookmarks", bookmarks},
             {"bookmarksRemoved", bookmarksRemoved},
             {"seriesSettings", seriesSettings},
-            // The user's own library lists: [[{id, name}…], changed, {order,
-            // hidden, names}]. Versions before 2.10.0 read the first two.
-            {"categories", QJsonArray{QJsonArray::fromVariantList(Library::storedCategories()), Library::categoriesChangedAt(),
-                                      QJsonObject::fromVariantMap(Library::storedListLayout())}},
-            {"activity", Activity::rowsForSync()},
-            {"seriesTime", Activity::seriesForSync()},
-            {"moved", QJsonObject::fromVariantMap(migration::moves())},
-            // The theme, Glass or Retro, accent and greeting: [{key: value}, changed].
-            {"look", App::lookForSync()},
-            // Repositories and extensions, offered on the account's other
-            // devices: {repos, packages}.
-            {"extensions", Extensions::setupForSync()}};
+            {"categories", QJsonArray{categories.value("list").toArray(), categories.value("changed").toInteger(),
+                                      categories.value("layout").toObject()}}};
+}
+
+int Sync::mergeBackup(const QString &path) {
+    const auto name = QUuid::createUuid().toString();
+    const auto cleanup = qScopeGuard([&] { QSqlDatabase::removeDatabase(name); });
+    auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name);
+    db.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY"));
+    db.setDatabaseName(path);
+    if (!db.open() || !QSqlQuery(db).exec(QStringLiteral("PRAGMA trusted_schema=OFF")))
+        throw Error(QStringLiteral("Could not open this backup."));
+    return merge(readingSnapshot(&db), true);
+}
+
+QJsonObject Sync::snapshot() {
+    auto result = readingSnapshot(nullptr);
+    result.insert("activity", Activity::rowsForSync());
+    result.insert("seriesTime", Activity::seriesForSync());
+    result.insert("moved", QJsonObject::fromVariantMap(migration::moves()));
+    result.insert("look", App::lookForSync());
+    result.insert("extensions", Extensions::setupForSync());
+    return result;
 }
 
 QString Sync::platform() { return platformName(); }

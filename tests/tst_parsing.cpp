@@ -81,6 +81,16 @@ private slots:
         QCOMPARE(decodeEntities(QStringLiteral("Tom &amp; Jerry &#8211; Ep")), QString::fromUtf8("Tom & Jerry – Ep"));
     }
 
+    void chapterIllustrations() {
+        HtmlDocument doc(QStringLiteral("<p>A</p><img src='../a.jpg' alt='Hill &amp; sky'><img src='file:///secret'>"
+                                        "<img src='/pixel' width='1'><p>B</p>"));
+        const auto blocks = novels::textBlocks(doc.body(), {}, QStringLiteral("https://site.test/ch/1"));
+        QCOMPARE(blocks.size(), 3);
+        QCOMPARE(blocks[1].kind, QStringLiteral("image"));
+        QCOMPARE(blocks[1].image, QStringLiteral("https://site.test/a.jpg"));
+        QCOMPARE(blocks[1].text, QStringLiteral("Hill & sky"));
+    }
+
     void textBlocksKeepFormattingOnly() {
         HtmlDocument doc(QStringLiteral(
             "<div id=c><p>Hello <i>world</i> <script>x()</script></p><p style=\"display:none\">hidden</p>"

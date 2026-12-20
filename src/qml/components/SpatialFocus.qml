@@ -39,8 +39,9 @@ Item {
         else for (let i = 0; i < item.children.length; ++i) collect(item.children[i], out)
     }
     function rectOf(item) {
-        const p = item.mapToItem(null, 0, 0)
-        return Qt.rect(p.x, p.y, item.width, item.height)
+        // Map the bounds as well as the origin. TV controls can be scaled
+        // down together, so unscaled widths make neighbours appear to overlap.
+        return item.mapToItem(null, Qt.rect(0, 0, item.width, item.height))
     }
     // The part of it that shows: cut by the views that clip it (a page's
     // last row half under the footer). One scrolled out of sight keeps

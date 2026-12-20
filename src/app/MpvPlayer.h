@@ -149,6 +149,7 @@ public:
 
     // From the renderer: it has its mpv render context, so videos can open.
     void rendererReady();
+    void rendererFailed();
 
 signals:
     void sourceChanged();
@@ -181,6 +182,14 @@ signals:
 private:
     void load();
     void drainEvents();
+    bool checkTvPicture(double time);
+    void markTvStartup(bool pending);
+    bool m_tv = false;
+    bool m_software = false;
+    bool m_startupMarked = false;
+    double m_lastSample = -1;
+    double m_withoutPicture = 0;
+    double m_withPicture = 0;
     void fileLoaded();
     void selectExternalAudio(const QVariantList &tracks);
     // Anime4K's shaders for the look's "sharpen".

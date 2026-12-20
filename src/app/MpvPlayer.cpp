@@ -2,6 +2,7 @@
 
 #include "App.h"
 #include "CrashLog.h"
+#include "Platform.h"
 
 #include "core/Http.h"
 #include "core/StreamRelay.h"
@@ -64,6 +65,8 @@ std::atomic_bool g_sceneSupported{true};
 struct MpvCore {
 #ifdef SCANCORE_HAVE_MPV
     mpv_handle *mpv = nullptr;
+    bool tv = false;
+    std::atomic<bool> drewPicture{false};
     // A blocked draw cannot answer a property query. Publish the last
     // observed decoder using only static strings safe for the watchdog.
     std::atomic<const char *> drawLabel{"mpv drawing the video (decoder unknown)"};
@@ -248,6 +251,10 @@ public:
         if (!m_context)
             return;
         auto *fbo = framebufferObject();
+        if (!fbo || !fbo->isValid()) {
+            fail();
+            return;
+        }
         mpv_opengl_fbo target{int(fbo->handle()), fbo->width(), fbo->height(), 0};
         int flip = 0;
         // Never wait here for mpv's video thread to present the frame (mpv's
@@ -261,12 +268,25 @@ public:
                                   {MPV_RENDER_PARAM_INVALID, nullptr}};
         {
             crashlog::Busy busy(m_core->drawLabel.load(std::memory_order_relaxed));
-            mpv_render_context_render(m_context, params);
+            mpv_render_frame_info frame{};
+            if (m_core->tv)
+                mpv_render_context_get_info(m_context, {MPV_RENDER_PARAM_NEXT_FRAME_INFO, &frame});
+            if (mpv_render_context_render(m_context, params) < 0)
+                fail();
+            else if ((frame.flags & MPV_RENDER_FRAME_INFO_PRESENT) && !(frame.flags & MPV_RENDER_FRAME_INFO_REDRAW))
+                m_core->drewPicture = true;
         }
         QQuickOpenGLUtils::resetOpenGLState();
     }
 
 private:
+    bool m_failed = false;
+    void fail() {
+        if (!m_failed)
+            m_core->post(&MpvPlayer::rendererFailed);
+        m_failed = true;
+    }
+
     void init() {
         mpv_opengl_init_params gl{procAddress, nullptr};
         QList<mpv_render_param> params{{MPV_RENDER_PARAM_API_TYPE, const_cast<char *>(MPV_RENDER_API_TYPE_OPENGL)},
@@ -283,6 +303,7 @@ private:
 #endif
         params.append({MPV_RENDER_PARAM_INVALID, nullptr});
         if (mpv_render_context_create(&m_context, m_core->mpv, params.data()) < 0) {
+            fail();
             qWarning("mpv: no render context");
             m_context = nullptr;
             return;
@@ -331,6 +352,28 @@ QString MpvPlayer::prepareAndroid() {
 #endif
 }
 
+// No URL or identity is persisted. A process killed while opening a video
+// gets a conservative decoder for its next session, without changing settings.
+static QString tvStartupFile() {
+    const auto path = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+    return path.isEmpty() ? QString() : QDir(path).filePath(QStringLiteral("tv-video-starting"));
+}
+
+void MpvPlayer::markTvStartup(bool pending) {
+    if (!m_tv || pending == m_startupMarked)
+        return;
+    QFile marker(tvStartupFile());
+    if (marker.fileName().isEmpty())
+        return;
+    if (pending) {
+        QDir().mkpath(QFileInfo(marker).absolutePath());
+        m_startupMarked = marker.open(QIODevice::WriteOnly);
+    } else {
+        marker.remove();
+        m_startupMarked = false;
+    }
+}
+
 MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_core(std::make_shared<MpvCore>()) {
     m_core->item = this;
 #ifdef SCANCORE_HAVE_MPV
@@ -348,6 +391,18 @@ MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_co
     }
     const auto option = [mpv](const char *name, const char *value) { mpv_set_option_string(mpv, name, value); };
     option("vo", "libmpv");
+#ifdef Q_OS_ANDROID
+    m_tv = platform::isTv();
+#else
+    m_tv = qEnvironmentVariableIsSet("SCANCORE_TV");
+#endif
+    m_core->tv = m_tv;
+    if (m_tv) {
+        static const bool interrupted = QFile::exists(tvStartupFile());
+        m_software = interrupted;
+        option("vd-lavc-threads", "2");
+        option("vd-lavc-dr", "no");
+    }
     // Hardware decoding where it is safe; SCANCORE_MPV_HWDEC overrides it
     // (e.g. "no" to compare). Android: MediaCodec with its frames copied
     // back. Handing them straight to OpenGL ("direct", playerHwdec) could
@@ -359,11 +414,12 @@ MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_co
     const char *hwdec = choice == QLatin1String("direct") ? "mediacodec,mediacodec-copy"
                         : choice == QLatin1String("off")  ? "no"
                                                           : "mediacodec-copy";
+    m_software |= choice == QLatin1String("off");
     option("hwdec-codecs", "h264,hevc,mpeg4,mpeg2video,vp8,vp9,av1");
 #else
     const char *hwdec = "auto-safe";
 #endif
-    option("hwdec", qEnvironmentVariableIsSet("SCANCORE_MPV_HWDEC") ? qgetenv("SCANCORE_MPV_HWDEC").constData() : hwdec);
+    option("hwdec", m_software ? "no" : qEnvironmentVariableIsSet("SCANCORE_MPV_HWDEC") ? qgetenv("SCANCORE_MPV_HWDEC").constData() : hwdec);
     // Nothing of the user's own mpv setup, no scripts, no downloader. On
     // Android mpv's folder is SCANCORE's own, for fonts.conf.
 #ifdef Q_OS_ANDROID
@@ -384,8 +440,8 @@ MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_co
     // phones.
     option("cache", "yes");
 #ifdef Q_OS_ANDROID
-    option("demuxer-max-bytes", "64MiB");
-    option("demuxer-max-back-bytes", "16MiB");
+    option("demuxer-max-bytes", m_tv ? "24MiB" : "64MiB");
+    option("demuxer-max-back-bytes", m_tv ? "6MiB" : "16MiB");
 #else
     option("demuxer-max-bytes", "150MiB");
     option("demuxer-max-back-bytes", "50MiB");
@@ -428,6 +484,7 @@ MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_co
 }
 
 MpvPlayer::~MpvPlayer() {
+    markTvStartup(false);
     if (m_holdsHost)
         ext::holdHost(false);
     {
@@ -449,6 +506,7 @@ void MpvPlayer::setSource(const QString &source) {
     if (source == m_source)
         return;
     m_source = source;
+    markTvStartup(!source.isEmpty());
 #ifdef SCANCORE_HAVE_MPV
     m_loadRequest += RepliesPerLoad;
     m_requestedEntry = 0;
@@ -509,6 +567,11 @@ void MpvPlayer::setError(const QString &error) {
     }
 }
 
+void MpvPlayer::rendererFailed() {
+    if (!m_source.isEmpty())
+        setError(QStringLiteral("The video picture could not be drawn."));
+}
+
 void MpvPlayer::rendererReady() {
     m_rendererReady = true;
     applySharpen();
@@ -527,6 +590,8 @@ void MpvPlayer::load() {
     }
     m_position = 0;
     m_reportedPosition = -1;
+    m_withoutPicture = m_withPicture = 0;
+    m_lastSample = -1;
     m_duration = 0;
     m_buffered = 0;
     m_loaded = false;
@@ -650,6 +715,7 @@ void MpvPlayer::fileLoaded() {
                     m_loadRequest + AudioAdded) >= 0)
             ++m_pendingAudioAdds;
     }
+    m_core->drewPicture = false;
     m_loaded = true;
     emit loadedChanged();
 #endif
@@ -697,6 +763,50 @@ void MpvPlayer::selectExternalAudio(const QVariantList &tracks) {
 #endif
 }
 
+// The audio clock can run normally with no decoded video. Do not report
+// that time as watched. Ignore pauses, buffering, seeks and old load events.
+bool MpvPlayer::checkTvPicture(double time) {
+#ifdef SCANCORE_HAVE_MPV
+    if (!m_loaded || m_startedEntry != m_requestedEntry || !m_error.isEmpty() || m_loadQueued)
+        return false;
+    const double delta = time - m_lastSample;
+    const bool advancing = m_lastSample >= 0 && delta > 0 && delta < 2 && !m_paused && !m_seeking && !m_cachePause;
+    m_lastSample = time;
+    if (m_core->drewPicture.exchange(false)) {
+        m_withoutPicture = 0;
+        if (advancing)
+            m_withPicture += delta;
+        if (m_withPicture >= 10)
+            markTvStartup(false);
+        return true;
+    }
+    if (advancing)
+        m_withoutPicture += delta;
+    if (m_withoutPicture < 6)
+        return m_withPicture > 0 && m_withoutPicture < 1;
+    if (m_software) {
+        command(m_core->mpv, {QStringLiteral("stop")});
+        setError(QStringLiteral("No picture received. Try a different stream."));
+        return false;
+    }
+    // Reload once, using the original resume point and a new request ID.
+    m_software = true;
+    m_loadQueued = true;
+    m_loadRequest += RepliesPerLoad;
+    m_requestedEntry = 0;
+    m_fileReady = false;
+    m_pendingAudioAdds = 0;
+    QMetaObject::invokeMethod(this, [this] {
+        setString(m_core->mpv, "hwdec", QStringLiteral("no"));
+        applySharpen();
+        load();
+    }, Qt::QueuedConnection);
+#else
+    Q_UNUSED(time)
+#endif
+    return false;
+}
+
 void MpvPlayer::drainEvents() {
 #ifdef SCANCORE_HAVE_MPV
     auto *mpv = m_core->mpv;
@@ -714,6 +824,8 @@ void MpvPlayer::drainEvents() {
             const auto flag = [&] { return has && p->format == MPV_FORMAT_FLAG && *static_cast<int *>(p->data) != 0; };
             switch (event->reply_userdata) {
             case TimePos:
+                if (m_tv && (!has || !checkTvPicture(number())))
+                    break;
                 m_position = number();
                 // QML hears about it a few times a second, and at once after a seek.
                 if (std::abs(m_position - m_reportedPosition) >= 0.25) {
@@ -736,7 +848,7 @@ void MpvPlayer::drainEvents() {
                 m_seeking = flag();
                 break;
             case EofReached:
-                if (flag() && !m_ended) {
+                if (flag() && !m_ended && (!m_tv || (m_loaded && m_withPicture > 0 && !m_loadQueued))) {
                     m_ended = true;
                     emit endedChanged();
                     emit finished();
@@ -1170,7 +1282,7 @@ void MpvPlayer::applySharpen() {
 #ifdef SCANCORE_HAVE_MPV
     if (!m_core->mpv)
         return;
-    auto mode = m_look.value(QStringLiteral("sharpen")).toString();
+    auto mode = m_tv && m_software ? QStringLiteral("off") : m_look.value(QStringLiteral("sharpen")).toString();
     // Best's networks come out tinted and checkered in mpv's OpenGL ES
     // renderer (desktop OpenGL draws them right): Fast there.
     if (mode == QLatin1String("hq") && m_core->gles)

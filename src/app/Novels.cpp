@@ -392,10 +392,17 @@ QVariantMap Novels::fetchChapter(const QString &chapterUrl, bool refresh) {
         }
     }
     QString title;
-    const auto blocks = requireSource(chapterUrl)->chapter(chapterUrl, title);
+    const auto source = requireSource(chapterUrl);
+    const auto blocks = source->chapter(chapterUrl, title);
     QVariantList list;
-    for (const auto &b : blocks)
-        list.append(QVariantMap{{"kind", b.kind}, {"text", b.text}, {"html", b.html}});
+    for (const auto &b : blocks) {
+        QVariantMap block{{"kind", b.kind}, {"text", b.text}, {"html", b.html}};
+        if (!b.image.isEmpty()) {
+            block.insert("image", b.image);
+            block.insert("referer", source->imageReferer());
+        }
+        list.append(block);
+    }
     if (list.isEmpty()) throw Error(QStringLiteral("No chapter text was returned."));
     QVariantMap result{{"title", title}, {"blocks", list}};
     // Chapter text rarely changes; keeping it lets recently read chapters

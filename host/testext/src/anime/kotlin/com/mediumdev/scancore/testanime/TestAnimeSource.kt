@@ -133,6 +133,11 @@ class TestAnimeSource :
     FixtureAnimeSource(),
     ConfigurableAnimeSource {
     override val name = "Test Anime"
+    override val supportsRelatedAnime = true
+    override suspend fun getRelatedAnimeList(anime: SAnime): List<eu.kanade.tachiyomi.animesource.model.AnimeRelation> {
+        val next = SAnime.create().apply { title = "Sequel"; url = "/anime/2" }
+        return listOf(eu.kanade.tachiyomi.animesource.model.AnimeRelation("Related", listOf(anime, next, next)))
+    }
 
     private val preferences: SharedPreferences by lazy {
         Injekt.get<Application>().getSharedPreferences("source_$id", 0x0000)

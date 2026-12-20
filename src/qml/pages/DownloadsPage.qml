@@ -35,7 +35,7 @@ Item {
         target: page.task
         function onFinished(result) {
             const counts = {}
-            for (const i of result) counts[i.id] = { done: i.done, total: i.total }
+            for (const i of result) counts[i.id] = { done: i.done, total: i.total, estimate: i.estimatedSize || "" }
             page.progress = counts
             const shape = JSON.stringify(result.map(i => [i.id, i.status, i.error]))
             if (shape !== page.shape) {
@@ -407,6 +407,7 @@ Item {
                             text: row.modelData.status === "running" ? (!row.count.total ? qsTr("Starting…")
                                     : row.modelData.media === "anime" && row.count.done === row.count.total ? qsTr("Merging")
                                     : row.modelData.media === "anime" ? Math.floor(row.count.done / row.count.total * 100) + "%"
+                                        + (row.count.estimate ? " · ~" + row.count.estimate : "")
                                     : row.count.done + qsTr(" of ") + row.count.total + qsTr(" pages"))
                                 : row.modelData.status === "queued" ? qsTr("Waiting")
                                 : row.modelData.status === "failed" ? (row.modelData.error || qsTr("Failed"))

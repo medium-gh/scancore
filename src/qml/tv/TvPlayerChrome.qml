@@ -17,6 +17,16 @@ FocusScope {
     readonly property var mpv: np ? np.player : null
     readonly property real duration: mpv ? mpv.duration : 0
     readonly property real playedAt: mpv ? mpv.position : 0
+    property date wallClock: new Date()
+    Timer {
+        interval: 10000
+        running: chrome.visible && chrome.shown
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: chrome.wallClock = new Date()
+    }
+    readonly property real remaining: duration > 0 && playedAt < duration
+                                     ? (duration - playedAt) / Math.max(0.1, mpv.speed || 1) : 0
     readonly property bool paused: !!mpv && mpv.paused
     readonly property bool waiting: !mpv || !mpv.loaded || mpv.buffering
 
@@ -319,7 +329,7 @@ FocusScope {
                     font.pixelSize: 34
                     font.weight: Font.DemiBold
                     font.variableAxes: ({ "wght": 600 })
-                    width: Math.min(implicitWidth, canvas.width - 400)
+                    width: Math.min(implicitWidth, canvas.width - 600)
                     elide: Text.ElideRight
                 }
                 Text {
@@ -331,9 +341,33 @@ FocusScope {
                     color: "#d4d4d8"
                     font.family: Tv.sans
                     font.pixelSize: 22
-                    width: Math.min(implicitWidth, canvas.width - 400)
+                    width: Math.min(implicitWidth, canvas.width - 600)
                     elide: Text.ElideRight
                 }
+            }
+        }
+
+        Column {
+            anchors.right: parent.right
+            anchors.rightMargin: 96
+            y: 64
+            opacity: chrome.shown ? chrome.rise(0) : 0
+            spacing: 4
+            Text {
+                anchors.right: parent.right
+                font.family: Tv.display
+                font.pixelSize: 32
+                color: "#f2f2f3"
+                text: Qt.formatTime(chrome.wallClock, Locale.ShortFormat)
+            }
+            Text {
+                anchors.right: parent.right
+                font.family: Tv.sans
+                font.pixelSize: 22
+                color: "#d4d4d8"
+                visible: chrome.remaining > 0 && isFinite(chrome.remaining) && !chrome.waiting
+                text: visible ? qsTr("Ends at %1").arg(Qt.formatTime(new Date(chrome.wallClock.getTime()
+                      + chrome.remaining * 1000), Locale.ShortFormat)) : ""
             }
         }
 

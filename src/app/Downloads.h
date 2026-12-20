@@ -58,6 +58,7 @@ public:
     Q_INVOKABLE void clearFinished();
     Q_INVOKABLE QString folder() const;
     Q_INVOKABLE bool hasFolderPicker() const;
+    Q_INVOKABLE bool canPreload() const;
     Q_INVOKABLE bool hasFfmpeg() const;
     Q_INVOKABLE void pickFolder();
     // The novel's downloaded chapters as an EPUB for e-readers: in the

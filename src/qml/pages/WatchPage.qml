@@ -200,11 +200,44 @@ Rectangle {
     color: "#000000"
     focus: true
 
+    // Source lists only. Don't play, resolve lazy videos or record the next episode.
+    property var aheadTask: null
+    property string aheadKey: ""
+    property double aheadAt: 0
+    property double nextCheckAt: 0
+    function episodeKey(i) {
+        const ep = episodes[i]
+        return JSON.stringify([series.id, provider.source, provider.url, ep.key, ep.url, ep.number])
+    }
+    function dropAhead() {
+        if (aheadTask?.loading) aheadTask.cancel()
+        aheadTask = null
+        aheadKey = ""
+        nextCheckAt = 0
+    }
+    function requestVideos(i) {
+        const ep = episodes[i]
+        return Anime.videos(provider.source, fromSource ? ep.url : "", fromSource ? "" : provider.url, Number(ep.number))
+    }
+    function prepareNext() {
+        if (!hasNext || !provider.source || offline || casting || following || film || aheadTask ||
+            App.settings.autoNext === false || App.settings.incognito || duration < 90 ||
+            position < duration * 0.75 || duration - position > 150 || Date.now() < nextCheckAt) return
+        nextCheckAt = Date.now() + 15000
+        if (!Downloads.canPreload()) return
+        const next = episodes[index + 1]
+        if (!next.key || Downloads.localVideo(series.id || "", next.key).url) return
+        aheadKey = episodeKey(index + 1)
+        aheadAt = Date.now()
+        aheadTask = requestVideos(index + 1)
+    }
+
     property bool refreshedStream: false
     function load(i, recovering = false) {
-        const recoveryPosition = recovering ? (position > 5 ? position : resumeAt) : 0
+        const recoveryPosition = recovering ? (progressReady && position > 5 ? position : resumeAt) : 0
         refreshedStream = recovering
         saveProgress(true)
+        resetSamples()
         playbackGeneration++
         if (videosTask?.loading) videosTask.cancel()
         if (resolveTask?.loading) resolveTask.cancel()
@@ -233,13 +266,27 @@ Rectangle {
         videosTask = null
         const local = Downloads.localVideo(series.id || "", episodes[i].key || "")
         offline = !!local.url
+        const prepared = !offline && !recovering && aheadTask && aheadKey === episodeKey(i)
+                         && Date.now() - aheadAt < 180000 && !App.settings.incognito
+                         && (aheadTask.loading || (aheadTask.ok && aheadTask.result.hosters?.length))
+                         ? aheadTask : null
+        if (prepared) aheadTask = null
+        dropAhead()
         if (offline) {
             currentVideo = local
             currentId = "offline"
             currentUrl = local.url
-        } else if (nativeStream)
-            videosTask = Anime.videos(provider.source, fromSource ? episodes[i].url : "", fromSource ? "" : provider.url, Number(episodes[i].number))
-        else if (!fromSource && hasSources && !asked) {
+        } else if (nativeStream) {
+            videosTask = prepared || requestVideos(i)
+            if (prepared?.ok) applyVideos(prepared.result, true)
+            else if (prepared) {
+                const generation = playbackGeneration
+                prepared.failed.connect(() => {
+                    if (generation === watch.playbackGeneration && watch.videosTask === prepared)
+                        watch.videosTask = watch.requestVideos(i)
+                })
+            }
+        } else if (!fromSource && hasSources && !asked) {
             asked = true
             // Picks by itself when one extension clearly has it, unless
             // Settings → Anime says to ask.
@@ -275,6 +322,7 @@ Rectangle {
     }
     // However the player is closed (Back, Esc, the arrow), leave full screen.
     Component.onDestruction: {
+        dropAhead()
         playbackGeneration++
         if (videosTask?.loading) videosTask.cancel()
         if (resolveTask?.loading) resolveTask.cancel()
@@ -320,7 +368,8 @@ Rectangle {
         if (stream.type === "hoster") return loadHoster(stream)
         if (stream.type === "video") {
             // A new server goes on from where this one was.
-            if (position > 5) resumeAt = position
+            const played = progressReady && position > 5
+        if (played) resumeAt = position
             return playVideo(stream)
         }
         currentUrl = stream.url
@@ -335,22 +384,7 @@ Rectangle {
     // source marks a video as its preferred one; otherwise a few seconds
     // after the first video turns up.
     function rankVideos(state) {
-        const wanted = App.settings.animeHoster || ""
-        let top = null
-        let topScore = -Infinity
-        for (const h of (state ? state.hosters : [])) {
-            if (h.state !== "ready") continue
-            for (const v of (h.videos || [])) {
-                if (v.localServer || failedIds[v.id]) continue
-                const s = VideoPrefs.score((h.name || "") + " " + (v.title || "") + " " + (v.filename || ""), v.preferred) + (wanted && h.name === wanted ? 300 : 0)
-                    + carryScore(h, v)
-                if (s > topScore) {
-                    top = { video: v, hoster: h.name || "" }
-                    topScore = s
-                }
-            }
-        }
-        return top
+        return VideoPrefs.rankVideos(state, failedIds, (h, v) => carryScore(h, v))
     }
     // The release this title was watched from last: the next episode plays
     // from the same one when the source has it (an add-on's binge group, and
@@ -385,8 +419,9 @@ Rectangle {
         Library.setSeriesSetting(series.id, "lastStream", { hoster: playing.hoster || "", bingeGroup: playing.video.bingeGroup || "",
                                                             filename: playing.video.filename || "", episode: episode.number ?? "", at: Date.now() })
     }
-    onPositionChanged: if (position > 30 && !carrySaved) saveCarry()
 
+    // Use the ranked entry directly. The quality chips are a separate QML
+    // binding and may still reflect the previous partial response.
     function applyVideos(result, done) {
         videoState = result
         if (currentId || pickedHosterTask || VideoPrefs.pickMyself) return
@@ -394,11 +429,17 @@ Rectangle {
         const h = wanted ? result.hosters.findIndex(x => x.name === wanted) : -1
         if (h >= 0 && result.hosters[h].state === "loading" && !done) return
         const top = rankVideos(result)
-        if (!top) return
+        if (!top) {
+            if (done) {
+                const pending = result.hosters.find(h => h.state === "idle" && !failedIds[h.id])
+                if (pending) loadHoster(pending)
+            }
+            return
+        }
         const settled = done || (h >= 0 && top.hoster === wanted) || (top.video.preferred && !VideoPrefs.audio)
         if (settled) {
             pickGrace.stop()
-            playVideo(streams.find(s => s.id === top.video.id))
+            playVideo(top)
         } else if (!pickGrace.running)
             pickGrace.start()
     }
@@ -407,7 +448,7 @@ Rectangle {
         interval: Math.max(1, VideoPrefs.waitSeconds) * 1000
         onTriggered: if (!watch.currentId && !watch.pickedHosterTask) {
             const top = watch.rankVideos(watch.videoState)
-            if (top) watch.playVideo(watch.streams.find(s => s.id === top.video.id))
+            if (top) watch.playVideo(top)
         }
     }
 
@@ -422,6 +463,10 @@ Rectangle {
 
     function playVideo(stream) {
         if (!stream) return
+        const previous = resolveTask
+        resolveTask = null
+        if (previous?.loading) previous.cancel()
+        if (stream.id !== currentId) resetSamples()
         currentId = stream.id
         playError = ""
         // Jellyfin: where the server says the episode was left (in another
@@ -435,6 +480,7 @@ Rectangle {
             resolveTask = task
             task.finished.connect((v) => {
                 if (watch.resolveTask !== task) return
+                if (!v.url) { watch.videoFailed(qsTr("Empty video address"), 0); return }
                 watch.currentVideo = v
                 watch.currentUrl = v.url
             })
@@ -446,6 +492,16 @@ Rectangle {
             currentVideo = stream.video
             currentUrl = stream.url
         }
+    }
+
+    // A player can stall before reporting a duration or an error. Give the
+    // next candidate a chance while the app is still actively watching.
+    Timer {
+        interval: 30000
+        running: watch.nativeStream && !!watch.currentUrl && !watch.offline && !watch.casting
+                 && !watch.clockMoving && !watch.ended && !player.item?.player?.paused
+                 && Qt.application.state === Qt.ApplicationActive
+        onTriggered: watch.videoFailed(qsTr("The stream did not start."), 0)
     }
 
     // A hoster that only lists its videos when asked.
@@ -461,10 +517,10 @@ Rectangle {
             watch.videoState = state
             if (watch.pickedHosterTask !== task) return
             watch.pickedHosterTask = null
-            const first = videos.find(v => !v.localServer)
+            const first = watch.rankVideos({ hosters: [{ state: "ready", name: stream.name || stream.hoster, videos: videos }] })
             if (first) {
                 if (watch.position > 5) watch.resumeAt = watch.position
-                watch.playVideo(watch.streams.find(s => s.id === first.id))
+                watch.playVideo(first)
             } else {
                 watch.applyVideos(state, !watch.videosTask || !watch.videosTask.loading)
             }
@@ -472,6 +528,7 @@ Rectangle {
         task.failed.connect((error) => {
             if (watch.playbackGeneration !== generation || watch.pickedHosterTask !== task) return
             watch.pickedHosterTask = null
+            watch.failedIds = Object.assign({}, watch.failedIds, { [stream.id]: true })
             Router.toast(error, "error")
             if (watch.videoState)
                 watch.applyVideos(watch.videoState, !watch.videosTask || !watch.videosTask.loading)
@@ -481,11 +538,12 @@ Rectangle {
     // The video would not play: the next one does, if there is one. After
     // the extension host restarted, the episode's videos are asked again.
     function videoFailed(message, status) {
-        if (position > 5) resumeAt = position
+        if (progressReady && position > 5) resumeAt = position
+        resetSamples()
         // A handle can expire after a host restart, or a signed URL during
         // playback. Refresh at most once per episode before trying alternatives.
         if (!offline && provider.source && !refreshedStream &&
-                (status === 410 || status === 403 || status === 401 || (position > 5 && currentUrl))) {
+                (status === 410 || status === 403 || status === 401 || (played && currentUrl))) {
             Router.toast(qsTr("Refreshing the stream…"), "info")
             return load(index, true)
         }
@@ -494,12 +552,13 @@ Rectangle {
         failedIds = failed
         // The next best by the same ranking, else any video left.
         const ranked = rankVideos(videoState)
-        const next = (ranked && streams.find(s => s.id === ranked.video.id)) || streams.find(s => s.type === "video" && !failedIds[s.id])
+        const next = ranked || streams.find(s => s.type === "hoster" && !failedIds[s.id])
         currentId = ""
         currentUrl = ""
         if (next) {
             Router.toast(qsTr("Trying another server: ") + message, "info")
-            playVideo(next)
+            if (next.type === "hoster") loadHoster(next)
+            else playVideo(next)
         } else
             playError = message
     }
@@ -613,6 +672,7 @@ Rectangle {
                   position > 5 ? position : resumeAt)
     }
     onCurrentUrlChanged: {
+        resetSamples()
         undoSkip.stop()
         if (castDevice && currentUrl) castCurrent()
         if (panel.opened) fillPanel()
@@ -627,6 +687,7 @@ Rectangle {
         target: Cast
         function onPositionChanged() {
             if (!watch.casting) return
+            watch.sample(Cast.position, Cast.duration, "Playing")
             watch.position = Cast.position
             if (Cast.duration > 0) watch.duration = Cast.duration
             watch.saveProgress(false)
@@ -711,9 +772,33 @@ Rectangle {
         scrobblePercent = 0
     }
 
+    // A duration or an initial seek alone is not proof that a source plays.
+    property real lastSample: -1
+    property bool progressReady: false
+    property bool clockMoving: false
+    property bool explicitSeek: false
+    function resetSamples() {
+        lastSample = -1
+        clockMoving = false
+        progressReady = false
+        explicitSeek = false
+        lastSaved = 0
+    }
+    function sample(seconds, total, status) {
+        if (!isFinite(seconds) || seconds < 0) return false
+        const advanced = lastSample >= 0 && seconds > lastSample && seconds - lastSample <= 5
+        lastSample = seconds
+        if (advanced && status === "Playing") clockMoving = true
+        if (total <= 0 || !isFinite(total)) return false
+        const resuming = resumeAt > 5 && resumeAt < total - 30
+        if (VideoPrefs.confirmedSample(advanced, status, resuming ? resumeAt : 0, seconds, explicitSeek))
+            progressReady = true
+        explicitSeek = false
+        return progressReady
+    }
     property real lastSaved: 0
     function saveProgress(force) {
-        if (!series.id || !episode.key || duration <= 0) return
+        if (!progressReady || !series.id || !episode.key || duration <= 0) return
         if (!force && Date.now() - lastSaved < 5000) return
         lastSaved = Date.now()
         const percent = Math.min(1, position / duration)
@@ -725,8 +810,9 @@ Rectangle {
         // Web players say how they are doing with every tick.
         webPlaying = status !== "Paused" && status !== "Ended"
         webTick.restart()
-        if (casting) return
+        if (casting || !currentUrl || !isFinite(seconds) || seconds < 0) return
         if (total > 0 && duration === 0) {
+            if (following) Qt.callLater(followParty)
             duration = total
             if (media.anilistId)
                 skipTask = Anime.skipTimes(media.anilistId, episode.number, Math.round(total))
@@ -738,7 +824,6 @@ Rectangle {
                 Router.toast(qsTr("Resumed at ") + formatTime(resumeAt))
             }
         }
-        if (total > 0 && duration === 0 && following) Qt.callLater(followParty)
         if (total > 0) duration = total
         // Moving forward: the episode is playing, which counts as watching
         // time on the Activity page.
@@ -746,6 +831,15 @@ Rectangle {
         const jumped = Math.abs(seconds - position) > 4
         if (undoSkip.running && jumped && Math.abs(seconds - afterSkip) > 3) undoSkip.stop()
         position = seconds
+        if (!sample(seconds, duration, status)) {
+            // An initial seek into an intro still expresses intent, even
+            // though this single tick must not overwrite saved progress.
+            if (jumped && skipsItself(activeSkip))
+                consumed = Object.assign({}, consumed, { [activeSkip.id]: true })
+            return
+        }
+        if (status === "Playing") prepareNext()
+        if (seconds > 30 && !carrySaved) saveCarry()
         saveProgress(false)
         sendPlayerEvent(status !== "Paused" && status !== "Ended")
         scrobble(status)
@@ -1067,7 +1161,7 @@ Rectangle {
                 ignoreUnknownSignals: true
                 function onTime(seconds, total, status) { watch.onPlayerTime(seconds, total, status) }
                 // NativePlayer's controls in use (web players' taps are theirs).
-                function onManuallySeeking() { undoSkip.stop(); manualSeek.restart() }
+                function onManuallySeeking() { watch.explicitSeek = true; undoSkip.stop(); manualSeek.restart() }
                 function onInteracted() { watch.autoPlays = 0; watch.wake() }
                 function onKey(press) { watch.pageKey(press) }
                 function onUnsupported() { watch.unsupported = true }
@@ -1161,6 +1255,7 @@ Rectangle {
                 wrapMode: Text.Wrap
                 visible: text.length > 0
                 text: watch.finding ? qsTr("Looking for %1 on your show sources…").arg(watch.media.title || "")
+                    : watch.nativeStream && !watch.currentId && watch.streams.length && VideoPrefs.pickMyself ? qsTr("Choose a quality below.")
                     : watch.nativeStream ? (watch.playError || (watch.videosTask && !watch.videosTask.loading
                         ? (watch.videosTask.ok ? (watch.videosTask.result.message || "") : watch.videosTask.error) : ""))
                     : !watch.hasSources ? qsTr("Add a show extension to watch.")
@@ -1173,7 +1268,8 @@ Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 8
                 ScButton {
-                    visible: (watch.videosTask !== null && !watch.videosTask.loading && !watch.currentId)
+                    visible: watch.videosTask !== null && !watch.videosTask.loading && !watch.currentId && !watch.pickedHosterTask
+                             && (!watch.streams.length || !!watch.playError)
                     text: qsTr("Try again")
                     iconName: "refresh-cw"
                     onClicked: watch.load(watch.index)

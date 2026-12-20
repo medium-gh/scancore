@@ -40,7 +40,7 @@ TvStage {
     Connections { target: page.malTask; function onFinished(id) { page.anilistId = id } }
     property var mediaTask: mode === "anilist" && anilistId > 0 ? Anime.media(anilistId) : null
     property var episodesTask: fromSource ? Anime.sourceAnime(sourceUrl, summary) : mode === "anilist" && anilistId > 0 ? Anime.episodes(anilistId) : null
-    property var recsTask: mode === "anilist" && anilistId > 0 ? Anime.recommendations(anilistId) : null
+    property var recsTask: fromSource ? Anime.sourceRelated(sourceUrl, summary) : mode === "anilist" && anilistId > 0 ? Anime.recommendations(anilistId) : null
 
     readonly property var media: tmdb ? ({})
         : fromSource ? (episodesTask && episodesTask.ok ? episodesTask.result.series : summary)
@@ -232,7 +232,7 @@ TvStage {
         if (tmdb) return (show.recommendations || []).filter(t => t.cover).map(t => ({
             key: "t" + t.tmdbId, title: t.title, poster: t.cover, open: () => Router.openShow(t.kind || page.kind, t, null) }))
         if (!recsTask || !recsTask.ok) return []
-        return Array.from(recsTask.result || []).map(m => ({ key: "a" + m.anilistId, title: m.title, poster: m.cover,
+        return Array.from(recsTask.result || []).map(m => ({ key: m.id || ("a" + m.anilistId), title: m.title, poster: m.cover,
             open: () => Router.openSeries(m, null) }))
     }
     readonly property bool hasEpisodes: !film && (tmdb ? tmdbSeasons.length > 0 : episodes.length > 0 || loading)

@@ -1,4 +1,5 @@
 #include "VideoSave.h"
+#include <exception>
 
 #include "core/Parallel.h"
 #include "core/StreamRelay.h"
@@ -111,7 +112,8 @@ struct Segment {
 // One media playlist: its segments, keys and init sections downloaded, and
 // a copy pointing at them written as `name`.
 void saveMedia(const QUrl &url, const Headers &headers, const QString &folder, const QString &prefix, const QString &name,
-               qint64 &done, qint64 &total, const std::function<void(qint64, qint64)> &progress) {
+               qint64 &done, qint64 &total, const std::function<void(qint64, qint64)> &progress,
+               const SizeCheck &check, qint64 &bytes) {
     const auto response = fetch(url, headers, {}, 16 * 1024 * 1024);
     // Parts are relative to where the playlist ended up after redirects.
     const QUrl base = response.finalUrl.isValid() ? response.finalUrl : url;
@@ -172,6 +174,7 @@ void saveMedia(const QUrl &url, const Headers &headers, const QString &folder, c
     if (segments.isEmpty())
         throw Error(QStringLiteral("The video's playlist lists no parts."));
     total += segments.size();
+    const auto before = bytes;
     for (int start = 0; start < segments.size(); start += kBatch) {
         if (CancelScope::cancelled())
             throw Error(QStringLiteral("Cancelled"), 499);
@@ -196,7 +199,13 @@ void saveMedia(const QUrl &url, const Headers &headers, const QString &folder, c
                 throw Error(QStringLiteral("Part %1 of the video could not be downloaded: %2").arg(start + r + 1).arg(results[r].error),
                             results[r].status);
             lines[segments[start + r].line] = *results[r].value;
+            bytes += QFileInfo(folder + QLatin1Char('/') + *results[r].value).size();
             ++done;
+        }
+        if (check) {
+            const auto count = qMin<qsizetype>(start + kBatch, segments.size());
+            const auto estimate = before + (bytes - before) * segments.size() / count;
+            check(bytes, estimate);
         }
         progress(done, total);
     }
@@ -240,7 +249,7 @@ Variant pickVariant(const QString &master, int maxHeight) {
 }
 
 void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
-                  const std::function<void(qint64, qint64)> &progress) {
+                  const std::function<void(qint64, qint64)> &progress, const SizeCheck &check) {
     const auto partPath = path + QStringLiteral(".part");
     QFile part(partPath);
     if (!part.open(QIODevice::ReadWrite | QIODevice::Append))
@@ -263,6 +272,16 @@ void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
     QElapsedTimer reported;
     reported.start();
     QEventLoop loop;
+    std::exception_ptr storageError;
+    auto checkSpace = [&] {
+        if (!check || storageError) return;
+        try {
+            check(have, total);
+        } catch (...) {
+            storageError = std::current_exception();
+            reply->abort();
+        }
+    };
     QObject::connect(reply, &QNetworkReply::metaDataChanged, &loop, [&] {
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (status == 416) {
@@ -277,8 +296,8 @@ void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
             have = 0;
         }
         const auto length = reply->header(QNetworkRequest::ContentLengthHeader).toLongLong();
-        if (length > 0)
-            total = have + length;
+        if (length > 0 && length < (Q_INT64_C(1) << 60)) total = have + length;
+        if (status == 200 || status == 206) checkSpace();
     });
     QObject::connect(reply, &QNetworkReply::readyRead, &loop, [&] {
         const auto data = reply->readAll();
@@ -290,7 +309,8 @@ void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
         have += data.size();
         if (reported.elapsed() > 500) {
             reported.restart();
-            progress(have, total);
+            checkSpace();
+            if (!storageError) progress(have, total);
         }
     });
     QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
@@ -309,6 +329,7 @@ void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
         part.write(reply->readAll());
     delete reply;
     part.close();
+    if (storageError) std::rethrow_exception(storageError);
     if (CancelScope::cancelled())
         throw Error(QStringLiteral("Cancelled"), 499);
     if (!failure.isEmpty())
@@ -324,11 +345,12 @@ void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
     QFile::remove(path);
     if (!QFile::rename(partPath, path))
         throw Error(QStringLiteral("Could not write to the downloads folder."));
+    if (check) check(QFileInfo(path).size(), QFileInfo(path).size());
     progress(QFileInfo(path).size(), QFileInfo(path).size());
 }
 
 Saved save(const QUrl &url, const Headers &headers, const QString &folder,
-           const std::function<void(qint64, qint64)> &progress) {
+           const std::function<void(qint64, qint64)> &progress, const SizeCheck &check) {
     QDir().mkpath(folder);
     bool hls = url.path().endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive);
     QString master;
@@ -355,7 +377,7 @@ Saved save(const QUrl &url, const Headers &headers, const QString &folder,
                  .contains(suffix))
             suffix = QStringLiteral("mp4");
         const auto name = QStringLiteral("video.") + suffix;
-        streamToFile(url, headers, folder + QLatin1Char('/') + name, progress);
+        streamToFile(url, headers, folder + QLatin1Char('/') + name, progress, check);
         return {name, false};
     }
     QUrl base = url;
@@ -365,9 +387,9 @@ Saved save(const QUrl &url, const Headers &headers, const QString &folder,
         if (response.finalUrl.isValid())
             base = response.finalUrl;
     }
-    qint64 done = 0, total = 0;
+    qint64 done = 0, total = 0, bytes = 0;
     if (!master.contains(QLatin1String("#EXT-X-STREAM-INF"))) {
-        saveMedia(url, headers, folder, QStringLiteral("v"), QStringLiteral("video.m3u8"), done, total, progress);
+        saveMedia(url, headers, folder, QStringLiteral("v"), QStringLiteral("video.m3u8"), done, total, progress, check, bytes);
         return {QStringLiteral("video.m3u8"), true};
     }
     const auto variant = pickVariant(master);
@@ -384,10 +406,10 @@ Saved save(const QUrl &url, const Headers &headers, const QString &folder,
             if (audioUri.isEmpty() || a.value(QStringLiteral("DEFAULT")) == QLatin1String("YES"))
                 audioUri = a.value(QStringLiteral("URI"));
         }
-    saveMedia(base.resolved(QUrl(variant.uri)), headers, folder, QStringLiteral("v"), QStringLiteral("v.m3u8"), done, total, progress);
+    saveMedia(base.resolved(QUrl(variant.uri)), headers, folder, QStringLiteral("v"), QStringLiteral("v.m3u8"), done, total, progress, check, bytes);
     QString out = QStringLiteral("#EXTM3U\n");
     if (!audioUri.isEmpty()) {
-        saveMedia(base.resolved(QUrl(audioUri)), headers, folder, QStringLiteral("a"), QStringLiteral("a.m3u8"), done, total, progress);
+        saveMedia(base.resolved(QUrl(audioUri)), headers, folder, QStringLiteral("a"), QStringLiteral("a.m3u8"), done, total, progress, check, bytes);
         out += QStringLiteral("#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",NAME=\"audio\",DEFAULT=YES,AUTOSELECT=YES,URI=\"a.m3u8\"\n"
                               "#EXT-X-STREAM-INF:BANDWIDTH=1,AUDIO=\"a\"\nv.m3u8\n");
     } else {

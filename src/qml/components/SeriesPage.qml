@@ -1244,6 +1244,8 @@ Item {
                         height: line.lineHeight
                         onImplicitHeightChanged: line.measure()
                         unit: modelData.unit
+                        thumbnail: page.media === "comic" && App.settings.chapterThumbnails && unit.thumbnail
+                                   ? App.image(unit.thumbnail, page.coverReferer) : ""
                         progress: page.progress[modelData.unit.key] || null
                         download: page.downloads[modelData.unit.key] || null
                         canDownload: !page.local && !page.onlineOnly

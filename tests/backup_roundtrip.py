@@ -55,12 +55,35 @@ def check(app, folder, size, version):
     run(app, profile, "import", invalid, expect_failure=True)
     run(app, profile, "preview", original, entries=size)
     started = time.monotonic()
+    # Full restore upgrades legacy snapshots before merge is tested.
     run(app, profile, "import", original)
     run(app, profile, "export", result)
     assert contents(result) == expected
     run(app, profile, "import", result)
     run(app, profile, "export", result)
     assert contents(result) == expected
+    if size == 1000:
+        stale = folder / "stale.db"
+        stale.write_bytes(result.read_bytes())
+        with closing(sqlite3.connect(result)) as db, db:
+            db.execute("DELETE FROM library WHERE series_id='0'")
+            db.execute("INSERT INTO library_removed VALUES ('0', 200)")
+            db.execute("UPDATE progress SET percent=.7, updated_at=200 WHERE series_id='1'")
+            db.execute("INSERT INTO series_settings VALUES ('1', ?, 200)", ('{"pageMarks":[{"note":"Latest"}]}',))
+        with closing(sqlite3.connect(stale)) as db, db:
+            db.execute("UPDATE progress SET percent=.9, updated_at=300 WHERE series_id='2'")
+            db.execute("INSERT INTO series_settings VALUES ('1', ?, 100)", ('{"pageMarks":[{"note":"Old"}]}',))
+            db.execute("INSERT INTO prefs VALUES ('test.device', ?)", ('{"v":"foreign"}',))
+        run(app, profile, "import", result)
+        run(app, profile, "merge", stale)
+        run(app, profile, "merge", stale)
+        run(app, profile, "export", result)
+        with closing(sqlite3.connect(result)) as db:
+            assert not db.execute("SELECT 1 FROM library WHERE series_id='0'").fetchone()
+            assert not db.execute("SELECT 1 FROM prefs WHERE key='test.device'").fetchone()
+            assert db.execute("SELECT percent FROM progress WHERE series_id='1'").fetchone() == (.7,)
+            assert db.execute("SELECT percent FROM progress WHERE series_id='2'").fetchone() == (.9,)
+            assert "Latest" in db.execute("SELECT value FROM series_settings WHERE series_id='1'").fetchone()[0]
     print(f"{size:,} entries, two restores and exports in {time.monotonic() - started:.2f}s", flush=True)
 
 

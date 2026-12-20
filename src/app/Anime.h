@@ -95,6 +95,7 @@ public:
     // sourceUrl, title, cover, description, genres, status, extra:
     // {background, author, seasons}}, episodes: [{key, number, title, url,
     // released, filler, overview, image}], seasons: [items as browse()]}
+    Q_INVOKABLE sc::Task *sourceRelated(const QString &url, const QVariantMap &summary);
     Q_INVOKABLE sc::Task *sourceAnime(const QString &url, const QVariantMap &summary = {});
     // "Watch from": an AniList anime on the installed sources, under any
     // of its names, content language first: {matches: [{source,

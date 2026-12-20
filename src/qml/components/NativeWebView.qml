@@ -24,7 +24,7 @@ Item {
     // The user agent the extension met the check with, so the clearance
     // works for it.
     onStartUrlChanged: {
-        if (check) browser.userAgent = App.siteAgent(startUrl)
+        if (check && startUrl !== "https://www.novellist.co/sign-in") browser.userAgent = App.siteAgent(startUrl)
         browser.load(startUrl)
     }
 

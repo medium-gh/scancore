@@ -9,6 +9,7 @@
 #include "Downloads.h"
 #include "CrashLog.h"
 #include "Library.h"
+#include "Sync.h"
 #include "Live.h"
 #include "Extensions.h"
 #include "Notifications.h"
@@ -213,6 +214,7 @@ const QVariantMap kDefaults{
     {"notifyUpdates", true},
     {"notifyDigest", false},
     {"showNsfwSources", false},
+    {"chapterThumbnails", false},
     {"localFolders", QVariantList()},
     {"comicDownloadFolder", QString()},
     {"animeDownloadFolder", QString()},
@@ -917,7 +919,8 @@ void App::finishSiteCheck(const QString &url) {
     QPointer<App> self(this);
     runInBackground([self, url] {
         try {
-            ext::ExtensionSource::shareCookies(url);
+            if (url != QLatin1String("https://www.novellist.co/sign-in"))
+                ext::ExtensionSource::shareCookies(url);
         } catch (const Error &) {
             // The extension asks again if it still needs the check.
         }
@@ -1349,8 +1352,8 @@ Task *App::exportBackup(const QUrl &file) {
     });
 }
 
-Task *App::importBackup(const QUrl &file, bool previewOnly) {
-    return Task::run([file, previewOnly]() -> QVariant {
+Task *App::importBackup(const QUrl &file, bool previewOnly, bool merge) {
+    return Task::run([file, previewOnly, merge]() -> QVariant {
         const auto path = file.scheme() == "content" ? file.toString() : file.toLocalFile();
         QFile in(path);
         if (!in.open(QIODevice::ReadOnly) || in.read(16) != QByteArray("SQLite format 3\0", 16))
@@ -1365,6 +1368,12 @@ Task *App::importBackup(const QUrl &file, bool previewOnly) {
         const auto info = validateBackup(snapshot);
         if (previewOnly)
             return info;
+        if (merge) {
+            if (QFile::exists(pending)) throw Error(tr("Restart to finish the pending restore first."));
+            const int changes = Sync::mergeBackup(snapshot);
+            QMetaObject::invokeMethod(Library::instance(), [] { Library::instance()->notifyChanged(); }, Qt::QueuedConnection);
+            return tr("Library merged. %1 changes.").arg(changes);
+        }
         copyBackup(snapshot, pending);
         return QStringLiteral("Restart SCANCORE to finish restoring the backup.");
     });

@@ -16,17 +16,26 @@ namespace sc::video {
 // Segments and partial files already there are kept, so a download that
 // stopped goes on where it was. Blocking; runs on a worker, observes the
 // caller's cancel flag. `progress(done, total)` reports segments or bytes.
+// Bytes already present, estimated final bytes. Unknown lengths use zero.
+using SizeCheck = std::function<void(qint64, qint64)>;
+inline qint64 requiredBytes(qint64 have, qint64 estimate, bool merge) {
+    constexpr qint64 reserve = 8 * 1024 * 1024;
+    constexpr qint64 limit = (Q_INT64_C(1) << 60);
+    const auto size = qBound<qint64>(0, qMax(have, estimate), limit);
+    return size - qBound<qint64>(0, have, size) + (merge ? size + size / 50 : 0) + reserve;
+}
+
 struct Saved {
     QString file;
     bool hls = false;
 };
 Saved save(const QUrl &url, const Headers &headers, const QString &folder,
-           const std::function<void(qint64 done, qint64 total)> &progress);
+           const std::function<void(qint64 done, qint64 total)> &progress, const SizeCheck &check = {});
 
 // One file from `url` into `path`, written as it arrives (`path`.part until
 // complete), resuming a partial one with a Range request.
 void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
-                  const std::function<void(qint64 done, qint64 total)> &progress);
+                  const std::function<void(qint64 done, qint64 total)> &progress, const SizeCheck &check = {});
 
 QString ffmpeg();
 QString episodeName(QString title, QString episode);

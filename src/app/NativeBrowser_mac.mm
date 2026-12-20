@@ -243,15 +243,16 @@ QString nativeBrowserVersion() { return {}; }
         self.owner->owner->backendFinished(false);
 }
 
-// Pop-ups stay shut, as they did in Qt WebEngine's view.
+// Open sign-in links in this same session.
 - (WKWebView *)webView:(WKWebView *)webView
     createWebViewWithConfiguration:(WKWebViewConfiguration *)configuration
                forNavigationAction:(WKNavigationAction *)action
                     windowFeatures:(WKWindowFeatures *)features {
-    Q_UNUSED(webView)
     Q_UNUSED(configuration)
-    Q_UNUSED(action)
     Q_UNUSED(features)
+    if (self.owner && self.owner->owner && self.owner->owner->home() == QUrl(QStringLiteral("https://www.novellist.co/sign-in"))
+        && [action.request.URL.scheme isEqualToString:@"https"])
+        [webView loadRequest:action.request];
     return nil;
 }
 

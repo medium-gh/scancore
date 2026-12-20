@@ -116,6 +116,7 @@ public final class BrowserCheck extends Activity {
         // A site's check (not a sign-in): the view stays on that site. Ads
         // that send the page elsewhere on a tap, open pop-ups or pop-unders
         // are refused, and requests to ad networks never leave.
+        final boolean novelList = "https://www.novellist.co/sign-in".equals(url);
         final boolean lockSite = userAgent != null && !userAgent.isEmpty();
         final String home = site(Uri.parse(url).getHost());
         settings.setSupportMultipleWindows(lockSite);
@@ -129,6 +130,8 @@ public final class BrowserCheck extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if (novelList && request.isForMainFrame())
+                    return !"https".equals(request.getUrl().getScheme());
                 if (!lockSite || !request.isForMainFrame()) return false;
                 Uri target = request.getUrl();
                 String scheme = target.getScheme();
@@ -153,6 +156,11 @@ public final class BrowserCheck extends Activity {
                 if (isFinishing() || isDestroyed()) return;
                 String now = clearance(cookies, url);
                 String address = web.getUrl();
+                if (novelList) {
+                    // Only Done or Back reports the original site's cookies.
+                    // Provider redirects and preliminary checks are not completion.
+                    return;
+                }
                 if (address != null && address.contains("access_token=")) {
                     handedBack = address;
                     finish();

@@ -5,6 +5,7 @@ import Scancore
 // One chapter or episode in a details list.
 AbstractButton {
     id: row
+    property string thumbnail: ""
     property var unit: ({})
     property var progress: null        // {percent, completed}
     property var download: null        // {status, done, total}
@@ -73,9 +74,22 @@ AbstractButton {
             }
         }
 
+        Image {
+            id: thumb
+            visible: !!row.thumbnail && !row.cell && !row.selecting && row.width >= 320
+            x: Theme.gutter
+            anchors.verticalCenter: parent.verticalCenter
+            width: 46
+            height: Math.min(42, parent.height - 6)
+            asynchronous: true
+            sourceSize.width: 120
+            source: visible ? row.thumbnail : ""
+            fillMode: Image.PreserveAspectCrop
+            clip: true
+        }
         Column {
             id: info
-            x: (row.cell ? 12 : Theme.gutter) + (row.selecting ? 32 : 0)
+            x: (row.cell ? 12 : Theme.gutter) + (row.selecting ? 32 : thumb.visible ? 56 : 0)
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - x - (row.cell ? 8 : Theme.gutter) - trailing.width - (trailing.width > 0 ? 12 : 0)
             spacing: 3

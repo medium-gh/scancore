@@ -89,7 +89,7 @@ void NativeBrowser::readCookies() {
     if (!m_backend || !m_url.isValid() || !m_url.scheme().startsWith(QLatin1String("http")))
         return;
     const QPointer<NativeBrowser> self = this;
-    const auto url = m_url;
+    const auto url = m_home == QUrl(QStringLiteral("https://www.novellist.co/sign-in")) ? m_home : m_url;
     m_backend->cookies(url, [self, url](const QList<QNetworkCookie> &cookies) {
         if (self)
             noteBrowserCookies(url, cookies, true);
@@ -137,6 +137,8 @@ void NativeBrowser::backendMessage(const QString &text) { emit message(text); }
 void NativeBrowser::backendWindow() { emit windowChanged(); }
 
 bool NativeBrowser::allowNavigation(const QUrl &url) const {
+    if (m_siteCheck && !m_options.hidden && m_home == QUrl(QStringLiteral("https://www.novellist.co/sign-in")))
+        return url.scheme() == QLatin1String("https");
     // A check stays on its site: an ad that sends the page elsewhere, on a
     // tap or by itself, goes nowhere.
     return !(m_siteCheck || m_options.hidden) || m_home.isEmpty() || !url.scheme().startsWith(QLatin1String("http")) || sameSite(m_home, url);
