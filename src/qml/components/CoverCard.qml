@@ -240,7 +240,7 @@ AbstractButton {
                 anchors.left: cover.left
                 anchors.right: cover.right
                 anchors.bottom: cover.bottom
-                height: Math.min(cover.height, insideTitle.implicitHeight + (card.shownProgress >= 0 ? 30 : 22))
+                height: Math.min(cover.height, insideTitle.implicitHeight + chapterCount.height + (card.shownProgress >= 0 ? 30 : 22))
                 radius: Theme.radiusMd
                 gradient: Gradient {
                     GradientStop { position: 0; color: "transparent" }
@@ -248,12 +248,29 @@ AbstractButton {
                     GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.82) }
                 }
                 Text {
-                    id: insideTitle
+                    id: chapterCount
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.bottom: parent.bottom
                     anchors.margins: 8
                     anchors.bottomMargin: card.shownProgress >= 0 ? 16 : 8
+                    color: "white"
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textXs
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 9
+                    height: text ? implicitHeight + 2 : 0
+                    text: card.titleInside && card.item?.media === "comic" && card.item.availableUnits > 0
+                        && !String(card.item.sourceUrl || "").startsWith("file:")
+                        ? "↓ " + card.item.downloaded + "/" + card.item.availableUnits : ""
+                }
+                Text {
+                    id: insideTitle
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.margins: 8
+                    anchors.bottomMargin: chapterCount.height + (card.shownProgress >= 0 ? 16 : 8)
                     text: card.title
                     textFormat: Text.PlainText
                     color: "white"

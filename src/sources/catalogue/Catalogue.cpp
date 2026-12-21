@@ -2,6 +2,8 @@
 
 #include "core/Database.h"
 #include "core/Http.h"
+#include "core/Html.h"
+#include <QSet>
 #include "core/Parallel.h"
 
 #include <algorithm>
@@ -346,6 +348,117 @@ private:
 // ---------------------------------------------------------------- MyAnimeList
 
 const char *kMalFields = "alternative_titles,media_type,num_chapters,start_date,status,mean,synopsis,main_picture,nsfw";
+
+// Novel Updates publishes translation rankings and Series Finder results as
+// HTML. Use the public series cards only. Chapter links require a separate
+// account and are not reading sources.
+class NovelUpdates final : public Catalogue {
+public:
+    QString key() const override { return QStringLiteral("novelupdates"); }
+    QString label() const override { return QStringLiteral("Novel Updates"); }
+    bool supports(const QString &media) const override { return media == QLatin1String("novel"); }
+
+    QList<Shelf> shelves(const QString &, bool mature) override {
+        const QStringList keys{"trending", "popular", "updated"};
+        QList<std::function<ListPage()>> jobs;
+        for (const auto &name : keys)
+            jobs.append([name, mature] { return fetch(name, 1, mature, {}); });
+        const auto results = parallel(jobs);
+        QList<Shelf> shelves;
+        QString error;
+        int status = 0;
+        for (int i = 0; i < results.size(); ++i) {
+            const auto &r = results[i];
+            if (!r.ok()) {
+                error = r.error;
+                status = r.status;
+            } else if (!r.value->entries.isEmpty()) {
+                shelves.append({keys[i], r.value->entries, r.value->hasNext});
+            }
+        }
+        if (shelves.isEmpty() && !error.isEmpty())
+            throw Error(error, status);
+        return shelves;
+    }
+
+    ListPage list(const QString &media, const QString &name, int page, bool mature, const QString &period) override {
+        if (name != "trending" && name != "popular" && name != "updated")
+            return Catalogue::list(media, name, page, mature, period);
+        return fetch(name, page, mature, {});
+    }
+
+    QList<Entry> search(const QString &, const QString &query, bool mature, const QVariantMap &) override {
+        return fetch(QStringLiteral("search"), 1, mature, query.simplified().left(100)).entries;
+    }
+
+private:
+    static ListPage fetch(const QString &name, int page, bool mature, const QString &search) {
+        const bool finder = name == "updated" || name == "search";
+        QUrl url(finder ? QStringLiteral("https://www.novelupdates.com/series-finder/")
+                        : QStringLiteral("https://www.novelupdates.com/series-ranking/"));
+        QUrlQuery params;
+        if (finder) {
+            params.addQueryItem("sf", "1");
+            if (!search.isEmpty())
+                params.addQueryItem("sh", QString::fromLatin1(QUrl::toPercentEncoding(search)));
+            params.addQueryItem("sort", name == "updated" ? "sdate" : "sread");
+            params.addQueryItem("order", "desc");
+        } else {
+            params.addQueryItem("rank", name == "trending" ? "week" : "popular");
+        }
+        if (page > 1)
+            params.addQueryItem("pg", QString::number(page));
+        url.setQuery(params);
+        const auto response = Http::get(url, {{"Accept", "text/html"}, {"User-Agent", "SCANCORE (+https://scancore.onl/)"}});
+        if (!response.ok())
+            throw Error(QStringLiteral("Novel Updates is unavailable (%1).").arg(response.status), response.status);
+
+        HtmlDocument doc(response.body);
+        const auto root = doc.root();
+        const auto cards = root.select(QStringLiteral(".search_main_box_nu"));
+        if (cards.isEmpty() && !(name == "search" && root.first(QStringLiteral("input#seriescontains"))))
+            throw Error(QStringLiteral("Novel Updates did not return a series list."));
+        ListPage result;
+        result.hasNext = bool(root.first(QStringLiteral("a.next_page[rel=next]")));
+        QSet<QString> seen;
+        for (const auto &card : cards) {
+            const auto title = card.first(QStringLiteral(".search_title a"));
+            if (!title) continue;
+            const auto series = url.resolved(QUrl(title.attr("href")));
+            if (series.scheme() != "https" || series.host() != url.host() || !series.path().startsWith("/series/"))
+                continue;
+            Entry entry;
+            entry.catalog = QStringLiteral("novelupdates");
+            entry.media = QStringLiteral("novel");
+            entry.type = QStringLiteral("Novel");
+            entry.title = title.textTrim();
+            entry.url = series.toString();
+            entry.id = card.first(QStringLiteral(".search_title [id^=sid]")).attr("id").mid(3);
+            if (entry.id.isEmpty()) entry.id = series.path().section('/', 2, 2);
+            if (entry.id.isEmpty() || entry.title.isEmpty() || seen.contains(entry.id)) continue;
+            const auto genres = card.select(QStringLiteral(".search_genre a"));
+            // No per-title age rating. Require genre information in safe mode.
+            entry.adult = genres.isEmpty();
+            for (const auto &genre : genres) {
+                const auto tag = genre.textTrim().toLower();
+                if (tag == "adult" || tag == "mature" || tag == "smut" || tag == "ecchi" || tag == "hentai")
+                    entry.adult = true;
+            }
+            if (!mature && entry.adult) continue;
+            seen.insert(entry.id);
+            entry.titles.append(entry.title);
+            const auto image = card.first(QStringLiteral(".search_img_nu img")).attr("src");
+            const auto cover = url.resolved(QUrl(image));
+            if (!image.isEmpty() && cover.scheme() == "https" &&
+                (cover.host() == "novelupdates.com" || cover.host().endsWith(".novelupdates.com")))
+                entry.cover = cover.toString();
+            const auto ratings = card.first(QStringLiteral(".search_ratings")).textTrim();
+            entry.rating = ratings.section('(', 1, 1).section(')', 0, 0).trimmed();
+            result.entries.append(entry);
+        }
+        return result;
+    }
+};
 
 bool malNovel(const QString &type) { return type == QLatin1String("novel") || type == QLatin1String("light_novel"); }
 
@@ -710,6 +823,9 @@ std::shared_ptr<Catalogue> byKey(const QString &key) {
     static const auto comick = std::make_shared<Comick>();
     static const auto anilistCatalogue = std::make_shared<AniList>();
     static const auto mal = std::make_shared<Mal>();
+    static const auto novelUpdates = std::make_shared<NovelUpdates>();
+    if (key == QLatin1String("novelupdates"))
+        return novelUpdates;
     if (key == QLatin1String("comick"))
         return comick;
     if (key == QLatin1String("anilist"))

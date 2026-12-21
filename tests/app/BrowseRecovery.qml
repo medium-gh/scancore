@@ -16,19 +16,28 @@ Item {
             property bool ok: false
             property int status: 0
             property var partial: null
+            property var result: null
             property string error: ""
             property string verifyUrl: ""
             signal finished(var result)
             function cancel() { loading = false }
             function succeed(title) {
+                result = {items: [{id: title, title: title}], hasNextPage: false}
                 loading = false
                 ok = true
-                finished({items: [{id: title, title: title}], hasNextPage: false})
+                finished(result)
             }
         }
     }
     QtObject {
         id: fixture
+        property var requests: ({})
+        function latest(limit, refresh, scope, listing) {
+            const task = request.createObject(test)
+            requests[listing] = { scope, task }
+            return task
+        }
+        function discover(refresh, scope, listing, limit) { return latest(limit, refresh, scope, listing) }
         function sources() {
             return [{key: "cloudstream:test", label: "Test", enabled: true, canBrowse: true},
                     {key: "cloudstream:working", label: "Working source", enabled: true, canBrowse: true},
@@ -36,6 +45,12 @@ Item {
         }
         function filters(key) { return request.createObject(test) }
         function browse(key, listing, next, query, filters) { return request.createObject(test) }
+    }
+    SourceShelves {
+        id: listings
+        media: "comic"
+        scope: "all"
+        service: fixture
     }
     SourcePage {
         id: page
@@ -64,7 +79,34 @@ Item {
         old.succeed("late")
         page.task.succeed("new")
         test.check(!old.loading && page.items.length === 1 && page.items[0]?.id === "new", "late response")
-        console.warn("BROWSE RECOVERY", failures.length ? failures.join(", ") : "passed")
-        Qt.exit(failures.length ? 1 : 0)
+        listingChecks.start()
     })
+    Timer {
+        id: listingChecks
+        interval: 100
+        repeat: true
+        property int phase: 0
+        onTriggered: {
+            const popular = listings.children.find(c => c.objectName === "popularSources")
+            const latest = listings.children.find(c => c.objectName === "latestSources")
+            if (!phase++) {
+                test.check(fixture.requests.latest.scope === "all", "global listing")
+                fixture.requests.latest.task.succeed("Latest")
+                test.check(latest.items[0]?.title === "Latest" && popular.loading, "independent shelves")
+                const slow = fixture.requests.popular.task
+                listings.media = "novel"
+                listings.scope = "pick:a,b"
+                test.check(!slow.loading && !latest.items.length, "old scope was not cleared")
+                return
+            }
+            test.check(fixture.requests.popular.scope === "pick:a,b", "novel selection")
+            fixture.requests.popular.task.succeed("Novel")
+            fixture.requests.latest.task.succeed("Novel")
+            test.check(popular.items.length === 1 && !latest.visible, "duplicate listing")
+            listings.active = false
+            test.check(!listings.hasContent && !popular.items.length, "catalogue mode")
+            console.warn("BROWSE RECOVERY", test.failures.length ? test.failures.join(", ") : "passed")
+            Qt.exit(test.failures.length ? 1 : 0)
+        }
+    }
 }

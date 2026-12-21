@@ -49,8 +49,6 @@ Item {
     readonly property var found: browsingSource ? ({ comics: browseItems, providers: [] })
         : !searchTask ? null : searchTask.ok ? searchTask.result : searchTask.loading ? (searchTask.partial || null) : null
     readonly property int stillSearching: found && searchTask && searchTask.loading ? (found.pending || 0) : 0
-    property int latestLimit: 36
-    property var latestTask: Comics.latest(latestLimit)
     property var historyTask: Library.continueItems("comic", 16)
     // The shelves of the chosen comic catalogue, when search goes through it.
     // A bool between the setting and the task: every setting change runs
@@ -60,7 +58,11 @@ Item {
     onMatureChanged: {
         if (!mature && searchTask && comick) run(query, pinnedRun)
     }
-    property var feedsTask: catalogueOn ? Comics.catalogFeeds(mature) : null
+    readonly property bool sourceMode: mode === "global" || mode === "picked"
+    readonly property string catalogueKey: App.settings.catalogComic || "comick"
+    property int retryFeeds: 0
+    property var feedsTask: useCatalog && catalogueKey ? Comics.catalogFeeds(mature, retryFeeds > 0) : null
+    onCatalogueKeyChanged: if (useCatalog && query) Qt.callLater(() => page.run(query))
     readonly property var feeds: feedsTask && feedsTask.ok ? feedsTask.result : ({ shelves: [] })
     // The catalogue's name, for messages.
     readonly property string catalogLabel: viaComick ? qsTr("Comick")
@@ -83,11 +85,15 @@ Item {
     Timer {
         id: refreshHistory
         interval: 500
-        onTriggered: { page.historyTask = Library.continueItems("comic", 16); page.forYouTask = Comics.forYou("comic") }
+        onTriggered: { page.historyTask = Library.continueItems("comic", 16); page.refreshForYou++ }
     }
     // For you (Comics.forYou): from what was read lately; kept as it was
     // while a new one loads.
-    property var forYouTask: Comics.forYou("comic")
+    property int refreshForYou: 0
+    readonly property var forYouTask: {
+        App.dependOn(refreshForYou)
+        return useCatalog ? Comics.forYou("comic") : null
+    }
     property var forYou: []
     Connections {
         target: page.forYouTask
@@ -95,7 +101,7 @@ Item {
     }
     Connections {
         target: Comics
-        function onForYouChanged() { page.forYouTask = Comics.forYou("comic") }
+        function onForYouChanged() { page.refreshForYou++ }
     }
     // Files on this device are listed without a search.
     // "All sources" searches the chosen comic catalogue, then finds the pick
@@ -103,12 +109,9 @@ Item {
     readonly property bool useCatalog: mode === "catalogue"
     // The catalogue could not be reached, so the sources were searched instead.
     property bool catalogFailed: false
-    // Comick's own search filters (CatalogueFilters), kept between visits;
-    // with some set, an empty search box browses by them. They are there on
-    // All sources whatever the catalogue: with AniList, MyAnimeList or none
-    // chosen, a filtered search goes through Comick's (the button was
-    // missing then).
-    readonly property bool comick: mode === "catalogue" || (mode === "global" && !catalogueOn)
+    // Keep the filter shortcut when Catalogue falls back to All because
+    // no catalogue is configured. Explicit Global and Selected stay on sources.
+    readonly property bool comick: useCatalog || (mode === "global" && !catalogueOn && App.settings.comicSearch !== "global")
     readonly property var catalogFilters: comick ? filterSheet.normal(App.settings.comickFilters) : ({})
     readonly property int filterCount: comick ? filterSheet.count(catalogFilters) : 0
     readonly property bool filtering: filterCount > 0
@@ -632,7 +635,7 @@ Item {
                     label: qsTr("For you")
                     Shelf {
                         title: qsTr("For you")
-                        items: page.forYou
+                        items: page.useCatalog ? page.forYou : []
                         subtitleFor: (it) => it.because ? qsTr("Like %1").arg(it.because) : ""
                         onOpened: (it, cover) => readFrom.start(it)
                     }
@@ -641,15 +644,15 @@ Item {
                 // While the catalogue loads (or fails), one shelf shows that.
                 Shelf {
                     width: parent.width
-                    visible: page.catalogueOn && !(page.feedsTask && page.feedsTask.ok)
+                    visible: page.useCatalog && !page.feeds.shelves.length
                     title: qsTr("Trending this week")
                     items: []
                     loading: page.feedsTask ? page.feedsTask.loading : false
-                    error: page.feedsTask && !page.feedsTask.loading ? page.feedsTask.error : ""
-                    onRetry: page.feedsTask = Qt.binding(() => page.catalogueOn ? Comics.catalogFeeds(page.mature) : null)
+                    error: !loading && page.feedsTask ? page.feedsTask.error || qsTr("No titles returned by %1.").arg(page.catalogLabel) : ""
+                    onRetry: page.retryFeeds++
                 }
                 Repeater {
-                    model: page.catalogueOn ? page.feeds.shelves : []
+                    model: page.useCatalog ? page.feeds.shelves : []
                     PageSection {
                         id: feed
                         required property var modelData
@@ -673,38 +676,12 @@ Item {
                 PageSection {
                     arranger: idleLayout
                     key: "latest"
-                    label: qsTr("Latest chapters")
-                  Column {
-                    width: parent.width
-                    spacing: 16
-                    Text {
-                        x: Theme.gutter
-                        text: qsTr("Latest chapters")
-                        color: Theme.text
-                        font.family: Theme.fontDisplay
-                        font.pixelSize: Theme.textXl
-                        font.weight: Font.DemiBold
+                    label: qsTr("Source listings")
+                    SourceShelves {
+                        media: "comic"
+                        scope: page.source
+                        active: page.sourceMode && !page.searching
                     }
-                    CoverGrid {
-                        items: page.latestTask && page.latestTask.ok ? page.latestTask.result.updates : []
-                        subtitleFor: (it) => (it.chapterTitle || "") + (it.publishedAt ? " · " + App.relativeTime(it.publishedAt) : "")
-                        onOpened: (it, cover) => Router.openSeries(it, cover)
-                    }
-                    StateView {
-                        width: parent.width
-                        task: page.latestTask
-                        onRetry: page.latestTask = Comics.latest(page.latestLimit)
-                    }
-                    ScButton {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        visible: page.latestTask && page.latestTask.ok && page.latestLimit < 360
-                        text: qsTr("Show more")
-                        onClicked: {
-                            page.latestLimit += 36
-                            page.latestTask = Comics.latest(page.latestLimit)
-                        }
-                    }
-                  }
                 }
             }
         }

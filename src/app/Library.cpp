@@ -722,9 +722,15 @@ const QString kBriefSelect = QStringLiteral(R"(
            l.category, l.favourite, l.added_at AS addedAt, l.new_units AS newUnits,
            p.unit_key AS unitKey, p.unit_title AS unitTitle, p.unit_number AS unitNumber,
            p.percent, p.completed, p.updated_at AS progressAt,
-           (SELECT COUNT(*) FROM units u WHERE u.series_id = s.id
-                AND NOT EXISTS (SELECT 1 FROM progress q WHERE q.series_id = u.series_id AND q.unit_key = u.unit_key AND q.completed)) AS unread,
-           (SELECT COUNT(*) FROM downloads d WHERE d.series_id = s.id AND d.status = 'done') AS downloaded
+           (SELECT COUNT(*) FROM units u WHERE u.series_id = s.id AND u.removed = 0
+                AND NOT EXISTS (SELECT 1 FROM progress q WHERE q.series_id = u.series_id AND q.unit_key = u.unit_key AND q.completed)) AS unread
+)");
+
+const QString kLibraryCounts = QStringLiteral(R"(
+         , (SELECT COUNT(*) FROM units u WHERE u.series_id = s.id AND u.removed = 0) AS availableUnits,
+           (SELECT COUNT(*) FROM downloads d WHERE d.series_id = s.id AND d.status = 'done'
+             AND (s.media <> 'comic' OR EXISTS (SELECT 1 FROM units u WHERE u.series_id = d.series_id
+                  AND u.unit_key = d.unit_key AND u.removed = 0))) AS downloaded
 )");
 
 Task *Library::animeCardStatus() {
@@ -756,7 +762,7 @@ Task *Library::animeCardStatus() {
 Task *Library::entries(const QString &media, bool brief) {
     return Task::run([media, brief]() -> QVariant {
         const bool compact = brief && profiles::maturity() == profiles::All;
-        const auto rows = Database::query((compact ? kBriefSelect : kEntrySelect) + QStringLiteral(R"(
+        const auto rows = Database::query((compact ? kBriefSelect : kEntrySelect) + kLibraryCounts + QStringLiteral(R"(
             FROM library l JOIN series s ON s.id = l.series_id
             LEFT JOIN progress p ON p.series_id = s.id AND p.updated_at =
                 (SELECT MAX(updated_at) FROM progress WHERE series_id = s.id)
@@ -775,6 +781,48 @@ Task *Library::entries(const QString &media, bool brief) {
 }
 
 namespace {
+
+// Only project the resume target into Continue Reading. Leave History and
+// saved progress alone. With no cached anchor (e.g. after a sync), we don't
+// know the reader is caught up, so keep the card until a source refresh.
+bool advanceComic(QVariantMap &entry) {
+    const auto id = entry.value("id").toString();
+    const auto last = entry.value("unitKey").toString();
+    const auto rows = Database::query(QStringLiteral(R"(
+        SELECT u.unit_key, u.number, u.title, u.url, u.scanlator, p.position, p.percent
+        FROM units a JOIN units u ON u.series_id = a.series_id AND u.idx >= a.idx
+        LEFT JOIN progress p ON p.series_id = u.series_id AND p.unit_key = u.unit_key
+        WHERE a.series_id = ? AND a.unit_key = ?
+          AND (u.idx = a.idx OR (u.removed = 0 AND COALESCE(p.completed, 0) = 0))
+        ORDER BY u.idx
+    )"), {id, last});
+    if (rows.isEmpty()) return true;
+    if (rows.size() == 1) return false;
+    const auto settings = Library::instance()->seriesSettings(id);
+    const auto hidden = settings.value("hiddenScanlators").toStringList();
+    const auto selected = settings.value("scanlator").toString();
+    const auto anchor = rows.first().toMap();
+    bool numbered = false;
+    const auto number = anchor.value("number").toString().toDouble(&numbered);
+    for (qsizetype i = 1; i < rows.size(); ++i) {
+        const auto row = rows.at(i).toMap();
+        const auto group = row.value("scanlator").toString();
+        if ((!selected.isEmpty() && selected != group) || hidden.contains(group)) continue;
+        bool numeric = false;
+        const auto candidate = row.value("number").toString().toDouble(&numeric);
+        if (numbered && numeric && number == candidate && group != anchor.value("scanlator").toString()) continue;
+        entry.insert("unitKey", row.value("unit_key"));
+        entry.insert("unitTitle", row.value("title"));
+        entry.insert("unitNumber", row.value("number"));
+        entry.insert("unitUrl", row.value("url"));
+        entry.insert("position", parse(row.value("position")));
+        entry.insert("percent", row.value("percent").toDouble());
+        entry.insert("completed", false);
+        entry.insert("resumeUnit", row.value("unit_key"));
+        return true;
+    }
+    return false;
+}
 
 // Each series once, at its latest progress. Imports, syncs and "mark as
 // read" save many chapters or episodes at the same moment: then the furthest
@@ -824,7 +872,7 @@ Task *Library::continueItems(const QString &media, int limit) {
         for (int offset = 0; out.size() < wanted && offset < page * 20; offset += page) {
             const auto rows = historyRows(media, page, offset);
             for (const auto &value : rows) {
-                const auto entry = value.toMap();
+                auto entry = value.toMap();
                 const auto key = entry.value(QStringLiteral("media")).toString() + QLatin1Char(':') +
                                  titleKey(entry.value(QStringLiteral("title")).toString());
                 if (seen.contains(key))
@@ -836,6 +884,8 @@ Task *Library::continueItems(const QString &media, int limit) {
                 const auto category = entry.value(QStringLiteral("category")).toString();
                 if (category == QLatin1String("planned") || category == QLatin1String("paused") ||
                     category == QLatin1String("dropped") || category == QLatin1String("completed"))
+                    continue;
+                if (entry.value("media") == "comic" && entry.value("completed").toBool() && !advanceComic(entry))
                     continue;
                 // A film or a first episode tried for under two minutes: a
                 // look, not something being watched. Where it stopped is kept.

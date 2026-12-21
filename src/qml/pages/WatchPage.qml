@@ -80,7 +80,21 @@ Rectangle {
     // Desktop chrome auto-hide. Docked chrome only hides in full screen, as
     // hiding it resizes the video.
     property bool idle: false
-    readonly property bool chromeShown: !player.item || unsupported || (nativeStream && !currentUrl) || (docked ? !fullScreen || !idle : !idle)
+    readonly property bool canLock: phone && !App.tv && nativeStream && !casting && !!currentUrl
+        && !unsupported && !playError && !ended
+    property bool controlsLocked: false
+    onCanLockChanged: if (!canLock) controlsLocked = false
+    onControlsLockedChanged: {
+        if (controlsLocked) {
+            idleTimer.stop()
+            unlockHint.restart()
+        } else {
+            unlockHint.stop()
+            wake()
+        }
+    }
+    readonly property bool chromeShown: !controlsLocked && (!player.item || unsupported || (nativeStream && !currentUrl)
+        || (docked ? !fullScreen || !idle : !idle))
     // Shown long enough to be meant: a tap that brings the controls back
     // must not also press the one under the finger (the player closed when
     // a hidden back button was pressed).
@@ -902,6 +916,7 @@ Rectangle {
     // turn to portrait, so Back only ever tried to and the player could not
     // be left.
     function handleBack() {
+        if (controlsLocked) { unlockHint.restart(); return true }
         if (panel.back() || comments.visible && (comments.close(), true)) return true
         // The TV's controls: a scrub, a menu, the controls themselves.
         if (tvControls.item && tvControls.item.back()) return true
@@ -1116,15 +1131,16 @@ Rectangle {
         readonly property real cutoutLeft: watch.immersed && watch.StackView.view ? watch.StackView.view.cutoutLeft || 0 : 0
         readonly property real cutoutRight: watch.immersed && watch.StackView.view ? watch.StackView.view.cutoutRight || 0 : 0
         x: -cutoutLeft
-        y: watch.phone ? (watch.landscape ? (strip.visible ? strip.height : 0) : bar.height)
+        y: watch.controlsLocked ? 0 : watch.phone ? (watch.landscape ? (strip.visible ? strip.height : 0) : bar.height)
          : watch.docked ? (watch.chromeShown ? bar.height : edge.visible ? edge.height : 0) : 0
         width: watch.docked ? watch.width - side.width : watch.width + cutoutLeft + cutoutRight
-        height: watch.phone && !watch.landscape ? Math.round(Math.min(watch.width * 9 / 16, watch.height * 0.45))
+        height: watch.phone && !watch.landscape && !watch.controlsLocked ? Math.round(Math.min(watch.width * 9 / 16, watch.height * 0.45))
               : watch.height - y
 
         Loader {
             id: player
             anchors.fill: parent
+            enabled: !watch.controlsLocked
             // A system web view draws above everything in the window, so it
             // steps aside while the comments panel is open.
             visible: !(watch.systemView && (comments.visible || panel.opened))
@@ -1147,6 +1163,8 @@ Rectangle {
                 item.url = Qt.binding(() => watch.currentUrl)
                 item.chromeShown = Qt.binding(() => watch.chromeShown)
                 item.ownControls = Qt.binding(() => !watch.tvChrome)
+                item.canLock = Qt.binding(() => watch.canLock)
+                item.controlsLocked = Qt.binding(() => watch.controlsLocked)
                 item.subtitleLift = Qt.binding(() => tvControls.item ? tvControls.item.coverHeight : 0)
                 item.alternatives = Qt.binding(() => watch.alternatives)
                 item.hasPrev = Qt.binding(() => watch.hasPrev)
@@ -1172,6 +1190,7 @@ Rectangle {
                 function onPreviousRequested() { if (watch.hasPrev) watch.load(watch.index - 1) }
                 function onNextRequested() { watch.nextEpisode() }
                 function onTapped() { watch.toggleChrome() }
+                function onLockRequested() { if (watch.canLock) watch.controlsLocked = true }
             }
         }
         CastOverlay {
@@ -1296,7 +1315,7 @@ Rectangle {
             anchors.bottom: parent.bottom
             anchors.rightMargin: 40
             anchors.bottomMargin: 80
-            visible: (!watch.phone || watch.immersed) && !watch.systemView && watch.showSkip && !watch.tvChrome
+            visible: !watch.controlsLocked && (!watch.phone || watch.immersed) && !watch.systemView && watch.showSkip && !watch.tvChrome
             variant: "primary"
             iconName: "skip-forward"
             text: watch.skipLabel
@@ -1313,7 +1332,7 @@ Rectangle {
             color: "#141416"
             border.width: 1
             border.color: "#2a2a30"
-            visible: (!watch.phone || watch.immersed) && !watch.systemView && watch.nextOffered && !watch.tvChrome
+            visible: !watch.controlsLocked && (!watch.phone || watch.immersed) && !watch.systemView && watch.nextOffered && !watch.tvChrome
             Column {
                 anchors.fill: parent
                 anchors.margins: 16
@@ -1357,7 +1376,7 @@ Rectangle {
         id: bar
         width: parent.width
         height: watch.phone ? 52 : watch.docked ? 64 : 72
-        visible: !watch.tvChrome && (watch.phone ? !watch.landscape : watch.docked ? watch.chromeShown : opacity > 0.01)
+        visible: !watch.controlsLocked && !watch.tvChrome && (watch.phone ? !watch.landscape : watch.docked ? watch.chromeShown : opacity > 0.01)
         opacity: watch.phone || watch.docked || watch.chromeShown ? 1 : 0
         // Fading or just back: looks, takes no clicks (see chromeSettled).
         enabled: watch.phone || watch.docked || watch.chromeSettled
@@ -1676,7 +1695,7 @@ Rectangle {
     // Phone portrait: details, skip/next and the episode list under the player.
     Item {
         id: phonePanel
-        visible: watch.phone && !watch.landscape
+        visible: watch.phone && !watch.landscape && !watch.controlsLocked
         anchors.top: stage.bottom
         anchors.bottom: parent.bottom
         width: parent.width
@@ -1920,7 +1939,7 @@ Rectangle {
         parent: stage
         z: 4
         width: stage.width
-        visible: watch.immersed && !watch.systemView && !watch.tvChrome && opacity > 0.01
+        visible: watch.immersed && !watch.controlsLocked && !watch.systemView && !watch.tvChrome && opacity > 0.01
         opacity: watch.chromeShown ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Motion.normal } }
         enabled: watch.chromeSettled
@@ -1934,6 +1953,34 @@ Rectangle {
         width: watch.width
         visible: watch.immersed && watch.systemView && (watch.chromeShown || watch.showSkip || watch.nextOffered)
         enabled: watch.chromeSettled || watch.showSkip || watch.nextOffered
+    }
+
+    // Cover the entire page, including the phone's side cutouts. The first
+    // tap on a hidden padlock only reveals it, even at the button's position.
+    Timer { id: unlockHint; interval: 2500 }
+    MouseArea {
+        objectName: "playerTouchShield"
+        visible: watch.controlsLocked
+        z: 5
+        x: stage.x
+        width: stage.width
+        height: watch.height
+        preventStealing: true
+        onClicked: unlockHint.restart()
+        onWheel: wheel => wheel.accepted = true
+        IconButton {
+            objectName: "unlockPlayer"
+            visible: unlockHint.running || pressed
+            x: Math.max(stage.cutoutLeft, watch.immersed ? 20 : 0) + 8
+            y: 6
+            diameter: 48
+            iconSize: 22
+            iconName: "lock"
+            iconColor: "white"
+            tip: qsTr("Unlock controls")
+            background: Rectangle { radius: width / 2; color: Qt.rgba(0, 0, 0, 0.55) }
+            onClicked: watch.controlsLocked = false
+        }
     }
 
     Loader {

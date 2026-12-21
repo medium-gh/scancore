@@ -1,5 +1,6 @@
 #include "Novels.h"
 #include "ShelfCache.h"
+#include "SourceFeed.h"
 
 #include "App.h"
 #include "Comics.h"
@@ -65,33 +66,37 @@ QVariantList Novels::sources() const {
     return out;
 }
 
+static QVariant novelBrowse(const QString &key, const QString &listing, int page, const QString &query, const QVariantList &filters, bool refresh) {
+    auto source = Registry::byKey(key);
+    if (!source || !source->canBrowse())
+        throw Error(QStringLiteral("That source cannot be browsed."));
+    if (!source->config().enabled)
+        throw Error(source->config().disabledReason.isEmpty() ? QStringLiteral("That source is switched off.")
+                                                               : source->config().disabledReason);
+    // Popular and latest pages change slowly; a search with filters is
+    // asked afresh.
+    const bool cached = listing != QLatin1String("search");
+    const auto cacheKey = QStringLiteral("browse:Novels:%1:%2:%3").arg(key, listing).arg(page);
+    if (cached)
+        if (auto hit = cachedShelf(cacheKey, refresh))
+            return *hit;
+    const auto result = source->browse(listing, page, query, QJsonArray::fromVariantList(filters));
+    QVariantList items;
+    for (const auto &book : result.items) {
+        auto map = bookMap(book, source->label());
+        map.insert(QStringLiteral("sourceUrl"), book.url);
+        map.insert(QStringLiteral("referer"), source->imageReferer());
+        items.append(map);
+    }
+    const QVariantMap out{{"items", items}, {"hasNextPage", result.hasNextPage}};
+    if (cached && !items.isEmpty())
+        Database::cachePut(cacheKey, QJsonDocument::fromVariant(out).toJson(QJsonDocument::Compact), 900);
+    return out;
+}
+
 Task *Novels::browse(const QString &key, const QString &listing, int page, const QString &query, const QVariantList &filters, bool refresh) {
     return Task::run([key, listing, page, query, filters, refresh]() -> QVariant {
-        auto source = Registry::byKey(key);
-        if (!source || !source->canBrowse())
-            throw Error(QStringLiteral("That source cannot be browsed."));
-        if (!source->config().enabled)
-            throw Error(source->config().disabledReason.isEmpty() ? QStringLiteral("That source is switched off.")
-                                                                   : source->config().disabledReason);
-        // Popular and latest pages change slowly; a search with filters is
-        // asked afresh.
-        const bool cached = listing != QLatin1String("search");
-        const auto cacheKey = QStringLiteral("browse:%1:%2:%3").arg(key, listing).arg(page);
-        if (cached)
-            if (auto hit = cachedShelf(cacheKey, refresh))
-                return *hit;
-        const auto result = source->browse(listing, page, query, QJsonArray::fromVariantList(filters));
-        QVariantList items;
-        for (const auto &book : result.items) {
-            auto map = bookMap(book, source->label());
-            map.insert(QStringLiteral("sourceUrl"), book.url);
-            map.insert(QStringLiteral("referer"), source->imageReferer());
-            items.append(map);
-        }
-        const QVariantMap out{{"items", items}, {"hasNextPage", result.hasNextPage}};
-        if (cached && !items.isEmpty())
-            Database::cachePut(cacheKey, QJsonDocument::fromVariant(out).toJson(QJsonDocument::Compact), 900);
-        return out;
+        return novelBrowse(key, listing, page, query, filters, refresh);
     });
 }
 
@@ -124,46 +129,22 @@ QString Novels::seriesId(const QString &url) const {
     return Library::idFor(QStringLiteral("novel"), source ? source->key() : QString(), url);
 }
 
-Task *Novels::discover(bool refresh) {
-    return Task::run([refresh]() -> QVariant {
-        const auto key = QStringLiteral("novel-discover");
-        // Only sources that are on and have shelves of their own; with none,
-        // nothing, and none kept from sources since turned off or removed
-        // (their shelves came back from the old copy).
-        QList<std::shared_ptr<Source>> sources;
-        for (const auto &source : Registry::all())
-            if (source->config().enabled && source->hasDiscover())
-                sources.append(source);
-        if (sources.isEmpty()) {
-            Database::cacheRemove(key);
-            return QVariantMap{{"shelves", QVariantList()}};
+Task *Novels::discover(bool refresh, const QString &scope, const QString &listing, int limit) {
+    return Task::run([refresh, scope, listing, limit]() -> QVariant {
+        QStringList keys;
+        for (const auto &source : Registry::all()) {
+            if (!source->config().enabled || !source->canBrowse()) continue;
+            if (scope != "all" && !source->config().searchable) continue;
+            if (listing == "latest" && !source->hasLatestListing()) continue;
+            keys.append(source->key());
         }
-        if (auto cached = cachedShelf(key, refresh))
-            return *cached;
+        auto result = sourceFeed(keys, scope, limit, [listing, refresh](const QString &key, int page) {
+            return novelBrowse(key, listing, page, {}, {}, refresh).toMap();
+        }, Task::report);
         QVariantList shelves;
-        QString error;
-        for (const auto &source : std::as_const(sources)) {
-            try {
-                for (const auto &shelf : source->discover()) {
-                    QVariantList books;
-                    for (const auto &b : shelf.books)
-                        books.append(bookMap(b, source->label()));
-                    shelves.append(QVariantMap{{"title", shelf.title}, {"source", source->label()}, {"books", books}});
-                }
-            } catch (const Error &e) {
-                error = e.message();
-            }
-        }
-        if (shelves.isEmpty()) {
-            if (auto stale = Database::cacheGet(key, true)) {
-                auto result = QJsonDocument::fromJson(*stale).toVariant().toMap();
-                result.insert("stale", true);
-                return result;
-            }
-            throw Error(error.isEmpty() ? QStringLiteral("Novel discovery is unavailable right now.") : error);
-        }
-        QVariantMap result{{"shelves", shelves}};
-        Database::cachePut(key, QJsonDocument::fromVariant(result).toJson(QJsonDocument::Compact), 1800);
+        if (!result.value("items").toList().isEmpty())
+            shelves.append(QVariantMap{{"title", tr("Popular novels")}, {"books", result.value("items")}});
+        result.insert("shelves", shelves);
         return result;
     });
 }

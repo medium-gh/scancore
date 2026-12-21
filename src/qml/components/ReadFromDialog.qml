@@ -444,7 +444,8 @@ Dialog {
             }
             ScButton {
                 visible: dialog.mode === "sources" && !!dialog.item.catalogUrl
-                text: dialog.item.catalog === "anilist" ? "AniList" : dialog.item.catalog === "mal" ? "MyAnimeList" : qsTr("Comick")
+                text: dialog.item.catalog === "novelupdates" ? "Novel Updates" : dialog.item.catalog === "anilist" ? "AniList"
+                    : dialog.item.catalog === "mal" ? "MyAnimeList" : qsTr("Comick")
                 iconName: "external-link"
                 variant: "ghost"
                 onClicked: App.openUrl(dialog.item.catalogUrl)

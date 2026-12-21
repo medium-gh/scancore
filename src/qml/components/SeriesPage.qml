@@ -26,6 +26,12 @@ Item {
     readonly property bool onlineOnly: series.source === "wtr-lab"
     property var selection: ({})
 
+    function openResume() {
+        const key = summary.resumeUnit
+        const target = key ? chapters.findIndex(c => c.key === key && !c.removed && !progress[c.key]?.completed) : -1
+        openAt(target >= 0 ? target : resumeInfo.index)
+    }
+
     function load() {
         return media === "novel" ? Novels.book(url, summary) : Comics.series(url, summary)
     }
@@ -165,6 +171,7 @@ Item {
     // Volumes, chapters and extras, told apart by their titles: tabs above
     // the list when there is more than one kind.
     readonly property var unitParts: chapters.length ? App.chapterParts(chapters.map(c => c.title || "")) : []
+    readonly property var sourceGaps: media === "comic" && !local ? ReadingTools.sourceGaps(chapters, unitParts) : ({})
     readonly property var partOptions: {
         const counts = { volume: 0, chapter: 0, extra: 0 }
         for (const p of unitParts) counts[p]++
@@ -398,7 +405,7 @@ Item {
         if (seriesId) Library.markSeen(seriesId)
         if (autoResume && storedChapters.length > 0) {
             autoResume = false
-            Qt.callLater(() => page.openAt(page.resumeInfo.index))
+            Qt.callLater(page.openResume)
         }
     }
 
@@ -411,7 +418,7 @@ Item {
                 Qt.callLater(() => list.positionViewAtBeginning())
             if (page.autoResume) {
                 page.autoResume = false
-                page.openAt(page.resumeInfo.index)
+                page.openResume()
             }
         }
     }
@@ -935,7 +942,7 @@ Item {
             Text {
                 x: Theme.gutter
                 width: list.width - 2 * x
-                readonly property var gap: page.tab === "chapters"
+                readonly property var gap: page.media !== "comic" && page.tab === "chapters"
                     ? ReadingTools.firstGap(page.chapters, page.scanlator, page.hiddenScanlators) : null
                 visible: !!gap
                 text: gap ? qsTr("Possible gap between chapters %1 and %2").arg(gap.from).arg(gap.to) : ""
@@ -1244,6 +1251,7 @@ Item {
                         height: line.lineHeight
                         onImplicitHeightChanged: line.measure()
                         unit: modelData.unit
+                        sourceGap: page.sourceGaps[modelData.index] || null
                         thumbnail: page.media === "comic" && App.settings.chapterThumbnails && unit.thumbnail
                                    ? App.image(unit.thumbnail, page.coverReferer) : ""
                         progress: page.progress[modelData.unit.key] || null

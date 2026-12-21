@@ -20,6 +20,15 @@ Item {
         return null
     }
 
+    function findControl(parent, name) {
+        if (parent.objectName === name) return parent
+        for (const item of parent.children) {
+            const child = findControl(item, name)
+            if (child) return child
+        }
+        return null
+    }
+
     function check(ok, label) {
         console.warn("ROTATION", label, ok ? "ok" : "FAILED", win.width, win.height, section.width, Theme.compact)
         if (!ok) failed = true
@@ -50,6 +59,19 @@ Item {
                 check(player && currentPlayer() === player && player.immersed && player.fullScreen
                     && player.width === win.width && player.height === win.height, "fullscreen")
                 check(win.width > 720 && section.width === originalWidth && Theme.compact, "hidden tabs")
+                // Run synchronously before the dummy file can fail to open.
+                player.offline = true
+                player.currentUrl = "file:///rotation-test.mp4"
+                const lock = findControl(player, "lockPlayer")
+                const unlock = findControl(player, "unlockPlayer")
+                lock.clicked()
+                check(player.controlsLocked && !player.chromeShown && unlock.visible, "phone lock")
+                check(player.handleBack() && player.controlsLocked && player.immersed, "locked Back")
+                unlock.clicked()
+                check(!player.controlsLocked && player.chromeShown && !unlock.visible, "unlock")
+                lock.clicked()
+                player.currentUrl = ""
+                check(!player.controlsLocked, "unlock on stream loss")
                 // A desktop window manager restores its pre-fullscreen bounds.
                 win.showNormal()
                 win.width = 360

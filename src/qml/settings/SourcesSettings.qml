@@ -54,7 +54,7 @@ SettingsPane {
                 wide: Theme.compact
                 Segmented {
                     options: (searchRow.catalogue !== "none"
-                              ? [{ value: "catalogue", label: ({ comick: "Comick", anilist: "AniList", mal: "MyAnimeList" })[searchRow.catalogue] || "Comick" }] : [])
+                              ? [{ value: "catalogue", label: ({ comick: "Comick", anilist: "AniList", novelupdates: "Novel Updates", mal: "MyAnimeList" })[searchRow.catalogue] || "Comick" }] : [])
                         .concat([{ value: "global", label: qsTr("Global") }, { value: "picked", label: qsTr("Selected") }])
                     value: App.settings[searchRow.modelData.key] === "global" || App.settings[searchRow.modelData.key] === "picked"
                            ? App.settings[searchRow.modelData.key] : (searchRow.catalogue !== "none" ? "catalogue" : "global")

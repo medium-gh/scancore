@@ -2,7 +2,7 @@ import QtQuick
 import Scancore
 
 // Where a search looks, under the search field: the page's catalogue
-// (Comick, AniList, MyAnimeList: each title once, opened on your sources),
+// (Comick, AniList, Novel Updates, MyAnimeList: each title once, opened on your sources),
 // Global (every source that is on) or Selected (the sources you pick, shown
 // as chips with their result counts), and for pages with files of your own,
 // this device. Labels and counts only: what each does shows in the results.
@@ -27,7 +27,7 @@ Column {
     readonly property var options: {
         const wide = !Theme.compact
         const out = []
-        if (catalogLabel) out.push({ value: "catalogue", label: catalogLabel, icon: wide ? "library" : "" })
+        if (catalogLabel) out.push({ value: "catalogue", label: !wide && catalogLabel === "Novel Updates" ? "NU" : catalogLabel, icon: wide ? "library" : "" })
         out.push({ value: "global", label: qsTr("Global"), icon: wide ? "globe" : "" })
         out.push({ value: "picked", label: qsTr("Selected"), icon: wide ? "list-checks" : "" })
         if (offersLocal) out.push({ value: "local", icon: "hard-drive", tip: qsTr("On this device") })

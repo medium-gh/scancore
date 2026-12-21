@@ -3,6 +3,7 @@
 // anime pages' fallback when AniList is down (Kitsu, ani.zip).
 
 #include "app/Resolve.h"
+#include "app/SourceFeed.h"
 #include "core/Database.h"
 #include "core/Http.h"
 #include "core/Text.h"
@@ -21,6 +22,7 @@
 #include <QUrlQuery>
 #include <QThread>
 #include <QtTest>
+#include <QScopeGuard>
 
 using namespace sc;
 
@@ -385,6 +387,93 @@ private slots:
         QVERIFY(!catalogue::comickListQuery(QStringLiteral("ongoing"), 1, 30, true).hasQueryItem("excluded_content_rating"));
         QCOMPARE(catalogue::comickListQuery(QStringLiteral("manhwa"), 1, 30, false).queryItemValue("country"), QStringLiteral("kr"));
         QVERIFY(catalogue::comickListQuery(QStringLiteral("trending"), 1, 30, false).isEmpty());
+    }
+
+    void sourceListings() {
+        const QStringList sites{"first", "offline", "last", "local", "first"};
+        const auto browse = [](const QString &site, int page) {
+            if (site == "offline") throw Error(QStringLiteral("Unavailable"));
+            const QVariantMap a{{"id", site + QString::number(page)}};
+            const QVariantMap b{{"id", site + "b"}};
+            return QVariantMap{{"items", QVariantList{a, a, b}}, {"hasNextPage", page == 1}};
+        };
+        int reports = 0;
+        const auto all = sourceFeed(sites, "all", 36, browse, [&](const QVariant &) { ++reports; });
+        QCOMPARE(reports, 2);
+        QCOMPARE(all.value("failed").toInt(), 1);
+        QCOMPARE(all.value("sources").toInt(), 3);
+        QVERIFY(all.value("more").toBool());
+        QStringList ids;
+        for (const auto &item : all.value("items").toList()) ids.append(item.toMap().value("id").toString());
+        QCOMPARE(ids, QStringList({"first1", "last1", "firstb", "lastb"}));
+        const auto picked = sourceFeed(sites, "pick:last,missing", 72, browse);
+        QCOMPARE(picked.value("sources").toInt(), 1);
+        QCOMPARE(picked.value("items").toList().size(), 3);
+        QVERIFY(!picked.value("more").toBool());
+        QVERIFY(sourceFeed(sites, "", 36, browse).value("items").toList().isEmpty());
+        QCOMPARE(sourceFeed(sites, "last", 1, browse).value("items").toList().size(), 1);
+        QVERIFY_EXCEPTION_THROWN(sourceFeed(sites, "offline", 36, browse), Error);
+    }
+
+    void novelUpdates() {
+        const auto nu = catalogue::byKey("novelupdates");
+        QVERIFY(nu && nu->supports("novel") && !nu->supports("comic"));
+        QCOMPARE(catalogue::chosen("novel"), QStringLiteral("anilist"));
+        const auto clear = qScopeGuard([] { Http::setTestHandler({}); });
+        QUrl url;
+        QByteArray html = "<div class=\"search_main_box_nu\">"
+            "<div class=\"search_img_nu\"><img src=\"//cdn.novelupdates.com/cover.jpg\"><div class=\"search_ratings\">JP (4.2)</div></div>"
+            "<div class=\"search_title\"><span id=\"sid567\"></span><a href=\"/series/night/\">Night &amp; Day</a></div>"
+            "<div class=\"search_genre\"><a>Fantasy</a></div>"
+            "</div>"
+            "<div class=\"search_main_box_nu\"><div class=\"search_title\"><a href=\"/series/two/\">Two</a></div>"
+            "<div class=\"search_genre\"><a>Adult</a></div></div>"
+            "<div class=\"search_main_box_nu\"><div class=\"search_title\"><a href=\"/series/unknown/\">Unknown</a></div></div>"
+            "<div class=\"search_main_box_nu\"><div class=\"search_title\"><a href=\"https://other.test/series/x\">X</a></div></div>"
+            "<a rel=\"next\" class=\"next_page\" href=\"?pg=3\">Next</a>";
+        Http::setTestHandler([&](const Request &request) -> std::optional<Response> {
+            url = request.url;
+            Response r;
+            r.status = 200;
+            r.body = html;
+            return r;
+        });
+        const auto result = nu->list("novel", "trending", 2, false, {});
+        QVERIFY(result.hasNext);
+        QCOMPARE(QUrlQuery(url).queryItemValue("pg"), QStringLiteral("2"));
+        QCOMPARE(result.entries.size(), 1);
+        const auto e = result.entries.first();
+        QCOMPARE(e.id, QStringLiteral("567"));
+        QCOMPARE(e.title, QStringLiteral("Night & Day"));
+        QCOMPARE(e.cover, QStringLiteral("https://cdn.novelupdates.com/cover.jpg"));
+        QCOMPARE(e.rating, QStringLiteral("4.2"));
+        QCOMPARE(nu->search("novel", "Night & Day", true, {}).size(), 3);
+        QCOMPARE(QUrlQuery(url).queryItemValue("sh", QUrl::FullyDecoded), QStringLiteral("Night & Day"));
+        html = "<html>Site check</html>";
+        QVERIFY_EXCEPTION_THROWN(nu->search("novel", "Night", false, {}), Error);
+    }
+
+    void liveNovelCatalogues() {
+        if (!qEnvironmentVariableIsSet("SCANCORE_TEST_NOVEL_CATALOGUES"))
+            QSKIP("Live novel catalogue checks disabled");
+        for (const auto &key : {"anilist", "novelupdates"}) {
+            auto provider = catalogue::byKey(key);
+            try {
+                const auto shelves = provider->shelves("novel", false);
+                QVERIFY(!shelves.isEmpty());
+                for (const auto &s : shelves)
+                    qInfo() << key << s.key << s.entries.size();
+                const auto search = provider->search("novel", "Overlord", false, {});
+                QVERIFY(!search.isEmpty());
+                for (const auto &e : search)
+                    QVERIFY(!e.adult && !e.title.isEmpty() && !e.id.isEmpty() && e.media == "novel");
+                const auto more = provider->list("novel", "popular", 2, false, {});
+                QVERIFY(!more.entries.isEmpty());
+                qInfo() << key << "search" << search.size() << "page 2" << more.entries.size();
+            } catch (const Error &e) {
+                QFAIL(e.what());
+            }
+        }
     }
 
     void anilistEntries() {

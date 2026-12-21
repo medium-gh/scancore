@@ -129,6 +129,199 @@ Rectangle {
     }
     function plainHtml(text) { return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") }
     property bool barsShown: true
+    // Text offsets belong to a particular chapter and paragraph. Check the
+    // original words as well, so edits and translations cannot move a mark.
+    property var marks: series.id ? Library.seriesSettings(series.id).highlights || [] : []
+    property var selection: null
+    function clearSelection() {
+        const old = selection
+        selection = null
+        if (old) old.deselect()
+    }
+    function saveHighlight(remove) {
+        const t = selection
+        if (!t || !t.selectedText || !series.id || !t.chapterKey || App.settings.incognito) return
+        const start = t.selectionStart - t.indentSize
+        const end = t.selectionEnd - t.indentSize
+        if (end <= 0) return
+        const kept = marks.filter(m => !t.matches(m) || m.end <= start || m.start >= end)
+        if (!remove) kept.push({ key: t.chapterKey, block: t.blockIndex, start: Math.max(0, start), end,
+            quote: t.getText(Math.max(t.indentSize, t.selectionStart), t.selectionEnd) })
+        clearSelection()
+        Library.setSeriesSetting(series.id, "highlights", kept.length ? kept : null)
+        marks = kept
+    }
+    onIndexChanged: clearSelection()
+
+    component Passage: TextEdit {
+        id: passage
+        required property int blockIndex
+        required property string chapterKey
+        required property var paragraph
+        required property string markup
+        readonly property int indentSize: reader.indent && paragraph.kind === "paragraph" ? 1 : 0
+        objectName: "novelPassage"
+        readOnly: true
+        selectByMouse: true
+        persistentSelection: true
+        activeFocusOnPress: false
+        selectionColor: Theme.accent
+        selectedTextColor: Theme.accentInk
+        visible: paragraph.kind !== "break" && paragraph.kind !== "image"
+        width: parent.width
+        leftPadding: paragraph.kind === "quote" ? 22 : 0
+        textFormat: TextEdit.RichText
+        text: '<p style="margin:0;line-height:' + Math.round(reader.lineHeight * 100) + '%">'
+            + (indentSize ? "\u2003" : "") + markup + '</p>'
+        onLinkActivated: link => reader.openNote(link)
+        color: reader.look.text
+        font.family: paragraph.kind === "heading" ? Theme.fontDisplay : reader.fontFamily
+        font.pixelSize: paragraph.kind === "heading" ? Math.round(reader.fontSize * 1.2) : reader.fontSize
+        font.weight: paragraph.kind === "heading" ? Font.DemiBold : reader.fontWeight
+        font.italic: paragraph.kind === "quote"
+        wrapMode: TextEdit.Wrap
+        horizontalAlignment: App.settings.novelJustify === true ? TextEdit.AlignJustify : TextEdit.AlignLeft
+        function matches(m) {
+            return m.key === chapterKey && m.block === blockIndex && m.start >= 0 && m.end > m.start
+                && m.end + indentSize <= length && getText(m.start + indentSize, m.end + indentSize) === m.quote
+        }
+        readonly property var highlights: {
+            App.dependOn(text)
+            return reader.marks.filter(m => matches(m))
+        }
+        readonly property bool overlaps: highlights.some(m => m.start + indentSize < selectionEnd && m.end + indentSize > selectionStart)
+        onSelectedTextChanged: {
+            if (selectedText) {
+                if (reader.selection !== passage) reader.clearSelection()
+                reader.selection = passage
+            } else if (reader.selection === passage) reader.selection = null
+        }
+        function reset() { if (reader.selection === passage) reader.clearSelection() }
+        onBlockIndexChanged: reset()
+        onChapterKeyChanged: reset()
+        TapHandler {
+            onLongPressed: {
+                passage.cursorPosition = passage.positionAt(point.position.x, point.position.y)
+                passage.selectWord()
+            }
+        }
+        // Draw behind the original glyphs. No rewriting HTML around links,
+        // emphasis, entities or the sentence currently being read aloud.
+        Repeater {
+            model: {
+                const lines = []
+                App.dependOn(passage.width, passage.contentHeight)
+                for (const m of passage.highlights) {
+                    let line = null
+                    for (let i = m.start + passage.indentSize; i < m.end + passage.indentSize; ++i) {
+                        const a = passage.positionToRectangle(i)
+                        const b = passage.positionToRectangle(i + 1)
+                        const x = a.y === b.y ? b.x : a.x
+                        if (!line || line.y !== a.y) {
+                            line = { left:a.x, right:a.x, y:a.y, height:a.height }
+                            lines.push(line)
+                        }
+                        line.left = Math.min(line.left, a.x, x)
+                        line.right = Math.max(line.right, a.x, x)
+                    }
+                }
+                return lines
+            }
+            Rectangle {
+                required property var modelData
+                z: -1
+                x: modelData.left
+                y: modelData.y
+                height: modelData.height
+                width: modelData.right - modelData.left
+                color: Theme.isDark(reader.look.bg) ? "#806944" : "#ffe291"
+                opacity: 0.75
+                radius: 2
+            }
+        }
+        Rectangle {
+            visible: passage.paragraph.kind === "quote"
+            width: 3
+            height: parent.height
+            radius: 2
+            color: reader.look.muted
+            opacity: 0.5
+        }
+    }
+
+    // Selection handles live above the list so nearby paragraphs cannot
+    // steal the drag. The active paragraph can still scroll with the page.
+    Repeater {
+        model: reader.selection ? 2 : 0
+        MouseArea {
+            id: grip
+            required property int index
+            readonly property var field: reader.selection
+            readonly property point pos: {
+                App.dependOn(flick.contentY)
+                if (!field) return Qt.point(0,0)
+                const r = field.positionToRectangle(index ? field.selectionEnd : field.selectionStart)
+                return field.mapToItem(reader, r.x, index ? r.y + r.height : r.y)
+            }
+            z: 12
+            x: pos.x - 20
+            y: pos.y - (index ? 8 : 32)
+            width: 40
+            height: 40
+            preventStealing: true
+            onPositionChanged: mouse => {
+                if (!field || !pressed) return
+                const p = mapToItem(field, mouse.x, mouse.y + (index ? -14 : 14))
+                const at = field.positionAt(p.x, p.y)
+                if (index && at > field.selectionStart) field.select(field.selectionStart, at)
+                if (!index && at < field.selectionEnd) field.select(at, field.selectionEnd)
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: 16
+                height: width
+                radius: 8
+                color: Theme.accent
+            }
+        }
+    }
+    Rectangle {
+        z: 13
+        visible: !!reader.selection
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: {
+            const field = reader.selection
+            if (!field) return 0
+            App.dependOn(flick.contentY)
+            const start = field.positionToRectangle(field.selectionStart)
+            const end = field.positionToRectangle(field.selectionEnd)
+            const above = field.mapToItem(reader, 0, start.y).y - height - 28
+            const below = field.mapToItem(reader, 0, end.y + end.height).y + 28
+            return Math.max(8, Math.min(reader.height - height - 8, above >= 8 ? above : below))
+        }
+        width: selectionActions.implicitWidth + 12
+        height: selectionActions.implicitHeight + 12
+        radius: Theme.radiusLg
+        color: Theme.surface
+        border.color: Theme.border
+        Row {
+            id: selectionActions
+            anchors.centerIn: parent
+            spacing: 4
+            ScButton {
+                compact: true
+                text: qsTr("Copy")
+                onClicked: { App.copy(reader.selection.selectedText); reader.clearSelection() }
+            }
+            ScButton {
+                compact: true
+                visible: !App.settings.incognito && !!reader.series.id
+                text: reader.selection?.overlaps ? qsTr("Remove highlight") : qsTr("Highlight")
+                onClicked: reader.saveHighlight(reader.selection.overlaps)
+            }
+            IconButton { iconName: "x"; tip: qsTr("Clear selection"); onClicked: reader.clearSelection() }
+        }
+    }
     // Phones: on full screen while the bars are hidden (Settings → Reading).
     readonly property bool systemBarsHidden: App.platform === "android" && App.settings.readerHideBars !== false && !barsShown
     onSystemBarsHiddenChanged: App.setSystemBars(!systemBarsHidden)
@@ -356,7 +549,7 @@ Rectangle {
     }
 
     FrameAnimation {
-        running: reader.autoScrolling && !flick.moving && !flick.dragging
+        running: reader.autoScrolling && !reader.selection && !flick.moving && !flick.dragging
         onTriggered: {
             if (flick.atYEnd) {
                 reader.autoScrolling = false
@@ -464,6 +657,7 @@ Rectangle {
         id: flick
         anchors.fill: parent
         model: reader.blocks
+        onMovementStarted: reader.clearSelection()
         clip: true
         spacing: reader.fontSize * reader.paragraphSpacing
         cacheBuffer: Math.max(1200, height * 2)
@@ -497,7 +691,7 @@ Rectangle {
         // before anything behind it. E-ink: the sides turn a page at once
         // (no scrolling to redraw), the middle toggles the bar.
         TapHandler {
-            enabled: App.mobile || Theme.eink
+            enabled: (App.mobile || Theme.eink) && !reader.selection
             onSingleTapped: (point) => {
                 const x = point.position.x
                 if (Theme.eink && x < flick.width / 3) flick.scrollTo(flick.contentY - flick.height * 0.92, false)
@@ -610,33 +804,14 @@ Rectangle {
                     color: Theme.alpha(String(reader.look.text).slice(0, 7), 0.08)
                 }
 
-                Text {
+                Passage {
                     id: text
-                    visible: modelData.kind !== "break" && modelData.kind !== "image"
-                    width: parent.width
-                    leftPadding: modelData.kind === "quote" ? 22 : 0
-                    text: (reader.indent && modelData.kind === "paragraph" ? "\u2003" : "")
-                        + (reader.translated.length > index && reader.translated[index] ? reader.plainHtml(reader.translated[index])
-                           : reader.spokenBlock === index && App.settings.ttsHighlight !== false
-                           ? reader.markSentence(modelData.html, ReadAloud.sentenceStart, ReadAloud.sentenceLength) : modelData.html)
-                    textFormat: Text.StyledText
-                    onLinkActivated: link => reader.openNote(link)
-                    color: reader.look.text
-                    font.family: modelData.kind === "heading" ? Theme.fontDisplay : reader.fontFamily
-                    font.pixelSize: modelData.kind === "heading" ? Math.round(reader.fontSize * 1.2) : reader.fontSize
-                    font.weight: modelData.kind === "heading" ? Font.DemiBold : reader.fontWeight
-                    font.italic: modelData.kind === "quote"
-                    lineHeight: reader.lineHeight
-                    wrapMode: Text.Wrap
-                    horizontalAlignment: App.settings.novelJustify === true ? Text.AlignJustify : Text.AlignLeft
-                    Rectangle {
-                        visible: modelData.kind === "quote"
-                        width: 3
-                        height: parent.height
-                        radius: 2
-                        color: reader.look.muted
-                        opacity: 0.5
-                    }
+                    blockIndex: index
+                    chapterKey: reader.unit.key || ""
+                    paragraph: modelData
+                    markup: reader.translated.length > index && reader.translated[index] ? reader.plainHtml(reader.translated[index])
+                        : reader.spokenBlock === index && App.settings.ttsHighlight !== false
+                        ? reader.markSentence(modelData.html, ReadAloud.sentenceStart, ReadAloud.sentenceLength) : modelData.html || ""
                 }
                 Text {
                     visible: modelData.kind === "break"
@@ -699,6 +874,7 @@ Rectangle {
                 Repeater {
                     model: tail.runOn ? reader.nextTask.result.blocks.slice(0, 30) : []
                     Item {
+                        required property int index
                         required property var modelData
                         width: preview.width
                         height: modelData.kind === "image" ? linePicture.height : modelData.kind === "break" ? reader.fontSize * 1.6 : line.implicitHeight
@@ -708,37 +884,12 @@ Rectangle {
                             width: parent.width
                             sourceComponent: Illustration { dataBlock: modelData }
                         }
-                        Text {
+                        Passage {
                             id: line
-                            visible: modelData.kind !== "break" && modelData.kind !== "image"
-                            width: parent.width
-                            leftPadding: modelData.kind === "quote" ? 22 : 0
-                            text: (reader.indent && modelData.kind === "paragraph" ? "\u2003" : "") + modelData.html
-                            textFormat: Text.StyledText
-                    onLinkActivated: link => reader.openNote(link)
-                            color: reader.look.text
-                            font.family: modelData.kind === "heading" ? Theme.fontDisplay : reader.fontFamily
-                            font.pixelSize: modelData.kind === "heading" ? Math.round(reader.fontSize * 1.2) : reader.fontSize
-                            font.weight: modelData.kind === "heading" ? Font.DemiBold : reader.fontWeight
-                            font.italic: modelData.kind === "quote"
-                            lineHeight: reader.lineHeight
-                            wrapMode: Text.Wrap
-                            horizontalAlignment: App.settings.novelJustify === true ? Text.AlignJustify : Text.AlignLeft
-                            Rectangle {
-                                visible: modelData.kind === "quote"
-                                width: 3
-                                height: parent.height
-                                radius: 2
-                                color: reader.look.muted
-                                opacity: 0.5
-                            }
-                        }
-                        Text {
-                            visible: modelData.kind === "break"
-                            anchors.centerIn: parent
-                            text: "⁂"
-                            color: reader.look.muted
-                            font.pixelSize: reader.fontSize
+                            blockIndex: index
+                            chapterKey: reader.chapters[reader.index + 1]?.key || ""
+                            paragraph: modelData
+                            markup: modelData.html || ""
                         }
                     }
                 }

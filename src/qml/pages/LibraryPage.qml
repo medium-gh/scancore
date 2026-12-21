@@ -155,6 +155,8 @@ Item {
         migrate.start(list)
     }
     function subtitle(it) {
+        if (it.media === "comic" && it.availableUnits > 0 && !String(it.sourceUrl || "").startsWith("file:"))
+            return qsTr("↓ %1 / %2 chapters").arg(it.downloaded || 0).arg(it.availableUnits)
         return it.unitTitle
             ? (it.media === "anime" ? VideoPrefs.unitLine(it) : it.unitTitle)
             : (it.media === "anime" ? qsTranslate("ShowsPage", "Shows") : it.media === "novel" ? qsTr("Novel") : qsTr("Comic"))
@@ -168,6 +170,13 @@ Item {
     Connections {
         target: Library
         function onChanged() { if (page.visible) refresh.restart(); else page.libraryStale = true }
+    }
+    Connections {
+        target: Downloads
+        function onChanged() {
+            if (!page.visible) page.libraryStale = true
+            else if (!refresh.running) refresh.start()
+        }
     }
     Timer { id: refresh; interval: 300; onTriggered: page.task = Library.entries("", true) }
     Connections {

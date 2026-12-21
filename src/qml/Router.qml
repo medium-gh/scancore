@@ -457,6 +457,7 @@ QtObject {
         case "newfollow": return qsTr("Most followed new comics")
         case "popular": return qsTr("Most popular")
         case "top": return qsTr("Top rated")
+        case "updated": return qsTr("Recently updated")
         case "newest": return qsTr("Recently added")
         case "manhwa": return qsTr("Top manhwa")
         case "manga": return qsTr("Top manga")
