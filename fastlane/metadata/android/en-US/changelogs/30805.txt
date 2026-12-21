@@ -1,0 +1,2 @@
+Sync retries incomplete files and resolves simultaneous reading progress. Novel extensions can open larger illustrated EPUB chapters.
+Home waits until setup finishes. Tap a switch’s label to change it, or use arrow keys and accessibility controls to move through chapter pages.

@@ -2,6 +2,16 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.7.0 — 2026-12-21
+
+Sync recovers from interrupted transfers, novel extensions can read larger illustrated chapters, and settings switches are easier to use.
+
+- **Sync.** A damaged device file stays eligible for retry while healthy copies still update your library. Folder and WebDAV sync recreate a missing local snapshot. When two devices save progress in the same second, a completed chapter or the farther position wins.
+- **Novels.** Extensions can read binary responses without corrupting the data and load illustrated EPUB chapters up to 48 MiB. More sites that ask for a browser check offer a way to open it.
+- **First launch.** SCANCORE waits to load Home while you set up the app. The welcome background pauses when the app is inactive.
+- **Settings.** Tap the label beside a single switch to change it. Keyboard focus is easier to see and phone playback gestures have shorter descriptions.
+- **Reader.** Use the arrow keys or accessibility controls to move through chapter pages. The horizontal keys follow the reading direction.
+
 ## 3.6.4 — 2026-12-21
 
 Fill gaps in comic chapters from other sources, cast episodes to Roku and confirm before removing downloads.
