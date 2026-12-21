@@ -12,6 +12,8 @@ add_library(scancore_core STATIC
     core/QuietSites.cpp
     core/Text.cpp
     core/SubtitleSync.cpp
+    core/SubtitleConvert.cpp core/SubtitleConvert.h
+    core/ChapterMerge.cpp core/ChapterMerge.h
     core/Epub.cpp
     core/Aes.cpp
     core/Ed25519.cpp
@@ -207,6 +209,7 @@ qt_add_qml_module(scancore
         app/Live.cpp app/Live.h app/EventStream.h
         app/Party.cpp app/Party.h
         app/Cast.cpp app/Cast.h
+        app/CastRoku.cpp app/CastRoku.h
         app/CrashLog.cpp app/CrashLog.h
         app/CastProxy.cpp app/CastProxy.h
         app/Lock.cpp app/Lock.h

@@ -4,7 +4,7 @@ import android.content.Context;
 import android.net.wifi.WifiManager;
 
 // Android drops multicast packets unless an app holds this lock: held while
-// looking for TVs and Chromecasts (a few seconds), released after.
+// looking for TVs, Chromecasts and Rokus (a few seconds), released after.
 public final class Multicast {
     private static WifiManager.MulticastLock lock;
 

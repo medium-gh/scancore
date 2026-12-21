@@ -19,15 +19,17 @@ class CastProxy;
 class CastSession;
 
 // Casting an episode to a TV: Chromecasts (found over mDNS, played by
-// Google's Default Media Receiver over the Cast protocol) and DLNA renderers
-// (smart TVs, found over SSDP, driven with UPnP AVTransport). The device
-// fetches the video through CastProxy, which adds the headers it needs.
-// The player shows the device's position and controls it while casting.
+// Google's Default Media Receiver over the Cast protocol), DLNA renderers
+// (smart TVs, found over SSDP, driven with UPnP AVTransport) and Roku TVs
+// (found over SSDP as roku:ecp, played with Play on Roku over ECP). The
+// device fetches the video through CastProxy, which adds the headers it
+// needs. The player shows the device's position and controls it while
+// casting.
 class Cast : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
-    // [{id, name, kind: chromecast|dlna}]
+    // [{id, name, kind: chromecast|dlna|roku}]
     Q_PROPERTY(QVariantList devices READ devices NOTIFY devicesChanged)
     Q_PROPERTY(bool searching READ searching NOTIFY devicesChanged)
     // Casting (connecting, playing, paused, …) to `deviceName`.
@@ -36,8 +38,11 @@ class Cast : public QObject {
     // connecting, buffering, playing, paused, ended, error
     Q_PROPERTY(QString state READ state NOTIFY stateChanged)
     Q_PROPERTY(QString error READ error NOTIFY stateChanged)
+    // Why a manual IP probe failed; empty while idle or after a hit.
+    Q_PROPERTY(QString probeError READ probeError NOTIFY devicesChanged)
     Q_PROPERTY(double position READ position NOTIFY positionChanged)
     Q_PROPERTY(double duration READ duration NOTIFY positionChanged)
+    Q_PROPERTY(bool subtitlesSent READ subtitlesSent NOTIFY stateChanged)
 
 public:
     static Cast *instance();
@@ -50,8 +55,10 @@ public:
     QString deviceName() const;
     QString state() const { return m_state; }
     QString error() const { return m_error; }
+    QString probeError() const { return m_probeError; }
     double position() const { return m_position; }
     double duration() const { return m_duration; }
+    bool subtitlesSent() const { return m_subtitlesSent; }
 
     // Looks for devices on the network for a few seconds (the list keeps
     // what it found before).
@@ -64,9 +71,13 @@ public:
     // Stops the video on the device and ends casting.
     Q_INVOKABLE void stop();
 
-    // For tests: a device at a known address ("chromecast" or "dlna";
-    // for DLNA, `address` is its description's URL).
+    // For tests: a device at a known address ("chromecast", "dlna" or
+    // "roku"; for DLNA, `address` is its description's URL; for Roku, the
+    // IP or host, port 8060 unless given).
     Q_INVOKABLE void addDevice(const QString &kind, const QString &name, const QString &address, int port = 8009);
+    // Manual fallback when discovery is blocked: probe `address` as a Roku
+    // (ECP on port 8060) and, if that fails, as a DLNA description URL.
+    Q_INVOKABLE void addByAddress(const QString &address);
 
     // Session callbacks.
     void sessionState(const QString &state, const QString &error = {});
@@ -78,7 +89,7 @@ public:
         QString kind;
         QHostAddress host;
         int port = 0;
-        QUrl description; // DLNA: the device description
+        QUrl description; // DLNA: the device description; Roku: ECP base
         QUrl control;     // DLNA: AVTransport's control address
     };
 
@@ -90,15 +101,19 @@ signals:
 private:
     explicit Cast(QObject *parent = nullptr);
     void readSsdp();
+    void sendSsdpSearches();
     void readMdns();
     void describe(const QUrl &location);
+    void describeRoku(const QUrl &location, bool manual = false);
     void found(const Device &device);
+    void probeAddress(const QString &address);
 
     QNetworkAccessManager *m_network = nullptr;
     CastProxy *m_proxy = nullptr;
     QUdpSocket *m_ssdp = nullptr;
     QUdpSocket *m_mdns = nullptr;
     QTimer m_searchEnds;
+    QTimer m_searchPulse;
     QList<Device> m_devices;
     QSet<QString> m_described;
     std::unique_ptr<CastSession> m_session;
@@ -106,6 +121,14 @@ private:
     QString m_error;
     double m_position = 0;
     double m_duration = 0;
+    // Last play, so a Roku seek can re-launch Play on Roku at a new offset.
+    QString m_playId;
+    QVariantMap m_playVideo;
+    QString m_playTitle;
+    QString m_playCover;
+    bool m_playHls = false;
+    bool m_subtitlesSent = false;
+    QString m_probeError;
 };
 
 // One device being cast to (Cast.cpp has the two kinds).

@@ -22,7 +22,7 @@ SettingsPane {
         const known = new Set(comicKeys.concat(allNovelSources.map(s => s.key)))
         for (const [media, counts] of [["comic", comicCounts], ["novel", novelCounts]])
             for (const key of Object.keys(counts))
-                if (!known.has(key) && key !== "local") {
+                if (!known.has(key) && key !== "local" && !(media === "novel" && Novels.isExtension(key))) {
                     // Named by its site when its links say which.
                     const link = String((Library.seriesOn(media, key)[0] || {}).sourceUrl || "")
                     const host = (link.match(/^https?:\/\/(?:www\.)?([^\/]+)/) || [])[1]
@@ -74,9 +74,19 @@ SettingsPane {
         }
         SettingRow {
             iconName: "languages"
+            title: qsTr("English only")
+            description: qsTr("Show only sources marked as English. Your library stays available.")
+            Toggle { checked: App.settings.englishOnlySources === true; onToggled: App.setSetting("englishOnlySources", checked) }
+        }
+        SettingRow {
+            iconName: "languages"
+            visible: !App.settings.englishOnlySources
             title: qsTr("Languages for “All sources”")
             Select {
-                model: [{ value: "", label: qsTr("All languages") }].concat(Comics.languages())
+                model: {
+                    App.dependOn(Extensions.revision)
+                    return [{ value: "", label: qsTr("All languages") }].concat(Comics.languages())
+                }
                 value: App.settings.sourceLanguages || ""
                 onPicked: (v) => App.setSetting("sourceLanguages", v)
             }
@@ -164,6 +174,26 @@ SettingsPane {
             iconName: "refresh-cw"
             title: qsTr("Update extensions automatically")
             Toggle { checked: App.settings.autoUpdateExtensions !== false; onToggled: App.setSetting("autoUpdateExtensions", checked) }
+        }
+    }
+
+    SettingsGroup {
+        title: qsTr("Hidden sources")
+        visible: Object.keys(App.settings.hiddenSources || {}).length > 0
+        Repeater {
+            model: Object.keys(App.settings.hiddenSources || {})
+            SettingRow {
+                required property string modelData
+                title: App.settings.hiddenSources[modelData] || modelData
+                ScButton {
+                    text: qsTr("Unhide")
+                    onClicked: {
+                        const hidden = Object.assign({}, App.settings.hiddenSources)
+                        delete hidden[modelData]
+                        App.setSetting("hiddenSources", hidden)
+                    }
+                }
+            }
         }
     }
 

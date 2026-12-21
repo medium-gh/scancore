@@ -12,7 +12,7 @@ Item {
     readonly property bool novel: wtr || sourceKey.startsWith("lnreader:")
     readonly property bool anime: Router.extensionAnime(sourceKey)
     property var service: anime ? Anime : novel ? Novels : Comics
-    readonly property var info: { App.dependOn(App.manifestVersion); return page.service.sources().find(s => s.key === sourceKey) || ({ label: sourceKey }) }
+    readonly property var info: { App.dependOn(App.manifestVersion); App.dependOn(Extensions.revision); return page.service.sources().find(s => s.key === sourceKey) || ({ label: sourceKey }) }
     // "popular", "latest" or "search"
     property string listing: "popular"
     property string query: ""
@@ -122,6 +122,23 @@ Item {
                 showBack: true
                 Row {
                     spacing: 4
+                    IconButton {
+                        iconName: page.info.pinned ? "pin-off" : "pin"
+                        active: page.info.pinned === true
+                        tip: page.info.pinned ? qsTr("Unpin") : qsTr("Pin")
+                        onClicked: Extensions.setPinned(page.sourceKey, page.info.pinned !== true)
+                    }
+                    IconButton {
+                        iconName: "eye-off"
+                        tip: qsTr("Hide source")
+                        visible: page.sourceKey !== "local"
+                        onClicked: {
+                            const hidden = Object.assign({}, App.settings.hiddenSources || {})
+                            hidden[page.sourceKey] = page.info.label
+                            App.setSetting("hiddenSources", hidden)
+                            Router.back()
+                        }
+                    }
                     IconButton {
                         visible: page.info.extension === true
                         iconName: "sliders-horizontal"

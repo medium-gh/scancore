@@ -100,6 +100,7 @@ Item {
         }
         return out
     }
+    RemoveDownloadsDialog { id: removeOne }
     property var removing: null
     ConfirmDialog {
         id: removeAll
@@ -440,7 +441,13 @@ Item {
                         visible: !row.modelData.linked
                         iconName: "trash"
                         tip: row.modelData.status === "running" ? qsTr("Stop and delete") : qsTr("Delete")
-                        onClicked: Downloads.remove(row.modelData.id)
+                        onClicked: {
+                            const item = row.modelData
+                            if (item.status === "done")
+                                removeOne.ask(item.seriesId, [{key: item.unitKey, title: item.unitTitle}])
+                            else
+                                Downloads.remove(item.id)
+                        }
                     }
                     // Mihon's files are never deleted from here.
                     IconButton {

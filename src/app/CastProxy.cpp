@@ -1,5 +1,12 @@
 #include "CastProxy.h"
 
+#include "CastRoku.h"
+#include "core/SubtitleConvert.h"
+
+#include <QUdpSocket>
+
+#include <QByteArrayList>
+#include <QDeadlineTimer>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -37,12 +44,12 @@ QByteArray reason(int status) {
     }
 }
 
-void respond(QTcpSocket *socket, int status, const QByteArray &type = {}, const QByteArray &body = {}, const QByteArray &extra = {}) {
+void respond(QTcpSocket *socket, int status, const QByteArray &type = {}, const QByteArray &body = {}, const QByteArray &extra = {}, bool headOnly = false) {
     QByteArray head = "HTTP/1.1 " + QByteArray::number(status) + ' ' + reason(status) + "\r\n" + kCors + "Connection: close\r\n";
     if (!type.isEmpty())
         head += "Content-Type: " + type + "\r\n";
     head += "Content-Length: " + QByteArray::number(body.size()) + "\r\n" + extra + "\r\n";
-    socket->write(head + body);
+    socket->write(headOnly ? head : head + body);
     socket->disconnectFromHost();
 }
 
@@ -139,23 +146,14 @@ bool CastProxy::ensureListening() {
     return m_server.isListening() || m_server.listen(QHostAddress::AnyIPv4, 0);
 }
 
-QString CastProxy::base(const QHostAddress &device) const {
-    QHostAddress chosen;
-    for (const auto &interface : QNetworkInterface::allInterfaces()) {
-        if (!(interface.flags() & QNetworkInterface::IsUp) || (interface.flags() & QNetworkInterface::IsLoopBack))
-            continue;
-        for (const auto &entry : interface.addressEntries()) {
-            if (entry.ip().protocol() != QAbstractSocket::IPv4Protocol)
-                continue;
-            // The address on the device's own network, else any.
-            if (device.isInSubnet(entry.ip(), entry.prefixLength()))
-                return QStringLiteral("http://%1:%2").arg(entry.ip().toString()).arg(m_server.serverPort());
-            if (chosen.isNull())
-                chosen = entry.ip();
-        }
-    }
+QHostAddress CastProxy::reachableAddress(const QHostAddress &device) {
     if (device.isLoopback())
-        chosen = QHostAddress::LocalHost;
+        return QHostAddress::LocalHost;
+    return roku::lanAddressFor(device);
+}
+
+QString CastProxy::base(const QHostAddress &device) const {
+    const auto chosen = reachableAddress(device);
     return chosen.isNull() ? QString() : QStringLiteral("http://%1:%2").arg(chosen.toString()).arg(m_server.serverPort());
 }
 
@@ -165,12 +163,29 @@ QString CastProxy::wrap(const QString &token, const QUrl &target) const {
     auto name = QFileInfo(target.path()).fileName();
     if (name.isEmpty())
         name = QStringLiteral("media");
+    // Roku decides HLS vs MP4 from videoFormat and from the path suffix.
+    if (m_shares.value(token).asSrt)
+        name = QStringLiteral("subs.srt");
+    else if (m_shares.value(token).playlist && m_shares.value(token).root == target && !name.contains(QLatin1Char('.')))
+        name += QLatin1String(".m3u8");
     return QStringLiteral("%1/r/%2/%3/%4")
         .arg(m_host, token, QString::fromLatin1(target.toEncoded().toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals)),
              QString::fromLatin1(QUrl::toPercentEncoding(name)));
 }
 
-QString CastProxy::share(const QUrl &url, const Headers &headers, const QHostAddress &device) {
+QString CastProxy::shareSubtitle(const QUrl &url, const Headers &headers, const QHostAddress &device, double startAt) {
+    if (!url.isValid() || (url.scheme() != "http" && url.scheme() != "https"))
+        return {};
+    const auto shared = share(url, headers, device, startAt);
+    if (shared.isEmpty())
+        return {};
+    const auto token = QUrl(shared).path().split(QLatin1Char('/'), Qt::SkipEmptyParts).value(1);
+    if (auto share = m_shares.find(token); share != m_shares.end())
+        share->asSrt = true;
+    return wrap(token, url);
+}
+
+QString CastProxy::share(const QUrl &url, const Headers &headers, const QHostAddress &device, double startAt, bool playlist) {
     if (!ensureListening())
         return {};
     m_host = base(device);
@@ -187,12 +202,18 @@ QString CastProxy::share(const QUrl &url, const Headers &headers, const QHostAdd
         share.headers = headers;
         share.folder = file.absolutePath();
         share.file = file.fileName();
+        share.startAt = startAt;
+        share.playlist = playlist || file.fileName().endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive);
         m_shares.insert(token, share);
         return QStringLiteral("%1/f/%2/%3").arg(m_host, token, QString::fromLatin1(QUrl::toPercentEncoding(file.fileName())));
     }
     Share share;
     share.headers = headers;
+    share.root = url;
     share.allow(url);
+    share.startAt = startAt;
+    share.playlist = playlist || url.path().contains(QLatin1String(".m3u8"), Qt::CaseInsensitive) ||
+                     url.toString().contains(QLatin1String("m3u8"), Qt::CaseInsensitive);
     m_shares.insert(token, share);
     return wrap(token, url);
 }
@@ -256,7 +277,20 @@ void CastProxy::serve(QTcpSocket *socket) {
                           QFileInfo(relative).suffix().compare(QLatin1String("key"), Qt::CaseInsensitive) == 0;
         if (relative != share.file && (!playlist || !part))
             return respond(socket, 403);
-        return sendFile(socket, share.folder + QLatin1Char('/') + relative, range, head);
+        const auto path = share.folder + QLatin1Char('/') + relative;
+        if (relative.endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive) && share.startAt > 0.5) {
+            QFile playlist(path);
+            if (!playlist.open(QIODevice::ReadOnly))
+                return respond(socket, 404);
+            auto body = playlist.readAll();
+            body = rewritePlaylist(body, QUrl::fromLocalFile(path), [&](const QUrl &u) {
+                const auto name = QFileInfo(u.toLocalFile().isEmpty() ? u.path() : u.toLocalFile()).fileName();
+                return QStringLiteral("%1/f/%2/%3").arg(m_host, parts[1], QString::fromLatin1(QUrl::toPercentEncoding(name)));
+            });
+            body = roku::playlistFrom(body, share.startAt);
+            return respond(socket, 200, "application/vnd.apple.mpegurl", body, {}, head);
+        }
+        return sendFile(socket, path, range, head);
     }
     if (parts[0] == QLatin1String("r") && share.folder.isEmpty()) {
         const QUrl target = QUrl::fromEncoded(QByteArray::fromBase64(parts[2].toLatin1(), QByteArray::Base64UrlEncoding));
@@ -305,23 +339,82 @@ void CastProxy::sendFile(QTcpSocket *socket, const QString &path, const QByteArr
     pump();
 }
 
+// Up to four requests in flight. Store each part at its original index so
+// the receiver always gets cues in playlist order. Abort on the first error.
+struct CastProxy::SubtitleBatch {
+    QList<QUrl> parts;
+    QByteArrayList bodies;
+    QDeadlineTimer deadline{30000};
+    int next = 0;
+    int completed = 0;
+    qsizetype bytes = 0;
+    bool done = false;
+    bool head = false;
+};
+
+void CastProxy::subtitlePart(QTcpSocket *socket, const QString &token, const std::shared_ptr<SubtitleBatch> &batch) {
+    if (batch->done)
+        return;
+    if (!m_shares.contains(token) || batch->deadline.hasExpired()) {
+        batch->done = true;
+        return respond(socket, 502);
+    }
+    if (batch->next >= batch->parts.size())
+        return;
+    const int index = batch->next++;
+    QNetworkRequest request(batch->parts.at(index));
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::SameOriginRedirectPolicy);
+    request.setTransferTimeout(int(batch->deadline.remainingTime()) + 1);
+    request.setHeader(QNetworkRequest::UserAgentHeader, Http::userAgent());
+    for (const auto &[name, value] : m_shares.value(token).headers)
+        request.setRawHeader(name, value);
+    auto *reply = m_network->get(request);
+    reply->setParent(socket);
+    reply->setReadBufferSize(kHighWater + 1);
+    connect(reply, &QNetworkReply::readyRead, reply, [reply] {
+        if (reply->bytesAvailable() > kHighWater)
+            reply->abort();
+    });
+    connect(reply, &QNetworkReply::finished, this, [this, socket, token, batch, reply, index] {
+        reply->deleteLater();
+        if (batch->done)
+            return;
+        batch->bytes += reply->bytesAvailable();
+        if (reply->error() != QNetworkReply::NoError || batch->bytes > kHighWater || !m_shares.contains(token)) {
+            batch->done = true;
+            return respond(socket, 502);
+        }
+        batch->bodies[index] = reply->readAll();
+        if (++batch->completed < batch->parts.size())
+            return subtitlePart(socket, token, batch);
+        batch->done = true;
+        const auto body = subs::toSrt(batch->bodies.join("\n\n"), m_shares.value(token).startAt);
+        respond(socket, body.isEmpty() ? 502 : 200, "application/x-subrip; charset=utf-8", body, {}, batch->head);
+    });
+}
+
 void CastProxy::relay(QTcpSocket *socket, const QString &token, const QUrl &target, const QByteArray &range, bool head) {
     QNetworkRequest request(target);
     request.setHeader(QNetworkRequest::UserAgentHeader, Http::userAgent());
     for (const auto &[name, value] : m_shares.value(token).headers)
         request.setRawHeader(name, value);
-    if (!range.isEmpty())
+    if (!range.isEmpty() && !m_shares.value(token).asSrt)
         request.setRawHeader("Range", range);
     request.setTransferTimeout(60000);
-    auto *reply = head ? m_network->head(request) : m_network->get(request);
+    const auto path = target.path().toLower();
+    // Playlists are rewritten as a whole. A HEAD would come back empty, so
+    // fetch the body even when the TV only asked for headers (Roku does).
+    const bool playlist = path.endsWith(QLatin1String(".m3u8")) || path.endsWith(QLatin1String(".m3u")) ||
+                          (m_shares.value(token).playlist && target == m_shares.value(token).root);
+    const bool asSrt = m_shares.value(token).asSrt;
+    auto *reply = (head && !playlist && !asSrt && !path.endsWith(QLatin1String(".srt"))) ? m_network->head(request) : m_network->get(request);
     // Goes with the connection.
     reply->setParent(socket);
-    reply->setReadBufferSize(kHighWater);
+    reply->setReadBufferSize(kHighWater + 1);
     QPointer<QTcpSocket> client(socket);
-    const auto path = target.path().toLower();
     // Playlists are rewritten and SubRip turned into WebVTT, so they come
     // whole; everything else streams.
-    auto whole = std::make_shared<bool>(path.endsWith(QLatin1String(".m3u8")) || path.endsWith(QLatin1String(".srt")));
+    auto whole = std::make_shared<bool>(playlist || asSrt || path.endsWith(QLatin1String(".srt")));
     auto started = std::make_shared<bool>(false);
     const auto start = [=, this] {
         if (*started || !client)
@@ -330,6 +423,8 @@ void CastProxy::relay(QTcpSocket *socket, const QString &token, const QUrl &targ
         const auto type = reply->header(QNetworkRequest::ContentTypeHeader).toByteArray();
         if (type.toLower().contains("mpegurl"))
             *whole = true;
+        else if (playlist && !asSrt && type.toLower().startsWith("video/") && !path.endsWith(".m3u8") && !path.endsWith(".m3u"))
+            *whole = false; // An extensionless direct video can look like HLS until the headers arrive.
         if (*whole)
             return;
         *started = true;
@@ -343,9 +438,11 @@ void CastProxy::relay(QTcpSocket *socket, const QString &token, const QUrl &targ
             if (reply->hasRawHeader(name))
                 headers += QByteArray(name) + ": " + reply->rawHeader(name) + "\r\n";
         client->write(headers + "\r\n");
+        if (head)
+            client->disconnectFromHost();
     };
     const auto pump = [=] {
-        if (!client || !*started)
+        if (head || !client || !*started)
             return;
         while (reply->bytesAvailable() > 0 && client->bytesToWrite() < kHighWater)
             client->write(reply->read(kChunk));
@@ -353,6 +450,8 @@ void CastProxy::relay(QTcpSocket *socket, const QString &token, const QUrl &targ
     connect(reply, &QNetworkReply::metaDataChanged, socket, start);
     connect(reply, &QNetworkReply::readyRead, socket, [=] {
         start();
+        if (*whole && reply->bytesAvailable() > kHighWater)
+            return reply->abort();
         pump();
     });
     connect(socket, &QTcpSocket::bytesWritten, reply, pump);
@@ -362,11 +461,39 @@ void CastProxy::relay(QTcpSocket *socket, const QString &token, const QUrl &targ
             return;
         if (*whole) {
             const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-            if (reply->error() != QNetworkReply::NoError && status == 0)
+            if (reply->error() != QNetworkReply::NoError || !m_shares.contains(token))
                 return respond(client, 502);
             auto body = reply->readAll();
             QByteArray type = "application/vnd.apple.mpegurl";
-            if (path.endsWith(QLatin1String(".srt"))) {
+            if (asSrt) {
+                if (body.startsWith("#EXTM3U")) {
+                    QList<QUrl> parts;
+                    const auto base = reply->url();
+                    for (auto line : QString::fromUtf8(body).split(QLatin1Char('\n'))) {
+                        line = line.trimmed();
+                        if (line.isEmpty() || line.startsWith(QLatin1Char('#')))
+                            continue;
+                        const auto part = base.resolved(QUrl(line));
+                        if (parts.size() >= 512 || !part.isValid() || part.scheme() != base.scheme() ||
+                            part.authority() != base.authority())
+                            return respond(client, 502);
+                        parts.append(part);
+                    }
+                    if (parts.isEmpty())
+                        return respond(client, 502);
+                    const auto batch = std::make_shared<SubtitleBatch>();
+                    batch->parts = parts;
+                    batch->bodies.resize(parts.size());
+                    batch->head = head;
+                    for (int i = 0; i < 4; ++i)
+                        subtitlePart(client, token, batch);
+                    return;
+                }
+                body = subs::toSrt(body, m_shares.value(token).startAt);
+                if (body.isEmpty())
+                    return respond(client, 502);
+                type = "application/x-subrip; charset=utf-8";
+            } else if (path.endsWith(QLatin1String(".srt"))) {
                 body = srtToVtt(body);
                 type = "text/vtt; charset=utf-8";
             } else if (body.startsWith("#EXTM3U")) {
@@ -376,8 +503,9 @@ void CastProxy::relay(QTcpSocket *socket, const QString &token, const QUrl &targ
                         share->allow(u);
                     return wrap(token, u);
                 });
+                body = roku::playlistFrom(body, m_shares.value(token).startAt);
             }
-            return respond(client, status ? status : 502, type, head ? QByteArray() : body);
+            return respond(client, status ? status : 502, type, body, {}, head);
         }
         start();
         // What is left goes out as the socket drains.

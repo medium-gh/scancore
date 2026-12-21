@@ -20,7 +20,7 @@ AbstractButton {
     property bool cell: false
     signal toggleRead()
     signal requestDownload()
-    signal removeDownload()
+    signal manageDownload()
     // A right click or a long press: more actions, at (x, y) in the row.
     signal menuRequested(real x, real y)
     // The same while picking: everything up to this one.
@@ -153,6 +153,7 @@ AbstractButton {
                         // Taken down by the source; kept as it is downloaded or bookmarked here.
                         if (row.unit.removed) parts.push(qsTr("Removed from source"))
                         if (row.unit.released) parts.push(App.relativeTime(row.unit.released))
+                        if (row.unit.supplemental && row.unit.sourceLabel) parts.push(row.unit.sourceLabel)
                         if (row.unit.scanlator) parts.push(row.unit.scanlator)
                         if (row.done) parts.push(qsTr("Read"))
                         return parts.join(" · ")
@@ -189,6 +190,7 @@ AbstractButton {
                 }
             }
             IconButton {
+                objectName: "chapterDownload"
                 visible: row.canDownload && (row.cell ? row.download !== null : (row.hovered || Theme.touch || row.download !== null))
                          && !(row.download && row.download.status === "running")
                 iconName: row.download && row.download.status === "done" ? "check"
@@ -197,9 +199,10 @@ AbstractButton {
                 iconColor: row.download && row.download.status === "done" ? Theme.success
                          : row.download && row.download.status === "failed" ? Theme.danger : Theme.textMuted
                 iconSize: 16
-                tip: row.download && row.download.status === "done" ? qsTr("Downloaded · click to remove")
+                tip: row.download && row.download.status === "done" ? qsTr("Downloaded · manage download")
                    : row.download && row.download.status === "failed" ? qsTr("Download failed · click to retry") : qsTr("Download")
-                onClicked: row.download && row.download.status === "done" ? row.removeDownload() : row.requestDownload()
+                onClicked: row.download?.status === "done" ? row.manageDownload() : row.requestDownload()
+                onPressAndHold: if (row.download?.status === "done") row.manageDownload()
             }
             IconButton {
                 visible: !row.cell && (row.hovered || Theme.touch)

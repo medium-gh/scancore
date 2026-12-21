@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.6.4" date="2026-12-21">
+      <description>
+        <p>Fill gaps in comic chapters from other sources, cast episodes to Roku and confirm before removing downloads. Pin or hide sources and filter discovery to English.</p>
+      </description>
+    </release>
     <release version="3.6.3" date="2026-12-21">
       <description>
         <p>Highlight novel passages, browse Novel Updates and see comic download counts and gaps in source chapters. Continue Reading now hides caught-up comics.</p>

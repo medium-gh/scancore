@@ -76,7 +76,9 @@ void holdMulticast(bool on);
 // headers ("Name: value"), title, start and subtitles for those that read
 // them. False where there is none (desktop) or it failed.
 bool openExternalPlayer(const QString &url, const QString &title, const QStringList &headers, int positionMs,
-                        const QStringList &subtitles, const QStringList &subtitleNames);
+                        const QStringList &subtitles, const QStringList &subtitleNames, const QString &packageName = {});
+// Android: whether `packageName` is installed (package visibility queries).
+bool androidPackageInstalled(const QString &packageName);
 
 // Decodes an image Qt cannot (AVIF) with Android's own decoder (Android 12
 // and later); a null image elsewhere or when it fails. Any thread.

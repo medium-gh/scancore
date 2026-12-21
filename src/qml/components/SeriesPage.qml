@@ -376,7 +376,7 @@ Item {
         if (!local && !onlineOnly) {
             items.push(null)
             items.push(dl && dl.status === "done"
-                ? { text: qsTr("Remove download"), icon: "trash", danger: true, run: () => Downloads.removeUnit(seriesId, unit.key) }
+                ? { text: qsTr("Remove download"), icon: "trash", danger: true, run: () => removal.ask(page.seriesId, [unit]) }
                 : { text: qsTr("Download"), icon: "download", run: () => download([unit]) })
             items.push({ text: qsTr("Download from here on"), icon: "download",
                          run: () => download(ReadingTools.batch(eligibleChapters(chapters.slice(index)), downloads, progress).missing) })
@@ -423,6 +423,7 @@ Item {
         }
     }
 
+    RemoveDownloadsDialog { id: removal; onRemoved: if (page.selecting) page.endSelection() }
     ActionMenu { id: chapterMenu }
 
     // The chapter list's filters, saved with the series.
@@ -482,6 +483,25 @@ Item {
                 model: [{ value: "", label: qsTr("Every group") }].concat(page.scanlators.map(s => ({ value: s, label: s })))
                 value: page.scanlator
                 onPicked: (v) => page.setChapterSetting("scanlator", v || null)
+            }
+            SettingRow {
+                visible: page.media === "comic" && !page.local
+                width: parent.width
+                title: qsTr("Unified chapters")
+                description: !page.chapterSettings.unifiedChapters
+                    ? qsTr("Check up to six other sources in the same language for missing chapters and backup copies. Pinned sources go first.")
+                    : page.task?.loading ? qsTr("Checking other sources…")
+                    : page.task?.result?.offline ? qsTr("Showing saved chapters offline.")
+                    : page.task?.result?.matchedSources ? qsTr("Matched sources: %1").arg(page.task.result.matchedSources)
+                    : qsTr("No matching sources found. Showing the original chapters.")
+                Toggle {
+                    checked: page.chapterSettings.unifiedChapters === true
+                    enabled: !page.task?.loading
+                    onToggled: {
+                        page.setChapterSetting("unifiedChapters", checked ? true : null)
+                        page.task = page.load()
+                    }
+                }
             }
             SettingRow {
                 visible: page.scanlators.length > 1 || page.chapterSettings.completeOtherGroups === true
@@ -1145,11 +1165,7 @@ Item {
                     iconName: "trash"
                     text: qsTr("Remove downloads")
                     enabled: page.selectedUnits().some(c => page.downloads[c.key] && page.downloads[c.key].status === "done")
-                    onClicked: {
-                        for (const c of page.selectedUnits())
-                            if (page.downloads[c.key] && page.downloads[c.key].status === "done") Downloads.removeUnit(page.seriesId, c.key)
-                        page.endSelection()
-                    }
+                    onClicked: removal.ask(page.seriesId, page.selectedUnits())
                 }
             }
 
@@ -1272,7 +1288,7 @@ Item {
                         }
                         onToggleRead: Library.markUnits(page.series, [modelData.unit], !(progress && progress.completed))
                         onRequestDownload: page.download([modelData.unit])
-                        onRemoveDownload: Downloads.removeUnit(page.seriesId, modelData.unit.key)
+                        onManageDownload: removal.ask(page.seriesId, [modelData.unit])
                     }
                 }
             }

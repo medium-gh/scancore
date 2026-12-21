@@ -1,3 +1,4 @@
+#include "SourceFilter.h"
 #include "Novels.h"
 #include "ShelfCache.h"
 #include "SourceFeed.h"
@@ -132,8 +133,9 @@ QString Novels::seriesId(const QString &url) const {
 Task *Novels::discover(bool refresh, const QString &scope, const QString &listing, int limit) {
     return Task::run([refresh, scope, listing, limit]() -> QVariant {
         QStringList keys;
+        const SourceFilter filter;
         for (const auto &source : Registry::all()) {
-            if (!source->config().enabled || !source->canBrowse()) continue;
+            if (!filter.allows(source->key(), source->config().language) || !source->config().enabled || !source->canBrowse()) continue;
             if (scope != "all" && !source->config().searchable) continue;
             if (listing == "latest" && !source->hasLatestListing()) continue;
             keys.append(source->key());
@@ -167,8 +169,9 @@ Task *Novels::catalogList(const QString &key, int page, const QString &period) {
 }
 
 bool Novels::hasExtensions() const {
+    const SourceFilter filter;
     for (const auto &s : Registry::all())
-        if (s->config().enabled && s->config().engine == QLatin1String("lnreader"))
+        if (filter.allows(s->key(), s->config().language) && s->config().enabled && s->config().engine == QLatin1String("lnreader"))
             return true;
     return false;
 }
@@ -184,8 +187,9 @@ Task *Novels::resolve(const QVariantMap &item, const QString &scope) {
     return Task::run([item, scope]() -> QVariant {
         const auto names = Comics::catalogNames(item);
         QList<std::shared_ptr<Source>> sources;
+        const SourceFilter filter;
         for (const auto &s : Registry::all())
-            if (resolveAsks(scope, s->key(), s->config().enabled, s->config().engine == QLatin1String("lnreader"),
+            if (filter.allows(s->key(), s->config().language) && resolveAsks(scope, s->key(), s->config().enabled, s->config().engine == QLatin1String("lnreader"),
                             s->config().enabled && s->config().searchable && s->key() != QLatin1String("local")))
                 sources.append(s);
         if (sources.isEmpty() && !scope.isEmpty() && scope != QLatin1String("extensions") && !scope.startsWith(QLatin1String("with:")))
@@ -219,8 +223,9 @@ Task *Novels::search(const QString &query, const QString &only) {
         const auto pickedList = picked ? only.mid(5).split(QLatin1Char(','), Qt::SkipEmptyParts) : QStringList();
         const QSet<QString> pickedKeys(pickedList.begin(), pickedList.end());
         QList<std::shared_ptr<Source>> selected;
+        const SourceFilter filter;
         for (const auto &s : Registry::all())
-            if (s->config().enabled && s->config().searchable &&
+            if (filter.allows(s->key(), s->config().language) && s->config().enabled && s->config().searchable &&
                 (only == QLatin1String("all") ? true
                  : picked                     ? pickedKeys.contains(s->key())
                                               : s->key() == only))

@@ -285,6 +285,13 @@ SettingsPane {
             Toggle { checked: App.settings.playerSwipes !== false; onToggled: App.setSetting("playerSwipes", checked) }
         }
         SettingRow {
+            visible: App.settings.playerSwipes !== false
+            iconName: "arrow-right-left"
+            title: qsTr("Hold before seeking")
+            description: qsTr("Hold the picture, then slide left or right. A quick swipe won’t seek.")
+            Toggle { checked: App.settings.playerHoldSeek === true; onToggled: App.setSetting("playerHoldSeek", checked) }
+        }
+        SettingRow {
             iconName: "rotate-ccw"
             title: qsTr("Double tap the sides to skip 10 seconds")
             description: qsTr("A double tap in the middle pauses either way.")

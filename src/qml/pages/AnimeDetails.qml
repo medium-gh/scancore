@@ -211,11 +211,12 @@ Item {
         if (canDownload || job) {
             items.push(null)
             items.push(job && job.status === "done"
-                ? { text: qsTr("Remove download"), icon: "trash", danger: true, run: () => Downloads.removeUnit(seriesId, ep.key) }
+                ? { text: qsTr("Remove download"), icon: "trash", danger: true, run: () => removal.ask(page.seriesId, [ep]) }
                 : { text: qsTr("Download"), icon: "download", enabled: !job || job.status === "failed", run: () => download([ep]) })
         }
         episodeActions.openAt(anchor, x, y, items)
     }
+    RemoveDownloadsDialog { id: removal; onRemoved: if (page.selecting) page.endPicking() }
     ActionMenu { id: episodeActions }
     WatchFromDialog {
         id: downloadFrom
@@ -561,11 +562,7 @@ Item {
                     iconName: "trash"
                     text: qsTr("Remove downloads")
                     enabled: page.pickedEpisodes().some(e => page.downloadStates[e.key] && page.downloadStates[e.key].status === "done")
-                    onClicked: {
-                        for (const e of page.pickedEpisodes())
-                            if (page.downloadStates[e.key] && page.downloadStates[e.key].status === "done") Downloads.removeUnit(page.seriesId, e.key)
-                        page.endPicking()
-                    }
+                    onClicked: removal.ask(page.seriesId, page.pickedEpisodes())
                 }
             }
 
@@ -692,15 +689,17 @@ Item {
                                     iconColor: "white"
                                     background: Rectangle { radius: 16; color: Theme.alpha("#000000", 0.6) }
                                     tip: !job ? qsTr("Download")
-                                        : job.status === "done" ? qsTr("Downloaded: delete")
+                                        : job.status === "done" ? qsTr("Downloaded · manage download")
                                         : job.status === "failed" ? qsTr("Download failed: try again")
                                         : job.status === "running" && job.total > 0 ? Math.floor(job.done / job.total * 100) + "%" + qsTr(": stop")
                                         : qsTr("Waiting: stop")
                                     onClicked: {
                                         if (!job) page.download([ep.modelData])
                                         else if (job.status === "failed") page.download([ep.modelData])
+                                        else if (job.status === "done") removal.ask(page.seriesId, [ep.modelData])
                                         else Downloads.removeUnit(page.seriesId, ep.modelData.key)
                                     }
+                                    onPressAndHold: if (job?.status === "done") removal.ask(page.seriesId, [ep.modelData])
                                 }
                                 Rectangle {
                                     visible: ep.state !== null

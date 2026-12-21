@@ -2,6 +2,17 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.6.4 — 2026-12-21
+
+Fill gaps in comic chapters from other sources, cast episodes to Roku and confirm before removing downloads.
+
+- **Downloads.** Tap or hold a downloaded chapter’s green checkmark to review the removal and choose Remove download or Cancel. Episodes and bulk removals also ask for confirmation. This addresses [#67](https://github.com/medium-gh/scancore/issues/67).
+- **Comics.** Turn on Unified chapters in a series’ chapter filters to check up to six other sources in the same language, starting with pinned sources. Matching copies can fill gaps and serve as backups if a chapter fails to open. Ambiguous matches are skipped.
+- **Sources.** Pin or hide individual sources and filter discovery to English. Hiding a source keeps your library entries and downloads available.
+- **Phone player.** Playback controls are centered. Enable Hold before seeking to avoid jumping ahead when you swipe.
+- **Casting.** Find a Roku on your network or enter its IP address. SCANCORE converts supported subtitles for Roku. If Play on Roku is unavailable, try Media Assistant.
+- **Android.** Choose Web Video Caster as an external player. SCANCORE now passes the video type and request headers to compatible players.
+
 ## 3.6.3 — 2026-12-21
 
 Lock the player on your phone, browse updates from your sources and find translated novels with Novel Updates.

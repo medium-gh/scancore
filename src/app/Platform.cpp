@@ -382,8 +382,19 @@ void holdMulticast(bool on) {
 #endif
 }
 
+bool androidPackageInstalled(const QString &packageName) {
+#ifdef Q_OS_ANDROID
+    return QJniObject::callStaticMethod<jboolean>(
+        kExternalPlayerClass, "installed", "(Landroid/app/Activity;Ljava/lang/String;)Z",
+        QNativeInterface::QAndroidApplication::context().object(), QJniObject::fromString(packageName).object<jstring>());
+#else
+    Q_UNUSED(packageName)
+    return false;
+#endif
+}
+
 bool openExternalPlayer(const QString &url, const QString &title, const QStringList &headers, int positionMs,
-                        const QStringList &subtitles, const QStringList &subtitleNames) {
+                        const QStringList &subtitles, const QStringList &subtitleNames, const QString &packageName) {
 #ifdef Q_OS_ANDROID
     QJniEnvironment env;
     const auto strings = [&](const QStringList &list) {
@@ -397,9 +408,10 @@ bool openExternalPlayer(const QString &url, const QString &title, const QStringL
     auto *nameArray = strings(subtitleNames);
     const bool ok = QJniObject::callStaticMethod<jboolean>(
         kExternalPlayerClass, "open",
-        "(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;I[Ljava/lang/String;[Ljava/lang/String;)Z",
+        "(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;[Ljava/lang/String;I[Ljava/lang/String;[Ljava/lang/String;Ljava/lang/String;)Z",
         QNativeInterface::QAndroidApplication::context().object(), QJniObject::fromString(url).object<jstring>(),
-        QJniObject::fromString(title).object<jstring>(), headerArray, jint(positionMs), subtitleArray, nameArray);
+        QJniObject::fromString(title).object<jstring>(), headerArray, jint(positionMs), subtitleArray, nameArray,
+        QJniObject::fromString(packageName).object<jstring>());
     env->DeleteLocalRef(headerArray);
     env->DeleteLocalRef(subtitleArray);
     env->DeleteLocalRef(nameArray);
@@ -411,6 +423,7 @@ bool openExternalPlayer(const QString &url, const QString &title, const QStringL
     Q_UNUSED(positionMs)
     Q_UNUSED(subtitles)
     Q_UNUSED(subtitleNames)
+    Q_UNUSED(packageName)
     return false;
 #endif
 }

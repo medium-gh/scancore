@@ -1,3 +1,4 @@
+#include "SourceFilter.h"
 #include "App.h"
 #include "core/QuietSites.h"
 #include "KeepAwake.h"
@@ -167,6 +168,7 @@ const QVariantMap kDefaults{
     // the phone gestures in full screen (NativePlayer.qml).
     {"playerFit", "fit"},
     {"playerSwipes", true},
+    {"playerHoldSeek", false},
     {"playerDoubleTapSeek", true},
     {"playerHoldSpeed", true},
     {"autoSkip", false},
@@ -262,6 +264,8 @@ const QVariantMap kDefaults{
     {"catalogAnime", "anilist"},
     // Content language "All sources" searches; empty for every language.
     {"sourceLanguages", ""},
+    {"englishOnlySources", false},
+    {"hiddenSources", QVariantMap()},
     {"onboarded", false},
     {"autoUpdate", true},
     // Extension updates signed with a trusted key install by themselves.
@@ -699,6 +703,11 @@ QVariant App::plain(const QVariant &value) {
 }
 
 void App::pinnedFirst(QVariantList &sources) {
+    const SourceFilter filter;
+    sources.removeIf([&filter](const QVariant &value) {
+        const auto row = value.toMap();
+        return !filter.allows(row.value("key").toString(), row.value("language").toString());
+    });
     const auto keys = instance()->m_settings.value(QStringLiteral("pinnedSources")).toStringList();
     if (keys.isEmpty())
         return;
@@ -737,6 +746,8 @@ void App::setSetting(const QString &key, const QVariant &input) {
         return;
     m_settings.insert(key, value);
     Database::setPref(QStringLiteral("setting.") + key, value);
+    if (key == QLatin1String("hiddenSources") || key == QLatin1String("englishOnlySources"))
+        Extensions::instance()->notifyExtensionsChanged();
     // A change made here (not one restored at start or synced in) dates the look.
     if (m_running && !m_applyingLook && lookKeys().contains(key))
         Database::setPref(QLatin1String(kLookChangedPref), Database::now());

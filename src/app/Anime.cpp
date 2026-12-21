@@ -1,3 +1,4 @@
+#include "SourceFilter.h"
 #include "Anime.h"
 #include "ShelfCache.h"
 
@@ -42,6 +43,7 @@
 #include <QRegularExpression>
 #include <QSettings>
 #include <QTimeZone>
+#include <QHostAddress>
 #include <QUrlQuery>
 #ifdef Q_OS_WIN
 #include <qt_windows.h>
@@ -1176,8 +1178,9 @@ Task *Anime::searchSources(const QString &query, const QStringList &keys) {
             return QVariantMap{{"anime", QVariantList()}, {"providers", QVariantList()}};
         const QSet<QString> only(keys.begin(), keys.end());
         QList<std::shared_ptr<ext::AnimeSource>> selected;
+        const SourceFilter filter;
         for (const auto &source : anime::Registry::all())
-            if (source->enabled() && (only.isEmpty() || only.contains(source->key())))
+            if (filter.allows(source->key(), source->config().language, source->nsfw()) && source->enabled() && (only.isEmpty() || only.contains(source->key())))
                 selected.append(source);
         if (selected.isEmpty())
             throw Error(only.isEmpty() ? QStringLiteral("No anime source is installed yet. Add one under Extensions.")
@@ -1346,11 +1349,12 @@ Task *Anime::sourceAnime(const QString &url, const QVariantMap &summary) {
 
 Task *Anime::watchFrom(const QVariantMap &media, const QStringList &only) {
     return Task::run([media, only]() -> QVariant {
-        const auto language = Database::pref(QStringLiteral("setting.sourceLanguages")).toString();
+        const auto language = Database::pref("setting.englishOnlySources").toBool() ? QString() : Database::pref(QStringLiteral("setting.sourceLanguages")).toString();
         QList<std::shared_ptr<ext::AnimeSource>> sources;
         QStringList keys;
+        const SourceFilter filter;
         for (const auto &source : anime::Registry::all())
-            if (source->enabled() && (only.isEmpty() ? language.isEmpty() || source->config().language == QLatin1String("*") ||
+            if (filter.allows(source->key(), source->config().language, source->nsfw()) && source->enabled() && (only.isEmpty() ? language.isEmpty() || source->config().language == QLatin1String("*") ||
                                                            baseLanguage(source->config().language) == language
                                                      : only.contains(source->key()))) {
                 sources.append(source);
@@ -1542,12 +1546,21 @@ QList<Player> desktopPlayers() {
 } // namespace
 
 bool Anime::relayedExternally(const QVariantMap &video) const {
+#ifdef Q_OS_ANDROID
+    // Other apps fetch the remote URL themselves. SCANCORE's relay listens
+    // on 127.0.0.1 and stops when Android backgrounds the app.
+    Q_UNUSED(video)
+    return false;
+#else
     return video::StreamRelay::wanted(QUrl(video.value(QStringLiteral("url")).toString())) && qgetenv("SCANCORE_STREAM_RELAY") != "0";
+#endif
 }
 
 QVariantList Anime::externalPlayers() const {
     QVariantList out;
 #ifdef Q_OS_ANDROID
+    if (platform::androidPackageInstalled(QStringLiteral("com.instantbits.cast.webvideo")))
+        out.append(QVariantMap{{"id", "webvideo"}, {"name", tr("Web Video Caster")}});
     out.append(QVariantMap{{"id", "android"}, {"name", tr("Another app")}});
 #elif defined(Q_OS_WIN)
     out.append(QVariantMap{{"id", "preferred"}, {"name", tr("Preferred video player")}});
@@ -1594,19 +1607,32 @@ bool Anime::openExternally(const QString &id, const QVariantMap &video, const QS
         return out;
     };
 #ifdef Q_OS_ANDROID
-    Q_UNUSED(id)
-    // Other apps cannot read SCANCORE's own files.
-    if (QUrl(url).isLocalFile())
+    const QUrl remote(url);
+    if (!remote.isValid() || remote.host().isEmpty() || !remote.userInfo().isEmpty() ||
+        (remote.scheme() != "http" && remote.scheme() != "https") || remote.host() == "localhost" ||
+        QHostAddress(remote.host()).isLoopback())
         return false;
     QStringList flat{QStringLiteral("User-Agent"), agent};
     if (!referer.isEmpty())
         flat << QStringLiteral("Referer") << referer;
-    for (const auto &header : std::as_const(others))
-        flat << header.section(QStringLiteral(": "), 0, 0) << header.section(QStringLiteral(": "), 1);
-    QStringList names;
-    for (const auto &value : video.value(QStringLiteral("subtitles")).toList())
-        names.append(value.toMap().value(QStringLiteral("lang")).toString());
-    return platform::openExternalPlayer(url, title, flat, int(startAt * 1000), tracks("subtitles"), names);
+    for (const auto &header : std::as_const(others)) {
+        const auto key = header.section(QStringLiteral(": "), 0, 0);
+        if (key.compare("Origin", Qt::CaseInsensitive) == 0 || key.compare("Accept", Qt::CaseInsensitive) == 0 ||
+            key.compare("Accept-Language", Qt::CaseInsensitive) == 0)
+            flat << key << header.section(QStringLiteral(": "), 1);
+    }
+    QStringList subs, names;
+    for (const auto &value : video.value(QStringLiteral("subtitles")).toList()) {
+        const auto track = value.toMap();
+        const QUrl sub(track.value("url").toString());
+        if (!sub.isValid() || (sub.scheme() != "https" && sub.scheme() != "http") || sub.host().isEmpty() ||
+            QHostAddress(sub.host()).isLoopback() || sub.host() == "localhost" || !sub.userInfo().isEmpty())
+            continue;
+        subs.append(sub.toString(QUrl::FullyEncoded));
+        names.append(track.value("lang").toString());
+    }
+    const QString package = id == QLatin1String("webvideo") ? QStringLiteral("com.instantbits.cast.webvideo") : QString();
+    return platform::openExternalPlayer(url, title, flat, int(startAt * 1000), subs, names, package);
 #else
 #ifdef Q_OS_WIN
     if (id == QLatin1String("preferred")) {
