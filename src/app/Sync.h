@@ -74,6 +74,7 @@ public:
         virtual ~Store() = default;
         virtual void ensure() = 0;
         virtual QList<Entry> list() = 0;
+        virtual bool incremental() const { return false; }
         virtual QByteArray read(const QString &name) = 0;
         virtual void write(const QString &name, const QByteArray &data) = 0;
     };

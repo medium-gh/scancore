@@ -22,6 +22,12 @@ endif()
 # and in the phone layout, must end up shown (2.12.1 and 2.12.3 left pages
 # hidden). Linux only: the other systems' builds need deploying to start.
 if(NOT ANDROID AND NOT IOS)
+    add_test(NAME screen_inventory COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:scancore> -DWORK=${CMAKE_CURRENT_BINARY_DIR}/screen-inventory -DLIMIT=60
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/app/screens.cmake)
+    add_test(NAME sync_recovery COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:scancore> -DWORK=${CMAKE_CURRENT_BINARY_DIR}/sync-recovery
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/app/sync.cmake)
     add_test(NAME reading_workflow COMMAND ${CMAKE_COMMAND}
         -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/ReadingWorkflow.qml
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/reading-workflow -DLIMIT=60

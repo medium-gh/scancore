@@ -24,6 +24,10 @@ Item {
     Keys.onSpacePressed: event => { event.accepted = clickable; if (clickable) clicked() }
     signal clicked()
     default property alias control: holder.data
+    // A single switch owns the row's action. Keep rows with several
+    // controls independent and respect switches disabled by a parent setting.
+    readonly property var singleSwitch: !clickable && holder.children.length === 1 && holder.children[0] instanceof Toggle
+        ? holder.children[0] : null
 
     readonly property int pad: 16
     readonly property int textX: pad + (iconName ? 32 + 14 : 0)
@@ -107,6 +111,8 @@ Item {
 
     Item {
         id: holder
+        readonly property string settingLabel: row.title
+        readonly property string settingHint: row.description
         // Keep embedded buttons reachable above the full-row click target.
         z: 1
         // Under the text; one wider than the text column starts under the
@@ -131,9 +137,9 @@ Item {
     MouseArea {
         id: press
         anchors.fill: parent
-        enabled: row.clickable
+        enabled: row.clickable || !!(row.singleSwitch?.enabled && row.singleSwitch.visible)
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: row.clicked()
+        onClicked: row.clickable ? row.clicked() : row.singleSwitch?.click()
     }
 }

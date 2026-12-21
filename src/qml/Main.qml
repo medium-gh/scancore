@@ -686,7 +686,10 @@ ApplicationWindow {
                         onSelectedChanged: if (selected) Qt.callLater(checkPage)
                         onStatusChanged: if (selected) Qt.callLater(checkPage)
                         anchors.fill: parent
-                        active: !window.tvUi && shell.visited[key] === true && shell.failedSection !== key
+                        // Avoid constructing Home, running feeds and decoding covers
+                        // behind the first-run wizard. Replaying it keeps the current stack.
+                        active: !window.tvUi && (App.settings.onboarded === true || !onboarding.active)
+                            && shell.visited[key] === true && shell.failedSection !== key
                         asynchronous: shell.settled
                         enabled: selected && current
                         visible: opacity > 0.001 && !shell.failedSection
@@ -1076,7 +1079,7 @@ ApplicationWindow {
     // needed to start), or at once if asked for before.
     Loader {
         id: commandPalette
-        active: shell.settled
+        active: shell.settled && (App.settings.onboarded === true || !onboarding.active)
         asynchronous: true
         sourceComponent: CommandPalette { z: 30 }
         function ready() {

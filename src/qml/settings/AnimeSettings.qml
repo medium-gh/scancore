@@ -277,7 +277,7 @@ SettingsPane {
 
     // Touch gestures on the picture (SCANCORE's player on phones).
     SettingsGroup {
-        visible: Anime.nativePlayerAvailable && App.platform === "android"
+        visible: Anime.nativePlayerAvailable && App.mobile && !App.tv
         title: qsTr("Gestures")
         SettingRow {
             iconName: "move-vertical"
@@ -288,7 +288,7 @@ SettingsPane {
             visible: App.settings.playerSwipes !== false
             iconName: "arrow-right-left"
             title: qsTr("Hold before seeking")
-            description: qsTr("Hold the picture, then slide left or right. A quick swipe won’t seek.")
+            description: qsTr("Hold, then slide left or right.")
             Toggle { checked: App.settings.playerHoldSeek === true; onToggled: App.setSetting("playerHoldSeek", checked) }
         }
         SettingRow {
@@ -300,7 +300,7 @@ SettingsPane {
         SettingRow {
             iconName: "gauge"
             title: qsTr("Hold for 2× speed")
-            description: qsTr("Plays twice as fast while your finger stays down.")
+            description: qsTr("Release to return to normal speed.")
             Toggle { checked: App.settings.playerHoldSpeed !== false; onToggled: App.setSetting("playerHoldSpeed", checked) }
         }
     }

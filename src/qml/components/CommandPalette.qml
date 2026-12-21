@@ -271,6 +271,13 @@ Popup {
                 id: row
                 required property var modelData
                 required property int index
+                Accessible.role: Accessible.Button
+                Accessible.name: modelData.label || ""
+                Accessible.description: modelData.detail || modelData.group || ""
+                Accessible.onPressAction: {
+                    root.selected = index
+                    root.runSelected()
+                }
                 // Each group (Search, Recent, Pages, Commands) starts with its name.
                 readonly property bool firstOfGroup: index === 0 || root.actions[index - 1].group !== modelData.group
                 width: list.width

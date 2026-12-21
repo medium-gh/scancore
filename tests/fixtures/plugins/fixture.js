@@ -108,6 +108,11 @@ var FixturePlugin = (function () {
         var bytes = new TextEncoder().encode("héllo");
         return [bytes.length, new TextDecoder().decode(bytes), btoa("hi"), atob("aGk="), new URL("/a?b=1#c", "https://x.test/p/").href];
     };
+    FixturePlugin.prototype.binary = function () {
+        return fetch_1.fetchApi("https://novels.test/book.epub").then(function (r) {
+            return r.arrayBuffer().then(function (b) { return Array.from(new Uint8Array(b)); });
+        });
+    };
     return FixturePlugin;
 }());
 exports.default = new FixturePlugin();

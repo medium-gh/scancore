@@ -631,6 +631,8 @@ Item {
                                     }
                                     MouseArea {
                                         id: barHover
+                                        Accessible.role: Accessible.StaticText
+                                        Accessible.name: parent.ToolTip.text
                                         anchors.fill: parent
                                         hoverEnabled: true
                                     }

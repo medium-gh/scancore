@@ -4,7 +4,6 @@
 #include <QSqlRecord>
 #include <QSqlQuery>
 #include <QScopeGuard>
-#include <QUuid>
 #include "Extensions.h"
 
 #include "Activity.h"
@@ -22,6 +21,7 @@
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QNetworkInformation>
 #include <QSaveFile>
 #include <QUuid>
 #include <QSet>
@@ -130,6 +130,8 @@ public:
                     entries.append({file, tag, {}});
             }
         }
+        if (xml.hasError())
+            throw Error(QStringLiteral("The WebDAV file list was incomplete. Try syncing again."));
         return entries;
     }
     QByteArray read(const QString &name) override {
@@ -195,6 +197,7 @@ public:
         }
         return entries;
     }
+    bool incremental() const override { return true; }
     QByteArray read(const QString &) override { return {}; }
     void write(const QString &name, const QByteArray &data) override {
         const auto snapshot = QJsonDocument::fromJson(data).object();
@@ -394,6 +397,47 @@ QJsonObject Sync::unitPayload(const QString &seriesId, const QString &unitKey) {
                                 row.value("updated_at").toLongLong()}}};
 }
 
+namespace {
+constexpr auto kPositions = "sync.positionChoices";
+
+// Device clocks have one-second resolution. A simultaneous update must
+// converge on the same completion flag and percentage on both devices.
+struct ProgressStamp {
+    qint64 time = -1;
+    bool completed = false;
+    double percent = 0;
+
+    static ProgressStamp from(const QVariantMap &row) {
+        return {row.value("updated_at", -1).toLongLong(), row.value("completed").toBool(), row.value("percent").toDouble()};
+    }
+    bool accepts(const QJsonArray &p) const {
+        if (p.size() < 7 || !p.at(4).isDouble() || !p.at(6).isDouble()) return false;
+        const auto at = p.at(6).toInteger();
+        if (at != time) return at > time;
+        if (bool(p.at(5).toInt()) != completed) return !completed;
+        return std::clamp(p.at(4).toDouble(), 0.0, 1.0) > percent;
+    }
+};
+
+bool rememberPosition(QVariantList &choices, const QString &id, const QString &key, const QJsonArray &p, qint64 localAt) {
+    const auto at = p.at(6).toInteger();
+    if (localAt < 0 || at <= localAt || at - localAt > 2 * 86400 || at > Database::now() + 300 ||
+        p.at(5).toInt() || p.at(4).toDouble() <= 0 || p.at(3).toString().isEmpty())
+        return false;
+    const auto old = Database::one(QStringLiteral(
+        "SELECT s.title,p.percent,p.position FROM progress p JOIN series s ON s.id=p.series_id "
+        "WHERE p.series_id=? AND p.unit_key=? AND p.completed=0"), {id, key});
+    const double before = old.value("percent").toDouble();
+    if (old.value("position").toString().isEmpty() || before - p.at(4).toDouble() < 0.25)
+        return false;
+    choices.prepend(QVariantMap{{"id", id}, {"key", key}, {"title", old.value("title")},
+        {"unit", p.at(0).toString()}, {"at", at}, {"token", QUuid::createUuid().toString()},
+        {"previous", old.value("position")}, {"before", before},
+        {"incoming", p.at(3).toString()}, {"after", p.at(4).toDouble()}});
+    return true;
+}
+} // namespace
+
 bool Sync::mergeUnit(const QJsonObject &payload) {
     const auto id = payload.value("seriesId").toString();
     const auto key = payload.value("unitKey").toString();
@@ -403,14 +447,19 @@ bool Sync::mergeUnit(const QJsonObject &payload) {
     const qint64 at = p.at(6).toInteger();
     if (at <= migration::movedAt(id, migration::moves()) || at <= Library::clearedAt(id, Library::historyCleared()))
         return false;
-    const auto local = Database::scalar(QStringLiteral("SELECT updated_at FROM progress WHERE series_id = ? AND unit_key = ?"), {id, key});
-    if (local.isValid() && at <= local.toLongLong())
-        return false;
     auto map = payload.value("series").toObject().toVariantMap();
     if (!profiles::allowsSeries(map, profiles::maturity(), true))
         return false;
     bool merged = false;
     Database::transaction([&] {
+        const auto local = ProgressStamp::from(Database::one(QStringLiteral(
+            "SELECT updated_at, completed, percent FROM progress WHERE series_id = ? AND unit_key = ?"), {id, key}));
+        if (!local.accepts(p)) return;
+        if (local.time >= 0) {
+            auto choices = Database::pref(kPositions).toList();
+            if (!Database::pref("account.localOnly").toBool() && rememberPosition(choices, id, key, p, local.time))
+                Database::setPref(kPositions, choices.mid(0, 20));
+        }
         if (!Database::scalar(QStringLiteral("SELECT 1 FROM series WHERE id = ?"), {id}).isValid()) {
             if (map.value(QStringLiteral("title")).toString().isEmpty())
                 return;
@@ -434,7 +483,6 @@ bool Sync::mergeUnit(const QJsonObject &payload) {
 }
 
 namespace {
-constexpr auto kPositions = "sync.positionChoices";
 
 // Only keep a displaced unfinished position while it still corresponds to
 // the exact row installed by this merge. New reading supersedes the choice.
@@ -563,11 +611,11 @@ int Sync::merge(const QJsonObject &s, bool own) {
         // chapter or episode wins, unless its history was taken out since.
         changes += Library::applyHistoryCleared(s.value("historyCleared").toObject().toVariantMap());
         const auto cleared = Library::historyCleared();
-        QHash<QString, qint64> localProgress;
-        for (const auto &value : Database::query(QStringLiteral("SELECT series_id, unit_key, updated_at FROM progress"))) {
+        QHash<QString, ProgressStamp> localProgress;
+        for (const auto &value : Database::query(QStringLiteral("SELECT series_id, unit_key, updated_at, completed, percent FROM progress"))) {
             const auto row = value.toMap();
             localProgress.insert(row.value("series_id").toString() + QLatin1Char('\n') + row.value("unit_key").toString(),
-                                 row.value("updated_at").toLongLong());
+                                 ProgressStamp::from(row));
         }
         const auto moves = migration::moves();
         auto choices = Database::pref(kPositions).toList();
@@ -581,25 +629,14 @@ int Sync::merge(const QJsonObject &s, bool own) {
                 const auto p = unit.value().toArray();
                 const qint64 at = p.at(6).toInteger();
                 // From before this series was moved to another source.
-                if (at <= movedAway || at <= localProgress.value(it.key() + QLatin1Char('\n') + unit.key(), -1))
+                const auto local = localProgress.value(it.key() + QLatin1Char('\n') + unit.key());
+                if (at <= movedAway || !local.accepts(p))
                     continue;
                 if (!known && !(known = ensureSeries(it.key())))
                     break;
-                const auto localAt = localProgress.value(it.key() + QLatin1Char('\n') + unit.key(), -1);
-                if (review && localAt > movedAway && at - localAt <= 2 * 86400 && at <= Database::now() + 300
-                    && !p.at(5).toInt() && p.at(4).toDouble() > 0 && !p.at(3).toString().isEmpty()) {
-                    const auto old = Database::one(QStringLiteral(
-                        "SELECT s.title,p.percent,p.position FROM progress p JOIN series s ON s.id=p.series_id "
-                        "WHERE p.series_id=? AND p.unit_key=? AND p.completed=0"), {it.key(), unit.key()});
-                    const double before = old.value("percent").toDouble();
-                    if (!old.value("position").toString().isEmpty() && before - p.at(4).toDouble() >= 0.25) {
-                        choices.prepend(QVariantMap{{"id", it.key()}, {"key", unit.key()}, {"title", old.value("title")},
-                            {"unit", p.at(0).toString()}, {"at", at}, {"token", QUuid::createUuid().toString()},
-                            {"previous", old.value("position")}, {"before", before},
-                            {"incoming", p.at(3).toString()}, {"after", p.at(4).toDouble()}});
-                        changedChoices = true;
-                    }
-                }
+                const auto localAt = local.time;
+                if (review && localAt > movedAway && rememberPosition(choices, it.key(), unit.key(), p, localAt))
+                    changedChoices = true;
                 Database::query(QStringLiteral(R"(
                     INSERT INTO progress(series_id, unit_key, unit_title, unit_number, unit_url, position, percent, completed, updated_at)
                     VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -691,22 +728,38 @@ QVariantMap Sync::exchange(Store &store, const QString &seenKey) {
     // overwriting it with nothing.
     const bool restoreOwn = Database::pref(kRestoreOwnPref).toBool();
     int merged = 0;
+    // Each peer commits independently. A later read or upload can fail after
+    // a valid peer has already changed the library. Refresh those views too.
+    bool finished = false;
+    const auto refreshPartial = qScopeGuard([&] {
+        if (!finished && merged > 0)
+            QMetaObject::invokeMethod(Library::instance(), [] { Library::instance()->notifyChanged(); }, Qt::QueuedConnection);
+    });
+    bool foundOwn = false;
+    bool incomplete = false;
     for (const auto &entry : store.list()) {
-        if ((entry.name == own && !restoreOwn) || (entry.name != own && seen.value(entry.name).toString() == entry.tag))
+        const bool self = entry.name == own;
+        foundOwn |= self;
+        if ((self && !restoreOwn) || (!self && !entry.tag.isEmpty() && seen.value(entry.name).toString() == entry.tag))
             continue;
         const auto data = entry.inlineData.isEmpty() ? store.read(entry.name) : entry.inlineData;
         const auto snapshot = QJsonDocument::fromJson(data).object();
-        try {
-            merged += merge(snapshot, entry.name == own);
-        } catch (const Error &e) {
-            qWarning().noquote() << "Sync:" << entry.name << e.message();
-        }
-        seen.insert(entry.name, entry.tag);
         const auto device = snapshot.value("device").toObject();
-        if (!device.value("id").toString().isEmpty())
-            devices.insert(device.value("id").toString(), QVariantMap{{"name", device.value("name").toString()},
-                                                                      {"platform", device.value("platform").toString()},
-                                                                      {"updatedAt", snapshot.value("updatedAt").toInteger()}});
+        if (snapshot.value("format") != QStringLiteral("scancore-sync") || device.value("id").toString().isEmpty() ||
+            (self && device.value("id").toString() != Activity::deviceId())) {
+            // A cloud folder can expose a partial write. Do not acknowledge it
+            // or overwrite our only recovery copy while restoring this device.
+            if (self)
+                throw Error(QStringLiteral("This device’s sync copy is incomplete. Try again once it finishes downloading."));
+            incomplete = true;
+            continue;
+        }
+        merged += merge(snapshot, self);
+        if (!entry.tag.isEmpty())
+            seen.insert(entry.name, entry.tag);
+        devices.insert(device.value("id").toString(), QVariantMap{{"name", device.value("name").toString()},
+                                                                 {"platform", device.value("platform").toString()},
+                                                                 {"updatedAt", snapshot.value("updatedAt").toInteger()}});
     }
     // This device's snapshot, unless nothing in it changed since the last
     // write (otherwise two devices would keep answering each other).
@@ -716,7 +769,11 @@ QVariantMap Sync::exchange(Store &store, const QString &seenKey) {
     const auto hash = QString::fromLatin1(
         QCryptographicHash::hash(QJsonDocument(content).toJson(QJsonDocument::Compact), QCryptographicHash::Sha1).toHex());
     const auto hashKey = seenKey + QStringLiteral(".written");
-    if (Database::pref(hashKey).toString() != hash) {
+    // The server returns only changes. Folder and WebDAV listings are complete,
+    // so a missing file there must be recreated even if our data is unchanged.
+    if (incomplete && store.incremental())
+        throw Error(QStringLiteral("A device’s sync copy is incomplete. Try syncing again."));
+    if ((!foundOwn && !store.incremental()) || Database::pref(hashKey).toString() != hash) {
         store.write(own, QJsonDocument(mine).toJson(QJsonDocument::Compact));
         Database::setPref(hashKey, hash);
     }
@@ -724,6 +781,9 @@ QVariantMap Sync::exchange(Store &store, const QString &seenKey) {
     Database::setPref(QStringLiteral("sync.devices"), devices);
     if (restoreOwn)
         Database::setPref(kRestoreOwnPref, false);
+    if (incomplete)
+        throw Error(QStringLiteral("A device’s sync copy is incomplete. It will be retried on the next sync."));
+    finished = true;
     return {{"merged", merged}, {"devices", devices.size()}};
 }
 
@@ -743,6 +803,13 @@ Sync::Sync(QObject *parent) : QObject(parent) {
             sync();
     });
     m_periodic.start(15 * 60 * 1000);
+    if (auto *network = QNetworkInformation::instance())
+        connect(network, &QNetworkInformation::reachabilityChanged, this, [this](auto reachability) {
+            if (reachability != QNetworkInformation::Reachability::Online || kind() != "webdav" ||
+                Database::pref("account.localOnly").toBool()) return;
+            if (m_syncing) m_dirty = true;
+            else m_soon.start(3000);
+        });
     connect(Library::instance(), &Library::changed, this, &Sync::schedule);
     if (!kind().isEmpty())
         QTimer::singleShot(8000, this, [this] { sync(); });
