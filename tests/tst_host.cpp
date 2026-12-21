@@ -5,6 +5,7 @@
 // fixture site on fixture.test served from this test. A second repository
 // lists the test anime extension (Aniyomi), run by the same host.
 
+#include "core/ChapterMerge.h"
 #include "core/Database.h"
 #include "core/Http.h"
 #include "core/ImageCache.h"
@@ -295,7 +296,18 @@ private slots:
 
         // Pages come back as extimage: panels; the image cache has the host
         // fetch them through the extension's own client into the cache.
-        const auto panels = source->panels(chapters[1].url);
+        const auto series = found[0].toMap();
+        QCOMPARE(sc::chapters::uniqueMatch(series, {series}), found[0].url);
+        const QVariantList primary{QVariantMap{{"number", "1"}, {"url", "first"}},
+                                   QVariantMap{{"number", "3"}, {"url", "last"}}};
+        const auto merged = sc::chapters::merge({QVariantMap{{"chapters", primary}},
+            QVariantMap{{"source", m_sourceKey}, {"chapters", QVariantList{chapters[0].toMap(), chapters[1].toMap()}}}});
+        QCOMPARE(merged.size(), 3);
+        const auto backup = merged[0].toMap().value("alternates").toList().value(0).toMap();
+        QCOMPARE(backup.value("url").toString(), chapters[0].url);
+        const auto gapUrl = merged[1].toMap().value("url").toString();
+        QCOMPARE(gapUrl, chapters[1].url);
+        const auto panels = source->panels(gapUrl);
         QCOMPARE(panels.size(), 2);
         const auto image = ImageCache::fetch(panels[1].url, {});
         QCOMPARE(image, site(QStringLiteral("image.png")));

@@ -2,6 +2,7 @@
 
 #include "core/Http.h"
 
+#include <memory>
 #include <QHash>
 #include <QSet>
 #include <QHostAddress>
@@ -29,7 +30,13 @@ public:
 
     // An address the device at `device` can fetch `url` (http(s) or a local
     // file) from, with `headers`; empty when no server could start.
-    QString share(const QUrl &url, const Headers &headers, const QHostAddress &device);
+    QString share(const QUrl &url, const Headers &headers, const QHostAddress &device, double startAt = 0, bool playlist = false);
+    // A subtitle address the Roku can fetch. WebVTT, ASS and HLS subtitle
+    // playlists are converted to SubRip and served as subs.srt.
+    QString shareSubtitle(const QUrl &url, const Headers &headers, const QHostAddress &device, double startAt = 0);
+    // Wi-Fi/LAN IPv4 the TV can reach; empty when none is usable.
+    static QHostAddress reachableAddress(const QHostAddress &device);
+
     // Ends every share (casting stopped).
     void clear();
 
@@ -47,11 +54,17 @@ private:
         // stream's new parts keep coming while old ones age out). Nothing
         // else, so the token is not a way to anywhere.
         QSet<QByteArray> allowed, older;
+        double startAt = 0;
+        QUrl root;
+        bool playlist = false;
+        bool asSrt = false;
         bool allows(const QUrl &url) const;
         void allow(const QUrl &url);
     };
     bool ensureListening();
     void serve(QTcpSocket *socket);
+    struct SubtitleBatch;
+    void subtitlePart(QTcpSocket *socket, const QString &token, const std::shared_ptr<SubtitleBatch> &batch);
     void relay(QTcpSocket *socket, const QString &token, const QUrl &target, const QByteArray &range, bool head);
     void sendFile(QTcpSocket *socket, const QString &path, const QByteArray &range, bool head);
     QString base(const QHostAddress &device) const;

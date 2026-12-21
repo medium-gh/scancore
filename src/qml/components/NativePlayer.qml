@@ -159,7 +159,7 @@ Item {
     signal lockRequested()
     onControlsLockedChanged: if (controlsLocked) {
         clickDelay.stop()
-        holdTimer.stop()
+        touch.resetGesture()
     }
     property real subtitleLift: 0
     // The same server's other videos ([{id, label, height, current}]),
@@ -195,7 +195,14 @@ Item {
     function togglePause() { player.togglePause(); interacted() }
     // A watch party's host playing or paused.
     function setPlaying(on) { if (player.loaded && !player.ended && on === player.paused) player.togglePause() }
-    function seekBy(seconds) { manuallySeeking(); player.seekBy(seconds); interacted() }
+    function seekBy(seconds) {
+        manuallySeeking()
+        if (phone && player.duration > 0)
+            player.seek(Math.max(0, Math.min(player.duration, player.position + seconds)))
+        else
+            player.seekBy(seconds)
+        interacted()
+    }
     function changeVolume(delta) {
         const v = Math.max(0, Math.min(130, Math.round(player.volume + delta)))
         player.volume = v
@@ -317,6 +324,15 @@ Item {
     // gestures above. The first tap on hidden controls only shows them.
     MouseArea {
         id: touch
+        objectName: "playerGestures"
+        enabled: !root.controlsLocked && root.ownControls
+        readonly property bool holdSeek: swipes && App.settings.playerHoldSeek === true
+        property real seekStart: 0
+        function resetGesture() {
+            holdTimer.stop()
+            if (gesture === "hold") player.speed = speedBefore
+            gesture = ""
+        }
         anchors.fill: parent
         anchors.bottomMargin: bar.visible ? bar.height : 0
         acceptedButtons: Qt.LeftButton
@@ -334,7 +350,11 @@ Item {
             id: holdTimer
             interval: 450
             onTriggered: {
-                if (!root.phone || App.settings.playerHoldSpeed === false || touch.gesture !== "" || !player.loaded || player.paused) return
+                if (!root.phone || !touch.enabled || !touch.pressed || touch.gesture !== "" || !player.loaded) return
+                if (App.settings.playerHoldSpeed === false || player.paused) {
+                    if (touch.holdSeek) touch.gesture = "ready"
+                    return
+                }
                 touch.gesture = "hold"
                 touch.speedBefore = player.speed
                 player.speed = 2
@@ -342,16 +362,20 @@ Item {
             }
         }
         onPressed: (mouse) => {
-            gesture = ""
+            resetGesture()
             start = Qt.point(mouse.x, mouse.y)
             holdTimer.restart()
         }
         onPositionChanged: (mouse) => {
             const dx = mouse.x - start.x, dy = mouse.y - start.y
-            if (gesture === "" && swipes && Math.max(Math.abs(dx), Math.abs(dy)) > 18) {
+            const held = gesture === "hold" || gesture === "ready"
+            if ((gesture === "" || (held && holdSeek && Math.abs(dx) > Math.abs(dy))) &&
+                    swipes && Math.max(Math.abs(dx), Math.abs(dy)) > 18) {
                 holdTimer.stop()
                 if (Math.abs(dx) > Math.abs(dy)) {
-                    if (player.duration > 0) gesture = "seek"
+                    if (gesture === "hold") player.speed = speedBefore
+                    gesture = player.duration > 0 && (!holdSeek || held) ? "seek" : "ignore"
+                    seekStart = player.position
                 } else if (start.x < width / 2 && App.screenBrightness() >= 0) {
                     gesture = "brightness"
                     startLevel = App.screenBrightness()
@@ -362,7 +386,7 @@ Item {
             }
             if (gesture === "seek") {
                 // The width of the screen is a minute and a half.
-                seekTo = Math.max(0, Math.min(player.duration, player.position + dx / width * 90))
+                seekTo = Math.max(0, Math.min(player.duration, seekStart + dx / width * 90))
             } else if (gesture === "brightness" || gesture === "volume") {
                 level = Math.max(0, Math.min(1, startLevel - dy / (height * 0.8)))
                 if (gesture === "brightness") App.setScreenBrightness(level)
@@ -375,11 +399,7 @@ Item {
             if (gesture === "hold") player.speed = speedBefore
             if (gesture !== "") root.interacted()
         }
-        onCanceled: {
-            holdTimer.stop()
-            if (gesture === "hold") player.speed = speedBefore
-            gesture = ""
-        }
+        onCanceled: resetGesture()
         onClicked: (mouse) => {
             if (gesture !== "") { gesture = ""; return }
             clickDelay.x = mouse.x
@@ -476,10 +496,49 @@ Item {
         color: "#e4e4e7"
     }
 
-    // A tap target in the middle while paused (phones above all).
+    // Keep the controls clear of the timeline on a short portrait video.
+    Row {
+        id: centerControls
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.max(0, Math.min((root.height - height) / 2, bar.y - height - 4))
+        spacing: 18
+        visible: root.phone && root.controlsShown && root.ownControls && !root.panelOpen &&
+                 player.loaded && !player.buffering && !player.error && !touch.pressed && bar.y >= height
+        IconButton {
+            objectName: "playerBack10"
+            anchors.verticalCenter: parent.verticalCenter
+            iconName: "rotate-ccw"
+            iconColor: "white"
+            diameter: 46
+            tip: qsTr("Back 10 seconds")
+            background: Rectangle { radius: 23; color: "#78000000" }
+            onClicked: root.seekBy(-10)
+        }
+        IconButton {
+            objectName: "playerPause"
+            iconName: player.paused || player.ended ? "play" : "pause"
+            iconColor: "white"
+            diameter: 58
+            iconSize: 28
+            tip: player.paused || player.ended ? qsTr("Play") : qsTr("Pause")
+            background: Rectangle { radius: 29; color: "#88000000" }
+            onClicked: player.ended ? player.seek(0) : root.togglePause()
+        }
+        IconButton {
+            objectName: "playerForward10"
+            anchors.verticalCenter: parent.verticalCenter
+            iconName: "rotate-cw"
+            iconColor: "white"
+            diameter: 46
+            tip: qsTr("Forward 10 seconds")
+            background: Rectangle { radius: 23; color: "#78000000" }
+            onClicked: root.seekBy(10)
+        }
+    }
+
     IconButton {
         anchors.centerIn: parent
-        visible: !root.controlsLocked && player.paused && !player.buffering && player.loaded && !player.ended
+        visible: !centerControls.visible && !root.controlsLocked && player.paused && !player.buffering && player.loaded && !player.ended
         diameter: 64
         iconSize: 30
         iconName: "play"
@@ -655,6 +714,7 @@ Item {
             anchors.bottomMargin: root.phone ? 4 : 8
             spacing: 2
             IconButton {
+                visible: !centerControls.visible && !touch.pressed
                 iconName: player.paused || player.ended ? "play" : "pause"
                 iconColor: "white"
                 tip: (player.paused ? qsTr("Play") : qsTr("Pause")) + root.keyHint("player.pause")
@@ -766,12 +826,12 @@ Item {
         text: qsTr("Return video to player")
         onClicked: root.togglePictureInPicture()
     }
-    Shortcut { sequences: Keymap.sequences("player.pause"); enabled: root.visible && player.available; onActivated: root.togglePause() }
+    Shortcut { sequences: Keymap.sequences("player.pause"); enabled: !root.controlsLocked && root.visible && player.available; onActivated: root.togglePause() }
     // A TV: the D-pad is WatchPage's (seeking, or moving to the controls),
     // and the remote has its own volume.
-    Shortcut { sequences: Keymap.sequences("player.forward"); enabled: root.visible && player.available && !App.tv; onActivated: root.seekBy(10) }
-    Shortcut { sequences: Keymap.sequences("player.backward"); enabled: root.visible && player.available && !App.tv; onActivated: root.seekBy(-10) }
-    Shortcut { sequences: Keymap.sequences("player.volumeUp"); enabled: root.visible && player.available && !App.tv; onActivated: root.changeVolume(5) }
-    Shortcut { sequences: Keymap.sequences("player.volumeDown"); enabled: root.visible && player.available && !App.tv; onActivated: root.changeVolume(-5) }
-    Shortcut { sequences: Keymap.sequences("player.mute"); enabled: root.visible && player.available; onActivated: player.muted = !player.muted }
+    Shortcut { sequences: Keymap.sequences("player.forward"); enabled: !root.controlsLocked && root.visible && player.available && !App.tv; onActivated: root.seekBy(10) }
+    Shortcut { sequences: Keymap.sequences("player.backward"); enabled: !root.controlsLocked && root.visible && player.available && !App.tv; onActivated: root.seekBy(-10) }
+    Shortcut { sequences: Keymap.sequences("player.volumeUp"); enabled: !root.controlsLocked && root.visible && player.available && !App.tv; onActivated: root.changeVolume(5) }
+    Shortcut { sequences: Keymap.sequences("player.volumeDown"); enabled: !root.controlsLocked && root.visible && player.available && !App.tv; onActivated: root.changeVolume(-5) }
+    Shortcut { sequences: Keymap.sequences("player.mute"); enabled: !root.controlsLocked && root.visible && player.available; onActivated: player.muted = !player.muted }
 }

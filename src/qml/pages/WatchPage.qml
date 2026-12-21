@@ -657,7 +657,9 @@ Rectangle {
             items.push(casting ? { text: qsTr("Stop casting"), icon: "cast", run: stopCasting }
                                : { text: qsTr("Cast to a TV"), icon: "cast", run: () => castPicker.open() })
         if (canOpenOutside)
-            items.push({ text: qsTr("Open in another app"), icon: "external-link", run: () => openOutside(outsidePlayers[0]) })
+            for (const p of outsidePlayers)
+                items.push({ text: p.id === "android" || outsidePlayers.length === 1 ? qsTr("Open in another app") : p.name,
+                             icon: "external-link", run: () => openOutside(p) })
         if (App.platform === "windows" && nativeStream && player.item?.togglePictureInPicture)
             items.push({ text: player.item.pictureInPicture ? qsTr("Return video to player") : qsTr("Picture in picture"),
                          icon: "minimize", run: () => player.item.togglePictureInPicture() })
@@ -681,7 +683,8 @@ Rectangle {
     }
     function castCurrent() {
         if (!castDevice || !currentUrl) return
-        Cast.play(castDevice, Object.assign({}, currentVideo, { url: currentUrl }),
+        Cast.play(castDevice, Object.assign({}, currentVideo, { url: currentUrl,
+                  subtitleChoice: (player.item && player.item.player && player.item.player.subtitleChoice) || App.settings.subtitleChoice || "" }),
                   [series.title, episodeLine].filter(Boolean).join(" · "), series.cover || media.cover || "",
                   position > 5 ? position : resumeAt)
     }
@@ -707,6 +710,8 @@ Rectangle {
             watch.saveProgress(false)
         }
         function onStateChanged() {
+            if (watch.castDevice && Cast.state === "error" && Cast.error)
+                Router.toast(Cast.error, "error")
             if (!watch.casting || Cast.state !== "ended") return
             watch.position = watch.duration
             watch.saveProgress(true)
@@ -1194,10 +1199,11 @@ Rectangle {
             }
         }
         CastOverlay {
+            parent: watch
             anchors.fill: parent
-            z: 3
-            visible: watch.casting
-            title: watch.film ? (watch.series.title || "") : qsTr("Episode ") + (watch.episode.episode ?? watch.episode.number ?? "")
+            z: 8
+            visible: watch.casting || (watch.castDevice !== "" && Cast.state === "error")
+            title: watch.film ? (watch.series.title || "") : watch.episodeLine
             hasNext: watch.hasNext
             onStopRequested: watch.stopCasting()
             onNextRequested: watch.load(watch.index + 1)

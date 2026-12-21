@@ -52,6 +52,18 @@ Item {
                     break
                 }
                 check(units.length === 3, "comic list")
+                // A dead primary and a repeated, unavailable backup must not
+                // prevent the next usable provider opening under the original key.
+                const missing = App.startAction.testComic + "/Missing"
+                task = Comics.panels(missing, comic.id, units[0].key, "Chapter 1",
+                    [{url:missing, source:"local"}, {url:units[0].url, source:"wrong"},
+                     {url:units[1].url, source:"local", title:"Chapter 2"}])
+                step = 9
+                break
+            case 9:
+                check(task.result.panels.length === 1 && !!task.result.fallback, "backup provider")
+                check(Library.storedUnits(comic.id)[0].key === units[0].key, "canonical chapter key")
+                step = 2
                 Library.save(comic)
                 Library.recordProgress(comic, units[0], {page:2}, 0.4, false)
                 task = Library.continueItems("comic", 4)

@@ -10,13 +10,16 @@ Popup {
     // Phones: near the top, in the room the keyboard leaves, so the field
     // is never under it (the keyboard otherwise pushed the whole window up
     // and the field off the top).
-    readonly property bool phone: Theme.touch && parent.width < 700
-    readonly property real top: phone ? 16 + parent.SafeArea.margins.top : 0
+    // The overlay is detached before the popup is destroyed.
+    readonly property real overlayWidth: parent?.width ?? 80
+    readonly property real overlayHeight: parent?.height ?? 120
+    readonly property bool phone: !!parent && Theme.touch && overlayWidth < 700
+    readonly property real top: phone && parent ? 16 + parent.SafeArea.margins.top : 0
     readonly property real room: (App.keyboardVisible && App.keyboardRect.height > 0
-        ? App.keyboardRect.y / Screen.devicePixelRatio : parent.height) - top
-    readonly property real fullW: Math.min(640, parent.width - (phone ? 24 : 80))
-    readonly property real fullH: phone ? Math.min(520, room - 16) : Math.min(520, parent.height - 120)
-    readonly property real restY: phone ? top : (parent.height - fullH) / 2
+        ? App.keyboardRect.y / Screen.devicePixelRatio : overlayHeight) - top
+    readonly property real fullW: Math.min(640, overlayWidth - (phone ? 24 : 80))
+    readonly property real fullH: phone ? Math.min(520, room - 16) : Math.min(520, overlayHeight - 120)
+    readonly property real restY: phone ? top : (overlayHeight - fullH) / 2
     // Glass: opened from a search bar, the palette is that bar extending:
     // it flows from the bar's place and shape into the centre on a liquid
     // spring, and back into the bar when it closes. Ctrl+K opens it in place.
@@ -29,7 +32,7 @@ Popup {
     LiquidSpring { id: grow; stiffness: 230; damping: 20 }
     readonly property real g: flowing ? grow.value : 1
     function mix(a, b) { return a + (b - a) * g }
-    x: flowing ? mix(from.x, (parent.width - fullW) / 2) : (parent.width - fullW) / 2
+    x: flowing ? mix(from.x, (overlayWidth - fullW) / 2) : (overlayWidth - fullW) / 2
     y: flowing ? mix(from.y, restY) : restY
     width: flowing ? Math.max(from.height, mix(from.width, fullW)) : fullW
     height: flowing ? Math.max(from.height, mix(from.height, fullH)) : fullH

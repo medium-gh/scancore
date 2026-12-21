@@ -11,12 +11,49 @@ Item {
         if (source.status !== Component.Ready) throw new Error(source.errorString())
         return source.createObject(probe, args)
     }
+    function findControl(parent, name) {
+        if (parent.objectName === name) return parent
+        for (const child of parent.children) {
+            const match = findControl(child, name)
+            if (match) return match
+        }
+        return null
+    }
+    function downloadSafety() {
+        const jobs = {one: {id: 1, status: "done"}, two: {id: 2, status: "done"}, busy: {id: 3, status: "running"}}
+        const removed = []
+        const store = {states: () => jobs, remove: id => removed.push(id)}
+        const unit = {key: "one", title: "Chapter 1", number: 1}
+        const row = component("components/UnitRow", {width: 360, unit: unit, download: jobs.one})
+        const button = findControl(row, "chapterDownload")
+        let asks = 0, retries = 0
+        row.manageDownload.connect(() => ++asks)
+        row.requestDownload.connect(() => ++retries)
+        button.clicked()
+        button.pressAndHold()
+        check(asks === 2 && !retries && button.iconName === "check", "manage downloaded chapter")
+        row.download = {status: "failed"}
+        button.clicked()
+        check(retries === 1 && asks === 2, "retry failed chapter")
+        const first = component("components/RemoveDownloadsDialog", {service: store})
+        first.ask("test", [unit])
+        check(first.visible && !removed.length, "tap waits for confirmation")
+        first.reject()
+        check(!removed.length, "cancel keeps download")
+        const batch = component("components/RemoveDownloadsDialog", {service: store})
+        batch.ask("test", [unit, {key: "two"}, {key: "busy"}])
+        check(batch.jobs.length === 2, "completed downloads only")
+        jobs.two = {id: 4, status: "done"}
+        batch.confirm()
+        check(removed.length === 1 && removed[0] === 1, "replacement survives stale confirmation")
+    }
     Timer {
         interval: 500
         running: true
         onTriggered: {
             if (!/SCANCORE [0-9a-f]{32}$/i.test(App.dataFolder)) { Qt.exit(2); return }
             App.setSetting("incognito", true)
+            downloadSafety()
             App.setSetting("autoSkip", true)
             const video = component("pages/WatchPage", {
                 width: 960, height: 540, asked: true, media: { id: "probe", title: "Sample" },

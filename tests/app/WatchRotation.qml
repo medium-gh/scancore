@@ -64,7 +64,13 @@ Item {
                 player.currentUrl = "file:///rotation-test.mp4"
                 const lock = findControl(player, "lockPlayer")
                 const unlock = findControl(player, "unlockPlayer")
+                const touch = findControl(player, "playerGestures")
+                const center = findControl(player, "playerPause")
+                check(touch && center && !touch.holdSeek, "default instant seek")
+                App.setSetting("playerHoldSeek", true)
+                check(touch.holdSeek, "hold to seek setting")
                 lock.clicked()
+                check(!touch.enabled && !center.visible, "lock disables gesture and transport")
                 check(player.controlsLocked && !player.chromeShown && unlock.visible, "phone lock")
                 check(player.handleBack() && player.controlsLocked && player.immersed, "locked Back")
                 unlock.clicked()

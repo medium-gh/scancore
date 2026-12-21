@@ -655,7 +655,7 @@ Rectangle {
                        : startAt ? startAt : last && !last.completed && last.position ? last.position : null
         startAt = null
         if (nextTask && nextTask.ok && nextTask.done && nextFor === i) task = nextTask
-        else task = Comics.panels(chapters[i].url, series.id, chapters[i].key, chapters[i].title || "")
+        else task = Comics.panels(chapters[i].url, series.id, chapters[i].key, chapters[i].title || "", chapters[i].alternates || [])
         nextTask = null
         chapterTasks = ({ [i]: task })
         stripFill()
@@ -693,7 +693,8 @@ Rectangle {
     }
     Connections {
         target: reader.task
-        function onFinished() {
+        function onFinished(result) {
+            if (result?.fallback) Router.toast(qsTr("Reading a backup copy from %1").arg(result.fallback))
             // A chapter switched to in the strip is there already.
             if (reader.stripChapters[reader.index]) return
             reader.stripFill()
@@ -756,7 +757,7 @@ Rectangle {
         if (!hasNext || nextFor === index + 1) return
         nextFor = index + 1
         const chapter = chapters[index + 1]
-        nextTask = Comics.panels(chapter.url, series.id, chapter.key, chapter.title || "")
+        nextTask = Comics.panels(chapter.url, series.id, chapter.key, chapter.title || "", chapter.alternates || [])
         chapterTasks = Object.assign({}, chapterTasks, { [index + 1]: nextTask })
     }
     Connections {

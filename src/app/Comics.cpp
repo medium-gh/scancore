@@ -1,3 +1,4 @@
+#include "SourceFilter.h"
 #include "Comics.h"
 #include "ShelfCache.h"
 #include "SourceFeed.h"
@@ -6,7 +7,10 @@
 
 #include "App.h"
 #include "core/QuietSites.h"
+#include "core/ChapterMerge.h"
+#include "core/Profiles.h"
 #include "Downloads.h"
+#include "Extensions.h"
 #include "Library.h"
 #include "Resolve.h"
 #include "core/Database.h"
@@ -41,8 +45,11 @@ using namespace sc::comics;
 namespace {
 
 QMutex g_searchMutex;
-QCache<QString, QVariantMap> g_searches(40);
-QHash<QString, qint64> g_searchTimes;
+struct CachedSearch {
+    QVariantMap result;
+    qint64 created = QDateTime::currentSecsSinceEpoch();
+};
+QCache<QString, CachedSearch> g_searches(40);
 
 std::shared_ptr<Source> requireSource(const QString &url) {
     auto source = Registry::forUrl(url);
@@ -79,7 +86,9 @@ int relevance(const QString &title, const QString &query) {
 // Settings → Sources can limit "All sources" to one content language;
 // empty (the default) searches every language. Files on this device are
 // always searched.
-QString searchLanguage() { return Database::pref(QStringLiteral("setting.sourceLanguages")).toString(); }
+QString searchLanguage() {
+    return Database::pref("setting.englishOnlySources").toBool() ? QString() : Database::pref(QStringLiteral("setting.sourceLanguages")).toString();
+}
 
 bool inSearchLanguage(const Source &source, const QString &language) {
     // Files on this device and the reader's own servers are in any language.
@@ -143,10 +152,12 @@ QStringList Comics::sourceKeys() const {
 }
 
 QVariantList Comics::languages() const {
+    const SourceFilter filter;
     QVariantList out;
     QSet<QString> seen;
     for (const auto &source : Registry::all())
-        if (source->enabled() && source->key() != QLatin1String("local") && !seen.contains(source->language())) {
+        if (filter.allows(source->key(), source->language(), source->config().nsfw) && source->enabled() &&
+            source->key() != QLatin1String("local") && !seen.contains(source->language())) {
             seen.insert(source->language());
             out.append(QVariantMap{{"value", source->language()}, {"label", languageName(source->language())}});
         }
@@ -211,20 +222,21 @@ Task *Comics::search(const QString &query, const QString &only) {
     const auto pickedList = picked ? only.mid(5).split(QLatin1Char(','), Qt::SkipEmptyParts) : QStringList();
     const QSet<QString> pickedKeys(pickedList.begin(), pickedList.end());
     const auto language = only == QLatin1String("all") || extensionsOnly ? searchLanguage() : QString();
-    const auto cacheKey = q.toLower() + QLatin1Char('|') + only + QLatin1Char('|') + language + QLatin1Char('|') + contentLanguage();
+    const SourceFilter filter;
+    const auto cacheKey = filter.searchKey(q, only, language, contentLanguage(), Extensions::instance()->revision(), profiles::maturity());
     {
         QMutexLocker lock(&g_searchMutex);
         if (auto *hit = g_searches.object(cacheKey);
-            hit && QDateTime::currentSecsSinceEpoch() - g_searchTimes.value(cacheKey) < 180)
-            return Task::resolved(*hit);
+            hit && QDateTime::currentSecsSinceEpoch() - hit->created < 180)
+            return Task::resolved(hit->result);
     }
-    return Task::run([q, only, language, cacheKey, extensionsOnly, picked, pickedKeys]() -> QVariant {
+    return Task::run([q, only, language, filter, cacheKey, extensionsOnly, picked, pickedKeys]() -> QVariant {
         // Files on this device are listed without a search.
         if (q.isEmpty() && only != QLatin1String("local"))
             return QVariantMap{{"comics", QVariantList()}, {"providers", QVariantList()}};
         QList<std::shared_ptr<Source>> selected;
         for (const auto &source : Registry::all())
-            if (source->enabled() && (only == QLatin1String("all") ? inSearchLanguage(*source, language)
+            if (filter.allows(source->key(), source->language(), source->config().nsfw) && source->enabled() && (only == QLatin1String("all") ? inSearchLanguage(*source, language)
                                       : extensionsOnly ? source->isExtension() && inSearchLanguage(*source, language)
                                       : picked         ? pickedKeys.contains(source->key())
                                                        : source->key() == only))
@@ -331,8 +343,7 @@ Task *Comics::search(const QString &query, const QString &only) {
             throw Error(QStringLiteral("Comic sources are unavailable right now. Check your connection and try again."));
         const auto result = snapshot();
         QMutexLocker lock(&g_searchMutex);
-        g_searches.insert(cacheKey, new QVariantMap(result));
-        g_searchTimes.insert(cacheKey, QDateTime::currentSecsSinceEpoch());
+        g_searches.insert(cacheKey, new CachedSearch{result});
         return result;
     });
 }
@@ -413,8 +424,8 @@ QVariantMap Comics::catalogSearch(const QString &media, const QString &query, bo
     {
         QMutexLocker lock(&g_searchMutex);
         if (auto *hit = g_searches.object(cacheKey);
-            hit && QDateTime::currentSecsSinceEpoch() - g_searchTimes.value(cacheKey) < 180)
-            return *hit;
+            hit && QDateTime::currentSecsSinceEpoch() - hit->created < 180)
+            return hit->result;
     }
     const auto entries = catalogue->search(media, query, mature, filters);
     // Comics and novels pages read the list under their own name.
@@ -423,8 +434,7 @@ QVariantMap Comics::catalogSearch(const QString &media, const QString &query, bo
                        {"catalog", catalogue->key()},
                        {"label", catalogue->label()}};
     QMutexLocker lock(&g_searchMutex);
-    g_searches.insert(cacheKey, new QVariantMap(result));
-    g_searchTimes.insert(cacheKey, QDateTime::currentSecsSinceEpoch());
+    g_searches.insert(cacheKey, new CachedSearch{result});
     return result;
 }
 
@@ -620,9 +630,11 @@ Task *Comics::catalogList(const QString &key, int page, const QString &period) {
 }
 
 QVariantList Comics::otherLanguages() const {
+    const SourceFilter filter;
     QHash<QString, int> counts;
     const auto own = contentLanguage();
     for (const auto &source : Registry::all()) {
+        if (!filter.allows(source->key(), source->language(), source->config().nsfw)) continue;
         const auto language = baseLanguage(source->language());
         if ((source->enabled() || source->config().languageOff) && source->key() != QLatin1String("local") && language != own)
             ++counts[language];
@@ -641,8 +653,9 @@ QVariantList Comics::otherLanguages() const {
 }
 
 bool Comics::hasExtensions() const {
+    const SourceFilter filter;
     for (const auto &source : Registry::all())
-        if (source->enabled() && source->config().engine == QLatin1String("mihon"))
+        if (filter.allows(source->key(), source->language(), source->config().nsfw) && source->enabled() && source->config().engine == QLatin1String("mihon"))
             return true;
     return false;
 }
@@ -659,8 +672,9 @@ Task *Comics::resolve(const QVariantMap &item, const QString &only, const QStrin
         const auto language = only.isEmpty() ? searchLanguage() : baseLanguage(only);
         QList<std::shared_ptr<Source>> sources;
         QStringList keys;
+        const SourceFilter filter;
         for (const auto &source : Registry::all())
-            if (resolveAsks(scope, source->key(), source->enabled(), source->config().engine == QLatin1String("mihon"),
+            if (filter.allows(source->key(), source->language(), source->config().nsfw) && resolveAsks(scope, source->key(), source->enabled(), source->config().engine == QLatin1String("mihon"),
                             (source->enabled() || (!only.isEmpty() && source->config().languageOff)) &&
                                 source->key() != QLatin1String("local") && inSearchLanguage(*source, language))) {
                 sources.append(source);
@@ -722,7 +736,112 @@ Task *Comics::resolve(const QVariantMap &item, const QString &only, const QStrin
     });
 }
 
-QVariantList Comics::fetchUnits(const QString &url) { return chaptersToUnits(requireSource(url)->chapters(url)); }
+namespace {
+
+// Never replace the primary list. Secondary sites only fill bounded gaps
+// or provide another way to open a chapter with the same identity.
+QVariantList unifiedUnits(const std::shared_ptr<Source> &primary, const QVariantMap &series,
+                          const QVariantList &units, bool cacheOnly, int *matched = nullptr) {
+    const auto id = series.value("id").toString();
+    const auto settings = Library::instance()->seriesSettings(id);
+    const auto language = baseLanguage(primary->language());
+    const auto title = series.value("title").toString().trimmed();
+    if (!settings.value("unifiedChapters").toBool() || units.isEmpty() || title.isEmpty() ||
+        primary->key() == "local" || language.isEmpty() || language == "*")
+        return units;
+
+    const SourceFilter filter;
+    const auto pins = Database::pref("setting.pinnedSources").toStringList();
+    auto candidates = Registry::all();
+    std::stable_partition(candidates.begin(), candidates.end(), [&](const auto &s) { return pins.contains(s->key()); });
+    QList<std::function<QVariantMap()>> jobs;
+    for (const auto &s : candidates) {
+        if (s->key() == primary->key() || !s->enabled() || s->key() == "local" ||
+            !filter.allows(s->key(), s->language(), s->config().nsfw) || baseLanguage(s->language()) != language)
+            continue;
+        const auto key = QStringLiteral("unified:1:%1:%2:%3:%4:%5").arg(id, s->key(), title).arg(filter.adult).arg(profiles::maturity());
+        jobs.append([s, series, title, key, cacheOnly]() -> QVariantMap {
+            if (auto hit = Database::cacheGet(key, cacheOnly))
+                return QJsonDocument::fromJson(*hit).object().toVariantMap();
+            if (cacheOnly || CancelScope::cancelled())
+                return {};
+            QuietSite quiet(s->config().base);
+            QVariantList results;
+            for (const auto &entry : s->search(title))
+                results.append(entry.toMap());
+            const auto url = chapters::uniqueMatch(series, results);
+            if (url.isEmpty() || CancelScope::cancelled() || !s->readable(url))
+                return {};
+            if (const auto details = s->details(url)) {
+                const auto ids = series.value("extra").toMap();
+                for (auto it = details->trackerIds.cbegin(); it != details->trackerIds.cend(); ++it)
+                    if (ids.contains(it.key()) && ids.value(it.key()).toString() != it.value().toString())
+                        return {};
+                const QVariantMap check{{"title", details->title.isEmpty() ? title : details->title},
+                                        {"author", details->author}, {"url", url}};
+                if (chapters::uniqueMatch(series, {check}).isEmpty())
+                    return {};
+            }
+            if (CancelScope::cancelled())
+                return {};
+            const auto other = chaptersToUnits(s->chapters(url));
+            if (other.isEmpty())
+                return {};
+            const QVariantMap row{{"source", s->key()}, {"label", s->label()}, {"chapters", other}};
+            Database::cachePut(key, QJsonDocument::fromVariant(row).toJson(QJsonDocument::Compact), 900);
+            return row;
+        });
+        if (jobs.size() == 6)
+            break;
+    }
+    if (jobs.isEmpty())
+        return units;
+
+    // Keep preference order independent of network response time.
+    QList<QVariantMap> answered(jobs.size());
+    parallelEach<QVariantMap>(jobs, 10000, [&](int i, const Outcome<QVariantMap> &answer) {
+        if (answer.ok())
+            answered[i] = *answer.value;
+    });
+    QVariantList lists{QVariantMap{{"chapters", units}}};
+    const auto hidden = settings.value("hiddenScanlators").toStringList();
+    const auto selected = settings.value("scanlator").toString();
+    for (auto row : answered) {
+        auto others = row.value("chapters").toList();
+        others.removeIf([&](const QVariant &v) {
+            const auto group = v.toMap().value("scanlator").toString();
+            return hidden.contains(group) || (!selected.isEmpty() && selected != group);
+        });
+        if (!others.isEmpty()) {
+            row.insert("chapters", others);
+            lists.append(row);
+        }
+    }
+    const auto merged = chapters::merge(lists);
+    if (matched) {
+        QSet<QString> used;
+        for (const auto &value : merged) {
+            const auto unit = value.toMap();
+            if (unit.value("supplemental").toBool())
+                used.insert(unit.value("source").toString());
+            for (const auto &copy : unit.value("alternates").toList())
+                used.insert(copy.toMap().value("source").toString());
+        }
+        *matched = int(used.size());
+    }
+    return merged;
+}
+
+} // namespace
+
+QVariantList Comics::fetchUnits(const QString &url) {
+    const auto source = requireSource(url);
+    const auto units = chaptersToUnits(source->chapters(url));
+    const auto id = Library::idFor(QStringLiteral("comic"), source->key(), url);
+    if (!Library::instance()->seriesSettings(id).value("unifiedChapters").toBool())
+        return units;
+    return unifiedUnits(source, Library::instance()->seriesRow(id), units, true);
+}
 
 Task *Comics::series(const QString &url, const QVariantMap &summary) {
     return Task::run([url, summary]() -> QVariant {
@@ -803,7 +922,9 @@ Task *Comics::series(const QString &url, const QVariantMap &summary) {
 
         QVariantMap result{{"series", series}};
         if (results[0].ok()) {
-            const auto units = results[0].value->toList();
+            int matched = 0;
+            const auto units = unifiedUnits(source, series, results[0].value->toList(), false, &matched);
+            result.insert("matchedSources", matched);
             Library::upsertSeries(series);
             result.insert(QStringLiteral("chapters"), Library::storeUnits(id, units));
             if (!units.isEmpty())
@@ -813,7 +934,9 @@ Task *Comics::series(const QString &url, const QVariantMap &summary) {
             const auto cached = Library::cachedUnits(id);
             if (cached.isEmpty())
                 throw Error(results[0].error, results[0].status, results[0].verifyUrl);
-            result.insert(QStringLiteral("chapters"), cached);
+            // Reattach cached backup URLs without contacting the other sites
+            // or dropping saved copies when the primary is offline.
+            result.insert(QStringLiteral("chapters"), unifiedUnits(source, series, cached, true));
             result.insert(QStringLiteral("offline"), true);
             result.insert(QStringLiteral("error"), results[0].error);
         }
@@ -821,23 +944,53 @@ Task *Comics::series(const QString &url, const QVariantMap &summary) {
     });
 }
 
-Task *Comics::panels(const QString &chapterUrl, const QString &seriesId, const QString &unitKey, const QString &chapterName) {
-    return Task::run([chapterUrl, seriesId, unitKey, chapterName]() -> QVariant {
+Task *Comics::panels(const QString &chapterUrl, const QString &seriesId, const QString &unitKey, const QString &chapterName, const QVariantList &alternates) {
+    return Task::run([chapterUrl, seriesId, unitKey, chapterName, alternates]() -> QVariant {
         // Downloaded chapters are read from disk, online or not.
         if (!seriesId.isEmpty()) {
             const auto local = Downloads::localPanels(seriesId, unitKey.isEmpty() ? chapterUrl : unitKey);
             if (!local.isEmpty())
                 return QVariantMap{{"panels", local}, {"referer", QString()}, {"offline", true}};
         }
-        auto source = requireSource(chapterUrl);
-        const auto panels = source->panels(chapterUrl, chapterName);
-        if (panels.isEmpty())
-            throw Error(QStringLiteral("This chapter has no readable pages on %1. It may be locked or removed.")
-                            .arg(source->label()));
-        QVariantList list;
-        for (const auto &p : panels)
-            list.append(QVariantMap{{"url", p.url}, {"width", p.width}, {"height", p.height}});
-        return QVariantMap{{"panels", list}, {"referer", source->imageReferer()}, {"offline", false}};
+        QString error, verify;
+        int status = 0;
+        QSet<QString> attempted;
+        QVariantList choices{QVariantMap{{"url", chapterUrl}, {"title", chapterName}}};
+        choices.append(alternates);
+        const SourceFilter filter;
+        for (const auto &v : choices) {
+            const auto choice = v.toMap();
+            const auto url = choice.value("url").toString();
+            if (url.isEmpty() || attempted.contains(url) || attempted.size() >= 7)
+                continue;
+            attempted.insert(url);
+            if (CancelScope::cancelled())
+                throw Error(QStringLiteral("Cancelled"), 499);
+            try {
+                const auto source = requireSource(url);
+                if (url != chapterUrl && (!source->enabled() || source->key() != choice.value("source").toString() ||
+                    !filter.allows(source->key(), source->language(), source->config().nsfw)))
+                    continue;
+                const auto panels = source->panels(url, choice.value("title").toString());
+                if (panels.isEmpty())
+                    throw Error(QStringLiteral("This chapter has no readable pages on %1. It may be locked or removed.")
+                                    .arg(source->label()));
+                QVariantList list;
+                for (const auto &p : panels)
+                    list.append(QVariantMap{{"url", p.url}, {"width", p.width}, {"height", p.height}});
+                return QVariantMap{{"panels", list}, {"referer", source->imageReferer()}, {"offline", false},
+                                   {"fallback", url == chapterUrl ? QString() : source->label()}};
+            } catch (const Error &e) {
+                if (e.status() == 499)
+                    throw;
+                if (error.isEmpty()) {
+                    error = e.message();
+                    status = e.status();
+                    verify = e.verifyUrl();
+                }
+            }
+        }
+        throw Error(error.isEmpty() ? QStringLiteral("This chapter is unavailable.") : error, status, verify);
     });
 }
 
@@ -891,9 +1044,9 @@ Task *Comics::latest(int limit, bool refresh, const QString &scope, const QStrin
     return Task::run([limit, refresh, scope, listing]() -> QVariant {
         QStringList keys;
         const auto language = searchLanguage();
-        const auto adult = Database::pref("setting.showNsfwSources", false).toBool();
+        const SourceFilter filter;
         for (const auto &source : Registry::all()) {
-            if (!source->enabled() || !source->canBrowse() || (source->config().nsfw && !adult)) continue;
+            if (!filter.allows(source->key(), source->language(), source->config().nsfw) || !source->enabled() || !source->canBrowse()) continue;
             if (scope == "all" && !inSearchLanguage(*source, language)) continue;
             if (listing == "latest" && !source->hasLatestListing()) continue;
             keys.append(source->key());

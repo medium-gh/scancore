@@ -456,6 +456,56 @@ private slots:
     // into SCANCORE_VIDEO_DIR; skipped without them.
     // Casting: the TV is given the cast proxy's address for the relay's, so
     // it gets disguised streams undressed (the relay stays on this device).
+    void liveCastSubtitles() {
+        const auto url = qEnvironmentVariable("SCANCORE_TEST_CAST_SUBTITLES");
+        if (url.isEmpty())
+            QSKIP("Set SCANCORE_TEST_CAST_SUBTITLES to an HLS WebVTT playlist");
+        CastProxy proxy;
+        const QUrl shared(proxy.shareSubtitle(QUrl(url), {}, QHostAddress::LocalHost));
+        QNetworkAccessManager client;
+        auto *reply = client.get(QNetworkRequest(shared));
+        QSignalSpy done(reply, &QNetworkReply::finished);
+        QVERIFY(done.wait(40000));
+        QCOMPARE(reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), 200);
+        const auto data = reply->readAll();
+        qInfo() << "Converted cues" << data.count(" --> ");
+        QVERIFY(data.contains(" --> "));
+        QVERIFY(!data.contains("WEBVTT"));
+    }
+
+    void castsSubtitleSegmentsAndLargeVideo() {
+        Fixture server;
+        const auto base = QStringLiteral("http://127.0.0.1:%1").arg(server.port());
+        server.files.insert("/subs.m3u8", {"application/vnd.apple.mpegurl", "#EXTM3U\na.vtt\nb.vtt\n"});
+        server.files.insert("/a.vtt", {"text/vtt", "WEBVTT\n\n00:00.000 --> 00:01.000\nOne\n"});
+        server.files.insert("/b.vtt", {"text/vtt", "WEBVTT\n\n00:01.000 --> 00:02.000\nTwo\n"});
+        server.files.insert("/video.m3u8", {"application/vnd.apple.mpegurl", "#EXTM3U\n#EXTINF:4,\nchunk.ts\n"});
+        const QByteArray large(5 * 1024 * 1024, 'x');
+        server.files.insert("/chunk.ts", {"video/mp2t", large});
+        CastProxy proxy;
+        const QHostAddress tv(QHostAddress::LocalHost);
+        QNetworkAccessManager client;
+        auto get = [&](const QString &url) {
+            auto *reply = client.get(QNetworkRequest(QUrl(url)));
+            QSignalSpy done(reply, &QNetworkReply::finished);
+            done.wait(8000);
+            reply->deleteLater();
+            return reply->readAll();
+        };
+        const auto sub = proxy.shareSubtitle(QUrl(base + "/subs.m3u8"), {}, tv);
+        QVERIFY(sub.endsWith("/subs.srt"));
+        const auto body = get(sub);
+        QVERIFY(body.contains("00:00:00,000 --> 00:00:01,000\nOne"));
+        QVERIFY(body.contains("00:00:01,000 --> 00:00:02,000\nTwo"));
+        const auto shared = proxy.share(QUrl(base + "/video.m3u8"), {}, tv, 0, true);
+        const auto part = QString::fromUtf8(get(shared).split('\n').value(2));
+        QCOMPARE(get(part).size(), large.size());
+        server.files.insert("/direct", {"video/mp4", large});
+        QCOMPARE(get(proxy.share(QUrl(base + "/direct"), {}, tv, 0, true)), large);
+        proxy.clear();
+        QVERIFY(get(sub).isEmpty());
+    }
+
     void castsThroughTheRelay() {
         Fixture server;
         const auto base = QStringLiteral("http://127.0.0.1:%1").arg(server.port());

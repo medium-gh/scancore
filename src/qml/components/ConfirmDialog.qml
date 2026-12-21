@@ -80,6 +80,7 @@ Dialog {
             width: parent.width
             visible: text.length > 0
             text: dialog.message
+            textFormat: Text.PlainText
             color: Theme.textMuted
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm
