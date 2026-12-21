@@ -1,13 +1,11 @@
 import QtQuick
 import Scancore
 
-// The tracker catalogue a page browses and searches, per media (settings
-// "catalogComic", "catalogNovel" and "catalogAnime"). Comick has only
-// comics; MyAnimeList needs SCANCORE's client id and is left out of builds
-// without it. Anime always browse a catalogue (AniList or MyAnimeList).
+// Comics and anime have short enough labels for a segmented control.
+// Novels use a dropdown in ConnectionsSettings to fit longer names.
 Segmented {
     property string media: "comic"
-    readonly property string key: media === "novel" ? "catalogNovel" : media === "anime" ? "catalogAnime" : "catalogComic"
+    readonly property string key: media === "anime" ? "catalogAnime" : "catalogComic"
 
     options: (media === "comic" ? [{ value: "comick", label: qsTr("Comick") }] : [])
         .concat([{ value: "anilist", label: "AniList" }])

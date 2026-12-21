@@ -2,6 +2,18 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.6.3 — 2026-12-21
+
+Lock the player on your phone, browse updates from your sources and find translated novels with Novel Updates.
+
+- **Phone player.** Tap the open padlock to prevent accidental pauses, seeks and swipes. Tap the video to show the padlock in the top left, then tap it to unlock.
+- **Comics and novels.** Global shows popular and recently updated titles from enabled sources. Selected uses the sources you pick. A slow source no longer holds up the others.
+- **Latest chapters.** Comics now uses the same latest lists as each extension's own page. Sources without a listing show an explanation instead of a blank row.
+- **Continue Reading.** Finish the latest chapter and the comic leaves Continue Reading. When a refresh finds another chapter, the comic returns at the next unread one. Your library and history stay intact.
+- **Comic library.** See downloaded and available chapter counts on the library screen. Chapter lists and grids point out gaps in the source's numbering.
+- **Novel highlights.** Select a passage to copy it or highlight it. Select a highlighted passage again to remove the mark.
+- **Novel catalogues.** AniList stays the default. Choose Novel Updates in Settings → Connections → Novels catalogue for trending, popular and recently updated novels. If a catalogue is unavailable, you can switch directly from the Novels page.
+
 ## 3.6.2 — 2026-12-20
 
 Preview a page before jumping, keep your place when a video fails and merge reading data from another device.

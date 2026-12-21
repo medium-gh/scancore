@@ -14,6 +14,7 @@ AbstractButton {
     property bool selected: false
     property bool canDownload: true
     property bool bookmarked: false
+    property var sourceGap: null
     // One cell of the chapter grid: a tile, with only the download state at
     // its end (read and download stay in the long-press menu).
     property bool cell: false
@@ -94,6 +95,18 @@ AbstractButton {
             width: parent.width - x - (row.cell ? 8 : Theme.gutter) - trailing.width - (trailing.width > 0 ? 12 : 0)
             spacing: 3
             Behavior on x { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
+            Text {
+                visible: !!row.sourceGap
+                width: parent.width
+                text: !row.sourceGap ? "" : row.sourceGap.count === 1
+                    ? qsTr("Ch. %1 missing from source").arg(row.sourceGap.from)
+                    : qsTr("%1 missing from source (Ch. %2–%3)").arg(row.sourceGap.count).arg(row.sourceGap.from).arg(row.sourceGap.to)
+                color: Theme.accent
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textXs
+                font.weight: Font.DemiBold
+                wrapMode: Text.Wrap
+            }
             Text {
                 width: parent.width
                 leftPadding: row.bookmarked ? 20 : 0

@@ -17,7 +17,7 @@ namespace sc::catalogue {
 // the entry (series.extra), so tracking and comments know the title whichever
 // source it is read on.
 struct Entry {
-    QString catalog;       // "comick", "anilist", "mal"
+    QString catalog;       // "comick", "anilist", "mal", "novelupdates"
     QString id;            // the title's id in that catalogue
     QString media;         // "comic" or "novel"
     QString title;
@@ -81,10 +81,10 @@ public:
 };
 
 // The catalogue the user browses a media with (settings "catalogComic" and
-// "catalogNovel"): comick, anilist, mal or none. Safe on any thread.
+// "catalogNovel"): comick, anilist, mal, novelupdates or none. Safe on any thread.
 QString chosen(const QString &media);
 
-// "comick", "anilist" or "mal"; null for an unknown key or a catalogue this
+// Known catalogue or null for an unknown key or a catalogue this
 // build cannot use (MyAnimeList without its client id).
 std::shared_ptr<Catalogue> byKey(const QString &key);
 // Where AniList says a title can be read (its "external links": official

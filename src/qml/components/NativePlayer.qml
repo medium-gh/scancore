@@ -154,6 +154,13 @@ Item {
     // False: another's controls over the video (the TV's), these hidden;
     // subtitles then keep subtitleLift pixels above the bottom.
     property bool ownControls: true
+    property bool canLock: false
+    property bool controlsLocked: false
+    signal lockRequested()
+    onControlsLockedChanged: if (controlsLocked) {
+        clickDelay.stop()
+        holdTimer.stop()
+    }
     property real subtitleLift: 0
     // The same server's other videos ([{id, label, height, current}]),
     // offered beside the stream's own variants under Quality.
@@ -168,7 +175,7 @@ Item {
     // Full screen now (WatchPage: phones in landscape, desktops' window).
     property bool fullScreen: false
     property bool hasNext: false
-    readonly property bool controlsShown: chromeShown || player.paused || player.buffering || seekBar.pressed || panelOpen
+    readonly property bool controlsShown: !controlsLocked && (chromeShown || player.paused || player.buffering || seekBar.pressed || panelOpen)
 
     signal time(real seconds, real total, string status)
     signal interacted()
@@ -472,7 +479,7 @@ Item {
     // A tap target in the middle while paused (phones above all).
     IconButton {
         anchors.centerIn: parent
-        visible: player.paused && !player.buffering && player.loaded && !player.ended
+        visible: !root.controlsLocked && player.paused && !player.buffering && player.loaded && !player.ended
         diameter: 64
         iconSize: 30
         iconName: "play"
@@ -511,7 +518,7 @@ Item {
         height: root.phone ? 64 : 76
         // A phone on its side: clear of the screen's rounded corners, the same both sides.
         readonly property real edge: root.phone && root.fullScreen ? 20 : 0
-        visible: opacity > 0.01 && player.available && root.ownControls
+        visible: !root.controlsLocked && opacity > 0.01 && player.available && root.ownControls
         opacity: root.controlsShown ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Motion.slow } }
         gradient: Gradient {
@@ -532,7 +539,7 @@ Item {
             hoverEnabled: true
             // Follows the video unless it is being dragged.
             Binding on value { when: !seekBar.pressed; value: player.position }
-            onPressedChanged: if (!pressed) { root.manuallySeeking(); player.seek(value) }
+            onPressedChanged: if (!pressed && !root.controlsLocked) { root.manuallySeeking(); player.seek(value) }
             background: Rectangle {
                 x: seekBar.leftPadding
                 y: seekBar.topPadding + seekBar.availableHeight / 2 - height / 2
@@ -642,6 +649,7 @@ Item {
         }
 
         Row {
+            id: transport
             x: 8 + bar.edge
             anchors.bottom: parent.bottom
             anchors.bottomMargin: root.phone ? 4 : 8
@@ -665,6 +673,14 @@ Item {
                 enabled: root.hasNext
                 tip: qsTr("Next episode") + root.keyHint("player.next")
                 onClicked: root.nextRequested()
+            }
+            IconButton {
+                objectName: "lockPlayer"
+                visible: root.canLock
+                iconName: "lock-open"
+                iconColor: "white"
+                tip: qsTr("Lock controls")
+                onClicked: root.lockRequested()
             }
             IconButton {
                 visible: !root.phone
@@ -707,6 +723,9 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 leftPadding: 8
+                // On narrow phones an hour-long timestamp may meet Settings.
+                width: root.phone ? Math.max(0, actions.x - transport.x - x - 4) : implicitWidth
+                elide: Text.ElideRight
                 text: root.formatTime(seekBar.pressed ? seekBar.value : player.position) + " / " + root.formatTime(player.duration)
                 color: "#e4e4e7"
                 font.family: Theme.fontSans
@@ -716,6 +735,7 @@ Item {
         }
 
         Row {
+            id: actions
             anchors.right: parent.right
             anchors.rightMargin: 8 + bar.edge
             anchors.bottom: parent.bottom

@@ -11,6 +11,26 @@ QtObject {
         return JSON.stringify([unit.volume ?? "", unit.language || unit.lang || "", Number(number)])
     }
 
+    // Compare the complete source list, before download, group, search or
+    // page filters. Keep the marker with the higher chapter in either order.
+    function sourceGaps(list, parts) {
+        const gaps = {}
+        let last = 0, scope = ""
+        for (let i = 0; i < list.length; ++i) {
+            const u = list[i]
+            if (u.removed || parts[i] !== "chapter" || !chapterIdentity(u)) continue
+            const n = Number(u.number)
+            if (!Number.isSafeInteger(n) || n < 1 || n > 100000) continue
+            const group = JSON.stringify([u.volume ?? "", u.language || u.lang || ""])
+            if (scope !== group) { last = 0; scope = group }
+            if (n < last) return {} // ambiguous order or unmarked volume reset
+            if (last && n > last + 1 && n - last <= 20)
+                gaps[i] = { from: last + 1, to: n - 1, count: n - last - 1 }
+            last = n
+        }
+        return gaps
+    }
+
     function firstGap(list, selected, hidden) {
         let last = 0, gap = null, volume = null
         for (const u of list) {

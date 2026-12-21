@@ -26,8 +26,9 @@ public:
     Q_INVOKABLE QString imageReferer(const QString &url) const;
     // The book's page on its site, for "Open on the website".
     Q_INVOKABLE sc::Task *webUrl(const QString &url);
-    Q_INVOKABLE sc::Task *discover(bool refresh = false);
-    // Novels in the novel catalogue the user chose (AniList or MyAnimeList): {books: [{catalog, catalogId, title, titles, cover, ...}]}.
+    Q_INVOKABLE sc::Task *discover(bool refresh = false, const QString &scope = QStringLiteral("all"),
+                                 const QString &listing = QStringLiteral("popular"), int limit = 36);
+    // Novels in the novel catalogue the user chose (AniList, Novel Updates or MyAnimeList): {books: [{catalog, catalogId, title, titles, cover, ...}]}.
     Q_INVOKABLE sc::Task *catalog(const QString &query);
     // {catalog, label, shelves: [{key, items, more, periods}]}
     Q_INVOKABLE sc::Task *catalogFeeds(bool mature = false, bool refresh = false);

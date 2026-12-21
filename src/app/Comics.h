@@ -92,8 +92,9 @@ public:
     // values, state, filters}] (header, separator, select, text, checkbox,
     // tristate, sort, group).
     Q_INVOKABLE sc::Task *filters(const QString &source);
-    // {updates: [...], providers: [...]}
-    Q_INVOKABLE sc::Task *latest(int limit = 40, bool refresh = false);
+    // Popular or latest source titles: {items, more, failed, sources, updates (alias for items)}
+    Q_INVOKABLE sc::Task *latest(int limit = 40, bool refresh = false, const QString &scope = QStringLiteral("all"),
+                               const QString &listing = QStringLiteral("latest"));
 
     Q_INVOKABLE QString imageReferer(const QString &url) const;
     // The reader's own servers (Settings → Sources → Your servers):

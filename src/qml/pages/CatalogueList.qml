@@ -14,7 +14,7 @@ Item {
     readonly property var service: media === "novel" ? Novels : Comics
     readonly property bool novel: media === "novel"
     // Lists in an order of their own show each title's place in it.
-    readonly property bool ranked: ["newest", "completed", "season"].indexOf(listKey) < 0
+    readonly property bool ranked: ["newest", "completed", "season", "updated"].indexOf(listKey) < 0
 
     property var items: []
     property int pageNumber: 0

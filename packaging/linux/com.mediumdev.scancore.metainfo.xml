@@ -52,6 +52,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="3.6.3" date="2026-12-21">
+      <description>
+        <p>Highlight novel passages, browse Novel Updates and see comic download counts and gaps in source chapters. Continue Reading now hides caught-up comics.</p>
+      </description>
+    </release>
     <release version="3.6.2" date="2026-12-20">
       <description>
         <p>Preview reading progress before jumping, keep your place when playback fails, merge library backups and export illustrated novels.</p>

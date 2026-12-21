@@ -211,6 +211,22 @@ Item {
             verify(page.searching)
             App.setSetting("comickFilters", {})
         }
+        function test_globalAndSelectedUseSourceListings() {
+            verify(page.feedsTask !== null)
+            App.setSetting("comicSearch", "global")
+            wait(30)
+            compare(page.feedsTask, null)
+            const latest = findChild(page, "latestSources")
+            tryCompare(latest, "visible", true)
+            compare(latest.items[0].id, "all-latest")
+            App.setSetting("comicSearchPicks", ["alpha", "beta"])
+            App.setSetting("comicSearch", "picked")
+            tryVerify(() => latest.items[0]?.id === "pick:alpha,beta-latest")
+            compare(page.feedsTask, null)
+            App.setSetting("comicSearch", "catalogue")
+            verify(page.feedsTask !== null)
+            compare(latest.items.length, 0)
+        }
         function test_selectSourceLoadsPopularInline() {
             pick("alpha")
             compare(App.settings.comicSearch, "picked")

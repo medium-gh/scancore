@@ -32,17 +32,20 @@ Item {
     // while the slower ones are still searching.
     readonly property var found: !searchTask ? null : searchTask.ok ? searchTask.result : searchTask.loading ? (searchTask.partial || null) : null
     readonly property int stillSearching: found && searchTask.loading ? (found.pending || 0) : 0
-    property var discoverTask: Novels.discover()
-    // "All sources" searches the chosen novel catalogue, then finds the pick
-    // on a source.
+    // Catalogue results are matched against reading sources when opened.
     readonly property bool useCatalog: mode === "catalogue"
     // A bool between the setting and the task: every setting change runs
     // bindings on App.settings again, and a new task here rebuilt every
     // shelf (a quarter-second stall on switching search modes).
     readonly property bool mature: App.settings.showNsfwSources === true
-    property var feedsTask: catalogueOn ? Novels.catalogFeeds(mature) : null
+    onMatureChanged: if (!mature && searchTask && useCatalog && !bookLink) run(query, pinnedRun)
+    readonly property bool sourceMode: mode === "global" || mode === "picked"
+    readonly property string catalogueKey: App.settings.catalogNovel || "anilist"
+    property int retryFeeds: 0
+    property var feedsTask: useCatalog && catalogueKey ? Novels.catalogFeeds(mature, retryFeeds > 0) : null
+    onCatalogueKeyChanged: if (useCatalog && query) Qt.callLater(() => page.run(query))
     readonly property var feeds: feedsTask && feedsTask.ok ? feedsTask.result : ({ shelves: [] })
-    readonly property string catalogLabel: feedsTask && feedsTask.ok && feedsTask.result.label ? feedsTask.result.label : "AniList"
+    readonly property string catalogLabel: catalogueKey === "novelupdates" ? "Novel Updates" : catalogueKey === "mal" ? "MyAnimeList" : "AniList"
     property bool catalogFailed: false
     readonly property bool catalogResults: !!searchTask && searchTask.ok && !bookLink && !catalogFailed && useCatalog && query.length > 0
     property var historyTask: Library.continueItems("novel", 16)
@@ -58,7 +61,7 @@ Item {
         page: "novels"
         column: idle
         editing: page.editing
-        defaults: ["recent", "continue", "foryou", "saved", "trending", "popular", "top", "newest", "completed", "lightnovels"]
+        defaults: ["recent", "continue", "foryou", "saved", "trending", "popular", "top", "newest", "completed", "lightnovels", "updated", "latest"]
     }
     Component.onCompleted: {
         // Before 3.0 one source was picked with novelSource: now Selected.
@@ -114,12 +117,16 @@ Item {
         onTriggered: {
             page.historyTask = Library.continueItems("novel", 16)
             page.libraryTask = Library.entries("novel")
-            page.forYouTask = Comics.forYou("novel")
+            page.refreshForYou++
         }
     }
     // For you (Comics.forYou): from what was read lately; kept as it was
     // while a new one loads.
-    property var forYouTask: Comics.forYou("novel")
+    property int refreshForYou: 0
+    readonly property var forYouTask: {
+        App.dependOn(refreshForYou)
+        return useCatalog ? Comics.forYou("novel") : null
+    }
     property var forYou: []
     Connections {
         target: page.forYouTask
@@ -127,7 +134,7 @@ Item {
     }
     Connections {
         target: Comics
-        function onForYouChanged() { page.forYouTask = Comics.forYou("novel") }
+        function onForYouChanged() { page.refreshForYou++ }
     }
     property var history: []
     property var saved: []
@@ -415,7 +422,7 @@ Item {
                     label: qsTr("For you")
                     Shelf {
                         title: qsTr("For you")
-                        items: page.forYou
+                        items: page.useCatalog ? page.forYou : []
                         subtitleFor: (it) => it.because ? qsTr("Like %1").arg(it.because) : ""
                         onOpened: (it, cover) => readFrom.start(it)
                     }
@@ -433,7 +440,7 @@ Item {
                     }
                 }
                 Repeater {
-                    model: page.catalogueOn ? page.feeds.shelves : []
+                    model: page.useCatalog ? page.feeds.shelves : []
                     PageSection {
                         id: feed
                         required property var modelData
@@ -456,36 +463,28 @@ Item {
                     }
                 }
                 Shelf {
-                    visible: page.catalogueOn && page.feedsTask !== null && !page.feedsTask.ok
+                    visible: page.useCatalog && !page.feeds.shelves.length
                     title: qsTr("Trending this week")
                     loading: page.feedsTask ? page.feedsTask.loading : false
-                    error: page.feedsTask && !page.feedsTask.loading ? page.feedsTask.error : ""
-                    onRetry: page.feedsTask = Novels.catalogFeeds(page.mature)
+                    error: !loading && page.feedsTask ? page.feedsTask.error || qsTr("No titles returned by %1.").arg(page.catalogLabel) : ""
+                    onRetry: page.retryFeeds++
                 }
-                Repeater {
-                    model: page.discoverTask && page.discoverTask.ok ? page.discoverTask.result.shelves : []
-                    delegate: PageSection {
-                        id: discover
-                        required property var modelData
-                        arranger: idleLayout
-                        key: "discover:" + modelData.source + ":" + modelData.title
-                        label: modelData.title + " · " + modelData.source
-                        Shelf {
-                            title: discover.modelData.title
-                            subtitle: discover.modelData.source
-                            items: discover.modelData.books
-                            subtitleFor: (it) => it.genres && it.genres.length ? it.genres.slice(0, 2).join(", ") : (it.status || "")
-                            badgeFor: (it) => it.rating ? "★ " + Number(it.rating).toFixed(1) : ""
-                            onOpened: (it, cover) => Router.openSeries(it, cover)
-                        }
+                ScButton {
+                    objectName: "switchNovelCatalogue"
+                    visible: page.useCatalog && !page.feeds.shelves.length && !!page.feedsTask && !page.feedsTask.loading
+                    x: (parent.width - width) / 2
+                    text: qsTr("Switch to %1").arg(page.catalogueKey === "anilist" ? "Novel Updates" : "AniList")
+                    onClicked: App.setSetting("catalogNovel", page.catalogueKey === "anilist" ? "novelupdates" : "anilist")
+                }
+                PageSection {
+                    arranger: idleLayout
+                    key: "latest"
+                    label: qsTr("Source listings")
+                    SourceShelves {
+                        media: "novel"
+                        scope: page.source
+                        active: page.sourceMode && !page.searching
                     }
-                }
-                Shelf {
-                    visible: page.discoverTask && !page.discoverTask.ok
-                    title: qsTr("Discover")
-                    loading: page.discoverTask ? page.discoverTask.loading : false
-                    error: page.discoverTask && !page.discoverTask.loading ? page.discoverTask.error : ""
-                    onRetry: page.discoverTask = Novels.discover()
                 }
             }
         }

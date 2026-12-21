@@ -1,5 +1,6 @@
 #include "Comics.h"
 #include "ShelfCache.h"
+#include "SourceFeed.h"
 #include "sources/servers/Servers.h"
 #include "sources/addons/Addon.h"
 
@@ -357,14 +358,18 @@ QVariantMap Comics::catalogShelves(const QString &media, bool mature, bool refre
     if (!catalogue)
         return QVariantMap{{"catalog", QString()}, {"shelves", QVariantList()}};
     const auto cacheKey = QStringLiteral("catalogue2:%1:%2:%3").arg(cacheCatalogueKey(catalogue->key()), media, mature ? "all" : "sfw");
-    if (auto cached = cachedShelf(cacheKey, refresh))
+    if (auto cached = cachedShelf(cacheKey, refresh); cached && !cached->toMap().value("shelves").toList().isEmpty())
         return cached->toMap();
     QList<catalogue::Shelf> shelves;
     try {
         shelves = catalogue->shelves(media, mature);
+        if (std::none_of(shelves.cbegin(), shelves.cend(), [](const auto &s) { return !s.entries.isEmpty(); }))
+            throw Error(tr("%1 returned no titles.").arg(catalogue->label()));
     } catch (const Error &) {
-        if (auto stale = Database::cacheGet(cacheKey, true))
-            return QJsonDocument::fromJson(*stale).toVariant().toMap();
+        if (auto stale = Database::cacheGet(cacheKey, true)) {
+            const auto result = QJsonDocument::fromJson(*stale).toVariant().toMap();
+            if (!result.value("shelves").toList().isEmpty()) return result;
+        }
         throw;
     }
     QVariantList list;
@@ -801,6 +806,8 @@ Task *Comics::series(const QString &url, const QVariantMap &summary) {
             const auto units = results[0].value->toList();
             Library::upsertSeries(series);
             result.insert(QStringLiteral("chapters"), Library::storeUnits(id, units));
+            if (!units.isEmpty())
+                QMetaObject::invokeMethod(Library::instance(), [] { Library::instance()->notifyChanged(); }, Qt::QueuedConnection);
             result.insert(QStringLiteral("offline"), false);
         } else {
             const auto cached = Library::cachedUnits(id);
@@ -834,36 +841,40 @@ Task *Comics::panels(const QString &chapterUrl, const QString &seriesId, const Q
     });
 }
 
+static QVariant comicBrowse(const QString &key, const QString &listing, int page, const QString &query, const QVariantList &filters, bool refresh) {
+    auto source = Registry::byKey(key);
+    if (!source || !source->canBrowse())
+        throw Error(QStringLiteral("That source cannot be browsed."));
+    if (!source->enabled())
+        throw Error(source->config().disabledReason.isEmpty() ? QStringLiteral("That source is switched off.")
+                                                              : source->config().disabledReason);
+    // Popular and latest pages change slowly; a search with filters is
+    // asked afresh.
+    const bool cached = listing != QLatin1String("search");
+    const auto cacheKey = QStringLiteral("browse:Comics:%1:%2:%3").arg(key, listing).arg(page);
+    if (cached)
+        if (auto hit = cachedShelf(cacheKey, refresh))
+            return *hit;
+    const auto result = source->browse(listing, page, query, QJsonArray::fromVariantList(filters));
+    QVariantList items;
+    for (const auto &item : result.items) {
+        auto map = item.toMap();
+        map.insert(QStringLiteral("id"), Library::idFor(QStringLiteral("comic"), key, item.url));
+        map.insert(QStringLiteral("media"), QStringLiteral("comic"));
+        map.insert(QStringLiteral("sourceUrl"), item.url);
+        map.insert(QStringLiteral("sourceLabel"), source->label());
+        map.insert(QStringLiteral("referer"), source->imageReferer());
+        items.append(map);
+    }
+    const QVariantMap out{{"items", items}, {"hasNextPage", result.hasNextPage}};
+    if (cached && !items.isEmpty())
+        Database::cachePut(cacheKey, QJsonDocument::fromVariant(out).toJson(QJsonDocument::Compact), 900);
+    return out;
+}
+
 Task *Comics::browse(const QString &key, const QString &listing, int page, const QString &query, const QVariantList &filters, bool refresh) {
     return Task::run([key, listing, page, query, filters, refresh]() -> QVariant {
-        auto source = Registry::byKey(key);
-        if (!source || !source->canBrowse())
-            throw Error(QStringLiteral("That source cannot be browsed."));
-        if (!source->enabled())
-            throw Error(source->config().disabledReason.isEmpty() ? QStringLiteral("That source is switched off.")
-                                                                  : source->config().disabledReason);
-        // Popular and latest pages change slowly; a search with filters is
-        // asked afresh.
-        const bool cached = listing != QLatin1String("search");
-        const auto cacheKey = QStringLiteral("browse:%1:%2:%3").arg(key, listing).arg(page);
-        if (cached)
-            if (auto hit = cachedShelf(cacheKey, refresh))
-                return *hit;
-        const auto result = source->browse(listing, page, query, QJsonArray::fromVariantList(filters));
-        QVariantList items;
-        for (const auto &item : result.items) {
-            auto map = item.toMap();
-            map.insert(QStringLiteral("id"), Library::idFor(QStringLiteral("comic"), key, item.url));
-            map.insert(QStringLiteral("media"), QStringLiteral("comic"));
-            map.insert(QStringLiteral("sourceUrl"), item.url);
-            map.insert(QStringLiteral("sourceLabel"), source->label());
-            map.insert(QStringLiteral("referer"), source->imageReferer());
-            items.append(map);
-        }
-        const QVariantMap out{{"items", items}, {"hasNextPage", result.hasNextPage}};
-        if (cached && !items.isEmpty())
-            Database::cachePut(cacheKey, QJsonDocument::fromVariant(out).toJson(QJsonDocument::Compact), 900);
-        return out;
+        return comicBrowse(key, listing, page, query, filters, refresh);
     });
 }
 
@@ -876,53 +887,21 @@ Task *Comics::filters(const QString &key) {
     });
 }
 
-Task *Comics::latest(int limit, bool refresh) {
-    return Task::run([limit, refresh]() -> QVariant {
-        const auto cacheKey = QStringLiteral("comic-latest:%1").arg(limit);
-        if (auto cached = cachedShelf(cacheKey, refresh))
-            return *cached;
-        QList<std::shared_ptr<Source>> selected;
-        for (const auto &source : Registry::all())
-            if (source->enabled() && source->hasLatest())
-                selected.append(source);
-        QList<std::function<QList<LatestItem>()>> jobs;
-        for (const auto &source : selected)
-            jobs.append([source, limit] { return source->latest(limit); });
-        const auto results = parallel(jobs);
-        QList<LatestItem> all;
-        QVariantList providers;
-        for (int i = 0; i < results.size(); ++i) {
-            providers.append(QVariantMap{{"source", selected[i]->key()}, {"ok", results[i].ok()}, {"error", results[i].error}});
-            if (results[i].ok())
-                all.append(*results[i].value);
+Task *Comics::latest(int limit, bool refresh, const QString &scope, const QString &listing) {
+    return Task::run([limit, refresh, scope, listing]() -> QVariant {
+        QStringList keys;
+        const auto language = searchLanguage();
+        const auto adult = Database::pref("setting.showNsfwSources", false).toBool();
+        for (const auto &source : Registry::all()) {
+            if (!source->enabled() || !source->canBrowse() || (source->config().nsfw && !adult)) continue;
+            if (scope == "all" && !inSearchLanguage(*source, language)) continue;
+            if (listing == "latest" && !source->hasLatestListing()) continue;
+            keys.append(source->key());
         }
-        if (all.isEmpty() && !results.isEmpty()) {
-            if (auto stale = Database::cacheGet(cacheKey, true)) {
-                auto result = QJsonDocument::fromJson(*stale).toVariant().toMap();
-                result.insert("stale", true);
-                return result;
-            }
-            throw Error(QStringLiteral("Latest updates are unavailable right now."));
-        }
-        std::stable_sort(all.begin(), all.end(), [](const LatestItem &a, const LatestItem &b) {
-            return QDateTime::fromString(a.publishedAt, Qt::ISODate) > QDateTime::fromString(b.publishedAt, Qt::ISODate);
-        });
-        QVariantList updates;
-        QSet<QString> seen;
-        for (const auto &item : all) {
-            if (seen.contains(item.url))
-                continue;
-            seen.insert(item.url);
-            auto map = item.toMap();
-            map.insert(QStringLiteral("id"), Library::idFor(QStringLiteral("comic"), item.source, item.url));
-            map.insert(QStringLiteral("media"), QStringLiteral("comic"));
-            map.insert(QStringLiteral("sourceUrl"), item.url);
-            updates.append(map);
-            if (updates.size() >= limit)
-                break;
-        }
-        QVariantMap result{{"updates", updates}, {"providers", providers}};
-        Database::cachePut(cacheKey, QJsonDocument::fromVariant(result).toJson(QJsonDocument::Compact), 300);
+        auto result = sourceFeed(keys, scope, limit, [listing, refresh](const QString &key, int page) {
+            return comicBrowse(key, listing, page, {}, {}, refresh).toMap();
+        }, Task::report);
+        result.insert("updates", result.value("items"));
         return result;
     });
 }

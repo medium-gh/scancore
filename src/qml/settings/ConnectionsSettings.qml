@@ -56,8 +56,15 @@ SettingsPane {
         SettingRow {
             iconName: "compass"
             title: qsTr("Novels catalogue")
-            description: qsTr("What the Novels page shows and searches.")
-            CataloguePicker { media: "novel" }
+            description: qsTr("Choose AniList, Novel Updates or another catalogue for novel discovery and search.")
+            Select {
+                title: qsTr("Novels catalogue")
+                model: [{ value: "anilist", label: "AniList" }, { value: "novelupdates", label: "Novel Updates" }]
+                    .concat(Trackers.malAvailable ? [{ value: "mal", label: "MyAnimeList" }] : [])
+                    .concat([{ value: "none", label: qsTr("None") }])
+                value: App.settings.catalogNovel || "anilist"
+                onPicked: v => App.setSetting("catalogNovel", v)
+            }
         }
         SettingRow {
             visible: Trackers.malAvailable

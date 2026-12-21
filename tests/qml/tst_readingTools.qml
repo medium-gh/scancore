@@ -32,6 +32,22 @@ TestCase {
         compare(gap([0,4,51]), null)
         compare(ReadingTools.firstGap([{number:1,scanlator:"a"},{number:3,scanlator:"b"}],"a",[]), null)
     }
+    function test_sourceGaps() {
+        const list = [63,64,64.5,65,66,66,70].map(number => ({number}))
+        const parts = list.map(() => "chapter")
+        parts[3] = "extra"
+        const gaps = ReadingTools.sourceGaps(list, parts)
+        compare(gaps[4], { from:65, to:65, count:1 })
+        compare(gaps[6], { from:67, to:69, count:3 })
+        compare(Object.keys(gaps).length, 2)
+        parts[3] = "chapter"
+        verify(!ReadingTools.sourceGaps(list, parts)[4])
+        list[3].removed = true
+        verify(!!ReadingTools.sourceGaps(list, parts)[4])
+        list[6].volume = 2
+        verify(!ReadingTools.sourceGaps(list, parts)[6])
+        compare(ReadingTools.sourceGaps([{number:3},{number:1}],parts), {})
+    }
     function test_markers() {
         const intro = {start: 0, end: 90, type: "op"}
         const ending = {start: 800, end: 900, type: "ed"}
