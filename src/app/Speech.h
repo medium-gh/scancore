@@ -34,7 +34,7 @@ public:
     static Speech *create(QQmlEngine *, QJSEngine *) { return instance(); }
     ~Speech() override;
 
-    bool available() const { return m_available || m_hasNeural; }
+    bool available() const { return m_available || m_hasNeural || m_waking; }
     bool speaking() const { return !m_queued.isEmpty(); }
     QVariantList voices() const { return m_voices; }
 
@@ -66,6 +66,7 @@ signals:
 private:
     explicit Speech(QObject *parent = nullptr);
     void ensureEngine();
+    void startSystemEngine();
     void sendChunk(int chunk, const QString &text);
 
     bool m_available = false;
@@ -76,6 +77,8 @@ private:
     QString m_neural;
     void updateVoices();
     bool m_engineStarted = false;
+    // Windows: its voices are being woken in the background.
+    bool m_waking = false;
     QVariantList m_voices;
     // Engine chunk id -> {tag, last chunk of the tag}.
     struct Chunk {
