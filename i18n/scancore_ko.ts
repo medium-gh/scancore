@@ -72,10 +72,6 @@
             <translation>업데이트 자동 설치</translation>
         </message>
         <message>
-            <source>New versions download in the background and install when you restart.</source>
-            <translation>새 버전은 백그라운드에서 다운로드되고 다시 시작할 때 설치됩니다.</translation>
-        </message>
-        <message>
             <source>Help and community</source>
             <translation>도움말 및 커뮤니티</translation>
         </message>
@@ -160,10 +156,6 @@
             <translation>너비 또는 글자 크기</translation>
         </message>
         <message>
-            <source>MIT licence · github.com/medium-gh/scancore. Fonts: DM Sans, Space Grotesk, Literata (OFL). Icons: Lucide (ISC). HTML parsing: lexbor (Apache 2.0). Video player: mpv and FFmpeg (LGPL), built by tools/libmpv/build.sh.</source>
-            <translation>MIT 라이선스 · github.com/medium-gh/scancore. 글꼴: DM Sans, Space Grotesk, Literata (OFL). 아이콘: Lucide (ISC). HTML 파싱: lexbor (Apache 2.0). 동영상 플레이어: mpv 및 FFmpeg (LGPL), tools/libmpv/build.sh로 빌드.</translation>
-        </message>
-        <message>
             <source>Crash reports and diagnostics</source>
             <translation>충돌 보고서와 진단 정보</translation>
         </message>
@@ -174,14 +166,6 @@
     </context>
     <context>
         <name>AccountSettings</name>
-        <message>
-            <source>Plus</source>
-            <translation>Plus</translation>
-        </message>
-        <message>
-            <source>Upgrade</source>
-            <translation>업그레이드</translation>
-        </message>
         <message>
             <source>Sync</source>
             <translation>동기화</translation>
@@ -255,26 +239,6 @@
             <translation>지금 동기화</translation>
         </message>
         <message>
-            <source>Sign out</source>
-            <translation>로그아웃</translation>
-        </message>
-        <message>
-            <source>Sign out of </source>
-            <translation>로그아웃: </translation>
-        </message>
-        <message>
-            <source>Your library and reading progress stay on this device. They stop syncing until you sign in again.</source>
-            <translation>라이브러리와 읽기 진행 상황은 이 기기에 남습니다. 다시 로그인할 때까지 동기화가 멈춥니다.</translation>
-        </message>
-        <message>
-            <source>The SCANCORE sync server keeps your account, library, progress and activity on a computer, NAS or server of your own. </source>
-            <translation>SCANCORE 동기화 서버는 계정, 라이브러리, 진행 상황, 활동을 내 컴퓨터, NAS 또는 서버에 보관합니다. </translation>
-        </message>
-        <message>
-            <source>Start it with one Docker command (see How to set it up), then enter its address and sign in here.</source>
-            <translation>Docker 명령 하나로 실행한 다음(설정 방법 참고) 주소를 입력하고 여기서 로그인하세요.</translation>
-        </message>
-        <message>
             <source>Server address</source>
             <translation>서버 주소</translation>
         </message>
@@ -297,22 +261,6 @@
         <message>
             <source>How to set it up</source>
             <translation>설정 방법</translation>
-        </message>
-        <message>
-            <source>Sync with </source>
-            <translation>동기화: </translation>
-        </message>
-        <message>
-            <source>Keep your library, progress and activity the same on every device</source>
-            <translation>모든 기기에서 라이브러리, 진행 상황, 활동을 똑같이 유지</translation>
-        </message>
-        <message>
-            <source> and on the website. Everything works without an account.</source>
-            <translation> 및 웹사이트에서. 계정 없이도 모든 기능이 작동합니다.</translation>
-        </message>
-        <message>
-            <source>Signed in</source>
-            <translation>로그인됨</translation>
         </message>
         <message>
             <source>Syncing here pauses your </source>
@@ -355,14 +303,6 @@
             <translation>. 남아 있는 내용은 그대로 두므로 다른 기기는 사본을 유지합니다.</translation>
         </message>
         <message>
-            <source>Keep a SCANCORE folder on any WebDAV server, such as Nextcloud, ownCloud, Synology or Koofr. </source>
-            <translation>Nextcloud, ownCloud, Synology, Koofr 같은 WebDAV 서버에 SCANCORE 폴더를 두세요. </translation>
-        </message>
-        <message>
-            <source>Every device you connect to it syncs with the others, no account needed.</source>
-            <translation>연결한 모든 기기가 계정 없이 서로 동기화됩니다.</translation>
-        </message>
-        <message>
             <source>WebDAV address</source>
             <translation>WebDAV 주소</translation>
         </message>
@@ -391,14 +331,6 @@
             <translation>WebDAV로 동기화 중</translation>
         </message>
         <message>
-            <source>Choose a folder that Syncthing, Dropbox, OneDrive, iCloud Drive or Nextcloud keeps the same on your computers. </source>
-            <translation>Syncthing, Dropbox, OneDrive, iCloud Drive 또는 Nextcloud가 컴퓨터 간에 똑같이 유지하는 폴더를 선택하세요. </translation>
-        </message>
-        <message>
-            <source>SCANCORE keeps a small file for each device in it and reads the others&apos;.</source>
-            <translation>SCANCORE는 기기마다 작은 파일을 하나씩 두고 다른 기기의 파일을 읽습니다.</translation>
-        </message>
-        <message>
             <source>Choose folder</source>
             <translation>폴더 선택</translation>
         </message>
@@ -423,50 +355,6 @@
             <translation>· 지금 열려 있음</translation>
         </message>
         <message>
-            <source>Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.</source>
-            <translation>라이브러리, 읽기 진행 상황, 목록은 이 기기에 남고 동기화가 멈춥니다. 나중에 다른 계정으로 로그인하면 어떻게 할지 묻습니다.</translation>
-        </message>
-        <message>
-            <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
-            <translation>라이브러리, 읽기 진행 상황, 목록은 계정에 남고 이 기기에서 지워집니다. 아직 동기화되지 않은 내용은 먼저 보냅니다.</translation>
-        </message>
-        <message>
-            <source>Keep them on this device</source>
-            <translation>이 기기에 유지</translation>
-        </message>
-        <message>
-            <source>Some changes have not reached your account</source>
-            <translation>계정에 반영되지 않은 변경 사항이 있습니다</translation>
-        </message>
-        <message>
-            <source>Signing out now removes them from this device too.</source>
-            <translation>지금 로그아웃하면 이 기기에서도 지워집니다.</translation>
-        </message>
-        <message>
-            <source>Sign out anyway</source>
-            <translation>그래도 로그아웃</translation>
-        </message>
-        <message>
-            <source>Delete account…</source>
-            <translation>계정 삭제…</translation>
-        </message>
-        <message>
-            <source>Delete your account on %1?</source>
-            <translation>%1의 계정을 삭제할까요?</translation>
-        </message>
-        <message>
-            <source>Your account goes with its library, reading progress, history, synced devices, lists and follows. Comments stay as “[deleted]”. This cannot be undone. Enter your password to go on.</source>
-            <translation>계정과 함께 라이브러리, 읽기 진행 상황, 기록, 동기화된 기기, 목록, 팔로우가 삭제됩니다. 댓글은 “[deleted]”로 남습니다. 되돌릴 수 없습니다. 계속하려면 비밀번호를 입력하세요.</translation>
-        </message>
-        <message>
-            <source>Delete account</source>
-            <translation>계정 삭제</translation>
-        </message>
-        <message>
-            <source>Your account is deleted.</source>
-            <translation>계정이 삭제되었습니다.</translation>
-        </message>
-        <message>
             <source>Sign in</source>
             <translation>로그인</translation>
         </message>
@@ -480,10 +368,6 @@
         <message>
             <source>Novels</source>
             <translation>소설</translation>
-        </message>
-        <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
         </message>
         <message>
             <source>Browsing</source>
@@ -510,10 +394,6 @@
             <translation>활동</translation>
         </message>
         <message>
-            <source>Your reading and watching, on every device you sync</source>
-            <translation>동기화하는 모든 기기에서의 읽기와 시청 기록</translation>
-        </message>
-        <message>
             <source>Your </source>
             <translation>나의 </translation>
         </message>
@@ -536,6 +416,14 @@
         <message>
             <source>Streak</source>
             <translation>연속 기록</translation>
+        </message>
+        <message>
+            <source> day</source>
+            <translation>일</translation>
+        </message>
+        <message>
+            <source> days</source>
+            <translation>일</translation>
         </message>
         <message>
             <source>Longest </source>
@@ -578,6 +466,10 @@
             <translation>없음</translation>
         </message>
         <message>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+        <message>
             <source>Time spent</source>
             <translation>사용 시간</translation>
         </message>
@@ -598,10 +490,6 @@
             <translation>12개월</translation>
         </message>
         <message>
-            <source>Time counts while SCANCORE is in use: in a reader, playing an episode, or browsing. Chapters finished before time was kept come from your reading history.</source>
-            <translation>SCANCORE를 사용하는 동안 시간이 기록됩니다: 리더, 에피소드 재생, 둘러보기 중. 시간 기록 이전에 끝낸 챕터는 읽기 기록에서 가져옵니다.</translation>
-        </message>
-        <message>
             <source>Friends</source>
             <translation>친구</translation>
         </message>
@@ -611,14 +499,6 @@
         <message>
             <source>That is not a repository link.</source>
             <translation>저장소 링크가 아닙니다.</translation>
-        </message>
-        <message>
-            <source>anime extension</source>
-            <translation>애니메이션 확장 프로그램</translation>
-        </message>
-        <message>
-            <source>anime extensions</source>
-            <translation>애니메이션 확장 프로그램</translation>
         </message>
         <message>
             <source>novel plugin</source>
@@ -677,10 +557,6 @@
             <translation>이미 추가되어 있습니다. 다시 추가하면 새로 읽어 옵니다.</translation>
         </message>
         <message>
-            <source>Install the %1 in %2 now, or add it only and pick extensions under Available. Installing goes on in the background.</source>
-            <translation>%2 확장 %1개를 지금 설치하거나, 추가만 하고 사용 가능 탭에서 고르세요. 설치는 백그라운드에서 계속됩니다.</translation>
-        </message>
-        <message>
             <source>Add only</source>
             <translation>추가만</translation>
         </message>
@@ -697,7 +573,7 @@
             <translation>. 아직 아무것도 설치되지 않았습니다. 사용 가능 탭에서 확장 프로그램을 고르세요.</translation>
         </message>
         <message>
-            <source>Extensions are other people&apos;s code. Add repositories you trust.</source>
+            <source>Extensions are other people's code. Add repositories you trust.</source>
             <translation>확장 프로그램은 다른 사람이 만든 코드입니다. 신뢰하는 저장소만 추가하세요.</translation>
         </message>
         <message>
@@ -764,14 +640,6 @@
             <translation>내 확장 프로그램에서</translation>
         </message>
         <message>
-            <source>Install an extension that can be browsed to add its latest releases or popular titles here.</source>
-            <translation>둘러볼 수 있는 확장 프로그램을 설치하면 그 최신작이나 인기작을 여기에 추가할 수 있습니다.</translation>
-        </message>
-        <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
             <source>Novels</source>
             <translation>소설</translation>
         </message>
@@ -820,18 +688,6 @@
         <message>
             <source>Any</source>
             <translation>전체</translation>
-        </message>
-        <message>
-            <source>Browse anime</source>
-            <translation>애니메이션 둘러보기</translation>
-        </message>
-        <message>
-            <source>Search AniList by title, genre, year and more</source>
-            <translation>제목, 장르, 연도 등으로 AniList 검색</translation>
-        </message>
-        <message>
-            <source>Search titles</source>
-            <translation>제목 검색</translation>
         </message>
         <message>
             <source>Best match</source>
@@ -890,6 +746,38 @@
             <translation>방영 예정</translation>
         </message>
         <message>
+            <source>Sort</source>
+            <translation>정렬</translation>
+        </message>
+        <message>
+            <source>Format</source>
+            <translation>형식</translation>
+        </message>
+        <message>
+            <source>Status</source>
+            <translation>상태</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>Movies</source>
+            <translation>영화</translation>
+        </message>
+        <message>
+            <source>Series</source>
+            <translation>시리즈</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>애니메이션</translation>
+        </message>
+        <message>
+            <source>Filters</source>
+            <translation>필터</translation>
+        </message>
+        <message>
             <source>From </source>
             <translation>시작: </translation>
         </message>
@@ -910,14 +798,6 @@
             <translation>더 보기</translation>
         </message>
         <message>
-            <source>No anime match these filters</source>
-            <translation>이 필터에 맞는 애니메이션이 없습니다</translation>
-        </message>
-        <message>
-            <source>Anime by this studio</source>
-            <translation>이 스튜디오의 애니</translation>
-        </message>
-        <message>
             <source>Any genre</source>
             <translation>모든 장르</translation>
         </message>
@@ -936,10 +816,6 @@
         <message>
             <source>Search every source</source>
             <translation>모든 소스에서 검색</translation>
-        </message>
-        <message>
-            <source>No anime sources yet</source>
-            <translation>아직 애니메이션 소스가 없습니다</translation>
         </message>
         <message>
             <source>Extensions</source>
@@ -977,18 +853,6 @@
             <translation>에피소드 1 보기</translation>
         </message>
         <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
-            <source> seasons</source>
-            <translation> 시즌</translation>
-        </message>
-        <message>
-            <source> episodes</source>
-            <translation> 에피소드</translation>
-        </message>
-        <message>
             <source> episodes so far</source>
             <translation>화 방영됨</translation>
         </message>
@@ -1003,18 +867,6 @@
         <message>
             <source>Added to your library</source>
             <translation>라이브러리에 추가됨</translation>
-        </message>
-        <message>
-            <source>Removed from your library</source>
-            <translation>라이브러리에서 제거됨</translation>
-        </message>
-        <message>
-            <source>Still looking this anime up. Try again in a moment.</source>
-            <translation>이 애니메이션을 아직 찾는 중입니다. 잠시 후 다시 시도하세요.</translation>
-        </message>
-        <message>
-            <source>AniList has no entry for this anime yet, so it cannot be saved.</source>
-            <translation>AniList에 아직 이 애니메이션 항목이 없어 저장할 수 없습니다.</translation>
         </message>
         <message>
             <source>Watch trailer</source>
@@ -1077,10 +929,6 @@
             <translation> 방영 </translation>
         </message>
         <message>
-            <source>This anime has not aired yet.</source>
-            <translation>아직 방영되지 않은 애니메이션입니다.</translation>
-        </message>
-        <message>
             <source>Seasons</source>
             <translation>시즌</translation>
         </message>
@@ -1121,10 +969,6 @@
             <translation>다운로드</translation>
         </message>
         <message>
-            <source>Downloaded: delete</source>
-            <translation>다운로드됨: 삭제</translation>
-        </message>
-        <message>
             <source>Download failed: try again</source>
             <translation>다운로드 실패: 다시 시도</translation>
         </message>
@@ -1145,14 +989,6 @@
             <translation>허브에 고정</translation>
         </message>
         <message>
-            <source>Songs</source>
-            <translation>노래</translation>
-        </message>
-        <message>
-            <source>No songs for this anime yet</source>
-            <translation>이 애니의 노래가 아직 없습니다</translation>
-        </message>
-        <message>
             <source>1 season</source>
             <translation>시즌 1개</translation>
         </message>
@@ -1167,10 +1003,6 @@
         <message>
             <source>%1 episodes</source>
             <translation>%1화</translation>
-        </message>
-        <message>
-            <source>Downloads come from an anime extension. Pick one to download from.</source>
-            <translation>다운로드는 애니메이션 확장 프로그램에서 받습니다. 받을 곳을 하나 고르세요.</translation>
         </message>
         <message>
             <source>Mark unwatched</source>
@@ -1195,10 +1027,6 @@
         <message>
             <source>Watched: mark unwatched</source>
             <translation>봤음: 안 본 것으로 표시</translation>
-        </message>
-        <message>
-            <source>Added to your library. SCANCORE checks it for new episodes.</source>
-            <translation>라이브러리에 추가했어요. SCANCORE가 새 에피소드를 확인해요.</translation>
         </message>
         <message>
             <source>View</source>
@@ -1229,6 +1057,10 @@
             <translation>따라잡기까지 %1</translation>
         </message>
         <message>
+            <source>Off</source>
+            <translation>끔</translation>
+        </message>
+        <message>
             <source>Pick from here</source>
             <translation>여기부터 선택</translation>
         </message>
@@ -1243,6 +1075,10 @@
         <message>
             <source>Cancel</source>
             <translation>취소</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
         </message>
         <message>
             <source>Select episodes</source>
@@ -1280,10 +1116,6 @@
     <context>
         <name>AnimePage</name>
         <message>
-            <source>Search anime</source>
-            <translation>애니메이션 검색</translation>
-        </message>
-        <message>
             <source>Browse</source>
             <translation>둘러보기</translation>
         </message>
@@ -1292,12 +1124,12 @@
             <translation>편성표</translation>
         </message>
         <message>
-            <source>Search</source>
-            <translation>검색</translation>
-        </message>
-        <message>
             <source>Extensions</source>
             <translation>확장 프로그램</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
         </message>
         <message>
             <source>Edit page</source>
@@ -1330,14 +1162,6 @@
         <message>
             <source>Continue watching</source>
             <translation>이어 보기</translation>
-        </message>
-        <message>
-            <source>Episode </source>
-            <translation>에피소드 </translation>
-        </message>
-        <message>
-            <source>Your anime sources</source>
-            <translation>내 애니메이션 소스</translation>
         </message>
         <message>
             <source>Airing today</source>
@@ -1391,6 +1215,10 @@
             <source>Watch party</source>
             <translation>워치 파티</translation>
         </message>
+        <message>
+            <source>Search shows</source>
+            <translation>영상 작품 검색</translation>
+        </message>
     </context>
     <context>
         <name>AnimeSchedule</name>
@@ -1399,16 +1227,20 @@
             <translation>편성표</translation>
         </message>
         <message>
-            <source>Episodes airing this week, in your time zone</source>
-            <translation>이번 주 방영 에피소드 (내 시간대 기준)</translation>
-        </message>
-        <message>
             <source>Today</source>
             <translation>오늘</translation>
         </message>
         <message>
             <source>Tomorrow</source>
             <translation>내일</translation>
+        </message>
+        <message>
+            <source>Yesterday</source>
+            <translation>어제</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>애니메이션</translation>
         </message>
         <message>
             <source>Episodes </source>
@@ -1438,20 +1270,20 @@
     <context>
         <name>AnimeSettings</name>
         <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
             <source>Playback and skipping</source>
             <translation>재생 및 건너뛰기</translation>
         </message>
         <message>
-            <source>Player</source>
-            <translation>플레이어</translation>
+            <source>Open in another app</source>
+            <translation>다른 앱에서 열기</translation>
         </message>
         <message>
-            <source>Episodes resume where you stopped. Skip times come from AniSkip when someone has submitted them.</source>
-            <translation>에피소드는 멈춘 곳부터 이어집니다. 건너뛰기 시간은 누군가 제출한 경우 AniSkip에서 가져옵니다.</translation>
+            <source>Anime catalogue</source>
+            <translation>애니메이션 카탈로그</translation>
+        </message>
+        <message>
+            <source>Player</source>
+            <translation>플레이어</translation>
         </message>
         <message>
             <source>Play the next episode automatically</source>
@@ -1470,24 +1302,12 @@
             <translation>오프닝과 요약 자동 건너뛰기</translation>
         </message>
         <message>
-            <source>Otherwise a Skip button appears while they play.</source>
-            <translation>아니면 재생 중에 건너뛰기 버튼이 나타납니다.</translation>
-        </message>
-        <message>
             <source>Skip endings automatically</source>
             <translation>엔딩 자동 건너뛰기</translation>
         </message>
         <message>
-            <source>Goes straight to the next episode&apos;s countdown when the credits start.</source>
-            <translation>크레딧이 시작되면 바로 다음 에피소드 카운트다운으로 넘어갑니다.</translation>
-        </message>
-        <message>
             <source>Subtitles</source>
             <translation>자막</translation>
-        </message>
-        <message>
-            <source>For SCANCORE's player. Subtitles with their own styling keep it, apart from the size.</source>
-            <translation>SCANCORE 플레이어용입니다. 자체 스타일이 있는 자막은 크기 외에는 그대로 유지됩니다.</translation>
         </message>
         <message>
             <source>Size</source>
@@ -1554,10 +1374,6 @@
             <translation>선명하게 (Anime4K)</translation>
         </message>
         <message>
-            <source>Cleaner lines and upscaling for lower-resolution episodes. Best needs a strong graphics card; on phones Fast is the most to try.</source>
-            <translation>저해상도 에피소드의 선을 깔끔하게 하고 업스케일합니다. 최고는 강한 그래픽 카드가 필요하고, 휴대폰에서는 빠름까지만 써 보세요.</translation>
-        </message>
-        <message>
             <source>Off</source>
             <translation>끔</translation>
         </message>
@@ -1574,36 +1390,16 @@
             <translation>화질 및 오디오</translation>
         </message>
         <message>
-            <source>What plays first. A source's videos are chosen by their names, and a stream with several resolutions or audio tracks starts on the ones asked for. Change either while watching from the player's Quality and Audio buttons.</source>
-            <translation>먼저 재생되는 항목. 소스의 동영상은 이름으로 고르고, 여러 해상도나 오디오 트랙이 있는 스트림은 선택한 것으로 시작합니다. 시청 중 플레이어의 화질 및 오디오 버튼으로 바꿀 수 있습니다.</translation>
-        </message>
-        <message>
             <source>Preferred quality</source>
             <translation>선호 화질</translation>
-        </message>
-        <message>
-            <source>The highest resolution at or under this one; lower ones save data.</source>
-            <translation>이 해상도 이하에서 가장 높은 해상도. 낮을수록 데이터를 아낍니다.</translation>
         </message>
         <message>
             <source>Preferred audio</source>
             <translation>선호 오디오</translation>
         </message>
         <message>
-            <source>A dub when the source has one, or the original language with subtitles.</source>
-            <translation>소스에 더빙이 있으면 더빙, 없으면 자막이 있는 원어.</translation>
-        </message>
-        <message>
-            <source>What plays first. A source's videos are chosen by their names, and a stream with several resolutions or audio tracks starts on the ones asked for. Change either while watching from the player's settings (the gear).</source>
-            <translation>먼저 재생할 것. 소스의 영상은 이름으로 고르며, 여러 해상도나 오디오 트랙이 있는 스트림은 지정한 것으로 시작합니다. 시청 중 플레이어 설정(톱니바퀴)에서 바꿀 수 있습니다.</translation>
-        </message>
-        <message>
             <source>Fit</source>
             <translation>맞춤</translation>
-        </message>
-        <message>
-            <source>How the picture fills the player. Also in the player's settings while watching.</source>
-            <translation>영상이 플레이어를 채우는 방식. 시청 중 플레이어 설정에서도 바꿀 수 있습니다.</translation>
         </message>
         <message>
             <source>Crop to fill</source>
@@ -1622,16 +1418,8 @@
             <translation>제스처</translation>
         </message>
         <message>
-            <source>A tap shows or hides the controls. Brightness changes only while SCANCORE is open.</source>
-            <translation>탭하면 컨트롤을 표시하거나 숨깁니다. 밝기는 SCANCORE가 열려 있는 동안만 바뀝니다.</translation>
-        </message>
-        <message>
             <source>Swipe for brightness, volume and seeking</source>
             <translation>스와이프로 밝기, 볼륨, 탐색</translation>
-        </message>
-        <message>
-            <source>Up or down on the left for brightness, on the right for volume; sideways to seek.</source>
-            <translation>왼쪽 위아래로 밝기, 오른쪽으로 볼륨, 옆으로 탐색합니다.</translation>
         </message>
         <message>
             <source>Double tap the sides to skip 10 seconds</source>
@@ -1646,36 +1434,12 @@
             <translation>길게 눌러 2배속</translation>
         </message>
         <message>
-            <source>Plays twice as fast while your finger stays down.</source>
-            <translation>손가락을 대고 있는 동안 2배 빠르게 재생합니다.</translation>
-        </message>
-        <message>
             <source>Anime from AniList and MyAnimeList</source>
             <translation>AniList와 MyAnimeList의 애니메이션</translation>
         </message>
         <message>
-            <source>What you pick under Watch from for an anime is remembered for it, whatever is set here.</source>
-            <translation>애니메이션마다 시청 출처에서 고른 것은 여기 설정과 상관없이 기억돼요.</translation>
-        </message>
-        <message>
             <source>Play from</source>
             <translation>재생 출처</translation>
-        </message>
-        <message>
-            <source>The built-in servers. Extensions are looked in only when you choose Watch from.</source>
-            <translation>내장 서버예요. 시청 출처를 고를 때만 확장 프로그램을 검색해요.</translation>
-        </message>
-        <message>
-            <source>Your anime extensions, when one clearly has it; otherwise you choose.</source>
-            <translation>애니메이션 확장 프로그램이요. 하나가 확실히 가지고 있으면 그걸, 아니면 직접 골라요.</translation>
-        </message>
-        <message>
-            <source>Asks the first time each anime plays.</source>
-            <translation>애니메이션을 처음 재생할 때마다 물어봐요.</translation>
-        </message>
-        <message>
-            <source>Built-in</source>
-            <translation>내장</translation>
         </message>
         <message>
             <source>Extensions</source>
@@ -1702,20 +1466,8 @@
             <translation>모든 확장 프로그램</translation>
         </message>
         <message>
-            <source>Cleaner lines and upscaling for lower-resolution episodes.</source>
-            <translation>저해상도 에피소드의 선을 깔끔하게 하고 확대합니다.</translation>
-        </message>
-        <message>
-            <source>Cleaner lines and upscaling for lower-resolution episodes. Best needs a strong graphics card.</source>
-            <translation>저해상도 에피소드의 선을 깔끔하게 하고 확대합니다. 최고에는 성능 좋은 그래픽 카드가 필요합니다.</translation>
-        </message>
-        <message>
             <source>Video decoding</source>
             <translation>동영상 디코딩</translation>
-        </message>
-        <message>
-            <source>Hardware decoding with the frames copied back is steady on every phone. Direct is a little lighter but froze the picture on some phones after the next episode. Takes effect on the next video.</source>
-            <translation>프레임을 다시 복사하는 하드웨어 디코딩은 어느 휴대폰에서나 안정적입니다. 직접 방식은 조금 가볍지만 일부 휴대폰에서 다음 에피소드 후 화면이 멈췄습니다. 다음 동영상부터 적용됩니다.</translation>
         </message>
         <message>
             <source>Hardware (steady)</source>
@@ -1769,10 +1521,6 @@
             <translation>비밀번호</translation>
         </message>
         <message>
-            <source>Choose a strong password</source>
-            <translation>강력한 비밀번호를 정하세요</translation>
-        </message>
-        <message>
             <source>Access code</source>
             <translation>접근 코드</translation>
         </message>
@@ -1817,20 +1565,12 @@
             <translation>비밀번호 재설정</translation>
         </message>
         <message>
-            <source>If an account uses %1, we sent it a 6-digit code. Enter it here, or open the link in the same email on any device.</source>
-            <translation>%1을(를) 사용하는 계정이 있다면 6자리 코드를 보냈습니다. 여기에 입력하거나, 같은 이메일의 링크를 아무 기기에서나 여세요.</translation>
-        </message>
-        <message>
-            <source>Use at least 8 characters. Every device signs out once it&apos;s saved.</source>
+            <source>Use at least 8 characters. Every device signs out once it's saved.</source>
             <translation>8자 이상 입력하세요. 저장하면 모든 기기에서 로그아웃됩니다.</translation>
         </message>
         <message>
             <source>Your new password is set, and every device was signed out. Sign in with it now.</source>
             <translation>새 비밀번호가 설정되었고 모든 기기에서 로그아웃되었습니다. 이제 새 비밀번호로 로그인하세요.</translation>
-        </message>
-        <message>
-            <source>Enter the email on your account. We&apos;ll send a code to enter here, and a link that works on any device.</source>
-            <translation>계정의 이메일을 입력하세요. 여기에 입력할 코드와 어느 기기에서나 열 수 있는 링크를 보내 드립니다.</translation>
         </message>
         <message>
             <source>Forgot password?</source>
@@ -1849,6 +1589,22 @@
             <translation>이메일로 받은 6자리 코드</translation>
         </message>
         <message>
+            <source>Cancel</source>
+            <translation>취소</translation>
+        </message>
+        <message>
+            <source>Connecting…</source>
+            <translation>연결 중…</translation>
+        </message>
+        <message>
+            <source>Copy link</source>
+            <translation>링크 복사</translation>
+        </message>
+        <message>
+            <source>Link copied</source>
+            <translation>링크 복사됨</translation>
+        </message>
+        <message>
             <source>New password</source>
             <translation>새 비밀번호</translation>
         </message>
@@ -1865,11 +1621,7 @@
             <translation>강함</translation>
         </message>
         <message>
-            <source>Passwords found in known data breaches are refused. The check is private: your password is never shared.</source>
-            <translation>알려진 데이터 유출에 포함된 비밀번호는 사용할 수 없습니다. 확인은 비공개로 이루어지며 비밀번호는 절대 공유되지 않습니다.</translation>
-        </message>
-        <message>
-            <source>%1 doesn&apos;t send password emails. Ask whoever runs it to reset your password.</source>
+            <source>%1 doesn't send password emails. Ask whoever runs it to reset your password.</source>
             <translation>%1은(는) 비밀번호 이메일을 보내지 않습니다. 운영자에게 비밀번호 재설정을 요청하세요.</translation>
         </message>
         <message>
@@ -1883,10 +1635,6 @@
         <message>
             <source>Save new password</source>
             <translation>새 비밀번호 저장</translation>
-        </message>
-        <message>
-            <source>The code works once and expires in 30 minutes. Nothing there? Look in spam, or send it again.</source>
-            <translation>코드는 한 번만 사용할 수 있으며 30분 후 만료됩니다. 받지 못했나요? 스팸함을 확인하거나 다시 보내세요.</translation>
         </message>
         <message>
             <source>Send again in %1 s</source>
@@ -1947,6 +1695,10 @@
             <translation>10초 뒤로</translation>
         </message>
         <message>
+            <source>Forward 10 seconds</source>
+            <translation>10초 앞으로</translation>
+        </message>
+        <message>
             <source>Next episode</source>
             <translation>다음 에피소드</translation>
         </message>
@@ -1974,8 +1726,8 @@
             <translation>이 네트워크에서 찾는 중…</translation>
         </message>
         <message>
-            <source>Nothing found. The TV or Chromecast needs to be on and on the same Wi-Fi as this device.</source>
-            <translation>찾지 못했어요. TV나 Chromecast가 켜져 있고 이 기기와 같은 Wi-Fi에 있어야 해요.</translation>
+            <source>Add</source>
+            <translation>추가</translation>
         </message>
         <message>
             <source>Look again</source>
@@ -2237,10 +1989,6 @@
             <translation>포함은 최대 %1개</translation>
         </message>
         <message>
-            <source>Show all %1</source>
-            <translation>모두 보기(%1)</translation>
-        </message>
-        <message>
             <source>Tags</source>
             <translation>태그</translation>
         </message>
@@ -2263,6 +2011,41 @@
         <message>
             <source>Left out</source>
             <translation>제외</translation>
+        </message>
+    </context>
+    <context>
+        <name>CatalogueList</name>
+        <message>
+            <source>From %1's catalogue</source>
+            <translation>%1 카탈로그에서</translation>
+        </message>
+        <message>
+            <source>This week</source>
+            <translation>이번 주</translation>
+        </message>
+        <message>
+            <source>This month</source>
+            <translation>이번 달</translation>
+        </message>
+        <message>
+            <source>Last 3 months</source>
+            <translation>최근 3개월</translation>
+        </message>
+        <message>
+            <source>Ch. </source>
+            <translation>챕터 </translation>
+        </message>
+        <message>
+            <source>Nothing here</source>
+            <translation>아무것도 없습니다</translation>
+        </message>
+        <message>
+            <source>Show more</source>
+            <translation>더 보기</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>다시 시도</translation>
         </message>
     </context>
     <context>
@@ -2304,14 +2087,6 @@
     </context>
     <context>
         <name>ComicReader</name>
-        <message>
-            <source>Page </source>
-            <translation>페이지 </translation>
-        </message>
-        <message>
-            <source> did not load</source>
-            <translation> 불러오지 못함</translation>
-        </message>
         <message>
             <source>Retry</source>
             <translation>다시 시도</translation>
@@ -2451,10 +2226,6 @@
         <message>
             <source>Split wide pages in two</source>
             <translation>넓은 페이지를 둘로 나누기</translation>
-        </message>
-        <message>
-            <source>Width · %1 px</source>
-            <translation>너비 · %1 px</translation>
         </message>
         <message>
             <source>Gap between panels · %1 px</source>
@@ -2599,6 +2370,10 @@
         <message>
             <source>A page every %1 s</source>
             <translation>%1초마다 한 페이지</translation>
+        </message>
+        <message>
+            <source>Fit</source>
+            <translation>맞춤</translation>
         </message>
         <message>
             <source>Sharpen small scans</source>
@@ -2764,20 +2539,12 @@
     <context>
         <name>ComicsPage</name>
         <message>
-            <source>Sources</source>
-            <translation>소스</translation>
-        </message>
-        <message>
             <source>Comick</source>
             <translation>Comick</translation>
         </message>
         <message>
             <source>Comics</source>
             <translation>만화</translation>
-        </message>
-        <message>
-            <source> sources · manhwa, manga and webtoons</source>
-            <translation>개 소스 · 만화, 망가, 웹툰</translation>
         </message>
         <message>
             <source>Edit page</source>
@@ -2792,27 +2559,7 @@
             <translation>검색창</translation>
         </message>
         <message>
-            <source>Search every manhwa, manga and comic</source>
-            <translation>모든 만화, 망가, 웹툰 검색</translation>
-        </message>
-        <message>
-            <source>Search titles across every source</source>
-            <translation>모든 소스에서 제목 검색</translation>
-        </message>
-        <message>
-            <source>Source chips</source>
-            <translation>소스 칩</translation>
-        </message>
-        <message>
-            <source>All sources</source>
-            <translation>모든 소스</translation>
-        </message>
-        <message>
-            <source> on this device</source>
-            <translation> (이 기기)</translation>
-        </message>
-        <message>
-            <source>%1 titles for “%2” from %3&apos;s catalogue</source>
+            <source>%1 titles for “%2” from %3's catalogue</source>
             <translation>%3 카탈로그에서 “%2” 검색 결과 %1개</translation>
         </message>
         <message>
@@ -2840,7 +2587,7 @@
             <translation>%1을(를) 사용할 수 없습니다</translation>
         </message>
         <message>
-            <source>Pass %1&apos;s browser check</source>
+            <source>Pass %1's browser check</source>
             <translation>%1 브라우저 확인 통과하기</translation>
         </message>
         <message>
@@ -2854,10 +2601,6 @@
         <message>
             <source>No comics found</source>
             <translation>만화를 찾지 못했습니다</translation>
-        </message>
-        <message>
-            <source>Choose the folders that hold your comics in Settings → Sources. Folders of images, CBZ, CBR and PDF files all work.</source>
-            <translation>설정 → 소스에서 만화가 있는 폴더를 선택하세요. 이미지 폴더, CBZ, CBR, PDF 파일 모두 됩니다.</translation>
         </message>
         <message>
             <source>Try a shorter title or another source. You can also paste a series link.</source>
@@ -2880,10 +2623,6 @@
             <translation>이번 주 트렌딩</translation>
         </message>
         <message>
-            <source>Latest chapters</source>
-            <translation>최신 챕터</translation>
-        </message>
-        <message>
             <source>Show more</source>
             <translation>더 보기</translation>
         </message>
@@ -2894,14 +2633,6 @@
         <message>
             <source>%1 chapters</source>
             <translation>챕터 %1개</translation>
-        </message>
-        <message>
-            <source>%1 from your extensions</source>
-            <translation>내 확장 프로그램에서 %1개</translation>
-        </message>
-        <message>
-            <source>%1 still searching</source>
-            <translation>%1개가 아직 검색 중</translation>
         </message>
         <message>
             <source>Search filters</source>
@@ -2963,14 +2694,6 @@
             <source>Like %1</source>
             <translation>%1과 비슷한 작품</translation>
         </message>
-        <message>
-            <source>1 source</source>
-            <translation>소스 1개</translation>
-        </message>
-        <message>
-            <source>%1 sources</source>
-            <translation>소스 %1개</translation>
-        </message>
     </context>
     <context>
         <name>CommandPalette</name>
@@ -2987,10 +2710,6 @@
             <translation>소설에서 검색: “</translation>
         </message>
         <message>
-            <source>Search anime for “</source>
-            <translation>애니메이션에서 검색: “</translation>
-        </message>
-        <message>
             <source>Recent</source>
             <translation>최근</translation>
         </message>
@@ -3003,8 +2722,8 @@
             <translation>소설</translation>
         </message>
         <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
+            <source>Home</source>
+            <translation>홈</translation>
         </message>
         <message>
             <source>Library</source>
@@ -3087,10 +2806,6 @@
             <translation>모두 최신 상태입니다</translation>
         </message>
         <message>
-            <source>Search comics, novels, anime or jump to a page</source>
-            <translation>만화, 소설, 애니메이션 검색 또는 페이지로 이동</translation>
-        </message>
-        <message>
             <source>Latest</source>
             <translation>최신</translation>
         </message>
@@ -3152,60 +2867,24 @@
             <translation>트래킹</translation>
         </message>
         <message>
-            <source>Finishing a chapter or episode moves the series forward on every tracker you connect. Anime are matched by their AniList entry, comics and novels by their catalogue entry or title; link one by hand from its page.</source>
-            <translation>챕터나 에피소드를 끝내면 연결한 모든 트래커에서 진행이 올라갑니다. 애니메이션은 AniList 항목으로, 만화와 소설은 카탈로그 항목이나 제목으로 맞추며, 작품 페이지에서 직접 연결할 수도 있습니다.</translation>
-        </message>
-        <message>
-            <source>This copy of SCANCORE was built without AniList, MyAnimeList and Comick ids, so tracking is off. Official downloads have them.</source>
-            <translation>이 SCANCORE는 AniList, MyAnimeList, Comick ID 없이 빌드되어 트래킹이 꺼져 있습니다. 공식 다운로드에는 포함되어 있습니다.</translation>
-        </message>
-        <message>
             <source>Comics catalogue</source>
             <translation>만화 카탈로그</translation>
-        </message>
-        <message>
-            <source>What the Comics page shows and searches. None searches your sources directly.</source>
-            <translation>만화 페이지에 표시하고 검색하는 곳. 없음을 고르면 소스를 직접 검색합니다.</translation>
         </message>
         <message>
             <source>Novels catalogue</source>
             <translation>소설 카탈로그</translation>
         </message>
         <message>
-            <source>What the Novels page shows and searches.</source>
-            <translation>소설 페이지에 표시하고 검색하는 곳.</translation>
-        </message>
-        <message>
             <source>Anime catalogue</source>
             <translation>애니메이션 카탈로그</translation>
-        </message>
-        <message>
-            <source>Whose lists the Anime page shows. Episodes, the schedule and search come from AniList either way.</source>
-            <translation>애니메이션 페이지에 표시할 목록. 에피소드, 편성표, 검색은 어느 쪽이든 AniList를 씁니다.</translation>
-        </message>
-        <message>
-            <source>Keep your AniList lists up to date.</source>
-            <translation>AniList 목록을 최신으로 유지합니다.</translation>
-        </message>
-        <message>
-            <source>Keep your MyAnimeList lists up to date.</source>
-            <translation>MyAnimeList 목록을 최신으로 유지합니다.</translation>
         </message>
         <message>
             <source>Comick</source>
             <translation>Comick</translation>
         </message>
         <message>
-            <source>Keep your Comick library up to date, and bring it into SCANCORE.</source>
-            <translation>Comick 라이브러리를 최신으로 유지하고 SCANCORE로 가져옵니다.</translation>
-        </message>
-        <message>
             <source>Discord</source>
             <translation>Discord</translation>
-        </message>
-        <message>
-            <source>Shown while a reader or the player is open, through the Discord app on this computer.</source>
-            <translation>리더나 플레이어가 열려 있는 동안 이 컴퓨터의 Discord 앱을 통해 표시됩니다.</translation>
         </message>
         <message>
             <source>Show what you read and watch on Discord</source>
@@ -3234,10 +2913,6 @@
         <message>
             <source>Bring your library</source>
             <translation>라이브러리 가져오기</translation>
-        </message>
-        <message>
-            <source>Anime come in with the episodes you watched. Comics and novels come in with the chapters you read when one of your sources has them; the others wait below until they are found.</source>
-            <translation>애니메이션은 시청한 에피소드와 함께 들어옵니다. 만화와 소설은 내 소스에 있으면 읽은 챕터와 함께 들어오고, 나머지는 찾을 때까지 아래에서 기다립니다.</translation>
         </message>
         <message>
             <source>Choose file</source>
@@ -3272,20 +2947,12 @@
             <translation>팔로우한 작품을 가져오려면 위에서 Comick을 연결하세요.</translation>
         </message>
         <message>
-            <source>The anime or manga list file from MyAnimeList&apos;s export page.</source>
-            <translation>MyAnimeList 내보내기 페이지의 애니메이션 또는 만화 목록 파일.</translation>
-        </message>
-        <message>
             <source>Export page</source>
             <translation>내보내기 페이지</translation>
         </message>
         <message>
             <source>All files (*)</source>
             <translation>모든 파일 (*)</translation>
-        </message>
-        <message>
-            <source>A .tachibk file from More → Backup and restore. Series from an extension you have here come back exactly as they were.</source>
-            <translation>더 보기 → 백업 및 복원에서 만든 .tachibk 파일입니다. 여기 있는 확장 프로그램의 시리즈는 그대로 돌아옵니다.</translation>
         </message>
         <message>
             <source>Saved %1 series</source>
@@ -3302,10 +2969,6 @@
         <message>
             <source>Waiting to be found · </source>
             <translation>찾는 중 · </translation>
-        </message>
-        <message>
-            <source>Adding a source in Settings → Sources, or a site coming back, can find more of them later.</source>
-            <translation>설정 → 소스에서 소스를 추가하거나 사이트가 돌아오면 나중에 더 찾을 수 있습니다.</translation>
         </message>
         <message>
             <source>Look for them on every source</source>
@@ -3360,40 +3023,12 @@
             <translation>잊기</translation>
         </message>
         <message>
-            <source>Show all </source>
-            <translation>모두 보기 </translation>
-        </message>
-        <message>
             <source>Forget all</source>
             <translation>모두 잊기</translation>
         </message>
         <message>
             <source>Forget these titles?</source>
             <translation>이 작품들을 잊을까요?</translation>
-        </message>
-        <message>
-            <source>Comics, novels and anime on Kitsu.</source>
-            <translation>Kitsu의 만화, 소설, 애니메이션.</translation>
-        </message>
-        <message>
-            <source>Your MangaUpdates reading list, for comics and novels.</source>
-            <translation>만화와 소설을 위한 MangaUpdates 읽기 목록.</translation>
-        </message>
-        <message>
-            <source>Comics, novels and anime on Shikimori.</source>
-            <translation>Shikimori의 만화, 소설, 애니메이션.</translation>
-        </message>
-        <message>
-            <source>Comics, novels and anime on Bangumi.</source>
-            <translation>Bangumi의 만화, 소설, 애니메이션.</translation>
-        </message>
-        <message>
-            <source>Anime on Simkl.</source>
-            <translation>Simkl의 애니메이션.</translation>
-        </message>
-        <message>
-            <source>Your NovelList reading list, for web novels.</source>
-            <translation>웹소설을 위한 NovelList 읽기 목록.</translation>
         </message>
         <message>
             <source>%1 extensions installed</source>
@@ -3420,6 +3055,14 @@
             <translation>저장한 검색 %1개는 다른 앱에 남습니다</translation>
         </message>
         <message>
+            <source>None</source>
+            <translation>없음</translation>
+        </message>
+        <message>
+            <source>Your server</source>
+            <translation>내 서버</translation>
+        </message>
+        <message>
             <source>Look again</source>
             <translation>다시 찾기</translation>
         </message>
@@ -3430,14 +3073,6 @@
         <message>
             <source>Choose folder</source>
             <translation>폴더 선택</translation>
-        </message>
-        <message>
-            <source>Your server: series read from other sources move forward on it too. It is managed in Settings → Sources → Your servers.</source>
-            <translation>내 서버: 다른 소스에서 읽은 시리즈의 진행도 여기에 반영됩니다. 설정 → 소스 → 내 서버에서 관리합니다.</translation>
-        </message>
-        <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
         </message>
         <message>
             <source> watched</source>
@@ -3508,6 +3143,25 @@
         </message>
     </context>
     <context>
+        <name>CoverCard</name>
+        <message>
+            <source>Watched</source>
+            <translation>시청함</translation>
+        </message>
+        <message>
+            <source>On hold</source>
+            <translation>보류</translation>
+        </message>
+        <message>
+            <source>Dropped</source>
+            <translation>중단</translation>
+        </message>
+        <message>
+            <source>Watching</source>
+            <translation>보는 중</translation>
+        </message>
+    </context>
+    <context>
         <name>CrashReportsDialog</name>
         <message>
             <source>Copied. Paste it in a message to the developer, on Discord or GitHub.</source>
@@ -3524,14 +3178,6 @@
         <message>
             <source>Crash reports and diagnostics</source>
             <translation>충돌 보고서와 진단 정보</translation>
-        </message>
-        <message>
-            <source>Sending this report to the developer helps fix it. It holds the app's version, your system, where it stopped and the app's recent log: no library, history or account details.</source>
-            <translation>이 보고서를 개발자에게 보내면 문제 해결에 도움이 돼요. 앱 버전, 시스템, 멈춘 위치, 앱의 최근 로그가 담겨 있으며 라이브러리, 기록, 계정 정보는 없어요.</translation>
-        </message>
-        <message>
-            <source>Reports from times SCANCORE closed unexpectedly. Diagnostics hold the app's recent log, for problems that are not crashes.</source>
-            <translation>SCANCORE가 예기치 않게 종료된 때의 보고서예요. 진단 정보에는 앱의 최근 로그가 있어 충돌이 아닌 문제에 쓰여요.</translation>
         </message>
         <message>
             <source>No crash reports. Good news.</source>
@@ -3558,12 +3204,12 @@
             <translation>GitHub에 보고</translation>
         </message>
         <message>
-            <source>Delete</source>
-            <translation>지우기</translation>
+            <source>Diagnostics</source>
+            <translation>진단</translation>
         </message>
         <message>
-            <source>Copy diagnostics</source>
-            <translation>진단 정보 복사</translation>
+            <source>Delete</source>
+            <translation>지우기</translation>
         </message>
         <message>
             <source>SCANCORE diagnostics</source>
@@ -3581,6 +3227,10 @@
             <translation>뒤로</translation>
         </message>
         <message>
+            <source>Add</source>
+            <translation>추가</translation>
+        </message>
+        <message>
             <source>In library</source>
             <translation>라이브러리에 있음</translation>
         </message>
@@ -3595,6 +3245,14 @@
         <message>
             <source>Add to favourites</source>
             <translation>즐겨찾기에 추가</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>라이브러리에서 제거</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
         </message>
     </context>
     <context>
@@ -3771,10 +3429,6 @@
             <translation>소설</translation>
         </message>
         <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
             <source>Library</source>
             <translation>라이브러리</translation>
         </message>
@@ -3814,10 +3468,6 @@
             <translation>다운로드</translation>
         </message>
         <message>
-            <source> chapters saved · </source>
-            <translation>개 챕터 저장됨 · </translation>
-        </message>
-        <message>
             <source>Retry failed</source>
             <translation>실패한 항목 다시 시도</translation>
         </message>
@@ -3830,20 +3480,8 @@
             <translation>폴더 열기</translation>
         </message>
         <message>
-            <source>Battery optimisation pauses downloads when you leave SCANCORE.</source>
-            <translation>SCANCORE를 떠나면 배터리 최적화가 다운로드를 멈춥니다.</translation>
-        </message>
-        <message>
-            <source>Allow</source>
-            <translation>허용</translation>
-        </message>
-        <message>
             <source>No downloads yet</source>
             <translation>아직 다운로드가 없습니다</translation>
-        </message>
-        <message>
-            <source>On a comic or novel page, use the download button on a chapter, or select several at once. Downloaded chapters open without a connection.</source>
-            <translation>만화나 소설 페이지에서 챕터의 다운로드 버튼을 누르거나 여러 개를 한 번에 선택하세요. 다운로드한 챕터는 인터넷 없이 열립니다.</translation>
         </message>
         <message>
             <source> of </source>
@@ -3876,14 +3514,6 @@
         <message>
             <source>Open series</source>
             <translation>작품 열기</translation>
-        </message>
-        <message>
-            <source> saved · </source>
-            <translation>개 저장됨 · </translation>
-        </message>
-        <message>
-            <source>On a comic, novel or anime page, use the download button on a chapter or episode, or select several at once. Downloads open without a connection.</source>
-            <translation>만화, 소설, 애니메이션 페이지에서 회차나 에피소드의 다운로드 버튼을 누르거나 여러 개를 한 번에 고르세요. 다운로드한 항목은 연결 없이 열립니다.</translation>
         </message>
         <message>
             <source>Stop and delete</source>
@@ -3945,6 +3575,41 @@
             <source>Unlink downloads and keep the files</source>
             <translation>다운로드 연결 해제 및 파일 유지</translation>
         </message>
+        <message>
+            <source>Pause</source>
+            <translation>일시 정지</translation>
+        </message>
+    </context>
+    <context>
+        <name>EditDetailsDialog</name>
+        <message>
+            <source>Title</source>
+            <translation>제목</translation>
+        </message>
+        <message>
+            <source>Author</source>
+            <translation>작가</translation>
+        </message>
+        <message>
+            <source>Status</source>
+            <translation>상태</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>장르</translation>
+        </message>
+        <message>
+            <source>Reset all</source>
+            <translation>모두 초기화</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>취소</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>저장</translation>
+        </message>
     </context>
     <context>
         <name>EditPageBar</name>
@@ -3970,6 +3635,25 @@
         </message>
     </context>
     <context>
+        <name>ExtensionSetupDialog</name>
+        <message>
+            <source>%1 extensions</source>
+            <translation>확장 프로그램 %1개</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>취소</translation>
+        </message>
+        <message>
+            <source>Not now</source>
+            <translation>나중에</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>추가</translation>
+        </message>
+    </context>
+    <context>
         <name>ExtensionsDiagnostics</name>
         <message>
             <source>Answered in %1 s with %2 titles.</source>
@@ -3982,18 +3666,6 @@
         <message>
             <source>Diagnostics</source>
             <translation>진단</translation>
-        </message>
-        <message>
-            <source>For when an extension misbehaves</source>
-            <translation>확장 프로그램이 말썽일 때</translation>
-        </message>
-        <message>
-            <source>Copy report</source>
-            <translation>보고서 복사</translation>
-        </message>
-        <message>
-            <source>The report is copied. Paste it into an issue or a message.</source>
-            <translation>보고서를 복사했습니다. 이슈나 메시지에 붙여 넣으세요.</translation>
         </message>
         <message>
             <source>Refresh</source>
@@ -4056,10 +3728,6 @@
             <translation>확장 프로그램이 접속한 사이트</translation>
         </message>
         <message>
-            <source>This session only, counted in the extensions runtime. Nothing but the sites' names is kept.</source>
-            <translation>이번 세션만, 확장 프로그램 런타임에서 집계합니다. 사이트 이름 외에는 남기지 않습니다.</translation>
-        </message>
-        <message>
             <source>Nothing yet</source>
             <translation>아직 없음</translation>
         </message>
@@ -4079,10 +3747,6 @@
             <source>The end of extensions/host.log.</source>
             <translation>extensions/host.log의 끝부분.</translation>
         </message>
-        <message>
-            <source>Comics %1 · Anime %2</source>
-            <translation>만화 %1 · 애니메이션 %2</translation>
-        </message>
     </context>
     <context>
         <name>ExtensionsPage</name>
@@ -4091,20 +3755,8 @@
             <translation>모든 언어</translation>
         </message>
         <message>
-            <source> installed</source>
-            <translation> 설치됨</translation>
-        </message>
-        <message>
-            <source> installed. Trust it under Installed to use it.</source>
-            <translation> 설치됨. 사용하려면 설치됨 탭에서 신뢰하세요.</translation>
-        </message>
-        <message>
             <source>Remove </source>
             <translation>제거: </translation>
-        </message>
-        <message>
-            <source>Its sources disappear from SCANCORE. Series in your library stay, and come back when you install it again.</source>
-            <translation>해당 소스가 SCANCORE에서 사라집니다. 라이브러리의 작품은 남고 다시 설치하면 돌아옵니다.</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -4117,10 +3769,6 @@
         <message>
             <source>”?</source>
             <translation>”을(를) 제거할까요?</translation>
-        </message>
-        <message>
-            <source>Installed extensions stay installed, but they no longer get updates from it, and SCANCORE asks before trusting them again.</source>
-            <translation>설치된 확장 프로그램은 그대로 남지만 이 저장소의 업데이트는 더 이상 받지 않으며, SCANCORE가 다시 신뢰하기 전에 묻습니다.</translation>
         </message>
         <message>
             <source>Trust </source>
@@ -4161,22 +3809,6 @@
         <message>
             <source>Extensions</source>
             <translation>확장 프로그램</translation>
-        </message>
-        <message>
-            <source> repository</source>
-            <translation>개 저장소</translation>
-        </message>
-        <message>
-            <source> repositories</source>
-            <translation>개 저장소</translation>
-        </message>
-        <message>
-            <source>Update all (</source>
-            <translation>모두 업데이트 (</translation>
-        </message>
-        <message>
-            <source>Check repositories for updates</source>
-            <translation>저장소 업데이트 확인</translation>
         </message>
         <message>
             <source>Add repository</source>
@@ -4223,10 +3855,6 @@
             <translation>아직 저장소가 없습니다</translation>
         </message>
         <message>
-            <source>Extensions come from repositories that other people run. Have a repository link? Paste it here, or open it from the repository&apos;s page with SCANCORE.</source>
-            <translation>확장 프로그램은 다른 사람이 운영하는 저장소에서 옵니다. 저장소 링크가 있나요? 여기에 붙여 넣거나 저장소 페이지에서 SCANCORE로 여세요.</translation>
-        </message>
-        <message>
             <source>Repository link</source>
             <translation>저장소 링크</translation>
         </message>
@@ -4249,6 +3877,14 @@
         <message>
             <source>Not trusted</source>
             <translation>신뢰하지 않음</translation>
+        </message>
+        <message>
+            <source>From %1</source>
+            <translation>%1에서</translation>
+        </message>
+        <message>
+            <source>Review</source>
+            <translation>검토</translation>
         </message>
         <message>
             <source>Error</source>
@@ -4351,10 +3987,6 @@
             <translation>소설</translation>
         </message>
         <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
             <source>Repository</source>
             <translation>저장소</translation>
         </message>
@@ -4405,6 +4037,57 @@
         <message>
             <source>Errors</source>
             <translation>오류</translation>
+        </message>
+    </context>
+    <context>
+        <name>FeedPage</name>
+        <message>
+            <source>It didn't answer.</source>
+            <translation>응답이 없어요.</translation>
+        </message>
+        <message>
+            <source>Feed</source>
+            <translation>피드</translation>
+        </message>
+        <message>
+            <source>The newest from each of your extensions</source>
+            <translation>각 확장 프로그램의 최신작</translation>
+        </message>
+        <message>
+            <source>New releases from your extensions, in one place</source>
+            <translation>확장 프로그램의 새 작품을 한곳에서</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>새로 고침</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>인기</translation>
+        </message>
+        <message>
+            <source>See all</source>
+            <translation>모두 보기</translation>
+        </message>
+        <message>
+            <source>Your feed is empty</source>
+            <translation>피드가 비어 있어요</translation>
+        </message>
+        <message>
+            <source>Open Extensions</source>
+            <translation>확장 프로그램 열기</translation>
         </message>
     </context>
     <context>
@@ -4476,18 +4159,6 @@
             <translation>%1일 전</translation>
         </message>
         <message>
-            <source>%1 shared a list: %2</source>
-            <translation>%1님이 목록을 공유했습니다: %2</translation>
-        </message>
-        <message>
-            <source>%1 watched %2</source>
-            <translation>%1님이 %2을(를) 봤습니다</translation>
-        </message>
-        <message>
-            <source>%1 read %2</source>
-            <translation>%1님이 %2을(를) 읽었습니다</translation>
-        </message>
-        <message>
             <source>That list is empty.</source>
             <translation>목록이 비어 있습니다.</translation>
         </message>
@@ -4512,80 +4183,8 @@
             <translation>친구</translation>
         </message>
         <message>
-            <source>Follow each other on %1 to be friends</source>
-            <translation>%1에서 서로 팔로우하면 친구가 됩니다</translation>
-        </message>
-        <message>
-            <source>Sign in (Settings → Sync) to add friends, see what they read and share lists.</source>
-            <translation>친구를 추가하고, 친구가 읽는 작품을 보고, 목록을 공유하려면 로그인하세요(설정 → 동기화).</translation>
-        </message>
-        <message>
-            <source>You</source>
-            <translation>나</translation>
-        </message>
-        <message>
-            <source>Share what I read and watch</source>
-            <translation>내가 읽고 보는 작품 공유</translation>
-        </message>
-        <message>
-            <source>Your friends see the series you read and watch, and the lists you share. Off: they see nothing.</source>
-            <translation>친구는 내가 읽고 보는 시리즈와 공유한 목록을 볼 수 있습니다. 끔: 아무것도 볼 수 없습니다.</translation>
-        </message>
-        <message>
-            <source>Add a friend</source>
-            <translation>친구 추가</translation>
-        </message>
-        <message>
-            <source>Their username; when they add you too, you are friends. You are @%1.</source>
-            <translation>상대의 사용자 이름입니다. 상대도 나를 추가하면 친구가 됩니다. 내 이름은 @%1입니다.</translation>
-        </message>
-        <message>
-            <source>username</source>
-            <translation>사용자 이름</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>추가</translation>
-        </message>
-        <message>
-            <source>You follow @%1.</source>
-            <translation>@%1님을 팔로우하고 있습니다.</translation>
-        </message>
-        <message>
-            <source>Asking to be friends</source>
-            <translation>친구 요청 보냄</translation>
-        </message>
-        <message>
-            <source>Added you</source>
-            <translation>나를 추가함</translation>
-        </message>
-        <message>
-            <source>Add back</source>
-            <translation>나도 추가</translation>
-        </message>
-        <message>
-            <source>No friends yet.</source>
-            <translation>아직 친구가 없습니다.</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>제거</translation>
-        </message>
-        <message>
-            <source>Waiting for them to add you</source>
-            <translation>상대가 나를 추가하기를 기다리는 중</translation>
-        </message>
-        <message>
             <source>Cancel</source>
             <translation>취소</translation>
-        </message>
-        <message>
-            <source>What friends read</source>
-            <translation>친구가 읽는 작품</translation>
-        </message>
-        <message>
-            <source>Nothing yet: friends show here once they share what they read.</source>
-            <translation>아직 없습니다. 친구가 읽는 작품을 공유하면 여기에 표시됩니다.</translation>
         </message>
         <message>
             <source>Open</source>
@@ -4648,14 +4247,6 @@
             <translation>로그인</translation>
         </message>
         <message>
-            <source>Settings</source>
-            <translation>설정</translation>
-        </message>
-        <message>
-            <source>Account</source>
-            <translation>계정</translation>
-        </message>
-        <message>
             <source>Refresh</source>
             <translation>새로 고침</translation>
         </message>
@@ -4712,10 +4303,6 @@
             <translation>사용자 이름으로 검색</translation>
         </message>
         <message>
-            <source>Searching…</source>
-            <translation>검색 중…</translation>
-        </message>
-        <message>
             <source>%1 chapters read</source>
             <translation>%1화 읽음</translation>
         </message>
@@ -4739,16 +4326,23 @@
             <translation>소설</translation>
         </message>
         <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
             <source>Music</source>
             <translation>음악</translation>
         </message>
         <message>
             <source>Library</source>
             <translation>라이브러리</translation>
+        </message>
+    </context>
+    <context>
+        <name>HiddenPicture</name>
+        <message>
+            <source>Hidden picture</source>
+            <translation>숨긴 그림</translation>
+        </message>
+        <message>
+            <source>Show</source>
+            <translation>보기</translation>
         </message>
     </context>
     <context>
@@ -4764,10 +4358,6 @@
         <message>
             <source>History</source>
             <translation>기록</translation>
-        </message>
-        <message>
-            <source>What you read and watched, newest first</source>
-            <translation>읽고 본 것, 최신순</translation>
         </message>
         <message>
             <source>Clear history</source>
@@ -4786,10 +4376,6 @@
             <translation>소설</translation>
         </message>
         <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
             <source>Search history</source>
             <translation>기록 검색</translation>
         </message>
@@ -4800,14 +4386,6 @@
         <message>
             <source>Nothing read yet</source>
             <translation>아직 읽은 것이 없습니다</translation>
-        </message>
-        <message>
-            <source>Chapters and episodes you open show up here, with your place saved.</source>
-            <translation>여는 챕터와 에피소드가 위치와 함께 여기에 표시됩니다.</translation>
-        </message>
-        <message>
-            <source>Episode </source>
-            <translation>에피소드 </translation>
         </message>
         <message>
             <source>Details</source>
@@ -4826,10 +4404,6 @@
             <translation>기록?</translation>
         </message>
         <message>
-            <source>Your place in every series will be forgotten. Your library and downloads are kept.</source>
-            <translation>모든 작품의 읽던 위치를 잊습니다. 라이브러리와 다운로드는 유지됩니다.</translation>
-        </message>
-        <message>
             <source>Clear</source>
             <translation>지우기</translation>
         </message>
@@ -4845,6 +4419,14 @@
             <translation>늦은 밤이네요</translation>
         </message>
         <message>
+            <source>Discover</source>
+            <translation>발견</translation>
+        </message>
+        <message>
+            <source>Trending now</source>
+            <translation>지금 트렌딩</translation>
+        </message>
+        <message>
             <source>Good morning</source>
             <translation>좋은 아침이에요</translation>
         </message>
@@ -4855,6 +4437,10 @@
         <message>
             <source>Good evening</source>
             <translation>좋은 저녁이에요</translation>
+        </message>
+        <message>
+            <source>Downloads</source>
+            <translation>다운로드</translation>
         </message>
         <message>
             <source>Edit page</source>
@@ -4873,10 +4459,6 @@
             <translation>소설</translation>
         </message>
         <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
             <source>Last read or watched</source>
             <translation>마지막으로 읽거나 본 것</translation>
         </message>
@@ -4885,40 +4467,20 @@
             <translation>계속</translation>
         </message>
         <message>
-            <source>Episode </source>
-            <translation>에피소드 </translation>
-        </message>
-        <message>
             <source>New in your library</source>
             <translation>라이브러리의 새 소식</translation>
-        </message>
-        <message>
-            <source>Latest comic chapters</source>
-            <translation>최신 만화 챕터</translation>
         </message>
         <message>
             <source>More</source>
             <translation>더보기</translation>
         </message>
         <message>
-            <source>Trending anime</source>
-            <translation>트렌딩 애니메이션</translation>
-        </message>
-        <message>
             <source>Browse</source>
             <translation>둘러보기</translation>
         </message>
         <message>
-            <source> novels</source>
-            <translation> 소설</translation>
-        </message>
-        <message>
             <source>Your %1 Wrapped is here</source>
             <translation>%1 Wrapped가 도착했어요</translation>
-        </message>
-        <message>
-            <source>Your year in comics, novels and anime</source>
-            <translation>만화, 소설, 애니메이션으로 본 나의 한 해</translation>
         </message>
         <message>
             <source>Not now</source>
@@ -4927,10 +4489,6 @@
         <message>
             <source>Continue the story</source>
             <translation>이야기 이어 보기</translation>
-        </message>
-        <message>
-            <source>Your year in comics, novels, anime and music</source>
-            <translation>만화, 소설, 애니메이션, 음악으로 본 나의 한 해</translation>
         </message>
         <message>
             <source>%1, %2</source>
@@ -4949,6 +4507,17 @@
         </message>
     </context>
     <context>
+        <name>ImageCrop</name>
+        <message>
+            <source>Zoom</source>
+            <translation>확대/축소</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>이미지를 자르지 못했습니다.</translation>
+        </message>
+    </context>
+    <context>
         <name>InterfaceSettings</name>
         <message>
             <source>Interface</source>
@@ -4961,14 +4530,6 @@
         <message>
             <source>Language</source>
             <translation>언어</translation>
-        </message>
-        <message>
-            <source>Help translate SCANCORE: the translations are the .ts files in the i18n folder of the repository.</source>
-            <translation>SCANCORE 번역을 도와주세요: 번역은 저장소 i18n 폴더의 .ts 파일입니다.</translation>
-        </message>
-        <message>
-            <source>Titles and chapter names stay as the sites write them.</source>
-            <translation>제목과 챕터 이름은 사이트가 쓴 그대로 표시됩니다.</translation>
         </message>
         <message>
             <source>System</source>
@@ -5071,28 +4632,24 @@
             <translation>표지 크기</translation>
         </message>
         <message>
-            <source>How big covers are in grids and rows. Smaller fits more on screen.</source>
-            <translation>그리드와 줄에서 표지가 얼마나 큰지. 작을수록 화면에 더 많이 들어갑니다.</translation>
-        </message>
-        <message>
             <source>Pages</source>
             <translation>페이지</translation>
-        </message>
-        <message>
-            <source>Home, Comics, Novels and Anime each have an Edit page button: move, hide and restyle their sections there.</source>
-            <translation>홈, 만화, 소설, 애니메이션에는 각각 페이지 편집 버튼이 있습니다: 거기서 섹션을 옮기고, 숨기고, 모양을 바꾸세요.</translation>
         </message>
         <message>
             <source>Spacing</source>
             <translation>간격</translation>
         </message>
         <message>
-            <source>The room between a page&apos;s sections.</source>
+            <source>The room between a page's sections.</source>
             <translation>페이지 섹션 사이의 여백.</translation>
         </message>
         <message>
             <source>Compact</source>
             <translation>좁게</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>소스</translation>
         </message>
         <message>
             <source>Spacious</source>
@@ -5121,10 +4678,6 @@
         <message>
             <source>Page arrangements</source>
             <translation>페이지 배치</translation>
-        </message>
-        <message>
-            <source>Put every page&apos;s sections back in their first order and look.</source>
-            <translation>모든 페이지의 섹션을 처음 순서와 모양으로 되돌립니다.</translation>
         </message>
         <message>
             <source>Reset all</source>
@@ -5175,10 +4728,6 @@
             <translation>동작 줄이기</translation>
         </message>
         <message>
-            <source>Turns off page transitions, hover lifts, animated backgrounds and other animations.</source>
-            <translation>페이지 전환, 호버 효과, 움직이는 배경 등 애니메이션을 끕니다.</translation>
-        </message>
-        <message>
             <source>Start</source>
             <translation>시작</translation>
         </message>
@@ -5199,10 +4748,6 @@
             <translation>소설</translation>
         </message>
         <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
             <source>Library</source>
             <translation>라이브러리</translation>
         </message>
@@ -5215,24 +4760,12 @@
             <translation>전자잉크 화면</translation>
         </message>
         <message>
-            <source>For Boox, Kobo and other e-paper devices: black on white, no animation, comics in pages and novels turned page by page with a tap on the sides.</source>
-            <translation>Boox, Kobo 등 전자종이 기기용: 흰 바탕에 검은 글자, 애니메이션 없음, 만화는 페이지 보기, 소설은 양옆을 탭해 한 페이지씩 넘김.</translation>
-        </message>
-        <message>
             <source>Flash on page turns</source>
             <translation>페이지 넘길 때 화면 새로고침</translation>
         </message>
         <message>
-            <source>A moment of black when a comic page turns clears the last page's ghost.</source>
-            <translation>만화 페이지를 넘길 때 잠깐 검게 표시해 이전 페이지의 잔상을 지웁니다.</translation>
-        </message>
-        <message>
             <source>Highest refresh rate</source>
             <translation>최고 주사율</translation>
-        </message>
-        <message>
-            <source>Scroll and animate at your screen's fastest rate, such as 120 Hz, instead of the rate the phone picks for apps. Uses a little more battery.</source>
-            <translation>휴대폰이 앱에 정하는 주사율 대신 화면의 최고 주사율(예: 120Hz)로 스크롤하고 애니메이션합니다. 배터리를 조금 더 씁니다.</translation>
         </message>
         <message>
             <source>Fling glide</source>
@@ -5257,30 +4790,6 @@
         <message>
             <source>Look</source>
             <translation>모양</translation>
-        </message>
-        <message>
-            <source>Metro: a panorama hub with tiles, big type and an app bar, in the manner of Windows Phone.</source>
-            <translation>Metro: 타일, 큰 글씨, 앱 바가 있는 파노라마 허브로, Windows Phone 스타일입니다.</translation>
-        </message>
-        <message>
-            <source>Standard</source>
-            <translation>기본</translation>
-        </message>
-        <message>
-            <source>Pages and navigation</source>
-            <translation>페이지와 탐색</translation>
-        </message>
-        <message>
-            <source>Metro</source>
-            <translation>Metro</translation>
-        </message>
-        <message>
-            <source>Tiles and panoramas</source>
-            <translation>타일과 파노라마</translation>
-        </message>
-        <message>
-            <source>Hold a tile on the hub to resize, move or unpin it. Series pages have Pin to the hub.</source>
-            <translation>허브의 타일을 길게 눌러 크기를 바꾸거나 옮기거나 고정을 해제하세요. 작품 페이지에는 허브에 고정이 있습니다.</translation>
         </message>
         <message>
             <source>Hub title</source>
@@ -5339,16 +4848,8 @@
             <translation>라이브 타일</translation>
         </message>
         <message>
-            <source>Tiles turn over now and then to show new chapters and where you are.</source>
-            <translation>타일이 가끔 뒤집혀 새 챕터와 읽던 위치를 보여 줍니다.</translation>
-        </message>
-        <message>
             <source>Hub sections</source>
             <translation>허브 섹션</translation>
-        </message>
-        <message>
-            <source>Which sections the hub shows, in this order. Four or five are easiest to find your way in.</source>
-            <translation>허브에 보여 줄 섹션과 순서. 네다섯 개가 가장 찾기 쉽습니다.</translation>
         </message>
         <message>
             <source>Earlier</source>
@@ -5357,10 +4858,6 @@
         <message>
             <source>Later</source>
             <translation>나중에</translation>
-        </message>
-        <message>
-            <source>Retro: a panorama hub with tiles, big type and an app bar, in the manner of Windows Phone.</source>
-            <translation>Retro: 타일, 큰 글씨, 앱 바가 있는 파노라마 허브. Windows Phone 스타일입니다.</translation>
         </message>
         <message>
             <source>Retro</source>
@@ -5375,16 +4872,8 @@
             <translation>읽고 보는 것</translation>
         </message>
         <message>
-            <source>The tabs, Home and Retro's hub show these. A link still opens the others.</source>
-            <translation>탭, 홈, Retro 허브에 이것들이 표시됩니다. 링크로는 다른 것도 열립니다.</translation>
-        </message>
-        <message>
             <source>Music (preview)</source>
             <translation>음악 (미리 보기)</translation>
-        </message>
-        <message>
-            <source>Anime openings and endings and your own music, with lyrics, and a player that keeps going while you read. Still being built.</source>
-            <translation>애니 오프닝·엔딩과 내 음악을 가사와 함께, 읽는 동안에도 계속 재생됩니다. 아직 만드는 중입니다.</translation>
         </message>
         <message>
             <source>Your name on Home</source>
@@ -5403,10 +4892,6 @@
             <translation>나만의 인사말</translation>
         </message>
         <message>
-            <source>Shown on Home instead of “Good morning”; {time} puts that back in, {name} your name.</source>
-            <translation>홈에서 “좋은 아침이에요” 대신 표시됩니다. {time}은 그것을 다시 넣고, {name}은 이름을 넣습니다.</translation>
-        </message>
-        <message>
             <source>Time of day</source>
             <translation>시간대</translation>
         </message>
@@ -5417,10 +4902,6 @@
         <message>
             <source>Glass</source>
             <translation>글래스</translation>
-        </message>
-        <message>
-            <source>Liquid glass over your art</source>
-            <translation>아트 위의 리퀴드 글래스</translation>
         </message>
         <message>
             <source>Font</source>
@@ -5457,10 +4938,6 @@
             <translation>단축키</translation>
         </message>
         <message>
-            <source>Escape, the arrow keys and scrolling keys always work as they do.</source>
-            <translation>Esc, 화살표 키, 스크롤 키는 항상 원래대로 작동합니다.</translation>
-        </message>
-        <message>
             <source>Every shortcut on one sheet</source>
             <translation>모든 단축키를 한 장에</translation>
         </message>
@@ -5489,10 +4966,6 @@
             <translation>기본값으로 되돌리기</translation>
         </message>
         <message>
-            <source>Click a shortcut, then press the new keys. Backspace leaves an action without one; Esc keeps what it had. </source>
-            <translation>단축키를 클릭한 뒤 새 키를 누르세요. Backspace는 키 없이 두고, Esc는 기존 키를 유지합니다. </translation>
-        </message>
-        <message>
             <source>Everyday: </source>
             <translation>평소: </translation>
         </message>
@@ -5507,10 +4980,6 @@
         <message>
             <source>Key profiles</source>
             <translation>키 프로필</translation>
-        </message>
-        <message>
-            <source>Other keys for the readers, for the series you choose (in the reader's settings, under Keys): one-handed keys for webtoons, say. Keys a profile leaves alone stay as everyday.</source>
-            <translation>선택한 시리즈에서 리더에 쓸 다른 키(리더 설정의 키 항목): 예를 들어 웹툰용 한 손 키. 프로필이 바꾸지 않은 키는 평소대로 유지됩니다.</translation>
         </message>
         <message>
             <source>Readers' keys below</source>
@@ -5582,10 +5051,6 @@
         <message>
             <source>Go to Novels</source>
             <translation>소설로 이동</translation>
-        </message>
-        <message>
-            <source>Go to Anime</source>
-            <translation>애니메이션으로 이동</translation>
         </message>
         <message>
             <source>Go to Library</source>
@@ -5692,16 +5157,20 @@
             <translation>음소거</translation>
         </message>
         <message>
+            <source>Slower</source>
+            <translation>느리게</translation>
+        </message>
+        <message>
+            <source>Faster</source>
+            <translation>더 빠르게</translation>
+        </message>
+        <message>
             <source>Anywhere</source>
             <translation>어디서나</translation>
         </message>
         <message>
             <source>Comic and novel readers</source>
             <translation>만화 및 소설 리더</translation>
-        </message>
-        <message>
-            <source>Anime player</source>
-            <translation>애니메이션 플레이어</translation>
         </message>
         <message>
             <source>Magnifying lens under the mouse</source>
@@ -5713,6 +5182,92 @@
         </message>
     </context>
     <context>
+        <name>LanguagePicker</name>
+        <message>
+            <source>Search languages</source>
+            <translation>언어 검색</translation>
+        </message>
+        <message>
+            <source>Show the original</source>
+            <translation>원문 보기</translation>
+        </message>
+        <message>
+            <source>No language called “%1”</source>
+            <translation>“%1”(이)라는 언어가 없습니다</translation>
+        </message>
+    </context>
+    <context>
+        <name>LatestPage</name>
+        <message>
+            <source>Latest</source>
+            <translation>최신</translation>
+        </message>
+        <message>
+            <source>What people on %1 read and watch this week</source>
+            <translation>이번 주 %1 사람들이 읽고 보는 작품</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>새로 고침</translation>
+        </message>
+        <message>
+            <source>Not on this server</source>
+            <translation>이 서버에는 없음</translation>
+        </message>
+        <message>
+            <source>Quiet this week</source>
+            <translation>조용한 한 주</translation>
+        </message>
+        <message>
+            <source>Your sync server has no Latest page. It is on scancore.onl.</source>
+            <translation>동기화 서버에는 최신 페이지가 없습니다. scancore.onl에 있습니다.</translation>
+        </message>
+        <message>
+            <source>Trending comics</source>
+            <translation>트렌딩 만화</translation>
+        </message>
+        <message>
+            <source>1 reading</source>
+            <translation>1명이 읽는 중</translation>
+        </message>
+        <message>
+            <source>%1 reading</source>
+            <translation>%1명이 읽는 중</translation>
+        </message>
+        <message>
+            <source>1 watching</source>
+            <translation>1명이 보는 중</translation>
+        </message>
+        <message>
+            <source>%1 watching</source>
+            <translation>%1명이 보는 중</translation>
+        </message>
+        <message>
+            <source>Trending novels</source>
+            <translation>트렌딩 소설</translation>
+        </message>
+        <message>
+            <source>Comments and reviews</source>
+            <translation>댓글과 리뷰</translation>
+        </message>
+        <message>
+            <source>reviewed</source>
+            <translation>리뷰함</translation>
+        </message>
+        <message>
+            <source>commented</source>
+            <translation>댓글 남김</translation>
+        </message>
+        <message>
+            <source>Show comments and reviews</source>
+            <translation>댓글과 리뷰 보기</translation>
+        </message>
+        <message>
+            <source>Hide comments and reviews</source>
+            <translation>댓글과 리뷰 숨기기</translation>
+        </message>
+    </context>
+    <context>
         <name>LibraryCare</name>
         <message>
             <source>Merged</source>
@@ -5721,10 +5276,6 @@
         <message>
             <source>Library health</source>
             <translation>라이브러리 상태</translation>
-        </message>
-        <message>
-            <source>Stopped sources and duplicates</source>
-            <translation>멈춘 소스와 중복</translation>
         </message>
         <message>
             <source>%1 has not answered for %2 days</source>
@@ -5767,10 +5318,6 @@
             <translation>업데이트 중단</translation>
         </message>
         <message>
-            <source>Their sources answer but have had no new chapter for months. Another source may be further ahead.</source>
-            <translation>소스는 응답하지만 몇 달째 새 챕터가 없습니다. 다른 소스가 더 앞서 있을 수 있습니다.</translation>
-        </message>
-        <message>
             <source>Look elsewhere</source>
             <translation>다른 곳 찾기</translation>
         </message>
@@ -5781,10 +5328,6 @@
         <message>
             <source>Saved twice</source>
             <translation>두 번 저장됨</translation>
-        </message>
-        <message>
-            <source>The same series on more than one source. Merging keeps one with everything you read in either, and remembers the other source to move back to.</source>
-            <translation>같은 시리즈가 여러 소스에 있습니다. 합치면 양쪽에서 읽은 내용을 모두 가진 하나만 남고, 다른 소스는 되돌아갈 수 있도록 기억합니다.</translation>
         </message>
         <message>
             <source>%1 of %2 read</source>
@@ -5807,10 +5350,6 @@
             <translation>모두 정상입니다</translation>
         </message>
         <message>
-            <source>Every source answered lately, and nothing is saved twice.</source>
-            <translation>최근 모든 소스가 응답했고 두 번 저장된 것도 없습니다.</translation>
-        </message>
-        <message>
             <source>Show fewer</source>
             <translation>간단히 보기</translation>
         </message>
@@ -5820,82 +5359,62 @@
         </message>
     </context>
     <context>
-        <name>LatestPage</name>
+        <name>LibraryFilters</name>
         <message>
-            <source>Latest</source>
-            <translation>최신</translation>
+            <source>Filters</source>
+            <translation>필터</translation>
         </message>
         <message>
-            <source>What people on %1 read and watch this week</source>
-            <translation>이번 주 %1 사람들이 읽고 보는 작품</translation>
+            <source>Any</source>
+            <translation>전체</translation>
         </message>
         <message>
-            <source>Refresh</source>
-            <translation>새로 고침</translation>
+            <source>Sort</source>
+            <translation>정렬</translation>
         </message>
         <message>
-            <source>Not on this server</source>
-            <translation>이 서버에는 없음</translation>
+            <source>View</source>
+            <translation>보기</translation>
         </message>
         <message>
-            <source>Quiet this week</source>
-            <translation>조용한 한 주</translation>
+            <source>Show</source>
+            <translation>보기</translation>
         </message>
         <message>
-            <source>Your sync server has no Latest page. It is on scancore.onl.</source>
-            <translation>동기화 서버에는 최신 페이지가 없습니다. scancore.onl에 있습니다.</translation>
+            <source>Unwatched</source>
+            <translation>안 본 에피소드</translation>
         </message>
         <message>
-            <source>Nobody has read, watched or reviewed anything here this week yet.</source>
-            <translation>이번 주에는 아직 아무도 여기서 읽거나 보거나 리뷰하지 않았습니다.</translation>
+            <source>Unread</source>
+            <translation>안 읽음</translation>
         </message>
         <message>
-            <source>Trending comics</source>
-            <translation>트렌딩 만화</translation>
+            <source>Status</source>
+            <translation>상태</translation>
         </message>
         <message>
-            <source>1 reading</source>
-            <translation>1명이 읽는 중</translation>
+            <source>Genres</source>
+            <translation>장르</translation>
         </message>
         <message>
-            <source>%1 reading</source>
-            <translation>%1명이 읽는 중</translation>
+            <source>Sources</source>
+            <translation>소스</translation>
         </message>
         <message>
-            <source>Trending anime</source>
-            <translation>트렌딩 애니메이션</translation>
+            <source>Language</source>
+            <translation>언어</translation>
         </message>
         <message>
-            <source>1 watching</source>
-            <translation>1명이 보는 중</translation>
+            <source>Clear</source>
+            <translation>지우기</translation>
         </message>
         <message>
-            <source>%1 watching</source>
-            <translation>%1명이 보는 중</translation>
+            <source>Save</source>
+            <translation>저장</translation>
         </message>
         <message>
-            <source>Trending novels</source>
-            <translation>트렌딩 소설</translation>
-        </message>
-        <message>
-            <source>Comments and reviews</source>
-            <translation>댓글과 리뷰</translation>
-        </message>
-        <message>
-            <source>reviewed</source>
-            <translation>리뷰함</translation>
-        </message>
-        <message>
-            <source>commented</source>
-            <translation>댓글 남김</translation>
-        </message>
-        <message>
-            <source>Show comments and reviews</source>
-            <translation>댓글과 리뷰 보기</translation>
-        </message>
-        <message>
-            <source>Hide comments and reviews</source>
-            <translation>댓글과 리뷰 숨기기</translation>
+            <source>Show %1</source>
+            <translation>%1개 보기</translation>
         </message>
     </context>
     <context>
@@ -5907,14 +5426,6 @@
         <message>
             <source>Favourites</source>
             <translation>즐겨찾기</translation>
-        </message>
-        <message>
-            <source>Episode </source>
-            <translation>에피소드 </translation>
-        </message>
-        <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
         </message>
         <message>
             <source>Novel</source>
@@ -5935,14 +5446,6 @@
         <message>
             <source>Library</source>
             <translation>라이브러리</translation>
-        </message>
-        <message>
-            <source> saved</source>
-            <translation> 저장됨</translation>
-        </message>
-        <message>
-            <source> new chapters</source>
-            <translation> 새 챕터</translation>
         </message>
         <message>
             <source>Checking…</source>
@@ -5967,6 +5470,30 @@
         <message>
             <source>New chapters first</source>
             <translation>새 챕터 먼저</translation>
+        </message>
+        <message>
+            <source>Ongoing</source>
+            <translation>연재 중</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>완결</translation>
+        </message>
+        <message>
+            <source>On hiatus</source>
+            <translation>휴재</translation>
+        </message>
+        <message>
+            <source>Cancelled</source>
+            <translation>연재 중단</translation>
+        </message>
+        <message>
+            <source>Unwatched</source>
+            <translation>안 본 에피소드</translation>
+        </message>
+        <message>
+            <source>Unread</source>
+            <translation>안 읽음</translation>
         </message>
         <message>
             <source>Recently watched</source>
@@ -6001,18 +5528,6 @@
             <translation>이 기기의 파일은 원래 위치에 그대로 있습니다.</translation>
         </message>
         <message>
-            <source>Remove 1 series from your library?</source>
-            <translation>라이브러리에서 시리즈 1개를 제거할까요?</translation>
-        </message>
-        <message>
-            <source>Remove %1 series from your library?</source>
-            <translation>라이브러리에서 시리즈 %1개를 제거할까요?</translation>
-        </message>
-        <message>
-            <source>Your reading history and downloads are kept.</source>
-            <translation>읽기 기록과 다운로드는 그대로 남습니다.</translation>
-        </message>
-        <message>
             <source>Remove</source>
             <translation>제거</translation>
         </message>
@@ -6023,14 +5538,6 @@
         <message>
             <source>Select</source>
             <translation>선택</translation>
-        </message>
-        <message>
-            <source>Sort</source>
-            <translation>정렬</translation>
-        </message>
-        <message>
-            <source>View</source>
-            <translation>보기</translation>
         </message>
         <message>
             <source>All</source>
@@ -6073,29 +5580,17 @@
             <translation>%1에 아무것도 없습니다</translation>
         </message>
         <message>
-            <source>Open any comic, novel or anime and choose “Add to library” to keep it here. SCANCORE checks saved series for new chapters in the background.</source>
-            <translation>만화, 소설, 애니메이션을 열고 “라이브러리에 추가”를 고르면 여기에 보관됩니다. SCANCORE는 저장한 작품의 새 챕터를 백그라운드에서 확인합니다.</translation>
-        </message>
-        <message>
             <source>Tap the heart on a saved series to keep it here.</source>
             <translation>저장한 작품의 하트를 누르면 여기에 보관됩니다.</translation>
         </message>
         <message>
-            <source>Choose a category on a saved series&apos; page to move it here.</source>
+            <source>Choose a category on a saved series' page to move it here.</source>
             <translation>저장한 작품 페이지에서 카테고리를 고르면 여기로 옮겨집니다.</translation>
         </message>
         <message>
             <source>Upcoming</source>
             <comment>release radar</comment>
             <translation>곧 공개</translation>
-        </message>
-        <message>
-            <source>Something in your library needs a look: a source that stopped answering or a series saved twice.</source>
-            <translation>라이브러리에서 확인이 필요한 항목이 있습니다: 응답을 멈춘 소스 또는 두 번 저장된 시리즈.</translation>
-        </message>
-        <message>
-            <source>%1 things in your library need a look: sources that stopped answering or series saved twice.</source>
-            <translation>라이브러리에서 확인이 필요한 항목이 %1개 있습니다: 응답을 멈춘 소스 또는 두 번 저장된 시리즈.</translation>
         </message>
         <message>
             <source>Review</source>
@@ -6126,10 +5621,6 @@
             <translation>%1 목록을 삭제할까요?</translation>
         </message>
         <message>
-            <source>Its series move to Reading; nothing is removed from your library.</source>
-            <translation>이 목록의 작품은 '읽는 중'으로 옮겨지며, 라이브러리에서 삭제되는 것은 없습니다.</translation>
-        </message>
-        <message>
             <source>Move left</source>
             <translation>왼쪽으로 이동</translation>
         </message>
@@ -6158,10 +5649,6 @@
             <translation>목록 숨기기</translation>
         </message>
         <message>
-            <source>%1 is hidden. Its series stay on it and under All; Settings → Library shows it again.</source>
-            <translation>%1 목록을 숨겼습니다. 작품은 그 목록과 전체에 그대로 있습니다. 설정 → 라이브러리에서 다시 표시할 수 있습니다.</translation>
-        </message>
-        <message>
             <source>Undo</source>
             <translation>실행 취소</translation>
         </message>
@@ -6182,8 +5669,40 @@
             <translation>음악</translation>
         </message>
         <message>
+            <source>Name</source>
+            <translation>이름</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>저장</translation>
+        </message>
+        <message>
+            <source>%1 new</source>
+            <translation>새 항목 %1</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>업데이트</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+        <message>
+            <source>Library health</source>
+            <translation>라이브러리 상태</translation>
+        </message>
+        <message>
             <source>Filter songs</source>
             <translation>노래 필터</translation>
+        </message>
+        <message>
+            <source>Cover size</source>
+            <translation>표지 크기</translation>
+        </message>
+        <message>
+            <source>Filters</source>
+            <translation>필터</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -6205,10 +5724,6 @@
             <source>No songs saved yet</source>
             <translation>저장한 노래가 아직 없습니다</translation>
         </message>
-        <message>
-            <source>In Music, an anime's page or Now Playing, choose “Save to library” on a song to keep it here.</source>
-            <translation>음악, 애니 페이지 또는 지금 재생 중에서 노래의 “라이브러리에 저장”을 선택하면 여기에 보관됩니다.</translation>
-        </message>
     </context>
     <context>
         <name>LibrarySettings</name>
@@ -6223,14 +5738,6 @@
         <message>
             <source>Updates</source>
             <translation>업데이트</translation>
-        </message>
-        <message>
-            <source>Check for new chapters</source>
-            <translation>새 챕터 확인</translation>
-        </message>
-        <message>
-            <source>Saved comics and novels are checked in the background while SCANCORE is open.</source>
-            <translation>SCANCORE가 열려 있는 동안 저장한 만화와 소설을 백그라운드에서 확인합니다.</translation>
         </message>
         <message>
             <source>Never</source>
@@ -6253,20 +5760,8 @@
             <translation>하루 한 번</translation>
         </message>
         <message>
-            <source>Notify me about new chapters</source>
-            <translation>새 챕터 알림 받기</translation>
-        </message>
-        <message>
-            <source>They are always listed under Notifications; this also shows them in the system&apos;s notifications.</source>
-            <translation>항상 알림에 표시되며, 이 옵션은 시스템 알림에도 보여 줍니다.</translation>
-        </message>
-        <message>
             <source>Announcements from SCANCORE</source>
             <translation>SCANCORE 공지</translation>
-        </message>
-        <message>
-            <source>News about SCANCORE from scancore.onl, in Notifications as soon as they are posted.</source>
-            <translation>scancore.onl의 SCANCORE 소식을 올라오는 즉시 알림에 표시합니다.</translation>
         </message>
         <message>
             <source>Which series are checked</source>
@@ -6277,24 +5772,12 @@
             <translation>목록</translation>
         </message>
         <message>
-            <source>Only series on these lists of your library are checked for new chapters.</source>
-            <translation>라이브러리의 이 목록에 있는 시리즈만 새 챕터를 확인합니다.</translation>
-        </message>
-        <message>
             <source>Skip finished series</source>
             <translation>완결된 시리즈 건너뛰기</translation>
         </message>
         <message>
-            <source>Series their site marks as completed.</source>
-            <translation>사이트에서 완결로 표시한 시리즈입니다.</translation>
-        </message>
-        <message>
             <source>Skip series with chapters left to read</source>
             <translation>안 읽은 챕터가 있는 시리즈 건너뛰기</translation>
-        </message>
-        <message>
-            <source>Checked again once you catch up.</source>
-            <translation>다 따라잡으면 다시 확인합니다.</translation>
         </message>
         <message>
             <source>Skip series you have not started</source>
@@ -6303,10 +5786,6 @@
         <message>
             <source>Check by itself only on Wi-Fi</source>
             <translation>자동 확인은 Wi-Fi에서만</translation>
-        </message>
-        <message>
-            <source>Not on mobile data or a metered connection. Checking by hand always works.</source>
-            <translation>모바일 데이터나 데이터 통신 제한 연결에서는 하지 않습니다. 직접 확인은 언제든 됩니다.</translation>
         </message>
         <message>
             <source>Check by itself only while charging</source>
@@ -6321,20 +5800,8 @@
             <translation>새 챕터 다운로드</translation>
         </message>
         <message>
-            <source>New chapters of series on these lists download as soon as they are found.</source>
-            <translation>이 목록에 있는 시리즈의 새 챕터는 찾는 즉시 다운로드됩니다.</translation>
-        </message>
-        <message>
-            <source>Pick lists whose new chapters download as soon as they are found.</source>
-            <translation>새 챕터를 찾는 즉시 다운로드할 목록을 고르세요.</translation>
-        </message>
-        <message>
             <source>Delete chapters once read</source>
             <translation>읽은 챕터 삭제</translation>
-        </message>
-        <message>
-            <source>A downloaded chapter goes when you finish the next one.</source>
-            <translation>다음 챕터를 다 읽으면 다운로드한 챕터가 삭제됩니다.</translation>
         </message>
         <message>
             <source>Background</source>
@@ -6345,20 +5812,12 @@
             <translation>창을 닫으면 트레이에서 계속 실행</translation>
         </message>
         <message>
-            <source>Lets update checks and downloads continue in the background.</source>
-            <translation>업데이트 확인과 다운로드가 백그라운드에서 계속됩니다.</translation>
-        </message>
-        <message>
             <source>Battery optimisation stops SCANCORE in the background</source>
             <translation>배터리 최적화가 백그라운드에서 SCANCORE를 멈춥니다</translation>
         </message>
         <message>
             <source>SCANCORE can run in the background</source>
             <translation>SCANCORE가 백그라운드에서 실행될 수 있습니다</translation>
-        </message>
-        <message>
-            <source>Android closes it soon after you leave it, so new chapters are not checked, downloads pause and reading aloud stops.</source>
-            <translation>앱을 떠나면 Android가 곧 종료하므로 새 챕터 확인, 다운로드, 소리 내어 읽기가 멈춥니다.</translation>
         </message>
         <message>
             <source>Update checks, downloads and reading aloud carry on when you leave the app.</source>
@@ -6371,10 +5830,6 @@
         <message>
             <source>One notification per check</source>
             <translation>확인당 알림 하나</translation>
-        </message>
-        <message>
-            <source>Sums up every new chapter a check found, instead of one notification per series.</source>
-            <translation>시리즈마다 알림을 보내는 대신 한 번의 확인에서 찾은 새 챕터를 모두 묶어 알려 줍니다.</translation>
         </message>
         <message>
             <source>Rename list</source>
@@ -6401,16 +5856,8 @@
             <translation>%1 목록을 삭제할까요?</translation>
         </message>
         <message>
-            <source>Its series move to Reading; nothing is removed from your library.</source>
-            <translation>이 목록의 작품은 '읽는 중'으로 옮겨지며, 라이브러리에서 삭제되는 것은 없습니다.</translation>
-        </message>
-        <message>
             <source>Remove</source>
             <translation>제거</translation>
-        </message>
-        <message>
-            <source>Your lists</source>
-            <translation>내 목록</translation>
         </message>
         <message>
             <source>Move up</source>
@@ -6437,16 +5884,24 @@
             <translation>작품은 %1(으)로 옮겨집니다. 라이브러리에서 삭제되는 것은 없습니다.</translation>
         </message>
         <message>
+            <source>Comics</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>음악</translation>
+        </message>
+        <message>
             <source>Reading</source>
             <translation>읽기</translation>
         </message>
         <message>
             <source>Add new series to</source>
             <translation>새 시리즈를 추가할 목록</translation>
-        </message>
-        <message>
-            <source>The list a comic, novel or anime goes on when you add it to your library. Its page can still move it to another.</source>
-            <translation>만화, 소설, 애니메이션을 라이브러리에 추가할 때 들어가는 목록입니다. 작품 페이지에서 다른 목록으로 옮길 수도 있습니다.</translation>
         </message>
         <message>
             <source>Hidden from the library</source>
@@ -6473,10 +5928,6 @@
             <translation>새 챕터와 에피소드 확인</translation>
         </message>
         <message>
-            <source>Saved comics, novels and anime are checked in the background while SCANCORE is open.</source>
-            <translation>저장한 만화, 소설, 애니는 SCANCORE가 열려 있는 동안 백그라운드에서 확인됩니다.</translation>
-        </message>
-        <message>
             <source>Notify me about new chapters and episodes</source>
             <translation>새 챕터와 에피소드 알림</translation>
         </message>
@@ -6485,20 +5936,8 @@
             <translation>Android가 SCANCORE 알림을 표시하지 않고 있습니다</translation>
         </message>
         <message>
-            <source>Allow them, or switch them back on in Android's settings for SCANCORE.</source>
-            <translation>허용하거나 Android 설정에서 SCANCORE 알림을 다시 켜세요.</translation>
-        </message>
-        <message>
             <source>Skip series not due a chapter yet</source>
             <translation>아직 새 회차가 나올 때가 아닌 작품 건너뛰기</translation>
-        </message>
-        <message>
-            <source>Automatic checks go by how often each series releases, and look at every series at least every four weeks. Checking by hand looks at them all.</source>
-            <translation>자동 확인은 작품마다 연재 주기에 맞추고, 모든 작품을 최소 4주에 한 번은 확인해요. 직접 확인하면 모두 확인해요.</translation>
-        </message>
-        <message>
-            <source>Rename, reorder or hide any list, and add your own. A hidden list's series stay on it and under All. Reading, Plan to read, On hold, Completed and Dropped keep their meaning for trackers and backups whatever they are called.</source>
-            <translation>모든 목록의 이름을 바꾸거나 순서를 바꾸거나 숨길 수 있고, 직접 목록을 추가할 수 있습니다. 숨긴 목록의 작품은 그 목록과 전체에 그대로 있습니다. 읽기, 읽을 예정, 보류, 완료, 중단은 이름이 무엇이든 트래커와 백업에서 같은 의미를 유지합니다.</translation>
         </message>
     </context>
     <context>
@@ -6514,10 +5953,6 @@
         <message>
             <source>Close</source>
             <translation>닫기</translation>
-        </message>
-        <message>
-            <source>SCANCORE is built with this open-source software. Choose one to read its licence.</source>
-            <translation>SCANCORE는 이 오픈 소스 소프트웨어로 만들어졌습니다. 하나를 골라 라이선스를 읽어 보세요.</translation>
         </message>
     </context>
     <context>
@@ -6577,6 +6012,10 @@
             <translation>%1의 브라우저 확인 완료</translation>
         </message>
         <message>
+            <source>Review</source>
+            <translation>검토</translation>
+        </message>
+        <message>
             <source>1 extension installed</source>
             <translation>확장 1개 설치됨</translation>
         </message>
@@ -6615,10 +6054,6 @@
         <message>
             <source>Let SCANCORE run in the background?</source>
             <translation>SCANCORE를 백그라운드에서 실행할까요?</translation>
-        </message>
-        <message>
-            <source>Android&apos;s battery optimisation closes SCANCORE soon after you leave it, so new chapters are not checked, downloads pause and reading aloud stops. Android will ask you to allow it; you can change it later in Settings → Library.</source>
-            <translation>Android의 배터리 최적화는 앱을 떠나면 곧 SCANCORE를 종료하므로 새 챕터 확인, 다운로드, 소리 내어 읽기가 멈춥니다. Android가 허용할지 물어보며, 나중에 설정 → 라이브러리에서 바꿀 수 있습니다.</translation>
         </message>
         <message>
             <source>Allow</source>
@@ -6678,10 +6113,6 @@
         <message>
             <source>Move to another source</source>
             <translation>다른 소스로 옮기기</translation>
-        </message>
-        <message>
-            <source>Each one goes to the best match on your other sources. Change any of them before moving.</source>
-            <translation>각 시리즈는 다른 소스에서 가장 잘 맞는 곳으로 갑니다. 옮기기 전에 원하는 대로 바꾸세요.</translation>
         </message>
         <message>
             <source>Your progress, library list and tracking go with it.</source>
@@ -6783,10 +6214,6 @@
             <translation>%2개 시리즈의 %1개 장을 오프라인에서 볼 수 있습니다</translation>
         </message>
         <message>
-            <source>Choose a storage or downloads folder to read chapters offline without copying them.</source>
-            <translation>저장 폴더나 다운로드 폴더를 선택하면 복사하지 않고 오프라인에서 볼 수 있습니다.</translation>
-        </message>
-        <message>
             <source>Downloads folder</source>
             <translation>다운로드 폴더</translation>
         </message>
@@ -6805,10 +6232,6 @@
     </context>
     <context>
         <name>MihonImportDialog</name>
-        <message>
-            <source>%1 comics and %2 anime.</source>
-            <translation>만화 %1개와 애니 %2개.</translation>
-        </message>
         <message>
             <source>Repositories in the backup</source>
             <translation>백업의 저장소</translation>
@@ -6838,10 +6261,6 @@
             <translation>확장 프로그램은 확장 런타임에서 실행되며, 먼저 다운로드됩니다(약 100MB).</translation>
         </message>
         <message>
-            <source>%1 series come from extensions none of these repositories has; they wait below to be found by title.</source>
-            <translation>%1개 시리즈는 이 저장소들 어디에도 없는 확장 프로그램에서 왔습니다. 아래에서 제목으로 찾기를 기다립니다.</translation>
-        </message>
-        <message>
             <source>Cancel</source>
             <translation>취소</translation>
         </message>
@@ -6850,28 +6269,8 @@
             <translation>가져오기</translation>
         </message>
         <message>
-            <source>Bring back everything from %1</source>
-            <translation>%1에서 모두 가져오기</translation>
-        </message>
-        <message>
-            <source>Your lists come along in %1's order: %2.</source>
-            <translation>목록은 %1의 순서대로 가져옵니다: %2.</translation>
-        </message>
-        <message>
-            <source>Chapters %1 downloaded</source>
-            <translation>%1에서 다운로드한 챕터</translation>
-        </message>
-        <message>
             <source>Looking through the folder…</source>
             <translation>폴더를 살펴보는 중…</translation>
-        </message>
-        <message>
-            <source>Read from its folder after the import, offline and with your progress. Nothing is copied.</source>
-            <translation>가져오기 후 그 폴더에서 오프라인으로, 진행 상황과 함께 읽어요. 아무것도 복사하지 않아요.</translation>
-        </message>
-        <message>
-            <source>Choose its storage folder (More → Settings → Data and storage) to read them here offline. Nothing is copied.</source>
-            <translation>여기서 오프라인으로 읽으려면 저장 폴더(더 보기 → 설정 → 데이터 및 저장소)를 고르세요. 아무것도 복사하지 않아요.</translation>
         </message>
         <message>
             <source>Chosen</source>
@@ -6880,22 +6279,6 @@
         <message>
             <source>Choose</source>
             <translation>선택</translation>
-        </message>
-        <message>
-            <source>Also the other extension you had in %1</source>
-            <translation>%1에 있던 다른 확장 프로그램도</translation>
-        </message>
-        <message>
-            <source>Also the %1 other extensions you had in %2</source>
-            <translation>%2에 있던 다른 확장 프로그램 %1개도</translation>
-        </message>
-        <message>
-            <source>Install the extension you had in %1</source>
-            <translation>%1에 있던 확장 프로그램 설치</translation>
-        </message>
-        <message>
-            <source>Install the %1 extensions you had in %2</source>
-            <translation>%2에 있던 확장 프로그램 %1개 설치</translation>
         </message>
         <message>
             <source>Downloaded chapters</source>
@@ -6938,134 +6321,311 @@
         </message>
     </context>
     <context>
-        <name>MusicPage</name>
+        <name>MultiSelect</name>
         <message>
-            <source>Music</source>
-            <translation>음악</translation>
+            <source>Any</source>
+            <translation>전체</translation>
         </message>
         <message>
-            <source>Songs with their lyrics · preview</source>
-            <translation>가사와 함께 듣는 노래 · 미리 보기</translation>
+            <source>Find</source>
+            <translation>찾기</translation>
         </message>
         <message>
-            <source>Anime songs</source>
-            <translation>애니 노래</translation>
+            <source>Clear</source>
+            <translation>지우기</translation>
         </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>그 이름의 항목이 없어요</translation>
+        </message>
+        <message>
+            <source>Click again to leave one out</source>
+            <translation>다시 클릭하면 제외해요</translation>
+        </message>
+    </context>
+    <context>
+        <name>MusicCollection</name>
+        <message>
+            <source>Saved to your library</source>
+            <translation>라이브러리에 저장했습니다</translation>
+        </message>
+        <message>
+            <source>Nothing here</source>
+            <translation>아무것도 없습니다</translation>
+        </message>
+        <message>
+            <source>1 song</source>
+            <translation>노래 1곡</translation>
+        </message>
+        <message>
+            <source>%1 songs</source>
+            <translation>노래 %1곡</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>정보</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>재생</translation>
+        </message>
+        <message>
+            <source>Shuffle</source>
+            <translation>셔플</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>라이브러리에서 제거</translation>
+        </message>
+        <message>
+            <source>Save to library</source>
+            <translation>라이브러리에 저장</translation>
+        </message>
+    </context>
+    <context>
+        <name>MusicFeed</name>
         <message>
             <source>Your files</source>
             <translation>내 파일</translation>
         </message>
         <message>
-            <source>Search your songs</source>
-            <translation>내 노래 검색</translation>
-        </message>
-        <message>
-            <source>Search a song, a singer or an anime</source>
-            <translation>노래, 가수 또는 애니 검색</translation>
-        </message>
-        <message>
-            <source>Stop listing this folder</source>
-            <translation>이 폴더 목록에서 빼기</translation>
-        </message>
-        <message>
-            <source>Add another folder</source>
-            <translation>폴더 하나 더 추가</translation>
-        </message>
-        <message>
-            <source>Add a music folder</source>
-            <translation>음악 폴더 추가</translation>
-        </message>
-        <message>
-            <source>Look again</source>
-            <translation>다시 찾기</translation>
-        </message>
-        <message>
-            <source>Now playing</source>
-            <translation>재생 중</translation>
+            <source>Search</source>
+            <translation>검색</translation>
         </message>
         <message>
             <source>Lyrics</source>
             <translation>가사</translation>
         </message>
         <message>
-            <source>Songs for “%1”</source>
-            <translation>“%1” 노래</translation>
-        </message>
-        <message>
-            <source>Your songs</source>
-            <translation>내 노래</translation>
-        </message>
-        <message>
-            <source>This season</source>
-            <translation>이번 시즌</translation>
-        </message>
-        <message>
-            <source>Play all</source>
-            <translation>모두 재생</translation>
-        </message>
-        <message>
-            <source>Add a folder with your music</source>
-            <translation>음악이 있는 폴더를 추가하세요</translation>
-        </message>
-        <message>
-            <source>No songs found</source>
-            <translation>노래를 찾지 못했습니다</translation>
-        </message>
-        <message>
-            <source>No music in these folders</source>
-            <translation>이 폴더에 음악이 없습니다</translation>
-        </message>
-        <message>
-            <source>MP3, FLAC, Ogg, Opus and M4A files, with their covers, and lyrics from .lrc files beside them. Nothing is copied.</source>
-            <translation>MP3, FLAC, Ogg, Opus, M4A 파일을 커버와 함께, 옆에 있는 .lrc 파일의 가사도 보여 줍니다. 아무것도 복사하지 않습니다.</translation>
-        </message>
-        <message>
-            <source>Anime songs are turned off for now</source>
-            <translation>애니 노래는 지금 꺼져 있습니다</translation>
-        </message>
-        <message>
-            <source>Try the anime's name in romaji, or the singer.</source>
-            <translation>애니 이름을 로마자로 쓰거나 가수 이름으로 찾아 보세요.</translation>
-        </message>
-        <message>
-            <source>Extensions</source>
-            <translation>확장 프로그램</translation>
-        </message>
-        <message>
-            <source>Search your music extensions</source>
-            <translation>내 음악 확장에서 검색</translation>
+            <source>Saved</source>
+            <translation>저장됨</translation>
         </message>
         <message>
             <source>Popular</source>
             <translation>인기</translation>
         </message>
         <message>
-            <source>No music extensions yet</source>
-            <translation>아직 음악 확장이 없습니다</translation>
+            <source>Home</source>
+            <translation>홈</translation>
         </message>
         <message>
-            <source>Search for a song</source>
-            <translation>노래를 검색하세요</translation>
+            <source>Explore</source>
+            <translation>탐색</translation>
         </message>
         <message>
-            <source>Add a repository of music extensions in Extensions, then install one. SCANCORE doesn't come with any.</source>
-            <translation>확장 프로그램에서 음악 확장 저장소를 추가한 뒤 하나를 설치하세요. SCANCORE에는 기본으로 들어 있지 않습니다.</translation>
+            <source>Library</source>
+            <translation>라이브러리</translation>
         </message>
         <message>
-            <source>These extensions have no list of their own; search them above.</source>
-            <translation>이 확장들에는 자체 목록이 없습니다. 위에서 검색하세요.</translation>
+            <source>Songs</source>
+            <translation>노래</translation>
         </message>
         <message>
-            <source>Open Extensions</source>
-            <translation>확장 프로그램 열기</translation>
+            <source>1 song</source>
+            <translation>노래 1곡</translation>
+        </message>
+        <message>
+            <source>%1 songs</source>
+            <translation>노래 %1곡</translation>
+        </message>
+        <message>
+            <source>Your songs</source>
+            <translation>내 노래</translation>
+        </message>
+    </context>
+    <context>
+        <name>MusicPage</name>
+        <message>
+            <source>Music</source>
+            <translation>음악</translation>
+        </message>
+        <message>
+            <source>Stop listing this folder</source>
+            <translation>이 폴더 목록에서 빼기</translation>
+        </message>
+        <message>
+            <source>Look again</source>
+            <translation>다시 찾기</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>검색</translation>
+        </message>
+        <message>
+            <source>Search every source</source>
+            <translation>모든 소스에서 검색</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>다시 시도</translation>
+        </message>
+        <message>
+            <source>Shuffle</source>
+            <translation>셔플</translation>
+        </message>
+        <message>
+            <source>From %1</source>
+            <translation>%1에서</translation>
+        </message>
+        <message>
+            <source>1 song</source>
+            <translation>노래 1곡</translation>
+        </message>
+        <message>
+            <source>%1 songs</source>
+            <translation>노래 %1곡</translation>
+        </message>
+        <message>
+            <source>Play all</source>
+            <translation>모두 재생</translation>
+        </message>
+        <message>
+            <source>Add a folder</source>
+            <translation>폴더 추가</translation>
+        </message>
+        <message>
+            <source>Add a folder with your music</source>
+            <translation>음악이 있는 폴더를 추가하세요</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>인기</translation>
+        </message>
+    </context>
+    <context>
+        <name>MusicQueue</name>
+        <message>
+            <source>%1 min</source>
+            <translation>%1분</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min</source>
+            <translation>%1시간 %2분</translation>
+        </message>
+        <message>
+            <source>Your files</source>
+            <translation>내 파일</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>애니메이션</translation>
+        </message>
+    </context>
+    <context>
+        <name>MusicSearch</name>
+        <message>
+            <source>Back</source>
+            <translation>뒤로</translation>
+        </message>
+        <message>
+            <source>Recent</source>
+            <translation>최근</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>재생</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>검색 중…</translation>
+        </message>
+        <message>
+            <source>Not answering</source>
+            <translation>응답 없음</translation>
+        </message>
+        <message>
+            <source>Nothing</source>
+            <translation>없음</translation>
+        </message>
+        <message>
+            <source>1 song</source>
+            <translation>노래 1곡</translation>
+        </message>
+        <message>
+            <source>%1 songs</source>
+            <translation>노래 %1곡</translation>
+        </message>
+        <message>
+            <source>All %1</source>
+            <translation>전체 %1</translation>
+        </message>
+        <message>
+            <source>No songs found</source>
+            <translation>노래를 찾지 못했습니다</translation>
+        </message>
+    </context>
+    <context>
+        <name>MusicShelves</name>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+        <message>
+            <source>Play all</source>
+            <translation>모두 재생</translation>
+        </message>
+    </context>
+    <context>
+        <name>MusicSourcesSheet</name>
+        <message>
+            <source>Music</source>
+            <translation>음악</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>닫기</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>소스</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>끔</translation>
+        </message>
+        <message>
+            <source>Not answering</source>
+            <translation>응답 없음</translation>
+        </message>
+        <message>
+            <source>1 song</source>
+            <translation>노래 1곡</translation>
+        </message>
+        <message>
+            <source>%1 songs</source>
+            <translation>노래 %1곡</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
+        </message>
+        <message>
+            <source>Add a folder</source>
+            <translation>폴더 추가</translation>
+        </message>
+        <message>
+            <source>Look again</source>
+            <translation>다시 찾기</translation>
+        </message>
+        <message>
+            <source>Open</source>
+            <translation>열기</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>다시 시도</translation>
         </message>
     </context>
     <context>
         <name>NativePlayer</name>
-        <message>
-            <source>This copy of SCANCORE has no video player for anime from extensions.</source>
-            <translation>이 SCANCORE에는 확장 프로그램 애니메이션용 동영상 플레이어가 없습니다.</translation>
-        </message>
         <message>
             <source>Play</source>
             <translation>재생</translation>
@@ -7107,6 +6667,26 @@
             <translation>보통</translation>
         </message>
         <message>
+            <source>Chapters</source>
+            <translation>챕터</translation>
+        </message>
+        <message>
+            <source>Reset</source>
+            <translation>초기화</translation>
+        </message>
+        <message>
+            <source>Forward 10 seconds</source>
+            <translation>10초 앞으로</translation>
+        </message>
+        <message>
+            <source>Back 10 seconds</source>
+            <translation>10초 뒤로</translation>
+        </message>
+        <message>
+            <source>Episodes</source>
+            <translation>에피소드</translation>
+        </message>
+        <message>
             <source>Exit full screen</source>
             <translation>전체 화면 나가기</translation>
         </message>
@@ -7117,6 +6697,26 @@
         <message>
             <source>Quality</source>
             <translation>화질</translation>
+        </message>
+        <message>
+            <source>Play or pause</source>
+            <translation>재생 또는 일시 정지</translation>
+        </message>
+        <message>
+            <source>All files (*)</source>
+            <translation>모든 파일 (*)</translation>
+        </message>
+        <message>
+            <source>Picture (*.%1)</source>
+            <translation>이미지 (*.%1)</translation>
+        </message>
+        <message>
+            <source>Picture saved</source>
+            <translation>사진을 저장했습니다</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>없음</translation>
         </message>
         <message>
             <source>Fit</source>
@@ -7149,10 +6749,6 @@
         <message>
             <source>Its own pixels</source>
             <translation>원본 픽셀 그대로</translation>
-        </message>
-        <message>
-            <source>2× speed</source>
-            <translation>2배속</translation>
         </message>
         <message>
             <source>Previous episode</source>
@@ -7206,10 +6802,6 @@
             <translation>닫기</translation>
         </message>
         <message>
-            <source>Natural voices that read on this computer, with no internet once downloaded. The first one also brings the voice program (Piper, about 25 MB).</source>
-            <translation>이 컴퓨터에서 읽어 주는 자연스러운 음성으로, 다운로드 후에는 인터넷이 필요 없습니다. 첫 음성과 함께 음성 프로그램(Piper, 약 25MB)도 설치됩니다.</translation>
-        </message>
-        <message>
             <source>Find a voice or language</source>
             <translation>음성 또는 언어 찾기</translation>
         </message>
@@ -7245,7 +6837,7 @@
             <translation>끝: </translation>
         </message>
         <message>
-            <source>You&apos;re all caught up</source>
+            <source>You're all caught up</source>
             <translation>모두 따라잡았어요</translation>
         </message>
         <message>
@@ -7290,10 +6882,6 @@
             <source>Nothing new</source>
             <translation>새 소식 없음</translation>
         </message>
-        <message>
-            <source>New chapters in your library, announcements and updates show up here.</source>
-            <translation>라이브러리의 새 챕터, 공지, 업데이트가 여기에 표시됩니다.</translation>
-        </message>
     </context>
     <context>
         <name>NovelReader</name>
@@ -7314,16 +6902,8 @@
             <translation>다시 시도</translation>
         </message>
         <message>
-            <source>Previous paragraph</source>
-            <translation>이전 문단</translation>
-        </message>
-        <message>
             <source>Stop reading aloud</source>
             <translation>소리 내어 읽기 중지</translation>
-        </message>
-        <message>
-            <source>Next paragraph</source>
-            <translation>다음 문단</translation>
         </message>
         <message>
             <source>Close (Esc)</source>
@@ -7374,8 +6954,28 @@
             <translation>텍스트 설정</translation>
         </message>
         <message>
+            <source>Copy</source>
+            <translation>복사</translation>
+        </message>
+        <message>
+            <source>Loading…</source>
+            <translation>불러오는 중…</translation>
+        </message>
+        <message>
             <source>Full screen</source>
             <translation>전체 화면</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+        <message>
+            <source>Continue on %1</source>
+            <translation>%1에서 이어 보기</translation>
+        </message>
+        <message>
+            <source>Leave full screen</source>
+            <translation>전체 화면 종료</translation>
         </message>
         <message>
             <source>Chapter </source>
@@ -7460,10 +7060,6 @@
         <message>
             <source>Read aloud</source>
             <translation>소리 내어 읽기</translation>
-        </message>
-        <message>
-            <source>No voices are installed on this device. Add one in the system&apos;s text-to-speech settings.</source>
-            <translation>이 기기에 설치된 음성이 없습니다. 시스템의 텍스트 음성 변환 설정에서 추가하세요.</translation>
         </message>
         <message>
             <source>System voice</source>
@@ -7597,14 +7193,6 @@
             <translation>소설</translation>
         </message>
         <message>
-            <source>Web novels and light novels from </source>
-            <translation>웹소설과 라이트 노벨 · 소스 </translation>
-        </message>
-        <message>
-            <source> sources</source>
-            <translation>개 소스</translation>
-        </message>
-        <message>
             <source>Edit page</source>
             <translation>페이지 편집</translation>
         </message>
@@ -7617,27 +7205,7 @@
             <translation>검색창</translation>
         </message>
         <message>
-            <source>Search by title, or paste a book link</source>
-            <translation>제목으로 검색하거나 책 링크를 붙여 넣으세요</translation>
-        </message>
-        <message>
-            <source>Source chips</source>
-            <translation>소스 칩</translation>
-        </message>
-        <message>
-            <source>More sources (</source>
-            <translation>더 많은 소스 (</translation>
-        </message>
-        <message>
-            <source>All sources</source>
-            <translation>모든 소스</translation>
-        </message>
-        <message>
-            <source> on this device</source>
-            <translation> (이 기기)</translation>
-        </message>
-        <message>
-            <source>%1 titles for “%2” from %3&apos;s catalogue</source>
+            <source>%1 titles for “%2” from %3's catalogue</source>
             <translation>%3 카탈로그에서 “%2” 검색 결과 %1개</translation>
         </message>
         <message>
@@ -7657,7 +7225,7 @@
             <translation> · %1개 소스 검색 중</translation>
         </message>
         <message>
-            <source>Pass %1&apos;s browser check</source>
+            <source>Pass %1's browser check</source>
             <translation>%1 브라우저 확인 통과하기</translation>
         </message>
         <message>
@@ -7669,11 +7237,7 @@
             <translation>소설을 찾지 못했습니다</translation>
         </message>
         <message>
-            <source>Choose the folders that hold your EPUB books in Settings → Sources.</source>
-            <translation>설정 → 소스에서 EPUB 책이 있는 폴더를 선택하세요.</translation>
-        </message>
-        <message>
-            <source>Try fewer words, another source, or paste the book&apos;s link.</source>
+            <source>Try fewer words, another source, or paste the book's link.</source>
             <translation>단어를 줄이거나 다른 소스를 쓰거나 책 링크를 붙여 넣어 보세요.</translation>
         </message>
         <message>
@@ -7697,28 +7261,8 @@
             <translation>이번 주 트렌딩</translation>
         </message>
         <message>
-            <source>Discover</source>
-            <translation>발견</translation>
-        </message>
-        <message>
-            <source>Open a book file (EPUB or PDF)</source>
-            <translation>책 파일 열기(EPUB 또는 PDF)</translation>
-        </message>
-        <message>
-            <source>Books (*.epub *.pdf)</source>
-            <translation>책 (*.epub *.pdf)</translation>
-        </message>
-        <message>
             <source>All files (*)</source>
             <translation>모든 파일 (*)</translation>
-        </message>
-        <message>
-            <source>Open a book file (EPUB, FB2, MOBI or PDF)</source>
-            <translation>책 파일 열기 (EPUB, FB2, MOBI 또는 PDF)</translation>
-        </message>
-        <message>
-            <source>Choose the folders that hold your EPUB, FB2 and MOBI books in Settings → Sources.</source>
-            <translation>설정 → 소스에서 EPUB, FB2, MOBI 책이 있는 폴더를 고르세요.</translation>
         </message>
         <message>
             <source>Books (*.epub *.fb2 *.fb2.zip *.mobi *.azw3 *.azw *.prc *.pdf)</source>
@@ -7727,6 +7271,10 @@
         <message>
             <source>See all</source>
             <translation>모두 보기</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
         </message>
         <message>
             <source>Search %1, or paste a book link</source>
@@ -7756,24 +7304,12 @@
             <source>Like %1</source>
             <translation>%1과 비슷한 작품</translation>
         </message>
-        <message>
-            <source>1 source</source>
-            <translation>소스 1개</translation>
-        </message>
-        <message>
-            <source>%1 sources</source>
-            <translation>소스 %1개</translation>
-        </message>
     </context>
     <context>
         <name>NowPlayingPage</name>
         <message>
             <source>Close</source>
             <translation>닫기</translation>
-        </message>
-        <message>
-            <source>Now playing</source>
-            <translation>재생 중</translation>
         </message>
         <message>
             <source>Back to the song</source>
@@ -7832,8 +7368,28 @@
             <translation>가사</translation>
         </message>
         <message>
-            <source>Queue</source>
-            <translation>대기열</translation>
+            <source>Related</source>
+            <translation>관련 작품</translation>
+        </message>
+        <message>
+            <source>Move up</source>
+            <translation>위로 이동</translation>
+        </message>
+        <message>
+            <source>Move down</source>
+            <translation>아래로 이동</translation>
+        </message>
+        <message>
+            <source>Play from</source>
+            <translation>재생 출처</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>검색 중…</translation>
+        </message>
+        <message>
+            <source>Not answering</source>
+            <translation>응답 없음</translation>
         </message>
         <message>
             <source>1 song in the queue</source>
@@ -7848,691 +7404,12 @@
             <translation>라이브러리에서 제거</translation>
         </message>
         <message>
-            <source>Save to library</source>
-            <translation>라이브러리에 저장</translation>
-        </message>
-    </context>
-    <context>
-        <name>Onboarding</name>
-        <message>
-            <source>Back</source>
-            <translation>뒤로</translation>
-        </message>
-        <message>
-            <source>Get started</source>
-            <translation>시작하기</translation>
-        </message>
-        <message>
-            <source>Skip for now</source>
-            <translation>나중에 하기</translation>
-        </message>
-        <message>
-            <source>Continue</source>
-            <translation>계속</translation>
-        </message>
-        <message>
-            <source>Skip intro</source>
-            <translation>소개 건너뛰기</translation>
-        </message>
-        <message>
-            <source>Comics, novels and anime in one fast app. Everything runs and stays on your device.</source>
-            <translation>만화, 소설, 애니메이션을 하나의 빠른 앱에서. 모든 것이 기기에서 실행되고 기기에 남습니다.</translation>
-        </message>
-        <message>
-            <source>Language</source>
-            <translation>언어</translation>
-        </message>
-        <message>
-            <source>System</source>
-            <translation>시스템</translation>
-        </message>
-        <message>
-            <source>Everything in one place</source>
-            <translation>모든 것을 한곳에</translation>
-        </message>
-        <message>
-            <source>Read and watch from the sources you choose</source>
-            <translation>원하는 소스에서 읽고 보세요</translation>
-        </message>
-        <message>
-            <source>Search every source together, keep your place in every series, and download chapters for offline reading.</source>
-            <translation>모든 소스를 한 번에 검색하고, 모든 작품의 위치를 기억하고, 챕터를 다운로드해 오프라인으로 읽으세요.</translation>
-        </message>
-        <message>
-            <source>Comics</source>
-            <translation>만화</translation>
-        </message>
-        <message>
-            <source>Manhwa, manga and webtoons from Webtoon, MangaDex, your files and the sources you add. Vertical strip or page by page.</source>
-            <translation>Webtoon, MangaDex, 내 파일, 추가한 소스의 만화, 망가, 웹툰. 세로 스트립 또는 페이지별로.</translation>
-        </message>
-        <message>
-            <source>Novels</source>
-            <translation>소설</translation>
-        </message>
-        <message>
-            <source>Royal Road, your EPUB books and the sources you add, with a reader you can tune: fonts, spacing, paper and sepia themes.</source>
-            <translation>Royal Road, 내 EPUB 책, 추가한 소스. 글꼴, 간격, 종이와 세피아 테마까지 조절하는 리더와 함께.</translation>
-        </message>
-        <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
-            <source>Trending, seasonal and top lists from AniList, a weekly schedule, and episodes that resume where you stopped.</source>
-            <translation>AniList의 트렌딩, 시즌, 순위 목록, 주간 편성표, 멈춘 곳부터 이어지는 에피소드.</translation>
-        </message>
-        <message>
-            <source>Trackers</source>
-            <translation>트래커</translation>
-        </message>
-        <message>
-            <source>Browse and track your way</source>
-            <translation>원하는 방식으로 둘러보고 기록하세요</translation>
-        </message>
-        <message>
-            <source>Pick the catalogue each page browses and searches. Connected trackers follow what you finish, whichever you browse with.</source>
-            <translation>각 페이지가 둘러보고 검색할 카탈로그를 고르세요. 연결한 트래커는 무엇으로 둘러보든 끝낸 것을 따라갑니다.</translation>
-        </message>
-        <message>
-            <source>Keep your lists in step</source>
-            <translation>목록을 늘 맞춰 두세요</translation>
-        </message>
-        <message>
-            <source>Extensions</source>
-            <translation>확장 프로그램</translation>
-        </message>
-        <message>
-            <source>Have a repository link?</source>
-            <translation>저장소 링크가 있나요?</translation>
-        </message>
-        <message>
-            <source>Repository link</source>
-            <translation>저장소 링크</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>추가</translation>
-        </message>
-        <message>
-            <source>Added: %1</source>
-            <translation>추가됨: %1</translation>
-        </message>
-        <message>
-            <source>No link? Continue; the Extensions page on the Comics tab takes one any time.</source>
-            <translation>링크가 없나요? 계속하세요. 만화 탭의 확장 프로그램 페이지에서 언제든 추가할 수 있습니다.</translation>
-        </message>
-        <message>
-            <source>Make it yours</source>
-            <translation>나만의 스타일로</translation>
-        </message>
-        <message>
-            <source>Pick a look</source>
-            <translation>모양 고르기</translation>
-        </message>
-        <message>
-            <source>Changes apply right away. You can adjust these and much more in Settings.</source>
-            <translation>변경은 바로 적용됩니다. 설정에서 이것과 훨씬 더 많은 것을 바꿀 수 있습니다.</translation>
-        </message>
-        <message>
-            <source>Theme</source>
-            <translation>테마</translation>
-        </message>
-        <message>
-            <source>Light</source>
-            <translation>라이트</translation>
-        </message>
-        <message>
-            <source>Dark</source>
-            <translation>다크</translation>
-        </message>
-        <message>
-            <source>Black</source>
-            <translation>블랙</translation>
-        </message>
-        <message>
-            <source>Accent</source>
-            <translation>강조색</translation>
-        </message>
-        <message>
-            <source>Comics open as</source>
-            <translation>만화 보기 방식</translation>
-        </message>
-        <message>
-            <source>Vertical strip</source>
-            <translation>세로 스트립</translation>
-        </message>
-        <message>
-            <source>Pages</source>
-            <translation>페이지</translation>
-        </message>
-        <message>
-            <source>Comic sources in</source>
-            <translation>만화 소스 언어</translation>
-        </message>
-        <message>
-            <source>All languages</source>
-            <translation>모든 언어</translation>
-        </message>
-        <message>
-            <source>Reduce motion</source>
-            <translation>동작 줄이기</translation>
-        </message>
-        <message>
-            <source>Optional</source>
-            <translation>선택 사항</translation>
-        </message>
-        <message>
-            <source>You&apos;re signed in</source>
-            <translation>로그인되었습니다</translation>
-        </message>
-        <message>
-            <source>Bring your scancore.onl account</source>
-            <translation>scancore.onl 계정 가져오기</translation>
-        </message>
-        <message>
-            <source>Signed in as </source>
-            <translation>로그인: </translation>
-        </message>
-        <message>
-            <source>. Your website library and reading history are syncing into this app.</source>
-            <translation>. 웹사이트 라이브러리와 읽기 기록이 이 앱으로 동기화되고 있습니다.</translation>
-        </message>
-        <message>
-            <source>Sign in to bring your website library and comic reading history here and keep both in step. Everything works without an account too.</source>
-            <translation>로그인하면 웹사이트 라이브러리와 만화 읽기 기록을 여기로 가져와 서로 맞춰 둡니다. 계정 없이도 모든 기능이 작동합니다.</translation>
-        </message>
-        <message>
-            <source>You&apos;re all set</source>
-            <translation>준비가 끝났어요</translation>
-        </message>
-        <message>
-            <source>Press Ctrl+K to search everything or jump anywhere.</source>
-            <translation>Ctrl+K를 누르면 무엇이든 검색하거나 어디로든 이동할 수 있습니다.</translation>
-        </message>
-        <message>
-            <source>Add series to your library and SCANCORE checks them for new chapters.</source>
-            <translation>작품을 라이브러리에 추가하면 SCANCORE가 새 챕터를 확인합니다.</translation>
-        </message>
-        <message>
-            <source>Download chapters to read without a connection.</source>
-            <translation>챕터를 다운로드하면 인터넷 없이 읽을 수 있습니다.</translation>
-        </message>
-        <message>
-            <source>Reader layout, novel typography and themes live in Settings.</source>
-            <translation>리더 배치, 소설 타이포그래피, 테마는 설정에 있습니다.</translation>
-        </message>
-        <message>
-            <source>Start exploring</source>
-            <translation>둘러보기 시작</translation>
-        </message>
-        <message>
-            <source>This is optional. SCANCORE comes with its own built-in sources for comics, novels and anime, so you can skip this step and add a repository later if you want more.</source>
-            <translation>선택 사항입니다. SCANCORE에는 만화, 소설, 애니메이션용 내장 소스가 있으니 이 단계는 건너뛰고, 더 필요하면 나중에 저장소를 추가해도 됩니다.</translation>
-        </message>
-        <message>
-            <source>Reading comics</source>
-            <translation>만화 읽기</translation>
-        </message>
-        <message>
-            <source>Pick a progress bar</source>
-            <translation>진행 막대 고르기</translation>
-        </message>
-        <message>
-            <source>It shows how far through a chapter you are, and takes you to a page. Colours, edge and strength are in Settings → Reading.</source>
-            <translation>챕터를 얼마나 읽었는지 보여주고 페이지로 이동해요. 색상, 위치, 진하기는 설정 → 읽기에 있어요.</translation>
-        </message>
-        <message>
-            <source>Stay in the loop</source>
-            <translation>소식 받기</translation>
-        </message>
-        <message>
-            <source>Get notified</source>
-            <translation>알림 받기</translation>
-        </message>
-        <message>
-            <source>New chapters of what you follow, extension updates and news, in your phone's or computer's notifications.</source>
-            <translation>팔로우하는 작품의 새 챕터, 확장 프로그램 업데이트, 소식을 휴대폰이나 컴퓨터 알림으로 받아요.</translation>
-        </message>
-        <message>
-            <source>New chapters</source>
-            <translation>새 챕터</translation>
-        </message>
-        <message>
-            <source>When the series in your library get new chapters or episodes.</source>
-            <translation>라이브러리의 시리즈에 새 챕터나 에피소드가 나올 때.</translation>
-        </message>
-        <message>
-            <source>News from SCANCORE</source>
-            <translation>SCANCORE 소식</translation>
-        </message>
-        <message>
-            <source>Announcements from scancore.onl.</source>
-            <translation>scancore.onl의 공지.</translation>
-        </message>
-        <message>
-            <source>Allow notifications</source>
-            <translation>알림 허용</translation>
-        </message>
-        <message>
-            <source>Notifications are allowed</source>
-            <translation>알림이 허용됐어요</translation>
-        </message>
-        <message>
-            <source>Your system shows them</source>
-            <translation>시스템이 보여줘요</translation>
-        </message>
-        <message>
-            <source>Layout</source>
-            <translation>레이아웃</translation>
-        </message>
-        <message>
-            <source>Standard</source>
-            <translation>기본</translation>
-        </message>
-        <message>
-            <source>Metro tiles</source>
-            <translation>Metro 타일</translation>
-        </message>
-        <message>
-            <source>Retro tiles</source>
-            <translation>Retro 타일</translation>
-        </message>
-        <message>
-            <source>1 series added</source>
-            <translation>작품 1개 추가됨</translation>
-        </message>
-        <message>
-            <source>%1 series added</source>
-            <translation>작품 %1개를 추가했습니다</translation>
-        </message>
-        <message>
-            <source>%1 chapters and episodes marked</source>
-            <translation>화와 에피소드 %1개를 표시했습니다</translation>
-        </message>
-        <message>
-            <source>%1 extensions installed</source>
-            <translation>확장 %1개 설치됨</translation>
-        </message>
-        <message>
-            <source>%1 downloaded chapters linked</source>
-            <translation>다운로드한 화 %1개를 연결했습니다</translation>
-        </message>
-        <message>
-            <source>%1 waiting to be found</source>
-            <translation>%1개가 찾아지기를 기다립니다</translation>
-        </message>
-        <message>
-            <source>All files (*)</source>
-            <translation>모든 파일 (*)</translation>
-        </message>
-        <message>
-            <source>skip</source>
-            <translation>건너뛰기</translation>
-        </message>
-        <message>
-            <source>Skip</source>
-            <translation>건너뛰기</translation>
-        </message>
-        <message>
-            <source>Close the welcome and start using SCANCORE</source>
-            <translation>환영 화면을 닫고 SCANCORE 사용 시작</translation>
-        </message>
-        <message>
-            <source>not now</source>
-            <translation>나중에</translation>
-        </message>
-        <message>
-            <source>Not now</source>
-            <translation>나중에</translation>
-        </message>
-        <message>
-            <source>next</source>
-            <translation>다음</translation>
-        </message>
-        <message>
-            <source>Step %1 of %2</source>
-            <translation>%1/%2단계</translation>
-        </message>
-        <message>
-            <source>back</source>
-            <translation>뒤로</translation>
-        </message>
-        <message>
-            <source>Welcome</source>
-            <translation>환영합니다</translation>
-        </message>
-        <message>
-            <source>What do you read and watch?</source>
-            <translation>무엇을 읽고 보시나요?</translation>
-        </message>
-        <message>
-            <source>Pick any. The tabs and Home follow, and Settings → Interface brings back the rest.</source>
-            <translation>원하는 것을 고르세요. 탭과 홈이 따라 바뀌고, 설정 → 인터페이스에서 나머지를 되돌릴 수 있습니다.</translation>
-        </message>
-        <message>
-            <source>Manhwa, manga and webtoons</source>
-            <translation>만화, 망가, 웹툰</translation>
-        </message>
-        <message>
-            <source>Web novels and your EPUB books</source>
-            <translation>웹소설과 EPUB 책</translation>
-        </message>
-        <message>
-            <source>Episodes that resume where you stopped</source>
-            <translation>멈춘 곳에서 이어지는 에피소드</translation>
-        </message>
-        <message>
-            <source>Switching?</source>
-            <translation>앱을 옮기시나요?</translation>
-        </message>
-        <message>
-            <source>Coming from another app?</source>
-            <translation>다른 앱에서 오셨나요?</translation>
-        </message>
-        <message>
-            <source>Your library, your downloads and your extensions come over in one go.</source>
-            <translation>라이브러리, 다운로드, 확장 프로그램이 한 번에 옮겨집니다.</translation>
-        </message>
-        <message>
-            <source>Library, downloads and extensions, in one go.</source>
-            <translation>라이브러리, 다운로드, 확장 프로그램을 한 번에.</translation>
-        </message>
-        <message>
-            <source>I'm new here</source>
-            <translation>처음이에요</translation>
-        </message>
-        <message>
-            <source>Welcome aboard</source>
-            <translation>환영합니다</translation>
-        </message>
-        <message>
             <source>From %1</source>
             <translation>%1에서</translation>
         </message>
         <message>
-            <source>In %1: More → Settings → Backup and restore → Create backup. Then choose the file here.</source>
-            <translation>%1에서: 더보기 → 설정 → 백업 및 복원 → 백업 만들기. 그다음 여기서 파일을 선택하세요.</translation>
-        </message>
-        <message>
-            <source>Backup</source>
-            <translation>백업</translation>
-        </message>
-        <message>
-            <source>Bringing your library over…</source>
-            <translation>라이브러리를 옮기는 중…</translation>
-        </message>
-        <message>
-            <source>Reading the backup…</source>
-            <translation>백업을 읽는 중…</translation>
-        </message>
-        <message>
-            <source>%1 comics and %2 anime · %3 extensions to install</source>
-            <translation>만화 %1개, 애니 %2개 · 설치할 확장 프로그램 %3개</translation>
-        </message>
-        <message>
-            <source>Your series, lists, progress and trackers.</source>
-            <translation>작품, 목록, 진행 상황, 트래커.</translation>
-        </message>
-        <message>
-            <source>Another</source>
-            <translation>다른 파일</translation>
-        </message>
-        <message>
-            <source>Choose backup</source>
-            <translation>백업 선택</translation>
-        </message>
-        <message>
-            <source>Downloads folder</source>
-            <translation>다운로드 폴더</translation>
-        </message>
-        <message>
-            <source>Change</source>
-            <translation>변경</translation>
-        </message>
-        <message>
-            <source>Choose</source>
-            <translation>선택</translation>
-        </message>
-        <message>
-            <source>The extensions and repositories your series came from are offered with the backup, so they open on the same sources.</source>
-            <translation>작품이 온 확장 프로그램과 저장소가 백업과 함께 제안되어 같은 소스에서 열립니다.</translation>
-        </message>
-        <message>
-            <source>SCANCORE comes with its own sources for comics, novels and anime. If you have a link to an extension repository, it can go here; the Extensions page takes one any time.</source>
-            <translation>SCANCORE에는 만화, 소설, 애니용 자체 소스가 있습니다. 확장 프로그램 저장소 링크가 있으면 여기에 넣을 수 있고, 확장 프로그램 페이지에서도 언제든 추가할 수 있습니다.</translation>
-        </message>
-        <message>
-            <source>Glass</source>
-            <translation>글래스</translation>
-        </message>
-        <message>
-            <source>Menus and sheets show what is behind them</source>
-            <translation>메뉴와 시트가 뒤쪽을 비춰 보여 줍니다</translation>
-        </message>
-        <message>
-            <source>Try the reader</source>
-            <translation>리더 써 보기</translation>
-        </message>
-        <message>
-            <source>Scroll the sample, tap the bar, and pick what suits you. All of it is in Settings → Reading too.</source>
-            <translation>샘플을 스크롤하고 막대를 눌러 보고 마음에 드는 것을 고르세요. 모두 설정 → 읽기에도 있습니다.</translation>
-        </message>
-        <message>
-            <source>Progress bar</source>
-            <translation>진행 막대</translation>
-        </message>
-        <message>
-            <source>A few extras</source>
-            <translation>몇 가지 추가 설정</translation>
-        </message>
-        <message>
-            <source>Each takes a tap now, or later in Settings.</source>
-            <translation>지금 한 번 탭하거나 나중에 설정에서 할 수 있습니다.</translation>
-        </message>
-        <message>
-            <source>Finishing a chapter or episode moves it forward on your trackers.</source>
-            <translation>화나 에피소드를 다 보면 트래커에서도 진행됩니다.</translation>
-        </message>
-        <message>
-            <source>A scancore.onl account</source>
-            <translation>scancore.onl 계정</translation>
-        </message>
-        <message>
-            <source>Signed in as %1. Your library and progress sync.</source>
-            <translation>%1(으)로 로그인했습니다. 라이브러리와 진행 상황이 동기화됩니다.</translation>
-        </message>
-        <message>
-            <source>Your progress on every device, friends, shared lists and reactions. Everything works without one too.</source>
-            <translation>모든 기기의 진행 상황, 친구, 공유 목록, 반응. 계정 없이도 모두 쓸 수 있습니다.</translation>
-        </message>
-        <message>
-            <source>Sign in or create one</source>
-            <translation>로그인 또는 계정 만들기</translation>
-        </message>
-        <message>
-            <source>New chapters of what you follow, and news from SCANCORE.</source>
-            <translation>팔로우하는 작품의 새 화와 SCANCORE 소식.</translation>
-        </message>
-        <message>
-            <source>New chapters and episodes</source>
-            <translation>새 화와 에피소드</translation>
-        </message>
-        <message>
-            <source>Here is what you picked. Tap one to change it.</source>
-            <translation>선택한 내용입니다. 눌러서 바꿀 수 있습니다.</translation>
-        </message>
-        <message>
-            <source>Reading and watching</source>
-            <translation>읽고 보기</translation>
-        </message>
-        <message>
-            <source>Coming from</source>
-            <translation>옮겨 온 곳</translation>
-        </message>
-        <message>
-            <source>Starting fresh</source>
-            <translation>새로 시작</translation>
-        </message>
-        <message>
-            <source>Look</source>
-            <translation>모양</translation>
-        </message>
-        <message>
-            <source>Reader</source>
-            <translation>리더</translation>
-        </message>
-        <message>
-            <source>No progress bar</source>
-            <translation>진행 막대 없음</translation>
-        </message>
-        <message>
-            <source>Pages bar</source>
-            <translation>페이지 막대</translation>
-        </message>
-        <message>
-            <source>Line</source>
-            <translation>선</translation>
-        </message>
-        <message>
-            <source>Floating bar</source>
-            <translation>떠 있는 막대</translation>
-        </message>
-        <message>
-            <source>Extras</source>
-            <translation>외전</translation>
-        </message>
-        <message>
-            <source>Signed in</source>
-            <translation>로그인됨</translation>
-        </message>
-        <message>
-            <source>Notifications on</source>
-            <translation>알림 켜짐</translation>
-        </message>
-        <message>
-            <source>Notifications off</source>
-            <translation>알림 꺼짐</translation>
-        </message>
-        <message>
-            <source>Open your library</source>
-            <translation>라이브러리 열기</translation>
-        </message>
-        <message>
-            <source>Browse comics</source>
-            <translation>만화 둘러보기</translation>
-        </message>
-        <message>
-            <source>Watch anime</source>
-            <translation>애니 보기</translation>
-        </message>
-        <message>
-            <source>Read novels</source>
-            <translation>소설 읽기</translation>
-        </message>
-        <message>
-            <source>What do you read, watch and listen to?</source>
-            <translation>무엇을 읽고, 보고, 듣나요?</translation>
-        </message>
-        <message>
-            <source>Music</source>
-            <translation>음악</translation>
-        </message>
-        <message>
-            <source>Anime songs and your own, with their lyrics</source>
-            <translation>애니 노래와 내 노래를 가사와 함께</translation>
-        </message>
-        <message>
-            <source>Play music</source>
-            <translation>음악 듣기</translation>
-        </message>
-        <message>
-            <source>Classic</source>
-            <translation>클래식</translation>
-        </message>
-        <message>
-            <source>Progress on every device</source>
-            <translation>모든 기기에서 이어서</translation>
-        </message>
-        <message>
-            <source>Pick up on your phone where the laptop left off.</source>
-            <translation>노트북에서 멈춘 곳부터 휴대폰에서 이어 보세요.</translation>
-        </message>
-        <message>
-            <source>Friends</source>
-            <translation>친구</translation>
-        </message>
-        <message>
-            <source>See what they read and watch.</source>
-            <translation>친구들이 무엇을 읽고 보는지 확인하세요.</translation>
-        </message>
-        <message>
-            <source>Shared lists</source>
-            <translation>공유 목록</translation>
-        </message>
-        <message>
-            <source>Make lists others can follow.</source>
-            <translation>다른 사람이 팔로우할 수 있는 목록을 만드세요.</translation>
-        </message>
-        <message>
-            <source>Comments and reactions</source>
-            <translation>댓글과 반응</translation>
-        </message>
-        <message>
-            <source>On chapters, episodes and pages.</source>
-            <translation>챕터, 에피소드, 페이지에.</translation>
-        </message>
-        <message>
-            <source>Your library, everywhere</source>
-            <translation>어디서나 내 서재</translation>
-        </message>
-        <message>
-            <source>Your library and progress sync from now on.</source>
-            <translation>이제부터 서재와 진행 상황이 동기화됩니다.</translation>
-        </message>
-        <message>
-            <source>A free scancore.onl account keeps everything in step. Skip it if you like; you can sign in later in Settings.</source>
-            <translation>무료 scancore.onl 계정으로 모든 것을 똑같이 유지하세요. 건너뛰어도 되며, 나중에 설정에서 로그인할 수 있습니다.</translation>
-        </message>
-        <message>
-            <source>Syncing</source>
-            <translation>동기화 중</translation>
-        </message>
-        <message>
-            <source>Account</source>
-            <translation>계정</translation>
-        </message>
-        <message>
-            <source>Not signed in</source>
-            <translation>로그인하지 않음</translation>
-        </message>
-        <message>
-            <source>Reading and watching come from extensions. Paste a repository link here, or add one later on the Extensions page.</source>
-            <translation>읽고 보는 콘텐츠는 확장 프로그램에서 옵니다. 여기에 저장소 링크를 붙여 넣거나 나중에 확장 프로그램 페이지에서 추가하세요.</translation>
-        </message>
-        <message>
-            <source>Choose a .tachibk or .proto.gz file.</source>
-            <translation>.tachibk 또는 .proto.gz 파일을 선택하세요.</translation>
-        </message>
-        <message>
-            <source>Choose a .zip backup.</source>
-            <translation>.zip 백업을 선택하세요.</translation>
-        </message>
-        <message>
-            <source>Comic and anime backup</source>
-            <translation>만화 및 애니메이션 백업</translation>
-        </message>
-        <message>
-            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
-            <translation>만화 및 애니메이션 백업 (*.tachibk *.proto.gz)</translation>
-        </message>
-        <message>
-            <source>Novel backup</source>
-            <translation>소설 백업</translation>
-        </message>
-        <message>
-            <source>Novel backup (*.zip)</source>
-            <translation>소설 백업 (*.zip)</translation>
+            <source>Save to library</source>
+            <translation>라이브러리에 저장</translation>
         </message>
     </context>
     <context>
@@ -8552,10 +7429,6 @@
         <message>
             <source>Close</source>
             <translation>닫기</translation>
-        </message>
-        <message>
-            <source>Each language brings what reading its pages and translating them into %1 needs: 140 to 300 MB, or about 650 MB for the many-language model, downloaded once for every language that needs it. Nothing is sent anywhere. ONNX Runtime (Microsoft), PaddleOCR, Opus-MT and M2M-100 do the work.</source>
-            <translation>각 언어에는 해당 언어의 페이지를 읽고 %1(으)로 번역하는 데 필요한 것이 들어 있습니다: 140~300MB, 또는 다국어 모델의 경우 약 650MB(필요한 모든 언어에 한 번만 다운로드). 아무것도 전송되지 않습니다. ONNX Runtime(Microsoft), PaddleOCR, Opus-MT, M2M-100이 처리합니다.</translation>
         </message>
         <message>
             <source>Find a language</source>
@@ -8604,6 +7477,265 @@
         <message>
             <source>Translate on this device</source>
             <translation>이 기기에서 번역</translation>
+        </message>
+    </context>
+    <context>
+        <name>Onboarding</name>
+        <message>
+            <source>Back</source>
+            <translation>뒤로</translation>
+        </message>
+        <message>
+            <source>Get started</source>
+            <translation>시작하기</translation>
+        </message>
+        <message>
+            <source>Continue</source>
+            <translation>계속</translation>
+        </message>
+        <message>
+            <source>Language</source>
+            <translation>언어</translation>
+        </message>
+        <message>
+            <source>System</source>
+            <translation>시스템</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>확장 프로그램</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>추가</translation>
+        </message>
+        <message>
+            <source>Theme</source>
+            <translation>테마</translation>
+        </message>
+        <message>
+            <source>Light</source>
+            <translation>라이트</translation>
+        </message>
+        <message>
+            <source>Dark</source>
+            <translation>다크</translation>
+        </message>
+        <message>
+            <source>Black</source>
+            <translation>블랙</translation>
+        </message>
+        <message>
+            <source>Accent</source>
+            <translation>강조색</translation>
+        </message>
+        <message>
+            <source>Comics open as</source>
+            <translation>만화 보기 방식</translation>
+        </message>
+        <message>
+            <source>Vertical strip</source>
+            <translation>세로 스트립</translation>
+        </message>
+        <message>
+            <source>Pages</source>
+            <translation>페이지</translation>
+        </message>
+        <message>
+            <source>Optional</source>
+            <translation>선택 사항</translation>
+        </message>
+        <message>
+            <source>Retro tiles</source>
+            <translation>Retro 타일</translation>
+        </message>
+        <message>
+            <source>1 series added</source>
+            <translation>작품 1개 추가됨</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>라이브러리</translation>
+        </message>
+        <message>
+            <source>Ready</source>
+            <translation>준비됨</translation>
+        </message>
+        <message>
+            <source>%1 series added</source>
+            <translation>작품 %1개를 추가했습니다</translation>
+        </message>
+        <message>
+            <source>%1 chapters and episodes marked</source>
+            <translation>화와 에피소드 %1개를 표시했습니다</translation>
+        </message>
+        <message>
+            <source>%1 extensions installed</source>
+            <translation>확장 %1개 설치됨</translation>
+        </message>
+        <message>
+            <source>%1 downloaded chapters linked</source>
+            <translation>다운로드한 화 %1개를 연결했습니다</translation>
+        </message>
+        <message>
+            <source>%1 waiting to be found</source>
+            <translation>%1개가 찾아지기를 기다립니다</translation>
+        </message>
+        <message>
+            <source>All files (*)</source>
+            <translation>모든 파일 (*)</translation>
+        </message>
+        <message>
+            <source>not now</source>
+            <translation>나중에</translation>
+        </message>
+        <message>
+            <source>Not now</source>
+            <translation>나중에</translation>
+        </message>
+        <message>
+            <source>back</source>
+            <translation>뒤로</translation>
+        </message>
+        <message>
+            <source>Welcome</source>
+            <translation>환영합니다</translation>
+        </message>
+        <message>
+            <source>Manhwa, manga and webtoons</source>
+            <translation>만화, 망가, 웹툰</translation>
+        </message>
+        <message>
+            <source>Web novels and your EPUB books</source>
+            <translation>웹소설과 EPUB 책</translation>
+        </message>
+        <message>
+            <source>Episodes that resume where you stopped</source>
+            <translation>멈춘 곳에서 이어지는 에피소드</translation>
+        </message>
+        <message>
+            <source>I'm new here</source>
+            <translation>처음이에요</translation>
+        </message>
+        <message>
+            <source>Bringing your library over…</source>
+            <translation>라이브러리를 옮기는 중…</translation>
+        </message>
+        <message>
+            <source>Reading the backup…</source>
+            <translation>백업을 읽는 중…</translation>
+        </message>
+        <message>
+            <source>Another</source>
+            <translation>다른 파일</translation>
+        </message>
+        <message>
+            <source>Downloads folder</source>
+            <translation>다운로드 폴더</translation>
+        </message>
+        <message>
+            <source>Change</source>
+            <translation>변경</translation>
+        </message>
+        <message>
+            <source>Choose</source>
+            <translation>선택</translation>
+        </message>
+        <message>
+            <source>Glass</source>
+            <translation>글래스</translation>
+        </message>
+        <message>
+            <source>Look</source>
+            <translation>모양</translation>
+        </message>
+        <message>
+            <source>Open your library</source>
+            <translation>라이브러리 열기</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>음악</translation>
+        </message>
+        <message>
+            <source>Classic</source>
+            <translation>클래식</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>친구</translation>
+        </message>
+        <message>
+            <source>Syncing</source>
+            <translation>동기화 중</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>계정</translation>
+        </message>
+        <message>
+            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
+            <translation>만화 및 애니메이션 백업 (*.tachibk *.proto.gz)</translation>
+        </message>
+        <message>
+            <source>Start reading</source>
+            <translation>읽기 시작</translation>
+        </message>
+        <message>
+            <source>continue</source>
+            <translation>이어 보기</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>로그인</translation>
+        </message>
+        <message>
+            <source>Style</source>
+            <translation>스타일</translation>
+        </message>
+        <message>
+            <source>Automatic</source>
+            <translation>자동</translation>
+        </message>
+        <message>
+            <source>Novel backup</source>
+            <translation>소설 백업</translation>
+        </message>
+        <message>
+            <source>Downloaded chapters</source>
+            <translation>다운로드한 챕터</translation>
+        </message>
+        <message>
+            <source>Choose file</source>
+            <translation>파일 선택</translation>
+        </message>
+        <message>
+            <source>Continue reading</source>
+            <translation>이어 읽기</translation>
+        </message>
+        <message>
+            <source>Sync</source>
+            <translation>동기화</translation>
+        </message>
+        <message>
+            <source>Comments</source>
+            <translation>댓글</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>소스</translation>
+        </message>
+        <message>
+            <source>Novel backup (*.zip)</source>
+            <translation>소설 백업 (*.zip)</translation>
         </message>
     </context>
     <context>
@@ -8804,6 +7936,17 @@
         </message>
     </context>
     <context>
+        <name>PinDialog</name>
+        <message>
+            <source>Choose a PIN</source>
+            <translation>PIN을 정하세요</translation>
+        </message>
+        <message>
+            <source>Enter it again</source>
+            <translation>한 번 더 입력하세요</translation>
+        </message>
+    </context>
+    <context>
         <name>PinPad</name>
         <message>
             <source>Delete</source>
@@ -8812,6 +7955,20 @@
         <message>
             <source>Done</source>
             <translation>완료</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlayerEpisode</name>
+        <message>
+            <source>Episode </source>
+            <translation>에피소드 </translation>
+        </message>
+    </context>
+    <context>
+        <name>PlayerGestures</name>
+        <message>
+            <source>Fit</source>
+            <translation>맞춤</translation>
         </message>
     </context>
     <context>
@@ -8830,42 +7987,172 @@
         </message>
     </context>
     <context>
-        <name>PrivacySettings</name>
+        <name>PlayerPlay</name>
         <message>
-            <source>Privacy</source>
-            <translation>개인정보 보호</translation>
+            <source>Pause</source>
+            <translation>일시 정지</translation>
         </message>
         <message>
-            <source>Incognito mode and the app lock</source>
-            <translation>시크릿 모드와 앱 잠금</translation>
+            <source>Play</source>
+            <translation>재생</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlayerPrompt</name>
+        <message>
+            <source>Next episode</source>
+            <translation>다음 에피소드</translation>
+        </message>
+        <message>
+            <source>Play next</source>
+            <translation>다음에 재생</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>취소</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlayerTop</name>
+        <message>
+            <source>Close player (Esc)</source>
+            <translation>플레이어 닫기 (Esc)</translation>
+        </message>
+        <message>
+            <source>Close player</source>
+            <translation>플레이어 닫기</translation>
+        </message>
+        <message>
+            <source>Episode </source>
+            <translation>에피소드 </translation>
         </message>
         <message>
             <source>Incognito</source>
             <translation>시크릿</translation>
         </message>
         <message>
-            <source>Incognito reading and watching leaves nothing behind: no history, no place kept, no reading time, no tracker updates and no Discord status. Saving series and downloads still work.</source>
-            <translation>시크릿 모드로 읽고 보면 아무것도 남지 않습니다. 기록, 읽던 위치, 읽은 시간, 트래커 업데이트, Discord 상태가 남지 않습니다. 시리즈 저장과 다운로드는 그대로 됩니다.</translation>
+            <source>Downloading…</source>
+            <translation>다운로드 중…</translation>
+        </message>
+        <message>
+            <source>Download this episode</source>
+            <translation>이 에피소드 다운로드</translation>
+        </message>
+        <message>
+            <source>Watch party (%1)</source>
+            <translation>워치 파티(%1)</translation>
+        </message>
+        <message>
+            <source>Watch together</source>
+            <translation>함께 보기</translation>
+        </message>
+        <message>
+            <source>Comments</source>
+            <translation>댓글</translation>
+        </message>
+        <message>
+            <source>Stop casting</source>
+            <translation>전송 중지</translation>
+        </message>
+        <message>
+            <source>Cast to a TV</source>
+            <translation>TV로 전송</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlaylistGrid</name>
+        <message>
+            <source>1 song</source>
+            <translation>노래 1곡</translation>
+        </message>
+        <message>
+            <source>%1 songs</source>
+            <translation>노래 %1곡</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlaylistPage</name>
+        <message>
+            <source>Undo</source>
+            <translation>실행 취소</translation>
+        </message>
+        <message>
+            <source>Rename</source>
+            <translation>이름 바꾸기</translation>
+        </message>
+        <message>
+            <source>Add to queue</source>
+            <translation>대기열에 추가</translation>
+        </message>
+        <message>
+            <source>Delete</source>
+            <translation>지우기</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>저장됨</translation>
+        </message>
+        <message>
+            <source>1 song</source>
+            <translation>노래 1곡</translation>
+        </message>
+        <message>
+            <source>%1 songs</source>
+            <translation>노래 %1곡</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>재생</translation>
+        </message>
+        <message>
+            <source>Shuffle</source>
+            <translation>셔플</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>완료</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlaylistPicker</name>
+        <message>
+            <source>Name</source>
+            <translation>이름</translation>
+        </message>
+        <message>
+            <source>1 song</source>
+            <translation>노래 1곡</translation>
+        </message>
+        <message>
+            <source>%1 songs</source>
+            <translation>노래 %1곡</translation>
+        </message>
+        <message>
+            <source>Rename</source>
+            <translation>이름 바꾸기</translation>
+        </message>
+    </context>
+    <context>
+        <name>PrivacySettings</name>
+        <message>
+            <source>Privacy</source>
+            <translation>개인정보 보호</translation>
+        </message>
+        <message>
+            <source>Incognito</source>
+            <translation>시크릿</translation>
         </message>
         <message>
             <source>Incognito mode</source>
             <translation>시크릿 모드</translation>
         </message>
         <message>
-            <source>A badge shows while it is on.</source>
-            <translation>켜져 있는 동안 배지가 표시됩니다.</translation>
-        </message>
-        <message>
             <source>App lock</source>
             <translation>앱 잠금</translation>
-        </message>
-        <message>
-            <source>Ask for a PIN when SCANCORE starts and after it has been away for a while.</source>
-            <translation>SCANCORE를 시작할 때와 한동안 벗어났다 돌아올 때 PIN을 묻습니다.</translation>
-        </message>
-        <message>
-            <source> Fingerprint or face can unlock it too.</source>
-            <translation> 지문이나 얼굴로도 잠금을 풀 수 있습니다.</translation>
         </message>
         <message>
             <source>Lock with a PIN</source>
@@ -8896,10 +8183,6 @@
             <translation>다시 잠그기</translation>
         </message>
         <message>
-            <source>After SCANCORE has been in the background this long.</source>
-            <translation>SCANCORE가 이만큼 백그라운드에 있은 뒤.</translation>
-        </message>
-        <message>
             <source>Only when it starts</source>
             <translation>시작할 때만</translation>
         </message>
@@ -8918,14 +8201,6 @@
         <message>
             <source>After 15 minutes</source>
             <translation>15분 후</translation>
-        </message>
-        <message>
-            <source>Unlock with fingerprint or face</source>
-            <translation>지문 또는 얼굴로 잠금 해제</translation>
-        </message>
-        <message>
-            <source>The phone&apos;s screen lock works there too, if you forget the PIN.</source>
-            <translation>PIN을 잊었다면 그곳에서 휴대폰의 화면 잠금도 쓸 수 있습니다.</translation>
         </message>
         <message>
             <source>Lock now</source>
@@ -8969,6 +8244,366 @@
         </message>
     </context>
     <context>
+        <name>ProfileEditor</name>
+        <message>
+            <source>Animated images require Plus.</source>
+            <translation>움직이는 이미지는 Plus가 필요합니다.</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>저장됨</translation>
+        </message>
+        <message>
+            <source>Crop</source>
+            <translation>자르기</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>프로필 편집</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>비밀번호 변경</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>차단한 사용자</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>로그인한 기기</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>아무도 없음</translation>
+        </message>
+        <message>
+            <source>Website</source>
+            <translation>웹사이트</translation>
+        </message>
+        <message>
+            <source>App</source>
+            <translation>앱</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>차단 해제</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>이 기기</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>로그아웃</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>취소</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>닫기</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>완료</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>저장</translation>
+        </message>
+        <message>
+            <source>Current password</source>
+            <translation>현재 비밀번호</translation>
+        </message>
+        <message>
+            <source>New password</source>
+            <translation>새 비밀번호</translation>
+        </message>
+        <message>
+            <source>Avatar</source>
+            <translation>아바타</translation>
+        </message>
+        <message>
+            <source>Banner</source>
+            <translation>배너</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
+        </message>
+        <message>
+            <source>Display name</source>
+            <translation>표시 이름</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>사용자 이름</translation>
+        </message>
+        <message>
+            <source>Pronouns</source>
+            <translation>대명사</translation>
+        </message>
+        <message>
+            <source>Bio</source>
+            <translation>소개</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>연결</translation>
+        </message>
+        <message>
+            <source>Discard changes?</source>
+            <translation>변경 사항을 버릴까요?</translation>
+        </message>
+        <message>
+            <source>Discard</source>
+            <translation>버리기</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Gradient</source>
+            <translation>그라데이션</translation>
+        </message>
+        <message>
+            <source>Username is already taken.</source>
+            <translation>이미 사용 중인 사용자 이름입니다.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileHeader</name>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfileSettings</name>
+        <message>
+            <source>Account</source>
+            <translation>계정</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>저장됨</translation>
+        </message>
+        <message>
+            <source>Sync with </source>
+            <translation>동기화: </translation>
+        </message>
+        <message>
+            <source>Sign in to </source>
+            <translation>로그인: </translation>
+        </message>
+        <message>
+            <source>Keep your library, progress and activity the same on every device</source>
+            <translation>모든 기기에서 라이브러리, 진행 상황, 활동을 똑같이 유지</translation>
+        </message>
+        <message>
+            <source> and on the website. Everything works without an account.</source>
+            <translation> 및 웹사이트에서. 계정 없이도 모든 기능이 작동합니다.</translation>
+        </message>
+        <message>
+            <source>Signed in</source>
+            <translation>로그인됨</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>프로필 편집</translation>
+        </message>
+        <message>
+            <source>View profile</source>
+            <translation>프로필 보기</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>프로필 공유</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>복사됨</translation>
+        </message>
+        <message>
+            <source>Who can see my profile</source>
+            <translation>내 프로필 공개 범위</translation>
+        </message>
+        <message>
+            <source>Who can see my activity</source>
+            <translation>내 활동 공개 범위</translation>
+        </message>
+        <message>
+            <source>Who can see my library</source>
+            <translation>내 서재 공개 범위</translation>
+        </message>
+        <message>
+            <source>Who can send friend requests</source>
+            <translation>친구 요청을 보낼 수 있는 사람</translation>
+        </message>
+        <message>
+            <source>Everyone</source>
+            <translation>모두</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>친구</translation>
+        </message>
+        <message>
+            <source>Only me</source>
+            <translation>나만</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>아무도 없음</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>차단한 사용자</translation>
+        </message>
+        <message>
+            <source>Sign-in &amp; security</source>
+            <translation>로그인 및 보안</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>비밀번호 변경</translation>
+        </message>
+        <message>
+            <source>Sign-in methods</source>
+            <translation>로그인 방법</translation>
+        </message>
+        <message>
+            <source>Google</source>
+            <translation>Google</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>연결 해제</translation>
+        </message>
+        <message>
+            <source>Manage</source>
+            <translation>관리</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>로그인한 기기</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Free</source>
+            <translation>무료</translation>
+        </message>
+        <message>
+            <source>Danger zone</source>
+            <translation>주의가 필요한 작업</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>로그아웃</translation>
+        </message>
+        <message>
+            <source>Delete account…</source>
+            <translation>계정 삭제…</translation>
+        </message>
+        <message>
+            <source>Delete your account on %1?</source>
+            <translation>%1의 계정을 삭제할까요?</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and library.</source>
+            <translation>계정과 서재가 영구 삭제됩니다.</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>사용자 이름</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>비밀번호</translation>
+        </message>
+        <message>
+            <source>Delete account</source>
+            <translation>계정 삭제</translation>
+        </message>
+        <message>
+            <source>Your account is deleted.</source>
+            <translation>계정이 삭제되었습니다.</translation>
+        </message>
+        <message>
+            <source>Sign out of </source>
+            <translation>로그아웃: </translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.</source>
+            <translation>라이브러리, 읽기 진행 상황, 목록은 이 기기에 남고 동기화가 멈춥니다. 나중에 다른 계정으로 로그인하면 어떻게 할지 묻습니다.</translation>
+        </message>
+        <message>
+            <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
+            <translation>라이브러리, 읽기 진행 상황, 목록은 계정에 남고 이 기기에서 지워집니다. 아직 동기화되지 않은 내용은 먼저 보냅니다.</translation>
+        </message>
+        <message>
+            <source>Keep them on this device</source>
+            <translation>이 기기에 유지</translation>
+        </message>
+        <message>
+            <source>Some changes have not reached your account</source>
+            <translation>계정에 반영되지 않은 변경 사항이 있습니다</translation>
+        </message>
+        <message>
+            <source>Signing out now removes them from this device too.</source>
+            <translation>지금 로그아웃하면 이 기기에서도 지워집니다.</translation>
+        </message>
+        <message>
+            <source>Sign out anyway</source>
+            <translation>그래도 로그아웃</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfilesSettings</name>
+        <message>
+            <source>Edit</source>
+            <translation>수정</translation>
+        </message>
+        <message>
+            <source>Delete</source>
+            <translation>지우기</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>프로필 편집</translation>
+        </message>
+        <message>
+            <source>New profile</source>
+            <translation>새 프로필</translation>
+        </message>
+        <message>
+            <source>Name</source>
+            <translation>이름</translation>
+        </message>
+        <message>
+            <source>Lock with a PIN</source>
+            <translation>PIN으로 잠그기</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>취소</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>저장</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>추가</translation>
+        </message>
+    </context>
+    <context>
         <name>ProgressBarPicker</name>
         <message>
             <source>Pages</source>
@@ -8985,6 +8620,129 @@
         <message>
             <source>None</source>
             <translation>없음</translation>
+        </message>
+    </context>
+    <context>
+        <name>PublicProfile</name>
+        <message>
+            <source>Activity</source>
+            <translation>활동</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>목록</translation>
+        </message>
+        <message>
+            <source>Reading</source>
+            <translation>읽기</translation>
+        </message>
+        <message>
+            <source>Share profile</source>
+            <translation>프로필 공유</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>복사됨</translation>
+        </message>
+        <message>
+            <source>Spam</source>
+            <translation>스팸</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>다시 시도</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>친구</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>아직 없음</translation>
+        </message>
+        <message>
+            <source>Read</source>
+            <translation>읽음</translation>
+        </message>
+        <message>
+            <source>Reported</source>
+            <translation>신고함</translation>
+        </message>
+        <message>
+            <source>Comments</source>
+            <translation>댓글</translation>
+        </message>
+        <message>
+            <source>Unfriend</source>
+            <translation>친구 삭제</translation>
+        </message>
+        <message>
+            <source>Block</source>
+            <translation>차단</translation>
+        </message>
+        <message>
+            <source>Report</source>
+            <translation>신고</translation>
+        </message>
+        <message>
+            <source>Harassment</source>
+            <translation>괴롭힘</translation>
+        </message>
+        <message>
+            <source>Inappropriate content</source>
+            <translation>부적절한 콘텐츠</translation>
+        </message>
+        <message>
+            <source>Profile</source>
+            <translation>프로필</translation>
+        </message>
+        <message>
+            <source>Profile not found</source>
+            <translation>프로필을 찾을 수 없습니다</translation>
+        </message>
+        <message>
+            <source>Joined %1</source>
+            <translation>%1 가입</translation>
+        </message>
+        <message>
+            <source>%1 series · %2 chapters · %3 h this year</source>
+            <translation>시리즈 %1개 · %2화 · 올해 %3시간</translation>
+        </message>
+        <message>
+            <source>Add friend</source>
+            <translation>친구 추가</translation>
+        </message>
+        <message>
+            <source>Requested</source>
+            <translation>요청함</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>수락</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>거절</translation>
+        </message>
+        <message>
+            <source>Some sections are private.</source>
+            <translation>일부 항목은 비공개입니다.</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>새로 고침</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>시청함</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
         </message>
     </context>
     <context>
@@ -9062,14 +8820,6 @@
             <translation>Google Cloud Vision에 API 키가 필요합니다(설정 → 읽기 → 번역).</translation>
         </message>
         <message>
-            <source>MangaSin changed its series page: no chapter list found.</source>
-            <translation>MangaSin의 작품 페이지가 바뀌어 챕터 목록을 찾지 못했습니다.</translation>
-        </message>
-        <message>
-            <source>MangaSin's chapter list could not be opened (its key changed).</source>
-            <translation>MangaSin의 챕터 목록을 열 수 없습니다(키가 바뀌었습니다).</translation>
-        </message>
-        <message>
             <source>%1 refused the login. Check it in Settings → Sources → Your servers.</source>
             <translation>%1에서 로그인을 거부했습니다. 설정 → 소스 → 내 서버에서 확인하세요.</translation>
         </message>
@@ -9092,6 +8842,10 @@
         <message>
             <source>%1 cannot do that.</source>
             <translation>%1에서 그 작업을 할 수 없습니다.</translation>
+        </message>
+        <message>
+            <source>Any</source>
+            <translation>전체</translation>
         </message>
         <message>
             <source>%1 has no video file for this.</source>
@@ -9145,6 +8899,18 @@
             <source>This is already in %1.</source>
             <translation>이미 이 언어입니다: %1</translation>
         </message>
+        <message>
+            <source>Season %1</source>
+            <translation>시즌 %1</translation>
+        </message>
+        <message>
+            <source>Episode %1</source>
+            <translation>에피소드 %1</translation>
+        </message>
+        <message>
+            <source>On this device</source>
+            <translation>이 기기</translation>
+        </message>
     </context>
     <context>
         <name>ReadAloudBar</name>
@@ -9186,51 +8952,7 @@
         </message>
     </context>
     <context>
-        <name>ReadFromDialog</name>
-        <message>
-            <source>Looking for it on your sources…</source>
-            <translation>내 소스에서 찾는 중…</translation>
-        </message>
-        <message>
-            <source>No source in that language has it either.</source>
-            <translation>그 언어의 소스에도 없습니다.</translation>
-        </message>
-        <message>
-            <source>None of your sources has it yet.</source>
-            <translation>아직 내 소스 중 어디에도 없습니다.</translation>
-        </message>
-        <message>
-            <source>Read it from</source>
-            <translation>읽을 곳</translation>
-        </message>
-        <message>
-            <source>Look for it in another language:</source>
-            <translation>다른 언어에서 찾기:</translation>
-        </message>
-        <message>
-            <source>Other languages</source>
-            <translation>다른 언어</translation>
-        </message>
-        <message>
-            <source>Comick</source>
-            <translation>Comick</translation>
-        </message>
-        <message>
-            <source>Close</source>
-            <translation>닫기</translation>
-        </message>
-        <message>
-            <source>Looking for it in your extensions…</source>
-            <translation>확장 프로그램에서 찾는 중…</translation>
-        </message>
-        <message>
-            <source>None of your extensions has it.</source>
-            <translation>어떤 확장 프로그램에도 없습니다.</translation>
-        </message>
-        <message>
-            <source>My extensions</source>
-            <translation>내 확장 프로그램</translation>
-        </message>
+        <name>ReadFromSheet</name>
         <message>
             <source>Pick an extension to look in</source>
             <translation>찾아볼 확장 프로그램을 고르세요</translation>
@@ -9244,20 +8966,95 @@
             <translation>%1에서 찾는 중…</translation>
         </message>
         <message>
+            <source>Looking for it on your sources…</source>
+            <translation>내 소스에서 찾는 중…</translation>
+        </message>
+        <message>
             <source>%1 does not have it.</source>
             <translation>%1에는 없습니다.</translation>
+        </message>
+        <message>
+            <source>No source in that language has it either.</source>
+            <translation>그 언어의 소스에도 없습니다.</translation>
+        </message>
+        <message>
+            <source>None of your sources has it yet.</source>
+            <translation>아직 내 소스 중 어디에도 없습니다.</translation>
         </message>
         <message>
             <source>Read it from %1</source>
             <translation>%1에서 읽기</translation>
         </message>
         <message>
+            <source>Read it from</source>
+            <translation>읽을 곳</translation>
+        </message>
+        <message>
             <source>Find an extension</source>
             <translation>확장 프로그램 찾기</translation>
         </message>
         <message>
+            <source>Look for it in another language:</source>
+            <translation>다른 언어에서 찾기:</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>닫기</translation>
+        </message>
+        <message>
             <source>Back</source>
             <translation>뒤로</translation>
+        </message>
+        <message>
+            <source>My extensions</source>
+            <translation>내 확장 프로그램</translation>
+        </message>
+        <message>
+            <source>Other languages</source>
+            <translation>다른 언어</translation>
+        </message>
+        <message>
+            <source>Comick</source>
+            <translation>Comick</translation>
+        </message>
+    </context>
+    <context>
+        <name>ReadingIndex</name>
+        <message>
+            <source>Chapter %1</source>
+            <translation>챕터 %1</translation>
+        </message>
+        <message>
+            <source>Open</source>
+            <translation>열기</translation>
+        </message>
+        <message>
+            <source>Checked %1</source>
+            <translation>%1 확인함</translation>
+        </message>
+        <message>
+            <source>Search titles</source>
+            <translation>제목 검색</translation>
+        </message>
+        <message>
+            <source>Nothing matches</source>
+            <translation>일치하는 항목이 없습니다</translation>
+        </message>
+        <message>
+            <source>Nothing here yet</source>
+            <translation>아직 아무것도 없습니다</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>완결</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>연결</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>연결 해제</translation>
         </message>
     </context>
     <context>
@@ -9285,10 +9082,6 @@
         <message>
             <source>Comic reader</source>
             <translation>만화 리더</translation>
-        </message>
-        <message>
-            <source>While reading: M switches layout, Ctrl + scroll changes the strip width (or zooms a page), and F goes full screen. Each series can keep its own settings from the reader&apos;s settings button.</source>
-            <translation>읽는 중: M은 레이아웃 전환, Ctrl + 스크롤은 스트립 너비 변경(또는 페이지 확대), F는 전체 화면입니다. 작품마다 리더 설정 버튼에서 자체 설정을 둘 수 있습니다.</translation>
         </message>
         <message>
             <source>Vertical strip</source>
@@ -9327,32 +9120,16 @@
             <translation>두 페이지 나란히</translation>
         </message>
         <message>
-            <source>In the Pages layout, when the window is wider than it is tall. Covers and double-page spreads stay alone.</source>
-            <translation>페이지 레이아웃에서 창이 세로보다 가로가 길 때. 표지와 양면 펼침은 단독으로 표시됩니다.</translation>
-        </message>
-        <message>
             <source>Trim page borders</source>
             <translation>페이지 테두리 자르기</translation>
-        </message>
-        <message>
-            <source>Cuts the plain white or black margin around scanned pages in the Pages layout.</source>
-            <translation>페이지 레이아웃에서 스캔한 페이지 주변의 흰색 또는 검은색 여백을 잘라냅니다.</translation>
         </message>
         <message>
             <source>Split wide pages</source>
             <translation>넓은 페이지 나누기</translation>
         </message>
         <message>
-            <source>Shows a two-page spread as its two halves, one after the other, in the Pages layout.</source>
-            <translation>페이지 레이아웃에서 펼침면을 두 쪽으로 나누어 차례로 보여 줍니다.</translation>
-        </message>
-        <message>
             <source>Tap zones</source>
             <translation>탭 영역</translation>
-        </message>
-        <message>
-            <source>Where a tap turns the page back or forward, or shows the controls. The reader shows them when you change them.</source>
-            <translation>탭으로 앞뒤 페이지로 넘기거나 컨트롤을 보이는 곳입니다. 바꾸면 리더에 표시됩니다.</translation>
         </message>
         <message>
             <source>Left and right</source>
@@ -9395,16 +9172,8 @@
             <translation>세로 스크롤에서도 탭 영역 사용</translation>
         </message>
         <message>
-            <source>A tap scrolls a screen up or down instead of showing the controls.</source>
-            <translation>탭하면 컨트롤을 보이는 대신 한 화면씩 위아래로 스크롤합니다.</translation>
-        </message>
-        <message>
             <source>Volume keys turn pages</source>
             <translation>음량 버튼으로 페이지 넘기기</translation>
-        </message>
-        <message>
-            <source>Volume down goes forward, volume up back, while a comic is open.</source>
-            <translation>만화를 여는 동안 음량 낮추기는 다음, 높이기는 이전으로 갑니다.</translation>
         </message>
         <message>
             <source>Strip width</source>
@@ -9421,18 +9190,6 @@
         <message>
             <source>Gap between panels</source>
             <translation>컷 사이 간격</translation>
-        </message>
-        <message>
-            <source>Progress rail</source>
-            <translation>진행 레일</translation>
-        </message>
-        <message>
-            <source>A thin line on the left edge showing how far through the chapter you are.</source>
-            <translation>챕터를 얼마나 읽었는지 보여 주는 왼쪽 가장자리의 가는 선입니다.</translation>
-        </message>
-        <message>
-            <source>Progress rail colours</source>
-            <translation>진행 표시줄 색상</translation>
         </message>
         <message>
             <source>Pages not read yet, pages read, and the page you are on.</source>
@@ -9511,6 +9268,10 @@
             <translation>중간</translation>
         </message>
         <message>
+            <source>Automatic</source>
+            <translation>자동</translation>
+        </message>
+        <message>
             <source>Bold</source>
             <translation>굵게</translation>
         </message>
@@ -9547,7 +9308,7 @@
             <translation>이 기기에 설치된 음성이 없습니다</translation>
         </message>
         <message>
-            <source>Add one in the system&apos;s text-to-speech settings.</source>
+            <source>Add one in the system's text-to-speech settings.</source>
             <translation>시스템의 텍스트 음성 변환 설정에서 추가하세요.</translation>
         </message>
         <message>
@@ -9583,10 +9344,6 @@
             <translation>챕터 표시</translation>
         </message>
         <message>
-            <source>On a comic's or novel's page: every chapter in one list, or ten at a time with page numbers.</source>
-            <translation>만화나 소설 페이지에서 모든 챕터를 한 목록으로 보거나, 페이지 번호와 함께 10개씩 봅니다.</translation>
-        </message>
-        <message>
             <source>One list</source>
             <translation>한 목록</translation>
         </message>
@@ -9599,16 +9356,8 @@
             <translation>읽는 동안 화면 켜 두기</translation>
         </message>
         <message>
-            <source>The screen does not dim or lock while a reader is open. Videos always keep it on while they play.</source>
-            <translation>리더가 열려 있는 동안 화면이 어두워지거나 잠기지 않습니다. 동영상은 재생 중 항상 화면을 켜 둡니다.</translation>
-        </message>
-        <message>
             <source>Chapter layout</source>
             <translation>회차 배치</translation>
-        </message>
-        <message>
-            <source>Rows, or a grid of two or more for short titles such as volumes. Each series can have its own from the grid button above its chapters.</source>
-            <translation>줄, 또는 권처럼 짧은 제목을 위한 두 칸 이상의 격자. 시리즈마다 회차 위 격자 버튼으로 따로 정할 수 있습니다.</translation>
         </message>
         <message>
             <source>Rows</source>
@@ -9621,10 +9370,6 @@
         <message>
             <source>Long press to zoom</source>
             <translation>길게 눌러 확대</translation>
-        </message>
-        <message>
-            <source>Hold a finger or the mouse on the page to see it twice as big until you let go, for small dialogue and notes in the margins.</source>
-            <translation>페이지를 손가락이나 마우스로 누르고 있으면 뗄 때까지 두 배로 크게 보입니다. 작은 대사와 여백 메모에 좋습니다.</translation>
         </message>
         <message>
             <source>Long press zoom position</source>
@@ -9641,10 +9386,6 @@
         <message>
             <source>Double tap to zoom</source>
             <translation>두 번 탭해서 확대</translation>
-        </message>
-        <message>
-            <source>On pages: a double tap in the middle zooms in, another zooms out.</source>
-            <translation>페이지에서: 가운데를 두 번 탭하면 확대, 다시 하면 축소.</translation>
         </message>
         <message>
             <source>Grey</source>
@@ -9669,10 +9410,6 @@
         <message>
             <source>Comic progress bar</source>
             <translation>만화 진행 막대</translation>
-        </message>
-        <message>
-            <source>How far through the chapter you are. Tap or drag along it in the reader to go to a page.</source>
-            <translation>챕터를 얼마나 읽었는지 보여줘요. 리더에서 탭하거나 끌어서 페이지로 이동해요.</translation>
         </message>
         <message>
             <source>Show it</source>
@@ -9731,24 +9468,12 @@
             <translation>읽는 동안 전체 화면</translation>
         </message>
         <message>
-            <source>The status and navigation bars hide with the reader's controls, so pages fill the screen, beside a punch hole too. Swipe from the edge to see them.</source>
-            <translation>상태 표시줄과 내비게이션 바가 리더 컨트롤과 함께 숨어, 펀치 홀 옆까지 페이지가 화면을 가득 채웁니다. 가장자리에서 밀면 보입니다.</translation>
-        </message>
-        <message>
             <source>Run on into the next chapter</source>
             <translation>다음 챕터로 이어 읽기</translation>
         </message>
         <message>
-            <source>The next chapter joins the strip as you near the end, so reading never stops for a button.</source>
-            <translation>끝에 가까워지면 다음 챕터가 세로 스크롤에 이어 붙어, 버튼 때문에 읽기가 멈추지 않습니다.</translation>
-        </message>
-        <message>
             <source>Translate</source>
             <translation>번역</translation>
-        </message>
-        <message>
-            <source>Comic readers have Translate the pages in their top bar. Keys stay on this device and are only sent to their own service.</source>
-            <translation>만화 리더 상단 바에 페이지 번역이 있습니다. 키는 이 기기에 남고 해당 서비스로만 전송됩니다.</translation>
         </message>
         <message>
             <source>Translate into</source>
@@ -9783,16 +9508,8 @@
             <translation>Google Cloud 키</translation>
         </message>
         <message>
-            <source>An API key with Cloud Translation and Cloud Vision turned on.</source>
-            <translation>Cloud Translation과 Cloud Vision이 켜진 API 키.</translation>
-        </message>
-        <message>
             <source>Language model</source>
             <translation>언어 모델</translation>
-        </message>
-        <message>
-            <source>Any OpenAI-compatible service: its address up to /v1 (a local Ollama is http://localhost:11434/v1), a model and a key if it needs one.</source>
-            <translation>OpenAI 호환 서비스: /v1까지의 주소(로컬 Ollama는 http://localhost:11434/v1), 모델, 필요하면 키.</translation>
         </message>
         <message>
             <source>Model, e.g. gpt-4o-mini</source>
@@ -9847,20 +9564,8 @@
             <translation>모델에게 페이지 보여 주기</translation>
         </message>
         <message>
-            <source>Sends the comic page's picture with its text, so the model can see who speaks. Needs a model that reads images; costs more.</source>
-            <translation>만화 페이지 이미지를 텍스트와 함께 보내 모델이 누가 말하는지 볼 수 있게 합니다. 이미지를 읽는 모델이 필요하며 비용이 더 듭니다.</translation>
-        </message>
-        <message>
             <source>Translate on this computer</source>
             <translation>이 컴퓨터에서 번역</translation>
-        </message>
-        <message>
-            <source>Pages and chapters translated with nothing sent anywhere. Add or remove languages.</source>
-            <translation>어디에도 보내지 않고 번역되는 페이지와 챕터. 언어를 추가하거나 제거합니다.</translation>
-        </message>
-        <message>
-            <source>Download a language once; pages and chapters are then translated with nothing sent anywhere.</source>
-            <translation>언어를 한 번 다운로드하면 페이지와 챕터를 어디에도 보내지 않고 번역합니다.</translation>
         </message>
         <message>
             <source>Languages…</source>
@@ -9869,14 +9574,6 @@
         <message>
             <source>Translate novels in other languages</source>
             <translation>다른 언어의 소설 번역</translation>
-        </message>
-        <message>
-            <source>Chapters from a source in another language (WTR-LAB's, in English) open translated. The reader's Translate button decides for each series.</source>
-            <translation>다른 언어 소스의 챕터(WTR-LAB은 영어)는 번역된 상태로 열립니다. 시리즈마다 리더의 번역 버튼으로 정합니다.</translation>
-        </message>
-        <message>
-            <source>Download a neural voice below, or add one in the system's text-to-speech settings.</source>
-            <translation>아래에서 뉴럴 음성을 다운로드하거나 시스템의 텍스트 음성 변환 설정에서 추가하세요.</translation>
         </message>
         <message>
             <source>Neural voices</source>
@@ -9899,20 +9596,8 @@
             <translation>이 기기에서 번역</translation>
         </message>
         <message>
-            <source>Hold a finger or the mouse on the page to see it twice as big until you let go, for small dialogue and notes in the margins. When off, holding a page opens its menu: copy, save or share it.</source>
-            <translation>페이지를 손가락이나 마우스로 누르고 있으면 뗄 때까지 두 배로 크게 보입니다. 작은 대사와 여백 메모에 좋습니다. 끄면 페이지를 길게 누를 때 메뉴가 열립니다: 복사, 저장 또는 공유.</translation>
-        </message>
-        <message>
             <source>Hidden and erased pictures</source>
             <translation>숨기거나 지운 그림</translation>
-        </message>
-        <message>
-            <source>Hidden or partly erased wherever they show up. Show one whole again by picking it.</source>
-            <translation>나타나는 모든 곳에서 숨겨지거나 일부 지워집니다. 하나를 골라 다시 전체를 보여 주세요.</translation>
-        </message>
-        <message>
-            <source>A page's menu (long press or right click) hides a picture, such as an ad or a group's banner, in every chapter, or erases part of it.</source>
-            <translation>페이지 메뉴(길게 누르기 또는 오른쪽 클릭)로 광고나 그룹 배너 같은 그림을 모든 화에서 숨기거나 일부를 지울 수 있습니다.</translation>
         </message>
         <message>
             <source>Close</source>
@@ -9942,10 +9627,6 @@
             <source>Keep scrolling to go on reading, no button to press.</source>
             <translation>계속 스크롤하면 버튼 없이 이어서 읽습니다.</translation>
         </message>
-        <message>
-            <source>Chapters from a source in another language open translated. The reader's Translate button decides for each series.</source>
-            <translation>다른 언어 소스의 화는 번역되어 열립니다. 리더의 번역 버튼으로 시리즈마다 정할 수 있습니다.</translation>
-        </message>
     </context>
     <context>
         <name>RecentSearches</name>
@@ -9959,11 +9640,18 @@
         </message>
     </context>
     <context>
-        <name>ResumeCard</name>
+        <name>RemoveDownloadsDialog</name>
         <message>
-            <source>Episode </source>
-            <translation>에피소드 </translation>
+            <source>Remove downloads</source>
+            <translation>다운로드 삭제</translation>
         </message>
+        <message>
+            <source>Remove download</source>
+            <translation>다운로드 삭제</translation>
+        </message>
+    </context>
+    <context>
+        <name>ResumeCard</name>
         <message>
             <source>Continue watching</source>
             <translation>이어 보기</translation>
@@ -10012,10 +9700,6 @@
             <translation>소설</translation>
         </message>
         <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
             <source>Pinned to the hub</source>
             <translation>허브에 고정됨</translation>
         </message>
@@ -10041,10 +9725,6 @@
         <message>
             <source>Search novels</source>
             <translation>소설 검색</translation>
-        </message>
-        <message>
-            <source>Search anime</source>
-            <translation>애니메이션 검색</translation>
         </message>
         <message>
             <source>Search everything</source>
@@ -10137,6 +9817,10 @@
         <message>
             <source>latest</source>
             <translation>최신</translation>
+        </message>
+        <message>
+            <source>Search shows</source>
+            <translation>영상 작품 검색</translation>
         </message>
         <message>
             <source>feed</source>
@@ -10258,10 +9942,6 @@
             <translation>소설</translation>
         </message>
         <message>
-            <source>all anime</source>
-            <translation>모든 애니</translation>
-        </message>
-        <message>
             <source>schedule</source>
             <translation>일정</translation>
         </message>
@@ -10281,9 +9961,95 @@
             <source>now playing</source>
             <translation>재생 중</translation>
         </message>
+    </context>
+    <context>
+        <name>RetroMusic</name>
         <message>
-            <source>This season</source>
-            <translation>이번 시즌</translation>
+            <source>albums</source>
+            <translation>앨범</translation>
+        </message>
+        <message>
+            <source>all music</source>
+            <translation>모든 음악</translation>
+        </message>
+        <message>
+            <source>artists</source>
+            <translation>아티스트</translation>
+        </message>
+        <message>
+            <source>collection</source>
+            <translation>컬렉션</translation>
+        </message>
+        <message>
+            <source>music</source>
+            <translation>음악</translation>
+        </message>
+        <message>
+            <source>nothing playing</source>
+            <translation>재생 중인 곡 없음</translation>
+        </message>
+        <message>
+            <source>now playing</source>
+            <translation>지금 재생 중</translation>
+        </message>
+        <message>
+            <source>open now playing</source>
+            <translation>지금 재생 중 열기</translation>
+        </message>
+        <message>
+            <source>radio</source>
+            <translation>라디오</translation>
+        </message>
+        <message>
+            <source>saved</source>
+            <translation>저장됨</translation>
+        </message>
+        <message>
+            <source>shuffle my music</source>
+            <translation>내 음악 셔플</translation>
+        </message>
+        <message>
+            <source>songs</source>
+            <translation>노래</translation>
+        </message>
+    </context>
+    <context>
+        <name>RetroMusicList</name>
+        <message>
+            <source>%1 songs</source>
+            <translation>노래 %1곡</translation>
+        </message>
+        <message>
+            <source>1 song</source>
+            <translation>노래 1곡</translation>
+        </message>
+        <message>
+            <source>Add your music folders on the full music page to see your music here.</source>
+            <translation>전체 음악 페이지에서 음악 폴더를 추가하면 여기에 음악이 표시됩니다.</translation>
+        </message>
+        <message>
+            <source>Shuffle</source>
+            <translation>셔플</translation>
+        </message>
+        <message>
+            <source>Songs you save show here.</source>
+            <translation>저장한 노래가 여기에 표시됩니다.</translation>
+        </message>
+        <message>
+            <source>albums</source>
+            <translation>앨범</translation>
+        </message>
+        <message>
+            <source>artists</source>
+            <translation>아티스트</translation>
+        </message>
+        <message>
+            <source>saved</source>
+            <translation>저장됨</translation>
+        </message>
+        <message>
+            <source>songs</source>
+            <translation>노래</translation>
         </message>
     </context>
     <context>
@@ -10459,6 +10225,14 @@
             <translation>중단</translation>
         </message>
         <message>
+            <source>Undo</source>
+            <translation>실행 취소</translation>
+        </message>
+        <message>
+            <source>%1 left your library</source>
+            <translation>%1이(가) 라이브러리에서 제거되었습니다</translation>
+        </message>
+        <message>
             <source>Browser check for %1. Complete any check the site shows, then press Done.</source>
             <translation>%1 브라우저 확인. 사이트가 보여 주는 확인을 마친 뒤 완료를 누르세요.</translation>
         </message>
@@ -10477,10 +10251,6 @@
         <message>
             <source>Top rated</source>
             <translation>최고 평점</translation>
-        </message>
-        <message>
-            <source>New in the catalogue</source>
-            <translation>카탈로그 신작</translation>
         </message>
         <message>
             <source>Recently completed</source>
@@ -10552,172 +10322,138 @@
         </message>
     </context>
     <context>
-        <name>sc::Anime</name>
+        <name>SavedQueries</name>
         <message>
-            <source>Another app</source>
-            <translation>다른 앱</translation>
+            <source>Filters</source>
+            <translation>필터</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
         </message>
     </context>
     <context>
-        <name>sc::Comics</name>
+        <name>SearchScope</name>
         <message>
-            <source>That server is not saved.</source>
-            <translation>저장되지 않은 서버입니다.</translation>
+            <source>Global</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>Selected</source>
+            <translation>선택</translation>
+        </message>
+        <message>
+            <source>On this device</source>
+            <translation>이 기기</translation>
+        </message>
+        <message>
+            <source>Choose sources</source>
+            <translation>소스 선택</translation>
+        </message>
+        <message>
+            <source>Edit</source>
+            <translation>수정</translation>
         </message>
     </context>
     <context>
-        <name>sc::Downloads</name>
+        <name>SectionOutline</name>
         <message>
-            <source>No chapters of this novel are downloaded. Download some first.</source>
-            <translation>이 소설의 챕터를 받은 것이 없습니다. 먼저 몇 개 받으세요.</translation>
+            <source>Comics</source>
+            <translation>만화</translation>
         </message>
         <message>
-            <source>The book could not be saved in %1.</source>
-            <translation>%1에 책을 저장할 수 없습니다.</translation>
-        </message>
-    </context>
-    <context>
-        <name>sc::HomeWidget</name>
-        <message>
-            <source>Continue</source>
-            <translation>계속</translation>
-        </message>
-        <message>
-            <source>Nothing yet: what you read and watch shows here.</source>
-            <translation>아직 없음: 읽고 본 것이 여기에 표시됩니다.</translation>
-        </message>
-        <message>
-            <source>Open SCANCORE</source>
-            <translation>SCANCORE 열기</translation>
-        </message>
-        <message>
-            <source>1 new chapter</source>
-            <translation>새 챕터 1개</translation>
-        </message>
-        <message>
-            <source>%1 new chapters</source>
-            <translation>새 챕터 %1개</translation>
-        </message>
-    </context>
-    <context>
-        <name>sc::MediaControls</name>
-        <message>
-            <source>Reading aloud</source>
-            <translation>소리 내어 읽기</translation>
+            <source>Novels</source>
+            <translation>소설</translation>
         </message>
         <message>
             <source>Music</source>
             <translation>음악</translation>
         </message>
-    </context>
-    <context>
-        <name>sc::Party</name>
         <message>
-            <source>The party could not be reached (%1).</source>
-            <translation>파티에 연결할 수 없습니다(%1).</translation>
+            <source>Library</source>
+            <translation>라이브러리</translation>
         </message>
         <message>
-            <source>Watch parties need scancore.onl (this site has none yet).</source>
-            <translation>워치 파티에는 scancore.onl이 필요합니다(이 사이트에는 아직 없습니다).</translation>
+            <source>History</source>
+            <translation>기록</translation>
         </message>
         <message>
-            <source>The party could not be opened.</source>
-            <translation>파티를 열 수 없습니다.</translation>
+            <source>Activity</source>
+            <translation>활동</translation>
         </message>
         <message>
-            <source>A party code has six letters and numbers.</source>
-            <translation>파티 코드는 문자와 숫자 여섯 자리입니다.</translation>
+            <source>Feed</source>
+            <translation>피드</translation>
         </message>
         <message>
-            <source>The party is over.</source>
-            <translation>파티가 끝났습니다.</translation>
+            <source>Latest</source>
+            <translation>최신</translation>
         </message>
         <message>
-            <source>No party with that code.</source>
-            <translation>그 코드의 파티가 없습니다.</translation>
+            <source>Downloads</source>
+            <translation>다운로드</translation>
         </message>
         <message>
-            <source>The host ended the party.</source>
-            <translation>호스트가 파티를 끝냈습니다.</translation>
+            <source>Settings</source>
+            <translation>설정</translation>
         </message>
     </context>
     <context>
-        <name>sc::Translator</name>
+        <name>SeriesMenu</name>
         <message>
-            <source>To translate pages on a computer, add a Google Cloud key in Settings → Reading → Translate (Vision reads the page's text).</source>
-            <translation>컴퓨터에서 페이지를 번역하려면 설정 → 읽기 → 번역에서 Google Cloud 키를 추가하세요(Vision이 페이지 글자를 읽습니다).</translation>
+            <source>Details</source>
+            <translation>상세 정보</translation>
         </message>
         <message>
-            <source>Add a DeepL or Google key, or a model's address, in Settings → Reading → Translate.</source>
-            <translation>설정 → 읽기 → 번역에서 DeepL이나 Google 키, 또는 모델 주소를 추가하세요.</translation>
+            <source>Continue watching</source>
+            <translation>이어서 보기</translation>
         </message>
         <message>
-            <source>Automatic</source>
-            <translation>자동</translation>
+            <source>Continue reading</source>
+            <translation>이어서 읽기</translation>
         </message>
         <message>
-            <source>This phone</source>
-            <translation>이 휴대폰</translation>
+            <source>Add to library</source>
+            <translation>라이브러리에 추가</translation>
         </message>
         <message>
-            <source>On the phone, with Google Play services</source>
-            <translation>휴대폰에서, Google Play 서비스로</translation>
+            <source>Remove from library</source>
+            <translation>라이브러리에서 제거</translation>
         </message>
         <message>
-            <source>Google Cloud Vision</source>
-            <translation>Google Cloud Vision</translation>
+            <source>Remove from history</source>
+            <translation>기록에서 제거</translation>
         </message>
         <message>
-            <source>Your Google Cloud key</source>
-            <translation>내 Google Cloud 키</translation>
+            <source>%1 is in your library</source>
+            <translation>%1이(가) 라이브러리에 있습니다</translation>
         </message>
         <message>
-            <source>On the phone; a model per language</source>
-            <translation>휴대폰에서, 언어마다 모델 하나</translation>
+            <source>Not interested</source>
+            <translation>관심 없음</translation>
+        </message>
+    </context>
+    <context>
+        <name>SeriesNotes</name>
+        <message>
+            <source>Chapter %1</source>
+            <translation>챕터 %1</translation>
         </message>
         <message>
-            <source>Your DeepL key</source>
-            <translation>내 DeepL 키</translation>
+            <source> min ago</source>
+            <translation>분 전</translation>
         </message>
         <message>
-            <source>Google Translate</source>
-            <translation>Google 번역</translation>
+            <source> h ago</source>
+            <translation>시간 전</translation>
         </message>
         <message>
-            <source>A language model</source>
-            <translation>언어 모델</translation>
+            <source> days ago</source>
+            <translation>일 전</translation>
         </message>
         <message>
-            <source>Any OpenAI-compatible service, or one on your computer</source>
-            <translation>OpenAI 호환 서비스 또는 컴퓨터에 있는 서비스</translation>
-        </message>
-        <message>
-            <source>To translate pages on a computer, download a language in Settings → Reading → Translate on this computer, or add a Google Cloud key there.</source>
-            <translation>컴퓨터에서 페이지를 번역하려면 설정 → 읽기 → 이 컴퓨터에서 번역에서 언어를 다운로드하거나 그곳에 Google Cloud 키를 추가하세요.</translation>
-        </message>
-        <message>
-            <source>This computer</source>
-            <translation>이 컴퓨터</translation>
-        </message>
-        <message>
-            <source>Downloaded once; pages never leave the computer</source>
-            <translation>한 번 다운로드. 페이지는 컴퓨터 밖으로 나가지 않습니다</translation>
-        </message>
-        <message>
-            <source>Downloaded once; nothing leaves the computer</source>
-            <translation>한 번 다운로드. 아무것도 컴퓨터 밖으로 나가지 않습니다</translation>
-        </message>
-        <message>
-            <source>Downloaded languages</source>
-            <translation>다운로드한 언어</translation>
-        </message>
-        <message>
-            <source>Downloaded once; pages never leave the device</source>
-            <translation>한 번만 다운로드하며 페이지는 기기 밖으로 나가지 않습니다</translation>
-        </message>
-        <message>
-            <source>Downloaded once; nothing leaves the device</source>
-            <translation>한 번만 다운로드하며 기기 밖으로 아무것도 나가지 않습니다</translation>
+            <source>Remove bookmark</source>
+            <translation>북마크 제거</translation>
         </message>
     </context>
     <context>
@@ -10743,12 +10479,12 @@
             <translation>다 읽었어요: </translation>
         </message>
         <message>
-            <source>Removed from your library</source>
-            <translation>라이브러리에서 제거됨</translation>
-        </message>
-        <message>
             <source>Added to your library</source>
             <translation>라이브러리에 추가됨</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>끔</translation>
         </message>
         <message>
             <source>Remove bookmark</source>
@@ -10919,16 +10655,16 @@
             <translation>오래된 순</translation>
         </message>
         <message>
-            <source>Tap chapters to pick them</source>
-            <translation>챕터를 탭해서 고르세요</translation>
-        </message>
-        <message>
             <source>%1 picked</source>
             <translation>%1개 선택됨</translation>
         </message>
         <message>
             <source>Remove downloads</source>
             <translation>다운로드 삭제</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>확장 프로그램</translation>
         </message>
         <message>
             <source>No chapters available</source>
@@ -10981,6 +10717,10 @@
         <message>
             <source>Hide groups</source>
             <translation>그룹 숨기기</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
         </message>
         <message>
             <source>Show as rows</source>
@@ -11045,10 +10785,6 @@
         <message>
             <source>%1 chapters</source>
             <translation>챕터 %1개</translation>
-        </message>
-        <message>
-            <source>Added to your library. SCANCORE checks it for new chapters.</source>
-            <translation>라이브러리에 추가했어요. SCANCORE가 새 회차를 확인해요.</translation>
         </message>
         <message>
             <source>View</source>
@@ -11142,10 +10878,6 @@
             <translation>내 서버 추가</translation>
         </message>
         <message>
-            <source>Read the comics on your own Komga, Kavita or Suwayomi server. The login stays on this device.</source>
-            <translation>내 Komga, Kavita, Suwayomi 서버의 만화를 읽으세요. 로그인 정보는 이 기기에 남습니다.</translation>
-        </message>
-        <message>
             <source>Name (optional)</source>
             <translation>이름(선택)</translation>
         </message>
@@ -11197,13 +10929,46 @@
             <source>Connected: %1 shows and films found.</source>
             <translation>연결됨: 프로그램과 영화 %1개를 찾았습니다.</translation>
         </message>
+    </context>
+    <context>
+        <name>SettingsChips</name>
         <message>
-            <source>Any OPDS catalogue (Calibre-web, Kavita, Komga, Ubooquity…): paste its OPDS address. Comics open under Comics, EPUB books under Novels. The login stays on this device.</source>
-            <translation>어떤 OPDS 카탈로그든(Calibre-web, Kavita, Komga, Ubooquity…) OPDS 주소를 붙여 넣으세요. 만화는 만화에서, EPUB 책은 소설에서 열립니다. 로그인 정보는 이 기기에만 남습니다.</translation>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+    </context>
+    <context>
+        <name>SettingsDetail</name>
+        <message>
+            <source>Back</source>
+            <translation>뒤로</translation>
+        </message>
+    </context>
+    <context>
+        <name>SettingsJournal</name>
+        <message>
+            <source>Off</source>
+            <translation>끔</translation>
         </message>
         <message>
-            <source>Watch the shows and films on your own Jellyfin server under Anime. Where you stop is kept on the server too, so its other apps carry on from there. The login stays on this device.</source>
-            <translation>내 Jellyfin 서버의 프로그램과 영화를 애니메이션에서 보세요. 멈춘 위치를 서버도 기억해서 다른 앱에서도 거기서부터 이어집니다. 로그인 정보는 이 기기에만 남습니다.</translation>
+            <source>System</source>
+            <translation>시스템</translation>
+        </message>
+        <message>
+            <source>Light</source>
+            <translation>가늘게</translation>
+        </message>
+        <message>
+            <source>Dark</source>
+            <translation>다크</translation>
+        </message>
+        <message>
+            <source>Black</source>
+            <translation>블랙</translation>
+        </message>
+        <message>
+            <source>Custom</source>
+            <translation>사용자 지정</translation>
         </message>
     </context>
     <context>
@@ -11257,10 +11022,6 @@
             <translation>만화 및 소설 리더</translation>
         </message>
         <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
             <source>Playback and skipping</source>
             <translation>재생 및 건너뛰기</translation>
         </message>
@@ -11275,10 +11036,6 @@
         <message>
             <source>Privacy</source>
             <translation>개인정보 보호</translation>
-        </message>
-        <message>
-            <source>Incognito mode and the app lock</source>
-            <translation>시크릿 모드와 앱 잠금</translation>
         </message>
         <message>
             <source>Sources</source>
@@ -11353,6 +11110,14 @@
             <translation> 동작</translation>
         </message>
         <message>
+            <source>You</source>
+            <translation>나</translation>
+        </message>
+        <message>
+            <source>Reading and watching</source>
+            <translation>읽고 보기</translation>
+        </message>
+        <message>
             <source> shortcut changed</source>
             <translation>개 단축키 변경됨</translation>
         </message>
@@ -11413,8 +11178,20 @@
             <translation>앱 잠금 없음</translation>
         </message>
         <message>
-            <source>Checks for new chapters every </source>
-            <translation>새 챕터 확인 주기: </translation>
+            <source>Sync now</source>
+            <translation>지금 동기화</translation>
+        </message>
+        <message>
+            <source>extensions</source>
+            <translation>확장 프로그램</translation>
+        </message>
+        <message>
+            <source> of </source>
+            <translation> / </translation>
+        </message>
+        <message>
+            <source>Measuring…</source>
+            <translation>측정 중…</translation>
         </message>
         <message>
             <source> hours</source>
@@ -11437,6 +11214,10 @@
             <translation>개 연결됨</translation>
         </message>
         <message>
+            <source>day</source>
+            <translation>일</translation>
+        </message>
+        <message>
             <source>Tracking and imports</source>
             <translation>트래킹 및 가져오기</translation>
         </message>
@@ -11453,6 +11234,26 @@
             <translation>버전 </translation>
         </message>
         <message>
+            <source>Incognito</source>
+            <translation>시크릿</translation>
+        </message>
+        <message>
+            <source>Reduce motion</source>
+            <translation>동작 줄이기</translation>
+        </message>
+        <message>
+            <source>Cache cleared</source>
+            <translation>캐시를 비웠습니다</translation>
+        </message>
+        <message>
+            <source>Undo</source>
+            <translation>실행 취소</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>아직 없음</translation>
+        </message>
+        <message>
             <source>Settings</source>
             <translation>설정</translation>
         </message>
@@ -11461,28 +11262,12 @@
             <translation>이 컴퓨터에 저장됨</translation>
         </message>
         <message>
-            <source>Find a setting</source>
-            <translation>설정 찾기</translation>
-        </message>
-        <message>
-            <source>Nothing matches</source>
-            <translation>일치하는 항목이 없습니다</translation>
-        </message>
-        <message>
-            <source>Stored on this device</source>
-            <translation>이 기기에 저장됨</translation>
-        </message>
-        <message>
             <source>Syncing with WebDAV</source>
             <translation>WebDAV로 동기화 중</translation>
         </message>
         <message>
             <source>Syncing with a folder</source>
             <translation>폴더로 동기화 중</translation>
-        </message>
-        <message>
-            <source>Set up sync</source>
-            <translation>동기화 설정</translation>
         </message>
         <message>
             <source>Syncing…</source>
@@ -11497,20 +11282,12 @@
             <translation> 계정</translation>
         </message>
         <message>
-            <source>SCANCORE </source>
-            <translation>SCANCORE </translation>
-        </message>
-        <message>
-            <source> · Medium Dev</source>
-            <translation> · Medium Dev</translation>
-        </message>
-        <message>
-            <source>Metro</source>
-            <translation>Metro</translation>
-        </message>
-        <message>
             <source>Retro</source>
             <translation>Retro</translation>
+        </message>
+        <message>
+            <source>Font</source>
+            <translation>글꼴</translation>
         </message>
         <message>
             <source>Sign in or create an account</source>
@@ -11527,6 +11304,27 @@
         <message>
             <source>Profile, privacy and security</source>
             <translation>프로필, 개인정보 및 보안</translation>
+        </message>
+    </context>
+    <context>
+        <name>SettingsPreview</name>
+        <message>
+            <source>Skip intro</source>
+            <translation>소개 건너뛰기</translation>
+        </message>
+    </context>
+    <context>
+        <name>SettingsSearch</name>
+        <message>
+            <source>Nothing matches</source>
+            <translation>일치하는 항목이 없습니다</translation>
+        </message>
+    </context>
+    <context>
+        <name>SheetDialog</name>
+        <message>
+            <source>Close</source>
+            <translation>닫기</translation>
         </message>
     </context>
     <context>
@@ -11557,6 +11355,127 @@
         </message>
     </context>
     <context>
+        <name>ShowDetails</name>
+        <message>
+            <source>Movie</source>
+            <translation>영화</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1분</translation>
+        </message>
+        <message>
+            <source>Watch from</source>
+            <translation>시청 출처</translation>
+        </message>
+        <message>
+            <source>Seasons</source>
+            <translation>시즌</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>시즌 %1</translation>
+        </message>
+        <message>
+            <source>1 episode</source>
+            <translation>1화</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1화</translation>
+        </message>
+        <message>
+            <source>Episodes</source>
+            <translation>에피소드</translation>
+        </message>
+    </context>
+    <context>
+        <name>ShowSpotlight</name>
+        <message>
+            <source>Watch</source>
+            <translation>보기</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>자세히</translation>
+        </message>
+    </context>
+    <context>
+        <name>ShowsPage</name>
+        <message>
+            <source>Shows</source>
+            <translation>영상 작품</translation>
+        </message>
+        <message>
+            <source>Schedule</source>
+            <translation>편성표</translation>
+        </message>
+        <message>
+            <source>Trending anime</source>
+            <translation>트렌딩 애니메이션</translation>
+        </message>
+        <message>
+            <source>This season</source>
+            <translation>이번 시즌</translation>
+        </message>
+        <message>
+            <source>All-time popular</source>
+            <translation>역대 인기</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>인기</translation>
+        </message>
+        <message>
+            <source>Top rated</source>
+            <translation>최고 평점</translation>
+        </message>
+        <message>
+            <source>Trending now</source>
+            <translation>지금 트렌딩</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>영화</translation>
+        </message>
+        <message>
+            <source>Series</source>
+            <translation>시리즈</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>Movies</source>
+            <translation>영화</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>애니메이션</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>소스</translation>
+        </message>
+        <message>
+            <source>Video section</source>
+            <translation>동영상 섹션</translation>
+        </message>
+        <message>
+            <source>Specials</source>
+            <translation>특별편</translation>
+        </message>
+        <message>
+            <source>All seasons</source>
+            <translation>모든 시즌</translation>
+        </message>
+    </context>
+    <context>
         <name>Sidebar</name>
         <message>
             <source>Home</source>
@@ -11569,10 +11488,6 @@
         <message>
             <source>Novels</source>
             <translation>소설</translation>
-        </message>
-        <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
         </message>
         <message>
             <source>Library</source>
@@ -11628,6 +11543,10 @@
         <message>
             <source>Close</source>
             <translation>닫기</translation>
+        </message>
+        <message>
+            <source>Back</source>
+            <translation>뒤로</translation>
         </message>
         <message>
             <source>Browser check for </source>
@@ -11690,6 +11609,77 @@
         </message>
     </context>
     <context>
+        <name>SoundCloudHub</name>
+        <message>
+            <source>Copy link</source>
+            <translation>링크 복사</translation>
+        </message>
+        <message>
+            <source>Move up</source>
+            <translation>위로 이동</translation>
+        </message>
+        <message>
+            <source>Move down</source>
+            <translation>아래로 이동</translation>
+        </message>
+        <message>
+            <source>Back</source>
+            <translation>뒤로</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>계정</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>라이브러리</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>장르</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>로그아웃</translation>
+        </message>
+        <message>
+            <source>Connect</source>
+            <translation>연결</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>취소</translation>
+        </message>
+        <message>
+            <source>Sleep timer</source>
+            <translation>취침 타이머</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>끔</translation>
+        </message>
+        <message>
+            <source>Loading…</source>
+            <translation>불러오는 중…</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>재생</translation>
+        </message>
+        <message>
+            <source>Play all</source>
+            <translation>모두 재생</translation>
+        </message>
+        <message>
+            <source>Share</source>
+            <translation>공유</translation>
+        </message>
+        <message>
+            <source>Recent searches</source>
+            <translation>최근 검색</translation>
+        </message>
+    </context>
+    <context>
         <name>SourceChips</name>
         <message>
             <source>All sources</source>
@@ -11703,8 +11693,12 @@
             <translation>소스 설정</translation>
         </message>
         <message>
-            <source>Open site</source>
-            <translation>사이트 열기</translation>
+            <source>Unpin</source>
+            <translation>고정 해제</translation>
+        </message>
+        <message>
+            <source>Open in browser</source>
+            <translation>브라우저에서 열기</translation>
         </message>
         <message>
             <source>Popular</source>
@@ -11735,12 +11729,98 @@
             <translation>다른 단어나 더 적은 필터로 시도해 보세요.</translation>
         </message>
         <message>
-            <source>The source listed nothing.</source>
-            <translation>소스에 목록이 없습니다.</translation>
-        </message>
-        <message>
             <source>Try again</source>
             <translation>다시 시도</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourcePickSheet</name>
+        <message>
+            <source>Pinned</source>
+            <translation>고정됨</translation>
+        </message>
+        <message>
+            <source>Other</source>
+            <translation>기타</translation>
+        </message>
+        <message>
+            <source>Sources to search</source>
+            <translation>검색할 소스</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>닫기</translation>
+        </message>
+        <message>
+            <source>Find a source</source>
+            <translation>소스 찾기</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>없음</translation>
+        </message>
+        <message>
+            <source>No source matches.</source>
+            <translation>일치하는 소스가 없습니다.</translation>
+        </message>
+        <message>
+            <source>No sources are on yet. Add some under Extensions.</source>
+            <translation>켜진 소스가 아직 없습니다. 확장 프로그램에서 추가하세요.</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>취소</translation>
+        </message>
+        <message>
+            <source>Search 1 source</source>
+            <translation>소스 1개에서 검색</translation>
+        </message>
+        <message>
+            <source>Search %1 sources</source>
+            <translation>소스 %1개에서 검색</translation>
+        </message>
+        <message>
+            <source>Pick a source</source>
+            <translation>소스를 선택하세요</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceResults</name>
+        <message>
+            <source>1 source</source>
+            <translation>소스 1개</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>소스 %1개</translation>
+        </message>
+        <message>
+            <source>(%1 searching)</source>
+            <translation>(%1개 검색 중)</translation>
+        </message>
+        <message>
+            <source>A row per source</source>
+            <translation>소스마다 한 줄</translation>
+        </message>
+        <message>
+            <source>All in one grid</source>
+            <translation>하나의 그리드에 모두</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+        <message>
+            <source>unavailable</source>
+            <translation>사용할 수 없음</translation>
+        </message>
+        <message>
+            <source>Pass the site's browser check</source>
+            <translation>사이트의 브라우저 확인 통과하기</translation>
         </message>
     </context>
     <context>
@@ -11759,6 +11839,25 @@
         </message>
     </context>
     <context>
+        <name>SourceShelves</name>
+        <message>
+            <source>Show more</source>
+            <translation>더 보기</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>인기</translation>
+        </message>
+        <message>
+            <source>Latest chapters</source>
+            <translation>최신 챕터</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>새로 고침</translation>
+        </message>
+    </context>
+    <context>
         <name>SourcesSettings</name>
         <message>
             <source>Sources</source>
@@ -11767,26 +11866,6 @@
         <message>
             <source>The sites SCANCORE reads from</source>
             <translation>SCANCORE가 읽어 오는 사이트</translation>
-        </message>
-        <message>
-            <source>Sources updated to version </source>
-            <translation>소스가 업데이트됨: 버전 </translation>
-        </message>
-        <message>
-            <source>Sources are up to date</source>
-            <translation>소스가 최신 상태입니다</translation>
-        </message>
-        <message>
-            <source>Move %1</source>
-            <translation>%1개 옮기기</translation>
-        </message>
-        <message>
-            <source>Pass a browser check for this site</source>
-            <translation>이 사이트의 브라우저 확인 통과하기</translation>
-        </message>
-        <message>
-            <source>Open site</source>
-            <translation>사이트 열기</translation>
         </message>
         <message>
             <source>Extensions</source>
@@ -11813,10 +11892,6 @@
             <translation>저장소 추가</translation>
         </message>
         <message>
-            <source>Paste a repository link, or open one from a repository&apos;s page with SCANCORE.</source>
-            <translation>저장소 링크를 붙여 넣거나 저장소 페이지에서 SCANCORE로 여세요.</translation>
-        </message>
-        <message>
             <source>Add</source>
             <translation>추가</translation>
         </message>
@@ -11825,20 +11900,8 @@
             <translation>확장 프로그램 자동 업데이트</translation>
         </message>
         <message>
-            <source>Installs updates signed by keys you already trust when SCANCORE checks its repositories.</source>
-            <translation>SCANCORE가 저장소를 확인할 때 이미 신뢰하는 키로 서명된 업데이트를 설치합니다.</translation>
-        </message>
-        <message>
             <source>On this device</source>
             <translation>이 기기</translation>
-        </message>
-        <message>
-            <source>Each folder or file in these folders is a series: folders of images, CBZ, CBR, 7z and PDF files for comics, and EPUB books for novels. </source>
-            <translation>이 폴더들 안의 각 폴더나 파일이 하나의 작품입니다: 만화는 이미지 폴더, CBZ, CBR, 7z, PDF 파일, 소설은 EPUB 책. </translation>
-        </message>
-        <message>
-            <source>Comics and Novels list them under On this device. CBR and 7z files need 7-Zip, unrar or bsdtar installed.</source>
-            <translation>만화와 소설 페이지의 이 기기 항목에 표시됩니다. CBR과 7z 파일에는 7-Zip, unrar 또는 bsdtar가 필요합니다.</translation>
         </message>
         <message>
             <source>Stop listing this folder</source>
@@ -11853,10 +11916,6 @@
             <translation>폴더 추가</translation>
         </message>
         <message>
-            <source>Nothing is copied: SCANCORE reads the files where they are.</source>
-            <translation>아무것도 복사하지 않습니다: SCANCORE는 파일을 있는 자리에서 읽습니다.</translation>
-        </message>
-        <message>
             <source>Add folder</source>
             <translation>폴더 추가</translation>
         </message>
@@ -11865,52 +11924,12 @@
             <translation>파일 열기</translation>
         </message>
         <message>
-            <source>Comics and books (*.cbz *.zip *.cbr *.rar *.cb7 *.7z *.pdf *.epub)</source>
-            <translation>만화와 책 (*.cbz *.zip *.cbr *.rar *.cb7 *.7z *.pdf *.epub)</translation>
-        </message>
-        <message>
             <source>All files (*)</source>
             <translation>모든 파일 (*)</translation>
         </message>
         <message>
-            <source>Source list</source>
-            <translation>소스 목록</translation>
-        </message>
-        <message>
-            <source>Site addresses and availability come from the SCANCORE repository, so a moved or broken site can be fixed without a new release.</source>
-            <translation>사이트 주소와 사용 가능 여부는 SCANCORE 저장소에서 오므로, 옮겨지거나 고장 난 사이트를 새 릴리스 없이 고칠 수 있습니다.</translation>
-        </message>
-        <message>
-            <source>Version </source>
-            <translation>버전 </translation>
-        </message>
-        <message>
-            <source> comic and </source>
-            <translation>개 만화와 </translation>
-        </message>
-        <message>
-            <source> novel sources built in.</source>
-            <translation>개 소설 소스가 내장되어 있습니다.</translation>
-        </message>
-        <message>
-            <source>Check now</source>
-            <translation>지금 확인</translation>
-        </message>
-        <message>
-            <source>Source languages</source>
-            <translation>소스 언어</translation>
-        </message>
-        <message>
-            <source>Built-in sources in these languages are on. Series you already read keep opening whatever you choose.</source>
-            <translation>이 언어의 내장 소스가 켜집니다. 이미 읽은 작품은 무엇을 고르든 계속 열립니다.</translation>
-        </message>
-        <message>
             <source>Languages for “All sources”</source>
             <translation>“모든 소스”의 언어</translation>
-        </message>
-        <message>
-            <source>Which comic sources “All sources” searches and finds series on. Each source can still be picked on its own.</source>
-            <translation>“모든 소스”가 검색하고 작품을 찾는 만화 소스. 각 소스는 따로 고를 수도 있습니다.</translation>
         </message>
         <message>
             <source>All languages</source>
@@ -11921,20 +11940,8 @@
             <translation>성인 소스 보기</translation>
         </message>
         <message>
-            <source>Lists sources marked 18+ in the comic source picker.</source>
-            <translation>만화 소스 선택기에 18+ 표시된 소스를 보여 줍니다.</translation>
-        </message>
-        <message>
             <source>Extensions runtime</source>
             <translation>확장 프로그램 런타임</translation>
-        </message>
-        <message>
-            <source>Installed. Extensions from the repositories you add run in it.</source>
-            <translation>설치됨. 추가한 저장소의 확장 프로그램이 여기서 실행됩니다.</translation>
-        </message>
-        <message>
-            <source>About 100 MB. Needed to run extensions on this computer; SCANCORE downloads it into the app data folder.</source>
-            <translation>약 100MB. 이 컴퓨터에서 확장 프로그램을 실행하는 데 필요하며, SCANCORE가 앱 데이터 폴더에 다운로드합니다.</translation>
         </message>
         <message>
             <source>Install</source>
@@ -11949,44 +11956,8 @@
             <translation>제거</translation>
         </message>
         <message>
-            <source>Extended novel sources</source>
-            <translation>확장 소설 소스</translation>
-        </message>
-        <message>
-            <source>Not available in this build</source>
-            <translation>이 빌드에서는 사용할 수 없습니다</translation>
-        </message>
-        <message>
-            <source> more novel sites installed</source>
-            <translation>개 소설 사이트 추가 설치됨</translation>
-        </message>
-        <message>
-            <source>About 260 more novel sites</source>
-            <translation>소설 사이트 약 260개 추가</translation>
-        </message>
-        <message>
-            <source>The downloadable Python novel-source pack is turned off in this build.</source>
-            <translation>다운로드형 Python 소설 소스 팩이 이 빌드에서 꺼져 있습니다.</translation>
-        </message>
-        <message>
-            <source>Uses lightnovel-crawler. Downloads a private copy of Python and the crawler (about 400 MB) into the app data folder.</source>
-            <translation>lightnovel-crawler를 사용합니다. Python과 크롤러의 개인 사본(약 400MB)을 앱 데이터 폴더에 다운로드합니다.</translation>
-        </message>
-        <message>
-            <source> Last attempt: </source>
-            <translation> 마지막 시도: </translation>
-        </message>
-        <message>
-            <source>Extended novel sources installed</source>
-            <translation>확장 소설 소스 설치됨</translation>
-        </message>
-        <message>
             <source>No longer available</source>
             <translation>더 이상 사용할 수 없음</translation>
-        </message>
-        <message>
-            <source>Your progress on these series is kept. Move them to a source you have to read new chapters.</source>
-            <translation>이 시리즈들의 진행 상황은 남아 있습니다. 새 챕터를 읽으려면 가지고 있는 소스로 옮기세요.</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -11995,6 +11966,10 @@
         <message>
             <source>Novels</source>
             <translation>소설</translation>
+        </message>
+        <message>
+            <source>Installed</source>
+            <translation>설치됨</translation>
         </message>
         <message>
             <source>1 series</source>
@@ -12009,32 +11984,8 @@
             <translation>옮기기</translation>
         </message>
         <message>
-            <source>Find a source</source>
-            <translation>소스 찾기</translation>
-        </message>
-        <message>
-            <source>Show fewer</source>
-            <translation>간단히 보기</translation>
-        </message>
-        <message>
-            <source>Show all %1 comic sources</source>
-            <translation>만화 소스 %1개 모두 보기</translation>
-        </message>
-        <message>
-            <source>Show all %1 novel sources</source>
-            <translation>소설 소스 %1개 모두 보기</translation>
-        </message>
-        <message>
-            <source>No built-in source matches. Extension sources are on the Extensions page.</source>
-            <translation>일치하는 내장 소스가 없습니다. 확장 프로그램의 소스는 확장 프로그램 페이지에 있습니다.</translation>
-        </message>
-        <message>
             <source>Extension log</source>
             <translation>확장 프로그램 로그</translation>
-        </message>
-        <message>
-            <source>What the extensions reported since they last started, errors included. Attach it to a bug report.</source>
-            <translation>확장 프로그램이 마지막으로 시작된 뒤 보고한 내용이에요(오류 포함). 버그 신고에 첨부하세요.</translation>
         </message>
         <message>
             <source>Open</source>
@@ -12043,10 +11994,6 @@
         <message>
             <source>Your servers</source>
             <translation>내 서버</translation>
-        </message>
-        <message>
-            <source>Komga, Kavita and Suwayomi servers you run: their comics are a source like the others, searched with them and saved to the library.</source>
-            <translation>직접 운영하는 Komga, Kavita, Suwayomi 서버: 그 만화들은 다른 소스처럼 함께 검색되고 라이브러리에 저장됩니다.</translation>
         </message>
         <message>
             <source>Change</source>
@@ -12065,36 +12012,12 @@
             <translation>진단</translation>
         </message>
         <message>
-            <source>Whether the extensions runtime answers, a quick test of a source, and the sites each extension contacted.</source>
-            <translation>확장 프로그램 런타임 응답 여부, 소스 빠른 테스트, 각 확장 프로그램이 접속한 사이트.</translation>
-        </message>
-        <message>
-            <source>Komga, Kavita and Suwayomi servers you run, and OPDS catalogues: their comics and books are a source like the others, searched with them and saved to the library. A Jellyfin server's shows and films play under Anime.</source>
-            <translation>직접 운영하는 Komga, Kavita, Suwayomi 서버와 OPDS 카탈로그: 그 만화와 책은 다른 소스처럼 함께 검색되고 서재에 저장됩니다. Jellyfin 서버의 프로그램과 영화는 애니메이션에서 재생됩니다.</translation>
-        </message>
-        <message>
-            <source>Each folder or file in these folders is a series: folders of images, CBZ, CBR, 7z and PDF files for comics, and EPUB, FB2 and MOBI books for novels. </source>
-            <translation>이 폴더 안의 각 폴더나 파일이 하나의 시리즈입니다: 만화는 이미지 폴더, CBZ, CBR, 7z, PDF 파일, 소설은 EPUB, FB2, MOBI 책입니다. </translation>
-        </message>
-        <message>
             <source>Comics and books (*.cbz *.zip *.cbr *.rar *.cb7 *.7z *.pdf *.epub *.fb2 *.mobi *.azw3)</source>
             <translation>만화와 책 (*.cbz *.zip *.cbr *.rar *.cb7 *.7z *.pdf *.epub *.fb2 *.mobi *.azw3)</translation>
         </message>
         <message>
-            <source>Pin: it comes first</source>
-            <translation>고정: 맨 앞에 표시</translation>
-        </message>
-        <message>
-            <source>Unpin</source>
-            <translation>고정 해제</translation>
-        </message>
-        <message>
             <source>Search</source>
             <translation>검색</translation>
-        </message>
-        <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
         </message>
         <message>
             <source>Global</source>
@@ -12115,22 +12038,6 @@
         <message>
             <source>All in one grid</source>
             <translation>하나의 그리드에 모두</translation>
-        </message>
-        <message>
-            <source>Extensions come from repositories you add. SCANCORE has none of its own.</source>
-            <translation>확장 프로그램은 추가한 저장소에서 받습니다. SCANCORE 자체 저장소는 없습니다.</translation>
-        </message>
-        <message>
-            <source>Pick them from “More sources” on the Novels page; pasted book links from any of them open directly.</source>
-            <translation>소설 페이지의 “다른 소스”에서 고르세요. 그중 어디든 책 링크를 붙여 넣으면 바로 열립니다.</translation>
-        </message>
-        <message>
-            <source>Downloads a private copy of Python and a crawler (about 400 MB) into the app data folder.</source>
-            <translation>Python 전용 사본과 크롤러(약 400MB)를 앱 데이터 폴더에 다운로드합니다.</translation>
-        </message>
-        <message>
-            <source>Choose a storage or downloads folder to read chapters offline without copying them.</source>
-            <translation>저장 폴더나 다운로드 폴더를 선택하면 복사하지 않고 오프라인에서 볼 수 있습니다.</translation>
         </message>
         <message>
             <source>Linked folder</source>
@@ -12198,16 +12105,24 @@
             <translation>캐시, 다운로드, 백업</translation>
         </message>
         <message>
+            <source>Reset</source>
+            <translation>초기화</translation>
+        </message>
+        <message>
+            <source>Choose</source>
+            <translation>선택</translation>
+        </message>
+        <message>
+            <source>Format</source>
+            <translation>형식</translation>
+        </message>
+        <message>
             <source>On this device</source>
             <translation>이 기기</translation>
         </message>
         <message>
             <source>Image cache</source>
             <translation>이미지 캐시</translation>
-        </message>
-        <message>
-            <source>Covers and pages you have viewed, kept so they load instantly next time. The oldest are removed first when it is full.</source>
-            <translation>본 표지와 페이지를 보관해 다음에 바로 열리게 합니다. 가득 차면 오래된 것부터 지웁니다.</translation>
         </message>
         <message>
             <source>256 MB</source>
@@ -12258,20 +12173,16 @@
             <translation>앱 데이터</translation>
         </message>
         <message>
+            <source>Save</source>
+            <translation>저장</translation>
+        </message>
+        <message>
             <source>Backup</source>
             <translation>백업</translation>
         </message>
         <message>
-            <source>Restoring replaces what is on this device when SCANCORE next starts.</source>
-            <translation>복원하면 SCANCORE를 다음에 시작할 때 이 기기의 내용이 바뀝니다.</translation>
-        </message>
-        <message>
             <source>Back up everything</source>
             <translation>모두 백업</translation>
-        </message>
-        <message>
-            <source>Your library, history, reading positions and settings in one file.</source>
-            <translation>라이브러리, 기록, 읽던 위치, 설정을 파일 하나에.</translation>
         </message>
         <message>
             <source>Export</source>
@@ -12280,6 +12191,10 @@
         <message>
             <source>Restore</source>
             <translation>복원</translation>
+        </message>
+        <message>
+            <source>Merge</source>
+            <translation>합치기</translation>
         </message>
         <message>
             <source>SCANCORE backup (*.scancore)</source>
@@ -12292,10 +12207,6 @@
         <message>
             <source>All files (*)</source>
             <translation>모든 파일 (*)</translation>
-        </message>
-        <message>
-            <source>Covers and pages you have viewed, kept so they load instantly next time. The oldest are removed first when it is full. Covers of your library and of what you read lately are kept apart and stay.</source>
-            <translation>본 표지와 페이지를 저장해 다음에 바로 불러와요. 가득 차면 오래된 것부터 지워요. 라이브러리와 최근 읽은 작품의 표지는 따로 보관되어 남아요.</translation>
         </message>
     </context>
     <context>
@@ -12380,10 +12291,6 @@
             <translation>다른 형태의 이야기</translation>
         </message>
         <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
             <source>Manhwa</source>
             <translation>한국 만화</translation>
         </message>
@@ -12460,10 +12367,6 @@
             <translation>어디서 끝나는지 제안하려면 로그인하세요</translation>
         </message>
         <message>
-            <source>Nobody has said yet where the story goes on after this. Know it? Suggest the chapter.</source>
-            <translation>이 다음에 이야기가 어디서 이어지는지 아직 아무도 알려 주지 않았습니다. 아시나요? 챕터를 제안해 주세요.</translation>
-        </message>
-        <message>
             <source>%1 continues from %2</source>
             <translation>%1은(는) %2부터 이어집니다</translation>
         </message>
@@ -12511,16 +12414,8 @@
             <translation>소설</translation>
         </message>
         <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
             <source>Library</source>
             <translation>라이브러리</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>더보기</translation>
         </message>
         <message>
             <source>Search</source>
@@ -12545,6 +12440,42 @@
         <message>
             <source>Settings</source>
             <translation>설정</translation>
+        </message>
+        <message>
+            <source>Recent</source>
+            <translation>최근</translation>
+        </message>
+        <message>
+            <source>Now playing: %1</source>
+            <translation>재생 중: %1</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>재생</translation>
+        </message>
+        <message>
+            <source>Pause</source>
+            <translation>일시 정지</translation>
+        </message>
+        <message>
+            <source>Next</source>
+            <translation>다음</translation>
+        </message>
+        <message>
+            <source>Close player</source>
+            <translation>플레이어 닫기</translation>
+        </message>
+        <message>
+            <source>Stop</source>
+            <translation>중지</translation>
+        </message>
+        <message>
+            <source>Previous</source>
+            <translation>이전</translation>
+        </message>
+        <message>
+            <source>Search everything</source>
+            <translation>전체 검색</translation>
         </message>
         <message>
             <source>Music</source>
@@ -12669,10 +12600,6 @@
             <translation>강조색</translation>
         </message>
         <message>
-            <source>Mono matches the scancore.onl website. Custom takes any colour.</source>
-            <translation>모노는 scancore.onl 웹사이트와 같습니다. 사용자 지정은 어떤 색이든 됩니다.</translation>
-        </message>
-        <message>
             <source>Custom theme</source>
             <translation>사용자 테마</translation>
         </message>
@@ -12695,10 +12622,6 @@
         <message>
             <source>Panels</source>
             <translation>패널</translation>
-        </message>
-        <message>
-            <source>How solid the sidebar and cards are over a background picture or a see-through window.</source>
-            <translation>배경 사진이나 투명한 창 위에서 사이드바와 카드가 얼마나 불투명한지.</translation>
         </message>
         <message>
             <source>Window transparency</source>
@@ -12727,10 +12650,6 @@
         <message>
             <source>Background</source>
             <translation>백그라운드</translation>
-        </message>
-        <message>
-            <source>PNG, JPEG, GIF or WebP, up to 40 MB. SCANCORE keeps its own copy. Animated backgrounds pause while a reader or the player is open.</source>
-            <translation>PNG, JPEG, GIF, WebP, 최대 40MB. SCANCORE가 자체 사본을 보관합니다. 리더나 플레이어가 열려 있으면 움직이는 배경은 멈춥니다.</translation>
         </message>
         <message>
             <source>Background picture</source>
@@ -12781,10 +12700,6 @@
             <translation>어둡게</translation>
         </message>
         <message>
-            <source>Darkens (or lightens) the picture towards the window colour, for readable text.</source>
-            <translation>글자가 잘 읽히도록 사진을 창 색 쪽으로 어둡게(또는 밝게) 합니다.</translation>
-        </message>
-        <message>
             <source>Blur</source>
             <translation>흐림</translation>
         </message>
@@ -12813,14 +12728,6 @@
             <translation>공유</translation>
         </message>
         <message>
-            <source>A .sct file holds the colours, transparency and background picture in one file that works on every system.</source>
-            <translation>.sct 파일에는 색, 투명도, 배경 사진이 하나로 담겨 어느 시스템에서나 작동합니다.</translation>
-        </message>
-        <message>
-            <source> You can also drop one on the window.</source>
-            <translation> 창에 끌어다 놓아도 됩니다.</translation>
-        </message>
-        <message>
             <source>Name</source>
             <translation>이름</translation>
         </message>
@@ -12831,10 +12738,6 @@
         <message>
             <source>Theme file</source>
             <translation>테마 파일</translation>
-        </message>
-        <message>
-            <source>Save your whole look (colours, background, layout, arranged pages and reader colours) to share, or use a theme someone shared.</source>
-            <translation>색상, 배경, 레이아웃, 배치한 페이지, 리더 색상까지 모든 모양을 저장해 공유하거나, 다른 사람이 공유한 테마를 사용하세요.</translation>
         </message>
         <message>
             <source>Export…</source>
@@ -12865,14 +12768,6 @@
             <translation>저장됨 </translation>
         </message>
         <message>
-            <source>Metro colours</source>
-            <translation>Metro 색상</translation>
-        </message>
-        <message>
-            <source>The accent colours of Windows Phone, or any colour from the wheel. Tiles, the hub title and switches take it.</source>
-            <translation>Windows Phone의 강조색 또는 색상환의 아무 색. 타일, 허브 제목, 스위치에 쓰입니다.</translation>
-        </message>
-        <message>
             <source>Custom colour</source>
             <translation>사용자 지정 색</translation>
         </message>
@@ -12884,25 +12779,9 @@
             <source>Retro colours</source>
             <translation>Retro 색상</translation>
         </message>
-        <message>
-            <source>Glass</source>
-            <translation>글래스</translation>
-        </message>
-        <message>
-            <source>Glass menus and sheets</source>
-            <translation>글래스 메뉴와 시트</translation>
-        </message>
-        <message>
-            <source>Menus, sheets and dialogs show what is behind them, blurred.</source>
-            <translation>메뉴, 시트, 대화 상자가 뒤에 있는 것을 흐리게 보여 줍니다.</translation>
-        </message>
     </context>
     <context>
         <name>TrackerConnect</name>
-        <message>
-            <source>Comick</source>
-            <translation>Comick</translation>
-        </message>
         <message>
             <source>Connected as </source>
             <translation>연결됨: </translation>
@@ -12984,6 +12863,10 @@
             <translation>로그인하는 중…</translation>
         </message>
         <message>
+            <source>Done</source>
+            <translation>완료</translation>
+        </message>
+        <message>
             <source>Email</source>
             <translation>이메일</translation>
         </message>
@@ -13014,10 +12897,6 @@
     <context>
         <name>TrackingDialog</name>
         <message>
-            <source>Comick</source>
-            <translation>Comick</translation>
-        </message>
-        <message>
             <source>Find it on </source>
             <translation>찾기: </translation>
         </message>
@@ -13034,20 +12913,12 @@
             <translation>닫기</translation>
         </message>
         <message>
-            <source>Connect AniList, MyAnimeList or Comick in Settings → Connections to keep your lists there up to date.</source>
-            <translation>설정 → 연결에서 AniList, MyAnimeList, Comick을 연결하면 그곳의 목록을 최신으로 유지합니다.</translation>
-        </message>
-        <message>
             <source>Open Connections</source>
             <translation>연결 열기</translation>
         </message>
         <message>
             <source>Entry </source>
             <translation>항목 </translation>
-        </message>
-        <message>
-            <source> · from this anime</source>
-            <translation> · 이 애니메이션</translation>
         </message>
         <message>
             <source>Not found by its title; pick the entry</source>
@@ -13097,16 +12968,2361 @@
             <source> chapters</source>
             <translation> 챕터</translation>
         </message>
-        <message>
-            <source>Connect a tracker such as AniList, MyAnimeList or Kitsu in Settings → Connections to keep your lists there up to date.</source>
-            <translation>설정 → 연결에서 AniList, MyAnimeList, Kitsu 같은 트래커를 연결하면 그곳의 목록도 최신으로 유지됩니다.</translation>
-        </message>
     </context>
     <context>
         <name>TranslationLayer</name>
         <message>
             <source>Translating…</source>
             <translation>번역 중…</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvAbout</name>
+        <message>
+            <source>About</source>
+            <translation>정보</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvAboutPage</name>
+        <message>
+            <source>Checking for updates…</source>
+            <translation>업데이트 확인 중…</translation>
+        </message>
+        <message>
+            <source>You have the latest version.</source>
+            <translation>최신 버전을 사용하고 있습니다.</translation>
+        </message>
+        <message>
+            <source>Version </source>
+            <translation>버전 </translation>
+        </message>
+        <message>
+            <source> is available.</source>
+            <translation> 사용 가능</translation>
+        </message>
+        <message>
+            <source>Downloading </source>
+            <translation>다운로드 중 </translation>
+        </message>
+        <message>
+            <source> is ready to install.</source>
+            <translation> 설치 준비 완료</translation>
+        </message>
+        <message>
+            <source>Update</source>
+            <translation>업데이트</translation>
+        </message>
+        <message>
+            <source>Check now</source>
+            <translation>지금 확인</translation>
+        </message>
+        <message>
+            <source>Check for app updates</source>
+            <translation>앱 업데이트 확인</translation>
+        </message>
+        <message>
+            <source>Install updates automatically</source>
+            <translation>업데이트 자동 설치</translation>
+        </message>
+        <message>
+            <source>Help and community</source>
+            <translation>도움말 및 커뮤니티</translation>
+        </message>
+        <message>
+            <source>Discord</source>
+            <translation>Discord</translation>
+        </message>
+        <message>
+            <source>Report a problem</source>
+            <translation>문제 신고</translation>
+        </message>
+        <message>
+            <source>Crash reports and diagnostics</source>
+            <translation>충돌 보고서와 진단 정보</translation>
+        </message>
+        <message>
+            <source>Welcome tour</source>
+            <translation>둘러보기</translation>
+        </message>
+        <message>
+            <source>Licences</source>
+            <translation>라이선스</translation>
+        </message>
+        <message>
+            <source>Diagnostics</source>
+            <translation>진단</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvAccountPage</name>
+        <message>
+            <source>Everyone</source>
+            <translation>모두</translation>
+        </message>
+        <message>
+            <source>Signed in</source>
+            <translation>로그인됨</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>친구</translation>
+        </message>
+        <message>
+            <source>Only me</source>
+            <translation>나만</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>아무도 없음</translation>
+        </message>
+        <message>
+            <source>Create account</source>
+            <translation>계정 만들기</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>프로필 편집</translation>
+        </message>
+        <message>
+            <source>Profile</source>
+            <translation>프로필</translation>
+        </message>
+        <message>
+            <source>Activity</source>
+            <translation>활동</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>라이브러리</translation>
+        </message>
+        <message>
+            <source>Blocked people</source>
+            <translation>차단한 사용자</translation>
+        </message>
+        <message>
+            <source>Email</source>
+            <translation>이메일</translation>
+        </message>
+        <message>
+            <source>Change password</source>
+            <translation>비밀번호 변경</translation>
+        </message>
+        <message>
+            <source>Google</source>
+            <translation>Google</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>연결 해제</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>저장됨</translation>
+        </message>
+        <message>
+            <source>Keep</source>
+            <translation>이것 유지</translation>
+        </message>
+        <message>
+            <source>Signed-in devices</source>
+            <translation>로그인한 기기</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Free</source>
+            <translation>무료</translation>
+        </message>
+        <message>
+            <source>Sign out</source>
+            <translation>로그아웃</translation>
+        </message>
+        <message>
+            <source>Delete account</source>
+            <translation>계정 삭제</translation>
+        </message>
+        <message>
+            <source>Some changes have not reached your account</source>
+            <translation>계정에 반영되지 않은 변경 사항이 있습니다</translation>
+        </message>
+        <message>
+            <source>Signing out now removes them from this device too.</source>
+            <translation>지금 로그아웃하면 이 기기에서도 지워집니다.</translation>
+        </message>
+        <message>
+            <source>Sign out anyway</source>
+            <translation>그래도 로그아웃</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>로그인</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>사용자 이름</translation>
+        </message>
+        <message>
+            <source>3–32 letters, numbers or underscores</source>
+            <translation>3–32자의 영문, 숫자 또는 밑줄</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>비밀번호</translation>
+        </message>
+        <message>
+            <source>Access code</source>
+            <translation>접근 코드</translation>
+        </message>
+        <message>
+            <source>Enter a valid email address</source>
+            <translation>올바른 이메일 주소를 입력하세요</translation>
+        </message>
+        <message>
+            <source>Check your email</source>
+            <translation>이메일을 확인하세요</translation>
+        </message>
+        <message>
+            <source>Choose a new password</source>
+            <translation>새 비밀번호 설정</translation>
+        </message>
+        <message>
+            <source>New password</source>
+            <translation>새 비밀번호</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>저장</translation>
+        </message>
+        <message>
+            <source>Password updated</source>
+            <translation>비밀번호가 변경되었습니다</translation>
+        </message>
+        <message>
+            <source>Current password</source>
+            <translation>현재 비밀번호</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>연결</translation>
+        </message>
+        <message>
+            <source>Display name</source>
+            <translation>표시 이름</translation>
+        </message>
+        <message>
+            <source>Pronouns</source>
+            <translation>대명사</translation>
+        </message>
+        <message>
+            <source>Bio</source>
+            <translation>소개</translation>
+        </message>
+        <message>
+            <source>Banner</source>
+            <translation>배너</translation>
+        </message>
+        <message>
+            <source>Colour</source>
+            <translation>색상</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>차단 해제</translation>
+        </message>
+        <message>
+            <source>Website</source>
+            <translation>웹사이트</translation>
+        </message>
+        <message>
+            <source>App</source>
+            <translation>앱</translation>
+        </message>
+        <message>
+            <source>Delete your account on %1?</source>
+            <translation>%1의 계정을 삭제할까요?</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and library.</source>
+            <translation>계정과 서재가 영구 삭제됩니다.</translation>
+        </message>
+        <message>
+            <source>Your account is deleted.</source>
+            <translation>계정이 삭제되었습니다.</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvBook</name>
+        <message>
+            <source>Volumes</source>
+            <translation>권</translation>
+        </message>
+        <message>
+            <source>Chapters</source>
+            <translation>챕터</translation>
+        </message>
+        <message>
+            <source>Extras</source>
+            <translation>외전</translation>
+        </message>
+        <message>
+            <source>Start reading</source>
+            <translation>읽기 시작</translation>
+        </message>
+        <message>
+            <source>Continue</source>
+            <translation>계속</translation>
+        </message>
+        <message>
+            <source>Read again</source>
+            <translation>다시 읽기</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>챕터 %1</translation>
+        </message>
+        <message>
+            <source>Mark unread</source>
+            <translation>안 읽음으로 표시</translation>
+        </message>
+        <message>
+            <source>Mark read</source>
+            <translation>읽음으로 표시</translation>
+        </message>
+        <message>
+            <source>Mark previous as read</source>
+            <translation>이전 챕터를 읽음으로 표시</translation>
+        </message>
+        <message>
+            <source>Remove bookmark</source>
+            <translation>북마크 제거</translation>
+        </message>
+        <message>
+            <source>Bookmark</source>
+            <translation>북마크</translation>
+        </message>
+        <message>
+            <source>Remove download</source>
+            <translation>다운로드 삭제</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>다운로드</translation>
+        </message>
+        <message>
+            <source>Newest first</source>
+            <translation>최신순</translation>
+        </message>
+        <message>
+            <source>Oldest first</source>
+            <translation>오래된 순</translation>
+        </message>
+        <message>
+            <source>Show</source>
+            <translation>보기</translation>
+        </message>
+        <message>
+            <source>Translated by</source>
+            <translation>번역</translation>
+        </message>
+        <message>
+            <source>Every group</source>
+            <translation>모든 그룹</translation>
+        </message>
+        <message>
+            <source>Unread only</source>
+            <translation>안 읽은 것만</translation>
+        </message>
+        <message>
+            <source>Downloaded only</source>
+            <translation>다운로드한 것만</translation>
+        </message>
+        <message>
+            <source>Bookmarked only</source>
+            <translation>북마크한 것만</translation>
+        </message>
+        <message>
+            <source>Listen</source>
+            <translation>듣기</translation>
+        </message>
+        <message>
+            <source>Mark all as read</source>
+            <translation>모두 읽음으로 표시</translation>
+        </message>
+        <message>
+            <source>Open on the website</source>
+            <translation>웹사이트에서 열기</translation>
+        </message>
+        <message>
+            <source>Next %1 unread</source>
+            <translation>다음 안 읽은 %1화</translation>
+        </message>
+        <message>
+            <source>All %1 unread</source>
+            <translation>안 읽은 %1화 전체</translation>
+        </message>
+        <message>
+            <source>1 chapter</source>
+            <translation>챕터 1개</translation>
+        </message>
+        <message>
+            <source>%1 chapters</source>
+            <translation>챕터 %1개</translation>
+        </message>
+        <message>
+            <source>Novel</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>Comic</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>다시 시도</translation>
+        </message>
+        <message>
+            <source>In library</source>
+            <translation>라이브러리에 있음</translation>
+        </message>
+        <message>
+            <source>Add to library</source>
+            <translation>라이브러리에 추가</translation>
+        </message>
+        <message>
+            <source>No chapters available</source>
+            <translation>사용할 수 있는 챕터가 없습니다</translation>
+        </message>
+        <message>
+            <source>No chapters match</source>
+            <translation>맞는 챕터가 없습니다</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvChapters</name>
+        <message>
+            <source>Chapter %1</source>
+            <translation>챕터 %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvConnectionsPage</name>
+        <message>
+            <source>None</source>
+            <translation>없음</translation>
+        </message>
+        <message>
+            <source>Connected to %1 as %2</source>
+            <translation>%1에 %2(으)로 연결됨</translation>
+        </message>
+        <message>
+            <source>Sign in to AniList and allow SCANCORE; this closes by itself.</source>
+            <translation>AniList에 로그인하고 SCANCORE를 허용하세요. 자동으로 닫혀요.</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>취소</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>완료</translation>
+        </message>
+        <message>
+            <source>Your server</source>
+            <translation>내 서버</translation>
+        </message>
+        <message>
+            <source>Disconnect</source>
+            <translation>연결 해제</translation>
+        </message>
+        <message>
+            <source>Keep</source>
+            <translation>이것 유지</translation>
+        </message>
+        <message>
+            <source>Connect again</source>
+            <translation>다시 연결</translation>
+        </message>
+        <message>
+            <source>Connect</source>
+            <translation>연결</translation>
+        </message>
+        <message>
+            <source>Enter %1 on the page that opened.</source>
+            <translation>열린 페이지에 %1을(를) 입력하세요.</translation>
+        </message>
+        <message>
+            <source>1 series added</source>
+            <translation>작품 1개 추가됨</translation>
+        </message>
+        <message>
+            <source> series added</source>
+            <translation>개 작품 추가됨</translation>
+        </message>
+        <message>
+            <source> waiting to be found</source>
+            <translation>개 찾는 중</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>애니메이션</translation>
+        </message>
+        <message>
+            <source>Tracking</source>
+            <translation>트래킹</translation>
+        </message>
+        <message>
+            <source>Bring your library</source>
+            <translation>라이브러리 가져오기</translation>
+        </message>
+        <message>
+            <source>Email</source>
+            <translation>이메일</translation>
+        </message>
+        <message>
+            <source>User name</source>
+            <translation>사용자 이름</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>비밀번호</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>로그인</translation>
+        </message>
+        <message>
+            <source>Use token</source>
+            <translation>토큰 사용</translation>
+        </message>
+        <message>
+            <source>Import</source>
+            <translation>가져오기</translation>
+        </message>
+        <message>
+            <source>Found </source>
+            <translation>찾음 </translation>
+        </message>
+        <message>
+            <source>None found yet</source>
+            <translation>아직 찾지 못했습니다</translation>
+        </message>
+        <message>
+            <source>Stop</source>
+            <translation>중지</translation>
+        </message>
+        <message>
+            <source>Find them</source>
+            <translation>찾기</translation>
+        </message>
+        <message>
+            <source>Forget all</source>
+            <translation>모두 잊기</translation>
+        </message>
+        <message>
+            <source>Forget these titles?</source>
+            <translation>이 작품들을 잊을까요?</translation>
+        </message>
+        <message>
+            <source>Forget</source>
+            <translation>잊기</translation>
+        </message>
+        <message>
+            <source>Show more</source>
+            <translation>더 보기</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvDetails</name>
+        <message>
+            <source>Watch</source>
+            <translation>보기</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>재생</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>영화</translation>
+        </message>
+        <message>
+            <source>Series</source>
+            <translation>시리즈</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>애니메이션</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1분</translation>
+        </message>
+        <message>
+            <source>1 season</source>
+            <translation>시즌 1개</translation>
+        </message>
+        <message>
+            <source>%1 seasons</source>
+            <translation>시즌 %1개</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1화</translation>
+        </message>
+        <message>
+            <source>Added to your library</source>
+            <translation>라이브러리에 추가됨</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>시즌 %1</translation>
+        </message>
+        <message>
+            <source>Episode %1</source>
+            <translation>에피소드 %1</translation>
+        </message>
+        <message>
+            <source>Mark unwatched</source>
+            <translation>안 본 것으로 표시</translation>
+        </message>
+        <message>
+            <source>Mark watched</source>
+            <translation>본 것으로 표시</translation>
+        </message>
+        <message>
+            <source>Earlier ones watched</source>
+            <translation>이전 화 모두 본 것으로</translation>
+        </message>
+        <message>
+            <source>Earlier ones unwatched</source>
+            <translation>이전 화 모두 안 본 것으로</translation>
+        </message>
+        <message>
+            <source>Add to library</source>
+            <translation>라이브러리에 추가</translation>
+        </message>
+        <message>
+            <source>Watch from</source>
+            <translation>시청 출처</translation>
+        </message>
+        <message>
+            <source>Mark all as watched</source>
+            <translation>모두 시청함으로 표시</translation>
+        </message>
+        <message>
+            <source>In library</source>
+            <translation>라이브러리에 있음</translation>
+        </message>
+        <message>
+            <source>Episodes</source>
+            <translation>에피소드</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvDiagnosticsPage</name>
+        <message>
+            <source>Diagnostics</source>
+            <translation>진단</translation>
+        </message>
+        <message>
+            <source>Answered in %1 s with %2 titles.</source>
+            <translation>%1초 만에 작품 %2개로 응답했습니다.</translation>
+        </message>
+        <message>
+            <source>Failed after %1 s: %2</source>
+            <translation>%1초 후 실패: %2</translation>
+        </message>
+        <message>
+            <source>Extensions runtime</source>
+            <translation>확장 프로그램 런타임</translation>
+        </message>
+        <message>
+            <source>Installed</source>
+            <translation>설치됨</translation>
+        </message>
+        <message>
+            <source>Host %1 answered in %2 ms</source>
+            <translation>런타임 %1이(가) %2ms 만에 응답했습니다</translation>
+        </message>
+        <message>
+            <source>System</source>
+            <translation>시스템</translation>
+        </message>
+        <message>
+            <source>Test a source</source>
+            <translation>소스 테스트</translation>
+        </message>
+        <message>
+            <source>Source</source>
+            <translation>소스</translation>
+        </message>
+        <message>
+            <source>Test</source>
+            <translation>테스트</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvExtensionSetup</name>
+        <message>
+            <source>%1 extensions</source>
+            <translation>확장 프로그램 %1개</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>추가</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvExtensionsPage</name>
+        <message>
+            <source>Extensions</source>
+            <translation>확장 프로그램</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>음악</translation>
+        </message>
+        <message>
+            <source>Not trusted</source>
+            <translation>신뢰하지 않음</translation>
+        </message>
+        <message>
+            <source>Update</source>
+            <translation>업데이트</translation>
+        </message>
+        <message>
+            <source>Error</source>
+            <translation>오류</translation>
+        </message>
+        <message>
+            <source>1 update ready</source>
+            <translation>업데이트 1개 준비됨</translation>
+        </message>
+        <message>
+            <source>%1 updates ready</source>
+            <translation>업데이트 %1개 준비됨</translation>
+        </message>
+        <message>
+            <source>Everything is up to date</source>
+            <translation>모두 최신 상태입니다</translation>
+        </message>
+        <message>
+            <source>From %1</source>
+            <translation>%1에서</translation>
+        </message>
+        <message>
+            <source>Installing %1 of %2</source>
+            <translation>%2개 중 %1개 설치 중</translation>
+        </message>
+        <message>
+            <source>Stop</source>
+            <translation>중지</translation>
+        </message>
+        <message>
+            <source>Update all</source>
+            <translation>모두 업데이트</translation>
+        </message>
+        <message>
+            <source>Check for updates</source>
+            <translation>업데이트 확인</translation>
+        </message>
+        <message>
+            <source>Checked %1</source>
+            <translation>%1 확인함</translation>
+        </message>
+        <message>
+            <source>Repositories</source>
+            <translation>저장소</translation>
+        </message>
+        <message>
+            <source>Find</source>
+            <translation>찾기</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>소스 %1개</translation>
+        </message>
+        <message>
+            <source>Show more</source>
+            <translation>더 보기</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
+        </message>
+        <message>
+            <source>Trust</source>
+            <translation>신뢰</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>소스</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>끔</translation>
+        </message>
+        <message>
+            <source>Pinned</source>
+            <translation>고정됨</translation>
+        </message>
+        <message>
+            <source>Browse</source>
+            <translation>둘러보기</translation>
+        </message>
+        <message>
+            <source>Source settings</source>
+            <translation>소스 설정</translation>
+        </message>
+        <message>
+            <source>No extension matches.</source>
+            <translation>일치하는 확장 프로그램이 없습니다.</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>설치</translation>
+        </message>
+        <message>
+            <source>All kinds</source>
+            <translation>모든 종류</translation>
+        </message>
+        <message>
+            <source>Language</source>
+            <translation>언어</translation>
+        </message>
+        <message>
+            <source>All languages</source>
+            <translation>모든 언어</translation>
+        </message>
+        <message>
+            <source>Add a repository</source>
+            <translation>저장소 추가</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvHome</name>
+        <message>
+            <source>Movie</source>
+            <translation>영화</translation>
+        </message>
+        <message>
+            <source>Series</source>
+            <translation>시리즈</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>애니메이션</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>챕터 %1</translation>
+        </message>
+        <message>
+            <source>Novel</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>Comic</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Continue watching</source>
+            <translation>이어 보기</translation>
+        </message>
+        <message>
+            <source>Trending now</source>
+            <translation>지금 트렌딩</translation>
+        </message>
+        <message>
+            <source>Trending anime</source>
+            <translation>트렌딩 애니메이션</translation>
+        </message>
+        <message>
+            <source>This season</source>
+            <translation>이번 시즌</translation>
+        </message>
+        <message>
+            <source>All-time popular</source>
+            <translation>역대 인기</translation>
+        </message>
+        <message>
+            <source>Continue reading</source>
+            <translation>이어 읽기</translation>
+        </message>
+        <message>
+            <source>Watch</source>
+            <translation>보기</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>자세히</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvKeyboard</name>
+        <message>
+            <source>Done</source>
+            <translation>완료</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvKeypad</name>
+        <message>
+            <source>Search</source>
+            <translation>검색</translation>
+        </message>
+        <message>
+            <source>Recent</source>
+            <translation>최근</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvLibrary</name>
+        <message>
+            <source>Comics</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>Last read</source>
+            <translation>마지막으로 읽음</translation>
+        </message>
+        <message>
+            <source>New chapters first</source>
+            <translation>새 챕터 먼저</translation>
+        </message>
+        <message>
+            <source>Recently added</source>
+            <translation>최근 추가</translation>
+        </message>
+        <message>
+            <source>Title A–Z</source>
+            <translation>제목 가나다순</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>Favourites</source>
+            <translation>즐겨찾기</translation>
+        </message>
+        <message>
+            <source>Ch. </source>
+            <translation>챕터 </translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>완료</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>완결</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>라이브러리</translation>
+        </message>
+        <message>
+            <source>Sort by</source>
+            <translation>정렬</translation>
+        </message>
+        <message>
+            <source>Nothing saved here yet</source>
+            <translation>아직 저장된 것이 없습니다</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvLibraryPage</name>
+        <message>
+            <source>Updates</source>
+            <translation>업데이트</translation>
+        </message>
+        <message>
+            <source>Check for new chapters and episodes</source>
+            <translation>새 챕터와 에피소드 확인</translation>
+        </message>
+        <message>
+            <source>Never</source>
+            <translation>안 함</translation>
+        </message>
+        <message>
+            <source>Every hour</source>
+            <translation>매시간</translation>
+        </message>
+        <message>
+            <source>Every 2 hours</source>
+            <translation>2시간마다</translation>
+        </message>
+        <message>
+            <source>Every 6 hours</source>
+            <translation>6시간마다</translation>
+        </message>
+        <message>
+            <source>Once a day</source>
+            <translation>하루 한 번</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>목록</translation>
+        </message>
+        <message>
+            <source>Add new series to</source>
+            <translation>새 시리즈를 추가할 목록</translation>
+        </message>
+        <message>
+            <source>Which series are checked</source>
+            <translation>확인할 시리즈</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>없음</translation>
+        </message>
+        <message>
+            <source>Skip finished series</source>
+            <translation>완결된 시리즈 건너뛰기</translation>
+        </message>
+        <message>
+            <source>Skip series with chapters left to read</source>
+            <translation>안 읽은 챕터가 있는 시리즈 건너뛰기</translation>
+        </message>
+        <message>
+            <source>Skip series you have not started</source>
+            <translation>시작하지 않은 시리즈 건너뛰기</translation>
+        </message>
+        <message>
+            <source>Skip series not due a chapter yet</source>
+            <translation>아직 새 회차가 나올 때가 아닌 작품 건너뛰기</translation>
+        </message>
+        <message>
+            <source>Downloads</source>
+            <translation>다운로드</translation>
+        </message>
+        <message>
+            <source>Download new chapters</source>
+            <translation>새 챕터 다운로드</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>끔</translation>
+        </message>
+        <message>
+            <source>Delete chapters once read</source>
+            <translation>읽은 챕터 삭제</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>음악</translation>
+        </message>
+        <message>
+            <source>Remove the list %1?</source>
+            <translation>%1 목록을 삭제할까요?</translation>
+        </message>
+        <message>
+            <source>Its series move to %1; nothing is removed from your library.</source>
+            <translation>작품은 %1(으)로 옮겨집니다. 라이브러리에서 삭제되는 것은 없습니다.</translation>
+        </message>
+        <message>
+            <source>Reading</source>
+            <translation>읽기</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
+        </message>
+        <message>
+            <source>Keep</source>
+            <translation>이것 유지</translation>
+        </message>
+        <message>
+            <source>Hidden</source>
+            <translation>숨김</translation>
+        </message>
+        <message>
+            <source>Rename</source>
+            <translation>이름 바꾸기</translation>
+        </message>
+        <message>
+            <source>Move</source>
+            <translation>옮기기</translation>
+        </message>
+        <message>
+            <source>Show in the library</source>
+            <translation>라이브러리에 표시</translation>
+        </message>
+        <message>
+            <source>Hide from the library</source>
+            <translation>라이브러리에서 숨기기</translation>
+        </message>
+        <message>
+            <source>Use the name %1</source>
+            <translation>%1 이름 사용</translation>
+        </message>
+        <message>
+            <source>New list</source>
+            <translation>새 목록</translation>
+        </message>
+        <message>
+            <source>Name, like Isekai or Weekly</source>
+            <translation>이름(예: 이세계, 주간)</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvLookPage</name>
+        <message>
+            <source>Relaxed</source>
+            <translation>느긋하게</translation>
+        </message>
+        <message>
+            <source>Default</source>
+            <translation>기본</translation>
+        </message>
+        <message>
+            <source>Snappy</source>
+            <translation>빠르게</translation>
+        </message>
+        <message>
+            <source>Accent</source>
+            <translation>강조색</translation>
+        </message>
+        <message>
+            <source>Font</source>
+            <translation>글꼴</translation>
+        </message>
+        <message>
+            <source>Language</source>
+            <translation>언어</translation>
+        </message>
+        <message>
+            <source>System</source>
+            <translation>시스템</translation>
+        </message>
+        <message>
+            <source>Motion</source>
+            <translation>동작</translation>
+        </message>
+        <message>
+            <source>Reduce motion</source>
+            <translation>동작 줄이기</translation>
+        </message>
+        <message>
+            <source>Animation speed</source>
+            <translation>애니메이션 속도</translation>
+        </message>
+        <message>
+            <source>Sections</source>
+            <translation>섹션</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>음악</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvMusic</name>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+        <message>
+            <source>Songs</source>
+            <translation>노래</translation>
+        </message>
+        <message>
+            <source>History</source>
+            <translation>기록</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>장르</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>소스</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>다시 시도</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>로그인</translation>
+        </message>
+        <message>
+            <source>Nothing here</source>
+            <translation>아무것도 없습니다</translation>
+        </message>
+        <message>
+            <source>Home</source>
+            <translation>홈</translation>
+        </message>
+        <message>
+            <source>Explore</source>
+            <translation>탐색</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>라이브러리</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>검색</translation>
+        </message>
+        <message>
+            <source>Open</source>
+            <translation>열기</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>재생</translation>
+        </message>
+        <message>
+            <source>Pause</source>
+            <translation>일시 정지</translation>
+        </message>
+        <message>
+            <source>Next</source>
+            <translation>다음</translation>
+        </message>
+        <message>
+            <source>Play all</source>
+            <translation>모두 재생</translation>
+        </message>
+        <message>
+            <source>Shuffle</source>
+            <translation>셔플</translation>
+        </message>
+        <message>
+            <source>1 song</source>
+            <translation>노래 1곡</translation>
+        </message>
+        <message>
+            <source>%1 songs</source>
+            <translation>노래 %1곡</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvMusicCollection</name>
+        <message>
+            <source>Songs</source>
+            <translation>노래</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+        <message>
+            <source>Saved to your library</source>
+            <translation>라이브러리에 저장했습니다</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>재생</translation>
+        </message>
+        <message>
+            <source>Shuffle</source>
+            <translation>셔플</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>라이브러리에서 제거</translation>
+        </message>
+        <message>
+            <source>Save to library</source>
+            <translation>라이브러리에 저장</translation>
+        </message>
+        <message>
+            <source>Nothing here</source>
+            <translation>아무것도 없습니다</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>다시 시도</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvMusicPage</name>
+        <message>
+            <source>Turn off</source>
+            <translation>끄기</translation>
+        </message>
+        <message>
+            <source>Move</source>
+            <translation>옮기기</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>음악</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>소스</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>끔</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvMusicSearch</name>
+        <message>
+            <source>All</source>
+            <translation>전체</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvNowPlaying</name>
+        <message>
+            <source>Related</source>
+            <translation>관련 작품</translation>
+        </message>
+        <message>
+            <source>Move</source>
+            <translation>옮기기</translation>
+        </message>
+        <message>
+            <source>Position</source>
+            <translation>재생 위치</translation>
+        </message>
+        <message>
+            <source>Shuffle</source>
+            <translation>셔플</translation>
+        </message>
+        <message>
+            <source>Previous</source>
+            <translation>이전</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>재생</translation>
+        </message>
+        <message>
+            <source>Pause</source>
+            <translation>일시 정지</translation>
+        </message>
+        <message>
+            <source>Next</source>
+            <translation>다음</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>라이브러리에서 제거</translation>
+        </message>
+        <message>
+            <source>Save to library</source>
+            <translation>라이브러리에 저장</translation>
+        </message>
+        <message>
+            <source>Lyrics</source>
+            <translation>가사</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+        <message>
+            <source>Back to the song</source>
+            <translation>노래로 돌아가기</translation>
+        </message>
+        <message>
+            <source>Watch the video</source>
+            <translation>영상 보기</translation>
+        </message>
+        <message>
+            <source>Play from</source>
+            <translation>재생 출처</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvPage</name>
+        <message>
+            <source>Cancel</source>
+            <translation>취소</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>저장됨</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvPinPad</name>
+        <message>
+            <source>Enter it again</source>
+            <translation>한 번 더 입력하세요</translation>
+        </message>
+        <message>
+            <source>Choose a PIN</source>
+            <translation>PIN을 정하세요</translation>
+        </message>
+        <message>
+            <source>Wrong PIN</source>
+            <translation>PIN이 틀렸습니다</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvPlayerChrome</name>
+        <message>
+            <source>Watching</source>
+            <translation>보는 중</translation>
+        </message>
+        <message>
+            <source>Episode %1</source>
+            <translation>에피소드 %1</translation>
+        </message>
+        <message>
+            <source>Playing</source>
+            <translation>재생 중</translation>
+        </message>
+        <message>
+            <source>Play next</source>
+            <translation>다음에 재생</translation>
+        </message>
+        <message>
+            <source>Next episode</source>
+            <translation>다음 에피소드</translation>
+        </message>
+        <message>
+            <source>Episodes</source>
+            <translation>에피소드</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvPrivacyPage</name>
+        <message>
+            <source>Only when it starts</source>
+            <translation>시작할 때만</translation>
+        </message>
+        <message>
+            <source>Right away</source>
+            <translation>바로</translation>
+        </message>
+        <message>
+            <source>After 1 minute</source>
+            <translation>1분 후</translation>
+        </message>
+        <message>
+            <source>After 5 minutes</source>
+            <translation>5분 후</translation>
+        </message>
+        <message>
+            <source>After 15 minutes</source>
+            <translation>15분 후</translation>
+        </message>
+        <message>
+            <source>App lock</source>
+            <translation>앱 잠금</translation>
+        </message>
+        <message>
+            <source>Enter your current PIN</source>
+            <translation>현재 PIN을 입력하세요</translation>
+        </message>
+        <message>
+            <source>4 to 8 digits, then the tick.</source>
+            <translation>4~8자리 숫자를 입력한 뒤 체크를 누르세요.</translation>
+        </message>
+        <message>
+            <source>App lock is on</source>
+            <translation>앱 잠금이 켜졌습니다</translation>
+        </message>
+        <message>
+            <source>Incognito mode</source>
+            <translation>시크릿 모드</translation>
+        </message>
+        <message>
+            <source>Lock with a PIN</source>
+            <translation>PIN으로 잠그기</translation>
+        </message>
+        <message>
+            <source>App lock is off</source>
+            <translation>앱 잠금이 꺼졌습니다</translation>
+        </message>
+        <message>
+            <source>Change PIN</source>
+            <translation>PIN 변경</translation>
+        </message>
+        <message>
+            <source>Lock again</source>
+            <translation>다시 잠그기</translation>
+        </message>
+        <message>
+            <source>Lock now</source>
+            <translation>지금 잠그기</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvProfileEdit</name>
+        <message>
+            <source>New profile</source>
+            <translation>새 프로필</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>프로필 편집</translation>
+        </message>
+        <message>
+            <source>Profile</source>
+            <translation>프로필</translation>
+        </message>
+        <message>
+            <source>Name</source>
+            <translation>이름</translation>
+        </message>
+        <message>
+            <source>Colour</source>
+            <translation>색상</translation>
+        </message>
+        <message>
+            <source>Change PIN</source>
+            <translation>PIN 변경</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>저장</translation>
+        </message>
+        <message>
+            <source>Delete</source>
+            <translation>지우기</translation>
+        </message>
+        <message>
+            <source>Keep</source>
+            <translation>이것 유지</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvProfiles</name>
+        <message>
+            <source>Good morning</source>
+            <translation>좋은 아침이에요</translation>
+        </message>
+        <message>
+            <source>Good afternoon</source>
+            <translation>좋은 오후예요</translation>
+        </message>
+        <message>
+            <source>Good evening</source>
+            <translation>좋은 저녁이에요</translation>
+        </message>
+        <message>
+            <source>Ch. </source>
+            <translation>챕터 </translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>완료</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvReadFrom</name>
+        <message>
+            <source>No extension for this is installed and on.</source>
+            <translation>이에 맞는 확장 프로그램이 설치되어 있지 않거나 꺼져 있습니다.</translation>
+        </message>
+        <message>
+            <source>%1 does not have it.</source>
+            <translation>%1에는 없습니다.</translation>
+        </message>
+        <message>
+            <source>No source in that language has it either.</source>
+            <translation>그 언어의 소스에도 없습니다.</translation>
+        </message>
+        <message>
+            <source>None of your sources has it yet.</source>
+            <translation>아직 내 소스 중 어디에도 없습니다.</translation>
+        </message>
+        <message>
+            <source>My extensions</source>
+            <translation>내 확장 프로그램</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRepositoryPage</name>
+        <message>
+            <source>Add a repository</source>
+            <translation>저장소 추가</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>음악</translation>
+        </message>
+        <message>
+            <source>Extensions are other people's code. Add repositories you trust.</source>
+            <translation>확장 프로그램은 다른 사람이 만든 코드입니다. 신뢰하는 저장소만 추가하세요.</translation>
+        </message>
+        <message>
+            <source>Reading the repository…</source>
+            <translation>저장소를 읽는 중…</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>다시 시도</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>확장 프로그램</translation>
+        </message>
+        <message>
+            <source>Add and install %1</source>
+            <translation>추가하고 %1개 설치</translation>
+        </message>
+        <message>
+            <source>Add only</source>
+            <translation>추가만</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>추가</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvRows</name>
+        <message>
+            <source>Off</source>
+            <translation>끔</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>없음</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvSearch</name>
+        <message>
+            <source>All</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>영화</translation>
+        </message>
+        <message>
+            <source>Series</source>
+            <translation>시리즈</translation>
+        </message>
+        <message>
+            <source>Anime</source>
+            <translation>애니메이션</translation>
+        </message>
+        <message>
+            <source>Comic</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Novel</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>Search everything</source>
+            <translation>전체 검색</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvSettings</name>
+        <message>
+            <source>Account</source>
+            <translation>계정</translation>
+        </message>
+        <message>
+            <source>Sync</source>
+            <translation>동기화</translation>
+        </message>
+        <message>
+            <source>Privacy</source>
+            <translation>개인정보 보호</translation>
+        </message>
+        <message>
+            <source>Look</source>
+            <translation>모양</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>음악</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>라이브러리</translation>
+        </message>
+        <message>
+            <source>Connections</source>
+            <translation>연결</translation>
+        </message>
+        <message>
+            <source>Sources</source>
+            <translation>소스</translation>
+        </message>
+        <message>
+            <source>Storage</source>
+            <translation>저장 공간</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>정보</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>설정</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvSheet</name>
+        <message>
+            <source>Done</source>
+            <translation>완료</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvShell</name>
+        <message>
+            <source>Novels</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>자세히</translation>
+        </message>
+        <message>
+            <source>Continue watching</source>
+            <translation>이어 보기</translation>
+        </message>
+        <message>
+            <source>Continue reading</source>
+            <translation>이어 읽기</translation>
+        </message>
+        <message>
+            <source>Watch</source>
+            <translation>보기</translation>
+        </message>
+        <message>
+            <source>Remove from history</source>
+            <translation>기록에서 삭제</translation>
+        </message>
+        <message>
+            <source>Play next</source>
+            <translation>다음에 재생</translation>
+        </message>
+        <message>
+            <source>Add to queue</source>
+            <translation>대기열에 추가</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>라이브러리에서 제거</translation>
+        </message>
+        <message>
+            <source>Save to library</source>
+            <translation>라이브러리에 저장</translation>
+        </message>
+        <message>
+            <source>Watch the video</source>
+            <translation>영상 보기</translation>
+        </message>
+        <message>
+            <source>Saved to your library</source>
+            <translation>라이브러리에 저장했습니다</translation>
+        </message>
+        <message>
+            <source>Add to library</source>
+            <translation>라이브러리에 추가</translation>
+        </message>
+        <message>
+            <source>List</source>
+            <translation>목록</translation>
+        </message>
+        <message>
+            <source>Remove from favourites</source>
+            <translation>즐겨찾기에서 제거</translation>
+        </message>
+        <message>
+            <source>Add to favourites</source>
+            <translation>즐겨찾기에 추가</translation>
+        </message>
+        <message>
+            <source>Added to your library</source>
+            <translation>라이브러리에 추가됨</translation>
+        </message>
+        <message>
+            <source>Profile</source>
+            <translation>프로필</translation>
+        </message>
+        <message>
+            <source>Now playing</source>
+            <translation>재생 중</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>설정</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvShowsPage</name>
+        <message>
+            <source>Next episode</source>
+            <translation>다음 에피소드</translation>
+        </message>
+        <message>
+            <source>Quality</source>
+            <translation>화질</translation>
+        </message>
+        <message>
+            <source>Audio</source>
+            <translation>오디오</translation>
+        </message>
+        <message>
+            <source>Subtitles</source>
+            <translation>자막</translation>
+        </message>
+        <message>
+            <source>Size</source>
+            <translation>크기</translation>
+        </message>
+        <message>
+            <source>Small</source>
+            <translation>작게</translation>
+        </message>
+        <message>
+            <source>Normal</source>
+            <translation>보통</translation>
+        </message>
+        <message>
+            <source>Large</source>
+            <translation>크게</translation>
+        </message>
+        <message>
+            <source>Huge</source>
+            <translation>아주 크게</translation>
+        </message>
+        <message>
+            <source>Colour</source>
+            <translation>색상</translation>
+        </message>
+        <message>
+            <source>White</source>
+            <translation>흰색</translation>
+        </message>
+        <message>
+            <source>Yellow</source>
+            <translation>노란색</translation>
+        </message>
+        <message>
+            <source>Light blue</source>
+            <translation>하늘색</translation>
+        </message>
+        <message>
+            <source>Outline</source>
+            <translation>외곽선</translation>
+        </message>
+        <message>
+            <source>Thin</source>
+            <translation>얇게</translation>
+        </message>
+        <message>
+            <source>Thick</source>
+            <translation>두껍게</translation>
+        </message>
+        <message>
+            <source>Dark box behind the lines</source>
+            <translation>자막 뒤 어두운 상자</translation>
+        </message>
+        <message>
+            <source>Picture</source>
+            <translation>사진</translation>
+        </message>
+        <message>
+            <source>Fit</source>
+            <translation>맞춤</translation>
+        </message>
+        <message>
+            <source>Crop to fill</source>
+            <translation>잘라서 채우기</translation>
+        </message>
+        <message>
+            <source>Stretch</source>
+            <translation>늘이기</translation>
+        </message>
+        <message>
+            <source>Original size</source>
+            <translation>원본 크기</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>끔</translation>
+        </message>
+        <message>
+            <source>Fast</source>
+            <translation>빠름</translation>
+        </message>
+        <message>
+            <source>Video decoding</source>
+            <translation>동영상 디코딩</translation>
+        </message>
+        <message>
+            <source>Hardware (steady)</source>
+            <translation>하드웨어(안정)</translation>
+        </message>
+        <message>
+            <source>Hardware, direct</source>
+            <translation>하드웨어, 직접</translation>
+        </message>
+        <message>
+            <source>Software</source>
+            <translation>소프트웨어</translation>
+        </message>
+        <message>
+            <source>Anime from AniList and MyAnimeList</source>
+            <translation>AniList와 MyAnimeList의 애니메이션</translation>
+        </message>
+        <message>
+            <source>Play from</source>
+            <translation>재생 출처</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>확장 프로그램</translation>
+        </message>
+        <message>
+            <source>Ask</source>
+            <translation>물어보기</translation>
+        </message>
+        <message>
+            <source>Extensions to look in</source>
+            <translation>검색할 확장 프로그램</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>전체</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvSignIn</name>
+        <message>
+            <source>Signed in</source>
+            <translation>로그인됨</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>완료</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>다시 시도</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>취소</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvSource</name>
+        <message>
+            <source>Popular</source>
+            <translation>인기</translation>
+        </message>
+        <message>
+            <source>Latest</source>
+            <translation>최신</translation>
+        </message>
+        <message>
+            <source>Source</source>
+            <translation>소스</translation>
+        </message>
+        <message>
+            <source>Unpin</source>
+            <translation>고정 해제</translation>
+        </message>
+        <message>
+            <source>Source settings</source>
+            <translation>소스 설정</translation>
+        </message>
+        <message>
+            <source>Filters</source>
+            <translation>필터</translation>
+        </message>
+        <message>
+            <source>Any</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>Include</source>
+            <translation>포함</translation>
+        </message>
+        <message>
+            <source>Exclude</source>
+            <translation>제외</translation>
+        </message>
+        <message>
+            <source>Descending</source>
+            <translation>내림차순</translation>
+        </message>
+        <message>
+            <source>Ascending</source>
+            <translation>오름차순</translation>
+        </message>
+        <message>
+            <source>Reset</source>
+            <translation>초기화</translation>
+        </message>
+        <message>
+            <source>Back</source>
+            <translation>뒤로</translation>
+        </message>
+        <message>
+            <source>Search</source>
+            <translation>검색</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+        <message>
+            <source>Nothing here</source>
+            <translation>아무것도 없습니다</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>다시 시도</translation>
+        </message>
+        <message>
+            <source>Search %1</source>
+            <translation>%1에서 검색</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvSourceSettings</name>
+        <message>
+            <source>Source settings</source>
+            <translation>소스 설정</translation>
+        </message>
+        <message>
+            <source>This source has no settings.</source>
+            <translation>이 소스에는 설정이 없습니다.</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvSourcesPage</name>
+        <message>
+            <source>All languages</source>
+            <translation>모든 언어</translation>
+        </message>
+        <message>
+            <source>Show adult sources</source>
+            <translation>성인 소스 보기</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>확장 프로그램</translation>
+        </message>
+        <message>
+            <source> installed</source>
+            <translation> 설치됨</translation>
+        </message>
+        <message>
+            <source> updates</source>
+            <translation> 업데이트</translation>
+        </message>
+        <message>
+            <source>Add a repository</source>
+            <translation>저장소 추가</translation>
+        </message>
+        <message>
+            <source>Update extensions automatically</source>
+            <translation>확장 프로그램 자동 업데이트</translation>
+        </message>
+        <message>
+            <source>Diagnostics</source>
+            <translation>진단</translation>
+        </message>
+        <message>
+            <source>Your servers</source>
+            <translation>내 서버</translation>
+        </message>
+        <message>
+            <source>Change</source>
+            <translation>변경</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>제거</translation>
+        </message>
+        <message>
+            <source>Add your server</source>
+            <translation>내 서버 추가</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>없음</translation>
+        </message>
+        <message>
+            <source>Trying it…</source>
+            <translation>시도 중…</translation>
+        </message>
+        <message>
+            <source>Connected: %1 shows and films found.</source>
+            <translation>연결됨: 프로그램과 영화 %1개를 찾았습니다.</translation>
+        </message>
+        <message>
+            <source>Connected: 1 series found.</source>
+            <translation>연결됨: 작품 1개를 찾았습니다.</translation>
+        </message>
+        <message>
+            <source>Connected: %1 series found.</source>
+            <translation>연결됨: 작품 %1개를 찾았습니다.</translation>
+        </message>
+        <message>
+            <source>Type</source>
+            <translation>종류</translation>
+        </message>
+        <message>
+            <source>Name</source>
+            <translation>이름</translation>
+        </message>
+        <message>
+            <source>Email</source>
+            <translation>이메일</translation>
+        </message>
+        <message>
+            <source>User name</source>
+            <translation>사용자 이름</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>비밀번호</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>저장됨</translation>
+        </message>
+        <message>
+            <source>Save and try</source>
+            <translation>저장하고 테스트</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvStoragePage</name>
+        <message>
+            <source>Restore</source>
+            <translation>복원</translation>
+        </message>
+        <message>
+            <source>On this device</source>
+            <translation>이 기기</translation>
+        </message>
+        <message>
+            <source>Image cache</source>
+            <translation>이미지 캐시</translation>
+        </message>
+        <message>
+            <source>Measuring…</source>
+            <translation>측정 중…</translation>
+        </message>
+        <message>
+            <source>256 MB</source>
+            <translation>256MB</translation>
+        </message>
+        <message>
+            <source>512 MB</source>
+            <translation>512MB</translation>
+        </message>
+        <message>
+            <source>1 GB</source>
+            <translation>1GB</translation>
+        </message>
+        <message>
+            <source>2 GB</source>
+            <translation>2GB</translation>
+        </message>
+        <message>
+            <source>4 GB</source>
+            <translation>4GB</translation>
+        </message>
+        <message>
+            <source>Cache cleared</source>
+            <translation>캐시를 비웠습니다</translation>
+        </message>
+        <message>
+            <source>Downloaded chapters</source>
+            <translation>다운로드한 챕터</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvSyncPage</name>
+        <message>
+            <source>Stop syncing?</source>
+            <translation>동기화를 중지할까요?</translation>
+        </message>
+        <message>
+            <source>Stop syncing</source>
+            <translation>동기화 중지</translation>
+        </message>
+        <message>
+            <source>Your server</source>
+            <translation>내 서버</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>로그인</translation>
+        </message>
+        <message>
+            <source>Sync now</source>
+            <translation>지금 동기화</translation>
+        </message>
+        <message>
+            <source>Syncing…</source>
+            <translation>동기화 중…</translation>
+        </message>
+        <message>
+            <source>Synced </source>
+            <translation>동기화됨 </translation>
+        </message>
+        <message>
+            <source>Not synced yet</source>
+            <translation>아직 동기화되지 않음</translation>
+        </message>
+        <message>
+            <source>Devices</source>
+            <translation>기기</translation>
+        </message>
+        <message>
+            <source>Server address</source>
+            <translation>서버 주소</translation>
+        </message>
+        <message>
+            <source>Use this server</source>
+            <translation>이 서버 사용</translation>
+        </message>
+        <message>
+            <source>Sign in to </source>
+            <translation>로그인: </translation>
+        </message>
+        <message>
+            <source>User name</source>
+            <translation>사용자 이름</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>비밀번호</translation>
+        </message>
+        <message>
+            <source>Connect</source>
+            <translation>연결</translation>
+        </message>
+        <message>
+            <source>Syncing with WebDAV</source>
+            <translation>WebDAV로 동기화 중</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvTopBar</name>
+        <message>
+            <source>Home</source>
+            <translation>홈</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>음악</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>라이브러리</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvWatchFrom</name>
+        <message>
+            <source>Which season?</source>
+            <translation>어느 시즌인가요?</translation>
+        </message>
+        <message>
+            <source>Watch from</source>
+            <translation>시청 출처</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>시즌 %1</translation>
+        </message>
+        <message>
+            <source>in seasons</source>
+            <translation>시즌별</translation>
+        </message>
+        <message>
+            <source>All extensions</source>
+            <translation>모든 확장 프로그램</translation>
+        </message>
+        <message>
+            <source>Extensions</source>
+            <translation>확장 프로그램</translation>
         </message>
     </context>
     <context>
@@ -13118,10 +15334,6 @@
         <message>
             <source>Read</source>
             <translation>읽음</translation>
-        </message>
-        <message>
-            <source>Downloaded · click to remove</source>
-            <translation>다운로드됨 · 클릭해 삭제</translation>
         </message>
         <message>
             <source>Download failed · click to retry</source>
@@ -13188,10 +15400,6 @@
             <translation>곧 공개</translation>
         </message>
         <message>
-            <source>What comes out next in your library</source>
-            <translation>라이브러리에서 다음에 나올 것</translation>
-        </message>
-        <message>
             <source>Everything</source>
             <translation>전체</translation>
         </message>
@@ -13204,20 +15412,12 @@
             <translation>소설</translation>
         </message>
         <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
             <source>Comic and novel dates are guesses from when their last chapters came out.</source>
             <translation>만화와 소설의 날짜는 최근 챕터가 나온 시기로 추정한 것입니다.</translation>
         </message>
         <message>
             <source>Nothing expected soon</source>
             <translation>곧 나올 것이 없습니다</translation>
-        </message>
-        <message>
-            <source>Save series to your library and check them for updates; their next chapters show here.</source>
-            <translation>시리즈를 라이브러리에 저장하고 업데이트를 확인하면 다음 챕터가 여기에 표시됩니다.</translation>
         </message>
         <message>
             <source>Show all %1</source>
@@ -13255,6 +15455,10 @@
             <translation>열기</translation>
         </message>
         <message>
+            <source>Retry</source>
+            <translation>다시 시도</translation>
+        </message>
+        <message>
             <source>Later</source>
             <translation>나중에</translation>
         </message>
@@ -13280,7 +15484,94 @@
         </message>
     </context>
     <context>
+        <name>UpdatesPage</name>
+        <message>
+            <source>Everything is up to date</source>
+            <translation>모두 최신 상태입니다</translation>
+        </message>
+        <message>
+            <source>Today</source>
+            <translation>오늘</translation>
+        </message>
+        <message>
+            <source>Yesterday</source>
+            <translation>어제</translation>
+        </message>
+        <message>
+            <source>Episode %1</source>
+            <translation>에피소드 %1</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>챕터 %1</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>다운로드</translation>
+        </message>
+        <message>
+            <source>Mark unwatched</source>
+            <translation>안 본 것으로 표시</translation>
+        </message>
+        <message>
+            <source>Mark watched</source>
+            <translation>본 것으로 표시</translation>
+        </message>
+        <message>
+            <source>Mark unread</source>
+            <translation>안 읽음으로 표시</translation>
+        </message>
+        <message>
+            <source>Mark read</source>
+            <translation>읽음으로 표시</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>업데이트</translation>
+        </message>
+        <message>
+            <source>Clear updates</source>
+            <translation>업데이트 지우기</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>확인 중…</translation>
+        </message>
+        <message>
+            <source>Check for updates</source>
+            <translation>업데이트 확인</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>전체</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>만화</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>소설</translation>
+        </message>
+        <message>
+            <source>%1 new episodes</source>
+            <translation>새 에피소드 %1개</translation>
+        </message>
+        <message>
+            <source>%1 new chapters</source>
+            <translation>새 챕터 %1개</translation>
+        </message>
+    </context>
+    <context>
         <name>VideoPrefs</name>
+        <message>
+            <source>Episode </source>
+            <translation>에피소드 </translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>시청함</translation>
+        </message>
         <message>
             <source>As the source plays it</source>
             <translation>소스 재생 그대로</translation>
@@ -13323,7 +15614,7 @@
         </message>
     </context>
     <context>
-        <name>WatchFromDialog</name>
+        <name>WatchFromSheet</name>
         <message>
             <source>Which season?</source>
             <translation>어느 시즌인가요?</translation>
@@ -13333,12 +15624,8 @@
             <translation>시청 출처</translation>
         </message>
         <message>
-            <source>Looking for %1 on your anime sources…</source>
-            <translation>내 애니메이션 소스에서 %1을(를) 찾는 중…</translation>
-        </message>
-        <message>
-            <source>None of your anime sources has %1 yet.</source>
-            <translation>아직 내 애니메이션 소스에 %1이(가) 없습니다.</translation>
+            <source>All extensions</source>
+            <translation>모든 확장 프로그램</translation>
         </message>
         <message>
             <source>Season %1</source>
@@ -13349,24 +15636,8 @@
             <translation>시즌별</translation>
         </message>
         <message>
-            <source>Built-in servers</source>
-            <translation>내장 서버</translation>
-        </message>
-        <message>
-            <source>The player SCANCORE has without extensions</source>
-            <translation>확장 프로그램 없이 SCANCORE가 가진 플레이어</translation>
-        </message>
-        <message>
             <source>Back</source>
             <translation>뒤로</translation>
-        </message>
-        <message>
-            <source>Close</source>
-            <translation>닫기</translation>
-        </message>
-        <message>
-            <source>All extensions</source>
-            <translation>모든 확장 프로그램</translation>
         </message>
     </context>
     <context>
@@ -13404,6 +15675,22 @@
             <translation>이어서 재생: </translation>
         </message>
         <message>
+            <source>Play next</source>
+            <translation>다음에 재생</translation>
+        </message>
+        <message>
+            <source>Source</source>
+            <translation>소스</translation>
+        </message>
+        <message>
+            <source>Sleep timer</source>
+            <translation>취침 타이머</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>끔</translation>
+        </message>
+        <message>
             <source>This copy of SCANCORE cannot play this video</source>
             <translation>이 SCANCORE에서는 이 동영상을 재생할 수 없습니다</translation>
         </message>
@@ -13412,7 +15699,7 @@
             <translation>내장 브라우저에 H.264 동영상 코덱이 없습니다. 브라우저에서 이 에피소드를 보거나, </translation>
         </message>
         <message>
-            <source>the SCANCORE Flatpak or your distribution&apos;s package, which include it.</source>
+            <source>the SCANCORE Flatpak or your distribution's package, which include it.</source>
             <translation>코덱이 포함된 SCANCORE Flatpak이나 배포판 패키지를 쓰세요.</translation>
         </message>
         <message>
@@ -13424,28 +15711,12 @@
             <translation>SCANCORE 받기</translation>
         </message>
         <message>
-            <source>Looking for %1 on your anime sources…</source>
-            <translation>내 애니메이션 소스에서 %1을(를) 찾는 중…</translation>
-        </message>
-        <message>
-            <source>This build of SCANCORE has no embedded browser, which the ReAnime player needs.</source>
-            <translation>이 SCANCORE 빌드에는 ReAnime 플레이어에 필요한 내장 브라우저가 없습니다.</translation>
-        </message>
-        <message>
             <source>Try again</source>
             <translation>다시 시도</translation>
         </message>
         <message>
             <source>Watch from…</source>
             <translation>시청 출처…</translation>
-        </message>
-        <message>
-            <source>Next episode in </source>
-            <translation>다음 에피소드까지 </translation>
-        </message>
-        <message>
-            <source>Play now</source>
-            <translation>지금 재생</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -13490,10 +15761,6 @@
         <message>
             <source>Full screen</source>
             <translation>전체 화면</translation>
-        </message>
-        <message>
-            <source>EP </source>
-            <translation>EP </translation>
         </message>
         <message>
             <source> · Downloaded</source>
@@ -13556,10 +15823,6 @@
             <translation>플레이어 닫기</translation>
         </message>
         <message>
-            <source>Built-in</source>
-            <translation>내장</translation>
-        </message>
-        <message>
             <source>More…</source>
             <translation>더 보기…</translation>
         </message>
@@ -13584,16 +15847,23 @@
             <translation>새 창에서 열기</translation>
         </message>
         <message>
-            <source>Add an anime extension to watch.</source>
-            <translation>시청하려면 애니메이션 확장 프로그램을 추가하세요.</translation>
-        </message>
-        <message>
             <source>Pick an extension to watch from.</source>
             <translation>시청할 확장 프로그램을 고르세요.</translation>
         </message>
         <message>
             <source>Extensions</source>
             <translation>확장 프로그램</translation>
+        </message>
+    </context>
+    <context>
+        <name>WebNovel</name>
+        <message>
+            <source>Close</source>
+            <translation>닫기</translation>
+        </message>
+        <message>
+            <source>Remove bookmark</source>
+            <translation>북마크 제거</translation>
         </message>
     </context>
     <context>
@@ -13633,41 +15903,6 @@
         <message>
             <source>comics</source>
             <translation>만화</translation>
-        </message>
-        <message>
-            <source>anime</source>
-            <translation>애니</translation>
-        </message>
-    </context>
-    <context>
-        <name>WelcomeStrip</name>
-        <message>
-            <source>Scroll down, or tap a side to turn the page.</source>
-            <translation>아래로 스크롤하거나 한쪽을 눌러 페이지를 넘기세요.</translation>
-        </message>
-        <message>
-            <source>The bar shows how far into the chapter you are.</source>
-            <translation>막대는 이 화를 얼마나 읽었는지 보여 줍니다.</translation>
-        </message>
-        <message>
-            <source>Tap or drag the bar to jump to a page.</source>
-            <translation>막대를 누르거나 끌어서 페이지로 이동하세요.</translation>
-        </message>
-        <message>
-            <source>Pick another look for it and see it here.</source>
-            <translation>다른 모양을 골라 여기서 확인해 보세요.</translation>
-        </message>
-        <message>
-            <source>Pages or one long strip: switch above.</source>
-            <translation>페이지 또는 긴 스트립: 위에서 바꾸세요.</translation>
-        </message>
-        <message>
-            <source>The end. Your real chapters start right after this.</source>
-            <translation>끝. 진짜 화는 이 바로 다음부터 시작합니다.</translation>
-        </message>
-        <message>
-            <source>Sample chapter</source>
-            <translation>샘플 화</translation>
         </message>
     </context>
     <context>
@@ -13799,14 +16034,6 @@
             <translation>아직 아무것도 없습니다: </translation>
         </message>
         <message>
-            <source>Chapters you finish and time spent reading and watching show up here.</source>
-            <translation>끝낸 챕터와 읽고 본 시간이 여기에 표시됩니다.</translation>
-        </message>
-        <message>
-            <source>Your year in comics, novels and anime</source>
-            <translation>만화, 소설, 애니메이션으로 본 나의 한 해</translation>
-        </message>
-        <message>
             <source>Tap to begin</source>
             <translation>탭해서 시작</translation>
         </message>
@@ -13831,10 +16058,6 @@
             <translation>소설</translation>
         </message>
         <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
             <source>You finished</source>
             <translation>완료한 항목</translation>
         </message>
@@ -13845,10 +16068,6 @@
         <message>
             <source>novel chapters</source>
             <translation>소설 회차</translation>
-        </message>
-        <message>
-            <source>anime episodes</source>
-            <translation>애니메이션 에피소드</translation>
         </message>
         <message>
             <source>in one series</source>
@@ -13917,10 +16136,6 @@
         <message>
             <source>the first series you finished something in, on </source>
             <translation>처음으로 무언가를 끝낸 시리즈, 날짜: </translation>
-        </message>
-        <message>
-            <source>My %1 in SCANCORE</source>
-            <translation>SCANCORE에서의 %1년</translation>
         </message>
         <message>
             <source>Top series</source>
@@ -14018,10 +16233,6 @@
             <translation>소설 한 편</translation>
         </message>
         <message>
-            <source>An anime</source>
-            <translation>애니메이션 한 편</translation>
-        </message>
-        <message>
             <source>A song</source>
             <translation>노래 한 곡</translation>
         </message>
@@ -14070,16 +16281,8 @@
             <translation>사용자 지정</translation>
         </message>
         <message>
-            <source>Chapters you finish and time spent reading, watching and listening show up here.</source>
-            <translation>끝낸 화와 읽고, 보고, 들은 시간이 여기에 표시됩니다.</translation>
-        </message>
-        <message>
             <source>Wrapped</source>
             <translation>Wrapped</translation>
-        </message>
-        <message>
-            <source>Your year in comics, novels, anime and music</source>
-            <translation>만화, 소설, 애니메이션, 음악으로 본 나의 한 해</translation>
         </message>
         <message>
             <source>hours</source>
@@ -14156,10 +16359,6 @@
         <message>
             <source>Hide titles and covers</source>
             <translation>제목과 표지 숨기기</translation>
-        </message>
-        <message>
-            <source>For sharing: series show as “A comic”, “An anime”.</source>
-            <translation>공유용: 시리즈는 “만화 한 편”, “애니메이션 한 편”으로 표시됩니다.</translation>
         </message>
         <message>
             <source>Slides</source>
@@ -14341,10 +16540,6 @@
             <translation>나의 한 해</translation>
         </message>
         <message>
-            <source>Time, chapters and episodes, on every device you sync</source>
-            <translation>동기화하는 모든 기기에서의 시간, 챕터, 에피소드</translation>
-        </message>
-        <message>
             <source>Previous year</source>
             <translation>이전 연도</translation>
         </message>
@@ -14359,10 +16554,6 @@
         <message>
             <source>Nothing yet in </source>
             <translation>아직 아무것도 없습니다: </translation>
-        </message>
-        <message>
-            <source>Chapters you finish and time spent reading and watching show up here.</source>
-            <translation>끝낸 챕터와 읽고 본 시간이 여기에 표시됩니다.</translation>
         </message>
         <message>
             <source> in SCANCORE</source>
@@ -14451,22 +16642,109 @@
         </message>
     </context>
     <context>
-        <name>sc::SiteNotifications</name>
+        <name>YtmFeed</name>
         <message>
-            <source>%1 replied to your comment</source>
-            <translation>%1님이 내 댓글에 답글을 달았습니다</translation>
+            <source>1 song</source>
+            <translation>노래 1곡</translation>
         </message>
         <message>
-            <source>%1 mentioned you</source>
-            <translation>%1님이 나를 언급했습니다</translation>
+            <source>%1 songs</source>
+            <translation>노래 %1곡</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmHub</name>
+        <message>
+            <source>Songs</source>
+            <translation>노래</translation>
         </message>
         <message>
-            <source>%1 upvoted your comment</source>
-            <translation>%1님이 내 댓글에 추천했습니다</translation>
+            <source>History</source>
+            <translation>기록</translation>
         </message>
         <message>
-            <source>%1 downvoted your comment</source>
-            <translation>%1님이 내 댓글에 비추천했습니다</translation>
+            <source>1 song</source>
+            <translation>노래 1곡</translation>
+        </message>
+        <message>
+            <source>%1 songs</source>
+            <translation>노래 %1곡</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>지우기</translation>
+        </message>
+        <message>
+            <source>Shuffle</source>
+            <translation>셔플</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>재생</translation>
+        </message>
+        <message>
+            <source>Remove from history</source>
+            <translation>기록에서 삭제</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmSearch</name>
+        <message>
+            <source>Back</source>
+            <translation>뒤로</translation>
+        </message>
+        <message>
+            <source>Recent</source>
+            <translation>최근</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>지우기</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>재생</translation>
+        </message>
+        <message>
+            <source>Open</source>
+            <translation>열기</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>더보기</translation>
+        </message>
+        <message>
+            <source>Edit</source>
+            <translation>수정</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc</name>
+        <message>
+            <source>%1 cannot be translated into %2 on this computer.</source>
+            <translation>이 컴퓨터에서는 %1을(를) %2(으)로 번역할 수 없습니다.</translation>
+        </message>
+        <message>
+            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
+            <translation>%1을(를) %2(으)로 번역하려면 설정 → 읽기 → 이 컴퓨터에서 번역에서 %1을(를) 다운로드하세요.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Account</name>
+        <message>
+            <source>Choose an image under 5 MB.</source>
+            <translation>5MB 미만의 이미지를 선택하세요.</translation>
+        </message>
+        <message>
+            <source>Could not crop image.</source>
+            <translation>이미지를 자르지 못했습니다.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Anime</name>
+        <message>
+            <source>Another app</source>
+            <translation>다른 앱</translation>
         </message>
     </context>
     <context>
@@ -14510,6 +16788,47 @@
         <message>
             <source>The page could not be saved for copying.</source>
             <translation>복사하기 위해 페이지를 저장할 수 없습니다.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Comics</name>
+        <message>
+            <source>That server is not saved.</source>
+            <translation>저장되지 않은 서버입니다.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Downloads</name>
+        <message>
+            <source>No chapters of this novel are downloaded. Download some first.</source>
+            <translation>이 소설의 챕터를 받은 것이 없습니다. 먼저 몇 개 받으세요.</translation>
+        </message>
+        <message>
+            <source>The book could not be saved in %1.</source>
+            <translation>%1에 책을 저장할 수 없습니다.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::HomeWidget</name>
+        <message>
+            <source>Continue</source>
+            <translation>계속</translation>
+        </message>
+        <message>
+            <source>Nothing yet: what you read and watch shows here.</source>
+            <translation>아직 없음: 읽고 본 것이 여기에 표시됩니다.</translation>
+        </message>
+        <message>
+            <source>Open SCANCORE</source>
+            <translation>SCANCORE 열기</translation>
+        </message>
+        <message>
+            <source>1 new chapter</source>
+            <translation>새 챕터 1개</translation>
+        </message>
+        <message>
+            <source>%1 new chapters</source>
+            <translation>새 챕터 %1개</translation>
         </message>
     </context>
     <context>
@@ -14559,6 +16878,93 @@
         </message>
     </context>
     <context>
+        <name>sc::MediaControls</name>
+        <message>
+            <source>Reading aloud</source>
+            <translation>소리 내어 읽기</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>음악</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::MpvPlayer</name>
+        <message>
+            <source>Chapter %1</source>
+            <translation>챕터 %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Notifications</name>
+        <message>
+            <source>New in your library</source>
+            <translation>라이브러리의 새 소식</translation>
+        </message>
+        <message>
+            <source>Mark watched</source>
+            <translation>본 것으로 표시</translation>
+        </message>
+        <message>
+            <source>Mark read</source>
+            <translation>읽음으로 표시</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>다운로드</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Party</name>
+        <message>
+            <source>The party could not be reached (%1).</source>
+            <translation>파티에 연결할 수 없습니다(%1).</translation>
+        </message>
+        <message>
+            <source>Watch parties need scancore.onl (this site has none yet).</source>
+            <translation>워치 파티에는 scancore.onl이 필요합니다(이 사이트에는 아직 없습니다).</translation>
+        </message>
+        <message>
+            <source>The party could not be opened.</source>
+            <translation>파티를 열 수 없습니다.</translation>
+        </message>
+        <message>
+            <source>A party code has six letters and numbers.</source>
+            <translation>파티 코드는 문자와 숫자 여섯 자리입니다.</translation>
+        </message>
+        <message>
+            <source>The party is over.</source>
+            <translation>파티가 끝났습니다.</translation>
+        </message>
+        <message>
+            <source>No party with that code.</source>
+            <translation>그 코드의 파티가 없습니다.</translation>
+        </message>
+        <message>
+            <source>The host ended the party.</source>
+            <translation>호스트가 파티를 끝냈습니다.</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::SiteNotifications</name>
+        <message>
+            <source>%1 replied to your comment</source>
+            <translation>%1님이 내 댓글에 답글을 달았습니다</translation>
+        </message>
+        <message>
+            <source>%1 mentioned you</source>
+            <translation>%1님이 나를 언급했습니다</translation>
+        </message>
+        <message>
+            <source>%1 upvoted your comment</source>
+            <translation>%1님이 내 댓글에 추천했습니다</translation>
+        </message>
+        <message>
+            <source>%1 downvoted your comment</source>
+            <translation>%1님이 내 댓글에 비추천했습니다</translation>
+        </message>
+    </context>
+    <context>
         <name>sc::Speech</name>
         <message>
             <source>The voice could not read this.</source>
@@ -14570,959 +16976,82 @@
         </message>
     </context>
     <context>
-        <name>SeriesMenu</name>
+        <name>sc::Translator</name>
         <message>
-            <source>Details</source>
-            <translation>상세 정보</translation>
+            <source>To translate pages on a computer, add a Google Cloud key in Settings → Reading → Translate (Vision reads the page's text).</source>
+            <translation>컴퓨터에서 페이지를 번역하려면 설정 → 읽기 → 번역에서 Google Cloud 키를 추가하세요(Vision이 페이지 글자를 읽습니다).</translation>
         </message>
         <message>
-            <source>Continue watching</source>
-            <translation>이어서 보기</translation>
+            <source>Add a DeepL or Google key, or a model's address, in Settings → Reading → Translate.</source>
+            <translation>설정 → 읽기 → 번역에서 DeepL이나 Google 키, 또는 모델 주소를 추가하세요.</translation>
         </message>
         <message>
-            <source>Continue reading</source>
-            <translation>이어서 읽기</translation>
+            <source>Automatic</source>
+            <translation>자동</translation>
         </message>
         <message>
-            <source>Add to library</source>
-            <translation>라이브러리에 추가</translation>
+            <source>This phone</source>
+            <translation>이 휴대폰</translation>
         </message>
         <message>
-            <source>Remove from library</source>
-            <translation>라이브러리에서 제거</translation>
+            <source>On the phone, with Google Play services</source>
+            <translation>휴대폰에서, Google Play 서비스로</translation>
         </message>
         <message>
-            <source>Remove from history</source>
-            <translation>기록에서 제거</translation>
+            <source>Google Cloud Vision</source>
+            <translation>Google Cloud Vision</translation>
         </message>
         <message>
-            <source>%1 is in your library</source>
-            <translation>%1이(가) 라이브러리에 있습니다</translation>
+            <source>Your Google Cloud key</source>
+            <translation>내 Google Cloud 키</translation>
         </message>
         <message>
-            <source>%1 left your library</source>
-            <translation>%1이(가) 라이브러리에서 제거되었습니다</translation>
+            <source>On the phone; a model per language</source>
+            <translation>휴대폰에서, 언어마다 모델 하나</translation>
         </message>
         <message>
-            <source>Undo</source>
-            <translation>실행 취소</translation>
+            <source>Your DeepL key</source>
+            <translation>내 DeepL 키</translation>
         </message>
         <message>
-            <source>Remove %1 from your history?</source>
-            <translation>%1을(를) 기록에서 제거할까요?</translation>
+            <source>Google Translate</source>
+            <translation>Google 번역</translation>
         </message>
         <message>
-            <source>Your place in it is forgotten here and on your other synced devices. Your library and downloads are kept.</source>
-            <translation>이 기기와 동기화된 다른 기기에서 보던 위치가 지워집니다. 라이브러리와 다운로드는 유지됩니다.</translation>
+            <source>A language model</source>
+            <translation>언어 모델</translation>
         </message>
         <message>
-            <source>Remove</source>
-            <translation>제거</translation>
+            <source>Any OpenAI-compatible service, or one on your computer</source>
+            <translation>OpenAI 호환 서비스 또는 컴퓨터에 있는 서비스</translation>
         </message>
         <message>
-            <source>Not interested</source>
-            <translation>관심 없음</translation>
-        </message>
-    </context>
-    <context>
-        <name>RetroMusic</name>
-        <message>
-            <source>Add your music folders on the full music page to see your artists, albums and songs here.</source>
-            <translation>전체 음악 페이지에서 음악 폴더를 추가하면 여기에 아티스트, 앨범, 노래가 표시됩니다.</translation>
+            <source>To translate pages on a computer, download a language in Settings → Reading → Translate on this computer, or add a Google Cloud key there.</source>
+            <translation>컴퓨터에서 페이지를 번역하려면 설정 → 읽기 → 이 컴퓨터에서 번역에서 언어를 다운로드하거나 그곳에 Google Cloud 키를 추가하세요.</translation>
         </message>
         <message>
-            <source>Loading…</source>
-            <translation>불러오는 중…</translation>
+            <source>This computer</source>
+            <translation>이 컴퓨터</translation>
         </message>
         <message>
-            <source>Nothing new this season yet.</source>
-            <translation>이번 시즌에는 아직 새 곡이 없습니다.</translation>
+            <source>Downloaded once; pages never leave the computer</source>
+            <translation>한 번 다운로드. 페이지는 컴퓨터 밖으로 나가지 않습니다</translation>
         </message>
         <message>
-            <source>albums</source>
-            <translation>앨범</translation>
+            <source>Downloaded once; nothing leaves the computer</source>
+            <translation>한 번 다운로드. 아무것도 컴퓨터 밖으로 나가지 않습니다</translation>
         </message>
         <message>
-            <source>all music</source>
-            <translation>모든 음악</translation>
+            <source>Downloaded languages</source>
+            <translation>다운로드한 언어</translation>
         </message>
         <message>
-            <source>artists</source>
-            <translation>아티스트</translation>
+            <source>Downloaded once; pages never leave the device</source>
+            <translation>한 번만 다운로드하며 페이지는 기기 밖으로 나가지 않습니다</translation>
         </message>
         <message>
-            <source>collection</source>
-            <translation>컬렉션</translation>
-        </message>
-        <message>
-            <source>music</source>
-            <translation>음악</translation>
-        </message>
-        <message>
-            <source>new</source>
-            <translation>신곡</translation>
-        </message>
-        <message>
-            <source>nothing playing</source>
-            <translation>재생 중인 곡 없음</translation>
-        </message>
-        <message>
-            <source>now playing</source>
-            <translation>지금 재생 중</translation>
-        </message>
-        <message>
-            <source>open now playing</source>
-            <translation>지금 재생 중 열기</translation>
-        </message>
-        <message>
-            <source>openings &amp; endings</source>
-            <translation>오프닝 및 엔딩</translation>
-        </message>
-        <message>
-            <source>radio</source>
-            <translation>라디오</translation>
-        </message>
-        <message>
-            <source>saved</source>
-            <translation>저장됨</translation>
-        </message>
-        <message>
-            <source>shuffle my music</source>
-            <translation>내 음악 셔플</translation>
-        </message>
-        <message>
-            <source>songs</source>
-            <translation>노래</translation>
+            <source>Downloaded once; nothing leaves the device</source>
+            <translation>한 번만 다운로드하며 기기 밖으로 아무것도 나가지 않습니다</translation>
         </message>
     </context>
-    <context>
-        <name>RetroMusicList</name>
-        <message>
-            <source>%1 songs</source>
-            <translation>노래 %1곡</translation>
-        </message>
-        <message>
-            <source>1 song</source>
-            <translation>노래 1곡</translation>
-        </message>
-        <message>
-            <source>Add your music folders on the full music page to see your music here.</source>
-            <translation>전체 음악 페이지에서 음악 폴더를 추가하면 여기에 음악이 표시됩니다.</translation>
-        </message>
-        <message>
-            <source>Nothing this season yet.</source>
-            <translation>이번 시즌에는 아직 없습니다.</translation>
-        </message>
-        <message>
-            <source>Shuffle</source>
-            <translation>셔플</translation>
-        </message>
-        <message>
-            <source>Songs you save show here.</source>
-            <translation>저장한 노래가 여기에 표시됩니다.</translation>
-        </message>
-        <message>
-            <source>albums</source>
-            <translation>앨범</translation>
-        </message>
-        <message>
-            <source>artists</source>
-            <translation>아티스트</translation>
-        </message>
-        <message>
-            <source>endings</source>
-            <translation>엔딩</translation>
-        </message>
-        <message>
-            <source>inserts</source>
-            <translation>삽입곡</translation>
-        </message>
-        <message>
-            <source>openings &amp; endings</source>
-            <translation>오프닝 및 엔딩</translation>
-        </message>
-        <message>
-            <source>openings</source>
-            <translation>오프닝</translation>
-        </message>
-        <message>
-            <source>saved</source>
-            <translation>저장됨</translation>
-        </message>
-        <message>
-            <source>songs</source>
-            <translation>노래</translation>
-        </message>
-    </context>
-    <context>
-        <name>CatalogueList</name>
-        <message>
-            <source>From %1&apos;s catalogue</source>
-            <translation>%1 카탈로그에서</translation>
-        </message>
-        <message>
-            <source>This week</source>
-            <translation>이번 주</translation>
-        </message>
-        <message>
-            <source>This month</source>
-            <translation>이번 달</translation>
-        </message>
-        <message>
-            <source>Last 3 months</source>
-            <translation>최근 3개월</translation>
-        </message>
-        <message>
-            <source>Ch. </source>
-            <translation>챕터 </translation>
-        </message>
-        <message>
-            <source>Nothing here</source>
-            <translation>아무것도 없습니다</translation>
-        </message>
-        <message>
-            <source>The catalogue listed nothing.</source>
-            <translation>카탈로그에 아무것도 없어요.</translation>
-        </message>
-        <message>
-            <source>Show more</source>
-            <translation>더 보기</translation>
-        </message>
-        <message>
-            <source>Try again</source>
-            <translation>다시 시도</translation>
-        </message>
-    </context>
-    <context>
-        <name>FeedPage</name>
-        <message>
-            <source>It didn&apos;t answer.</source>
-            <translation>응답이 없어요.</translation>
-        </message>
-        <message>
-            <source>Feed</source>
-            <translation>피드</translation>
-        </message>
-        <message>
-            <source>The newest from each of your extensions</source>
-            <translation>각 확장 프로그램의 최신작</translation>
-        </message>
-        <message>
-            <source>New releases from your extensions, in one place</source>
-            <translation>확장 프로그램의 새 작품을 한곳에서</translation>
-        </message>
-        <message>
-            <source>Refresh</source>
-            <translation>새로 고침</translation>
-        </message>
-        <message>
-            <source>All</source>
-            <translation>전체</translation>
-        </message>
-        <message>
-            <source>Comics</source>
-            <translation>만화</translation>
-        </message>
-        <message>
-            <source>Anime</source>
-            <translation>애니메이션</translation>
-        </message>
-        <message>
-            <source>Novels</source>
-            <translation>소설</translation>
-        </message>
-        <message>
-            <source>Popular</source>
-            <translation>인기</translation>
-        </message>
-        <message>
-            <source>See all</source>
-            <translation>모두 보기</translation>
-        </message>
-        <message>
-            <source>Your feed is empty</source>
-            <translation>피드가 비어 있어요</translation>
-        </message>
-        <message>
-            <source>Install an extension and its newest releases show here, one row for each source.</source>
-            <translation>확장 프로그램을 설치하면 소스마다 한 줄씩 최신작이 여기에 표시돼요.</translation>
-        </message>
-        <message>
-            <source>Open Extensions</source>
-            <translation>확장 프로그램 열기</translation>
-        </message>
-    </context>
-    <context>
-        <name>MultiSelect</name>
-        <message>
-            <source>Any</source>
-            <translation>전체</translation>
-        </message>
-        <message>
-            <source>Find</source>
-            <translation>찾기</translation>
-        </message>
-        <message>
-            <source>Clear</source>
-            <translation>지우기</translation>
-        </message>
-        <message>
-            <source>Nothing by that name</source>
-            <translation>그 이름의 항목이 없어요</translation>
-        </message>
-        <message>
-            <source>Click again to leave one out</source>
-            <translation>다시 클릭하면 제외해요</translation>
-        </message>
-    </context>
-    <context>
-        <name>sc::OnDevice</name>
-        <message>
-            <source>%1 cannot be translated into %2 on this computer.</source>
-            <translation>이 컴퓨터에서는 %1을(를) %2(으)로 번역할 수 없습니다.</translation>
-        </message>
-        <message>
-            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
-            <translation>%1을(를) %2(으)로 번역하려면 설정 → 읽기 → 이 컴퓨터에서 번역에서 %1을(를) 다운로드하세요.</translation>
-        </message>
-    </context>
-    <context>
-        <name>SearchScope</name>
-        <message>
-            <source>Global</source>
-            <translation>전체</translation>
-        </message>
-        <message>
-            <source>Selected</source>
-            <translation>선택</translation>
-        </message>
-        <message>
-            <source>On this device</source>
-            <translation>이 기기</translation>
-        </message>
-        <message>
-            <source>Choose sources</source>
-            <translation>소스 선택</translation>
-        </message>
-        <message>
-            <source>Edit</source>
-            <translation>수정</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourcePickSheet</name>
-        <message>
-            <source>Pinned</source>
-            <translation>고정됨</translation>
-        </message>
-        <message>
-            <source>Other</source>
-            <translation>기타</translation>
-        </message>
-        <message>
-            <source>Sources to search</source>
-            <translation>검색할 소스</translation>
-        </message>
-        <message>
-            <source>Close</source>
-            <translation>닫기</translation>
-        </message>
-        <message>
-            <source>Find a source</source>
-            <translation>소스 찾기</translation>
-        </message>
-        <message>
-            <source>All</source>
-            <translation>전체</translation>
-        </message>
-        <message>
-            <source>None</source>
-            <translation>없음</translation>
-        </message>
-        <message>
-            <source>No source matches.</source>
-            <translation>일치하는 소스가 없습니다.</translation>
-        </message>
-        <message>
-            <source>No sources are on yet. Add some under Extensions.</source>
-            <translation>켜진 소스가 아직 없습니다. 확장 프로그램에서 추가하세요.</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>취소</translation>
-        </message>
-        <message>
-            <source>Search 1 source</source>
-            <translation>소스 1개에서 검색</translation>
-        </message>
-        <message>
-            <source>Search %1 sources</source>
-            <translation>소스 %1개에서 검색</translation>
-        </message>
-        <message>
-            <source>Pick a source</source>
-            <translation>소스를 선택하세요</translation>
-        </message>
-    </context>
-    <context>
-        <name>SourceResults</name>
-        <message>
-            <source>1 source</source>
-            <translation>소스 1개</translation>
-        </message>
-        <message>
-            <source>%1 sources</source>
-            <translation>소스 %1개</translation>
-        </message>
-        <message>
-            <source>(%1 searching)</source>
-            <translation>(%1개 검색 중)</translation>
-        </message>
-        <message>
-            <source>A row per source</source>
-            <translation>소스마다 한 줄</translation>
-        </message>
-        <message>
-            <source>All in one grid</source>
-            <translation>하나의 그리드에 모두</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>더보기</translation>
-        </message>
-        <message>
-            <source>unavailable</source>
-            <translation>사용할 수 없음</translation>
-        </message>
-        <message>
-            <source>Pass the site&apos;s browser check</source>
-            <translation>사이트의 브라우저 확인 통과하기</translation>
-        </message>
-    </context>
-    <context>
-        <name>HiddenPicture</name>
-        <message>
-            <source>Hidden picture</source>
-            <translation>숨긴 그림</translation>
-        </message>
-        <message>
-            <source>Show</source>
-            <translation>보기</translation>
-        </message>
-    </context>
-    <context>
-        <name>LanguagePicker</name>
-        <message>
-            <source>Search languages</source>
-            <translation>언어 검색</translation>
-        </message>
-        <message>
-            <source>Show the original</source>
-            <translation>원문 보기</translation>
-        </message>
-        <message>
-            <source>No language called “%1”</source>
-            <translation>“%1”(이)라는 언어가 없습니다</translation>
-        </message>
-    </context>
-    <context>
-        <name>sc</name>
-        <message>
-            <source>%1 cannot be translated into %2 on this computer.</source>
-            <translation>이 컴퓨터에서는 %1을(를) %2(으)로 번역할 수 없습니다.</translation>
-        </message>
-        <message>
-            <source>To translate %1 into %2, download %1 in Settings → Reading → Translate on this computer.</source>
-            <translation>%1을(를) %2(으)로 번역하려면 설정 → 읽기 → 이 컴퓨터에서 번역에서 %1을(를) 다운로드하세요.</translation>
-        </message>
-    </context>
-    <context>
-        <name>sc::Account</name>
-        <message>
-            <source>Choose an image under 5 MB.</source>
-            <translation>5MB 미만의 이미지를 선택하세요.</translation>
-        </message>
-        <message>
-            <source>Could not crop image.</source>
-            <translation>이미지를 자르지 못했습니다.</translation>
-        </message>
-    </context>
-    <context>
-        <name>ProfileHeader</name>
-        <message>
-            <source>Plus</source>
-            <translation>Plus</translation>
-        </message>
-    </context>
-    <context>
-        <name>ImageCrop</name>
-        <message>
-            <source>Zoom</source>
-            <translation>확대/축소</translation>
-        </message>
-        <message>
-            <source>Could not crop image.</source>
-            <translation>이미지를 자르지 못했습니다.</translation>
-        </message>
-    </context>
-    <context>
-        <name>ProfileEditor</name>
-        <message>
-            <source>Animated images require Plus.</source>
-            <translation>움직이는 이미지는 Plus가 필요합니다.</translation>
-        </message>
-        <message>
-            <source>Saved</source>
-            <translation>저장됨</translation>
-        </message>
-        <message>
-            <source>Crop</source>
-            <translation>자르기</translation>
-        </message>
-        <message>
-            <source>Edit profile</source>
-            <translation>프로필 편집</translation>
-        </message>
-        <message>
-            <source>Change password</source>
-            <translation>비밀번호 변경</translation>
-        </message>
-        <message>
-            <source>Blocked people</source>
-            <translation>차단한 사용자</translation>
-        </message>
-        <message>
-            <source>Signed-in devices</source>
-            <translation>로그인한 기기</translation>
-        </message>
-        <message>
-            <source>Nobody</source>
-            <translation>아무도 없음</translation>
-        </message>
-        <message>
-            <source>Website</source>
-            <translation>웹사이트</translation>
-        </message>
-        <message>
-            <source>App</source>
-            <translation>앱</translation>
-        </message>
-        <message>
-            <source>Unblock</source>
-            <translation>차단 해제</translation>
-        </message>
-        <message>
-            <source>This device</source>
-            <translation>이 기기</translation>
-        </message>
-        <message>
-            <source>Sign out</source>
-            <translation>로그아웃</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>취소</translation>
-        </message>
-        <message>
-            <source>Close</source>
-            <translation>닫기</translation>
-        </message>
-        <message>
-            <source>Done</source>
-            <translation>완료</translation>
-        </message>
-        <message>
-            <source>Save</source>
-            <translation>저장</translation>
-        </message>
-        <message>
-            <source>Current password</source>
-            <translation>현재 비밀번호</translation>
-        </message>
-        <message>
-            <source>New password</source>
-            <translation>새 비밀번호</translation>
-        </message>
-        <message>
-            <source>Avatar</source>
-            <translation>아바타</translation>
-        </message>
-        <message>
-            <source>Banner</source>
-            <translation>배너</translation>
-        </message>
-        <message>
-            <source>Remove</source>
-            <translation>제거</translation>
-        </message>
-        <message>
-            <source>Display name</source>
-            <translation>표시 이름</translation>
-        </message>
-        <message>
-            <source>Username</source>
-            <translation>사용자 이름</translation>
-        </message>
-        <message>
-            <source>Pronouns</source>
-            <translation>대명사</translation>
-        </message>
-        <message>
-            <source>Bio</source>
-            <translation>소개</translation>
-        </message>
-        <message>
-            <source>Link</source>
-            <translation>연결</translation>
-        </message>
-        <message>
-            <source>Discard changes?</source>
-            <translation>변경 사항을 버릴까요?</translation>
-        </message>
-        <message>
-            <source>Discard</source>
-            <translation>버리기</translation>
-        </message>
-        <message>
-            <source>Plus</source>
-            <translation>Plus</translation>
-        </message>
-        <message>
-            <source>Gradient</source>
-            <translation>그라데이션</translation>
-        </message>
-        <message>
-            <source>Username is already taken.</source>
-            <translation>이미 사용 중인 사용자 이름입니다.</translation>
-        </message>
-    </context>
-    <context>
-        <name>ProfileSettings</name>
-        <message>
-            <source>Account</source>
-            <translation>계정</translation>
-        </message>
-        <message>
-            <source>Saved</source>
-            <translation>저장됨</translation>
-        </message>
-        <message>
-            <source>Sync with </source>
-            <translation>동기화: </translation>
-        </message>
-        <message>
-            <source>Keep your library, progress and activity the same on every device</source>
-            <translation>모든 기기에서 라이브러리, 진행 상황, 활동을 똑같이 유지</translation>
-        </message>
-        <message>
-            <source> and on the website. Everything works without an account.</source>
-            <translation> 및 웹사이트에서. 계정 없이도 모든 기능이 작동합니다.</translation>
-        </message>
-        <message>
-            <source>Signed in</source>
-            <translation>로그인됨</translation>
-        </message>
-        <message>
-            <source>Edit profile</source>
-            <translation>프로필 편집</translation>
-        </message>
-        <message>
-            <source>View profile</source>
-            <translation>프로필 보기</translation>
-        </message>
-        <message>
-            <source>Share profile</source>
-            <translation>프로필 공유</translation>
-        </message>
-        <message>
-            <source>Copied</source>
-            <translation>복사됨</translation>
-        </message>
-        <message>
-            <source>Privacy</source>
-            <translation>개인정보 보호</translation>
-        </message>
-        <message>
-            <source>Who can see my profile</source>
-            <translation>내 프로필 공개 범위</translation>
-        </message>
-        <message>
-            <source>Who can see my activity</source>
-            <translation>내 활동 공개 범위</translation>
-        </message>
-        <message>
-            <source>Who can see my library</source>
-            <translation>내 서재 공개 범위</translation>
-        </message>
-        <message>
-            <source>Who can send friend requests</source>
-            <translation>친구 요청을 보낼 수 있는 사람</translation>
-        </message>
-        <message>
-            <source>Everyone</source>
-            <translation>모두</translation>
-        </message>
-        <message>
-            <source>Friends</source>
-            <translation>친구</translation>
-        </message>
-        <message>
-            <source>Only me</source>
-            <translation>나만</translation>
-        </message>
-        <message>
-            <source>Nobody</source>
-            <translation>아무도 없음</translation>
-        </message>
-        <message>
-            <source>Blocked people</source>
-            <translation>차단한 사용자</translation>
-        </message>
-        <message>
-            <source>Sign-in &amp; security</source>
-            <translation>로그인 및 보안</translation>
-        </message>
-        <message>
-            <source>Change password</source>
-            <translation>비밀번호 변경</translation>
-        </message>
-        <message>
-            <source>Sign-in methods</source>
-            <translation>로그인 방법</translation>
-        </message>
-        <message>
-            <source>Google</source>
-            <translation>Google</translation>
-        </message>
-        <message>
-            <source>Unlink</source>
-            <translation>연결 해제</translation>
-        </message>
-        <message>
-            <source>Manage</source>
-            <translation>관리</translation>
-        </message>
-        <message>
-            <source>Signed-in devices</source>
-            <translation>로그인한 기기</translation>
-        </message>
-        <message>
-            <source>Plus</source>
-            <translation>Plus</translation>
-        </message>
-        <message>
-            <source>Free</source>
-            <translation>무료</translation>
-        </message>
-        <message>
-            <source>Danger zone</source>
-            <translation>주의가 필요한 작업</translation>
-        </message>
-        <message>
-            <source>Sign out</source>
-            <translation>로그아웃</translation>
-        </message>
-        <message>
-            <source>Delete account…</source>
-            <translation>계정 삭제…</translation>
-        </message>
-        <message>
-            <source>Delete your account on %1?</source>
-            <translation>%1의 계정을 삭제할까요?</translation>
-        </message>
-        <message>
-            <source>This permanently deletes your account and library.</source>
-            <translation>계정과 서재가 영구 삭제됩니다.</translation>
-        </message>
-        <message>
-            <source>Username</source>
-            <translation>사용자 이름</translation>
-        </message>
-        <message>
-            <source>Password</source>
-            <translation>비밀번호</translation>
-        </message>
-        <message>
-            <source>Delete account</source>
-            <translation>계정 삭제</translation>
-        </message>
-        <message>
-            <source>Your account is deleted.</source>
-            <translation>계정이 삭제되었습니다.</translation>
-        </message>
-        <message>
-            <source>Sign out of </source>
-            <translation>로그아웃: </translation>
-        </message>
-        <message>
-            <source>Your library, reading progress and lists stay on this device and stop syncing. Signing in to another account later asks what to do with them.</source>
-            <translation>라이브러리, 읽기 진행 상황, 목록은 이 기기에 남고 동기화가 멈춥니다. 나중에 다른 계정으로 로그인하면 어떻게 할지 묻습니다.</translation>
-        </message>
-        <message>
-            <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
-            <translation>라이브러리, 읽기 진행 상황, 목록은 계정에 남고 이 기기에서 지워집니다. 아직 동기화되지 않은 내용은 먼저 보냅니다.</translation>
-        </message>
-        <message>
-            <source>Keep them on this device</source>
-            <translation>이 기기에 유지</translation>
-        </message>
-        <message>
-            <source>Some changes have not reached your account</source>
-            <translation>계정에 반영되지 않은 변경 사항이 있습니다</translation>
-        </message>
-        <message>
-            <source>Signing out now removes them from this device too.</source>
-            <translation>지금 로그아웃하면 이 기기에서도 지워집니다.</translation>
-        </message>
-        <message>
-            <source>Sign out anyway</source>
-            <translation>그래도 로그아웃</translation>
-        </message>
-    </context>
-    <context>
-        <name>PublicProfile</name>
-        <message>
-            <source>Activity</source>
-            <translation>활동</translation>
-        </message>
-        <message>
-            <source>Lists</source>
-            <translation>목록</translation>
-        </message>
-        <message>
-            <source>Reading</source>
-            <translation>읽기</translation>
-        </message>
-        <message>
-            <source>Share profile</source>
-            <translation>프로필 공유</translation>
-        </message>
-        <message>
-            <source>Copied</source>
-            <translation>복사됨</translation>
-        </message>
-        <message>
-            <source>Spam</source>
-            <translation>스팸</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>더보기</translation>
-        </message>
-        <message>
-            <source>Retry</source>
-            <translation>다시 시도</translation>
-        </message>
-        <message>
-            <source>Friends</source>
-            <translation>친구</translation>
-        </message>
-        <message>
-            <source>Nothing yet</source>
-            <translation>아직 없음</translation>
-        </message>
-        <message>
-            <source>Read</source>
-            <translation>읽음</translation>
-        </message>
-        <message>
-            <source>Reported</source>
-            <translation>신고함</translation>
-        </message>
-        <message>
-            <source>Unfriend</source>
-            <translation>친구 삭제</translation>
-        </message>
-        <message>
-            <source>Block</source>
-            <translation>차단</translation>
-        </message>
-        <message>
-            <source>Report</source>
-            <translation>신고</translation>
-        </message>
-        <message>
-            <source>Harassment</source>
-            <translation>괴롭힘</translation>
-        </message>
-        <message>
-            <source>Inappropriate content</source>
-            <translation>부적절한 콘텐츠</translation>
-        </message>
-        <message>
-            <source>Profile</source>
-            <translation>프로필</translation>
-        </message>
-        <message>
-            <source>Profile not found</source>
-            <translation>프로필을 찾을 수 없습니다</translation>
-        </message>
-        <message>
-            <source>Joined %1</source>
-            <translation>%1 가입</translation>
-        </message>
-        <message>
-            <source>%1 series · %2 chapters · %3 h this year</source>
-            <translation>시리즈 %1개 · %2화 · 올해 %3시간</translation>
-        </message>
-        <message>
-            <source>Add friend</source>
-            <translation>친구 추가</translation>
-        </message>
-        <message>
-            <source>Requested</source>
-            <translation>요청함</translation>
-        </message>
-        <message>
-            <source>Accept</source>
-            <translation>수락</translation>
-        </message>
-        <message>
-            <source>Decline</source>
-            <translation>거절</translation>
-        </message>
-        <message>
-            <source>Some sections are private.</source>
-            <translation>일부 항목은 비공개입니다.</translation>
-        </message>
-        <message>
-            <source>Watched</source>
-            <translation>시청함</translation>
-        </message>
-    </context>
-<context>
-    <name>ShowsPage</name>
-    <message>
-        <source>Shows</source>
-        <translation>영상 작품</translation>
-    </message>
-    <message>
-        <source>Movies</source>
-        <translation>영화</translation>
-    </message>
-    <message>
-        <source>TV series</source>
-        <translation>TV 시리즈</translation>
-    </message>
-    <message>
-        <source>Search shows</source>
-        <translation>영상 작품 검색</translation>
-    </message>
-    <message>
-        <source>No compatible video sources</source>
-        <translation>호환되는 동영상 소스가 없습니다</translation>
-    </message>
-    <message>
-        <source>Video section</source>
-        <translation>동영상 섹션</translation>
-    </message>
-    <message>
-        <source>Specials</source>
-        <translation>특별편</translation>
-    </message>
-    <message>
-        <source>All seasons</source>
-        <translation>모든 시즌</translation>
-    </message>
-</context>
 </TS>
