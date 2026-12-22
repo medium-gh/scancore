@@ -2,12 +2,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Scancore
 
-// Leave focus in the editor so its selection, echo mode and validation apply.
-Rectangle {
+// Keys for a TV that brings up no keyboard of its own, along the bottom so
+// the field stays in view. The focus stays in the field, so its selection,
+// echo mode and validation apply.
+Item {
     id: pad
     required property Item field
     signal done()
-    color: "#b0000000"
     property bool shift: false
     property bool symbols: false
     property int at: 0
@@ -29,7 +30,7 @@ Rectangle {
         else if (key === Qt.Key_Select || key === Qt.Key_Enter || key === Qt.Key_Return) {
             if (at === 40) { shift = !shift; symbols = false }
             else if (at === 42) symbols = !symbols
-            else if (at === 48) done()
+            else if (at === 48) finish()
             else {
                 const pos = field.selectionStart
                 if (field.selectionEnd > pos) field.remove(pos, field.selectionEnd)
@@ -42,62 +43,93 @@ Rectangle {
         } else return false
         return true
     }
+    // Done says so to the field, as the TV's own keyboard does.
+    function finish() {
+        const f = field
+        done()
+        if (f && typeof f.accepted === "function") f.accepted()
+    }
 
-    Rectangle {
-        anchors.centerIn: parent
-        width: Math.min(pad.width * 0.8, pad.height * 1.32)
-        height: width * 0.61
-        radius: width * 0.03
-        color: "#17171b"
-        Text {
-            x: parent.width * 0.05
-            y: parent.width * 0.025
-            width: parent.width * 0.9
-            height: parent.width * 0.085
-            text: !pad.field ? "" : pad.field.echoMode ? "•".repeat(pad.field.length) : pad.field.text
-            textFormat: Text.PlainText
-            elide: Text.ElideLeft
-            color: "white"
-            verticalAlignment: Text.AlignVCenter
-            font.family: Theme.fontSans
-            font.pixelSize: parent.width * 0.043
+    Item {
+        id: canvas
+        width: pad.width / Tv.unit
+        height: 1080
+        scale: Tv.unit
+        transformOrigin: Item.TopLeft
+        opacity: 0
+        transform: Translate { id: rise; y: 40 }
+        Component.onCompleted: comeIn.start()
+        ParallelAnimation {
+            id: comeIn
+            NumberAnimation { target: canvas; property: "opacity"; to: 1; duration: Tv.quick }
+            NumberAnimation { target: rise; property: "y"; to: 0; duration: Tv.move; easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.arrive }
         }
-        Grid {
-            id: keyboard
-            x: parent.width * 0.045
-            y: parent.width * 0.13
-            readonly property real unit: parent.width * 0.092
-            spacing: unit * 0.1
-            columns: 10
-            Repeater {
-                model: 40
-                KeyCap { required property int index; slot: index; label: pad.keys[index] }
+        Rectangle {
+            x: board.x - 32
+            y: 560
+            width: parent.width - x
+            height: 560
+            color: Tv.bg
+        }
+        Rectangle {
+            id: board
+            // Under the field, as far as the screen goes.
+            x: {
+                const f = pad.field ? pad.field.mapToItem(canvas, pad.field.width / 2, 0) : null
+                return Math.round(Math.max(96, Math.min(canvas.width - 96 - width, (f ? f.x : canvas.width / 2) - width / 2)))
             }
-        }
-        Row {
-            x: keyboard.x
-            y: keyboard.y + keyboard.unit * 4
-            spacing: keyboard.spacing
-            Repeater {
-                model: [pad.shift ? "abc" : "ABC", pad.symbols ? "abc" : "#+=", qsTr("Space"), "⌫", qsTr("Done")]
-                KeyCap { required property int index; required property string modelData; slot: 40 + index * 2; label: modelData }
+            y: 592
+            width: 1224
+            height: 432
+            radius: 24
+            color: Tv.surface
+            border.width: 1.5
+            border.color: Tv.border
+            Grid {
+                x: 36
+                y: 30
+                columns: 10
+                spacing: 8
+                Repeater {
+                    model: 40
+                    KeyCap { required property int index; slot: index; label: pad.keys[index] }
+                }
+            }
+            Row {
+                x: 36
+                y: 30 + 4 * 76
+                spacing: 8
+                Repeater {
+                    model: [pad.shift ? "abc" : "ABC", pad.symbols ? "abc" : "#+=", qsTr("Space"), "", qsTr("Done")]
+                    KeyCap { required property int index; required property string modelData; slot: 40 + index * 2; label: modelData }
+                }
             }
         }
     }
     component KeyCap: Rectangle {
         required property int slot
         required property string label
-        width: (slot < 40 ? 1 : 2) * keyboard.unit - keyboard.spacing
-        height: keyboard.unit - keyboard.spacing
-        radius: keyboard.unit * 0.16
-        color: pad.at === slot ? "white" : "#303035"
+        readonly property bool here: pad.at === slot
+        width: slot < 40 ? 108 : 224
+        height: 68
+        radius: 14
+        color: here ? Tv.focus : Tv.surface3
         Text {
             anchors.centerIn: parent
             text: parent.label
             textFormat: Text.PlainText
-            color: pad.at === parent.slot ? "black" : "white"
-            font.family: Theme.fontSans
-            font.pixelSize: keyboard.unit * (parent.slot < 40 ? 0.46 : 0.36)
+            color: parent.here ? Tv.focusInk : Tv.text
+            font.family: Tv.sans
+            font.pixelSize: parent.slot < 40 ? 30 : 25
+            font.weight: Font.DemiBold
+            font.variableAxes: ({ "wght": 600 })
+        }
+        Icon {
+            visible: parent.slot === 46
+            anchors.centerIn: parent
+            name: "delete"
+            size: 30
+            color: parent.here ? Tv.focusInk : Tv.text
         }
     }
 }

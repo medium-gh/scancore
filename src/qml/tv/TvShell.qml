@@ -34,6 +34,11 @@ FocusScope {
     Component.onCompleted: {
         Tv.unit = Qt.binding(() => Math.max(0.25, tv.height / 1080))
         if (Tv.still) Qt.callLater(() => { if (phase === "opening") opening.t = 0 })
+        // The whole opening once a day.
+        const today = Qt.formatDate(new Date(), Qt.ISODate)
+        if (App.settings.tvOpeningDay === today) opening.pace = 2.2
+        else App.setSetting("tvOpeningDay", today)
+        Qt.callLater(() => { if (phase === "opening") takeFocus() })
     }
 
     // ---------------------------------------------------------- navigation
@@ -44,14 +49,19 @@ FocusScope {
         case "comics": return "tv/TvHome.qml"
         case "novels": return "tv/TvHome.qml"
         case "library": return "tv/TvLibrary.qml"
+        case "music": return "tv/TvMusic.qml"
         case "search": return "tv/TvSearch.qml"
         case "settings": return "tv/TvSettings.qml"
         }
         return ""
     }
+    // Where Settings was opened from: Back returns there.
+    property string cameFrom: "home"
     readonly property var sectionKeys: ["home", "comics", "novels", "anime", "music", "library", "search", "settings"]
     function goSection(name) {
         if (name === "notifications") return
+        // One left out in Settings → Look.
+        if (!Router.sectionShown(name)) name = "home"
         if (sectionKeys.indexOf(name) < 0) name = name === "history" || name === "downloads" ? "library" : "home"
         if (stack.depth > 0) stack.clear(StackView.Immediate)
         if (name === section) {
@@ -59,6 +69,7 @@ FocusScope {
             if (it && typeof it.toTop === "function") it.toTop()
             return
         }
+        if (name === "settings") cameFrom = section
         const v = Object.assign({}, visited)
         v[name] = true
         visited = v
@@ -95,6 +106,18 @@ FocusScope {
             url = "TvDetails.qml"
             p = { mode: props.sourceUrl ? "source" : "anilist", anilistId: props.anilistId || 0, sourceUrl: props.sourceUrl || "",
                   summary: props.summary || {}, autoResume: !!props.autoResume, playEpisode: props.playEpisode || null }
+        } else if (path === "pages/ComicDetails.qml" || path === "pages/NovelDetails.qml") {
+            url = "TvBook.qml"
+            p = { media: path === "pages/NovelDetails.qml" ? "novel" : "comic", url: props.url || "", summary: props.summary || {}, autoResume: !!props.autoResume }
+        } else if (path === "pages/MusicCollection.qml") {
+            url = "TvMusicCollection.qml"
+            p = { item: props.item || {} }
+        } else if (path === "pages/SourcePage.qml") {
+            url = "TvSource.qml"
+        } else if (path.startsWith("tv/")) {
+            url = path.slice(3)
+            // Now playing is there once: opened again, it is gone back to.
+            if (url === "TvNowPlaying.qml" && stack.currentItem && stack.currentItem.nowPlaying) return
         } else if (path === "pages/SettingsPage.qml") {
             goSection("settings")
             return
@@ -102,18 +125,106 @@ FocusScope {
             url = "TvClassic.qml"
             p = { path: path, props: props }
         }
+        // The computer's page of a title, for what the TV's does not have.
+        if (props.everything) {
+            delete props.everything
+            url = "TvClassic.qml"
+            p = { path: path, props: props }
+        }
         p.tv = tv
         const ready = url === "TvDetails.qml" && detailsComponent?.status === Component.Ready
         if (App.profiling) App.profilePlace(path)
-        stack.push(ready ? detailsComponent : Qt.resolvedUrl(url), p)
+        stack.push(ready ? detailsComponent : Qt.resolvedUrl(url), p, StackView.PushTransition)
+    }
+
+    // ------------------------------------------------------- a title's menu
+    // Over whatever shows: Select held on a title, and what it asks next.
+    function ask(opts) { shellSheet.show(opts) }
+    function link(title, address) { ask({ title: title, link: address }) }
+    function titleMenu(card) {
+        if (!card) return
+        const item = card.entry || card.series || (card.anime ? Anime.seriesFor(card.anime) : null)
+        const id = item && item.id || ""
+        const read = !!id && !!Library.lastProgress(id).unitKey
+        const saved = !!id && Library.isSaved(id)
+        const shows = !item || item.media === "anime"
+        ask({ kicker: shows ? qsTranslate("ShowsPage", "Shows") : item.media === "novel" ? qsTr("Novels") : qsTr("Comics"), title: card.title || "",
+              options: [
+                  { value: "open", label: qsTr("Details"), icon: "info" },
+                  read ? { value: "resume", label: shows ? qsTr("Continue watching") : qsTr("Continue reading"), icon: "play" } : null,
+                  !item && card.watchable ? { value: "play", label: qsTr("Watch"), icon: "play" } : null
+              ].concat(libraryOptions(item), read ? [{ value: "forget", label: qsTr("Remove from history"), icon: "history", danger: true }] : []).filter(Boolean),
+              onPick: (v) => {
+                  if (v === "open") { if (item) Router.openSeries(item, null); else card.open() }
+                  else if (v === "resume") Router.resume(Object.assign({}, item, Library.seriesRow(id)))
+                  else if (v === "play") card.play()
+                  else if (v === "forget") Router.forget(item)
+                  else libraryPick(item, v)
+              } })
+    }
+    // A song's menu; `more`: a page's own choices, first.
+    function songMenu(song, more, queued) {
+        if (!song) return
+        const cloud = song.source === ":soundcloud", ytm = song.source === ":ytm"
+        const artists = ytm ? (song.artistLinks || []).filter(a => a.id).slice(0, 3) : []
+        const saved = !cloud && Music.isSaved(song.id)
+        const own = more || []
+        ask({ kicker: MusicQueue.artistsOf(song) || song.anime || "", title: song.title || "",
+              options: own.map((o, i) => ({ value: i, label: o.label, icon: o.icon, danger: o.danger })).concat([
+                  queued ? null : { value: "next", label: qsTr("Play next"), icon: "skip-forward" },
+                  queued ? null : { value: "queue", label: qsTr("Add to queue"), icon: "list" },
+                  cloud && song.artistId ? { value: "person", label: qsTr("Go to artist"), icon: "user-round" } : null,
+                  cloud ? { value: "alike", label: qsTr("Related tracks"), icon: "radio" } : null,
+                  cloud ? null : { value: "save", label: saved ? qsTr("Remove from library") : qsTr("Save to library"), icon: "heart" },
+                  MusicQueue.appSources[song.source] ? { value: "radio", label: qsTr("Start radio"), icon: "radio" } : null]
+                  .concat(artists.map((a, i) => ({ value: "artist" + i, label: qsTr("Go to %1").arg(a.name), icon: "user-round" })))
+                  .concat([ytm && song.albumId ? { value: "album", label: qsTr("Go to album"), icon: "square-library" } : null,
+                           song.video && !cloud && !ytm && !queued ? { value: "video", label: qsTr("Watch the video"), icon: "tv" } : null])).filter(Boolean),
+              onPick: (v) => {
+                  if (typeof v === "number") own[v].run()
+                  else if (v === "next") MusicQueue.playNext(song)
+                  else if (v === "queue") MusicQueue.addToQueue(song)
+                  else if (v === "person") Router.openMusicItem({ kind: "cloud", source: ":soundcloud", what: "artist", id: song.artistId, title: MusicQueue.artistsOf(song), cover: song.cover || "" })
+                  else if (v === "alike") Router.openMusicItem({ kind: "cloud", source: ":soundcloud", what: "radio", id: song.id, title: song.title, cover: song.cover || "" })
+                  else if (v === "save") { Music.setSaved(song, !saved); if (!saved) Router.toast(qsTr("Saved to your library"), "success") }
+                  else if (v === "radio") { MusicQueue.playList([song], 0); MusicQueue.radioFrom(song, true) }
+                  else if (v === "album") Router.openMusicItem({ kind: "album", title: song.album || "", cover: song.cover || "", source: ":ytm", raw: { browseId: song.albumId, kind: "album" } })
+                  else if (v === "video") Router.openNowPlaying(song, true)
+                  else { const a = artists[Number(v.slice(6))]; Router.openMusicItem({ kind: "artist", title: a.name, source: ":ytm", raw: { browseId: a.id, kind: "artist" } }) }
+              } })
+    }
+    // The library's part of a title's menu.
+    function libraryOptions(item) {
+        const id = item && item.id || ""
+        if (!id) return []
+        if (!Library.isSaved(id)) return [{ value: "save", label: qsTr("Add to library"), icon: "bookmark-plus" }]
+        const at = Library.category(id) || "reading"
+        const list = Router.libraryCategories(item.media, true, at).find(c => c.value === at)
+        return [{ value: "list", label: qsTr("List"), icon: "library", detail: list ? list.label : "" },
+                Library.isFavourite(id) ? { value: "unlike", label: qsTr("Remove from favourites"), icon: "heart" }
+                                        : { value: "like", label: qsTr("Add to favourites"), icon: "heart" },
+                { value: "unsave", label: qsTr("Remove from library"), icon: "trash", danger: true }]
+    }
+    function libraryPick(item, v) {
+        if (v === "save") {
+            Library.save(item)
+            Router.toast(qsTr("Added to your library"), "success")
+        } else if (v === "list") {
+            const at = Library.category(item.id) || "reading"
+            ask({ kicker: item.title || "", title: qsTr("List"), selected: at,
+                  options: Router.libraryCategories(item.media, false, at).map(c => ({ value: c.value, label: c.label })),
+                  onPick: (list) => Library.setCategory(item.id, list) })
+        } else if (v === "like" || v === "unlike") Library.setFavourite(item.id, v === "like")
+        else if (v === "unsave") Router.unsave(item)
     }
 
     // Back (the remote's, Escape): the page's own steps first, then the
     // page, then up to the bar, then Home. False: nothing left (the app
     // goes to the background).
     function back() {
-        if (phase === "opening" || phase === "switching") return true
-        if (avatarMenu.visible) { avatarMenu.close(); return true }
+        if (phase === "opening") { opening.skip(); return true }
+        if (phase === "switching") return true
+        if (shellSheet.open) { shellSheet.close(); return true }
         if (phase === "pin") { pinFlow.cancelled(); return true }
         if (phase === "edit") { if (!editor.back()) editor.done(); return true }
         if (phase === "profiles") {
@@ -126,13 +237,13 @@ FocusScope {
         if (it && typeof it.back === "function" && it.back()) return true
         if (stack.depth > 0) {
             // pop() never takes away the last page.
-            stack.popCurrentItem()
+            stack.popCurrentItem(StackView.PopTransition)
             Qt.callLater(focusPage)
             return true
         }
-        // A page without the bar (Settings): Back returns Home.
-        if (it && it.wantsBar === false && section !== "home") {
-            goSection("home")
+        // Settings: Back returns to where it was opened.
+        if (section === "settings") {
+            goSection(cameFrom)
             Qt.callLater(focusPage)
             return true
         }
@@ -152,12 +263,13 @@ FocusScope {
     // The focus where this phase has it (SpatialFocus asks when it is lost).
     function takeFocus() {
         switch (phase) {
-        case "opening": case "switching": tv.forceActiveFocus(); return true
+        case "opening": openingKeys.forceActiveFocus(); return true
+        case "switching": tv.forceActiveFocus(); return true
         case "pin": pinFlow.forceActiveFocus(); return true
         case "edit": editor.forceActiveFocus(); return true
         case "profiles": { const p = pickerLoader.item; if (p) p.focusTile(p.current); return true }
         }
-        if (avatarMenu.visible) { avatarMenu.forceActiveFocus(); return true }
+        if (shellSheet.open) { shellSheet.focusRow(); return true }
         if (topBar.engaged) { topBar.enterBar(topBar.current); return true }
         focusPage()
         return true
@@ -277,7 +389,8 @@ FocusScope {
             anchors.fill: parent
             visible: tv.phase === "app" || tv.phase === "opening" && !tv.needPicker
             opacity: stack.depth > 0 ? 0 : 1
-            Behavior on opacity { NumberAnimation { duration: Tv.move } }
+            // Changes places with the pages over it behind the curtain.
+            Behavior on opacity { SequentialAnimation { PauseAnimation { duration: Tv.ms(100) } PropertyAction {} } }
             Repeater {
                 id: sections
                 model: tv.sectionKeys
@@ -300,7 +413,7 @@ FocusScope {
                         if (item.section !== undefined) item.section = key
                         if (!tv.sectionPath(key)) {
                             item.topInset = 168
-                            item.path = key === "music" ? "pages/MusicPage.qml" : "pages/HomePage.qml"
+                            item.path = "pages/HomePage.qml"
                         }
                         const pages = Object.assign({}, tv.sectionPages)
                         pages[key] = item
@@ -317,31 +430,41 @@ FocusScope {
             id: stack
             anchors.fill: parent
             visible: depth > 0 || busy
-            pushEnter: Transition {
-                ParallelAnimation {
-                    NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Tv.settle; easing.type: Easing.OutCubic }
-                    NumberAnimation { property: "scale"; from: 1.03; to: 1; duration: Tv.page; easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.arrive }
-                }
-            }
-            pushExit: Transition {
-                NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Tv.move; easing.type: Easing.OutCubic }
-            }
-            popEnter: Transition {
-                ParallelAnimation {
-                    NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Tv.settle; easing.type: Easing.OutCubic }
-                    NumberAnimation { property: "scale"; from: 0.98; to: 1; duration: Tv.page; easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.arrive }
-                }
-            }
-            popExit: Transition {
-                ParallelAnimation {
-                    NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Tv.move; easing.type: Easing.OutCubic }
-                    NumberAnimation { property: "scale"; from: 1; to: 1.03; duration: Tv.move; easing.type: Easing.OutCubic }
-                }
-            }
+            // The old page goes dark, then the new one comes out of it (the
+            // curtain): fading the pages themselves, their pictures' edges
+            // showed, and one through the other.
+            pushEnter: Transition { SequentialAnimation {
+                PropertyAction { property: "opacity"; value: 0 }
+                PauseAnimation { duration: Tv.ms(100) }
+                PropertyAction { property: "opacity"; value: 1 }
+                NumberAnimation { property: "scale"; from: 1.03; to: 1; duration: Tv.page; easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.arrive }
+            } }
+            pushExit: Transition { SequentialAnimation { PauseAnimation { duration: Tv.ms(100) } PropertyAction { property: "opacity"; value: 0 } } }
+            popEnter: Transition { SequentialAnimation {
+                PropertyAction { property: "opacity"; value: 0 }
+                PauseAnimation { duration: Tv.ms(100) }
+                PropertyAction { property: "opacity"; value: 1 }
+                NumberAnimation { property: "scale"; from: 0.98; to: 1; duration: Tv.page; easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.arrive }
+            } }
+            popExit: Transition { SequentialAnimation { PauseAnimation { duration: Tv.ms(100) } PropertyAction { property: "opacity"; value: 0 } } }
             onCurrentItemChanged: if (currentItem) Qt.callLater(tv.focusPage)
             onDepthChanged: {
+                turn.restart()
                 topBar.shown = depth === 0 && (!tv.sectionItem || tv.sectionItem.wantsBar !== false)
                 if (App.profiling && depth === 0) App.profilePlace(tv.section)
+            }
+        }
+
+        Rectangle {
+            id: curtain
+            anchors.fill: parent
+            color: Tv.bg
+            opacity: 0
+            visible: opacity > 0
+            SequentialAnimation {
+                id: turn
+                NumberAnimation { target: curtain; property: "opacity"; to: 1; duration: Tv.ms(100) }
+                NumberAnimation { target: curtain; property: "opacity"; to: 0; duration: Tv.ms(380); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.arrive }
             }
         }
 
@@ -357,14 +480,15 @@ FocusScope {
             onLeave: {
                 tv.focusPage()
             }
-            onOpenProfile: avatarMenu.show({
+            onOpenProfile: shellSheet.show({
                 kicker: tv.activeProfile.name || qsTr("Main"),
                 title: qsTr("Profile"),
-                options: [{ label: qsTr("Switch profile"), value: "switch", icon: "users" },
+                options: (MusicQueue.active ? [{ label: qsTr("Now playing"), value: "playing", icon: "music" }] : []).concat([{ label: qsTr("Switch profile"), value: "switch", icon: "users" },
                           { label: qsTr("Settings"), value: "settings", icon: "settings" },
-                          { label: qsTr("Exit"), value: "exit", icon: "log-out" }],
+                          { label: qsTr("Exit"), value: "exit", icon: "log-out" }]),
                 onPick: (v) => {
-                    if (v === "switch") tv.showProfiles(true)
+                    if (v === "playing") Router.openNowPlaying()
+                    else if (v === "switch") tv.showProfiles(true)
                     else if (v === "settings") { tv.goSection("settings"); tv.focusPage() }
                     else if (App.platform === "android") App.moveToBackground()
                     else Qt.quit()
@@ -457,7 +581,18 @@ FocusScope {
             }
         }
 
-        TvSheet { id: avatarMenu }
+        TvSheet { id: shellSheet }
+        // Any key goes on from the opening.
+        Item {
+            id: openingKeys
+            visible: tv.phase === "opening"
+            width: 1
+            height: 1
+            // (A stop of its own, so the window passes the key on.)
+            activeFocusOnTab: true
+            readonly property bool tvOwnFocus: true
+            Keys.onPressed: (event) => { event.accepted = true; opening.skip() }
+        }
 
         TvOpening {
             id: opening

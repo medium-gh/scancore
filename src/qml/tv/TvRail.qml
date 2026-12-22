@@ -11,11 +11,12 @@ TvControl {
     property string note
     property var items: []
     property bool loading: false
-    // "poster" or "still".
+    // "poster", "still", "square" or "tile" (TvCard's).
     property string shape: "poster"
-    property int cardWidth: shape === "poster" ? 216 : 368
-    property int gap: shape === "poster" ? 28 : 32
-    property bool showTitles: shape === "still"
+    property int cardWidth: ({ poster: 216, still: 368, square: 248, tile: 300 })[shape]
+    property int gap: shape === "poster" || shape === "square" ? 28 : shape === "tile" ? 20 : 32
+    property bool showTitles: shape === "still" || shape === "square"
+    readonly property int artHeight: shape === "poster" ? Math.round(cardWidth * 1.5) : shape === "square" ? cardWidth : shape === "tile" ? 112 : Math.round(cardWidth * 9 / 16)
     property int current: 0
     readonly property var currentItem: items.length ? items[Math.min(current, items.length - 1)] : null
     readonly property int pitch: cardWidth + gap
@@ -23,9 +24,13 @@ TvControl {
     readonly property int head: 63
 
     signal opened(var item, int index)
+    // Select held on one: its menu.
+    property bool menus: false
+    signal menu(var item, int index)
+    holdable: menus
+    onHeld: if (currentItem) menu(currentItem, current)
 
-    implicitHeight: head + (shape === "poster" ? Math.round(cardWidth * 1.5) + (showTitles ? 80 : 0)
-                                             : Math.round(cardWidth * 9 / 16) + 80)
+    implicitHeight: head + artHeight + (showTitles ? 80 : 0)
 
     function moveTo(i) {
         if (!items.length) return false
@@ -34,7 +39,18 @@ TvControl {
         current = n
         return true
     }
-    onItemsChanged: if (current >= items.length) current = Math.max(0, items.length - 1)
+    // A list that comes back in another order (a show just watched moves to
+    // the front): on the same title, wherever it is now.
+    property string currentKey
+    property bool still: false
+    onCurrentChanged: if (!still) currentKey = items[current]?.key || ""
+    onItemsChanged: {
+        const at = currentKey ? items.findIndex(i => i.key === currentKey) : -1
+        still = true
+        current = at >= 0 ? at : Math.max(0, Math.min(items.length - 1, current))
+        still = false
+        currentKey = items[current]?.key || ""
+    }
     keys: (event) => {
         if (event.key === Qt.Key_Left) { moveTo(current - 1); return true }
         if (event.key === Qt.Key_Right) { moveTo(current + 1); return true }
@@ -75,6 +91,7 @@ TvControl {
         model: rail.items.length
         contentX: rail.current * rail.pitch
         Behavior on contentX {
+            enabled: !rail.still
             NumberAnimation { duration: Tv.ms(380); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide }
         }
         delegate: Loader {
@@ -99,6 +116,12 @@ TvControl {
                     rail.current = parent.index
                     rail.opened(parent.modelData, parent.index)
                 }
+                onLongPressed: {
+                    if (!rail.menus) return
+                    rail.forceActiveFocus(Qt.MouseFocusReason)
+                    rail.current = parent.index
+                    rail.menu(parent.modelData, parent.index)
+                }
             }
         }
     }
@@ -112,12 +135,12 @@ TvControl {
             model: rail.items.length === 0 && rail.loading ? 7 : 0
             Rectangle {
                 width: rail.cardWidth
-                height: rail.shape === "poster" ? Math.round(rail.cardWidth * 1.5) : Math.round(rail.cardWidth * 9 / 16)
+                height: rail.artHeight
                 radius: 16
                 color: Tv.surface
                 SequentialAnimation on opacity {
                     running: parent?.visible ?? false
-                    loops: Animation.Infinite
+                    loops: 10
                     NumberAnimation { from: 0.6; to: 1; duration: 900; easing.type: Easing.InOutSine }
                     NumberAnimation { from: 1; to: 0.6; duration: 900; easing.type: Easing.InOutSine }
                 }

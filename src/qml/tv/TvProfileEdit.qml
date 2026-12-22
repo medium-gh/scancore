@@ -23,7 +23,6 @@ TvStage {
     signal done()
 
     function open(p) {
-        field.visible = false
         profile = p || null
         name = p ? p.name : ""
         colorIndex = Math.max(0, colors.indexOf(p ? p.color : colors[Profiles.list.length % colors.length]))
@@ -47,7 +46,7 @@ TvStage {
 
     function save() {
         const clean = name.trim()
-        if (!clean) { nameRow.forceActiveFocus(); startTyping(); return }
+        if (!clean) { nameRow.forceActiveFocus(); nameRow.type(); return }
         let id = profile ? profile.id : ""
         if (isNew) id = Profiles.add(clean, colors[colorIndex])
         else Profiles.rename(id, clean, colors[colorIndex])
@@ -59,17 +58,10 @@ TvStage {
 
     // Back: the sheet or the PIN first.
     function back() {
-        if (field.visible) { field.visible = false; nameRow.forceActiveFocus(); return true }
-        if (confirm.visible) { confirm.close(); return true }
+        if (nameRow.typing) { nameRow.stopTyping(); nameRow.forceActiveFocus(); return true }
+        if (confirm.open) { confirm.close(); return true }
         if (pinLoader.active) { pinLoader.active = false; lockRow.forceActiveFocus(); return true }
         return false
-    }
-    function startTyping() {
-        field.text = name
-        field.visible = true
-        field.forceActiveFocus()
-        field.selectAll()
-        Router.shell.showTvKeyboard()
     }
     function choosePin() {
         pinLoader.active = true
@@ -154,40 +146,22 @@ TvStage {
             label: qsTr("Profile")
             TvRow {
                 id: nameRow
-                editing: field.activeFocus
                 width: parent.width
+                kind: "text"
                 label: qsTr("Name")
                 icon: "user"
                 tint: "#818cf8"
-                value: field.visible ? "" : edit.name
+                value: edit.name
+                maximum: 24
+                hints: Qt.ImhNoPredictiveText
+                onTyped: (text) => edit.name = text.trim()
+                onTypingDone: nameRow.forceActiveFocus()
                 keys: (event) => {
                     if (event.key === Qt.Key_Up) { edit.step(nameRow, -1); return true }
                     if (event.key === Qt.Key_Down) { edit.step(nameRow, 1); return true }
                     return false
                 }
-                onActivated: edit.startTyping()
-                TextInput {
-                    id: field
-                    visible: false
-                    anchors.right: parent.right
-                    anchors.rightMargin: 64
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 420
-                    horizontalAlignment: TextInput.AlignRight
-                    color: Tv.focusInk
-                    selectionColor: Tv.focusInk
-                    selectedTextColor: Tv.focus
-                    font.family: Tv.sans
-                    font.pixelSize: 26
-                    font.weight: Font.DemiBold
-                    font.variableAxes: ({ "wght": 600 })
-                    maximumLength: 24
-                    inputMethodHints: Qt.ImhNoPredictiveText
-                    onAccepted: { edit.name = text.trim(); visible = false; nameRow.forceActiveFocus() }
-                    onActiveFocusChanged: if (!activeFocus && visible) { edit.name = text.trim(); visible = false }
-                    Keys.onEscapePressed: { visible = false; nameRow.forceActiveFocus() }
-                    Keys.onBackPressed: { visible = false; nameRow.forceActiveFocus() }
-                }
+                onActivated: nameRow.type()
             }
             TvRow {
                 id: colourRow

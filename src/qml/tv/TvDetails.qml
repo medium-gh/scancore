@@ -81,6 +81,9 @@ TvStage {
     // ------------------------------------------------------------ what shows
     function strip(html) { return String(html || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() }
     readonly property string title: tmdb ? show.title || "" : media.title || summary.title || summary.catalogTitle || ""
+    // What its logo is known by.
+    readonly property var logoOf: tmdb ? { kind: movie ? "movie" : "tv", tmdbId: tmdbId, title: title }
+        : VideoPrefs.logoOf(Object.assign({}, media, { title: title, externalIds: media.externalIds || (media.extra || {}).externalIds || summary.externalIds, mediaKind: media.mediaKind || summary.mediaKind }))
     readonly property string overview: tmdb ? show.overview || "" : strip(media.description || summary.description)
     readonly property string wide: {
         if (tmdb) return show.backdrop ? show.backdrop.replace("/w780/", "/w1280/") : ""
@@ -105,11 +108,17 @@ TvStage {
         onChosen: (picked) => {
             if (!picked.source) return
             const props = {
-                media: "anime", source: picked.source, url: picked.url, sourceUrl: picked.url,
+                media: "anime", id: page.keeping ? Library.idFor("anime", picked.source, picked.url) : "", source: picked.source, url: picked.url, sourceUrl: picked.url,
                 title: picked.title, cover: page.show.cover || "", banner: page.wide,
                 mediaKind: page.movie ? "movie" : "series",
                 externalIds: { tmdb: page.tmdbId, imdb: page.show.imdbId || "", tvdb: page.show.tvdbId || 0 },
                 season: page.movie ? 0 : page.tmdbSeason, catalogTitle: page.show.title || ""
+            }
+            if (page.keeping) {
+                page.keeping = false
+                Library.save(props)
+                Router.toast(qsTr("Added to your library"), "success")
+                return
             }
             if (page.tv) page.tv.push("pages/AnimeDetails.qml", { sourceUrl: picked.url, summary: props, autoResume: true, playEpisode: page.pending })
             page.pending = null
@@ -117,7 +126,8 @@ TvStage {
     }
     property var pending: null
     // The catalogue: find it on the sources (season `season`, from episode).
-    function watchFromSources(season, episode) {
+    function watchFromSources(season, episode, keep) {
+        keeping = !!keep
         tmdbSeason = season || tmdbSeason
         pending = episode ? { season: tmdbSeason, number: episode } : null
         const n = tmdbSeason
@@ -131,7 +141,15 @@ TvStage {
         if (tmdb) { watchFromSources(movie ? 0 : tmdbSeason, 0); return }
         if (i < 0 || i >= episodes.length) return
         if (seriesId) Library.markSeen(seriesId)
+        away = true
         Router.openWatch(media, episodes, i)
+    }
+    // Back from the player: on what comes next, in its own range.
+    property bool away: false
+    onResumeInfoChanged: if (away && visible) {
+        away = false
+        showResume()
+        Qt.callLater(rail.place)
     }
     function primary() { watch(resumeInfo.index) }
     function toggleSaved() {
@@ -171,6 +189,9 @@ TvStage {
     property int seasonAt: 0
     readonly property int rangeSize: episodes.length > 1000 ? 100 : episodes.length > 240 ? 50 : 24
     property int range: 0
+    // (A few left over go with the last range, not in one of their own.)
+    readonly property int ranges: Math.max(1, Math.round(seasonEpisodes.length / rangeSize))
+    function rangeEnd(i) { return i >= ranges - 1 ? seasonEpisodes.length : (i + 1) * rangeSize }
     readonly property var seasonEpisodes: {
         if (tmdb) return []
         if (seasonNumbers.length > 1) return episodes.filter(e => Number(e.season) === seasonNumbers[seasonAt])
@@ -179,13 +200,10 @@ TvStage {
     readonly property var chips: {
         if (tab !== "episodes") return []
         if (seasonNumbers.length > 1) return seasonNumbers.map(n => qsTr("Season %1").arg(n))
-        if (seasonEpisodes.length <= rangeSize) return []
+        if (ranges < 2) return []
         const out = []
-        for (let i = 0; i < seasonEpisodes.length; i += rangeSize) {
-            const a = seasonEpisodes[i].number || i + 1
-            const b = seasonEpisodes[Math.min(seasonEpisodes.length, i + rangeSize) - 1].number || Math.min(seasonEpisodes.length, i + rangeSize)
-            out.push(a + "–" + b)
-        }
+        for (let i = 0; i < ranges; ++i)
+            out.push((seasonEpisodes[i * rangeSize].number || i * rangeSize + 1) + "–" + (seasonEpisodes[rangeEnd(i) - 1].number || rangeEnd(i)))
         return out
     }
     readonly property int chipAt: seasonNumbers.length > 1 ? seasonAt : range
@@ -197,12 +215,13 @@ TvStage {
         } else range = i
     }
     // Show the range or season with the episode to watch next.
-    onEpisodesChanged: {
+    onEpisodesChanged: showResume()
+    function showResume() {
         const ep = episodes[resumeInfo.index]
         if (!ep) return
         if (seasonNumbers.length > 1) seasonAt = Math.max(0, seasonNumbers.indexOf(Number(ep.season)))
         const inSeason = seasonEpisodes.findIndex(e => e.key === ep.key)
-        range = Math.max(0, Math.floor(inSeason / rangeSize))
+        range = Math.max(0, Math.min(ranges - 1, Math.floor(inSeason / rangeSize)))
     }
 
     function episodeCard(e) {
@@ -226,13 +245,13 @@ TvStage {
                 wide: e.still || "", poster: page.poster, unitShort: "E" + e.number,
                 sub: e.runtime ? qsTr("%1 min").arg(e.runtime) : "", tmdbEpisode: e.number }))
         }
-        return seasonEpisodes.slice(range * rangeSize, (range + 1) * rangeSize).map(episodeCard)
+        return seasonEpisodes.slice(range * rangeSize, rangeEnd(range)).map(episodeCard)
     }
     readonly property var moreCards: {
         if (tmdb) return (show.recommendations || []).filter(t => t.cover).map(t => ({
             key: "t" + t.tmdbId, title: t.title, poster: t.cover, open: () => Router.openShow(t.kind || page.kind, t, null) }))
         if (!recsTask || !recsTask.ok) return []
-        return Array.from(recsTask.result || []).map(m => ({ key: m.id || ("a" + m.anilistId), title: m.title, poster: m.cover,
+        return Array.from(recsTask.result || []).map(m => ({ key: m.id || ("a" + m.anilistId), title: m.title, poster: m.cover, series: fromSource ? m : Anime.seriesFor(m),
             open: () => Router.openSeries(m, null) }))
     }
     readonly property bool hasEpisodes: !film && (tmdb ? tmdbSeasons.length > 0 : episodes.length > 0 || loading)
@@ -246,15 +265,60 @@ TvStage {
         if (card.episode) watch(episodes.findIndex(e => e.key === card.episode.key))
     }
 
+    // ------------------------------------------------------------- menus
+    function watched(e) { return !!(progress[e.key] && progress[e.key].completed) }
+    readonly property var item: series ? Object.assign({}, series, { id: seriesId, media: "anime" }) : null
+    // Select held on an episode, or on a title like this one.
+    function cardMenu(card) {
+        const e = card.episode
+        if (!e || !item || !seriesId) { if (card.entry || card.series) tv.titleMenu(card); return }
+        const at = episodes.findIndex(x => x.key === e.key), seen = watched(e), before = episodes.slice(0, at)
+        tv.ask({ kicker: title, title: card.title, options: [
+            { value: "seen", label: seen ? qsTr("Mark unwatched") : qsTr("Mark watched"), icon: seen ? "eye-off" : "eye" },
+            before.some(b => !watched(b)) ? { value: "before", label: qsTr("Earlier ones watched"), icon: "check-check" } : null,
+            before.some(watched) ? { value: "unbefore", label: qsTr("Earlier ones unwatched"), icon: "undo-2" } : null
+        ].filter(Boolean), onPick: (v) => {
+            if (v === "seen") Library.markUnits(series, [e], !seen)
+            else Router.markUnits(item, before, v === "before")
+        } })
+    }
+    function more() {
+        const seen = episodes.filter(watched).length
+        const some = seasonNumbers.length > 1 && seasonEpisodes.length < episodes.length ? seasonEpisodes : null
+        tv.ask({ kicker: kicker, title: title, options: [
+            tmdb ? { value: "keep", label: qsTr("Add to library"), icon: "bookmark-plus" } : null,
+            show.trailer || media.trailer ? { value: "trailer", label: qsTr("Trailer"), icon: "circle-play" } : null,
+            mode === "anilist" ? { value: "from", label: qsTr("Watch from"), icon: "server" } : null,
+            some && some.some(e => !watched(e)) ? { value: "season", label: qsTr("Mark season %1 watched").arg(seasonNumbers[seasonAt]), icon: "check" } : null,
+            seen < episodes.length && !film ? { value: "all", label: qsTr("Mark all as watched"), icon: "check-check" } : null,
+            seen > 0 ? { value: "none", label: film ? qsTr("Mark unwatched") : qsTr("Mark all as unwatched"), icon: "undo-2" } : null
+        ].concat(seriesId && saved ? tv.libraryOptions(item) : [], tmdb ? [] : [{ value: "everything", label: qsTr("Everything else"), icon: "sliders-horizontal" }]).filter(Boolean),
+            onPick: (v) => {
+                if (v === "keep") watchFromSources(movie ? 0 : tmdbSeason, 0, true)
+                else if (v === "trailer") App.openUrl(show.trailer || media.trailer)
+                else if (v === "from") sourcePicker.get().start(media, false)
+                else if (v === "season") Router.markUnits(item, some, true)
+                else if (v === "all" || v === "none") Router.markUnits(item, episodes, v === "all")
+                else if (v === "everything") tv.push("pages/AnimeDetails.qml", { anilistId: anilistId, sourceUrl: sourceUrl, summary: summary, everything: true })
+                else tv.libraryPick(item, v)
+            } })
+    }
+    // Which source an anime plays from (its own choice is kept there).
+    LazyPanel { id: sourcePicker; WatchFromDialog {} }
+    // A film or series of the catalogue is kept as the source's own title.
+    property bool keeping: false
+
     // ------------------------------------------------------------ focus
     // "buttons", "tabs" (the tabs and the chips beside them) or "rail".
+    // ("about": the description, when there is more of it than shows.)
     property string zone: "buttons"
     property int buttonAt: 0
     property int tabAt: 0
-    readonly property var buttonItems: [playButton, saveButton, trailerButton].filter(b => b.visible)
+    readonly property var buttonItems: [playButton, saveButton, moreButton].filter(b => b.visible)
     readonly property int tabCount: tabs.length + chips.length
     function focusIn() {
         if (zone === "rail" && rail.items.length) rail.forceActiveFocus()
+        else if (zone === "about" && about.stop) about.forceActiveFocus()
         else if (zone === "tabs" && tabCount) tabStops.itemAt(tabAt) ? tabStops.itemAt(tabAt).forceActiveFocus() : chipStops.itemAt(tabAt - tabs.length).forceActiveFocus()
         else { zone = "buttons"; (buttonItems[Math.min(buttonAt, buttonItems.length - 1)] || playButton).forceActiveFocus() }
     }
@@ -264,7 +328,8 @@ TvStage {
         focusIn()
     }
     function down() {
-        if (zone === "buttons") {
+        if (zone === "about") { zone = "buttons"; focusIn() }
+        else if (zone === "buttons") {
             if (tabs.length > 1 || chips.length) { focusTab(Math.min(tabAt, tabCount - 1)) ; return }
             if (rail.items.length) { zone = "rail"; focusIn() }
         } else if (zone === "tabs" && rail.items.length) { zone = "rail"; focusIn() }
@@ -272,6 +337,7 @@ TvStage {
     function up() {
         if (zone === "rail") { if (tabs.length > 1 || chips.length) focusTab(tabAt); else { zone = "buttons"; focusIn() } }
         else if (zone === "tabs") { zone = "buttons"; focusIn() }
+        else if (zone === "buttons" && about.stop) { zone = "about"; focusIn() }
     }
     Keys.onPressed: (event) => {
         switch (event.key) {
@@ -299,7 +365,7 @@ TvStage {
         poster: page.wide ? "" : page.poster
         referer: page.referer
         settleDelay: 0
-        opacity: Tv.phase(page.enterT, 0, 1600, [0.2, 0.6, 0.2, 1])
+        come: Tv.phase(page.enterT, 0, 1600, [0.2, 0.6, 0.2, 1])
     }
 
     TvButton {
@@ -317,63 +383,39 @@ TvStage {
         y: 188
         width: 1200
 
-        Text {
-            text: page.kicker.toUpperCase()
-            color: Tv.textSoft
-            font.family: Tv.sans
-            font.pixelSize: 18
-            font.weight: Font.DemiBold
-            font.variableAxes: ({ "wght": 600 })
-            font.letterSpacing: 18 * 0.14
-            opacity: page.rise(0)
-            transform: Translate { y: page.lift(0) }
-        }
-        Item { width: 1; height: 16 }
-        Text {
+        TvTitle {
+            id: name
             width: parent.width
+            kicker: page.kicker
             text: page.title
-            color: Tv.text
-            font.family: Tv.display
-            font.pixelSize: 84
-            font.weight: Font.DemiBold
-            font.variableAxes: ({ "wght": 600 })
-            font.letterSpacing: -84 * 0.025
-            elide: Text.ElideRight
-            opacity: page.rise(60)
-            transform: Translate { y: page.lift(60) }
+            of: page.logoOf
+            here: !!page.tv && page.tv.page === page && !(Router.logos && Router.logos.covered)
+            stage: page
         }
         Item { width: 1; height: 26 }
-        Flow {
+        TvTags {
             width: parent.width
-            spacing: 10
+            tags: (name.logo.rest ? [name.logo.rest] : []).concat(page.tags)
             opacity: page.rise(120)
             transform: Translate { y: page.lift(120) }
-            Repeater {
-                model: page.tags
-                Rectangle {
-                    required property var modelData
-                    width: tagText.implicitWidth + 36
-                    height: 44
-                    radius: 22
-                    color: Qt.rgba(242 / 255, 242 / 255, 243 / 255, 0.12)
-                    Text {
-                        id: tagText
-                        anchors.centerIn: parent
-                        text: String(parent.modelData)
-                        color: "#e4e4e7"
-                        font.family: Tv.sans
-                        font.pixelSize: 20
-                        font.weight: Font.Medium
-                        font.variableAxes: ({ "wght": 500 })
-                    }
-                }
-            }
         }
-        Item { width: 1; height: 32 }
-        Row {
-            spacing: 16
+        Item { width: 1; height: 26 }
+        // (Steps aside when the row of titles rises over it.)
+        TvAbout {
+            id: about
+            width: 860
+            text: page.overview
+            title: page.title
+            tv: page.tv
+            onActiveFocusChanged: if (activeFocus) page.zone = "about"
             opacity: page.rise(180)
             transform: Translate { y: page.lift(180) }
+        }
+        Item { width: 1; height: 28; visible: about.visible }
+        Row {
+            spacing: 16
+            opacity: page.rise(240) * page.overviewShown
+            transform: Translate { y: page.lift(240) }
             TvButton {
                 id: playButton
                 kind: "primary"
@@ -393,29 +435,12 @@ TvStage {
                 onActivated: page.toggleSaved()
             }
             TvButton {
-                id: trailerButton
-                visible: !!page.show.trailer
+                id: moreButton
                 kind: "glassy"
-                icon: "circle-play"
-                iconSize: 28
-                onActiveFocusChanged: if (activeFocus) { page.zone = "buttons"; page.buttonAt = page.buttonItems.indexOf(trailerButton) }
-                onActivated: App.openUrl(page.show.trailer)
+                icon: "ellipsis"
+                onActiveFocusChanged: if (activeFocus) { page.zone = "buttons"; page.buttonAt = page.buttonItems.indexOf(moreButton) }
+                onActivated: page.more()
             }
-        }
-        Item { width: 1; height: 30 }
-        Text {
-            width: 800
-            text: page.overview
-            color: Tv.textMuted
-            font.family: Tv.sans
-            font.pixelSize: 24
-            lineHeightMode: Text.FixedHeight
-            lineHeight: 36
-            wrapMode: Text.Wrap
-            maximumLineCount: 2
-            elide: Text.ElideRight
-            opacity: page.rise(240) * page.overviewShown
-            transform: Translate { y: page.lift(240) }
         }
     }
 
@@ -468,9 +493,7 @@ TvStage {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: 25
-                                color: tabStop.focused ? Tv.focus : tabStop.on ? Tv.surface2 : "transparent"
-                                border.width: tabStop.on && !tabStop.focused ? 1.5 : 0
-                                border.color: Tv.borderStrong
+                                color: tabStop.focused ? Tv.focus : tabStop.on ? Tv.chosen : "transparent"
                                 Behavior on color { ColorAnimation { duration: Tv.quick } }
                             }
                             Text {
@@ -479,7 +502,7 @@ TvStage {
                                 text: tabStop.modelData === "episodes" ? qsTr("Episodes") : qsTr("More like this")
                                 color: tabStop.focused ? Tv.focusInk : tabStop.on ? Tv.text : Tv.textMuted
                                 font.family: Tv.sans
-                                font.pixelSize: 21
+                                font.pixelSize: 22
                                 font.weight: Font.DemiBold
                                 font.variableAxes: ({ "wght": 600 })
                             }
@@ -503,34 +526,13 @@ TvStage {
                 Repeater {
                     id: chipStops
                     model: page.chips
-                    TvControl {
-                        id: chip
+                    TvPill {
                         required property string modelData
                         required property int index
-                        readonly property bool on: page.chipAt === index
-                        width: chipLabel.implicitWidth + 52
-                        height: 50
+                        text: modelData
+                        on: page.chipAt === index
                         onActiveFocusChanged: if (activeFocus) { page.zone = "tabs"; page.tabAt = page.tabs.length + index }
                         onActivated: page.pickChip(index)
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: 25
-                            color: chip.on ? Tv.text : "transparent"
-                            border.width: 1.5
-                            border.color: chip.on ? Tv.text : Tv.border
-                            Behavior on color { ColorAnimation { duration: Tv.quick } }
-                            TvRing { on: chip.focused; radius: 25 }
-                        }
-                        Text {
-                            id: chipLabel
-                            anchors.centerIn: parent
-                            text: chip.modelData
-                            color: chip.on ? Tv.bg : Tv.text
-                            font.family: Tv.sans
-                            font.pixelSize: 20
-                            font.weight: Font.DemiBold
-                            font.variableAxes: ({ "wght": 600 })
-                        }
                     }
                 }
             }
@@ -548,11 +550,18 @@ TvStage {
             loading: page.tab === "episodes" && (page.loading || (page.tmdb && page.seasonTask && !page.seasonTask.done))
             onActiveFocusChanged: if (activeFocus) page.zone = "rail"
             onOpened: (card) => page.openCard(card)
-            // The episode to watch next, when the list arrives.
-            onItemsChanged: {
-                if (page.tab !== "episodes" || page.tmdb) { current = 0; return }
-                const ep = page.episodes[page.resumeInfo.index]
-                const at = ep ? items.findIndex(c => c.key === ep.key) : -1
+            menus: !page.tmdb
+            onMenu: (card) => page.cardMenu(card)
+            // Another list, or back from the player: on the episode to watch
+            // next. Marking one by hand leaves the remote where it is.
+            readonly property string listed: page.tab + page.tmdb + items.length + (items[0]?.key || "")
+            onListedChanged: Qt.callLater(place)
+            function place() {
+                let at = 0
+                if (page.tab === "episodes" && !page.tmdb) {
+                    const ep = page.episodes[page.resumeInfo.index]
+                    at = ep ? items.findIndex(c => c.key === ep.key) : -1
+                }
                 current = Math.max(0, at)
             }
         }

@@ -35,7 +35,7 @@ FocusScope {
     // put the controls away.
     property bool awake: true
     property bool putAway: false
-    readonly property bool menusOpen: settingsSheet.visible || episodesOpen
+    readonly property bool menusOpen: settingsSheet.open || episodesOpen
     readonly property bool shown: awake || menusOpen || scrubbing || (paused && !putAway) || !mpv || !mpv.loaded
     // Skip and the next episode stand alone while the rest is away.
     readonly property bool offerSkip: !!watch && watch.showSkip
@@ -136,7 +136,7 @@ FocusScope {
     // Back: a scrub undone, then the controls away, then the countdown to
     // the next episode stopped; false leaves the player.
     function back() {
-        if (settingsSheet.visible) { settingsSheet.close(); return true }
+        if (settingsSheet.open) { settingsSheet.close(); return true }
         if (episodesOpen) { closeEpisodes(); return true }
         if (scrubbing) { cancelScrub(); return true }
         if (shown) {
@@ -205,20 +205,33 @@ FocusScope {
     function openSettings() {
         if (!np || !np.settingsSections) return
         const sections = np.settingsSections().filter(s => s.choices && s.choices.length)
-        const order = ["audio", "subtitles", "subtitleTiming", "quality", "speed", "fit", "sharpen"]
-        sections.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key))
+        const order = ["audio", "subtitles", "quality", "speed", "chapters", "fit", "sharpen"]
+        const place = (s) => order.includes(s.key) ? order.indexOf(s.key) : order.length
+        sections.sort((a, b) => place(a) - place(b))
         const tracks = sections.some(s => s.key === "audio" || s.key === "subtitles")
         settingsSheet.show({ kicker: qsTr("Watching"), title: tracks ? qsTr("Audio and subtitles") : qsTr("Playback"),
-                             options: sections.map(s => ({ label: s.label, value: s.key, icon: s.icon, detail: s.value || "" })),
-                             onPick: (key) => Qt.callLater(() => openChoices(sections.find(s => s.key === key))) })
+                             options: sections.filter(s => !s.under).map(s => ({ label: s.label, value: s.key, icon: s.icon, detail: s.value || "" })),
+                             onPick: (key) => Qt.callLater(() => openChoices(sections.find(s => s.key === key), sections)) })
     }
-    function openChoices(section) {
+    // A section's choices, then those that belong under it (subtitle size).
+    function openChoices(section, all) {
         if (!section) return
+        const nested = all.filter(s => s.under === section.key)
         const chosen = section.choices.findIndex(c => c.selected)
         settingsSheet.show({ kicker: qsTr("Watching"), title: section.label,
-                             options: section.choices.map((c, i) => ({ label: c.label, value: i })),
+                             options: section.choices.map((c, i) => ({ label: c.label, value: i, detail: c.detail || "" }))
+                                 .concat(nested.map((s, i) => ({ label: s.label, value: section.choices.length + i, icon: s.icon, detail: s.value || "" }))),
                              selected: chosen >= 0 ? chosen : undefined,
-                             onPick: (i) => { section.choices[i].pick(); chrome.wake() } })
+                             onPick: (i) => {
+                                 chrome.wake()
+                                 if (i >= section.choices.length) { Qt.callLater(() => openChoices(nested[i - section.choices.length], all)); return }
+                                 section.choices[i].pick()
+                                 // A timing or a size: again, from what it is now.
+                                 if (section.keep && !section.choices[i].closes) Qt.callLater(() => {
+                                     const now = np.settingsSections()
+                                     openChoices(now.find(s => s.key === section.key), now)
+                                 })
+                             } })
     }
 
     property bool episodesOpen: false
@@ -320,9 +333,25 @@ FocusScope {
                 Icon { anchors.centerIn: parent; name: "arrow-left"; size: 30; color: "#f2f2f3" }
                 TapHandler { onTapped: if (chrome.watch) chrome.watch.leave() }
             }
+            Item {
+                visible: corner.ready
+                width: corner.width
+                height: 72
+                TitleLogo {
+                    id: corner
+                    anchors.verticalCenter: parent.verticalCenter
+                    of: chrome.watch ? VideoPrefs.logoOf(chrome.watch.media.anilistId || chrome.watch.media.extra ? chrome.watch.media : chrome.watch.series) : null
+                    here: chrome.shown && !!chrome.watch && chrome.watch.visible && !chrome.watch.tvNote
+                    mostWidth: 340
+                    mostHeight: 84
+                    area: 19000
+                    patience: 0
+                }
+            }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 Text {
+                    visible: !corner.ready
                     text: chrome.watch ? (chrome.watch.series.title || chrome.watch.media.title || "") : ""
                     color: "#f2f2f3"
                     font.family: Tv.display
@@ -336,8 +365,10 @@ FocusScope {
                     readonly property var e: chrome.watch ? chrome.watch.episode : ({})
                     readonly property string name: e.title && !String(e.title).startsWith("Episode") ? e.title : ""
                     visible: !!chrome.watch && !chrome.watch.film
-                    topPadding: 4
-                    text: "E" + (e.episode ?? e.number ?? "") + (name ? " · " + name : "")
+                    topPadding: corner.ready ? 0 : 4
+                    // An own file's name says its season and number already.
+                    readonly property bool numbered: /^S\d+ E\d+/.test(name)
+                    text: (corner.rest ? corner.rest + " · " : "") + (numbered ? name : "E" + (e.episode ?? e.number ?? "") + (name ? " · " + name : ""))
                     color: "#d4d4d8"
                     font.family: Tv.sans
                     font.pixelSize: 22
@@ -381,7 +412,6 @@ FocusScope {
             text: chrome.watch ? chrome.watch.skipLabel : ""
             icon: "skip-forward"
             iconAfter: true
-            ringGap: Qt.rgba(0, 0, 0, 0.6)
             visible: opacity > 0.01
             opacity: chrome.offerSkip && !chrome.episodesOpen ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Tv.ms(320) } }
@@ -582,7 +612,6 @@ FocusScope {
                 TvButton {
                     id: epsButton
                     kind: "glassy"
-                    ringGap: Qt.rgba(0, 0, 0, 0.6)
                     icon: "list"
                     visible: !!chrome.watch && chrome.watch.episodes.length > 1
                     onActiveFocusChanged: if (activeFocus) { chrome.zone = "row"; chrome.at = 0 }
@@ -591,7 +620,6 @@ FocusScope {
                 TvButton {
                     id: subsButton
                     kind: "glassy"
-                    ringGap: Qt.rgba(0, 0, 0, 0.6)
                     icon: "captions"
                     onActiveFocusChanged: if (activeFocus) { chrome.zone = "row"; chrome.at = 1 }
                     onActivated: chrome.openSettings()
@@ -604,12 +632,11 @@ FocusScope {
                     id: backButton
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "plain"
-                    ringGap: Qt.rgba(0, 0, 0, 0.6)
                     icon: "rotate-ccw"
                     onActiveFocusChanged: if (activeFocus) { chrome.zone = "row"; chrome.at = 2 }
                     onActivated: chrome.seekBy(-10)
                 }
-                // Play and pause: the white disc, its mark changing in place.
+                // Play and pause: a disc, its mark changing in place.
                 TvControl {
                     id: playButton
                     width: 88
@@ -619,7 +646,10 @@ FocusScope {
                     Rectangle {
                         anchors.fill: parent
                         radius: 44
-                        color: "#f2f2f3"
+                        readonly property color ink: playButton.focused ? Tv.focusInk : Tv.text
+                        id: playDisc
+                        color: playButton.focused ? Tv.focus : Qt.rgba(242 / 255, 242 / 255, 243 / 255, 0.26)
+                        Behavior on color { ColorAnimation { duration: Tv.quick } }
                         scale: playButton.pressedNow ? 0.92 : 1
                         Behavior on scale { NumberAnimation { duration: Tv.ms(140) } }
                         Item {
@@ -633,15 +663,15 @@ FocusScope {
                                 scale: chrome.paused ? 0.6 : 1
                                 Behavior on opacity { NumberAnimation { duration: Tv.ms(160) } }
                                 Behavior on scale { NumberAnimation { duration: Tv.ms(220); easing.type: Easing.OutBack } }
-                                Rectangle { width: 9; height: 28; radius: 2.5; color: "#0c0c0d" }
-                                Rectangle { width: 9; height: 28; radius: 2.5; color: "#0c0c0d" }
+                                Rectangle { width: 9; height: 28; radius: 2.5; color: playDisc.ink }
+                                Rectangle { width: 9; height: 28; radius: 2.5; color: playDisc.ink }
                             }
                             Icon {
                                 anchors.centerIn: parent
                                 anchors.horizontalCenterOffset: 3
                                 name: "play"
                                 size: 34
-                                color: "#0c0c0d"
+                                color: playDisc.ink
                                 opacity: chrome.paused ? 1 : 0
                                 scale: chrome.paused ? 1 : 0.6
                                 Behavior on opacity { NumberAnimation { duration: Tv.ms(160) } }
@@ -649,13 +679,11 @@ FocusScope {
                             }
                         }
                     }
-                    TvRing { anchors.fill: parent; radius: 44; on: playButton.focused; gap: "#000000" }
                 }
                 TvButton {
                     id: forwardButton
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "plain"
-                    ringGap: Qt.rgba(0, 0, 0, 0.6)
                     icon: "rotate-cw"
                     onActiveFocusChanged: if (activeFocus) { chrome.zone = "row"; chrome.at = 4 }
                     onActivated: chrome.seekBy(10)
@@ -676,7 +704,6 @@ FocusScope {
             text: chrome.offerNext && chrome.watch.askContinue ? qsTr("Play next") : qsTr("Next episode")
             icon: "skip-forward"
             iconAfter: true
-            ringGap: Qt.rgba(0, 0, 0, 0.6)
             visible: !!chrome.watch && chrome.watch.hasNext && opacity > 0.01
             opacity: floating ? 1 : chrome.shown && !chrome.episodesOpen ? chrome.rise(120) : 0
             Behavior on opacity { enabled: !chrome.shown || chrome.episodesOpen; NumberAnimation { duration: Tv.ms(300) } }
@@ -691,7 +718,7 @@ FocusScope {
                 width: (parent.width - 72) * nextButton.countLeft
                 height: 4
                 radius: 2
-                color: nextButton.kind === "primary" ? Tv.bg : "#f2f2f3"
+                color: nextButton.ink
                 opacity: 0.5
             }
         }

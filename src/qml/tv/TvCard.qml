@@ -2,18 +2,20 @@ import QtQuick
 import Scancore
 
 // One title in a TV row: a poster (2:3), or a still (16:9) with a title
-// under it. Focused, it grows a little with the ring round it.
+// under it, a square cover (music), or a plain tile with its name (a mood).
+// Focused, it grows a little with the ring round it.
 //   item: { title, sub, poster, wide, progress (0–1, or -1), badge,
-//           badgeDone, fresh }
+//           badgeDone, fresh, round, tint, playing }
 Item {
     id: card
     property var item: ({})
-    // "poster" or "still".
+    // "poster", "still", "square" or "tile".
     property string shape: "poster"
     property bool focused: false
-    property bool showTitle: shape === "still"
+    property bool showTitle: shape === "still" || shape === "square"
     readonly property real artWidth: width
-    readonly property real artHeight: shape === "poster" ? Math.round(width * 1.5) : Math.round(width * 9 / 16)
+    readonly property real artHeight: shape === "poster" ? Math.round(width * 1.5) : shape === "square" ? width : shape === "tile" ? 112 : Math.round(width * 9 / 16)
+    readonly property real corner: item.round ? width / 2 : 16
 
     implicitHeight: artHeight + (showTitle ? 18 + 31 + (item.sub ? 31 : 0) : 0)
 
@@ -26,8 +28,28 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            radius: 16
+            radius: card.corner
             color: Tv.surface2
+        }
+        // A mood: its colour at the left, its name.
+        Loader {
+            active: card.shape === "tile"
+            anchors.fill: parent
+            sourceComponent: Item {
+                Rectangle { x: 20; anchors.verticalCenter: parent.verticalCenter; width: 8; height: 48; radius: 4; color: card.item.tint || Tv.textMuted }
+                Text {
+                    x: 46
+                    width: parent.width - 66
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: card.item.title || ""
+                    color: Tv.text
+                    elide: Text.ElideRight
+                    font.family: Tv.sans
+                    font.pixelSize: 26
+                    font.weight: Font.DemiBold
+                    font.variableAxes: ({ "wght": 600 })
+                }
+            }
         }
         // A still from a poster (no wide picture): the poster at the
         // left, where it was got to on the right.
@@ -35,7 +57,8 @@ Item {
             visible: card.shape === "still" && !card.item.wide
             anchors.fill: parent
             Cover {
-                width: Math.round(parent.height * 2 / 3)
+                visible: !!card.item.poster
+                width: visible ? Math.round(parent.height * 2 / 3) : 0
                 height: parent.height
                 radius: 16
                 source: parent.visible ? (card.item.poster || "") : ""
@@ -45,7 +68,7 @@ Item {
                 tint: Tv.surface3
             }
             Item {
-                width: parent.width - parent.height * 2 / 3
+                width: parent.width - (card.item.poster ? parent.height * 2 / 3 : 0)
                 height: parent.height
                 Text {
                     anchors.centerIn: parent
@@ -62,10 +85,10 @@ Item {
             }
         }
         Cover {
-            visible: card.shape === "poster" || !!card.item.wide
+            visible: card.shape === "poster" || card.shape === "square" || card.shape === "still" && !!card.item.wide
             anchors.fill: parent
-            radius: 16
-            source: card.shape === "poster" ? (card.item.poster || "") : (card.item.wide || "")
+            radius: card.corner
+            source: !visible ? "" : card.shape === "still" ? card.item.wide || "" : card.item.poster || ""
             referer: card.item.referer || ""
             title: card.item.title || ""
             pixelScale: Tv.unit
@@ -80,8 +103,8 @@ Item {
             x: 10
             y: 10
             width: badgeText.implicitWidth + 28
-            height: 34
-            radius: 17
+            height: 38
+            radius: 19
             color: card.item.badgeDone ? "#146447" : Qt.rgba(25 / 255, 28 / 255, 36 / 255, 0.9)
             Text {
                 id: badgeText
@@ -89,7 +112,7 @@ Item {
                 text: card.item.badge || ""
                 color: "#ffffff"
                 font.family: Tv.sans
-                font.pixelSize: 18
+                font.pixelSize: 22
                 font.weight: Font.DemiBold
                 font.variableAxes: ({ "wght": 600 })
             }
@@ -100,8 +123,8 @@ Item {
             x: 14
             y: 14
             width: epText.implicitWidth + 24
-            height: 32
-            radius: 9
+            height: 38
+            radius: 11
             color: Qt.rgba(12 / 255, 12 / 255, 13 / 255, 0.72)
             Text {
                 id: epText
@@ -109,10 +132,9 @@ Item {
                 text: card.item.ep || ""
                 color: Tv.text
                 font.family: Tv.sans
-                font.pixelSize: 16
+                font.pixelSize: 22
                 font.weight: Font.Bold
                 font.variableAxes: ({ "wght": 700 })
-                font.letterSpacing: 16 * 0.04
             }
         }
         Rectangle {
@@ -120,11 +142,11 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 14
             y: 14
-            width: 34
-            height: 34
-            radius: 17
-            color: Tv.text
-            Icon { anchors.centerIn: parent; name: "check"; size: 20; color: Tv.bg }
+            width: 38
+            height: 38
+            radius: 19
+            color: Qt.rgba(12 / 255, 12 / 255, 13 / 255, 0.72)
+            Icon { anchors.centerIn: parent; name: "check"; size: 22; color: Tv.text }
         }
         // New episodes or chapters.
         Rectangle {
@@ -132,17 +154,17 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 10
             y: 10
-            width: Math.max(34, freshText.implicitWidth + 20)
-            height: 34
-            radius: 17
-            color: Tv.text
+            width: Math.max(38, freshText.implicitWidth + 22)
+            height: 38
+            radius: 19
+            color: Tv.chosen
             Text {
                 id: freshText
                 anchors.centerIn: parent
                 text: String(card.item.fresh || "")
-                color: Tv.bg
+                color: Tv.text
                 font.family: Tv.sans
-                font.pixelSize: 18
+                font.pixelSize: 22
                 font.weight: Font.Bold
                 font.variableAxes: ({ "wght": 700 })
             }
@@ -163,7 +185,15 @@ Item {
                 color: "#ffffff"
             }
         }
-        TvRing { on: card.focused; radius: 16 }
+        // The song playing.
+        Rectangle {
+            visible: card.item.playing === true
+            anchors.fill: parent
+            radius: card.corner
+            color: Qt.rgba(0, 0, 0, 0.4)
+            TvBars { anchors.centerIn: parent; height: 48 }
+        }
+        TvRing { on: card.focused; radius: card.corner }
     }
 
     Column {
@@ -173,10 +203,11 @@ Item {
         spacing: 6
         Text {
             width: parent.width
+            horizontalAlignment: card.item.round ? Text.AlignHCenter : Text.AlignLeft
             text: card.item.title || ""
             color: card.focused ? Tv.text : Tv.textSoft
             font.family: Tv.sans
-            font.pixelSize: card.shape === "still" ? 24 : 22
+            font.pixelSize: card.shape === "poster" ? 22 : 24
             font.weight: Font.DemiBold
             font.variableAxes: ({ "wght": 600 })
             elide: Text.ElideRight
@@ -184,11 +215,12 @@ Item {
         }
         Text {
             width: parent.width
+            horizontalAlignment: card.item.round ? Text.AlignHCenter : Text.AlignLeft
             visible: !!card.item.sub
             text: card.item.sub || ""
             color: Tv.textMuted
             font.family: Tv.sans
-            font.pixelSize: card.shape === "still" ? 21 : 19
+            font.pixelSize: 22
             elide: Text.ElideRight
         }
     }

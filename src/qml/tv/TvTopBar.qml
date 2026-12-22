@@ -2,9 +2,9 @@ import QtQuick
 import Scancore
 
 // The TV's sections along the top: the phone's floating bar at the top of
-// the screen. The section shown is a white pill with its name, the others
-// icons; with the remote on the bar the one it is on opens out with its
-// name too. Search beside it, the profile at the right.
+// the screen. The section shown is a grey pill with its name, the others
+// icons; with the remote on the bar the one it is on is white, and opens
+// out with its name too. Search beside it, the profile at the right.
 FocusScope {
     id: bar
     width: parent ? parent.width : 1920
@@ -20,7 +20,7 @@ FocusScope {
         { key: "anime", label: qsTranslate("ShowsPage", "Shows"), icon: "tv" },
         { key: "music", label: qsTr("Music"), icon: "volume-2" },
         { key: "library", label: qsTr("Library"), icon: "library" }
-    ]
+    ].filter(t => Router.sectionShown(t.key))
     // Where the remote is on the bar: a tab, "search" or "profile".
     property int focusIndex: 0
     readonly property int count: tabs.length + 2
@@ -94,9 +94,7 @@ FocusScope {
                         required property int index
                         readonly property bool isCurrent: bar.current === modelData.key
                         readonly property bool open: isCurrent || focused
-                        // The one white thing: the tab the remote is on,
-                        // else (the remote elsewhere) the section shown.
-                        readonly property bool lit: focused || (isCurrent && !bar.engaged)
+                        readonly property bool lit: focused
                         width: open ? tabLabel.implicitWidth + 28 + 12 + 24 + 28 : 62
                         height: 62
                         onActiveFocusChanged: if (activeFocus) bar.focusIndex = index
@@ -105,7 +103,7 @@ FocusScope {
                         Rectangle {
                             anchors.fill: parent
                             radius: 31
-                            color: tab.lit ? Tv.focus : tab.open ? Tv.surface3 : "transparent"
+                            color: tab.lit ? Tv.focus : tab.open ? Tv.chosen : "transparent"
                             scale: tab.pressedNow ? 0.94 : 1
                             Behavior on color { ColorAnimation { duration: Tv.quick } }
                             Behavior on scale { NumberAnimation { duration: Tv.ms(120) } }
@@ -145,13 +143,13 @@ FocusScope {
             width: 80
             height: 80
             readonly property bool isCurrent: bar.current === "search"
-            readonly property bool lit: focused || (isCurrent && !bar.engaged)
+            readonly property bool lit: focused
             onActiveFocusChanged: if (activeFocus) bar.focusIndex = bar.tabs.length
             onActivated: bar.navigate("search")
             Rectangle {
                 anchors.fill: parent
                 radius: 40
-                color: searchOrb.lit ? Tv.focus : searchOrb.isCurrent ? Tv.surface3 : Tv.surface
+                color: searchOrb.lit ? Tv.focus : searchOrb.isCurrent ? Tv.chosen : Tv.surface
                 border.width: 1.5
                 border.color: searchOrb.lit ? Tv.focus : Tv.borderStrong
                 scale: searchOrb.pressedNow ? 0.94 : 1
