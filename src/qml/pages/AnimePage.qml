@@ -78,16 +78,15 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: Theme.gutter
             y: 24
-            width: 300
+            width: Math.max(170, Math.min(300, parent.width - 2 * Theme.gutter - buttons.width - 24))
             placeholderText: qsTr("Search shows")
             onSubmitted: (text) => Router.openAnimeBrowse({ q: text })
         }
-        Flow {
+        Row {
             id: buttons
             visible: !Theme.compact
             x: Theme.gutter
             y: 24
-            width: parent.width - 2 * Theme.gutter - 330
             spacing: 8
             ScButton { text: qsTr("Browse"); iconName: "compass"; compact: true; onClicked: Router.openAnimeBrowse({}) }
             ScButton { text: qsTr("Schedule"); iconName: "calendar"; compact: true; onClicked: Router.openAnimeSchedule() }
@@ -132,6 +131,17 @@ Item {
     // In sight: scrolled past, it neither turns nor zooms (nor draws).
     readonly property real heroTop: { App.dependOn(column.height); return hero.mapToItem(column, 0, 0).y }
     readonly property bool heroSeen: visible && flick.contentY < heroTop + hero.height && flick.contentY + flick.height > heroTop
+    // The next one's logo, ready for its turn.
+    property Task logoTask: null
+    Timer {
+        interval: 1500
+        running: page.heroSeen && page.spotlight.length > 1 && page.spot >= 0
+        onTriggered: {
+            const next = VideoPrefs.logoOf(page.spotlight[(page.spot + 1) % page.spotlight.length])
+            const known = next ? Shows.knownLogo(next) : ({ none: true })
+            page.logoTask = known.url || known.none ? null : Shows.logo(next)
+        }
+    }
     function showSlide(i) {
         const n = spotlight.length
         if (n === 0) return
@@ -278,7 +288,7 @@ Item {
                                 anchors.fill: parent
                                 opacity: current ? 1 : 0
                                 visible: opacity > 0
-                                Behavior on opacity { NumberAnimation { duration: 900; easing.type: Easing.InOutQuad } }
+                                Behavior on opacity { NumberAnimation { duration: Motion.ms(900); easing.type: Easing.InOutQuad } }
                                 Image {
                                     id: banner
                                     anchors.fill: parent
@@ -341,21 +351,41 @@ Item {
                         font.capitalization: Font.AllUppercase
                         font.letterSpacing: 1.6
                     }
+                    Item {
+                        width: parent.width
+                        height: art.ready ? art.height + 2 : name.height
+                    TitleLogo {
+                        id: art
+                        of: heroText.media ? VideoPrefs.logoOf(heroText.media) : null
+                        here: page.heroSeen
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 2
+                        overLight: !Theme.dark
+                        mostWidth: Math.min(parent.width, 460)
+                        mostHeight: Theme.compact ? 110 : 150
+                        area: Theme.compact ? 24000 : 46000
+                    }
                     Text {
+                        id: name
+                        anchors.bottom: parent.bottom
+                        opacity: art.titleShown
                         width: parent.width
                         text: heroText.media ? heroText.media.title : ""
                         color: Theme.text
                         font.family: Theme.fontDisplay
-                        font.pixelSize: 44
+                        font.pixelSize: Theme.compact ? Math.round(30 * Theme.textScale) : 44
                         font.weight: Font.Bold
-                        font.letterSpacing: -1
+                        font.letterSpacing: Theme.compact ? -0.5 : -1
                         wrapMode: Text.Wrap
-                        maximumLineCount: 2
+                        maximumLineCount: Theme.compact ? 3 : 2
                         elide: Text.ElideRight
                         lineHeight: 1.0
                     }
+                    }
                     Text {
-                        text: heroText.media ? [heroText.media.format, heroText.media.year, heroText.media.episodes ? heroText.media.episodes + qsTr(" episodes") : "", heroText.media.score ? heroText.media.score + "%" : "", (heroText.media.genres || []).slice(0, 3).join(", ")].filter(Boolean).join("  ·  ") : ""
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: heroText.media ? [art.rest, heroText.media.format, heroText.media.year, heroText.media.episodes ? heroText.media.episodes + qsTr(" episodes") : "", heroText.media.score ? heroText.media.score + "%" : "", (heroText.media.genres || []).slice(0, 3).join(", ")].filter(Boolean).join("  ·  ") : ""
                         color: Theme.textMuted
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textMd
@@ -372,7 +402,7 @@ Item {
                             text: heroText.media && Library.revision >= 0 && Library.isSaved(heroText.media.id) ? qsTr("In library") : qsTr("Add to library")
                             iconName: "bookmark"
                             onClicked: {
-                                if (Library.isSaved(heroText.media.id)) Library.remove(heroText.media.id)
+                                if (Library.isSaved(heroText.media.id)) Router.unsave(heroText.media)
                                 else Library.save(Anime.seriesFor(heroText.media))
                             }
                         }
@@ -459,7 +489,7 @@ Item {
                             model: animeSourceChips.all ? page.sources : page.sources.slice(0, 24)
                             Chip {
                                 required property var modelData
-                                text: modelData.label + (modelData.language && modelData.language !== "en" ? " · " + modelData.language.toUpperCase() : "")
+                                text: modelData.label + (["", "en", "*", "all"].includes(modelData.language || "") ? "" : " · " + modelData.language.toUpperCase())
                                 onClicked: Router.openSource(modelData.key)
                             }
                         }

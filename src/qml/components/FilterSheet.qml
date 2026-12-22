@@ -236,7 +236,7 @@ Dialog {
             Label { width: parent.width - sortPick.width - direction.width - 20; text: filterItem.filter.name || ""; anchors.verticalCenter: parent.verticalCenter }
             Select {
                 id: sortPick
-                width: Math.min(220, filterItem.width * 0.45)
+                width: Math.min(240, filterItem.width * 0.5)
                 model: filterItem.filter.type === "sort" ? (filterItem.filter.values || []).map((v, i) => ({ value: i, label: v })) : []
                 value: filterItem.filter.state ? filterItem.filter.state.index : -1
                 onPicked: (v) => filterSheet.set(filterItem.path, { index: v, ascending: filterItem.filter.state ? filterItem.filter.state.ascending : false })
@@ -266,7 +266,7 @@ Dialog {
                 Label { width: parent.width - many.width - 12; text: filterItem.filter.name || ""; anchors.verticalCenter: parent.verticalCenter }
                 MultiSelect {
                     id: many
-                    width: Math.min(260, filterItem.width * 0.55)
+                    width: Math.min(240, filterItem.width * 0.5)
                     title: filterItem.filter.name || ""
                     deferred: true
                     excludable: group.boxes.some(f => f.type === "tristate")
@@ -320,7 +320,7 @@ Dialog {
                                 Component {
                                     id: groupSelect
                                     Select {
-                                        width: Math.min(220, filterItem.width * 0.45)
+                                        width: Math.min(240, filterItem.width * 0.5)
                                         model: (child.modelData.values || []).map((v, i) => ({ value: i, label: v }))
                                         value: child.modelData.state || 0
                                         onPicked: (v) => filterSheet.set(child.childPath, v)
@@ -329,7 +329,7 @@ Dialog {
                                 Component {
                                     id: groupText
                                     InlineField {
-                                        width: Math.min(220, filterItem.width * 0.45)
+                                        width: Math.min(240, filterItem.width * 0.5)
                                         text: child.modelData.state || ""
                                         onEditingFinished: if (text !== (child.modelData.state || "")) filterSheet.set(child.childPath, text)
                                     }

@@ -11,6 +11,9 @@ Item {
     property int anilistId: 0
     property var summary: ({})
     property bool autoResume: false
+    // With autoResume: this episode, not the next one.
+    property string startKey: ""
+    readonly property Flickable scroller: flick
     // Opened for a watch party (Router.openPartyAnime): starts this episode.
     property real partyEpisode: 0
     property string url: ""
@@ -87,6 +90,7 @@ Item {
         return parts.join(" · ")
     }
     readonly property bool saved: { App.dependOn(page.libraryRevision); return Library.isSaved(seriesId) }
+    readonly property var muteEntry: { App.dependOn(page.libraryRevision); return Router.muteEntry(seriesId) }
     property bool descending: false
     // Episodes, Reviews or Discussion.
     property string tab: "episodes"
@@ -132,7 +136,8 @@ Item {
         App.dependOn(Downloads.revision)
         App.dependOn(page.providerRevision)
         if (!Anime.nativePlayerAvailable) return null
-        if (fromSource) return (media.source || summary.source) ? { source: media.source || summary.source } : null
+        // Files on this device are there already.
+        if (fromSource) return (media.source || summary.source || "aniyomi:local") !== "aniyomi:local" ? { source: media.source || summary.source } : null
         const p = Anime.provider(anilistId)
         return p.source ? { source: p.source, animeUrl: p.url } : null
     }
@@ -156,7 +161,26 @@ Item {
         })))
         Router.toast(list.length === 1 ? qsTr("Downloading episode %1").arg(list[0].number) : qsTr("Downloading %1 episodes").arg(list.length), "info")
     }
-    ActionMenu { id: downloadMenu }
+    // The next few episodes always here: fetched on Wi-Fi, gone once watched.
+    readonly property int keeping: { App.dependOn(Downloads.revision); return seriesId && !film ? Downloads.keeping(seriesId) : 0 }
+    property int pendingKeep: 0
+    function keepNext(count) {
+        if (count && !downloadSource) {
+            pendingKeep = count
+            downloadFrom.start(Object.assign({ anilistId: anilistId }, media), false)
+            return
+        }
+        Downloads.keep(Object.assign({}, series, { id: seriesId }), count, downloadSource || {}, episodes)
+    }
+    // Its episodes and its source as they are now.
+    function keepOn() { if (keeping && downloadSource && episodes.length) keepNext(keeping) }
+    function keepMenu() {
+        keepChoices.openAt(downloadMenu.anchor, 0, downloadMenu.anchor.height, [0, 1, 3, 5, 10].map(n => ({
+            text: n ? qsTr("Next %1 on Wi-Fi").arg(n) : qsTr("Off"), checked: n === keeping, run: () => keepNext(n)
+        })))
+    }
+    ActionMenu { id: downloadMenu; property Item anchor: null }
+    ActionMenu { id: keepChoices }
     // Picking episodes: a tap picks one, a long press everything between the
     // last one picked and it.
     property bool selecting: false
@@ -204,9 +228,9 @@ Item {
             { text: seen ? qsTr("Mark unwatched") : qsTr("Mark watched"), icon: seen ? "eye-off" : "eye",
               run: () => markWatched(ep, !seen) },
             { text: qsTr("Earlier ones watched"), icon: "check-check", enabled: index > 0,
-              run: () => Library.markUnits(series, episodes.slice(0, index), true) },
+              run: () => Router.markUnits(series, episodes.slice(0, index), true) },
             { text: qsTr("Earlier ones unwatched"), icon: "undo-2", enabled: index > 0,
-              run: () => Library.markUnits(series, episodes.slice(0, index), false) }
+              run: () => Router.markUnits(series, episodes.slice(0, index), false) }
         ]
         if (canDownload || job) {
             items.push(null)
@@ -224,13 +248,17 @@ Item {
             page.providerRevision++
             const list = page.pendingDownload
             page.pendingDownload = null
+            const keep = page.pendingKeep
+            page.pendingKeep = 0
             if (!picked.source) {
                 Router.toast(qsTr("Downloads come from a show extension. Pick one to download from."), "info")
                 return
             }
             if (list) page.download(list)
+            if (keep) page.keepNext(keep)
+            else page.keepOn()
         }
-        onDismissed: page.pendingDownload = null
+        onDismissed: { page.pendingDownload = null; page.pendingKeep = 0 }
     }
 
     function watch(i) {
@@ -242,13 +270,15 @@ Item {
     Connections {
         target: page.episodesTask
         function onFinished() {
+            page.keepOn()
             if (page.partyEpisode > 0) {
                 const i = page.episodes.findIndex(e => Number(e.number) === page.partyEpisode)
                 page.partyEpisode = 0
                 page.watch(Math.max(0, i))
             } else if (page.autoResume) {
                 page.autoResume = false
-                page.watch(page.resumeInfo.index)
+                const at = page.startKey ? page.episodes.findIndex(e => e.key === page.startKey) : -1
+                page.watch(at >= 0 ? at : page.resumeInfo.index)
             }
         }
     }
@@ -298,7 +328,7 @@ Item {
         Column {
             id: column
             width: parent.width
-            spacing: 30
+            spacing: Theme.compact ? 20 : 26
             topPadding: page.wide ? 36 : 0
 
             Item {
@@ -308,8 +338,9 @@ Item {
             DetailsHeader {
                 id: header
                 parent: page.wide ? side.contentItem : headerSlot
-                stacked: Theme.compact || page.wide
+                stacked: Theme.compact || page.wide || width < 600
                 series: Object.assign({}, page.media, { author: page.fromSource ? ((page.media.extra || {}).author || "") : (page.media.studios || []).join(", ") })
+                logoOf: VideoPrefs.logoOf(page.media)
                 kicker: page.fromSource ? (page.media.sourceLabel || "") : qsTranslate("ShowsPage", "Shows") + (page.media.format ? " · " + page.media.format : "")
                 meta: page.film ? [page.media.year || ""] : page.fromSource ? [page.media.status, page.media.year || "", page.seasons.length === 1 ? qsTr("1 season") : page.seasons.length ? qsTr("%1 seasons").arg(page.seasons.length) : page.episodes.length === 1 ? qsTr("1 episode") : page.episodes.length ? qsTr("%1 episodes").arg(page.episodes.length) : ""] : [
                     page.media.status,
@@ -339,59 +370,27 @@ Item {
                         Router.toast(page.malTask && page.malTask.loading ? qsTr("Still looking this show up. Try again in a moment.")
                                                                         : qsTr("AniList has no entry for this show yet, so it cannot be saved."))
                     } else if (page.saved) {
-                        Library.remove(page.seriesId)
-                        Router.toast(qsTr("Removed from your library"))
+                        Router.unsave(Object.assign({}, page.series, { id: page.seriesId }))
                     } else {
                         Library.save(page.series)
-                        Router.toast(qsTr("Added to your library. SCANCORE checks it for new episodes."), "success", { label: qsTr("View"), run: () => Router.go("library") })
+                        Router.toast(qsTr("Added to your library"), "success", { label: qsTr("View"), run: () => Router.go("library") })
                     }
                 }
-                IconButton {
-                    visible: !!page.media.trailer
-                    iconName: "circle-play"
-                    filled: true
-                    tip: qsTr("Watch trailer")
-                    onClicked: App.openUrl(page.media.trailer)
-                }
-                IconButton {
-                    visible: !page.fromSource && page.hasSources
-                    iconName: "server"
-                    filled: true
-                    tip: qsTr("Watch from")
-                    onClicked: watchFrom.get().start(page.media, false)
-                }
-                IconButton {
-                    visible: !page.fromSource
-                    iconName: "external-link"
-                    filled: true
-                    tip: qsTr("Open on AniList")
-                    onClicked: App.openUrl("https://anilist.co/anime/" + page.anilistId)
-                }
-                IconButton {
-                    visible: Trackers.anyConnected && Trackers.services.some(s => s.connected && s.media.indexOf(page.trackMedia) >= 0)
-                    iconName: "link"
-                    filled: true
-                    tip: qsTr("Tracking")
-                    onClicked: tracking.open()
-                }
-                // Retro: a tile for it on the hub.
-                IconButton {
-                    visible: page.film && page.canDownload && page.episodes.length > 0
-                    iconName: "download"
-                    filled: true
-                    tip: qsTr("Download")
-                    onClicked: page.download(page.episodes)
-                }
-                IconButton {
-                    readonly property bool pinned: Retro.isPinned(page.seriesId)
-                    visible: Theme.retro && page.seriesId.length > 0
-                    iconName: pinned ? "pin-off" : "pin"
-                    filled: true
-                    tip: pinned ? qsTr("Unpin from the hub") : qsTr("Pin to the hub")
-                    onClicked: pinned ? Retro.unpin(page.seriesId)
-                        : Retro.pin(Object.assign({}, page.series, { id: page.seriesId, media: "anime",
-                                                                     anilistId: page.anilistId || (page.series.extra || {}).anilistId || 0 }), "medium")
-                }
+                actions: [
+                    { visible: page.film && page.canDownload && page.episodes.length > 0, quick: true, icon: "download", text: qsTr("Download"), run: () => page.download(page.episodes) },
+                    { visible: !page.fromSource && page.hasSources, quick: true, icon: "server", text: qsTr("Watch from"), run: () => watchFrom.get().start(page.media, false) },
+                    { visible: !!page.media.trailer, quick: true, icon: "circle-play", text: qsTr("Watch trailer"), run: () => App.openUrl(page.media.trailer) },
+                    { visible: Trackers.anyConnected && Trackers.services.some(s => s.connected && s.media.indexOf(page.trackMedia) >= 0), quick: true,
+                      icon: "link", text: qsTr("Tracking"), run: () => tracking.open() },
+                    page.saved ? page.muteEntry : { visible: false },
+                    { visible: !page.fromSource, icon: "external-link", text: qsTr("Open on AniList"), run: () => App.openUrl("https://anilist.co/anime/" + page.anilistId) },
+                    // Retro: a tile for it on the hub.
+                    { visible: Theme.retro && page.seriesId.length > 0, icon: Retro.isPinned(page.seriesId) ? "pin-off" : "pin",
+                      text: Retro.isPinned(page.seriesId) ? qsTr("Unpin from the hub") : qsTr("Pin to the hub"),
+                      run: () => Retro.isPinned(page.seriesId) ? Retro.unpin(page.seriesId)
+                          : Retro.pin(Object.assign({}, page.series, { id: page.seriesId, media: "anime",
+                                                                       anilistId: page.anilistId || (page.series.extra || {}).anilistId || 0 }), "medium") }
+                ]
                 Component.onCompleted: Qt.callLater(() => Router.shell.land(header.coverItem))
             }
             }
@@ -454,26 +453,18 @@ Item {
                         onClicked: {
                             const batch = ReadingTools.batch(page.episodes, page.downloadStates, page.progress)
                             const left = batch.unread, missing = batch.missing
+                            downloadMenu.anchor = downloadButton
                             downloadMenu.openAt(downloadButton, 0, downloadButton.height, ReadingTools.retryItems(batch).concat([
                                 { text: qsTr("Next %1 unwatched").arg(Math.min(5, left.length)), icon: "download", enabled: left.length > 0, run: () => page.download(left.slice(0, 5)) },
                                 { text: qsTr("Next %1 unwatched").arg(Math.min(10, left.length)), icon: "download", enabled: left.length > 5, run: () => page.download(left.slice(0, 10)) },
                                 { text: qsTr("All %1 unwatched").arg(left.length), icon: "download", enabled: left.length > 0, run: () => page.download(left) },
                                 { text: qsTr("Everything not downloaded (%1)").arg(missing.length), icon: "download", enabled: missing.length > 0, run: () => page.download(missing) },
                                 null,
-                                { text: qsTr("Choose episodes…"), icon: "list-checks", run: () => page.startPicking() }
+                                { text: qsTr("Choose episodes…"), icon: "list-checks", run: () => page.startPicking() },
+                                { text: page.keeping ? qsTr("Keep the next %1 downloaded").arg(page.keeping) : qsTr("Keep the next ones downloaded"),
+                                  icon: "refresh-cw", checked: page.keeping > 0, run: () => page.keepMenu() }
                             ]))
                         }
-                    }
-                    IconButton {
-                        iconName: page.selecting ? "x" : "list-checks"
-                        active: page.selecting
-                        tip: page.selecting ? qsTr("Cancel") : qsTr("Select episodes")
-                        onClicked: page.selecting ? page.endPicking() : page.startPicking()
-                    }
-                    IconButton {
-                        iconName: "check"
-                        tip: qsTr("Mark all as watched")
-                        onClicked: Library.markUnits(page.series, page.episodes, true)
                     }
                     IconButton {
                         iconName: "arrow-down-wide-narrow"
@@ -481,6 +472,23 @@ Item {
                         tip: page.descending ? qsTr("Newest first") : qsTr("Oldest first")
                         onClicked: page.descending = !page.descending
                         Behavior on rotation { NumberAnimation { duration: Motion.normal } }
+                    }
+                    IconButton {
+                        visible: page.selecting
+                        iconName: "x"
+                        active: true
+                        tip: qsTr("Cancel")
+                        onClicked: page.endPicking()
+                    }
+                    IconButton {
+                        id: episodesMore
+                        visible: !page.selecting
+                        iconName: "ellipsis"
+                        tip: qsTr("More")
+                        togglesPopup: downloadMenu
+                        onClicked: if (!popupWasUp) downloadMenu.openAt(episodesMore, 0, height + 6, [
+                            { text: qsTr("Select episodes"), icon: "list-checks", run: () => page.startPicking() },
+                            { text: qsTr("Mark all as watched"), icon: "check", run: () => Router.markUnits(page.series, page.episodes, true) }])
                     }
                 }
             }
@@ -547,14 +555,14 @@ Item {
                     iconName: "eye"
                     text: qsTr("Mark watched")
                     enabled: page.pickedCount > 0
-                    onClicked: { Library.markUnits(page.series, page.pickedEpisodes(), true); page.endPicking() }
+                    onClicked: { Router.markUnits(page.series, page.pickedEpisodes(), true); page.endPicking() }
                 }
                 ScButton {
                     compact: true
                     iconName: "eye-off"
                     text: qsTr("Mark unwatched")
                     enabled: page.pickedCount > 0
-                    onClicked: { Library.markUnits(page.series, page.pickedEpisodes(), false); page.endPicking() }
+                    onClicked: { Router.markUnits(page.series, page.pickedEpisodes(), false); page.endPicking() }
                 }
                 ScButton {
                     visible: page.canDownload
@@ -754,8 +762,8 @@ Item {
                                             }
                                             Text {
                                                 width: parent.width
-                                                text: ep.modelData.airDate ? App.relativeTime(ep.modelData.airDate)
-                                                    : ep.modelData.released ? App.relativeTime(ep.modelData.released) : ep.modelData.filler ? qsTr("Filler") : ""
+                                                text: [ep.modelData.airDate || ep.modelData.released ? App.relativeTime(ep.modelData.airDate || ep.modelData.released) : "",
+                                                       ep.modelData.filler ? qsTr("Filler") : ""].filter(s => s).join(" · ")
                                                 color: Theme.textFaint
                                                 font.family: Theme.fontSans
                                                 font.pixelSize: Theme.textXs

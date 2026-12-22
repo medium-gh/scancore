@@ -348,7 +348,7 @@ Item {
         shown.sort((a, b) => rectOf(a).y - rectOf(b).y || rectOf(a).x - rectOf(b).x)
         // A control can ask to be the first (a step's main action), also
         // below the fold (focusing it scrolls it in).
-        return stops.find(item => item.remoteFirst === true) || shown[0] || null
+        return stops.find(item => item.remoteFirst === true) || shown.find(item => item.remoteLast !== true) || shown[0] || null
     }
     Timer {
         running: spatial.active
@@ -399,16 +399,30 @@ Item {
         border.width: 3
         border.color: Theme.retro ? Theme.tile : Theme.accentIsMono ? "#ffffff" : Theme.accent
         // Follows the item as it moves or its view scrolls.
+        property int still: 0
+        function follow() {
+            const r = spatial.rectOf(spatial.current), old = spatial.lastRect
+            still = old && old.x === r.x && old.y === r.y && old.width === r.width && old.height === r.height ? still + 1 : 0
+            spatial.lastRect = r
+            x = r.x - 4
+            y = r.y - 4
+            width = r.width + 8
+            height = r.height + 8
+        }
+        Connections {
+            target: spatial
+            function onCurrentChanged() { ring.still = 0 }
+        }
+        // (Every frame drew the page again for a ring that stood still.)
         FrameAnimation {
-            running: ring.visible
-            onTriggered: {
-                const r = spatial.rectOf(spatial.current)
-                spatial.lastRect = r
-                ring.x = r.x - 4
-                ring.y = r.y - 4
-                ring.width = r.width + 8
-                ring.height = r.height + 8
-            }
+            running: ring.visible && ring.still < 20
+            onTriggered: ring.follow()
+        }
+        Timer {
+            interval: 120
+            repeat: true
+            running: ring.visible && ring.still >= 20
+            onTriggered: ring.follow()
         }
     }
 }

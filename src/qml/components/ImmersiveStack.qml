@@ -9,12 +9,38 @@ StackView {
     // Once nothing moves, the current page is shown at its size, however
     // the change ended (a pop cut short by the next one left it zoomed).
     function settle() {
-        if (!currentItem) return
+        if (!currentItem || waiting) return
         currentItem.opacity = 1
         currentItem.scale = 1
     }
     onBusyChanged: if (!busy) settle()
-    onCurrentItemChanged: if (!busy) settle()
+    onCurrentItemChanged: {
+        if (!busy) settle()
+        // The first page comes with no transition. A TV's fades in over the
+        // page it was opened from.
+        if (App.tv && depth === 1 && !busy && currentItem) {
+            come.stop()
+            currentItem.opacity = 0.01
+            waited = 0
+            waiting = true
+        }
+    }
+    // Started once the page has been drawn and has its picture: begun with
+    // the page, the fade was over before its first frame was.
+    property bool waiting: false
+    property int waited: 0
+    readonly property bool arriving: waiting || come.running
+    FrameAnimation {
+        running: stack.waiting
+        onTriggered: {
+            if (++stack.waited < 3 || (elapsedTime < 0.6 && stack.currentItem?.unready === true)) return
+            stack.waiting = false
+            if (stack.currentItem) come.restart()
+        }
+    }
+    // As one picture: faded each on its own, the parts under others showed.
+    Binding { target: stack.currentItem; property: "layer.enabled"; value: true; when: come.running; restoreMode: Binding.RestoreValue }
+    NumberAnimation { id: come; target: stack.currentItem; property: "opacity"; from: 0; to: 1; duration: Motion.slow; easing.type: Easing.OutCubic }
 
     // NumberAnimations, not Animators: the first reader pushed onto the
     // empty stack gets the starting opacity without the animation

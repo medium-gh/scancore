@@ -13,7 +13,9 @@ Rectangle {
     property string side: "left"
     readonly property bool floating: style === "floating"
     readonly property bool rail: style === "rail"
-    property bool collapsed: rail || App.settings.sidebarCollapsed === true
+    // A tablet held upright, a small window: icons only, whatever was chosen.
+    property bool narrow: false
+    property bool collapsed: rail || narrow || App.settings.sidebarCollapsed === true
     // Glass: the item under the pointer, and the one held down.
     property string hoverKey: ""
     property string pressedKey: ""
@@ -401,7 +403,7 @@ Rectangle {
 
         AbstractButton {
             id: collapseButton
-            visible: !sidebar.rail
+            visible: !sidebar.rail && !sidebar.narrow
             x: 12
             width: parent.width - 24
             height: 36

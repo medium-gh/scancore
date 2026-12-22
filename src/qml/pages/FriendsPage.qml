@@ -173,10 +173,16 @@ Item {
         }
     }
     Loader {
-        active: !page.signedIn
+        active: !page.signedIn && !page.opened
         anchors.top: heading.bottom
-        x: Theme.gutter
-        sourceComponent: ScButton { text: qsTr("Sign in"); onClicked: Router.openSettings("account") }
+        anchors.bottom: parent.bottom
+        width: parent.width
+        sourceComponent: StateView {
+            empty: true
+            emptyTitle: qsTr("Friends are on your account")
+            actionText: qsTr("Sign in")
+            onActed: Router.openSettings("account")
+        }
     }
     Loader {
         active: page.signedIn || !!page.opened

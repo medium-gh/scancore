@@ -99,7 +99,7 @@ Item {
             Text {
                 width: parent.width
                 visible: text.length > 0
-                text: card.unitLine + (card.entry.progressAt ? "  ·  " + App.relativeTime(card.entry.progressAt) : "")
+                text: [card.unitLine, card.entry.progressAt ? App.relativeTime(card.entry.progressAt) : ""].filter(Boolean).join("  ·  ")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm

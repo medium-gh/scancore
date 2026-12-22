@@ -9,6 +9,8 @@ Item {
     id: header
     property var series: ({})
     property string kicker: ""
+    // VideoPrefs.logoOf(), for a show's own logo in its title's place.
+    property var logoOf: null
     property var meta: []              // strings
     property string primaryText: qsTr("Start reading")
     property string primaryDetail: ""
@@ -18,9 +20,17 @@ Item {
     property bool busy: false
     property string coverReferer: ""
     // Cover above the text (phones, and a details column beside episodes).
-    property bool stacked: Theme.compact
+    property bool stacked: Theme.compact || width < 600
     readonly property alias coverItem: cover
-    default property alias extraActions: actionsRow.data
+    // What else can be done: [{icon, text, run, quick, busy, visible}]. The
+    // quick ones have a button while there is room; the rest are in one menu,
+    // with their names (nine icons without one were a guessing game).
+    property var actions: []
+    readonly property var present: Array.from(actions).filter(a => a && a.visible !== false)
+    // Phones, and a narrow column: one row, the main button filling it.
+    readonly property bool tight: stacked || info.width < 560
+    readonly property var quickOnes: present.filter(a => a.quick).slice(0, tight ? 1 : 2)
+    readonly property var otherOnes: present.filter(a => quickOnes.indexOf(a) < 0)
     // Names in the author line that open something (an anime's studios),
     // and whether its genres do.
     property var authorLinks: []
@@ -31,7 +41,7 @@ Item {
     signal genreClicked(string genre)
 
     width: parent ? parent.width : 900
-    implicitHeight: Math.max(info.y + info.height, coverBox.y + coverBox.height) + 34
+    implicitHeight: Math.max(info.y + info.height, coverBox.y + coverBox.height) + (Theme.compact ? 12 : 24)
 
     // Backdrop. Over a background picture or a see-through window the page
     // has no colour to fade into, so the backdrop fades out itself.
@@ -116,11 +126,16 @@ Item {
 
         opacity: 0
         transform: Translate { id: infoRise; y: 16 }
-        Component.onCompleted: reveal.start()
+        Component.onCompleted: {
+            // The cover is flying in: that is movement enough.
+            rise.duration = Router.shell?.flying ? 0 : Motion.page
+            if (rise.duration === 0) infoRise.y = 0
+            reveal.start()
+        }
         ParallelAnimation {
             id: reveal
             NumberAnimation { target: info; property: "opacity"; to: 1; duration: Motion.slow; easing.type: Easing.OutCubic }
-            NumberAnimation { target: infoRise; property: "y"; to: 0; duration: Motion.page; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
+            NumberAnimation { id: rise; target: infoRise; property: "y"; to: 0; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
         }
 
         Text {
@@ -133,7 +148,21 @@ Item {
             font.capitalization: Font.AllUppercase
             font.letterSpacing: 1.4
         }
+        Item {
+            width: parent.width
+            height: art.wanted ? art.height + 6 : name.height
+            Behavior on height { enabled: info.opacity === 1; NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
+        TitleLogo {
+            id: art
+            of: header.logoOf
+            overLight: !Theme.dark
+            mostWidth: Math.min(parent.width, 420)
+            mostHeight: Theme.compact ? 96 : 124
+            area: Theme.compact ? 21000 : 34000
+        }
         Text {
+            id: name
+            opacity: art.titleShown
             width: parent.width
             text: header.series.title || ""
             color: Theme.text
@@ -146,11 +175,12 @@ Item {
             elide: Text.ElideRight
             lineHeight: 1.05
         }
+        }
         Flow {
             width: parent.width
             spacing: 8
             Repeater {
-                model: header.meta.filter(m => !!m)
+                model: [art.rest].concat(header.meta).filter(m => !!m)
                 Rectangle {
                     required property var modelData
                     height: 26
@@ -198,42 +228,89 @@ Item {
             }
         }
 
-        Flow {
+        Row {
             id: actionsRow
             width: parent.width
-            spacing: 10
+            spacing: header.tight ? 8 : 10
+            readonly property real tall: Theme.touch ? 44 : 38
+            // Large text or a long language: "Add" gives way to the words of
+            // the button that plays.
+            readonly property bool addNamed: !header.tight || width - playButton.implicitWidth - addWords.advanceWidth - 58
+                                             >= (header.quickOnes.length + (header.otherOnes.length > 0 ? 1 : 0)) * (tall + spacing) + spacing
+            TextMetrics { id: addWords; text: qsTr("Add"); font: libraryButton.font }
             ScButton {
+                id: playButton
                 variant: "primary"
                 text: header.primaryText
                 iconName: "play"
                 loading: header.busy
+                height: actionsRow.tall
+                width: header.tight ? Math.max(96, actionsRow.width - others.width - actionsRow.spacing) : implicitWidth
                 // A TV's remote lands here when the page opens.
                 readonly property bool remoteFirst: true
                 onClicked: header.primary()
             }
-            ScButton {
-                text: header.saved ? qsTr("In library") : qsTr("Add to library")
-                iconName: header.saved ? "bookmark-check" : "bookmark"
-                onClicked: header.toggleSaved()
+            Row {
+                id: others
+                spacing: actionsRow.spacing
+                // Not saved: adds it. Saved: the list it is on, favourites and
+                // the way out of the library.
+                ScButton {
+                    id: libraryButton
+                    readonly property bool sorted: header.saved && !!header.series.id
+                    // Visible lists, and the one the series is on even if hidden.
+                    readonly property string at: { App.dependOn(Library.revision); return sorted ? (Library.category(header.series.id) || "reading") : "reading" }
+                    readonly property var lists: sorted ? Router.libraryCategories(header.series.media, false, at) : []
+                    readonly property string listName: (lists.find(l => l.value === at) || { label: qsTr("In library") }).label
+                    height: actionsRow.tall
+                    text: !header.saved ? (header.tight ? (actionsRow.addNamed ? qsTr("Add") : "") : qsTr("Add to library")) : header.tight ? "" : listName
+                    Accessible.name: header.saved ? qsTr("In library") + ", " + listName : qsTr("Add to library")
+                    iconName: header.saved ? "bookmark-check" : "bookmark"
+                    onClicked: {
+                        if (!sorted) return header.toggleSaved()
+                        const id = header.series.id, liked = Library.isFavourite(id)
+                        headerMenu.openAt(libraryButton, 0, height + 6, lists.map(l => ({
+                            text: l.label, checked: l.value === at, run: () => Library.setCategory(id, l.value)
+                        })).concat([null,
+                            { text: liked ? qsTr("Remove from favourites") : qsTr("Add to favourites"), icon: "heart", run: () => Library.setFavourite(id, !liked) },
+                            { text: qsTr("Remove from library"), icon: "trash", danger: true, run: () => header.toggleSaved() }]))
+                    }
+                }
+                IconButton {
+                    visible: header.saved && !!header.series.id && !header.tight
+                    readonly property bool on: { App.dependOn(Library.revision); return header.saved && Library.isFavourite(header.series.id) }
+                    diameter: actionsRow.tall
+                    filled: true
+                    iconName: "heart"
+                    iconColor: on ? Theme.danger : Theme.textMuted
+                    tip: on ? qsTr("Remove from favourites") : qsTr("Add to favourites")
+                    onClicked: Library.setFavourite(header.series.id, !on)
+                }
+                Repeater {
+                    model: header.quickOnes
+                    IconButton {
+                        id: quickButton
+                        required property var modelData
+                        diameter: actionsRow.tall
+                        filled: true
+                        iconName: modelData.icon
+                        tip: modelData.text
+                        onClicked: modelData.run(quickButton)
+                    }
+                }
+                IconButton {
+                    id: moreButton
+                    visible: header.otherOnes.length > 0
+                    diameter: actionsRow.tall
+                    filled: true
+                    iconName: "ellipsis"
+                    tip: qsTr("More")
+                    togglesPopup: headerMenu
+                    onClicked: if (!popupWasUp) headerMenu.openAt(moreButton, 0, height + 6, header.otherOnes.map(a => ({
+                        text: a.text, icon: a.icon, run: () => a.run(moreButton) })))
+                }
             }
-            // Where a saved series sits in the library, and favourites.
-            Select {
-                visible: header.saved && !!header.series.id
-                implicitWidth: 168
-                // Visible lists, and the one the series is on even if hidden.
-                model: Router.libraryCategories(header.series.media, false, value)
-                value: { App.dependOn(Library.revision); return header.saved ? (Library.category(header.series.id) || "reading") : "reading" }
-                onPicked: (v) => Library.setCategory(header.series.id, v)
-            }
-            IconButton {
-                id: heart
-                visible: header.saved && !!header.series.id
-                readonly property bool on: { App.dependOn(Library.revision); return header.saved && Library.isFavourite(header.series.id) }
-                iconName: "heart"
-                iconColor: on ? Theme.danger : Theme.textMuted
-                tip: on ? qsTr("Remove from favourites") : qsTr("Add to favourites")
-                onClicked: Library.setFavourite(header.series.id, !on)
-            }
+            ActionMenu { id: headerMenu }
         }
         Text {
             visible: header.primaryDetail.length > 0
@@ -263,7 +340,11 @@ Item {
             // Some sources write markdown (Atsumaru: "**Rating**: 8.53/10"):
             // its bold and italics as styled text, which still clamps to
             // four lines with an ellipsis. Anything else as it comes.
-            readonly property string raw: header.series.description || ""
+            // (Files saved before 3.8 have their path for one.)
+            readonly property string raw: {
+                const text = header.series.description || ""
+                return String(header.series.sourceUrl || "").startsWith("file:") && /^(\/|[A-Za-z]:[\\/])/.test(text) ? "" : text
+            }
             readonly property bool markdown: raw.indexOf("<") < 0 && /(\*\*|__)\S/.test(raw)
             text: markdown ? raw.replace(/&/g, "&amp;").replace(/>/g, "&gt;")
                                 .replace(/(\*\*|__)(?=\S)([\s\S]*?\S)\1/g, "<b>$2</b>")

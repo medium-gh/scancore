@@ -31,6 +31,14 @@ Item {
         const i = tabs.findIndex(t => t.key === current)
         return i >= 0 ? i : tabs.length - 1
     }
+    // A page without a tab (Settings, History): no tab is lit, and the
+    // droplet goes where it was.
+    readonly property bool onTab: tabs.some(t => t.key === current)
+    property int dropletAt: 0
+    function placeDroplet() { if (onTab) dropletAt = currentIndex }
+    onOnTabChanged: placeDroplet()
+    onCurrentIndexChanged: placeDroplet()
+    Component.onCompleted: placeDroplet()
 
     // Five tabs at most (Home, your media, Library): everything else is in
     // search (the orb opens the command palette, which lists every section).
@@ -55,8 +63,8 @@ Item {
 
     // ---------------------------------------------------------------- springs
     LiquidSpring { live: bar.springsLive; id: barW; target: bar.minimized ? bar.barH : bar.fullW }
-    LiquidSpring { live: bar.springsLive; id: lensX; stiffness: 300; damping: 18; target: bar.minimized ? bar.side + 4 : bar.side + 4 + bar.currentIndex * bar.slot }
-    LiquidSpring { live: bar.springsLive; id: lensW; stiffness: 300; damping: 18; target: bar.minimized ? bar.barH - 8 : bar.slot }
+    LiquidSpring { live: bar.springsLive; id: lensX; stiffness: 300; damping: 18; target: bar.minimized ? bar.side + 4 : bar.side + 4 + bar.dropletAt * bar.slot + (bar.onTab ? 0 : bar.slot / 2) }
+    LiquidSpring { live: bar.springsLive; id: lensW; stiffness: 300; damping: 18; target: bar.minimized ? bar.barH - 8 : bar.onTab ? bar.slot : 0 }
     LiquidSpring { live: bar.springsLive; id: labels; stiffness: 280; damping: 22; target: bar.minimized ? 0 : 1 }
     LiquidSpring { live: bar.springsLive; id: accX; target: bar.accDown ? bar.side + bar.barH + bar.gap : bar.side }
     LiquidSpring { live: bar.springsLive; id: accW; target: !bar.accessory ? 0 : bar.accDown ? bar.width - 2 * bar.side - 2 * (bar.barH + bar.gap) : bar.width - 2 * bar.side }
@@ -101,6 +109,7 @@ Item {
                 required property var modelData
                 required property int index
                 readonly property bool isCurrent: index === bar.currentIndex
+                readonly property bool lit: isCurrent && (bar.onTab || bar.minimized)
                 readonly property real openX: bar.side + 4 + index * bar.slot
                 x: isCurrent ? labels.value * openX + (1 - labels.value) * (bar.side + 4) : openX
                 width: isCurrent ? labels.value * bar.slot + (1 - labels.value) * (bar.barH - 8) : bar.slot
@@ -116,7 +125,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         name: tabFace.modelData.icon
                         size: 22
-                        color: tabFace.isCurrent ? Theme.accent : "white"
+                        color: tabFace.lit ? Theme.accent : "white"
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -127,7 +136,7 @@ Item {
                         elide: Text.ElideRight
                         opacity: labels.value
                         text: tabFace.modelData.label
-                        color: tabFace.isCurrent ? Theme.accent : "#b3ffffff"
+                        color: tabFace.lit ? Theme.accent : "#b3ffffff"
                         font.family: Theme.fontSans
                         font.pixelSize: 11
                         font.weight: Font.DemiBold

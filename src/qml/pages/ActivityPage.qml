@@ -51,6 +51,7 @@ Item {
     function unitsText(t) {
         if (!t) return ""
         const chapters = (t.comic || 0) + (t.novel || 0)
+        if (Theme.compact) return qsTr("%1 ch · %2 ep").arg(chapters).arg(t.anime || 0)
         const parts = []
         parts.push(chapters + (chapters === 1 ? qsTr(" chapter") : qsTr(" chapters")))
         parts.push((t.anime || 0) + ((t.anime || 0) === 1 ? qsTr(" episode") : qsTr(" episodes")))
@@ -318,8 +319,9 @@ Item {
                 }
 
                 Rectangle {
-                    width: parent.tileWidth
-                    height: 128
+                    // The odd one out of two columns: the whole row.
+                    width: parent.columns === 2 ? parent.width : parent.tileWidth
+                    height: parent.columns === 2 ? 108 : 128
                     radius: Theme.radiusLg
                     color: Theme.surface
                     border.width: 1
@@ -347,7 +349,7 @@ Item {
                                 color: page.stats && page.stats.streak > 0 ? Theme.warning : Theme.textFaint
                             }
                             Text {
-                                text: page.stats ? page.stats.streak + (page.stats.streak === 1 ? " day" : " days") : ""
+                                text: page.stats ? page.stats.streak + (page.stats.streak === 1 ? qsTr(" day") : qsTr(" days")) : ""
                                 color: Theme.text
                                 font.family: Theme.fontDisplay
                                 font.pixelSize: Theme.text2xl
@@ -356,7 +358,7 @@ Item {
                         }
                         Text {
                             width: parent.width
-                            text: page.stats ? qsTr("Longest ") + page.stats.longestStreak + (page.stats.longestStreak === 1 ? " day" : " days") : ""
+                            text: page.stats ? qsTr("Longest ") + page.stats.longestStreak + (page.stats.longestStreak === 1 ? qsTr(" day") : qsTr(" days")) : ""
                             color: Theme.textMuted
                             font.family: Theme.fontSans
                             font.pixelSize: Theme.textSm
@@ -542,7 +544,7 @@ Item {
                             }
                             Row {
                                 spacing: 4
-                                Text { text: "Less"; color: Theme.textFaint; font.family: Theme.fontSans; font.pixelSize: Theme.textXs; rightPadding: 4 }
+                                Text { text: qsTr("Less"); color: Theme.textFaint; font.family: Theme.fontSans; font.pixelSize: Theme.textXs; rightPadding: 4 }
                                 Repeater {
                                     model: 5
                                     Rectangle {
@@ -555,7 +557,7 @@ Item {
                                             : Theme.alpha(page.media ? page.mediaColor(page.media) : Theme.textMuted, [0, 0.32, 0.55, 0.78, 1][index])
                                     }
                                 }
-                                Text { text: "More"; color: Theme.textFaint; font.family: Theme.fontSans; font.pixelSize: Theme.textXs; leftPadding: 4 }
+                                Text { text: qsTr("More"); color: Theme.textFaint; font.family: Theme.fontSans; font.pixelSize: Theme.textXs; leftPadding: 4 }
                             }
                         }
                     }

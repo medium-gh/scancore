@@ -268,13 +268,32 @@ Item {
         closeSearch()
         bar.navigate(key)
     }
-    // Typed: a search in each media section (the one open first), then the
-    // recent searches that match. Empty: the recent searches, to fill in.
+    // The library's and the history's titles that match.
+    property var found: []
+    property var findTask: null
+    onQueryChanged: {
+        if (query.trim()) look.restart()
+        else { look.stop(); found = [] }
+    }
+    Timer { id: look; interval: 60; onTriggered: bar.findTask = Library.find(bar.query, 3) }
+    Connections {
+        target: bar.findTask
+        function onFinished(result) { if (bar.query.trim()) bar.found = Array.from(result) }
+    }
+    // As many rows as fit between the top and the keyboard.
+    readonly property int rowRoom: Math.max(3, Math.floor((baseY - barH - gap - lift - SafeArea.margins.top - 110) / 44))
+    // Typed: what is yours by that title, a search in each media section (the
+    // one open first), then the recent searches that match. Empty: the recent
+    // searches, to fill in.
     readonly property var rows: {
         const q = query.trim()
         const lower = q.toLowerCase()
         const out = []
         if (q) {
+            for (const e of found)
+                out.push({ cover: e.cover || "", icon: e.media === "anime" ? "tv" : e.media === "novel" ? "book-text" : "book-open", label: e.title,
+                           detail: !e.unitKey ? "" : e.media === "anime" ? VideoPrefs.unitLine(e) : Router.unitDetail(e),
+                           run: () => { bar.closeSearch(); Router.openSeries(e, null) } })
             const media = [
                 { key: "comics", label: qsTr("Search comics for “%1”").arg(q) },
                 { key: "novels", label: qsTr("Search novels for “%1”").arg(q) },
@@ -286,7 +305,7 @@ Item {
         for (const r of recent)
             if (r.toLowerCase() !== lower && (!lower || r.toLowerCase().includes(lower)))
                 out.push({ icon: "history", label: r, fill: true, run: () => { field.text = r; field.cursorPosition = r.length } })
-        return out.slice(0, q ? 4 : 3)
+        return out.slice(0, q ? Math.min(6, rowRoom) : 3)
     }
     // Every page that has no tab.
     readonly property var chips: {
@@ -425,11 +444,30 @@ Item {
                             name: row.modelData.icon
                             size: 18
                             color: Theme.textMuted
+                            visible: !row.modelData.cover
+                        }
+                        Loader {
+                            x: 2
+                            anchors.verticalCenter: parent.verticalCenter
+                            active: !!row.modelData.cover
+                            sourceComponent: Cover { width: 26; height: 36; radius: 5; source: row.modelData.cover }
+                        }
+                        Text {
+                            id: rowDetail
+                            anchors.right: parent.right
+                            anchors.rightMargin: 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(implicitWidth, 110)
+                            text: row.modelData.detail || ""
+                            color: Theme.textFaint
+                            font.family: Theme.fontSans
+                            font.pixelSize: 12
+                            elide: Text.ElideRight
                         }
                         Text {
                             anchors.left: rowIcon.right
                             anchors.leftMargin: 12
-                            anchors.right: fillIcon.left
+                            anchors.right: rowDetail.text ? rowDetail.left : fillIcon.left
                             anchors.rightMargin: 8
                             anchors.verticalCenter: parent.verticalCenter
                             text: row.modelData.label
@@ -800,7 +838,9 @@ Item {
                             y: 342
                             width: parent.width - 64
                             height: 24
-                            readonly property real done: AudioPlayer.duration > 0 ? Math.min(1, AudioPlayer.position / AudioPlayer.duration) : 0
+                            // Where the finger is: the song goes there when it lifts.
+                            property real held: -1
+                            readonly property real done: held >= 0 ? held : AudioPlayer.duration > 0 ? Math.min(1, AudioPlayer.position / AudioPlayer.duration) : 0
                             Rectangle {
                                 width: parent.width
                                 height: 4
@@ -815,8 +855,8 @@ Item {
                             }
                             Text {
                                 y: 10
-                                text: bar.clock(AudioPlayer.position)
-                                color: Theme.textMuted
+                                text: bar.clock(seekBar.held >= 0 ? seekBar.held * AudioPlayer.duration : AudioPlayer.position)
+                                color: seekBar.held >= 0 ? Theme.text : Theme.textMuted
                                 font.family: Theme.fontSans
                                 font.pixelSize: 11
                             }
@@ -829,14 +869,16 @@ Item {
                                 font.pixelSize: 11
                             }
                             MouseArea {
-                                y: -12
+                                y: -20
                                 width: parent.width
-                                height: 28
+                                height: 44
                                 enabled: AudioPlayer.duration > 0
                                 preventStealing: true
-                                function seekAt(x) { AudioPlayer.seek(Math.max(0, Math.min(1, x / width)) * AudioPlayer.duration) }
-                                onPressed: (m) => seekAt(m.x)
-                                onPositionChanged: (m) => seekAt(m.x)
+                                function at(x) { return Math.max(0, Math.min(1, x / width)) }
+                                onPressed: (m) => seekBar.held = at(m.x)
+                                onPositionChanged: (m) => { if (pressed) seekBar.held = at(m.x) }
+                                onReleased: { if (seekBar.held >= 0) AudioPlayer.seek(seekBar.held * AudioPlayer.duration); seekBar.held = -1 }
+                                onCanceled: seekBar.held = -1
                             }
                         }
                         Row {

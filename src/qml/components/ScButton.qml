@@ -19,7 +19,11 @@ AbstractButton {
         : variant === "danger" ? Theme.danger : variant === "plain" ? Theme.textMuted : Theme.text
 
     implicitHeight: compact ? 30 : 38
-    implicitWidth: Math.max(implicitHeight, row.implicitWidth + (compact ? 22 : 30))
+    containmentMask: Theme.touch ? TouchArea.around(width, height) : null
+    readonly property real sides: compact ? 22 : 30
+    readonly property real glyphs: (loading ? 14 : iconName.length > 0 ? (compact ? 14 : 16) : 0)
+                                   + (text.length > 0 && (loading || iconName.length > 0) ? row.spacing : 0)
+    implicitWidth: Math.max(implicitHeight, label.implicitWidth + glyphs + sides)
     hoverEnabled: true
     opacity: enabled ? 1 : 0.4
     font.family: Theme.fontSans
@@ -59,7 +63,6 @@ AbstractButton {
     }
 
     contentItem: Item {
-        implicitWidth: row.implicitWidth
         implicitHeight: row.implicitHeight
         Row {
             id: row
@@ -80,8 +83,12 @@ AbstractButton {
                 anchors.verticalCenter: parent.verticalCenter
             }
             Text {
+                id: label
                 visible: control.text.length > 0
                 text: control.text
+                // Made narrower than its words, it ends in "…".
+                width: control.width >= control.implicitWidth - 0.5 ? implicitWidth : Math.max(0, control.width - control.glyphs - 16)
+                elide: Text.ElideRight
                 font: control.font
                 color: control.ink
                 anchors.verticalCenter: parent.verticalCenter

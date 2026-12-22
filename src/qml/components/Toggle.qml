@@ -7,6 +7,7 @@ Switch {
     id: control
     implicitWidth: 44
     implicitHeight: 26
+    containmentMask: Theme.touch ? TouchArea.around(width, height) : null
     padding: 0
     hoverEnabled: true
     Accessible.name: text || parent?.settingLabel || ""

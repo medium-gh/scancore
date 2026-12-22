@@ -59,6 +59,15 @@ ApplicationWindow {
     }
 
     readonly property bool immersiveOpen: immersive.depth > 0
+    // On a TV the player comes in with this page's picture and logo: the
+    // page stays under it until it has.
+    property bool underPlayer: false
+    onImmersiveOpenChanged: { if (App.tv && immersiveOpen) coverSoon.restart(); else { coverSoon.stop(); underPlayer = immersiveOpen } }
+    Timer { id: coverSoon; interval: 1500; onTriggered: window.underPlayer = window.immersiveOpen }
+    Connections {
+        target: immersive
+        function onArrivingChanged() { if (App.tv && !immersive.arriving && window.immersiveOpen) { coverSoon.stop(); window.underPlayer = true } }
+    }
     // Keep retained tabs at their last size while the Android player rotates.
     // The immersive stack still follows the real window and cutout insets.
     readonly property bool holdShellLayout: immersiveOpen && immersive.currentItem?.holdShellLayout === true
@@ -122,7 +131,11 @@ ApplicationWindow {
     }
     // Measured once whatever moves for the keyboard (dialogs) has moved.
     Timer { id: keyboardMeasure; interval: 80; onTriggered: window.keyboardLift = window.measureKeyboardLift() }
-    Connections { target: App; function onKeyboardChanged() { keyboardMeasure.restart() } }
+    Connections {
+        target: App
+        function onKeyboardChanged() { keyboardMeasure.restart() }
+        function onBackSwiped(state, progress, fromRight) { shell.backSwiped(state, progress, fromRight) }
+    }
     onActiveFocusItemChanged: keyboardMeasure.restart()
 
     Component.onCompleted: {
@@ -143,8 +156,10 @@ ApplicationWindow {
         }
         if (start.screenshot) screenshotTimer.start()
         // The page chosen in Settings → Interface → Start.
+        const kept = (phoneOs || start.place) && !App.tv && !start.open && !start.push && !Lock.enabled && App.settings.onboarded === true ? App.keptPlace() : {}
         const first = start.section || App.settings.startSection
-        if (first && first !== "home") shell.goSection(first)
+        if (kept.section) shell.goBackTo(kept)
+        else if (first && first !== "home") shell.goSection(first)
         // A non-page action (such as Notifications) still needs a page underneath.
         if (shell.section === "home") shell.visited = { home: true }
         if (start.siteCheck) Qt.callLater(() => Router.openSiteCheck(start.siteCheck))
@@ -171,6 +186,12 @@ ApplicationWindow {
             if (start.autoResume) shell.resume(start.open)
             else Router.openSeries(start.open, null)
         })
+    }
+
+    Connections {
+        target: Qt.application
+        enabled: (window.phoneOs || !!App.startAction.place) && !App.tv
+        function onStateChanged() { if (Qt.application.state !== Qt.ApplicationActive && App.settings.onboarded === true) shell.keepPlace() }
     }
 
     Connections {
@@ -238,10 +259,20 @@ ApplicationWindow {
                 shell.resumeSeries(decodeURIComponent(String(target).slice("scancore://continue/".length)))
                 return
             }
+            // A notification: the series with new chapters, or all of them.
+            if (lower.startsWith("scancore://series/")) {
+                const row = Library.seriesRow(decodeURIComponent(String(target).slice("scancore://series/".length)))
+                if (row && row.id) Router.openSeries(row, null)
+                return
+            }
+            if (/^scancore:\/\/updates\/?$/.test(lower)) {
+                Router.openUpdates()
+                return
+            }
             if (lower.endsWith(".sct")) {
                 window.pendingTheme = target
                 themeConfirm.open()
-            } else if (/\.(cbz|zip|cbr|rar|cb7|7z|cbt|pdf|epub|fb2|mobi|azw|azw3|prc)$/.test(lower)) {
+            } else if (/\.(cbz|zip|cbr|rar|cb7|7z|cbt|pdf|epub|fb2|mobi|azw|azw3|prc)$/.test(lower) || Router.videoFile.test(lower)) {
                 Router.openFile(target)
             } else if (lower.startsWith("scancore://setup")) {
                 // A shared setup: its repositories and extensions.
@@ -328,6 +359,70 @@ ApplicationWindow {
             delete v[loader.key]
             visited = v
             App.tidySoon()
+        }
+        // Phones: what is open, kept as SCANCORE leaves the screen, and
+        // opened again when the system closed it there (App.keptPlace):
+        // the section, the pages over it, how far down each was, and the
+        // reader or player (an episode comes back paused).
+        property var trail: []
+        property var backTo: null
+        // Only plain values can be kept (no pages, no functions).
+        function plain(value, deep) {
+            if (typeof value === "function") return false
+            if (value === null || value === undefined || typeof value !== "object") return true
+            return deep < 7 && Object.keys(value).every(k => plain(value[k], deep + 1))
+        }
+        function keepPlace() {
+            const stack = stackFor(section), first = stack && stack.depth ? stack.get(0) : null
+            const down = page => page && page.scroller ? Math.round(page.scroller.contentY - page.scroller.originY) : 0
+            const keeps = !first ? [] : first.gather ? [["inner", first.gather()]] : Array.from(first.keeps || []).map(name => [name, first[name]])
+            const pages = []
+            for (let i = 1; stack && i < stack.depth; ++i) {
+                const page = stack.get(i, StackView.DontLoad), way = trail.find(t => t.page === page)
+                if (!way) break
+                const props = Object.assign({}, way.props)
+                delete props.autoResume
+                delete props.startKey
+                delete props.autoWatch
+                pages.push({ path: way.path, props: props, y: down(page) })
+            }
+            const open = immersive.depth > 0 ? immersive.currentItem : null, top = pages[pages.length - 1]
+            const reading = open && (open.series || open.media) ? (open.series && open.series.id ? open.series : null) : null
+            App.keepPlace({ section: section, y: down(first), keeps: plain(keeps, 0) ? keeps : [], pages: pages,
+                            reading: reading && plain(reading, 0) ? { over: !!top && /Details\.qml$/.test(top.path), entry: reading } : null })
+        }
+        function goBackTo(kept) {
+            if (stackFor(kept.section) === undefined && kept.section !== "home") return
+            letGo[kept.section] = { y: Number(kept.y) || 0, props: Array.from(kept.keeps || []) }
+            if (kept.section !== section) goSection(kept.section)
+            else visited = { [section]: true }
+            Qt.callLater(() => {
+                const stack = stackFor(section), pages = Array.from(kept.pages || []), reading = kept.reading
+                if (!stack || !stack.depth) return
+                pages.forEach((p, i) => {
+                    const props = Object.assign({}, p.props)
+                    if (reading && reading.over && i === pages.length - 1) {
+                        props[/ShowDetails/.test(p.path) ? "autoWatch" : "autoResume"] = true
+                        holdNext(reading.entry)
+                    }
+                    const page = stack.push(Qt.resolvedUrl(p.path), props, StackView.Immediate)
+                    trail = trail.concat([{ page: page, path: p.path, props: p.props }])
+                    if (p.y > 0 && i === pages.length - 1) backTo = { page: page, y: p.y }
+                })
+                if (reading && !reading.over) { holdNext(reading.entry); resume(reading.entry) }
+            })
+        }
+        function holdNext(entry) { if (entry.media === "anime") Router.holdPlayback = true }
+        // Down to where it was, once the page has that much on it.
+        property FrameAnimation backDown: FrameAnimation {
+            running: shell.backTo !== null
+            onTriggered: {
+                const to = shell.backTo, view = to.page ? to.page.scroller : null
+                if (!view || elapsedTime > 4 || view.moving) { shell.backTo = null; return }
+                if (view.contentHeight < to.y + view.height) return
+                view.contentY = view.originY + to.y
+                shell.backTo = null
+            }
         }
         // What it was let go with, given back as soon as it is made again.
         // Returns how far down it was.
@@ -433,10 +528,45 @@ ApplicationWindow {
             if (!stack) return
             if (fromCover && coverSource) hero.launch(fromCover, coverSource)
             else if (hero.active) hero.finish()
+            flights = flights.filter(f => f.page)
+            pendingFlight = fromCover && coverSource ? { page: null, card: fromCover, source: String(coverSource), cover: null } : null
             // From a control (a Settings category): the page grows out of it.
             if (growFrom && stack.pushFrom) stack.pushFrom(growFrom, Qt.resolvedUrl(path), props)
             else stack.push(Qt.resolvedUrl(path), props)
+            if (window.phoneOs || App.startAction.place) {
+                const open = []
+                for (let i = 1; i < stack.depth; ++i) open.push(stack.get(i, StackView.DontLoad))
+                trail = trail.filter(t => t.page && open.indexOf(t.page) >= 0)
+                if (plain(props || {}, 0)) trail = trail.concat([{ page: stack.currentItem, path: path, props: props || {} }])
+            }
+            if (pendingFlight && stack.currentItem) {
+                pendingFlight.page = stack.currentItem
+                flights = flights.concat([pendingFlight])
+            }
+            pendingFlight = null
             if (App.profiling) App.profilePlace(path)
+        }
+        // The cards whose covers flew into the pages open now: Back flies them
+        // home again when they are still on screen.
+        readonly property bool flying: hero.active
+        property var flights: []
+        property var pendingFlight: null
+        function flyBack(stack) {
+            const page = stack.currentItem
+            const flight = flights.find(f => f.page === page)
+            if (!flight) return () => {}
+            flights = flights.filter(f => f !== flight)
+            const cover = hero.goingTo(flight.cover)
+            if (!cover || Motion.reduced || Theme.retro) return () => {}
+            hero.launch(cover, flight.source)
+            hero.backwards = true
+            // Once the page behind is the one shown: a card scrolled away, or
+            // one that shows another series by now, is not where it goes.
+            return () => {
+                const card = flight.card && String(flight.card.source) === flight.source ? hero.goingTo(flight.card) : null
+                if (card) hero.land(card)
+                else hero.finish()
+            }
         }
 
         // A TV's remote, for controls that take the D-pad's keys themselves
@@ -512,6 +642,13 @@ ApplicationWindow {
         // Closes the reader or player, or pops the current page. Returns
         // false when there is nothing to go back to.
         function back() {
+            if (peeked?.peeking) {
+                const stack = peeked, landing = flyBack(stack)
+                peeked = null
+                stack.peekEnd(true)
+                landing()
+                return true
+            }
             if (hero.active) hero.finish()
             if (seriesActions.dismiss()) return true
             if (tabBar.item?.searching) { tabBar.item.closeSearch(); return true }
@@ -531,7 +668,10 @@ ApplicationWindow {
             if (stack?.currentItem?.searchBack?.()) return true
             if (section === "music" && stack?.currentItem?.musicBack?.()) return true
             if (stack && stack.depth > 1) {
-                stack.pop()
+                const landing = flyBack(stack)
+                if (stack.goBack) stack.goBack()
+                else stack.pop()
+                landing()
                 return true
             }
             // Retro: every section leads back to the hub.
@@ -540,6 +680,32 @@ ApplicationWindow {
                 return true
             }
             return false
+        }
+
+        // Android's back swipe: the page under the finger moves with it when
+        // Back would leave it. Anything Back closes first (a menu, the search,
+        // a reader's own steps) only hears of it when it is let go.
+        property var peeked: null
+        // (The overlay itself can count as visible with nothing in it.)
+        function popupOpen() {
+            return Array.from(window.Overlay.overlay?.children || []).some(c => c.visible && c.opacity > 0 && c.width > 0 && c.children.length > 0)
+        }
+        function backSwiped(state, progress, fromRight) {
+            if (state === 0) {
+                peeked = null
+                const stack = stackFor(section)
+                if (immersive.depth > 0 || window.tvUi || onboarding.item || tabBar.item?.searching || tabBar.item?.playerOpen
+                    || popupOpen() || failedSection || !stack?.canPeek
+                    || stack.currentItem.searchBack || stack.currentItem.musicBack) return
+                if (hero.active) hero.finish()
+                if (stack.peekStart(fromRight)) peeked = stack
+            } else if (peeked && state === 1) {
+                peeked.peekAt = progress
+            } else if (peeked && state === 2) {
+                peeked.peekEnd(false)
+                peeked = null
+            }
+            // (Let go: the Back key follows, and back() below ends it.)
         }
 
         // Back from the system (Android Back, Alt+Left): go back, and on
@@ -578,11 +744,17 @@ ApplicationWindow {
             else App.moveToBackground()
         }
 
+        readonly property var playlists: playlistPicker
         function addRepository(link) { repositorySheet.start(link) }
-        function openExtensionSetup(offer, from) { setupSheet.start(offer, from) }
+        function openExtensionSetup(offer, from) { if (window.tvUi) tvSetup.item.review(offer); else setupSheet.start(offer, from) }
         function toast(message, kind, action) { toasts.show(message, kind, action) }
 
-        function land(target) { hero.land(target) }
+        function land(target) {
+            const page = stackFor(section)?.currentItem
+            const flight = flights.find(f => f.page === page)
+            if (flight) flight.cover = target
+            if (!hero.backwards) hero.land(target)
+        }
 
         // A series by its id where it was left (the widget): the entry
         // from Continue, else its page.
@@ -597,12 +769,13 @@ ApplicationWindow {
                 if (row && row.sourceUrl) Router.openSeries(row, null)
             })
         }
-        function resume(entry) {
-            const props = { url: entry.sourceUrl, summary: entry, autoResume: true }
+        // `unit`: that chapter or episode (its key) rather than the place kept.
+        function resume(entry, unit) {
+            const start = { summary: entry, autoResume: true, startKey: unit || "" }, props = Object.assign({ url: entry.sourceUrl }, start)
             if (entry.media === "anime" && Router.extensionAnime(entry.source)) {
-                push("pages/AnimeDetails.qml", { sourceUrl: entry.sourceUrl, summary: entry, autoResume: true })
+                push("pages/AnimeDetails.qml", Object.assign({ sourceUrl: entry.sourceUrl }, start))
             } else if (entry.media === "anime") {
-                push("pages/AnimeDetails.qml", { anilistId: Router.anilistIdOf(entry), summary: entry, autoResume: true })
+                push("pages/AnimeDetails.qml", Object.assign({ anilistId: Router.anilistIdOf(entry) }, start))
             } else if (entry.media === "novel") {
                 push("pages/NovelDetails.qml", props)
             } else {
@@ -644,8 +817,8 @@ ApplicationWindow {
         height: window.heldLayout?.height ?? shellBounds.height
         focus: true
         enabled: !window.immersiveOpen
-        opacity: window.immersiveOpen ? 0 : 1
-        scale: window.immersiveOpen ? 0.985 : 1
+        opacity: window.underPlayer ? 0 : 1
+        scale: window.immersiveOpen && !App.tv ? 0.985 : 1
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Motion.normal } }
         Behavior on scale { NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } }
@@ -678,6 +851,7 @@ ApplicationWindow {
             sourceComponent: Sidebar {
                 style: window.navStyle
                 side: window.navSide
+                narrow: window.width < 1000
                 current: shell.section
                 onNavigate: (name) => shell.goSection(name)
                 onOpenPalette: (from) => commandPalette.openFrom(from || null)
@@ -1113,6 +1287,14 @@ ApplicationWindow {
         anchors.fill: parent
         z: 20
     }
+    LogoLayer {
+        // Over the player and readers too (they are the root's own).
+        parent: window.contentItem.parent
+        anchors.fill: parent
+        z: 11
+        still: !!shell.peeked && shell.peeked.peeking === true
+        Component.onCompleted: Router.logos = this
+    }
 
     // First-run welcome; Settings can open it again.
     Loader {
@@ -1277,18 +1459,18 @@ ApplicationWindow {
         z: 35
     }
 
-    // Drop a theme or an exported book on the window.
+    // Drop a theme, a book, a comic or a video on the window.
     DropArea {
         anchors.fill: parent
         z: 60
         function accepts(url) {
-            return /^file:.*\.(sct|epub)$/i.test(String(url))
+            return /^file:.*\.(sct|epub|fb2|mobi|azw3?|prc|pdf|cbz|cbr|cb7|cbt)$/i.test(String(url)) || Router.videoFile.test(String(url))
         }
         onEntered: (drag) => drag.accepted = drag.hasUrls && drag.urls.some(u => accepts(u))
         onDropped: (drop) => {
             const url = drop.urls.find(u => accepts(u))
             if (!url) return
-            if (/\.epub$/i.test(String(url))) {
+            if (!/\.sct$/i.test(String(url))) {
                 Router.openFile(url)
                 return
             }
@@ -1354,6 +1536,10 @@ ApplicationWindow {
         function show(entry, anchor, x, y) { get()?.show(entry, anchor, x, y) }
     }
     DeferredPanel {
+        id: playlistPicker
+        panel: Component { PlaylistPicker {} }
+    }
+    DeferredPanel {
         id: notificationsPanel
         panel: Component { NotificationsPanel {} }
     }
@@ -1376,12 +1562,12 @@ ApplicationWindow {
     }
 
     // Android: once, after the welcome, ask to be let off battery
-    // optimisation, which stops update checks, downloads and reading aloud
-    // soon after the app leaves the screen. Settings → Library has it later.
+    // optimisation, which stops update checks and reading aloud soon after
+    // the app leaves the screen. Never over a page being read or a video. Settings → Library has it later.
     ConfirmDialog {
         id: batteryAsk
         heading: qsTr("Let SCANCORE run in the background?")
-        message: qsTr("Otherwise Android stops library checks, downloads and reading aloud soon after you leave.")
+        message: qsTr("Otherwise Android may stop library checks and reading aloud soon after you leave.")
         confirmText: qsTr("Allow")
         onConfirmed: App.askBatteryUnrestricted()
     }
@@ -1389,7 +1575,7 @@ ApplicationWindow {
         interval: 2500
         // Not on TV: the desktop dialog would sit over the TV shell.
         running: App.platform === "android" && !window.tvUi && App.batteryRestricted && App.settings.onboarded === true
-            && App.settings.batteryAsked !== true && !onboarding.active
+            && App.settings.batteryAsked !== true && !onboarding.active && !window.immersiveOpen
             && App.settings.notificationsAsked === true && Qt.application.state === Qt.ApplicationActive
         onTriggered: {
             App.setSetting("batteryAsked", true)

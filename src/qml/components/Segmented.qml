@@ -102,6 +102,9 @@ Rectangle {
                 }
                 MouseArea {
                     anchors.fill: parent
+                    // (A finger's height, above and below what is drawn.)
+                    anchors.topMargin: Theme.touch ? Math.min(0, (parent.height - 44) / 2) : 0
+                    anchors.bottomMargin: anchors.topMargin
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.picked(modelData.value)
                 }

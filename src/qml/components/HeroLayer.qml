@@ -23,11 +23,19 @@ Item {
         when: !!layer.target && layer.active && !fade.running
         value: 0
     }
+    // Back: from the details' cover to the card it came from, when both are on
+    // screen. Each page remembers its two covers (Main's push and land).
+    function goingTo(item) { return item && item.visible && item.width > 0 && inView(item) ? item : null }
+    function inView(item) {
+        const r = item.mapToItem(layer, 0, 0, item.width, item.height)
+        return r.width > 0 && r.y > -r.height * 0.6 && r.y < layer.height - r.height * 0.3 && r.x > -r.width * 0.6 && r.x < layer.width - r.width * 0.4
+    }
     function finish() {
         fly.stop()
         fade.stop()
         giveUp.stop()
         active = false
+        backwards = false
         target = null
         origin = null
         proxy.source = ""
@@ -35,6 +43,7 @@ Item {
     }
     property real progress: 0
     property bool active: false
+    property bool backwards: false
     enabled: false
 
     function launch(fromItem, source) {
@@ -89,7 +98,7 @@ Item {
         y: layer.lerp(layer.from.y, layer.to.y, layer.progress)
         width: layer.lerp(layer.from.width, layer.to.width, layer.progress)
         height: layer.lerp(layer.from.height, layer.to.height, layer.progress)
-        radius: layer.lerp(Theme.radiusMd, Theme.radiusLg, layer.progress)
+        radius: layer.lerp(Theme.radiusMd, Theme.radiusLg, layer.backwards ? 1 - layer.progress : layer.progress)
     }
 
     SequentialAnimation {
@@ -99,7 +108,7 @@ Item {
             property: "progress"
             from: 0
             to: 1
-            duration: Motion.hero
+            duration: layer.backwards ? Motion.page : Motion.hero
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Motion.emphasized
         }

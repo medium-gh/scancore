@@ -23,9 +23,9 @@ Column {
     Timer {
         id: settle
         interval: 0
-        onTriggered: group.look()
+        onTriggered: group.load()
     }
-    function look() {
+    function load() {
         if (!wantedKey) {
             // Sources answer few requests at once: a search comes first.
             if (popular.task?.loading) popular.task.cancel()

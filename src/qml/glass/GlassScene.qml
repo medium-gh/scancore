@@ -49,10 +49,19 @@ QtObject {
         if (travel > 28) barMinimized = true
         else if (travel < -16) barMinimized = false
     }
+    // A page that comes up at its top (opened, or gone back to) has the
+    // whole bar: one too short to scroll could not bring it back.
+    function shown(flick) {
+        const w = flick.Window.window
+        if (!on || !barMinimized || !w || !flick.visible || flick.contentY > flick.originY + 4 || flick.height < w.height * 0.7) return
+        travel = 0
+        barMinimized = false
+    }
     // A list that is not a SmoothFlickable (which reports itself) folds
     // the bar too: call this once with it.
     function track(flick) {
         let lastY = flick.contentY
+        flick.visibleChanged.connect(() => shown(flick))
         flick.contentYChanged.connect(() => {
             if (on && flick.visible && flick.moving)
                 scrolled(flick.contentY - lastY, flick.contentY <= flick.originY + 4)

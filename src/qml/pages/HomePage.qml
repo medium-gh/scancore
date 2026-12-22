@@ -219,7 +219,7 @@ Item {
     readonly property Flickable scroller: flick
     readonly property int greetingSpace: App.settings.homeSpacing === "compact" ? 12
         : App.settings.homeSpacing === "spacious" ? 44 : Theme.sectionGap
-    readonly property bool inlineEdit: Theme.compact && !Theme.glass && !editing
+    readonly property bool inlineEdit: !Theme.glass && !editing
         && sectionEnabled("greeting")
         && PageLayout.order("home", layout.declared)[0] === "greeting"
     PageArranger {
@@ -294,6 +294,8 @@ Item {
                     active: Theme.glass && page.history.length > 0
                     visible: active
                     width: parent.width
+                    // (A Loader emptied keeps its height: a gap after leaving Glass.)
+                    height: item ? item.implicitHeight : 0
                     sourceComponent: GlassHero {
                         entry: page.history.length ? page.history[0] : ({})
                         onEditPage: page.editing = !page.editing
@@ -305,13 +307,15 @@ Item {
                     spacing: 18
                     Item {
                         width: parent.width
-                        height: Theme.compact ? 70 : 110
+                        height: Theme.compact ? 70 : 84
                         IconButton {
                             id: inlineButton
                             visible: page.inlineEdit
                             anchors.right: parent.right
                             anchors.rightMargin: Theme.gutter - 6
-                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenter: Theme.compact ? parent.verticalCenter : undefined
+                            anchors.bottom: Theme.compact ? undefined : parent.bottom
+                            anchors.bottomMargin: 8
                             iconName: "layout-dashboard"
                             tip: qsTr("Edit page")
                             onClicked: page.editing = true
@@ -329,8 +333,10 @@ Item {
                             url: String(Account.user.avatar || "")
                             name: Account.user.username || Account.user.email || ""
                             frame: Account.user.frame || ""
+                            // (A moving frame kept Home drawing all the time.)
+                            animate: avatarHover.hovered
                             TapHandler { onTapped: Router.openSettings("account") }
-                            HoverHandler { cursorShape: Qt.PointingHandCursor }
+                            HoverHandler { id: avatarHover; cursorShape: Qt.PointingHandCursor }
                         }
                         Column {
                             id: heading
@@ -378,9 +384,9 @@ Item {
                         // Only when it fits beside the greeting (not on landscape phones).
                         Row {
                             id: quickLinks
-                            visible: !Theme.compact && heading.width + width + 3 * Theme.gutter <= parent.width
+                            visible: !Theme.compact && heading.width + width + 4 * Theme.gutter <= parent.width
                             anchors.right: parent.right
-                            anchors.rightMargin: Theme.gutter
+                            anchors.rightMargin: Theme.gutter + (inlineButton.visible ? 40 : 0)
                             anchors.bottom: parent.bottom
                             anchors.bottomMargin: 6
                             spacing: 10

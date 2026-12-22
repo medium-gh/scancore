@@ -8,6 +8,7 @@ SettingsPane {
     subtitle: qsTr("Comic and novel readers")
     iconName: "book-open"
 
+    readonly property int modeWidth: Theme.compact ? Math.floor((width - 48) / 3) : 168
     readonly property int tileWidth: Theme.compact ? Math.floor((width - 36) / 2) : 168
     readonly property var look: Theme.readingLook(App.settings.novelTheme)
     readonly property int sliderWidth: Theme.compact ? width - 80 : 220
@@ -83,12 +84,27 @@ SettingsPane {
             bottomPadding: 12
             spacing: 12
             ChoiceTile {
+                id: autoTile
+                width: pane.modeWidth
+                height: Math.max(implicitHeight, stripTile.implicitHeight, pagesTile.implicitHeight)
+                label: qsTr("Automatic")
+                detail: qsTr("As each comic is made")
+                selected: ["strip", "paged"].indexOf(App.settings.readerMode) < 0
+                onClicked: App.setSetting("readerMode", "auto")
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 6
+                    Rectangle { width: 16; height: 44; radius: 3; color: Theme.borderStrong }
+                    Rectangle { width: 30; height: 44; radius: 3; color: Theme.surface3 }
+                }
+            }
+            ChoiceTile {
                 id: stripTile
-                width: pane.tileWidth
-                height: Math.max(implicitHeight, pagesTile.implicitHeight)
+                width: pane.modeWidth
+                height: Math.max(implicitHeight, autoTile.implicitHeight, pagesTile.implicitHeight)
                 label: qsTr("Vertical strip")
                 detail: qsTr("Webtoons, manhwa")
-                selected: App.settings.readerMode !== "paged"
+                selected: App.settings.readerMode === "strip"
                 onClicked: App.setSetting("readerMode", "strip")
                 Column {
                     anchors.centerIn: parent
@@ -101,8 +117,8 @@ SettingsPane {
             }
             ChoiceTile {
                 id: pagesTile
-                width: pane.tileWidth
-                height: Math.max(implicitHeight, stripTile.implicitHeight)
+                width: pane.modeWidth
+                height: Math.max(implicitHeight, autoTile.implicitHeight, stripTile.implicitHeight)
                 label: qsTr("Pages")
                 detail: qsTr("Manga")
                 selected: App.settings.readerMode === "paged"

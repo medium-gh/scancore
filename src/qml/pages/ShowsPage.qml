@@ -106,12 +106,12 @@ Item {
         const r = spotTask.result
         if (animeOnly)
             return (r.spotlight || r.trending || []).filter(m => m.banner).slice(0, 6).map((m, i) => ({
-                title: m.title, kicker: qsTr("#%1 in anime").arg(i + 1), overview: (m.description || "").replace(/<[^>]*>/g, ""),
+                title: m.title, logo: VideoPrefs.logoOf(m), kicker: qsTr("#%1 in anime").arg(i + 1), overview: (m.description || "").replace(/<[^>]*>/g, ""),
                 meta: meta([m.format, m.year, m.score ? m.score + "%" : "", (m.genres || []).slice(0, 2).join(", ")]),
                 wide: m.banner, tall: m.cover,
                 open: () => Router.openSeries(m, null), watch: () => Router.openSeries(m, null) }))
         return (r.results || []).filter(t => t.backdrop && t.cover).slice(0, 6).map((t, i) => ({
-            title: t.title, overview: t.overview,
+            title: t.title, overview: t.overview, logo: { kind: t.kind, tmdbId: t.tmdbId, title: t.title },
             kicker: qsTr("#%1 this week").arg(i + 1) + "  ·  " + (t.kind === "movie" ? qsTr("Movie") : qsTr("Series")),
             meta: meta([t.year, t.score ? t.score + "%" : ""]),
             wide: t.backdrop.replace("/w780/", "/w1280/"), tall: t.cover.replace("/w342/", "/w780/"),

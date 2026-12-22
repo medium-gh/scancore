@@ -114,6 +114,8 @@ SettingsPane {
     // A new profile, or a profile's name, colour, what it may see and its PIN.
     Dialog {
         id: editor
+        enter: Motion.popIn
+        exit: Motion.popOut
         property var profile: null
         property string color: pane.colors[0]
         property int maturity: 0

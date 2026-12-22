@@ -302,7 +302,8 @@ Rectangle {
         width: selectionActions.implicitWidth + 12
         height: selectionActions.implicitHeight + 12
         radius: Theme.radiusLg
-        color: Theme.surface
+        // (Over text: not see-through in Glass.)
+        color: Theme.glass ? Theme.alpha(Theme.base, 0.95) : Theme.surface
         border.color: Theme.border
         Row {
             id: selectionActions
@@ -312,6 +313,11 @@ Rectangle {
                 compact: true
                 text: qsTr("Copy")
                 onClicked: { App.copy(reader.selection.selectedText); reader.clearSelection() }
+            }
+            ScButton {
+                compact: true
+                text: qsTr("Look up")
+                onClicked: { App.lookUp(reader.selection.selectedText); reader.clearSelection() }
             }
             ScButton {
                 compact: true
@@ -385,6 +391,8 @@ Rectangle {
     }
     Popup {
         id: notePopup
+        enter: Motion.popIn
+        exit: Motion.popOut
         anchors.centerIn: parent
         modal: true
         width: Math.min(460, reader.width - 32)
@@ -584,7 +592,10 @@ Rectangle {
             aheadChecked = unit.key
             ReadingTools.ahead(series, chapters, index)
         }
-        Library.recordProgress(series, unit, { type: "text", block: firstVisibleBlock(), percent: percent }, percent, finished || percent > 0.97)
+        const at = { type: "text", block: firstVisibleBlock(), percent: percent }
+        const done = finished || percent > 0.97
+        if (force || done) Library.recordProgress(series, unit, at, percent, done)
+        else Library.keepPlace(series, unit, at, percent)
     }
 
     function exit() {
@@ -1200,7 +1211,7 @@ Rectangle {
             IconButton {
                 diameter: novelActions.button
                 visible: Router.windows && !(Window.window && Window.window.isPageWindow === true)
-                iconName: "columns-2"
+                iconName: "external-link"
                 iconColor: reader.look.text
                 tip: qsTr("Open in a new window")
                 onClicked: {
@@ -1343,6 +1354,8 @@ Rectangle {
 
     Popup {
         id: chapterPopup
+        enter: Motion.popIn
+        exit: Motion.popOut
         x: parent.width - width - 16
         y: 70 + (topBar.twoRows ? 46 : 0) + reader.insetTop
         width: Math.min(360, parent.width - 32)
@@ -1405,7 +1418,10 @@ Rectangle {
         readonly property bool sheet: Theme.compact
         readonly property real restY: sheet ? parent.height - height : 70 + (topBar.twoRows ? 46 : 0) + reader.insetTop
         x: sheet ? 0 : parent.width - width - 16
-        y: restY
+        // 0 at rest, 1 below the screen: what the slides move, so a sheet that
+        // grows or shrinks on its way still ends on the bottom edge.
+        property real slide: 0
+        y: restY + slide * (sheet ? 60 : -12)
         width: sheet ? parent.width : Math.min(340, parent.width - 32)
         padding: 20
         bottomPadding: sheet ? 20 + reader.insetBottom : 20
@@ -1419,7 +1435,7 @@ Rectangle {
         enter: Transition {
             ParallelAnimation {
                 NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.fast }
-                NumberAnimation { property: "y"; from: typePopup.restY + (typePopup.sheet ? 60 : -12); to: typePopup.restY; duration: Motion.normal; easing.type: Easing.OutCubic }
+                NumberAnimation { target: typePopup; property: "slide"; from: 1; to: 0; duration: Motion.normal; easing.type: Easing.OutCubic }
             }
         }
         contentItem: Flickable {

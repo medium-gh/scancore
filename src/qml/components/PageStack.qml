@@ -81,7 +81,14 @@ StackView {
         inTurn.angle = 0
         outTurn.angle = 0
     }
-    onBusyChanged: if (!busy) settle()
+    // Back pressed before a page had finished coming in: it leaves from where
+    // it is, instead of jumping to its place first.
+    property bool midway: false
+    function goBack() {
+        midway = busy
+        pop()
+    }
+    onBusyChanged: if (!busy) { settle(); midway = false }
     // Immediate changes run no transition (and busy never changes).
     onCurrentItemChanged: {
         if (!busy) settle()
@@ -147,21 +154,134 @@ StackView {
     }
     Transition {
         id: slideBackIn
-        ParallelAnimation {
-            SequentialAnimation {
-                PropertyAction { property: "opacity"; value: 0 }
-                PauseAnimation { duration: Motion.arriveDelay }
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.arrive; easing.type: Easing.OutCubic }
+        SequentialAnimation {
+            ScriptAction {
+                script: {
+                    const page = slideBackIn.ViewTransition.item
+                    if (stack.midway || !page) return
+                    page.opacity = 0
+                    page.x = -28
+                }
             }
-            NumberAnimation { property: "x"; from: -28; to: 0; duration: Motion.page; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
+            ParallelAnimation {
+                SequentialAnimation {
+                    PauseAnimation { duration: Motion.arriveDelay }
+                    NumberAnimation { property: "opacity"; to: 1; duration: Motion.arrive; easing.type: Easing.OutCubic }
+                }
+                NumberAnimation { property: "x"; to: 0; duration: Motion.page; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
+            }
         }
     }
     Transition {
         id: slideBackOut
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Motion.leave }
-            NumberAnimation { property: "x"; from: 0; to: 48; duration: Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.accelerate }
+            NumberAnimation { property: "opacity"; to: 0; duration: Motion.leave }
+            NumberAnimation { property: "x"; to: 48; duration: Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.accelerate }
         }
+    }
+
+    // ------------------------------------------------------------ back swipe
+    // The page follows the finger and shows the one it came from behind it.
+    // Over a flat background it moves aside on a sheet of its own; over a
+    // picture or glass, which both pages are clear to, it fades out as the
+    // other comes (neither is ever seen through the other).
+    readonly property bool canPeek: depth > 1 && !busy && !turnstile && !Motion.reduced && !letting.running
+    property bool peeking: false
+    readonly property bool peekSolid: !Theme.glass && !Theme.layered
+    property Item peekPage: null
+    property Item peekUnder: null
+    property int peekSide: 1
+    property real peekAt: 0
+    // Let go: the rest of the way out.
+    property real peekOut: 0
+    function peekStart(fromRight) {
+        if (!canPeek) return false
+        letting.stop()
+        peekSide = fromRight ? -1 : 1
+        peekPage = currentItem
+        peekUnder = get(depth - 2)
+        peekAt = 0
+        peekOut = 0
+        peeking = true
+        if (peekSolid) { peekPage.z = 3; peekUnder.opacity = 1 }
+        peekUnder.visible = true
+        peekPlace()
+        return true
+    }
+    function peekPlace() {
+        if (!peeking || !peekPage || !peekUnder) return
+        const p = peekAt
+        if (peekSolid) {
+            peekPage.scale = 1 - 0.08 * p
+            peekPage.x = peekSide * width * (0.16 * p + 0.84 * peekOut)
+            peekPage.opacity = 1 - peekOut
+            peekUnder.x = -peekSide * width * 0.06 * (1 - Math.max(p, peekOut))
+        } else {
+            const q = Math.max(p, peekOut)
+            peekPage.x = peekSide * 48 * q
+            peekPage.opacity = Math.max(0, 1 - q * 2.2)
+            peekUnder.x = -peekSide * 28 * (1 - q)
+            peekUnder.opacity = Math.max(0, (q - 0.45) / 0.55)
+        }
+    }
+    onPeekAtChanged: peekPlace()
+    onPeekOutChanged: peekPlace()
+    // Taken back: the page returns. Let go: it leaves, and is gone.
+    function peekEnd(leave) {
+        if (!peeking) return
+        letting.leave = leave
+        letting.restart()
+    }
+    function peekClear() {
+        letting.stop()
+        if (!peeking) return
+        const page = peekPage, under = peekUnder
+        peeking = false
+        peekPage = null
+        peekUnder = null
+        if (page) { page.x = 0; page.scale = 1; page.opacity = 1; page.z = 0 }
+        if (under && under !== currentItem) { under.visible = false; under.opacity = 0 }
+        if (under) under.x = 0
+    }
+    ParallelAnimation {
+        id: letting
+        property bool leave: false
+        NumberAnimation { target: stack; property: "peekAt"; to: letting.leave ? 1 : 0; duration: Motion.normal; easing.type: Easing.OutCubic }
+        NumberAnimation { target: stack; property: "peekOut"; to: letting.leave ? 1 : 0; duration: Motion.normal; easing.type: Easing.OutCubic }
+        onFinished: {
+            const page = stack.peekPage, gone = leave && page === stack.currentItem
+            if (gone) {
+                // (Not drawn once more in its old place on its way out.)
+                stack.peeking = false
+                stack.peekPage = null
+                page.visible = false
+                const under = stack.peekUnder
+                stack.peekUnder = null
+                stack.pop(StackView.Immediate)
+                if (under) { under.x = 0; under.opacity = 1; under.visible = true }
+            } else {
+                stack.peekClear()
+            }
+        }
+    }
+    // The page behind, dimmed; and the sheet the moving one is on.
+    Rectangle {
+        visible: stack.peeking && stack.peekSolid
+        z: 1
+        anchors.fill: parent
+        color: Qt.rgba(0, 0, 0, (Theme.dark ? 0.4 : 0.16) * (1 - stack.peekOut))
+    }
+    Rectangle {
+        visible: stack.peeking && stack.peekSolid
+        z: 2
+        x: stack.peekPage ? stack.peekPage.x - 1 : 0
+        width: parent.width + 2
+        height: parent.height
+        scale: stack.peekPage ? stack.peekPage.scale : 1
+        opacity: stack.peekPage ? stack.peekPage.opacity : 0
+        color: Theme.bg
+        border.width: 1
+        border.color: Theme.border
     }
 
     // ------------------------------------------------------------ grow
@@ -192,6 +312,8 @@ StackView {
     function growStart(origin, item, opening) {
         if (!origin || !(origin.width > 0)) return
         const r = origin.mapToItem(stack, 0, 0, origin.width, origin.height)
+        // Half open: it closes from there.
+        const half = !opening && midway && grower.visible
         grower.from = r
         grower.fromRadius = origin.radius !== undefined ? origin.radius : 22
         grower.fromColor = origin.growColor !== undefined ? origin.growColor : Theme.surface
@@ -201,7 +323,7 @@ StackView {
             grower.radius = grower.fromRadius
             // Clear at first: the tile's own face fades under it.
             grower.color = Theme.alpha(grower.fromColor, 0)
-        } else {
+        } else if (!half) {
             grower.x = 0; grower.y = 0; grower.width = stack.width; grower.height = stack.height
             grower.radius = 0
             grower.color = Theme.alpha(grower.fromColor, 0)
@@ -287,7 +409,7 @@ StackView {
     Transition {
         id: growReturn
         SequentialAnimation {
-            PropertyAction { property: "opacity"; value: 0 }
+            ScriptAction { script: if (!stack.midway && growReturn.ViewTransition.item) growReturn.ViewTransition.item.opacity = 0 }
             PauseAnimation { duration: Motion.fast * 0.5 }
             NumberAnimation { property: "opacity"; to: 1; duration: stack.growLength * 0.45; easing.type: Easing.OutCubic }
         }

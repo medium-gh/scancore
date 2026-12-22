@@ -59,10 +59,17 @@ Item {
         const index = Math.max(0, Math.min(count - 1, current + delta))
         if (index !== current) picked(index)
     }
-    Keys.onLeftPressed: step(horizontal && reversed ? 1 : -1)
-    Keys.onRightPressed: step(horizontal && reversed ? -1 : 1)
-    Keys.onUpPressed: step(-1)
-    Keys.onDownPressed: step(1)
+    // A television's remote: never the first stop (the buttons are), and
+    // the arrows across it lead away.
+    readonly property bool remoteLast: true
+    Keys.onPressed: (event) => {
+        const along = horizontal ? { [Qt.Key_Left]: reversed ? 1 : -1, [Qt.Key_Right]: reversed ? -1 : 1 }
+                                 : { [Qt.Key_Up]: -1, [Qt.Key_Down]: 1 }
+        const by = along[event.key]
+        if (!by) return
+        event.accepted = true
+        step(by)
+    }
 
     opacity: activeFocus ? 1 : strength
 

@@ -70,7 +70,8 @@ SettingsPane {
         text: qsTr("Sync is using ") + (Sync.kind === "webdav" ? "WebDAV" : qsTr("a folder")) + qsTr(" now. Stop that first to sync through an account.")
     }
 
-    AccountPrivacy { visible: Account.signedIn || Account.localOnly }
+    // Why nothing syncs, and the way back (the switches are in Privacy).
+    AccountPrivacy { visible: Account.localOnly }
 
     // Signed in: who, when it last synced, and the actions.
     Rectangle {

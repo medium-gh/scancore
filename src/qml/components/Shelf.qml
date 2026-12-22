@@ -29,6 +29,10 @@ Column {
     // Comick's "See more"; a button under the grid).
     property bool moreTile: false
     property var subtitleFor: (item) => ""
+    // Under the covers: a title of two lines, and the line under it when
+    // these have one (it left an empty strip above the next row).
+    readonly property bool captioned: (!look || look.subtitles) && shownItems.some(i => !!subtitleFor(i))
+    readonly property real captionRoom: 10 + Math.ceil(Theme.textMd * 2.75) + (captioned ? 2 + Math.ceil(Theme.textSm * 1.4) : 0) + 6
     property var badgeFor: (item) => ""
     property var progressFor: (item) => -1
     signal action()
@@ -54,12 +58,13 @@ Column {
         return null
     }
     property bool rowVisited: false
+    readonly property int scrolled: pageView ? Math.round(pageView.contentY / 96) * 96 : 0
     readonly property real pageTop: {
         if (!Theme.touch || !pageView) return 0
         let top = 0
         for (let p = shelf; p && p !== pageView.contentItem; p = p.parent)
             top += p.y
-        return top - pageView.contentY
+        return top - scrolled
     }
     readonly property bool nearPage: !Theme.touch || !pageView || (visible && pageView.height > 0
         && pageTop < pageView.height * 1.6 && pageTop + height > -pageView.height * 0.6)
@@ -208,7 +213,7 @@ Column {
                 required property var modelData
                 required property int index
                 width: shelf.cardWidth
-                height: shelf.cardWidth * shelf.coverRatio + 84
+                height: shelf.cardWidth * shelf.coverRatio + shelf.captionRoom
                 item: modelData
                 order: index
                 animateIn: !shelf.settled
@@ -238,7 +243,7 @@ Column {
     Item {
         width: parent.width
         visible: !shelf.grid || shelf.loading || shelf.error.length > 0
-        height: shelf.cardWidth * shelf.coverRatio + 84
+        height: shelf.cardWidth * shelf.coverRatio + shelf.captionRoom
 
         ListView {
             id: list

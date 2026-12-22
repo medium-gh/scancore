@@ -19,6 +19,7 @@ Item {
     property int season: 1
     // Opened with Watch: "Watch from" as soon as the title is in.
     property bool autoWatch: false
+    readonly property Flickable scroller: flick
     function watchNow() {
         if (!autoWatch || !task || !task.done) return
         autoWatch = false
@@ -71,7 +72,7 @@ Item {
             spacing: 20
 
             PageHeader {
-                title: page.show.title || ""
+                title: art.ready ? "" : page.show.title || ""
                 subtitle: [page.movie ? qsTr("Movie") : qsTr("TV show"), page.show.year, page.show.runtime ? qsTr("%1 min").arg(page.show.runtime) : "", page.show.rating || ""]
                     .filter(Boolean).join(" · ")
                 showBack: true
@@ -92,6 +93,15 @@ Item {
                 Column {
                     width: parent.width - poster.width - parent.spacing
                     spacing: 10
+                    TitleLogo {
+                        id: art
+                        of: page.tmdbId ? { kind: page.kind, tmdbId: page.tmdbId, title: page.show.title || "" } : null
+                        visible: ready
+                        overLight: !Theme.dark
+                        mostWidth: parent.width
+                        mostHeight: Theme.compact ? 84 : 110
+                        area: Theme.compact ? 18000 : 30000
+                    }
                     Text {
                         width: parent.width
                         visible: text !== ""

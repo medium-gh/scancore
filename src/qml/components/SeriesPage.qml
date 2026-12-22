@@ -10,6 +10,14 @@ Item {
     property string url
     property var summary: ({})
     property bool autoResume: false
+    // With autoResume: this chapter, not where the reader left off.
+    property string startKey: ""
+    function begin() {
+        const at = startKey ? chapters.findIndex(c => c.key === startKey) : -1
+        if (at >= 0) openAt(at)
+        else openResume()
+    }
+    readonly property Flickable scroller: list
 
     property var task: load()
     property string filter: ""
@@ -125,6 +133,51 @@ Item {
             items.push({ text: qsTr("Stop waiting for the downloads"), icon: "x", run: () => epubPending = false })
         if (items.length === 1 && !epubPending && downloadedCount === chapters.length) return items[0].run()
         chapterMenu.openAt(anchor, 0, anchor.height, items)
+    }
+    // What the header offers besides reading and the library.
+    readonly property var headerActions: {
+        const novel = media === "novel"
+        const pinned = Theme.retro && Retro.isPinned(seriesId)
+        const builtIn = !!series.source && !(novel ? Novels.isExtension(series.source) : Comics.isExtension(series.source))
+        App.dependOn(page.libraryRevision)
+        const item = () => ({ id: seriesId, media: media, title: series.title || "", cover: series.cover || "", source: series.source || "",
+                              sourceLabel: series.sourceLabel || "", sourceUrl: url, extra: series.extra || {} })
+        return [
+            // Novels: listen without the reader (it goes on with the screen
+            // off, and the mini player has it).
+            { visible: !onlineOnly && novel && Speech.available && chapters.length > 0, quick: true, icon: "volume-2", text: qsTr("Listen"), run: () => listen() },
+            { visible: !local && Trackers.anyConnected, quick: true, icon: "link", text: qsTr("Tracking"), run: () => tracking.open() },
+            local ? { quick: true, icon: "folder-open", text: qsTr("Show in its folder"), run: () => App.openFolder(App.localPath(String(url).replace(/\/[^\/]*$/, ""))) }
+                  : { quick: true, icon: "external-link", text: qsTr("Open on the website"), run: () => openWebsite() },
+            // Found on a built-in source: read it from an installed extension.
+            { visible: !local && builtIn && (novel ? Novels.hasExtensions() : Comics.hasExtensions()), icon: "puzzle", text: qsTr("Find it on my extensions"),
+              run: () => readFrom.get().start(migrate.get().itemFor(item()), true) },
+            { visible: !local, icon: "arrow-right-left", text: qsTr("Move to another source"), run: () => migrate.get().start([item()]) },
+            // The book for e-readers, from the chapters downloaded, or after
+            // downloading the rest.
+            { visible: !onlineOnly && novel && chapters.length > 0, icon: "file-text", text: epubPending ? qsTr("Downloading for the EPUB…") : qsTr("Save as EPUB"),
+              run: (anchor) => epubMenu(anchor) },
+            saved && !local ? Router.muteEntry(seriesId) : { visible: false },
+            { icon: "pencil", text: qsTr("Edit details"), run: () => editDetails.get().start(shown, seriesId, coverReferer) },
+            // Retro: a tile for it on the hub.
+            { visible: Theme.retro, icon: pinned ? "pin-off" : "pin", text: pinned ? qsTr("Unpin from the hub") : qsTr("Pin to the hub"),
+              run: () => pinned ? Retro.unpin(seriesId)
+                                : Retro.pin(Object.assign({}, series, { id: seriesId, media: media, sourceUrl: url, referer: coverReferer }), "medium") },
+            { icon: "refresh-cw", text: qsTr("Refresh"), run: () => { task = load() } }
+        ]
+    }
+    function openWebsite() {
+        if (/^https?:/.test(url)) return App.openUrl(url)
+        // Extensions' and plugins' links are their own paths.
+        const found = media === "novel" ? Novels.webUrl(url) : Comics.webUrl(url)
+        found.finished.connect((link) => App.openUrl(link))
+        found.failed.connect((error) => Router.toast(error, "error"))
+    }
+    function listen() {
+        const at = Math.max(0, Math.min(chapters.length - 1, resumeInfo.index))
+        const last = Library.lastProgress(seriesId)
+        const block = last && last.unitKey === chapters[at].key && last.position ? (last.position.block || -1) : -1
+        ReadAloud.start(Object.assign({}, series, { id: seriesId, media: "novel", sourceUrl: url }), chapters, at, [], block)
     }
     // Once every chapter has finished (or failed): the book.
     onDownloadsChanged: {
@@ -285,11 +338,10 @@ Item {
 
     function toggleSave() {
         if (saved) {
-            Library.remove(seriesId)
-            Router.toast(qsTr("Removed from your library"))
+            Router.unsave(Object.assign({}, series, { id: seriesId }))
         } else {
             Library.save(series)
-            Router.toast(qsTr("Added to your library. SCANCORE checks it for new chapters."), "success", { label: qsTr("View"), run: () => Router.go("library") })
+            Router.toast(qsTr("Added to your library"), "success", { label: qsTr("View"), run: () => Router.go("library") })
         }
     }
 
@@ -363,9 +415,9 @@ Item {
             { text: read ? qsTr("Mark unread") : qsTr("Mark read"), icon: read ? "eye-off" : "eye",
               run: () => Library.markUnits(series, [unit], !read) },
             { text: qsTr("Mark previous as read"), icon: "check-check", enabled: index > 0,
-              run: () => Library.markUnits(series, before(index), true) },
+              run: () => Router.markUnits(Object.assign({}, series, { id: seriesId }), before(index), true) },
             { text: qsTr("Mark previous as unread"), icon: "undo-2", enabled: index > 0,
-              run: () => Library.markUnits(series, before(index), false) }
+              run: () => Router.markUnits(Object.assign({}, series, { id: seriesId }), before(index), false) }
         ]
         // Computers: this chapter in a window of its own.
         if (Router.windows && !onlineOnly)
@@ -405,7 +457,7 @@ Item {
         if (seriesId) Library.markSeen(seriesId)
         if (autoResume && storedChapters.length > 0) {
             autoResume = false
-            Qt.callLater(page.openResume)
+            Qt.callLater(page.begin)
         }
     }
 
@@ -418,7 +470,7 @@ Item {
                 Qt.callLater(() => list.positionViewAtBeginning())
             if (page.autoResume) {
                 page.autoResume = false
-                page.openResume()
+                page.begin()
             }
         }
     }
@@ -430,9 +482,15 @@ Item {
     LazyPanel {
         id: chapterFilters
         Popup {
+            enter: Motion.popIn
+            exit: Motion.popOut
             parent: Overlay.overlay
             x: Math.max(8, Math.min(filterAnchor.x, (parent ? parent.width : 400) - width - 8))
-            y: filterAnchor.y
+            // (Many groups made it taller than the window.)
+            readonly property real top: 8 + (parent ? parent.SafeArea.margins.top : 0)
+            readonly property real room: (parent ? parent.height - parent.SafeArea.margins.bottom : 600) - top - 8
+            height: Math.min(implicitHeight, room)
+            y: Math.max(top, Math.min(filterAnchor.y, top + room - height))
             property point filterAnchor: Qt.point(0, 0)
             width: 300
             padding: 14
@@ -444,179 +502,189 @@ Item {
                 border.width: 1
                 border.color: Theme.borderStrong
             }
-            contentItem: Column {
-                spacing: 4
-                Repeater {
-                    model: [{ key: "onlyUnread", label: qsTr("Unread only") },
-                            { key: "onlyDownloaded", label: qsTr("Downloaded only"), hidden: page.local || page.onlineOnly },
-                            { key: "onlyBookmarked", label: qsTr("Bookmarked only") }]
-                    Item {
-                        required property var modelData
-                        visible: !modelData.hidden
-                        width: parent.width
-                        height: visible ? 40 : 0
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: parent.modelData.label
-                            color: Theme.text
-                            font.family: Theme.fontSans
-                            font.pixelSize: Theme.textSm
-                        }
-                        Toggle {
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            checked: page.chapterSettings[parent.modelData.key] === true
-                            onToggled: page.setChapterSetting(parent.modelData.key, checked ? true : null)
-                        }
-                    }
-                }
-                Text {
-                    visible: page.scanlators.length > 1
-                    topPadding: 8
-                    text: qsTr("Translated by")
-                    color: Theme.textMuted
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textXs
-                }
-                Select {
-                    visible: page.scanlators.length > 1
-                    width: parent.width
-                    model: [{ value: "", label: qsTr("Every group") }].concat(page.scanlators.map(s => ({ value: s, label: s })))
-                    value: page.scanlator
-                    onPicked: (v) => page.setChapterSetting("scanlator", v || null)
-                }
-                SettingRow {
-                    visible: page.media === "comic" && !page.local
-                    width: parent.width
-                    title: qsTr("Unified chapters")
-                    description: !page.chapterSettings.unifiedChapters
-                        ? qsTr("Check up to six other sources in the same language for missing chapters and backup copies. Pinned sources go first.")
-                        : page.task?.loading ? qsTr("Checking other sources…")
-                        : page.task?.result?.offline ? qsTr("Showing saved chapters offline.")
-                        : page.task?.result?.matchedSources ? qsTr("Matched sources: %1").arg(page.task.result.matchedSources)
-                        : qsTr("No matching sources found. Showing the original chapters.")
-                    Toggle {
-                        checked: page.chapterSettings.unifiedChapters === true
-                        enabled: !page.task?.loading
-                        onToggled: {
-                            page.setChapterSetting("unifiedChapters", checked ? true : null)
-                            page.task = page.load()
-                        }
-                    }
-                }
-                SettingRow {
-                    visible: page.scanlators.length > 1 || page.chapterSettings.completeOtherGroups === true
-                    width: parent.width
-                    title: qsTr("Mark other translations read")
-                    description: qsTr("Applies to matching chapter numbers in this series.")
-                    Toggle {
-                        checked: page.chapterSettings.completeOtherGroups === true
-                        onToggled: page.setChapterSetting("completeOtherGroups", checked)
-                    }
-                }
-                Text {
-                    visible: page.scanlators.length > 1 || page.hiddenScanlators.length > 0
-                    topPadding: 8
-                    text: qsTr("Hide groups")
-                    color: Theme.textMuted
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textXs
-                }
-                Flow {
-                    visible: page.scanlators.length > 1 || page.hiddenScanlators.length > 0
-                    width: parent.width
-                    spacing: 6
-                    Repeater {
-                        // The groups here (most chapters first) and any hidden
-                        // that have none here now; a long tail stays out.
-                        model: page.scanlators.slice(0, 30).concat(page.hiddenScanlators.filter(s => page.scanlators.indexOf(s) < 0))
-                        delegate: Chip {
-                            required property string modelData
-                            text: modelData
-                            checkable: true
-                            checked: page.hiddenScanlators.indexOf(modelData) >= 0
-                            onClicked: {
-                                const next = page.hiddenScanlators.filter(s => s !== modelData)
-                                if (checked) next.push(modelData)
-                                page.setChapterSetting("hiddenScanlators", next.length ? next : null)
-                            }
-                        }
-                    }
-                }
-                // Which group's copy the reader goes on with when a chapter is
-                // out by more than one.
-                Text {
-                    visible: page.scanlators.length > 1
-                    topPadding: 8
-                    width: parent.width
-                    text: qsTr("Preferred groups")
-                    color: Theme.textMuted
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textXs
-                }
-                Text {
-                    visible: page.scanlators.length > 1
-                    width: parent.width
-                    text: qsTr("With several groups, the highest here goes first.")
-                    color: Theme.textFaint
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textXs
-                    wrapMode: Text.Wrap
-                }
+            contentItem: Flickable {
+                id: filterFlick
+                implicitHeight: filterColumn.implicitHeight
+                contentHeight: filterColumn.implicitHeight
+                boundsBehavior: Flickable.StopAtBounds
+                clip: contentHeight > height
+                interactive: contentHeight > height
+                ScrollBar.vertical: ScScrollBar {}
                 Column {
-                    visible: page.scanlators.length > 1
-                    width: parent.width
+                    id: filterColumn
+                    width: filterFlick.width
+                    spacing: 4
                     Repeater {
-                        model: page.groupOrder.slice(0, 12)
-                        delegate: Item {
-                            required property string modelData
-                            required property int index
+                        model: [{ key: "onlyUnread", label: qsTr("Unread only") },
+                                { key: "onlyDownloaded", label: qsTr("Downloaded only"), hidden: page.local || page.onlineOnly },
+                                { key: "onlyBookmarked", label: qsTr("Bookmarked only") }]
+                        Item {
+                            required property var modelData
+                            visible: !modelData.hidden
                             width: parent.width
-                            height: 36
+                            height: visible ? 40 : 0
                             Text {
-                                anchors.left: parent.left
-                                anchors.right: moveButtons.left
-                                anchors.rightMargin: 8
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: (parent.index + 1) + ".  " + parent.modelData
+                                text: parent.modelData.label
                                 color: Theme.text
                                 font.family: Theme.fontSans
                                 font.pixelSize: Theme.textSm
-                                elide: Text.ElideRight
                             }
-                            Row {
-                                id: moveButtons
+                            Toggle {
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
-                                IconButton {
-                                    diameter: 30
-                                    iconName: "chevron-up"
-                                    enabled: parent.parent.index > 0
-                                    opacity: enabled ? 1 : 0.35
-                                    tip: qsTr("Higher")
-                                    onClicked: page.moveGroup(parent.parent.index, -1)
-                                }
-                                IconButton {
-                                    diameter: 30
-                                    iconName: "chevron-down"
-                                    enabled: parent.parent.index < Math.min(12, page.groupOrder.length) - 1
-                                    opacity: enabled ? 1 : 0.35
-                                    tip: qsTr("Lower")
-                                    onClicked: page.moveGroup(parent.parent.index, 1)
+                                checked: page.chapterSettings[parent.modelData.key] === true
+                                onToggled: page.setChapterSetting(parent.modelData.key, checked ? true : null)
+                            }
+                        }
+                    }
+                    Text {
+                        visible: page.scanlators.length > 1
+                        topPadding: 8
+                        text: qsTr("Translated by")
+                        color: Theme.textMuted
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textXs
+                    }
+                    Select {
+                        visible: page.scanlators.length > 1
+                        width: parent.width
+                        model: [{ value: "", label: qsTr("Every group") }].concat(page.scanlators.map(s => ({ value: s, label: s })))
+                        value: page.scanlator
+                        onPicked: (v) => page.setChapterSetting("scanlator", v || null)
+                    }
+                    SettingRow {
+                        visible: page.media === "comic" && !page.local
+                        width: parent.width
+                        title: qsTr("Unified chapters")
+                        description: !page.chapterSettings.unifiedChapters
+                            ? qsTr("Missing chapters from your other sources.")
+                            : page.task?.loading ? qsTr("Checking other sources…")
+                            : page.task?.result?.offline ? qsTr("Showing saved chapters offline.")
+                            : page.task?.result?.matchedSources ? qsTr("Matched sources: %1").arg(page.task.result.matchedSources)
+                            : qsTr("No matching sources found. Showing the original chapters.")
+                        Toggle {
+                            checked: page.chapterSettings.unifiedChapters === true
+                            enabled: !page.task?.loading
+                            onToggled: {
+                                page.setChapterSetting("unifiedChapters", checked ? true : null)
+                                page.task = page.load()
+                            }
+                        }
+                    }
+                    SettingRow {
+                        visible: page.scanlators.length > 1 || page.chapterSettings.completeOtherGroups === true
+                        width: parent.width
+                        title: qsTr("Mark other translations read")
+                        Toggle {
+                            checked: page.chapterSettings.completeOtherGroups === true
+                            onToggled: page.setChapterSetting("completeOtherGroups", checked)
+                        }
+                    }
+                    Text {
+                        visible: page.scanlators.length > 1 || page.hiddenScanlators.length > 0
+                        topPadding: 8
+                        text: qsTr("Hide groups")
+                        color: Theme.textMuted
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textXs
+                    }
+                    Flow {
+                        visible: page.scanlators.length > 1 || page.hiddenScanlators.length > 0
+                        width: parent.width
+                        spacing: 6
+                        Repeater {
+                            // The groups here (most chapters first) and any hidden
+                            // that have none here now; a long tail stays out.
+                            model: page.scanlators.slice(0, 30).concat(page.hiddenScanlators.filter(s => page.scanlators.indexOf(s) < 0))
+                            delegate: Chip {
+                                required property string modelData
+                                text: modelData
+                                checkable: true
+                                checked: page.hiddenScanlators.indexOf(modelData) >= 0
+                                onClicked: {
+                                    const next = page.hiddenScanlators.filter(s => s !== modelData)
+                                    if (checked) next.push(modelData)
+                                    page.setChapterSetting("hiddenScanlators", next.length ? next : null)
                                 }
                             }
                         }
                     }
-                }
-                ScButton {
-                    visible: page.filtersOn > 0
-                    topPadding: 8
-                    compact: true
-                    variant: "ghost"
-                    iconName: "funnel-x"
-                    text: qsTr("Clear filters")
-                    onClicked: {
-                        for (const k of ["onlyUnread", "onlyDownloaded", "onlyBookmarked", "scanlator", "hiddenScanlators"]) page.setChapterSetting(k, null)
+                    // Which group's copy the reader goes on with when a chapter is
+                    // out by more than one.
+                    Text {
+                        visible: page.scanlators.length > 1
+                        topPadding: 8
+                        width: parent.width
+                        text: qsTr("Preferred groups")
+                        color: Theme.textMuted
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textXs
+                    }
+                    Text {
+                        visible: page.scanlators.length > 1
+                        width: parent.width
+                        text: qsTr("Highest first")
+                        color: Theme.textFaint
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textXs
+                        wrapMode: Text.Wrap
+                    }
+                    Column {
+                        visible: page.scanlators.length > 1
+                        width: parent.width
+                        Repeater {
+                            model: page.groupOrder.slice(0, 12)
+                            delegate: Item {
+                                required property string modelData
+                                required property int index
+                                width: parent.width
+                                height: 36
+                                Text {
+                                    anchors.left: parent.left
+                                    anchors.right: moveButtons.left
+                                    anchors.rightMargin: 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: (parent.index + 1) + ".  " + parent.modelData
+                                    color: Theme.text
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: Theme.textSm
+                                    elide: Text.ElideRight
+                                }
+                                Row {
+                                    id: moveButtons
+                                    anchors.right: parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    IconButton {
+                                        diameter: 30
+                                        iconName: "chevron-up"
+                                        enabled: parent.parent.index > 0
+                                        opacity: enabled ? 1 : 0.35
+                                        tip: qsTr("Higher")
+                                        onClicked: page.moveGroup(parent.parent.index, -1)
+                                    }
+                                    IconButton {
+                                        diameter: 30
+                                        iconName: "chevron-down"
+                                        enabled: parent.parent.index < Math.min(12, page.groupOrder.length) - 1
+                                        opacity: enabled ? 1 : 0.35
+                                        tip: qsTr("Lower")
+                                        onClicked: page.moveGroup(parent.parent.index, 1)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    ScButton {
+                        visible: page.filtersOn > 0
+                        topPadding: 8
+                        compact: true
+                        variant: "ghost"
+                        iconName: "funnel-x"
+                        text: qsTr("Clear filters")
+                        onClicked: {
+                            for (const k of ["onlyUnread", "onlyDownloaded", "onlyBookmarked", "scanlator", "hiddenScanlators"]) page.setChapterSetting(k, null)
+                        }
                     }
                 }
             }
@@ -744,98 +812,7 @@ Item {
                 onPrimary: page.openAt(page.resumeInfo.index)
                 onToggleSaved: page.toggleSave()
 
-                IconButton {
-                    iconName: page.local ? "folder-open" : "external-link"
-                    filled: true
-                    tip: page.local ? qsTr("Show in its folder") : qsTr("Open on the website")
-                    onClicked: {
-                        if (page.local) App.openFolder(App.localPath(String(page.url).replace(/\/[^\/]*$/, "")))
-                        else if (/^https?:/.test(page.url)) App.openUrl(page.url)
-                        else {
-                            // Extensions' and plugins' links are their own paths.
-                            const task = page.media === "novel" ? Novels.webUrl(page.url) : Comics.webUrl(page.url)
-                            task.finished.connect((link) => App.openUrl(link))
-                            task.failed.connect((error) => Router.toast(error, "error"))
-                        }
-                    }
-                }
-                IconButton {
-                    visible: !page.local && Trackers.anyConnected
-                    iconName: "link"
-                    filled: true
-                    tip: qsTr("Tracking")
-                    onClicked: tracking.open()
-                }
-                // Found on a built-in source: read it from an installed
-                // extension instead.
-                IconButton {
-                    readonly property bool builtIn: !!page.series.source
-                        && !(page.media === "novel" ? Novels.isExtension(page.series.source) : Comics.isExtension(page.series.source))
-                    visible: !page.local && builtIn && (page.media === "novel" ? Novels.hasExtensions() : Comics.hasExtensions())
-                    iconName: "puzzle"
-                    filled: true
-                    tip: qsTr("Find it on my extensions")
-                    onClicked: readFrom.get().start(migrate.get().itemFor({ media: page.media, title: page.series.title || "",
-                                                                cover: page.series.cover || "", extra: page.series.extra || {} }), true)
-                }
-                // Novels: listen without the reader (it goes on with the
-                // screen off, and the mini player has it).
-                IconButton {
-                    visible: !page.onlineOnly && page.media === "novel" && Speech.available && page.chapters.length > 0
-                    iconName: "volume-2"
-                    filled: true
-                    tip: qsTr("Listen")
-                    onClicked: {
-                        const at = Math.max(0, Math.min(page.chapters.length - 1, page.resumeInfo.index))
-                        const last = Library.lastProgress(page.seriesId)
-                        const block = last && last.unitKey === page.chapters[at].key && last.position ? (last.position.block || -1) : -1
-                        ReadAloud.start(Object.assign({}, page.series, { id: page.seriesId, media: "novel", sourceUrl: page.url }),
-                                        page.chapters, at, [], block)
-                    }
-                }
-                // Novels: the book as an EPUB for e-readers, from the chapters
-                // downloaded, or after downloading the rest.
-                IconButton {
-                    id: epubButton
-                    visible: !page.onlineOnly && page.media === "novel" && page.chapters.length > 0
-                    iconName: page.epubPending ? "loader-circle" : "file-text"
-                    filled: true
-                    tip: page.epubPending ? qsTr("Downloading for the EPUB…") : qsTr("Save as EPUB")
-                    onClicked: page.epubMenu(epubButton)
-                }
-                // Retro: a tile for it on the hub.
-                IconButton {
-                    readonly property bool pinned: Retro.isPinned(page.seriesId)
-                    visible: Theme.retro
-                    iconName: pinned ? "pin-off" : "pin"
-                    filled: true
-                    tip: pinned ? qsTr("Unpin from the hub") : qsTr("Pin to the hub")
-                    onClicked: pinned ? Retro.unpin(page.seriesId)
-                        : Retro.pin(Object.assign({}, page.series, { id: page.seriesId, media: page.media, sourceUrl: page.url,
-                                                                     referer: page.coverReferer }), "medium")
-                }
-                IconButton {
-                    visible: !page.local
-                    iconName: "arrow-right-left"
-                    filled: true
-                    tip: qsTr("Move to another source")
-                    onClicked: migrate.get().start([{ id: page.seriesId, media: page.media, title: page.series.title || "",
-                                                cover: page.series.cover || "", source: page.series.source || "",
-                                                sourceLabel: page.series.sourceLabel || "", sourceUrl: page.url,
-                                                extra: page.series.extra || {} }])
-                }
-                IconButton {
-                    iconName: "pencil"
-                    filled: true
-                    tip: qsTr("Edit details")
-                    onClicked: editDetails.get().start(page.shown, page.seriesId, page.coverReferer)
-                }
-                IconButton {
-                    iconName: "refresh-cw"
-                    filled: true
-                    tip: qsTr("Refresh")
-                    onClicked: page.task = page.load()
-                }
+                actions: page.headerActions
             }
 
             // A connected tracker that could not find this series by its
@@ -906,7 +883,7 @@ Item {
             Item {
                 id: tabRow
                 width: list.width
-                height: 60
+                height: Theme.compact ? 52 : 60
                 Segmented {
                     fill: !page.local && tabRow.width < 410
                     width: fill ? Math.max(1, tabRow.width - 2 * Theme.gutter) : implicitWidth
@@ -1021,9 +998,11 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 4
                     IconButton {
-                        iconName: page.grid ? "rows-3" : "layout-grid"
-                        tip: page.grid ? qsTr("Show as rows") : qsTr("Show as a grid")
-                        onClicked: page.setChapterSetting("layout", page.grid ? "list" : "grid")
+                        iconName: "arrow-down-wide-narrow"
+                        rotation: page.descending ? 0 : 180
+                        tip: page.descending ? qsTr("Newest first") : qsTr("Oldest first")
+                        Behavior on rotation { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
+                        onClicked: page.setChapterSetting("sort", page.descending ? "asc" : null)
                     }
                     IconButton {
                         id: filterButton
@@ -1043,23 +1022,25 @@ Item {
                         tip: qsTr("Download chapters")
                         onClicked: page.downloadMenu(downloadsButton)
                     }
+                    // Picking chapters is left the way it was entered: by its X.
                     IconButton {
-                        iconName: page.selecting ? "x" : "list-checks"
-                        active: page.selecting
-                        tip: page.selecting ? qsTr("Cancel") : qsTr("Select chapters")
-                        onClicked: page.selecting ? page.endSelection() : page.startPicking()
+                        visible: page.selecting
+                        iconName: "x"
+                        active: true
+                        tip: qsTr("Cancel")
+                        onClicked: page.endSelection()
                     }
                     IconButton {
-                        iconName: "check"
-                        tip: qsTr("Mark all as read")
-                        onClicked: Library.markUnits(page.series, page.chapters, true)
-                    }
-                    IconButton {
-                        iconName: "arrow-down-wide-narrow"
-                        rotation: page.descending ? 0 : 180
-                        tip: page.descending ? qsTr("Newest first") : qsTr("Oldest first")
-                        Behavior on rotation { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
-                        onClicked: page.setChapterSetting("sort", page.descending ? "asc" : null)
+                        id: chaptersMore
+                        visible: !page.selecting
+                        iconName: "ellipsis"
+                        tip: qsTr("More")
+                        togglesPopup: chapterMenu
+                        onClicked: if (!popupWasUp) chapterMenu.openAt(chaptersMore, 0, height + 6, [
+                            { text: qsTr("Select chapters"), icon: "list-checks", run: () => page.startPicking() },
+                            { text: qsTr("Mark all as read"), icon: "check", run: () => Router.markUnits(Object.assign({}, page.series, { id: page.seriesId }), page.chapters, true) },
+                            { text: page.grid ? qsTr("Show as rows") : qsTr("Show as a grid"), icon: page.grid ? "rows-3" : "layout-grid",
+                              run: () => page.setChapterSetting("layout", page.grid ? "list" : "grid") }])
                     }
                 }
             }
@@ -1146,14 +1127,14 @@ Item {
                     iconName: "eye"
                     text: qsTr("Mark read")
                     enabled: parent.count > 0
-                    onClicked: { Library.markUnits(page.series, page.selectedUnits(), true); page.endSelection() }
+                    onClicked: { Router.markUnits(Object.assign({}, page.series, { id: page.seriesId }), page.selectedUnits(), true); page.endSelection() }
                 }
                 ScButton {
                     compact: true
                     iconName: "eye-off"
                     text: qsTr("Mark unread")
                     enabled: parent.count > 0
-                    onClicked: { Library.markUnits(page.series, page.selectedUnits(), false); page.endSelection() }
+                    onClicked: { Router.markUnits(Object.assign({}, page.series, { id: page.seriesId }), page.selectedUnits(), false); page.endSelection() }
                 }
                 ScButton {
                     compact: true
@@ -1295,6 +1276,8 @@ Item {
                             }
                         }
                         onToggleRead: Library.markUnits(page.series, [modelData.unit], !(progress && progress.completed))
+                        onSwipedRead: Router.markUnits(page.series, [modelData.unit], !(progress && progress.completed))
+                        onBookmarkRequested: Library.setBookmarked(page.seriesId, [modelData.unit.key], !bookmarked)
                         onRequestDownload: page.download([modelData.unit])
                         onManageDownload: removal.get().ask(page.seriesId, [modelData.unit])
                     }

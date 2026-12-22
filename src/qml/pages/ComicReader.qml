@@ -79,8 +79,71 @@ Rectangle {
             storeSeriesPrefs(null)
     }
 
-    readonly property string mode: opt("readerMode", "strip") === "paged" ? "paged" : "strip"
-    readonly property string direction: opt("readerDirection", "ltr") === "rtl" ? "rtl" : "ltr"
+    // "auto": a webtoon as a strip, a manga as pages. Worked out once for
+    // each comic and kept with it ("readerKind": strip, rtl or ltr pages, or
+    // paged, the general direction), so it never changes under the reader;
+    // a choice made here changes only that.
+    readonly property bool autoMode: ["strip", "paged"].indexOf(opt("readerMode", "auto")) < 0
+    property string kind: ""
+    readonly property bool judging: autoMode && !kind
+    readonly property string mode: (autoMode ? kind : opt("readerMode", "auto")) === "strip" || judging ? "strip" : "paged"
+    readonly property string direction: (autoMode && (kind === "rtl" || kind === "ltr") ? kind : opt("readerDirection", "ltr")) === "rtl" ? "rtl" : "ltr"
+    function keepKind(next) {
+        kind = next
+        if (series.id && next) Library.setSeriesSetting(series.id, "readerKind", next)
+    }
+    function setMode(next) { if (autoMode) keepKind(next === "strip" ? "strip" : ReadingTools.comicKind(series) === "rtl" ? "rtl" : "paged"); else setOpt("readerMode", next) }
+    function setDirection(next) { if (autoMode) keepKind(next === "rtl" ? "rtl" : "ltr"); else setOpt("readerDirection", next) }
+    // As it opens: what was kept; a comic begun before there was "auto"
+    // stays the strip it was; else what it is called. Not known: its first
+    // pages say (they are measured, then shown).
+    function startKind() {
+        const kept = series.id ? Library.seriesSettings(series.id).readerKind || "" : ""
+        if (kept) kind = kept
+        else if (series.id && Library.lastProgress(series.id).unitKey) keepKind("strip")
+        else keepKind(ReadingTools.comicKind(series))
+    }
+    property var samples: []
+    property var afterJudging: null
+    function judge(then) {
+        const list = panels, picks = list.length > 3 ? [1, 2, 3] : list.map((p, i) => i)
+        afterJudging = then
+        const known = picks.map(i => list[i]).filter(p => p.width > 0 && p.height > 0)
+        if (known.length) return judged(known.map(p => p.height / p.width))
+        samples = picks.map(i => list[i].url)
+        patience.restart()
+    }
+    function judged(ratios) {
+        patience.stop()
+        samples = []
+        const found = ReadingTools.shapeKind(ratios, panels.length)
+        if (found) keepKind(found)
+        else kind = "strip"
+        const then = afterJudging
+        afterJudging = null
+        if (then) then()
+    }
+    Timer { id: patience; interval: 4000; onTriggered: reader.judged(probes.measured()) }
+    Repeater {
+        id: probes
+        model: reader.samples
+        PanelImage {
+            required property string modelData
+            visible: false
+            preload: true
+            source: modelData
+            referer: reader.referer
+            onLoaded: { const all = probes.measured(); if (all.length === probes.count) reader.judged(all) }
+        }
+        function measured() {
+            const out = []
+            for (let i = 0; i < count; ++i) {
+                const p = itemAt(i) as PanelImage
+                if (p && p.sourceWidth > 0) out.push(p.sourceHeight / p.sourceWidth)
+            }
+            return out
+        }
+    }
     readonly property int gap: opt("readerGap", 0)
     readonly property bool crop: opt("readerCrop", false) === true
     // Pages translated over (Translator), from the source's language.
@@ -122,6 +185,7 @@ Rectangle {
     function stripFill() {
         stripModel.clear()
         stripChapters = {}
+        if (judging) return
         pageRatios = []
         resumeRow = -1
         if (mode !== "strip" || !task || !task.ok) return
@@ -685,6 +749,7 @@ Rectangle {
     onKeepScreenOnChanged: App.keepAwake("reader", keepScreenOn)
 
     Component.onCompleted: {
+        if (autoMode) startKind()
         load(index)
         App.keepAwake("reader", keepScreenOn)
         Activity.setMedia("comic", reader.series.id || "")
@@ -710,6 +775,13 @@ Rectangle {
             if (result?.fallback) Router.toast(qsTr("Reading a backup copy from %1").arg(result.fallback))
             // A chapter switched to in the strip is there already.
             if (reader.stripChapters[reader.index]) return
+            if (reader.judging) reader.judge(() => reader.opened())
+            else reader.opened()
+        }
+        function onFailed(error) { reader.showControls() }
+    }
+    // The chapter's pages are here: shown from where it was left.
+    function opened() {
             reader.stripFill()
             Qt.callLater(() => {
                 const at = reader.resumePosition
@@ -735,8 +807,6 @@ Rectangle {
                     restored.restart()
                 }
             })
-        }
-        function onFailed(error) { reader.showControls() }
     }
 
     // ------------------------------------------------------------ progress
@@ -757,8 +827,9 @@ Rectangle {
             aheadChecked = unit.key
             ReadingTools.ahead(series, chapters, index)
         }
-        Library.recordProgress(series, unit, strip ? { type: reader.mode, panel: currentPanel, offset: stripPartial } : { type: reader.mode, panel: currentPanel },
-                               percent, finished)
+        const at = strip ? { type: reader.mode, panel: currentPanel, offset: stripPartial } : { type: reader.mode, panel: currentPanel }
+        if (force || finished) Library.recordProgress(series, unit, at, percent, finished)
+        else Library.keepPlace(series, unit, at, percent)
     }
 
     onCurrentPanelChanged: {
@@ -945,7 +1016,7 @@ Rectangle {
         onActivated: fullScreen.toggle()
     }
     ReaderWindow { id: fullScreen }
-    Shortcut { sequences: Keymap.sequences("reader.mode", reader.keyProfile); enabled: reader.keysHere; onActivated: reader.setOpt("readerMode", reader.mode === "strip" ? "paged" : "strip") }
+    Shortcut { sequences: Keymap.sequences("reader.mode", reader.keyProfile); enabled: reader.keysHere; onActivated: reader.setMode(reader.mode === "strip" ? "paged" : "strip") }
     Shortcut { sequences: Keymap.sequences("reader.wider", reader.keyProfile); enabled: reader.keysHere && reader.mode === "strip"; onActivated: reader.resizeStrip(Math.max(10, reader.effectivePercent + 5)) }
     Shortcut { sequences: Keymap.sequences("reader.narrower", reader.keyProfile); enabled: reader.keysHere && reader.mode === "strip"; onActivated: reader.resizeStrip(Math.max(10, reader.effectivePercent - 5)) }
 
@@ -1947,10 +2018,10 @@ Rectangle {
     Column {
         anchors.centerIn: parent
         spacing: 14
-        visible: reader.task !== null && (reader.task.loading || !reader.task.ok)
+        visible: reader.task !== null && (reader.task.loading || !reader.task.ok || reader.judging)
         Spinner {
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: reader.task !== null && reader.task.loading
+            visible: reader.task !== null && (reader.task.loading || (reader.task.ok && reader.judging))
             size: 30
             color: "#9a9aa2"
         }
@@ -2092,7 +2163,7 @@ Rectangle {
             diameter: dock.button
             iconName: reader.mode === "strip" ? "move-vertical" : "layers"; iconColor: "white"; iconSize: 20
             tip: (reader.mode === "strip" ? qsTr("Switch to pages") : qsTr("Switch to vertical strip")) + reader.keyHint("reader.mode")
-            onClicked: reader.setOpt("readerMode", reader.mode === "strip" ? "paged" : "strip")
+            onClicked: reader.setMode(reader.mode === "strip" ? "paged" : "strip")
         }
         // (Glass has it at the top.)
         IconButton {
@@ -2166,7 +2237,7 @@ Rectangle {
                   + (reader.panels.length ? "  ·  " + (reader.currentPanel + 1) + " / " + reader.panels.length : "")
                   + (reader.task && reader.task.ok && reader.task.result.offline ? qsTr("  ·  Downloaded") : "")
                   + (App.settings.incognito === true ? qsTr("  ·  Incognito") : "")
-            color: "#b4b4bb"
+            color: "#cdcdd3"
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm
             width: Math.max(0, Math.min(implicitWidth, parent.maxWidth))
@@ -2176,12 +2247,13 @@ Rectangle {
 
     // Keeps the status bar legible over light pages while the controls are
     // hidden. Drawn over the top bar, which slides away under it instead of
-    // across the phone's clock and icons.
+    // across the phone's clock and icons, and brings its own shade.
     Rectangle {
         z: 3
         width: parent.width
         height: reader.insetTop
-        visible: height > 0 && !reader.barsHidden
+        visible: height > 0 && !reader.barsHidden && opacity > 0
+        opacity: Theme.glass ? 1 : 1 - topBar.opacity
         color: Qt.rgba(0, 0, 0, 0.6)
     }
 
@@ -2232,7 +2304,7 @@ Rectangle {
                 GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.85) }
                 // Dark through the buttons, so the bar reads as one piece
                 // with the status bar, then fading into the page.
-                GradientStop { position: (reader.insetTop + topBar.pad + 36 + (topBar.twoRows ? 40 : 0)) / topBar.height; color: Qt.rgba(0, 0, 0, 0.72) }
+                GradientStop { position: (reader.insetTop + topBar.pad + 36 + (topBar.twoRows ? 40 : 0)) / topBar.height; color: Qt.rgba(0, 0, 0, 0.82) }
                 GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0) }
             }
         }
@@ -2300,7 +2372,7 @@ Rectangle {
                     id: newWindow
                     diameter: topActions.button
                     visible: Router.windows && !(Window.window && Window.window.isPageWindow === true)
-                    iconName: "columns-2"
+                    iconName: "external-link"
                     iconColor: "white"
                     tip: qsTr("Open in a new window")
                     onClicked: {
@@ -2352,7 +2424,7 @@ Rectangle {
                     iconName: reader.mode === "strip" ? "move-vertical" : "layers"
                     iconColor: "white"
                     tip: (reader.mode === "strip" ? qsTr("Switch to pages") : qsTr("Switch to vertical strip")) + reader.keyHint("reader.mode")
-                    onClicked: reader.setOpt("readerMode", reader.mode === "strip" ? "paged" : "strip")
+                    onClicked: reader.setMode(reader.mode === "strip" ? "paged" : "strip")
                 }
                 // Wide windows: another comic or novel on the right half.
                 IconButton {
@@ -2462,7 +2534,7 @@ Rectangle {
                         if (!reader.docked)
                             list.push({ text: reader.mode === "strip" ? qsTr("Switch to pages") : qsTr("Switch to vertical strip"),
                                         icon: reader.mode === "strip" ? "move-vertical" : "layers",
-                                        run: () => reader.setOpt("readerMode", reader.mode === "strip" ? "paged" : "strip") })
+                                        run: () => reader.setMode(reader.mode === "strip" ? "paged" : "strip") })
                         if (topActions.canReact)
                             list.push({ text: qsTr("React to this page"), icon: "heart", run: () => reactPopup.open() })
                         if (topActions.online)
@@ -2559,6 +2631,8 @@ Rectangle {
     }
     Popup {
         id: reactPopup
+        enter: Motion.popIn
+        exit: Motion.popOut
         x: parent.width - width - 18
         y: topBar.height - 6
         padding: 10
@@ -2618,7 +2692,10 @@ Rectangle {
         readonly property bool sheet: Theme.compact
         readonly property real restY: sheet ? parent.height - height : topBar.height - 6
         x: sheet ? 0 : parent.width - width - 18
-        y: restY
+        // 0 at rest, 1 below the screen: what the slides move, so a sheet that
+        // grows or shrinks on its way still ends on the bottom edge.
+        property real slide: 0
+        y: restY + slide * (sheet ? height : -10)
         width: sheet ? parent.width : Math.min(320, parent.width - 36)
         padding: 18
         bottomPadding: sheet ? 18 + reader.insetBottom : 18
@@ -2635,13 +2712,13 @@ Rectangle {
         enter: Transition {
             ParallelAnimation {
                 NumberAnimation { property: "opacity"; from: settingsPopup.sheet ? 0.6 : 0; to: 1; duration: Motion.fast }
-                NumberAnimation { property: "y"; from: settingsPopup.restY + (settingsPopup.sheet ? settingsPopup.height : -10); to: settingsPopup.restY
+                NumberAnimation { target: settingsPopup; property: "slide"; from: 1; to: 0
                                   duration: settingsPopup.sheet ? Motion.slow : Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
             }
         }
         exit: Transition {
             ParallelAnimation {
-                NumberAnimation { property: "y"; to: settingsPopup.restY + (settingsPopup.sheet ? settingsPopup.height : -10)
+                NumberAnimation { target: settingsPopup; property: "slide"; to: 1
                                   duration: Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.accelerate }
                 NumberAnimation { property: "opacity"; to: settingsPopup.sheet ? 0.6 : 0; duration: Motion.normal }
             }
@@ -2667,7 +2744,7 @@ Rectangle {
                     fill: true
                     options: [{ value: "strip", label: qsTr("Vertical"), icon: "move-vertical" }, { value: "paged", label: qsTr("Pages"), icon: "layers" }]
                     value: reader.mode
-                    onPicked: (v) => reader.setOpt("readerMode", v)
+                    onPicked: (v) => reader.setMode(v)
                 }
                 Segmented {
                     width: parent.width
@@ -2675,7 +2752,7 @@ Rectangle {
                     visible: reader.mode === "paged"
                     options: [{ value: "ltr", label: qsTr("Left to right") }, { value: "rtl", label: qsTr("Right to left") }]
                     value: reader.direction
-                    onPicked: (v) => reader.setOpt("readerDirection", v)
+                    onPicked: (v) => reader.setDirection(v)
                 }
                 Segmented {
                     width: parent.width

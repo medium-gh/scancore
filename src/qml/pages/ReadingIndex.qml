@@ -86,6 +86,8 @@ Item {
         }
         SearchField {
             id: search
+            // Nothing to search yet: no field either.
+            visible: page.query.length > 0 || page.rows.length > 0 || !!page.origin
             x: Theme.gutter
             width: parent.width - x * 2
             placeholderText: page.notes ? qsTr("Search notes and bookmarks") : qsTr("Search titles")
@@ -105,7 +107,7 @@ Item {
             width: parent.width
             task: page.rows.length ? null : page.task
             empty: !page.rows.length && !(page.task && (page.task.loading || !page.task.ok))
-            emptyTitle: page.origin && !page.query ? qsTr("Link another edition") : page.query ? qsTr("Nothing matches") : qsTr("Nothing here yet")
+            emptyTitle: page.origin && !page.query ? qsTr("Link another edition") : page.query ? qsTr("Nothing matches") : page.notes ? qsTr("No notes yet") : qsTr("Nothing here yet")
         }
         delegate: Row {
             id: entry

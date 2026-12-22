@@ -10,6 +10,8 @@ import Scancore
 // something to offer (see start()).
 Dialog {
     id: dialog
+    enter: Motion.popIn
+    exit: Motion.popOut
     property url file
     property var task: null
     property var runtimeTask: null

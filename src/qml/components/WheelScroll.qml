@@ -58,7 +58,7 @@ WheelHandler {
     property NumberAnimation ease: NumberAnimation {
         target: handler.flick
         property: "contentY"
-        duration: 320
+        duration: Motion.ms(320)
         easing.type: Easing.OutCubic
     }
 

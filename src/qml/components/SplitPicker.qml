@@ -8,6 +8,8 @@ import Scancore
 // already open.
 Dialog {
     id: dialog
+    enter: Motion.popIn
+    exit: Motion.popOut
     property var comics: null
     property var novels: null
     property var loading: null

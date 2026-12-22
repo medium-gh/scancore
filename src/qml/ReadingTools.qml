@@ -70,6 +70,22 @@ QtObject {
         return details.length ? "\n" + details.join(" · ") : ""
     }
 
+    // The openings, endings and recaps among a video file's own chapters
+    // ([{title, start}]), by how such chapters are named.
+    function chapterSkips(chapters, duration) {
+        const kinds = [["op", /^(nc)?op\s*\d*$|^(the )?opening\b|^intro(duction)?$|^(main )?title sequence$|^theme( song)?$/i],
+                       ["ed", /^(nc)?ed\s*\d*$|^(the )?ending\b|^outro$|^(end(ing)? |closing )?credits$|^closing\b/i],
+                       ["recap", /^recap\b|^previously\b|^last (time|episode)\b/i]]
+        const list = Array.from(chapters || []), out = []
+        list.forEach((c, i) => {
+            const kind = kinds.find(k => k[1].test(String(c.title || "").trim()))
+            const end = i + 1 < list.length ? list[i + 1].start : duration
+            // (Longer, it is the part it names, not the song.)
+            if (kind && end - c.start >= 15 && end - c.start <= 240) out.push({ type: kind[0], start: c.start, end: end })
+        })
+        return out
+    }
+
     function segments(raw, duration) {
         const valid = []
         for (const s of raw || []) {
@@ -100,6 +116,24 @@ QtObject {
             text: qsTr("Retry %1 failed").arg(batch.failed.length), icon: "refresh-cw",
             run: () => { for (const id of batch.failed) Downloads.retry(id) }
         }]
+    }
+
+    // How a comic is drawn, from what its site or a catalogue calls it:
+    // "strip", "paged", "rtl" (pages, right to left) or "" (not said).
+    function comicKind(series) {
+        const said = String(series.type || (series.extra || {}).type || "").trim().toLowerCase()
+        const words = [said].concat(Array.from(series.genres || []).map(g => String(g).trim().toLowerCase()))
+        if (words.some(w => /^(manhwa|manhua|webtoons?|long[ -]strip|vertical([ -]scroll)?)$/.test(w))) return "strip"
+        if (said === "manga") return "rtl"
+        return words.some(w => /^(manga|doujinshi|one[ -]?shot|4-koma|yonkoma)$/.test(w)) ? "rtl" : ""
+    }
+    // …or from the shape of a chapter's first pages (height over width) and
+    // how many it has: a webtoon's are tall, or many slices.
+    function shapeKind(ratios, count) {
+        const known = ratios.filter(r => r > 0)
+        if (!known.length) return ""
+        const tall = known.filter(r => r > 2.2).length
+        return tall * 2 >= known.length || known.some(r => r > 3.5) || count > 90 ? "strip" : "paged"
     }
 
     function ahead(series, units, index) {

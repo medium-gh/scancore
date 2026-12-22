@@ -303,7 +303,8 @@ Rectangle {
             id: rightControls
             // From the conditions, not the children: a child of a hidden row
             // reads as hidden, so the row would never show again.
-            readonly property bool notNowShown: root.step === root.accountStep && !Account.signedIn
+            // (Phones: where Continue is on the other steps.)
+            readonly property bool notNowShown: root.wide && root.step === root.accountStep && !Account.signedIn
             readonly property bool languageShown: root.wide ? !notNowShown : root.step === 0
             visible: notNowShown || languageShown
             anchors.right: parent.right
@@ -468,9 +469,11 @@ Rectangle {
                 contentItem: Item { Icon { anchors.centerIn: parent; name: "chevron-left"; size: 20; color: Theme.text } }
             }
             Pill {
-                visible: footer.showNext
+                readonly property bool notNow: root.key === "account" && !Account.signedIn
+                visible: footer.showNext || notNow
+                primary: !notNow
                 width: parent.width - (roundBack.visible ? roundBack.width + parent.spacing : 0)
-                text: footer.nextLabel
+                text: notNow ? (Theme.retro ? qsTr("not now") : qsTr("Not now")) : footer.nextLabel
                 // Where a TV's remote lands on the last step.
                 readonly property bool remoteFirst: root.key === "ready"
                 onClicked: footer.next()
@@ -1016,8 +1019,8 @@ Rectangle {
                     spacing: 10
                     Label { text: qsTr("Comics open as") }
                     Segmented {
-                        options: [{ value: "strip", label: qsTr("Vertical strip"), icon: "move-vertical" }, { value: "paged", label: qsTr("Pages"), icon: "layers" }]
-                        value: App.settings.readerMode === "paged" ? "paged" : "strip"
+                        options: [{ value: "auto", label: qsTr("Automatic"), icon: "sparkles" }, { value: "strip", label: qsTr("Vertical strip"), icon: "move-vertical" }, { value: "paged", label: qsTr("Pages"), icon: "layers" }]
+                        value: ["strip", "paged"].indexOf(App.settings.readerMode) < 0 ? "auto" : App.settings.readerMode
                         onPicked: (v) => App.setSetting("readerMode", v)
                     }
                 }
@@ -1610,7 +1613,6 @@ Rectangle {
                     id: form
                     visible: account.opened && !account.signedIn
                     width: parent.width
-                    privacy: false
                     offerGoogle: false
                 }
                 ScButton {

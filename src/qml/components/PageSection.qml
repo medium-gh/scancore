@@ -54,7 +54,8 @@ Item {
     z: dragged ? 10 : 0
     opacity: editing && userHidden ? 0.55 : 1
 
-    onBodyChanged: if (body && body.look !== undefined) body.look = Qt.binding(() => section.look)
+    // (Not a section inside this one, which has its own.)
+    onBodyChanged: if (body && body.look !== undefined && body.arranger === undefined) body.look = Qt.binding(() => section.look)
 
     // How far the section is dragged (edit mode), and how far it steps
     // aside to show where a dragged one would land.
@@ -223,6 +224,8 @@ Item {
     Component {
         id: lookComponent
         Popup {
+            enter: Motion.popIn
+            exit: Motion.popOut
             x: Math.max(Theme.gutter, parent.width - width - Theme.gutter)
             y: bar.height
             width: Math.min(360, section.width - 2 * Theme.gutter)

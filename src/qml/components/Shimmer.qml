@@ -20,11 +20,13 @@ Rectangle {
             GradientStop { position: 0.5; color: Theme.alpha(Theme.text, Theme.dark ? 0.05 : 0.07) }
             GradientStop { position: 1.0; color: "transparent" }
         }
-        NumberAnimation on x {
+        x: -width * 1.5
+        XAnimator on x {
             from: -sweep.width * 1.5
             to: root.width + sweep.width
             duration: 1400
-            loops: Animation.Infinite
+            // A site that never answers does not keep its page drawing.
+            loops: 9
             running: root.visible && !Motion.reduced
             easing.type: Easing.InOutQuad
         }

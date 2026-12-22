@@ -8,6 +8,8 @@ import Scancore
 // empty field shows the source's own again.
 Dialog {
     id: dialog
+    enter: Motion.popIn
+    exit: Motion.popOut
     property var series: ({})
     property string seriesId: ""
     property string referer: ""

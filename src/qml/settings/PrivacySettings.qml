@@ -73,6 +73,8 @@ SettingsPane {
     // Asks for the current PIN (to change or remove it), then a new one twice.
     Dialog {
         id: pinDialog
+        enter: Motion.popIn
+        exit: Motion.popOut
         property string step: "new"      // "current", "new" or "repeat"
         property string purpose: "change" // "change" or "remove"
         property string first: ""

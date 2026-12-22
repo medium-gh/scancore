@@ -85,20 +85,12 @@ Item {
                 title: qsTr("History")
                 keepBeside: Theme.compact
                 IconButton {
-                    visible: Theme.compact && page.all.length > 0
+                    visible: page.all.length > 0
                     diameter: 40
                     filled: true
                     iconName: "trash"
                     tip: qsTr("Clear history")
                     Accessible.name: tip
-                    onClicked: confirm.open()
-                }
-                ScButton {
-                    visible: !Theme.compact
-                    text: qsTr("Clear history")
-                    iconName: "trash"
-                    variant: "danger"
-                    enabled: page.all.length > 0
                     onClicked: confirm.open()
                 }
             }
@@ -146,7 +138,6 @@ Item {
                 emptyIcon: "history"
                 onRetry: page.task = Library.history("", 300)
             }
-            Item { width: 1; height: 4 }
         }
 
         delegate: Loader {
@@ -159,7 +150,7 @@ Item {
         Component {
             id: headerRow
             Item {
-                height: 44
+                height: 38
                 Text {
                     x: Theme.gutter
                     anchors.bottom: parent.bottom
@@ -226,9 +217,9 @@ Item {
                         }
                         Text {
                             width: parent.width
-                            text: (item.e.media === "anime" ? VideoPrefs.unitLine(item.e) : (item.e.unitTitle || ""))
-                                + " · " + (item.e.completed ? "finished" : Math.round((item.e.percent || 0) * 100) + "%")
-                                + " · " + App.relativeTime(item.e.progressAt)
+                            text: [item.e.media === "anime" ? VideoPrefs.unitLine(item.e) : (item.e.unitTitle || ""),
+                                   item.e.completed ? qsTr("finished") : Math.round((item.e.percent || 0) * 100) + "%",
+                                   App.relativeTime(item.e.progressAt)].filter(Boolean).join(" · ")
                             color: Theme.textMuted
                             font.family: Theme.fontSans
                             font.pixelSize: Theme.textSm
@@ -243,7 +234,7 @@ Item {
                         opacity: item.hovered || Theme.touch ? 1 : 0
                         Behavior on opacity { NumberAnimation { duration: Motion.fast } }
                         IconButton { iconName: "info"; tip: qsTr("Details"); onClicked: Router.openSeries(item.e, cover) }
-                        IconButton { iconName: "x"; tip: qsTr("Remove from history"); onClicked: Library.forget(item.e.id) }
+                        IconButton { iconName: "x"; tip: qsTr("Remove from history"); onClicked: Router.forget(item.e) }
                     }
                 }
             }

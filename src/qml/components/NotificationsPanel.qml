@@ -20,6 +20,8 @@ Popup {
             if (row && row.id) Router.openSeries(row, null)
         } else if (a.url) {
             App.openUrl(a.url)
+        } else if (a.page === "updates") {
+            Router.openUpdates()
         } else if (a.page === "extensions") {
             Router.openExtensions()
         } else if (a.settings) {

@@ -112,7 +112,6 @@ SettingsPane {
                     ScButton { text: qsTr("Share profile"); variant: "ghost"; iconName: "share-2"; onClicked: { App.copy(Account.site + "/u/" + pane.user.username); Router.toast(qsTr("Copied"), "success") } }
                 }
             }
-            AccountPrivacy {}
             SettingsGroup {
                 title: qsTr("Profile visibility")
                 Repeater {
