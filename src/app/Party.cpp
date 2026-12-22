@@ -47,7 +47,7 @@ QString refusal(const Response &response) {
 
 } // namespace
 
-Party::Party(QObject *parent) : QObject(parent), m_network(new QNetworkAccessManager(this)) {
+Party::Party(QObject *parent) : QObject(parent), m_network(appManager(this)) {
     m_retry.setSingleShot(true);
     connect(&m_retry, &QTimer::timeout, this, &Party::connectStream);
     m_send.setSingleShot(true);

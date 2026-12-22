@@ -628,6 +628,11 @@ int main(int argc, char *argv[]) {
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     keepAppImageQtOwn();
 #endif
+    // Without a graphics card (Qt's software renderer) the page is drawn on
+    // the interface thread: on one of its own, Qt crashes when a shape (a
+    // spinner that is done) goes while it is being drawn.
+    if (qgetenv("QT_QUICK_BACKEND") == "software" && !qEnvironmentVariableIsSet("QSG_RENDER_LOOP"))
+        qputenv("QSG_RENDER_LOOP", "basic");
 #ifdef SCANCORE_HAVE_WEBENGINE
 #ifdef Q_OS_LINUX
     // Chromium's GPU compositor shares textures with Qt Quick through GBM;
@@ -966,6 +971,7 @@ int main(int argc, char *argv[]) {
         CancelScope::cancelAll();
         Extensions::instance()->stopHost();
         workLeft = !Task::finishAll(3000);
+        closeConnections();
         CookieJar::shared().save();
     });
     const int code = app.exec();

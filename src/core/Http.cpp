@@ -7,6 +7,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QPointer>
 #include <QRegularExpression>
 #include <QThreadStorage>
 #include <QTimer>
@@ -98,6 +99,11 @@ QNetworkAccessManager &manager() {
     return *managers.localData();
 }
 
+QList<QPointer<QNetworkAccessManager>> &appManagers() {
+    static QList<QPointer<QNetworkAccessManager>> all;
+    return all;
+}
+
 struct Slot {
     Lane lane;
     QString host;
@@ -114,6 +120,20 @@ CancelScope::CancelScope(CancelFlag flag) : m_previous(t_cancel) { t_cancel = st
 CancelScope::~CancelScope() { t_cancel = m_previous; }
 bool CancelScope::cancelled() { return g_shutdown.load() || (t_cancel && t_cancel->load()); }
 void CancelScope::cancelAll() { g_shutdown.store(true); }
+
+QNetworkAccessManager *appManager(QObject *parent) {
+    auto *manager = new QNetworkAccessManager(parent);
+    appManagers().append(manager);
+    return manager;
+}
+
+void closeConnections() {
+    // Ends the manager's own thread, and waits for it.
+    for (const auto &manager : std::as_const(appManagers()))
+        if (manager)
+            manager->clearConnectionCache();
+}
+
 CancelFlag CancelScope::current() { return t_cancel; }
 
 QJsonDocument Response::json() const {

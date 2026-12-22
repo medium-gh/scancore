@@ -26,7 +26,7 @@ bool enabled() { return Database::pref(QStringLiteral("setting.announcements"), 
 
 } // namespace
 
-Announcements::Announcements(QObject *parent) : QObject(parent), m_network(new QNetworkAccessManager(this)) {
+Announcements::Announcements(QObject *parent) : QObject(parent), m_network(appManager(this)) {
     m_retry.setSingleShot(true);
     connect(&m_retry, &QTimer::timeout, this, &Announcements::connectStream);
     // Back online: reconnect now rather than at the next try.

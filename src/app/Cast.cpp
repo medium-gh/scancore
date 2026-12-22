@@ -722,7 +722,7 @@ private:
 
 } // namespace
 
-Cast::Cast(QObject *parent) : QObject(parent), m_network(new QNetworkAccessManager(this)), m_proxy(new CastProxy(this)) {
+Cast::Cast(QObject *parent) : QObject(parent), m_network(appManager(this)), m_proxy(new CastProxy(this)) {
     m_network->setRedirectPolicy(QNetworkRequest::SameOriginRedirectPolicy);
     m_network->setAutoDeleteReplies(true);
     m_searchEnds.setSingleShot(true);

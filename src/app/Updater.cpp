@@ -3,6 +3,7 @@
 #include "App.h"
 #include "StartProgram.h"
 #include "core/Ed25519.h"
+#include "core/Http.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -104,7 +105,7 @@ const QUrl kLatest(QStringLiteral("https://api.github.com/repos/medium-gh/scanco
 const QByteArray kReleaseKey = QByteArray::fromHex("79f296044adac851512ffa7657849d3386e8640990c56946bbd12f2667caf115");
 } // namespace
 
-Updater::Updater(QObject *parent) : QObject(parent), m_nam(new QNetworkAccessManager(this)) {
+Updater::Updater(QObject *parent) : QObject(parent), m_nam(appManager(this)) {
 #ifdef Q_OS_ANDROID
     connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
         if (state != Qt::ApplicationActive || !m_waitingForSettings) return;

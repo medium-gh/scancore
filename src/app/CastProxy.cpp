@@ -1,6 +1,7 @@
 #include "CastProxy.h"
 
 #include "CastRoku.h"
+#include "core/Http.h"
 #include "core/SubtitleConvert.h"
 
 #include <QUdpSocket>
@@ -120,7 +121,7 @@ void CastProxy::Share::allow(const QUrl &url) {
     allowed.insert(url.toEncoded());
 }
 
-CastProxy::CastProxy(QObject *parent) : QObject(parent), m_network(new QNetworkAccessManager(this)) {
+CastProxy::CastProxy(QObject *parent) : QObject(parent), m_network(appManager(this)) {
     m_network->setRedirectPolicy(QNetworkRequest::NoLessSafeRedirectPolicy);
     connect(&m_server, &QTcpServer::newConnection, this, [this] {
         while (auto *socket = m_server.nextPendingConnection()) {
