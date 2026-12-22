@@ -10,9 +10,39 @@ Column {
     property bool active: true
     readonly property bool comic: media === "comic"
     property var service: comic ? Comics : Novels
-    readonly property string requestKey: active && scope ? JSON.stringify([media, scope, Extensions.revision,
+    readonly property string wantedKey: active && scope ? JSON.stringify([media, scope, Extensions.revision,
         App.settings.showNsfwSources === true, comic ? App.settings.sourceLanguages || "" : ""]) : ""
-    readonly property bool hasContent: !!requestKey
+    readonly property bool hasContent: !!wantedKey
+    // What is loaded. It stays for a while when the page looks somewhere
+    // else, and each choice's lists do too (Global, Selected), so going back
+    // and forth between them takes no time.
+    property string requestKey: ""
+    property var kept: ({})
+    // Changes to the selection and the mode can arrive in the same event.
+    onWantedKeyChanged: settle.restart()
+    Timer {
+        id: settle
+        interval: 0
+        onTriggered: group.look()
+    }
+    function look() {
+        if (!wantedKey) {
+            // Sources answer few requests at once: a search comes first.
+            if (popular.task?.loading) popular.task.cancel()
+            if (latest.task?.loading) latest.task.cancel()
+            rest.restart()
+            return
+        }
+        rest.stop()
+        if (requestKey !== wantedKey) { requestKey = wantedKey; return }
+        for (const row of [popular, latest])
+            if (row.task && !row.task.ok) row.request(false)
+    }
+    Timer {
+        id: rest
+        interval: 120000
+        onTriggered: { group.kept = {}; group.requestKey = "" }
+    }
     width: parent ? parent.width : 800
     spacing: Theme.sectionGap
 
@@ -31,13 +61,20 @@ Column {
                 ? group.service.latest(limit, refresh, group.scope, listing)
                 : group.service.discover(refresh, group.scope, listing, limit)
         }
+        property string key: ""
         function reset() {
+            key = group.requestKey
             previous = []
-            limit = 36
-            request(false)
+            const had = group.kept[key + listing]
+            limit = had ? had.limit : 36
+            if (had) task = had.task
+            else request(false)
+        }
+        function keep() {
+            if (key && group.requestKey && task?.ok) group.kept[key + listing] = { task: task, limit: limit }
         }
         Component.onDestruction: if (task?.loading) task.cancel()
-        items: task?.ok || (result?.items?.length || 0) > previous.length ? result.items : previous
+        items: result?.items && (task.ok || result.items.length > previous.length) ? result.items : previous
         loading: !!task && task.loading && !items.length
         refreshing: !!task && task.loading
         refreshable: items.length > 0
@@ -54,22 +91,18 @@ Column {
         onOpened: (it, cover) => Router.openSeries(it, cover)
     }
 
-    // Changes to the selection and mode can arrive in the same event.
-    Timer {
-        id: reload
-        interval: 0
-        onTriggered: { popular.reset(); latest.reset() }
-    }
     onRequestKeyChanged: {
+        popular.keep()
+        latest.keep()
         if (popular.task?.loading) popular.task.cancel()
         if (latest.task?.loading) latest.task.cancel()
         popular.previous = []
         latest.previous = []
         popular.task = null
         latest.task = null
-        reload.restart()
+        popular.reset()
+        latest.reset()
     }
-    Component.onCompleted: reload.restart()
 
     Listing {
         id: popular

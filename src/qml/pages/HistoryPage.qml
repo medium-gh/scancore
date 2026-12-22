@@ -143,7 +143,6 @@ Item {
                 task: page.all.length === 0 ? page.task : null
                 empty: page.task && page.task.ok && page.rows.length === 0
                 emptyTitle: page.filter || page.media ? qsTr("Nothing matches") : qsTr("Nothing read yet")
-                blank: page.all.length === 0
                 emptyIcon: "history"
                 onRetry: page.task = Library.history("", 300)
             }

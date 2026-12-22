@@ -327,6 +327,7 @@ ApplicationWindow {
             const v = Object.assign({}, visited)
             delete v[loader.key]
             visited = v
+            App.tidySoon()
         }
         // What it was let go with, given back as soon as it is made again.
         // Returns how far down it was.
@@ -791,10 +792,12 @@ ApplicationWindow {
                         // behind the first-run wizard. Replaying it keeps the current stack.
                         active: !window.tvUi && (App.settings.onboarded === true || !onboarding.active)
                             && shell.visited[key] === true && shell.failedSection !== key
-                        // The tab before this one stays: people go back and forth.
+                        // The tab before this one stays, and any left for less than
+                        // three minutes: people go back and forth, and making a
+                        // page again takes longer than showing it.
                         // (Development hook: SCANCORE_START {"letGoAfter": ms}.)
                         Timer {
-                            interval: App.startAction.letGoAfter || 20000
+                            interval: App.startAction.letGoAfter || 180000
                             repeat: true
                             running: (window.phoneOs || App.startAction.letGoAfter > 0) && !sectionLoader.selected && !sectionLoader.current
                                      && sectionLoader.key !== shell.previousSection && sectionLoader.status === Loader.Ready
@@ -862,6 +865,12 @@ ApplicationWindow {
                     Behavior on opacity { enabled: !outline.wanted; NumberAnimation { duration: Motion.arrive } }
                     transform: Translate { x: shell.arrivingX }
                     sourceComponent: SectionOutline { section: shell.displayedSection }
+                }
+                // Small pieces while the tab slides in, larger ones after it.
+                PageBuilder {
+                    active: outline.wanted
+                    place: shell.displayedSection
+                    slice: shell.turning.running ? 3 : 8
                 }
                 StateView {
                     anchors.fill: parent

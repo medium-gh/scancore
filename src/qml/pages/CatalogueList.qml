@@ -119,8 +119,6 @@ Item {
                 task: page.task
                 empty: page.task !== null && page.task.ok && page.items.length === 0
                 emptyTitle: qsTr("Nothing here")
-                emptyText: qsTr("The catalogue listed nothing.")
-                emptyIcon: "search"
                 onRetry: page.reload()
             }
 

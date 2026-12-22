@@ -12,12 +12,16 @@ Item {
     property string emptyTitle: qsTr("Nothing here yet")
     property string emptyText: ""
     property string emptyIcon: "sparkles"
-    // A whole page with nothing on it yet: a blank cover keeps it company,
-    // with only the title under it.
-    property bool blank: false
-    readonly property bool blankShown: blank && !loading && error.length === 0 && empty
     property bool compact: false
+    // A page with nothing on it: a blank cover keeps it company, in place of
+    // an icon. A strip inside a page (compact) has no room for one.
+    property bool blank: !compact
+    readonly property bool blankShown: blank && !loading && error.length === 0 && empty
+    // What fills it, right under the title.
+    property string actionText: ""
+    property string actionIcon: ""
     signal retry()
+    signal acted()
 
     implicitHeight: compact ? 120 : 320
 
@@ -82,12 +86,22 @@ Item {
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            visible: text.length > 0 && !root.blankShown
+            visible: text.length > 0
             text: root.error.length > 0 ? root.error : root.emptyText
             color: Theme.textMuted
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm
             wrapMode: Text.Wrap
+        }
+        Loader {
+            anchors.horizontalCenter: parent.horizontalCenter
+            active: root.actionText.length > 0 && root.error.length === 0
+            visible: active
+            sourceComponent: ScButton {
+                text: root.actionText
+                iconName: root.actionIcon
+                onClicked: root.acted()
+            }
         }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter

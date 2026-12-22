@@ -141,11 +141,10 @@ Item {
                 empty: page.state === "unavailable"
                     || (page.state === "ready" && !page.trending.comics.length && !page.trending.anime.length
                         && !page.trending.novels.length && !page.activity.length)
-                emptyIcon: page.state === "unavailable" ? "server" : "flame"
                 emptyTitle: page.state === "unavailable" ? qsTr("Not on this server") : qsTr("Quiet this week")
                 emptyText: page.state === "unavailable"
                     ? qsTr("Your sync server has no Latest page. It is on scancore.onl.")
-                    : qsTr("Nobody has read, watched or reviewed anything here this week yet.")
+                    : ""
                 onRetry: page.load()
             }
 

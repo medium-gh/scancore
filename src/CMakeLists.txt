@@ -195,6 +195,7 @@ qt_add_qml_module(scancore
         app/AudioPlayer.cpp app/AudioPlayer.h
         app/Platform.cpp app/Platform.h
         app/KeepAwake.cpp app/KeepAwake.h
+        app/PageBuilder.cpp app/PageBuilder.h
         app/Profiler.cpp app/Profiler.h
         app/Speech.cpp app/Speech.h
         app/ReadAloud.cpp app/ReadAloud.h

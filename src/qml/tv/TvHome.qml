@@ -554,7 +554,7 @@ TvStage {
         // The row the remote is on sits at 470 (the spotlight's first row
         // peeks in lower, at 690).
         readonly property real anchorY: home.lead ? 690 : 470
-        readonly property Item focusRow: railRepeater.count > home.rowIndex ? railRepeater.itemAt(home.rowIndex) : null
+        readonly property Item focusRow: home.currentRail
         readonly property real offset: home.zone === "hero" || !focusRow ? 0 : focusRow.y
         Column {
             id: rowsColumn

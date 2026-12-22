@@ -454,7 +454,6 @@ Item {
                 task: page.task
                 empty: page.task && page.task.ok && page.empty
                 emptyTitle: qsTr("All is well")
-                blank: true
                 onRetry: page.reload()
             }
         }

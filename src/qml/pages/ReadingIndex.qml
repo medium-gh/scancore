@@ -101,13 +101,11 @@ Item {
         spacing: 12
         model: page.rows
         ScrollBar.vertical: ScScrollBar {}
-        Text {
+        StateView {
             width: parent.width
-            visible: !page.rows.length
-            color: Theme.textMuted
-            wrapMode: Text.Wrap
-            text: page.task?.loading ? qsTr("Loading…") : page.task && !page.task.ok ? page.task.error
-                : page.origin ? qsTr("Search your saved titles to link another edition on this device.") : qsTr("No matches")
+            task: page.rows.length ? null : page.task
+            empty: !page.rows.length && !(page.task && (page.task.loading || !page.task.ok))
+            emptyTitle: page.origin && !page.query ? qsTr("Link another edition") : page.query ? qsTr("Nothing matches") : qsTr("Nothing here yet")
         }
         delegate: Row {
             id: entry

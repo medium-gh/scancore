@@ -105,7 +105,6 @@ Item {
                 task: page.stats === null ? page.task : null
                 empty: page.empty
                 emptyTitle: qsTr("Nothing yet in ") + page.year
-                blank: true
             }
 
             // The card that becomes the picture.

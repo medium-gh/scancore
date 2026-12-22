@@ -218,8 +218,6 @@ Popup {
             task: panel.items.length === 0 && panel.task && panel.task.loading ? panel.task : null
             empty: panel.task !== null && panel.task.ok && panel.items.length === 0
             emptyTitle: qsTr("Nothing new")
-            emptyText: qsTr("New chapters in your library, announcements and updates show up here.")
-            emptyIcon: "bell"
         }
     }
 }

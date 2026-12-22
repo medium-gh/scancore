@@ -276,12 +276,13 @@ Item {
                 }
                 Component {
                     id: emptyRow
-                    Text {
-                        verticalAlignment: Text.AlignVCenter
-                        padding: 10
-                        text: row.modelData.kind === "empty" && page.tab === "find" && !page.query ? qsTr("Search by username") : page.searching && page.tab === "find" ? qsTr("Searching…") : qsTr("Nothing yet")
-                        font.family: Theme.fontSans
-                        color: Theme.textMuted
+                    StateView {
+                        // Under "Activity" a line is enough: the page has more.
+                        compact: row.modelData.kind !== "empty"
+                        implicitHeight: compact ? 72 : 240
+                        loading: !compact && page.searching && page.tab === "find"
+                        empty: true
+                        emptyTitle: !compact && page.tab === "find" ? (page.query ? qsTr("Nobody by that name") : qsTr("Search by username")) : qsTr("Nothing yet")
                     }
                 }
                 Component {

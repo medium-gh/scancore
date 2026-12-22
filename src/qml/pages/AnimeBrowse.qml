@@ -246,29 +246,13 @@ Item {
                 onOpenSource: (key) => Router.openSource(key, "search", page.q.trim())
             }
             // No anime source to search yet: where to get one.
-            Column {
-                visible: page.useSources && page.sources.length === 0
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: Math.min(parent.width - 40, 380)
-                topPadding: 60
-                spacing: 14
-                Icon { anchors.horizontalCenter: parent.horizontalCenter; name: "puzzle"; size: 28; color: Theme.textMuted }
-                Text {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("No show sources yet")
-                    color: Theme.text
-                    font.family: Theme.fontDisplay
-                    font.pixelSize: Theme.textLg
-                    font.weight: Font.DemiBold
-                    wrapMode: Text.Wrap
-                }
-                ScButton {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: qsTr("Extensions")
-                    iconName: "puzzle"
-                    onClicked: Router.openExtensions()
-                }
+            StateView {
+                width: parent.width
+                empty: page.useSources && page.sources.length === 0
+                emptyTitle: qsTr("No show sources yet")
+                actionText: qsTr("Extensions")
+                actionIcon: "puzzle"
+                onActed: Router.openExtensions()
             }
             StateView {
                 visible: page.useSources && !!page.sourceTask && !page.sourceTask.loading && !page.sourceTask.ok
@@ -300,7 +284,6 @@ Item {
                 compact: page.results.length > 0
                 empty: page.task && page.task.ok && page.results.length === 0
                 emptyTitle: qsTr("No shows match these filters")
-                emptyIcon: "funnel"
                 onRetry: page.run(page.pageNumber === 1)
             }
         }

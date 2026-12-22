@@ -9,6 +9,9 @@ Rectangle {
     // Options share the whole width (phones), instead of each its own.
     property bool fill: false
     signal picked(var value)
+    // Goes up as options come and go: itemAt() tells a binding nothing, and
+    // the pill lost its option when a page made its options again.
+    property int made: 0
 
     readonly property int currentIndex: {
         for (let i = 0; i < options.length; ++i)
@@ -33,11 +36,15 @@ Rectangle {
         color: Theme.glass ? Theme.alpha(Theme.text, 0.16) : Theme.surface
         border.width: Theme.glass ? 0 : 1
         border.color: Theme.borderStrong
-        readonly property Item target: repeater.count > root.currentIndex ? repeater.itemAt(root.currentIndex) : null
+        readonly property Item target: { App.dependOn(root.made); return repeater.count > root.currentIndex ? repeater.itemAt(root.currentIndex) : null }
+        // In its place from the first frame; it slides only between options.
+        property bool placed: false
+        onTargetChanged: if (target && !placed) Qt.callLater(() => pill.placed = true)
+        visible: !!target
         x: target ? target.x + 4 : 4
         width: target ? target.width : 0
-        Behavior on x { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
-        Behavior on width { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+        Behavior on x { enabled: pill.placed; NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+        Behavior on width { enabled: pill.placed; NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
     }
 
     Row {
@@ -47,6 +54,8 @@ Rectangle {
         Repeater {
             id: repeater
             model: root.options
+            onItemAdded: root.made++
+            onItemRemoved: root.made++
             delegate: Item {
                 required property var modelData
                 required property int index

@@ -237,8 +237,7 @@ Item {
                     : task && !task.loading && task.error !== "Cancelled" ? task.error : ""
                 empty: page.task !== null && page.task.ok && page.shownItems.length === 0
                 emptyTitle: qsTr("Nothing here")
-                emptyText: page.listing === "search" ? qsTr("Try other words or fewer filters.") : qsTr("The source listed nothing.")
-                emptyIcon: "search"
+                emptyText: page.listing === "search" ? qsTr("Try other words or fewer filters.") : ""
                 onRetry: page.reload()
             }
 

@@ -666,7 +666,7 @@ Item {
             // Nothing to show yet.
             StateView {
                 width: parent.width
-                implicitHeight: 180
+                implicitHeight: loading ? 180 : 290
                 readonly property bool noFiles: page.from === "files" && page.folders.length === 0
                 readonly property bool noSaved: page.from === "saved" && page.saved.length === 0
                 readonly property bool nothing: page.from === "all" && page.quick.length === 0 && !page.extensionsOn.some(s => page.popular[s.key] && page.popular[s.key].loading)
@@ -680,14 +680,9 @@ Item {
                 emptyTitle: noFiles ? qsTr("Add a folder with your music") : noSaved ? qsTr("Nothing saved yet")
                     : extEmpty ? qsTr("Nothing popular here") : qsTr("No music yet")
                 emptyText: noFiles ? qsTr("MP3, FLAC, Ogg, Opus and M4A, with covers and .lrc lyrics.") : ""
-                emptyIcon: noFiles ? "folder-open" : noSaved ? "heart" : "music"
-            }
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 8
-                visible: (page.from === "files" && page.folders.length === 0) || (page.from === "all" && page.quick.length === 0 && page.extensionsOn.length === 0)
-                ScButton { iconName: "folder-open"; text: qsTr("Add a folder"); onClicked: page.addFolder() }
-                ScButton { visible: page.from === "all"; iconName: "plus"; text: qsTr("Add source"); onClicked: sheet.show(true) }
+                actionText: noFiles || (nothing && page.extensionsOn.length === 0) ? qsTr("Add a folder") : ""
+                actionIcon: "folder-open"
+                onActed: page.addFolder()
             }
             Item { width: 1; height: 1 }
         }

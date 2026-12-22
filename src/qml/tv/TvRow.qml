@@ -189,15 +189,19 @@ TvControl {
             border.color: row.highlighted ? Qt.rgba(Tv.focusInk.r, Tv.focusInk.g, Tv.focusInk.b, 0.25) : Tv.border
             Rectangle {
                 // The chosen one, sliding between them.
-                readonly property Item at: segRepeater.count > row.choice ? segRepeater.itemAt(row.choice) : null
+                id: chosen
+                property int made: 0
+                readonly property Item at: { App.dependOn(made); return segRepeater.count > row.choice ? segRepeater.itemAt(row.choice) : null }
+                property bool placed: false
+                onAtChanged: if (at && !placed) Qt.callLater(() => chosen.placed = true)
                 x: 5 + (at ? at.x : 0)
                 y: 5
                 width: at ? at.width : 0
                 height: 48
                 radius: 24
                 color: row.highlighted ? Tv.focusInk : Tv.text
-                Behavior on x { NumberAnimation { duration: Tv.move; easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
-                Behavior on width { NumberAnimation { duration: Tv.move; easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
+                Behavior on x { enabled: chosen.placed; NumberAnimation { duration: Tv.move; easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
+                Behavior on width { enabled: chosen.placed; NumberAnimation { duration: Tv.move; easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
             }
             Row {
                 id: segRow
@@ -207,6 +211,8 @@ TvControl {
                 Repeater {
                     id: segRepeater
                     model: row.kind === "segmented" ? row.choices : []
+                    onItemAdded: chosen.made++
+                    onItemRemoved: chosen.made++
                     Item {
                         required property string modelData
                         required property int index

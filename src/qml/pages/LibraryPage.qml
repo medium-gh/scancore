@@ -691,7 +691,6 @@ Item {
                     empty: true
                     emptyTitle: page.filter ? qsTr("Nothing matches") : qsTr("No songs saved yet")
                     emptyIcon: "volume-2"
-                    blank: !page.filter
                 }
             }
 
@@ -727,13 +726,10 @@ Item {
                     : page.all.length === 0 ? qsTr("Your library is empty")
                     : page.category === "all" ? qsTr("Nothing saved here yet")
                     : qsTr("Nothing in %1").arg(page.categoryLabel)
-                emptyText: page.filter || page.downloadedFilter || page.unreadFilter ? ""
-                    : page.all.length === 0 || page.category === "all"
-                    ? qsTr("Saved series show here.")
+                emptyText: page.filter || page.downloadedFilter || page.unreadFilter || page.all.length === 0 || page.category === "all" ? ""
                     : page.category === "favourites" ? qsTr("Tap the heart on a saved series to keep it here.")
                     : qsTr("Choose a category on a saved series' page to move it here.")
                 emptyIcon: page.category === "favourites" ? "heart" : "library"
-                blank: page.all.length === 0
                 onRetry: page.task = Library.entries("", true)
             }
         }

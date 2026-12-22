@@ -215,17 +215,27 @@ Item {
             verify(page.feedsTask !== null)
             App.setSetting("comicSearch", "global")
             wait(30)
-            compare(page.feedsTask, null)
+            // The catalogue's rows are out of sight but stay built, for the way back.
+            verify(!page.useCatalog)
+            const feeds = page.feedsTask
             const latest = findChild(page, "latestSources")
             tryCompare(latest, "visible", true)
             compare(latest.items[0].id, "all-latest")
             App.setSetting("comicSearchPicks", ["alpha", "beta"])
             App.setSetting("comicSearch", "picked")
             tryVerify(() => latest.items[0]?.id === "pick:alpha,beta-latest")
-            compare(page.feedsTask, null)
+            compare(page.feedsTask, feeds)
             App.setSetting("comicSearch", "catalogue")
-            verify(page.feedsTask !== null)
-            compare(latest.items.length, 0)
+            compare(page.feedsTask, feeds)
+            tryCompare(latest, "visible", false)
+            // Back to what is still there, not asked for again.
+            const before = latest.task
+            App.setSetting("comicSearch", "picked")
+            tryCompare(latest, "visible", true)
+            compare(latest.task, before)
+            compare(latest.items[0].id, "pick:alpha,beta-latest")
+            App.setSetting("comicSearch", "global")
+            tryVerify(() => latest.items[0]?.id === "all-latest")
         }
         function test_selectSourceLoadsPopularInline() {
             pick("alpha")

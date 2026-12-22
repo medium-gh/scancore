@@ -164,7 +164,6 @@ Item {
                 task: page.task
                 empty: page.task && page.task.ok && page.days.length === 0
                 emptyTitle: qsTr("Nothing expected soon")
-                blank: true
                 onRetry: page.task = Upkeep.radar(14)
             }
         }

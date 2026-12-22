@@ -171,7 +171,6 @@ Item {
                 width: parent.width
                 visible: page.sources.length === 0
                 empty: true
-                blank: true
                 emptyTitle: qsTr("Your feed is empty")
             }
             ScButton {
