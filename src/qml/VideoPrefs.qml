@@ -54,6 +54,8 @@ QtObject {
     readonly property var heights: [{ value: 0, label: qsTr("Best available") }, { value: 1080, label: "1080p" },
         { value: 720, label: "720p" }, { value: 480, label: "480p" }, { value: 360, label: "360p" }]
 
+    // Subtitle files chosen in the player, by the episode they are for.
+    property var ownSubtitles: ({})
     readonly property string audio: App.settings.animeAudio || ""
     readonly property int height: Number(App.settings.animeQuality) || 0
     // Words in a video's name that pick it (the first listed counts most)
@@ -62,6 +64,17 @@ QtObject {
     readonly property var avoidWords: wordList(App.settings.streamAvoid)
     // Seconds to wait for more servers before one plays; 0 picks nothing.
     readonly property int waitSeconds: App.settings.streamWait === undefined ? 4 : Number(App.settings.streamWait)
+    // What Shows.logo() knows a show or film by; null for one it cannot.
+    function logoOf(e) {
+        if (!e) return null
+        const extra = e.extra || {}, title = e.title || ""
+        const anilist = e.anilistId || extra.anilistId || 0
+        if (anilist) return { anilistId: anilist, title: title }
+        const ids = e.externalIds || extra.externalIds || {}
+        const kind = (e.kind || e.mediaKind || extra.mediaKind) === "movie" ? "movie" : "tv"
+        if (e.tmdbId) return { kind: kind, tmdbId: e.tmdbId, title: title }
+        return ids.tmdb || ids.imdb ? { kind: kind, title: title, season: e.season || extra.season || 0, externalIds: ids } : null
+    }
     readonly property bool pickMyself: App.settings.streamPickMyself === true
     function wordList(text) { return String(text || "").toLowerCase().split(",").map(w => w.trim()).filter(Boolean) }
     function wordScore(text) {

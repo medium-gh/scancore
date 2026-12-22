@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import QtQuick.Dialogs
+import QtCore
 import Scancore
 
 // Plays a video from an anime extension with SCANCORE's own player (libmpv,
@@ -7,10 +9,7 @@ import Scancore
 // volume, the settings panel (WatchPage's PlayerPanel, from
 // settingsSections()) and full screen. It shows the same face to WatchPage
 // as the web players (url, seek(), time(), interacted(), key()).
-// Phones: a tap shows or hides the controls; a double tap seeks 10 s on the
-// sides and pauses in the middle; holding plays at 2×; swiping up or down
-// sets the brightness (left half) or the volume (right half), and sideways
-// seeks (Settings → Anime → Gestures).
+// PlayerGestures: what fingers and the mouse do on the picture.
 Item {
     id: root
     property string url
@@ -20,6 +19,8 @@ Item {
     property real returnPosition: -1
     property bool returnPaused: false
     property bool returnPending: false
+    // A window of its own that stays on top: computers.
+    readonly property bool floats: !App.mobile
     function togglePictureInPicture() {
         if (pip.visible) {
             returnPosition = pipMpv.position
@@ -27,7 +28,7 @@ Item {
             returnPending = true
             pip.hide()
         }
-        else if (App.platform === "windows" && player.available) {
+        else if (floats && player.available) {
             pipResumePosition = player.position
             pipWasPaused = player.paused
             pip.show()
@@ -61,7 +62,10 @@ Item {
                 subtitleChoice: root.trackPrefs.subtitleLanguage || App.settings.subtitleChoice || ""
                 look: ({ subtitleScale: Number(App.settings.subtitleScale) || 1, subtitleOutline: Number(App.settings.subtitleOutline),
                          subtitleColor: App.settings.subtitleColor || "#ffffff", subtitleBox: App.settings.subtitleBox === true,
-                         sharpen: App.settings.animeSharpen || "off", fit: App.settings.playerFit || "fit" })
+                         sharpen: App.settings.animeSharpen || "off", fit: App.settings.playerFit || "fit",
+                         evenVolume: App.settings.playerEvenVolume === true })
+                ownSubtitle: root.ownSubtitle
+                secondSubtitle: App.settings.subtitleSecond || ""
                 subtitlePosition: 100
                 onLoadedChanged: if (loaded) { paused = root.pipWasPaused; root.applyTitlePrefs() }
                 onPositionChanged: if (pip.visible) root.time(position, duration, ended ? "Ended" : paused ? "Paused" : "Playing")
@@ -136,8 +140,37 @@ Item {
         const delay = Number(trackPrefs.subtitleDelay || 0)
         if (delay) { subtitleOffset = delay; player.adjustSubtitleDelay(delay) }
     }
-    onUrlChanged: subtitleOffset = 0
-    onPlayerChanged: subtitleOffset = 0
+    // The viewer's own subtitle file, kept while the app runs for the
+    // episode it was chosen for: other servers and coming back keep it.
+    property string unitKey: ""
+    readonly property string ownSubtitle: VideoPrefs.ownSubtitles[unitKey] || ""
+    Loader {
+        id: subtitleDialog
+        active: false
+        sourceComponent: FileDialog {
+            fileMode: FileDialog.OpenFile
+            // Android knows subtitles by no type of their own.
+            nameFilters: App.platform === "android" ? [] : [qsTr("Subtitles (*.srt *.ass *.ssa *.vtt *.sub)"), qsTr("All files (*)")]
+            onAccepted: {
+                const file = root.player.subtitleFile(selectedFile)
+                if (!file || !/\.(srt|ass|ssa|vtt|sub|txt)$/i.test(file)) { Router.toast(qsTr("That is not a subtitle file."), "error"); return }
+                VideoPrefs.ownSubtitles = Object.assign({}, VideoPrefs.ownSubtitles, { [root.unitKey]: file })
+            }
+        }
+        onLoaded: item.open()
+    }
+    function chooseSubtitles() {
+        if (subtitleDialog.item) subtitleDialog.item.open()
+        else subtitleDialog.active = true
+    }
+    onUrlChanged: { subtitleOffset = 0; audioOffset = 0; lastSubtitle = 0; hands.resetZoom() }
+    onPlayerChanged: { subtitleOffset = 0; audioOffset = 0 }
+    // The second subtitles go for every title: whoever learns a language
+    // wants them each time.
+    function selectSecond(track) {
+        player.setTrack("second", track ? track.id : 0)
+        App.setSetting("subtitleSecond", track ? track.lang || track.title || "" : "")
+    }
     function selectLanguage(type, track) {
         if (type === "sub" && subtitleOffset) setOffset(0)
         player.setTrack(type, track ? track.id : 0)
@@ -157,15 +190,17 @@ Item {
     property bool canLock: false
     property bool controlsLocked: false
     signal lockRequested()
-    onControlsLockedChanged: if (controlsLocked) {
-        clickDelay.stop()
-        touch.resetGesture()
-    }
+    onControlsLockedChanged: if (controlsLocked) hands.resetGesture()
     property real subtitleLift: 0
+    // What the page shows over the top of the video now, in pixels: the
+    // second subtitles start under it.
+    property real topLift: 0
     // The same server's other videos ([{id, label, height, current}]),
     // offered beside the stream's own variants under Quality.
     property var alternatives: []
     readonly property bool phone: App.mobile
+    // Someone else says that it is loading.
+    property bool quiet: false
     readonly property var player: pip.visible ? pipMpv : mpv
     // Playing now (WatchPage keeps the screen on meanwhile).
     readonly property bool playing: player.loaded && !player.paused && !player.ended
@@ -175,10 +210,28 @@ Item {
     // Full screen now (WatchPage: phones in landscape, desktops' window).
     property bool fullScreen: false
     property bool hasNext: false
-    readonly property bool controlsShown: !controlsLocked && (chromeShown || player.paused || player.buffering || seekBar.pressed || panelOpen)
+    // Only the picture (Android's small window over other apps).
+    property bool bare: false
+    readonly property bool controlsShown: !controlsLocked && !bare && (chromeShown || (player.buffering && !player.loaded) || seekBar.pressed || panelOpen)
+    // Openings, endings and recaps (WatchPage's skips) and the file's own
+    // chapters ([{title, start}]), marked on the seek bar.
+    property var segments: []
+    readonly property var chapters: player.chapters
+    function lastWhere(list, test) {
+        for (let i = list.length - 1; i >= 0; i--) if (test(list[i])) return i
+        return -1
+    }
+    function chapterIndex(seconds) { return lastWhere(chapters, c => c.start <= seconds + 0.01) }
+    function chapterAt(seconds) {
+        const at = chapters.length > 1 ? chapterIndex(seconds) : -1
+        return at >= 0 ? chapters[at].title : ""
+    }
 
     signal time(real seconds, real total, string status)
     signal interacted()
+    // A gesture or a key that shows what it does itself: the controls stay
+    // as they are.
+    signal stirred()
     signal manuallySeeking()
     signal key(var press)
     signal unsupported()
@@ -186,6 +239,8 @@ Item {
     signal fullScreenRequested()
     signal alternativePicked(string id)
     signal settingsRequested()
+    // The settings panel, at one of its sections.
+    signal panelRequested(string section)
     signal previousRequested()
     signal nextRequested()
     // A tap on the picture (phones): WatchPage shows or hides its chrome.
@@ -206,8 +261,72 @@ Item {
     function changeVolume(delta) {
         const v = Math.max(0, Math.min(130, Math.round(player.volume + delta)))
         player.volume = v
-        App.setSetting("playerVolume", v)
-        interacted()
+        if (v > 0) player.muted = false
+        volumeSave.restart()
+        hands.say(qsTr("Volume %1%").arg(v))
+        stirred()
+    }
+    Timer { id: volumeSave; interval: 500; onTriggered: App.setSetting("playerVolume", Math.round(root.player.volume)) }
+    readonly property var speeds: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4]
+    function speedName(v) { return Math.abs(v - 1) < 0.01 ? qsTr("Normal") : v + "×" }
+    function pickSpeed(v) {
+        player.speed = v
+        App.setSetting("playerSpeed", v)
+        rememberForTitle("speed", v)
+    }
+    function changeSpeed(by) {
+        const at = by > 0 ? speeds.findIndex(v => v > player.speed + 0.01) : lastWhere(speeds, v => v < player.speed - 0.01)
+        if (at < 0) return
+        pickSpeed(speeds[at])
+        hands.say(speeds[at] + "×")
+        stirred()
+    }
+    // Subtitles off, and the same ones on again.
+    property int lastSubtitle: 0
+    function toggleSubtitles() {
+        const subs = player.tracks.filter(t => t.type === "sub"), now = subs.find(t => t.selected)
+        if (!subs.length) return
+        if (now) lastSubtitle = now.id
+        const next = now ? null : subs.find(t => t.id === lastSubtitle) || subs[0]
+        player.setTrack("sub", next ? next.id : 0)
+        hands.say(next ? next.title || App.languageName(next.lang || "") || qsTr("Subtitles") : qsTr("Subtitles off"))
+        stirred()
+    }
+    property int audioOffset: 0
+    function setAudioOffset(ms) {
+        audioOffset = Math.max(-5000, Math.min(5000, ms))
+        player.setAudioDelay(audioOffset)
+    }
+    // The picture on screen, as a file of the viewer's.
+    function savePicture() {
+        if (!player.loaded) return
+        player.grabToImage((shot) => {
+            pictureSave.shot = shot
+            pictureSave.active = true
+            pictureSave.item.ask()
+        })
+    }
+    Loader {
+        id: pictureSave
+        property var shot: null
+        active: false
+        sourceComponent: FileDialog {
+            fileMode: FileDialog.SaveFile
+            nameFilters: [qsTr("Picture (*.%1)").arg("png")]
+            defaultSuffix: "png"
+            currentFolder: App.mobile ? "" : StandardPaths.writableLocation(StandardPaths.PicturesLocation)
+            function ask() {
+                const name = "SCANCORE " + root.formatTime(root.player.position).replace(/:/g, ".") + ".png"
+                const folder = String(currentFolder || "")
+                selectedFile = folder ? folder + "/" + encodeURIComponent(name) : name
+                open()
+            }
+            onAccepted: {
+                const ok = App.savePicture(pictureSave.shot.image, selectedFile)
+                Router.toast(ok ? qsTr("Picture saved") : qsTr("The picture could not be saved"), ok ? "success" : "error")
+                pictureSave.shot = null
+            }
+        }
     }
 
     // Quality, Audio, Subtitles, Speed and Fit for the settings panel
@@ -227,40 +346,59 @@ Item {
         }
         const audio = player.tracks.filter(t => t.type === "audio")
         if (audio.length > 0) {
-            const name = (t) => t.title || t.lang || qsTr("Track ") + t.id
+            const name = (t) => t.title || App.languageName(t.lang || "") || qsTr("Track ") + t.id
             const now = audio.find(t => t.selected)
             out.push({ key: "audio", icon: "languages", label: qsTr("Audio"), value: now ? name(now) : "",
                        choices: [{ label: qsTr("Off"), selected: !now, pick: () => root.selectLanguage("audio", null) }]
                            .concat(audio.map(t => ({ label: name(t), selected: t.selected, pick: () => root.selectLanguage("audio", t) }))) })
+            const even = App.settings.playerEvenVolume === true
+            out.push({ key: "evenVolume", under: "audio", look: "switch", icon: "volume-2", label: qsTr("Even volume"), value: even ? qsTr("On") : qsTr("Off"),
+                       choices: [false, true].map(on => ({ label: on ? qsTr("On") : qsTr("Off"), detail: on ? qsTr("Quiet voices louder") : "", selected: on === even,
+                                                          pick: () => App.setSetting("playerEvenVolume", on) })) })
+            out.push({ key: "audioTiming", under: "audio", look: "chips", icon: "clock", label: qsTr("Audio timing"), value: root.audioOffset + " ms", keep: true,
+                       choices: root.steps(root.audioOffset, [-250, -50, 0, 50, 250], root.setAudioOffset) })
         }
         const subs = player.tracks.filter(t => t.type === "sub")
+        const fromFile = App.tv ? [] : [{ label: qsTr("Open a file…"), pick: () => root.chooseSubtitles() }]
+        if (!subs.length && fromFile.length)
+            out.push({ key: "subtitles", icon: "captions", label: qsTr("Subtitles"), value: qsTr("None"), choices: fromFile })
         if (subs.length > 0) {
-            const name = (t) => t.title || t.lang || qsTr("Track ") + t.id
+            const name = (t) => t.title || App.languageName(t.lang || "") || qsTr("Track ") + t.id
             const now = subs.find(t => t.selected)
             out.push({ key: "subtitles", icon: "captions", label: qsTr("Subtitles"), value: now ? name(now) : qsTr("Off"),
                        choices: [{ label: qsTr("Off"), selected: !now, pick: () => root.selectLanguage("sub", null) }]
                            .concat(subs.map(t => ({ label: name(t), selected: t.selected,
-                                                    pick: () => root.selectLanguage("sub", t) }))) })
-            if (now) out.push({ key: "subtitleTiming", icon: "captions", label: qsTr("Subtitle timing"),
-                value: subtitleOffset + " ms", choices: (now.external ? [{ label: root.syncTask && root.syncTask.loading ? qsTr("Listening…") : qsTr("Match the speech"),
-                                                                           pick: () => root.syncToSpeech() }] : [])
-                    .concat([-500, -100, 0, 100, 500].map(delta => ({
-                    label: !delta ? qsTr("Reset") : delta < 0 ? qsTr("%1 ms earlier").arg(-delta) : qsTr("%1 ms later").arg(delta),
-                    pick: () => { if (!delta) root.player.setSubtitleSpeed(1); root.setOffset(delta ? root.subtitleOffset + delta : 0) }
-                }))) })
+                                                    pick: () => root.selectLanguage("sub", t) }))).concat(fromFile) })
+            const second = subs.find(t => t.second)
+            if (now && subs.length > 1)
+                out.push({ key: "secondSubtitles", under: "subtitles", icon: "languages", label: qsTr("Second subtitles"), value: second ? name(second) : qsTr("Off"),
+                           choices: [{ label: qsTr("Off"), selected: !second, pick: () => root.selectSecond(null) }]
+                               .concat(subs.filter(t => !t.selected).map(t => ({ label: name(t), selected: t.second === true, pick: () => root.selectSecond(t) }))) })
+            if (now) {
+                out.push({ key: "subtitleTiming", under: "subtitles", look: "chips", icon: "clock", label: qsTr("Subtitle timing"), value: subtitleOffset + " ms", keep: true,
+                           choices: root.steps(root.subtitleOffset, [-500, -100, 0, 100, 500], (ms) => { if (!ms) root.player.setSubtitleSpeed(1); root.setOffset(ms) })
+                               .concat(now.external ? [{ label: root.syncTask && root.syncTask.loading ? qsTr("Listening…") : qsTr("Match the speech"),
+                                                         closes: true, pick: () => root.syncToSpeech() }] : []) })
+                const size = Number(App.settings.subtitleScale) || 1
+                out.push({ key: "subtitleSize", under: "subtitles", look: "chips", icon: "type", label: qsTr("Subtitle size"), value: Math.round(size * 100) + "%", keep: true,
+                           choices: [0.8, 1, 1.25, 1.5, 2].map(v => ({ label: Math.round(v * 100) + "%", selected: Math.abs(size - v) < 0.01,
+                                                                      pick: () => App.setSetting("subtitleScale", v) })) })
+                const raise = root.subtitleRaise
+                out.push({ key: "subtitleHeight", under: "subtitles", look: "chips", icon: "move-vertical", label: qsTr("Subtitle height"), value: raise ? "+" + raise + "%" : qsTr("Normal"), keep: true,
+                           choices: [0, 5, 10, 15, 20].map(v => ({ label: v ? "+" + v + "%" : qsTr("Normal"), selected: raise === v,
+                                                                  pick: () => App.setSetting("subtitleRaise", v) })) })
+            }
         }
-        const speeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
-        const speedName = (v) => Math.abs(v - 1) < 0.01 ? qsTr("Normal") : v + "×"
-        out.push({ key: "speed", icon: "gauge", label: qsTr("Speed"), value: speedName(player.speed),
-                   choices: speeds.map(v => ({ label: speedName(v), selected: Math.abs(player.speed - v) < 0.01,
-                                               pick: () => { player.speed = v; App.setSetting("playerSpeed", v); root.rememberForTitle("speed", v) } })) })
+        out.push({ key: "speed", look: "chips", icon: "gauge", label: qsTr("Speed"), value: speedName(player.speed),
+                   choices: speeds.map(v => ({ label: v + "×", selected: Math.abs(player.speed - v) < 0.01, pick: () => root.pickSpeed(v) })) })
         const fits = [{ value: "fit", label: qsTr("Fit"), detail: qsTr("The whole picture") },
                       { value: "crop", label: qsTr("Crop to fill"), detail: qsTr("No black bars") },
                       { value: "stretch", label: qsTr("Stretch"), detail: qsTr("Fills the screen, out of shape") },
                       { value: "original", label: qsTr("Original size"), detail: qsTr("Its own pixels") }]
         const fit = App.settings.playerFit || "fit"
         out.push({ key: "fit", icon: "crop", label: qsTr("Fit"), value: (fits.find(f => f.value === fit) || fits[0]).label,
-                   choices: fits.map(f => ({ label: f.label, detail: f.detail, selected: f.value === fit, pick: () => App.setSetting("playerFit", f.value) })) })
+                   choices: fits.map(f => ({ label: f.label, detail: f.detail, selected: f.value === fit && hands.zoom === 1,
+                                               pick: () => { hands.resetZoom(); App.setSetting("playerFit", f.value) } })) })
         // Anime4K, to compare while watching (also in Settings → Anime).
         const sharpens = [{ value: "off", label: qsTr("Off") },
                           { value: "fast", label: qsTr("Fast"), detail: root.phone ? "" : qsTr("Most graphics cards") }]
@@ -268,8 +406,21 @@ Item {
         const sharpen = root.phone && App.settings.animeSharpen === "hq" ? "fast" : App.settings.animeSharpen || "off"
         out.push({ key: "sharpen", icon: "sparkles", label: qsTr("Sharpen (Anime4K)"), value: (sharpens.find(s => s.value === sharpen) || sharpens[0]).label,
                    choices: sharpens.map(s => ({ label: s.label, detail: s.detail || "", selected: s.value === sharpen, pick: () => App.setSetting("animeSharpen", s.value) })) })
+        if (chapters.length > 1) {
+            const at = chapterIndex(player.position)
+            out.push({ key: "chapters", icon: "bookmark", label: qsTr("Chapters"), value: at >= 0 ? chapters[at].title : "",
+                       choices: chapters.map((c, i) => ({ label: c.title, detail: root.formatTime(c.start), selected: i === at,
+                                                          pick: () => { root.manuallySeeking(); player.seek(c.start) } })) })
+        }
         return out
     }
+    // A timing's choices: so much earlier or later than now, or none.
+    function steps(now, by, set) {
+        return by.map(delta => ({ label: !delta ? qsTr("Reset") : (delta < 0 ? "−" : "+") + Math.abs(delta), selected: false,
+                                  pick: () => set(delta ? now + delta : 0) }))
+    }
+    // How far above their usual place, in % of the height.
+    readonly property int subtitleRaise: Math.max(0, Math.min(40, Number(App.settings.subtitleRaise) || 0))
 
     function keyHint(action) {
         const keys = Keymap.labels(action)
@@ -294,16 +445,23 @@ Item {
         subtitles: root.video.subtitles || []
         look: ({ subtitleScale: Number(App.settings.subtitleScale) || 1, subtitleOutline: Number(App.settings.subtitleOutline),
                  subtitleColor: App.settings.subtitleColor || "#ffffff", subtitleBox: App.settings.subtitleBox === true,
-                 sharpen: App.settings.animeSharpen || "off", fit: App.settings.playerFit || "fit" })
+                 sharpen: App.settings.animeSharpen || "off", fit: App.settings.playerFit || "fit",
+                 evenVolume: App.settings.playerEvenVolume === true, passthrough: App.tv && App.settings.tvPassthrough === true,
+                 matchScreen: App.tv && App.settings.tvMatchRefresh === true })
         audio: root.video.audio || []
         startAt: root.returnPending ? root.returnPosition : root.startAt
         // Settings → Anime: the variant and audio language to start with.
         preferredHeight: VideoPrefs.height
         audioLanguages: root.trackPrefs.audioLanguage || VideoPrefs.audioLanguages
         subtitleChoice: root.trackPrefs.subtitleLanguage || App.settings.subtitleChoice || ""
+        ownSubtitle: root.ownSubtitle
+        secondSubtitle: App.settings.subtitleSecond || ""
+        secondPosition: root.topLift > 0 ? Math.round((root.topLift + 6) / Math.max(1, root.height) * 100) : 0
         // Above the controls while they show.
-        subtitlePosition: !root.ownControls ? (root.subtitleLift > 0 ? Math.round(100 - root.subtitleLift / Math.max(1, root.height) * 100) : 100)
-            : root.controlsShown && bar.visible ? Math.round(100 - (bar.height + 6) / Math.max(1, root.height) * 100) : 100
+        subtitlePosition: {
+            const covered = !root.ownControls ? root.subtitleLift : root.coverHeight ? root.coverHeight + 4 : 0
+            return Math.min(100 - root.subtitleRaise, covered > 0 ? Math.round(100 - covered / Math.max(1, root.height) * 100) : 100)
+        }
         Component.onCompleted: {
             volume = Number(App.settings.playerVolume ?? 100)
             speed = Number(App.settings.playerSpeed || 1)
@@ -320,231 +478,128 @@ Item {
         onErrorChanged: if (error) root.failed(error)
     }
 
-    // Desktop: a click pauses, a double click goes full screen. Phones: the
-    // gestures above. The first tap on hidden controls only shows them.
-    MouseArea {
-        id: touch
-        objectName: "playerGestures"
-        enabled: !root.controlsLocked && root.ownControls
-        readonly property bool holdSeek: swipes && App.settings.playerHoldSeek === true
-        property real seekStart: 0
-        function resetGesture() {
-            holdTimer.stop()
-            if (gesture === "hold") player.speed = speedBefore
-            gesture = ""
-        }
+    // ------------------------------------------------------------ controls
+    // All of them come and go as one: the dark behind them, the middle, the
+    // foot, and the page's top (WatchPage's PlayerTop).
+    property real chrome: controlsShown ? 1 : 0
+    Behavior on chrome { NumberAnimation { duration: root.controlsShown ? Motion.normal : Motion.slow; easing.type: Easing.OutCubic } }
+    // (Nothing to play yet, or its source has none: no dead buttons.)
+    readonly property bool usable: player.available && ownControls && !controlsLocked && !bare && (url.length > 0 || player.loaded)
+    // A pointer rests on them.
+    readonly property bool hovered: footHover.hovered
+    // A phone held upright, one on its side, or a computer.
+    readonly property bool small: phone && !fullScreen
+    readonly property bool wide: phone && fullScreen
+    readonly property int coverHeight: usable && controlsShown ? foot.height : 0
+
+    Rectangle {
         anchors.fill: parent
-        anchors.bottomMargin: bar.visible ? bar.height : 0
-        acceptedButtons: Qt.LeftButton
-        // What a press turned into: "" (still a tap), "seek", "brightness",
-        // "volume" or "hold" (2× while held).
-        property string gesture: ""
-        property point start
-        property real startLevel: 0
-        property real level: 0
-        property real seekTo: 0
-        property real speedBefore: 1
-        readonly property bool swipes: root.phone && App.settings.playerSwipes !== false
-        Timer { id: clickDelay; interval: 240; property real x: 0; onTriggered: root.phone ? root.tapped() : root.togglePause() }
-        Timer {
-            id: holdTimer
-            interval: 450
-            onTriggered: {
-                if (!root.phone || !touch.enabled || !touch.pressed || touch.gesture !== "" || !player.loaded) return
-                if (App.settings.playerHoldSpeed === false || player.paused) {
-                    if (touch.holdSeek) touch.gesture = "ready"
-                    return
-                }
-                touch.gesture = "hold"
-                touch.speedBefore = player.speed
-                player.speed = 2
-                clickDelay.stop()
-            }
-        }
-        onPressed: (mouse) => {
-            resetGesture()
-            start = Qt.point(mouse.x, mouse.y)
-            holdTimer.restart()
-        }
-        onPositionChanged: (mouse) => {
-            const dx = mouse.x - start.x, dy = mouse.y - start.y
-            const held = gesture === "hold" || gesture === "ready"
-            if ((gesture === "" || (held && holdSeek && Math.abs(dx) > Math.abs(dy))) &&
-                    swipes && Math.max(Math.abs(dx), Math.abs(dy)) > 18) {
-                holdTimer.stop()
-                if (Math.abs(dx) > Math.abs(dy)) {
-                    if (gesture === "hold") player.speed = speedBefore
-                    gesture = player.duration > 0 && (!holdSeek || held) ? "seek" : "ignore"
-                    seekStart = player.position
-                } else if (start.x < width / 2 && App.screenBrightness() >= 0) {
-                    gesture = "brightness"
-                    startLevel = App.screenBrightness()
-                } else {
-                    gesture = "volume"
-                    startLevel = App.mediaVolume()
-                }
-            }
-            if (gesture === "seek") {
-                // The width of the screen is a minute and a half.
-                seekTo = Math.max(0, Math.min(player.duration, seekStart + dx / width * 90))
-            } else if (gesture === "brightness" || gesture === "volume") {
-                level = Math.max(0, Math.min(1, startLevel - dy / (height * 0.8)))
-                if (gesture === "brightness") App.setScreenBrightness(level)
-                else App.setMediaVolume(level)
-            }
-        }
-        onReleased: {
-            holdTimer.stop()
-            if (gesture === "seek") { root.manuallySeeking(); player.seek(seekTo) }
-            if (gesture === "hold") player.speed = speedBefore
-            if (gesture !== "") root.interacted()
-        }
-        onCanceled: resetGesture()
-        onClicked: (mouse) => {
-            if (gesture !== "") { gesture = ""; return }
-            clickDelay.x = mouse.x
-            clickDelay.restart()
-        }
-        onDoubleClicked: (mouse) => {
-            clickDelay.stop()
-            if (gesture !== "") { gesture = ""; return }
-            if (!root.phone) { root.fullScreenRequested(); return }
-            const third = width / 3
-            if (mouse.x > third && mouse.x < 2 * third) root.togglePause()
-            else if (App.settings.playerDoubleTapSeek !== false) root.seekBy(mouse.x < third ? -10 : 10)
-            else root.togglePause()
-        }
+        visible: root.phone && root.usable && opacity > 0.01
+        color: "black"
+        opacity: root.chrome * 0.42
+    }
+    PlayerShade {
+        anchors.bottom: parent.bottom
+        width: parent.width
+        height: Math.min(parent.height, foot.height * (root.small ? 1.6 : 2.1))
+        visible: root.usable && root.chrome > 0.01
+        opacity: root.chrome
+        depth: root.phone ? 0.7 : 0.84
     }
 
-    // What a gesture does, while it does it.
-    Rectangle {
-        anchors.centerIn: parent
-        visible: touch.gesture === "seek"
-        width: seekText.implicitWidth + 32
-        height: 52
-        radius: 26
-        color: Qt.rgba(0, 0, 0, 0.6)
-        Text {
-            id: seekText
-            anchors.centerIn: parent
-            readonly property real delta: touch.seekTo - player.position
-            text: (delta < 0 ? "−" : "+") + root.formatTime(Math.abs(delta)) + "   " + root.formatTime(touch.seekTo) + " / " + root.formatTime(player.duration)
-            color: "white"
-            font.family: Theme.fontSans
-            font.pixelSize: Theme.textMd
-            font.weight: Font.DemiBold
-            font.features: { "tnum": 1 }
-        }
-    }
-    Rectangle {
-        anchors.verticalCenter: parent.verticalCenter
-        x: touch.gesture === "brightness" ? 32 : parent.width - width - 32
-        visible: touch.gesture === "brightness" || touch.gesture === "volume"
-        width: 44
-        height: Math.min(200, parent.height * 0.6)
-        radius: 22
-        color: Qt.rgba(0, 0, 0, 0.6)
-        Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: levelIcon.top
-            anchors.bottomMargin: 10
-            width: 4
-            height: parent.height - 60
-            radius: 2
-            color: Qt.rgba(1, 1, 1, 0.25)
-            Rectangle {
-                anchors.bottom: parent.bottom
-                width: parent.width
-                height: parent.height * touch.level
-                radius: 2
-                color: "white"
-            }
-        }
-        Icon {
-            id: levelIcon
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 12
-            name: touch.gesture === "brightness" ? "sun" : touch.level === 0 ? "volume-x" : "volume-2"
-            size: 18
-            color: "white"
-        }
-    }
-    Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: 24
-        visible: touch.gesture === "hold"
-        width: holdText.implicitWidth + 28
-        height: 36
-        radius: 18
-        color: Qt.rgba(0, 0, 0, 0.6)
-        Text {
-            id: holdText
-            anchors.centerIn: parent
-            text: qsTr("2× speed")
-            color: "white"
-            font.family: Theme.fontSans
-            font.pixelSize: Theme.textSm
-            font.weight: Font.DemiBold
-        }
+    // Taps, swipes, pinches and the mouse on the picture.
+    PlayerGestures {
+        id: hands
+        np: root
+        anchors.fill: parent
+        anchors.bottomMargin: root.coverHeight
+        enabled: !root.controlsLocked && root.ownControls && !root.bare
     }
 
     Spinner {
         anchors.centerIn: parent
-        visible: player.buffering && !player.error
+        visible: player.buffering && !player.error && !root.quiet && !middle.shown
         size: 34
-        color: "#e4e4e7"
+        color: PlayerLook.text
     }
 
-    // Keep the controls clear of the timeline on a short portrait video.
+    // Phones: all that moves the video, where the thumbs are.
     Row {
-        id: centerControls
+        id: middle
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.max(0, Math.min((root.height - height) / 2, bar.y - height - 4))
-        spacing: 18
-        visible: root.phone && root.controlsShown && root.ownControls && !root.panelOpen &&
-                 player.loaded && !player.buffering && !player.error && !touch.pressed && bar.y >= height
-        IconButton {
+        // Clear of the foot on a short picture.
+        y: Math.round(Math.max(0, Math.min((root.height - height) / 2, foot.y - height)))
+        spacing: root.wide ? 30 : 12
+        readonly property bool fits: root.phone && foot.y >= height
+        readonly property bool shown: fits && root.controlsShown && root.usable && !root.panelOpen && player.loaded && !player.error && !hands.busy
+        visible: root.usable && opacity > 0.01
+        enabled: shown
+        opacity: shown ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Motion.normal } }
+        PlayerButton {
+            anchors.verticalCenter: parent.verticalCenter
+            opacity: root.hasPrev || root.hasNext ? (enabled ? 1 : 0.35) : 0
+            enabled: root.hasPrev
+            diameter: root.wide ? 50 : 42
+            iconSize: root.wide ? 26 : 22
+            iconName: "skip-back-filled"
+            tip: qsTr("Previous episode")
+            onClicked: root.previousRequested()
+        }
+        TenSeconds {
             objectName: "playerBack10"
             anchors.verticalCenter: parent.verticalCenter
-            iconName: "rotate-ccw"
-            iconColor: "white"
-            diameter: 46
-            tip: qsTr("Back 10 seconds")
-            background: Rectangle { radius: 23; color: "#78000000" }
-            onClicked: root.seekBy(-10)
+            diameter: root.wide ? 60 : 48
+            iconSize: root.wide ? 36 : 29
         }
-        IconButton {
+        PlayerPlay {
             objectName: "playerPause"
-            iconName: player.paused || player.ended ? "play" : "pause"
-            iconColor: "white"
-            diameter: 58
-            iconSize: 28
-            tip: player.paused || player.ended ? qsTr("Play") : qsTr("Pause")
-            background: Rectangle { radius: 29; color: "#88000000" }
+            anchors.verticalCenter: parent.verticalCenter
+            diameter: root.wide ? 80 : 64
+            iconSize: root.wide ? 48 : 38
+            playing: !player.paused && !player.ended
+            waiting: player.buffering
             onClicked: player.ended ? player.seek(0) : root.togglePause()
         }
-        IconButton {
+        TenSeconds {
             objectName: "playerForward10"
             anchors.verticalCenter: parent.verticalCenter
-            iconName: "rotate-cw"
-            iconColor: "white"
-            diameter: 46
-            tip: qsTr("Forward 10 seconds")
-            background: Rectangle { radius: 23; color: "#78000000" }
-            onClicked: root.seekBy(10)
+            ahead: true
+            diameter: root.wide ? 60 : 48
+            iconSize: root.wide ? 36 : 29
+        }
+        PlayerButton {
+            anchors.verticalCenter: parent.verticalCenter
+            opacity: root.hasPrev || root.hasNext ? (enabled ? 1 : 0.35) : 0
+            enabled: root.hasNext
+            diameter: root.wide ? 50 : 42
+            iconSize: root.wide ? 26 : 22
+            iconName: "skip-forward-filled"
+            tip: qsTr("Next episode")
+            onClicked: root.nextRequested()
         }
     }
-
-    IconButton {
-        anchors.centerIn: parent
-        visible: !centerControls.visible && !root.controlsLocked && player.paused && !player.buffering && player.loaded && !player.ended
-        diameter: 64
-        iconSize: 30
-        iconName: "play"
-        iconColor: "white"
-        background: Rectangle { radius: 32; color: Qt.rgba(0, 0, 0, 0.55) }
-        onClicked: root.togglePause()
+    // Ten seconds back or ahead: the arrow turns the way it goes.
+    component TenSeconds: PlayerButton {
+        id: ten
+        property bool ahead: false
+        iconName: ahead ? "rotate-cw" : "rotate-ccw"
+        tip: (ahead ? qsTr("Forward 10 seconds") : qsTr("Back 10 seconds")) + (root.phone ? "" : root.keyHint(ahead ? "player.forward" : "player.backward"))
+        onClicked: { spin.restart(); root.seekBy(ahead ? 10 : -10) }
+        Text {
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: ten.iconSize > 24 ? 1 : 0.5
+            text: "10"
+            color: PlayerLook.text
+            font.family: Theme.fontSans
+            font.pixelSize: Math.round(ten.iconSize * 0.34)
+            font.weight: Font.Bold
+        }
+        SequentialAnimation {
+            id: spin
+            NumberAnimation { target: ten.contentItem; property: "rotation"; to: ten.ahead ? 50 : -50; duration: Motion.fast; easing.type: Easing.OutCubic }
+            NumberAnimation { target: ten.contentItem; property: "rotation"; to: 0; duration: Motion.slow; easing.type: Easing.OutBack }
+        }
     }
 
     Column {
@@ -569,64 +624,128 @@ Item {
         }
     }
 
-    // ------------------------------------------------------------ controls
-    Rectangle {
-        id: bar
+    // ---------------------------------------------------------------- the foot
+    // The time and the seek bar, and under them the buttons. On a phone held
+    // upright the seek bar is the picture's own lower edge.
+    Item {
+        id: foot
+        readonly property int pad: root.wide ? 26 : root.small ? 8 : 18
+        readonly property int button: root.wide ? 44 : 38
+        readonly property int glyph: root.wide ? 22 : 20
         anchors.bottom: parent.bottom
         width: parent.width
-        height: root.phone ? 64 : 76
-        // A phone on its side: clear of the screen's rounded corners, the same both sides.
-        readonly property real edge: root.phone && root.fullScreen ? 20 : 0
-        visible: !root.controlsLocked && opacity > 0.01 && player.available && root.ownControls
-        opacity: root.controlsShown ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Motion.slow } }
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: "transparent" }
-            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.85) }
-        }
-        HoverHandler { id: barHover }
+        height: root.small ? 52 : root.wide ? 88 : 84
+        visible: root.usable && root.chrome > 0.01
+        enabled: root.controlsShown
+        opacity: root.chrome
+        transform: Translate { y: root.small ? 0 : (1 - root.chrome) * 10 }
+        HoverHandler { id: footHover }
 
-        // Seek bar with what is downloaded already.
+        // As wide as the longest time, so nothing moves as it counts.
+        TextMetrics {
+            id: longest
+            font: clockAt.font
+            text: root.formatTime(player.duration).replace(/\d/g, "0")
+        }
+        component Clock: Text {
+            color: PlayerLook.text
+            font.family: Theme.fontSans
+            font.pixelSize: Theme.textSm
+            font.weight: Font.Medium
+            font.features: { "tnum": 1 }
+        }
+        readonly property real at: seekBar.pressed ? seekBar.value : player.position
+        readonly property string rest: App.settings.playerTimeLeft === true ? "−" + root.formatTime(player.duration - at) : root.formatTime(player.duration)
+        // Tapped: what is left instead of the whole, and back.
+        function turnClock() { App.setSetting("playerTimeLeft", App.settings.playerTimeLeft !== true); root.interacted() }
+        Clock {
+            id: clockAt
+            visible: !root.small
+            x: foot.pad
+            width: Math.ceil(longest.advanceWidth) + 2
+            anchors.verticalCenter: seekBar.verticalCenter
+            text: root.formatTime(foot.at)
+        }
+        Clock {
+            id: clockEnd
+            visible: !root.small
+            anchors.right: parent.right
+            anchors.rightMargin: foot.pad
+            anchors.verticalCenter: seekBar.verticalCenter
+            width: Math.ceil(longest.advanceWidth) + (App.settings.playerTimeLeft === true ? 10 : 2)
+            horizontalAlignment: Text.AlignRight
+            color: PlayerLook.dim
+            text: foot.rest
+            TapHandler { onTapped: foot.turnClock() }
+        }
+
         Slider {
             id: seekBar
-            x: 12 + bar.edge
-            width: parent.width - 24 - 2 * bar.edge
-            y: root.phone ? 6 : 12
-            height: 22
+            x: root.small ? 0 : clockAt.x + clockAt.width + 6
+            width: root.small ? parent.width : clockEnd.x - 6 - x
+            leftPadding: root.small ? 0 : 8
+            rightPadding: leftPadding
+            // A finger's height, with the line in its middle.
+            height: root.phone ? 40 : 26
+            y: root.small ? parent.height - height / 2 - 2 : root.wide ? 0 : 6
             from: 0
             to: Math.max(1, player.duration)
             hoverEnabled: true
             // Follows the video unless it is being dragged.
             Binding on value { when: !seekBar.pressed; value: player.position }
             onPressedChanged: if (!pressed && !root.controlsLocked) { root.manuallySeeking(); player.seek(value) }
+            readonly property bool big: pressed || (hovered && !root.phone)
             background: Rectangle {
                 x: seekBar.leftPadding
                 y: seekBar.topPadding + seekBar.availableHeight / 2 - height / 2
                 width: seekBar.availableWidth
-                height: seekBar.hovered || seekBar.pressed ? 6 : 4
-                radius: height / 2
-                color: Qt.rgba(1, 1, 1, 0.18)
+                height: seekBar.big ? 7 : 4
+                radius: root.small ? 0 : height / 2
+                color: Qt.rgba(1, 1, 1, 0.22)
+                Behavior on height { NumberAnimation { duration: Motion.fast } }
                 Rectangle {
                     width: Math.min(1, (player.position + player.buffered) / Math.max(1, player.duration)) * parent.width
                     height: parent.height
-                    radius: height / 2
-                    color: Qt.rgba(1, 1, 1, 0.28)
+                    radius: parent.radius
+                    color: Qt.rgba(1, 1, 1, 0.24)
+                }
+                // Openings, endings and recaps.
+                Repeater {
+                    model: player.duration > 0 ? root.segments : []
+                    Rectangle {
+                        required property var modelData
+                        x: modelData.start / player.duration * parent.width
+                        width: Math.max(2, (modelData.end - modelData.start) / player.duration * parent.width)
+                        height: parent.height
+                        color: Qt.rgba(1, 1, 1, 0.4)
+                    }
                 }
                 Rectangle {
                     width: seekBar.visualPosition * parent.width
                     height: parent.height
-                    radius: height / 2
-                    color: Theme.accent
+                    radius: parent.radius
+                    color: PlayerLook.accent
+                }
+                // Where one part ends and the next begins.
+                Repeater {
+                    model: player.duration > 0 ? root.partStarts : []
+                    Rectangle {
+                        required property real modelData
+                        x: Math.round(modelData / player.duration * parent.width) - 1
+                        width: 2
+                        height: parent.height
+                        color: "#0b0b0c"
+                    }
                 }
             }
             handle: Rectangle {
                 x: seekBar.leftPadding + seekBar.visualPosition * (seekBar.availableWidth - width)
                 y: seekBar.topPadding + seekBar.availableHeight / 2 - height / 2
-                width: seekBar.pressed || seekBar.hovered ? 14 : 0
+                width: seekBar.pressed ? (root.phone ? 20 : 16) : root.phone ? 13 : seekBar.hovered ? 14 : 0
                 height: width
                 radius: width / 2
-                color: "white"
-                Behavior on width { NumberAnimation { duration: Motion.fast } }
+                color: PlayerLook.accent
+                Behavior on width { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
             }
             // Ask only when seeking. Older hosts and sources without tiles
             // keep the timestamp, as does any failed or invalid image.
@@ -677,15 +796,15 @@ Item {
                     if (manifest?.loading) manifest.cancel()
                     if (request?.loading) request.cancel()
                 }
-                x: Math.max(0, Math.min(seekBar.width - width, at * seekBar.width - width / 2))
-                y: -height - 4
-                width: still.visible ? 168 : hoverTime.implicitWidth + 12
-                height: still.visible ? 116 : 22
-                radius: 6
-                color: "#18181b"
+                x: Math.max(4, Math.min(seekBar.width - width - 4, at * seekBar.width - width / 2))
+                y: seekBar.height / 2 - (root.phone ? 24 : 16) - height
+                width: Math.max(still.visible ? 168 : 0, Math.min(220, Math.max(hoverTime.implicitWidth, hoverPart.implicitWidth) + 14))
+                height: (still.visible ? 116 : 22) + (hoverPart.visible ? 16 : 0)
+                radius: Math.min(10, PlayerLook.radius)
+                color: PlayerLook.ink
                 Image {
                     id: still
-                    x: 4
+                    x: (parent.width - width) / 2
                     y: 4
                     width: 160
                     height: 90
@@ -702,6 +821,19 @@ Item {
                     color: "white"
                     font.family: Theme.fontSans
                     font.pixelSize: Theme.textXs + 1
+                    font.features: { "tnum": 1 }
+                }
+                Text {
+                    id: hoverPart
+                    visible: text.length > 0
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: hoverTime.y - 16
+                    width: Math.min(implicitWidth, 206)
+                    elide: Text.ElideRight
+                    text: root.chapterAt(parent.at * player.duration)
+                    color: "#d4d4d8"
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textXs + 1
                 }
             }
             HoverHandler { id: hoverPoint }
@@ -709,123 +841,241 @@ Item {
 
         Row {
             id: transport
-            x: 8 + bar.edge
+            x: foot.pad - (root.small ? 0 : 9)
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: root.phone ? 4 : 8
+            anchors.bottomMargin: root.small ? 9 : root.wide ? 6 : 10
+            height: foot.button
             spacing: 2
-            IconButton {
-                visible: !centerControls.visible && !touch.pressed
-                iconName: player.paused || player.ended ? "play" : "pause"
-                iconColor: "white"
+            PlayerPlay {
+                visible: !middle.fits
+                diameter: foot.button
+                iconSize: 24
+                playing: !player.paused && !player.ended
+                waiting: root.phone && player.buffering
                 tip: (player.paused ? qsTr("Play") : qsTr("Pause")) + root.keyHint("player.pause")
                 onClicked: player.ended ? player.seek(0) : root.togglePause()
             }
-            IconButton {
-                iconName: "skip-back"
-                iconColor: "white"
+            TenSeconds { visible: !root.phone; diameter: foot.button; iconSize: 24 }
+            TenSeconds { visible: !root.phone; diameter: foot.button; iconSize: 24; ahead: true }
+            PlayerButton {
+                visible: !middle.fits && (root.hasPrev || root.hasNext)
+                diameter: foot.button
+                iconSize: 19
+                iconName: "skip-back-filled"
                 enabled: root.hasPrev
                 tip: qsTr("Previous episode") + root.keyHint("player.prev")
                 onClicked: root.previousRequested()
             }
-            IconButton {
-                iconName: "skip-forward"
-                iconColor: "white"
+            PlayerButton {
+                visible: !middle.fits && (root.hasPrev || root.hasNext)
+                diameter: foot.button
+                iconSize: 19
+                iconName: "skip-forward-filled"
                 enabled: root.hasNext
                 tip: qsTr("Next episode") + root.keyHint("player.next")
                 onClicked: root.nextRequested()
             }
-            IconButton {
+            PlayerButton {
                 objectName: "lockPlayer"
-                visible: root.canLock
+                visible: root.canLock && !root.small
+                diameter: foot.button
+                iconSize: foot.glyph
                 iconName: "lock-open"
-                iconColor: "white"
                 tip: qsTr("Lock controls")
                 onClicked: root.lockRequested()
             }
-            IconButton {
+            // The volume: its bar comes out beside it.
+            Row {
                 visible: !root.phone
-                iconName: player.muted || player.volume === 0 ? "volume-x" : "volume-2"
-                iconColor: "white"
-                tip: (player.muted ? qsTr("Unmute") : qsTr("Mute")) + root.keyHint("player.mute")
-                onClicked: player.muted = !player.muted
+                HoverHandler { id: volumeHover }
+                PlayerButton {
+                    diameter: foot.button
+                    iconSize: foot.glyph
+                    iconName: player.muted || player.volume === 0 ? "volume-x" : "volume-2"
+                    tip: (player.muted ? qsTr("Unmute") : qsTr("Mute")) + root.keyHint("player.mute")
+                    onClicked: player.muted = !player.muted
+                }
+                Slider {
+                    id: volumeBar
+                    readonly property bool out: volumeHover.hovered || pressed || visualFocus
+                    width: out ? 92 : 0
+                    height: foot.button
+                    opacity: out ? 1 : 0
+                    clip: true
+                    from: 0
+                    to: 100
+                    Behavior on width { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
+                    Behavior on opacity { NumberAnimation { duration: Motion.fast } }
+                    Binding on value { when: !volumeBar.pressed; value: player.muted ? 0 : Math.min(100, player.volume) }
+                    onMoved: {
+                        player.muted = false
+                        player.volume = value
+                    }
+                    onPressedChanged: if (!pressed) App.setSetting("playerVolume", Math.round(value))
+                    background: Rectangle {
+                        x: volumeBar.leftPadding
+                        y: volumeBar.topPadding + volumeBar.availableHeight / 2 - 2
+                        width: volumeBar.availableWidth
+                        height: 4
+                        radius: 2
+                        color: Qt.rgba(1, 1, 1, 0.22)
+                        Rectangle { width: volumeBar.visualPosition * parent.width; height: 4; radius: 2; color: PlayerLook.text }
+                    }
+                    handle: Rectangle {
+                        x: volumeBar.leftPadding + volumeBar.visualPosition * (volumeBar.availableWidth - width)
+                        y: volumeBar.topPadding + volumeBar.availableHeight / 2 - height / 2
+                        width: 12
+                        height: 12
+                        radius: 6
+                        color: PlayerLook.text
+                    }
+                }
             }
-            Slider {
-                id: volumeBar
-                visible: !root.phone
-                width: 90
-                height: 34
-                from: 0
-                to: 100
-                Binding on value { when: !volumeBar.pressed; value: player.muted ? 0 : Math.min(100, player.volume) }
-                onMoved: {
-                    player.muted = false
-                    player.volume = value
-                }
-                onPressedChanged: if (!pressed) App.setSetting("playerVolume", Math.round(value))
-                background: Rectangle {
-                    x: volumeBar.leftPadding
-                    y: volumeBar.topPadding + volumeBar.availableHeight / 2 - 2
-                    width: volumeBar.availableWidth
-                    height: 4
-                    radius: 2
-                    color: Qt.rgba(1, 1, 1, 0.2)
-                    Rectangle { width: volumeBar.visualPosition * parent.width; height: 4; radius: 2; color: "white" }
-                }
-                handle: Rectangle {
-                    x: volumeBar.leftPadding + volumeBar.visualPosition * (volumeBar.availableWidth - width)
-                    y: volumeBar.topPadding + volumeBar.availableHeight / 2 - height / 2
-                    width: 12
-                    height: 12
-                    radius: 6
-                    color: "white"
-                }
-            }
-            Text {
+            Clock {
+                visible: root.small
                 anchors.verticalCenter: parent.verticalCenter
-                leftPadding: 8
-                // On narrow phones an hour-long timestamp may meet Settings.
-                width: root.phone ? Math.max(0, actions.x - transport.x - x - 4) : implicitWidth
+                leftPadding: 6
+                width: Math.min(implicitWidth, Math.max(0, actions.x - transport.x - x - 4))
                 elide: Text.ElideRight
-                text: root.formatTime(seekBar.pressed ? seekBar.value : player.position) + " / " + root.formatTime(player.duration)
-                color: "#e4e4e7"
-                font.family: Theme.fontSans
-                font.pixelSize: Theme.textSm
-                font.features: { "tnum": 1 }
+                text: root.formatTime(foot.at) + " / " + foot.rest
+                TapHandler { onTapped: foot.turnClock() }
+            }
+            // The part it is in; opens them all.
+            AbstractButton {
+                id: partButton
+                visible: !root.small && partText.text.length > 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(partText.implicitWidth + 38, Math.max(0, actions.x - transport.x - x - 12))
+                height: 34
+                hoverEnabled: true
+                focusPolicy: Qt.TabFocus
+                Accessible.name: qsTr("Chapters")
+                background: Rectangle { radius: PlayerLook.pill(height); color: partButton.pressed ? PlayerLook.held : partButton.hovered && !root.phone ? PlayerLook.wash : "transparent" }
+                contentItem: Item {
+                    Text {
+                        id: partText
+                        x: 12
+                        width: Math.min(implicitWidth, parent.width - 36)
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: root.chapterAt(foot.at)
+                        color: PlayerLook.dim
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textSm
+                        font.weight: Font.Medium
+                    }
+                    Icon {
+                        anchors.left: partText.right
+                        anchors.leftMargin: 3
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "chevron-right"
+                        size: 14
+                        color: PlayerLook.dim
+                    }
+                }
+                onClicked: root.panelRequested("chapters")
             }
         }
 
         Row {
             id: actions
             anchors.right: parent.right
-            anchors.rightMargin: 8 + bar.edge
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: root.phone ? 4 : 8
-            spacing: 2
+            anchors.rightMargin: foot.pad - (root.small ? 4 : 9)
+            anchors.bottom: transport.bottom
+            spacing: root.wide ? 4 : 2
+            // The settings reached for most, each its own button.
+            AbstractButton {
+                id: speedButton
+                visible: !root.small
+                width: Math.max(foot.button, speedText.implicitWidth + 14)
+                height: foot.button
+                hoverEnabled: true
+                focusPolicy: Qt.TabFocus
+                Accessible.name: qsTr("Speed")
+                background: Rectangle {
+                    radius: height / 2
+                    color: speedButton.pressed ? PlayerLook.held : speedButton.hovered && !root.phone ? PlayerLook.wash : "transparent"
+                    border.width: speedButton.visualFocus ? 2 : 0
+                    border.color: PlayerLook.text
+                }
+                contentItem: Item {
+                    Text {
+                        id: speedText
+                        anchors.centerIn: parent
+                        text: Math.round(player.speed * 100) / 100 + "×"
+                        color: Math.abs(player.speed - 1) > 0.01 ? PlayerLook.accent : PlayerLook.text
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textMd
+                        font.weight: Font.DemiBold
+                        font.features: { "tnum": 1 }
+                    }
+                }
+                onClicked: root.panelRequested("speed")
+            }
+            PlayerButton {
+                visible: !App.tv
+                diameter: foot.button
+                iconSize: foot.glyph
+                iconName: "captions"
+                tip: qsTr("Subtitles") + (root.phone ? "" : root.keyHint("player.subtitles"))
+                onClicked: root.panelRequested("subtitles")
+            }
+            PlayerButton {
+                visible: !root.small && (root.hasPrev || root.hasNext)
+                diameter: foot.button
+                iconSize: foot.glyph
+                iconName: "list"
+                tip: qsTr("Episodes")
+                onClicked: root.panelRequested("episodes")
+            }
             // Quality, audio, subtitles, speed, fit and more: one panel.
-            IconButton {
+            PlayerButton {
+                diameter: foot.button
+                iconSize: foot.glyph
                 iconName: "settings"
-                iconColor: "white"
                 tip: qsTr("Settings")
                 onClicked: { root.settingsRequested(); root.interacted() }
             }
+            PlayerButton {
+                visible: root.floats
+                diameter: foot.button
+                iconSize: foot.glyph
+                iconName: "picture-in-picture"
+                tip: qsTr("Picture in picture")
+                onClicked: root.togglePictureInPicture()
+            }
             // Phones: landscape is full screen (WatchPage turns the phone).
-            IconButton {
-                readonly property bool full: root.fullScreen
-                iconName: full ? "minimize" : "maximize"
-                iconColor: "white"
-                tip: full ? qsTr("Exit full screen") : qsTr("Full screen")
+            PlayerButton {
+                diameter: foot.button
+                iconSize: foot.glyph
+                iconName: root.fullScreen ? "minimize" : "maximize"
+                tip: (root.fullScreen ? qsTr("Exit full screen") : qsTr("Full screen")) + (root.phone ? "" : root.keyHint("player.fullscreen"))
                 onClicked: { root.fullScreenRequested(); root.interacted() }
             }
         }
     }
+    // Held upright, the lower edge goes on showing how far it is.
+    Rectangle {
+        visible: root.small && root.usable && root.ownControls && player.duration > 0 && opacity > 0.01
+        opacity: 1 - root.chrome
+        anchors.bottom: parent.bottom
+        width: parent.width
+        height: 2
+        color: Qt.rgba(1, 1, 1, 0.2)
+        Rectangle { width: parent.width * player.position / Math.max(1, player.duration); height: parent.height; color: PlayerLook.accent }
+    }
 
-    // The keys from Settings → Keyboard (player).
-    ScButton {
+    // Where the seek bar is parted: its chapters, else the marked ranges.
+    readonly property var partStarts: chapters.length > 1 ? chapters.map(c => c.start).filter(at => at > 1)
+        : segments.reduce((all, s) => all.concat([s.start, s.end]), []).filter(at => at > 1 && at < player.duration - 1)
+
+    PlayerChip {
         visible: root.pictureInPicture
         anchors.centerIn: parent
         text: qsTr("Return video to player")
         onClicked: root.togglePictureInPicture()
     }
+    // The keys from Settings → Keyboard (player).
     Shortcut { sequences: Keymap.sequences("player.pause"); enabled: !root.controlsLocked && root.visible && player.available; onActivated: root.togglePause() }
     // A TV: the D-pad is WatchPage's (seeking, or moving to the controls),
     // and the remote has its own volume.
@@ -833,5 +1083,22 @@ Item {
     Shortcut { sequences: Keymap.sequences("player.backward"); enabled: !root.controlsLocked && root.visible && player.available && !App.tv; onActivated: root.seekBy(-10) }
     Shortcut { sequences: Keymap.sequences("player.volumeUp"); enabled: !root.controlsLocked && root.visible && player.available && !App.tv; onActivated: root.changeVolume(5) }
     Shortcut { sequences: Keymap.sequences("player.volumeDown"); enabled: !root.controlsLocked && root.visible && player.available && !App.tv; onActivated: root.changeVolume(-5) }
-    Shortcut { sequences: Keymap.sequences("player.mute"); enabled: !root.controlsLocked && root.visible && player.available; onActivated: player.muted = !player.muted }
+    Shortcut { sequences: Keymap.sequences("player.mute"); enabled: !root.controlsLocked && root.visible && player.available; onActivated: { const off = !player.muted; player.muted = off; hands.say(off ? qsTr("Muted") : qsTr("Sound on")) } }
+    readonly property bool keysOn: !controlsLocked && visible && player.available && !App.tv
+    Shortcut { sequences: Keymap.sequences("player.slower"); enabled: root.keysOn; onActivated: root.changeSpeed(-1) }
+    Shortcut { sequences: Keymap.sequences("player.faster"); enabled: root.keysOn; onActivated: root.changeSpeed(1) }
+    Shortcut { sequences: Keymap.sequences("player.subtitles"); enabled: root.keysOn; onActivated: root.toggleSubtitles() }
+    Shortcut { sequences: Keymap.sequences("player.frameBack"); enabled: root.keysOn; onActivated: root.player.frameStep(false) }
+    Shortcut { sequences: Keymap.sequences("player.frameForward"); enabled: root.keysOn; onActivated: root.player.frameStep(true) }
+    Shortcut { sequences: Keymap.sequences("player.picture"); enabled: root.keysOn; onActivated: root.savePicture() }
+    // 0 to 9: that many tenths in.
+    Instantiator {
+        model: App.tv ? 0 : 10
+        Shortcut {
+            required property int index
+            sequences: [String(index)]
+            enabled: root.keysOn && root.player.duration > 0
+            onActivated: { root.manuallySeeking(); root.player.seek(root.player.duration * index / 10); root.interacted() }
+        }
+    }
 }

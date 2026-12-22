@@ -7,6 +7,8 @@ import Scancore
 // kind, address and login, saved and tried at once.
 Dialog {
     id: dialog
+    enter: Motion.popIn
+    exit: Motion.popOut
     property var server: ({})
     property string kind: "komga"
     property var testTask: null
