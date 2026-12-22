@@ -53,6 +53,7 @@
 #include <QStandardPaths>
 #include <QtCore/qcoreapplication_platform.h>
 extern "C" {
+#include <GLES3/gl3.h>
 #include <libavcodec/jni.h>
 }
 #endif
@@ -249,7 +250,8 @@ bool convertsPictures() {
         clear();
         bool works = true;
         struct Kind { GLenum internal, type; };
-        for (const auto deep : {Kind{GL_RGBA16F, GL_HALF_FLOAT}, Kind{GL_RGB10_A2, GL_UNSIGNED_INT_2_10_10_10_REV}}) {
+        for (const auto deep : {Kind{GL_RGBA16F, GL_FLOAT}, Kind{GL_RGBA16F, GL_HALF_FLOAT},
+                                Kind{GL_RGB10_A2, GL_UNSIGNED_INT_2_10_10_10_REV}}) {
             const Kind kinds[]{deep, {GL_RGBA8, GL_UNSIGNED_BYTE}};
             const GLenum targets[]{GL_READ_FRAMEBUFFER, GL_DRAW_FRAMEBUFFER};
             GLuint textures[2], buffers[2];
@@ -276,6 +278,8 @@ bool convertsPictures() {
         }
         gl->glBindTexture(GL_TEXTURE_2D, GLuint(texture));
         clear();
+        if (!works)
+            qInfo("This OpenGL driver does not convert pictures: mpv keeps its own in 8 bits");
         return works;
     }();
     return converts;
