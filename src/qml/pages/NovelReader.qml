@@ -456,6 +456,7 @@ Rectangle {
         Activity.setMedia("novel", reader.series.id || "")
     }
     Component.onDestruction: {
+        App.tidySoon()
         App.setSystemBars(true)
         App.keepAwake("reader", false)
         // Reading aloud goes on without the reader (the mini player has it).
@@ -973,7 +974,9 @@ Rectangle {
         visible: reader.readingHere
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 24 + reader.insetBottom
+        // Over the buttons at the bottom, while they are up.
+        anchors.bottomMargin: 24 + reader.insetBottom + (dock.shown ? dock.height + dock.gap - 12 : 0)
+        Behavior on anchors.bottomMargin { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
         width: speechRow.width + 16
         height: 52
         radius: Theme.pill(height)
@@ -1093,6 +1096,27 @@ Rectangle {
     }
     readonly property Item glassBackdrop: glassPage.item
 
+    // Phones and tablets: the main buttons on a card along the bottom, as in
+    // the comic reader; the rest is in the top bar's menu.
+    readonly property bool touchBars: Theme.touch && !App.tv
+    ReaderDock {
+        id: dock
+        z: 2
+        shown: reader.touchBars && reader.barsShown
+        backdrop: glassPage.item
+        tintColor: reader.look.chrome
+        tint: 0.55
+        card: String(reader.look.chrome).slice(0, 7)
+        line: Theme.alpha(String(reader.look.text).slice(0, 7), 0.12)
+        insetBottom: reader.insetBottom
+        IconButton { diameter: dock.button; iconSize: 20; iconName: "chevron-left"; iconColor: reader.look.text; enabled: reader.hasPrev; tip: qsTr("Previous chapter"); onClicked: reader.load(reader.index - 1) }
+        IconButton { diameter: dock.button; iconSize: 20; iconName: "list"; iconColor: reader.look.text; tip: qsTr("Chapters"); onClicked: chapterPopup.open() }
+        IconButton { diameter: dock.button; iconSize: 20; iconName: readButton.iconName; iconColor: readButton.iconColor; enabled: readButton.enabled; tip: readButton.tip; onClicked: readButton.clicked() }
+        IconButton { diameter: dock.button; iconSize: 20; iconName: rollButton.iconName; iconColor: rollButton.iconColor; enabled: rollButton.enabled; tip: rollButton.tip; onClicked: rollButton.clicked() }
+        IconButton { diameter: dock.button; iconSize: 20; iconName: "type"; iconColor: reader.look.text; tip: qsTr("Text settings"); onClicked: typePopup.open() }
+        IconButton { diameter: dock.button; iconSize: 20; iconName: "chevron-right"; iconColor: reader.look.text; enabled: reader.hasNext; tip: qsTr("Next chapter"); onClicked: reader.load(reader.index + 1) }
+    }
+
     Rectangle {
         id: topBar
         z: 1
@@ -1116,7 +1140,7 @@ Rectangle {
         }
         // Phones: the buttons leave the title no room, so it gets a row of
         // its own under them (as in the comic reader).
-        readonly property bool twoRows: reader.width - novelActions.width - 110 < 140
+        readonly property bool twoRows: reader.width - novelActions.width - 110 < (reader.touchBars ? 100 : 140)
         readonly property real rowY: reader.insetTop + 32
         height: 64 + (twoRows ? 46 : 0) + reader.insetTop
         y: reader.barsShown ? 0 : -height
@@ -1126,6 +1150,7 @@ Rectangle {
 
         IconButton {
             id: closeButton
+            diameter: reader.touchBars ? 40 : 34
             x: 16
             y: topBar.rowY - height / 2
             iconName: "arrow-left"
@@ -1137,7 +1162,7 @@ Rectangle {
             id: titleColumn
             x: topBar.twoRows ? 24 : closeButton.x + closeButton.width + (Theme.glass ? 28 : 12)
             y: topBar.twoRows ? reader.insetTop + 60 : topBar.rowY - height / 2
-            width: topBar.twoRows ? topBar.width - 48 : Math.max(0, reader.width - 90 - novelActions.width)
+            width: topBar.twoRows ? topBar.width - 48 : Math.max(0, reader.width - (Theme.glass ? 130 : 90) - novelActions.width)
             Text {
                 id: novelTitleLine
                 text: reader.series.title || ""
@@ -1166,11 +1191,11 @@ Rectangle {
             anchors.rightMargin: 16
             y: topBar.rowY - height / 2
             // Phones: smaller buttons, no gaps, so all fit beside the close button.
-            readonly property int button: reader.width < 420 ? 32 : 34
+            readonly property int button: reader.touchBars ? 40 : reader.width < 420 ? 32 : 34
             spacing: reader.width < 420 ? 0 : 4
-            IconButton { diameter: novelActions.button; iconName: "chevron-left"; iconColor: reader.look.text; enabled: reader.hasPrev; tip: qsTr("Previous chapter") + reader.keyHint("reader.prev"); onClicked: reader.load(reader.index - 1) }
-            IconButton { diameter: novelActions.button; iconName: "chevron-right"; iconColor: reader.look.text; enabled: reader.hasNext; tip: qsTr("Next chapter") + reader.keyHint("reader.next"); onClicked: reader.load(reader.index + 1) }
-            IconButton { diameter: novelActions.button; iconName: "list"; iconColor: reader.look.text; tip: qsTr("Chapters"); onClicked: chapterPopup.open() }
+            IconButton { visible: !reader.touchBars; diameter: novelActions.button; iconName: "chevron-left"; iconColor: reader.look.text; enabled: reader.hasPrev; tip: qsTr("Previous chapter") + reader.keyHint("reader.prev"); onClicked: reader.load(reader.index - 1) }
+            IconButton { visible: !reader.touchBars; diameter: novelActions.button; iconName: "chevron-right"; iconColor: reader.look.text; enabled: reader.hasNext; tip: qsTr("Next chapter") + reader.keyHint("reader.next"); onClicked: reader.load(reader.index + 1) }
+            IconButton { visible: !reader.touchBars; diameter: novelActions.button; iconName: "list"; iconColor: reader.look.text; tip: qsTr("Chapters"); onClicked: chapterPopup.open() }
             // Computers: on in a window of its own (where it left off).
             IconButton {
                 diameter: novelActions.button
@@ -1195,19 +1220,26 @@ Rectangle {
             }
             IconButton {
                 diameter: novelActions.button
-                visible: !String(reader.series.sourceUrl || "").startsWith("file:")
+                id: talkButton
+                readonly property bool offered: !String(reader.series.sourceUrl || "").startsWith("file:")
+                visible: offered && !reader.touchBars
                 iconName: "message-circle"
                 iconColor: reader.look.text
                 tip: qsTr("Comments")
                 onClicked: comments.open()
             }
             ContinueOn {
+                id: continueOn
+                readonly property bool offered: Live.devices.length > 0 && seriesId !== "" && !App.settings.incognito
+                visible: offered && !reader.touchBars
                 diameter: novelActions.button
                 seriesId: reader.series.id || ""
                 iconColor: reader.look.text
                 save: () => reader.savePosition(true)
             }
             IconButton {
+                id: readButton
+                visible: !reader.touchBars
                 diameter: novelActions.button
                 iconName: reader.speaking ? "pause" : "volume-2"
                 iconColor: reader.readingHere ? Theme.accent : reader.look.text
@@ -1218,8 +1250,9 @@ Rectangle {
                     : reader.startSpeaking(flick.contentY - flick.originY < 40 ? -1 : reader.firstVisibleBlock())
             }
             IconButton {
+                id: translateButton
                 diameter: novelActions.button
-                visible: Translator.textReady
+                visible: Translator.textReady && !reader.touchBars
                 iconName: "languages"
                 iconColor: reader.translating ? Theme.accent : reader.look.text
                 enabled: reader.blocks.length > 0 && !(reader.translateTask && reader.translateTask.loading)
@@ -1232,6 +1265,8 @@ Rectangle {
                 }
             }
             IconButton {
+                id: rollButton
+                visible: !reader.touchBars
                 diameter: novelActions.button
                 iconName: "move-vertical"
                 iconColor: reader.autoScrolling ? Theme.accent : reader.look.text
@@ -1260,13 +1295,38 @@ Rectangle {
                     }
                 }
             }
-            IconButton { diameter: novelActions.button; iconName: "type"; iconColor: reader.look.text; tip: qsTr("Text settings"); onClicked: typePopup.open() }
+            IconButton { visible: !reader.touchBars; diameter: novelActions.button; iconName: "type"; iconColor: reader.look.text; tip: qsTr("Text settings"); onClicked: typePopup.open() }
             IconButton {
+                visible: !reader.touchBars
                 diameter: novelActions.button
                 iconName: fullScreen.fullScreen ? "minimize" : "maximize"
                 iconColor: reader.look.text
                 tip: qsTr("Full screen") + reader.keyHint("reader.fullscreen")
                 onClicked: reader.toggleFullScreen()
+            }
+            IconButton {
+                id: moreActions
+                visible: reader.touchBars
+                diameter: novelActions.button
+                iconName: "ellipsis"
+                iconColor: reader.look.text
+                tip: qsTr("More")
+                togglesPopup: moreMenu
+                onClicked: {
+                    if (popupWasUp) return
+                    const list = []
+                    if (Translator.textReady && translateButton.enabled)
+                        list.push({ text: translateButton.tip, icon: "languages", run: () => translateButton.clicked() })
+                    if (talkButton.offered) list.push({ text: qsTr("Comments"), icon: "message-circle", run: () => comments.open() })
+                    if (continueOn.offered)
+                        for (const device of Live.devices)
+                            list.push({ text: qsTr("Continue on %1").arg(device.name), icon: (device.platform === "android" || device.platform === "ios") ? "smartphone" : "monitor",
+                                        run: () => continueOn.send(device) })
+                    list.push({ text: fullScreen.fullScreen ? qsTr("Leave full screen") : qsTr("Full screen"),
+                                icon: fullScreen.fullScreen ? "minimize" : "maximize", run: () => reader.toggleFullScreen() })
+                    moreMenu.openAt(moreActions, moreActions.width, moreActions.height, list)
+                }
+                ActionMenu { id: moreMenu }
             }
         }
     }

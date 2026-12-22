@@ -13,6 +13,9 @@ import Scancore
 Connections {
     id: glide
     property Flickable flick
+    // Swipes in a row go faster and faster: right for a long list, not for
+    // pages being read (#68: past a page, or a whole chapter).
+    property bool addsUp: true
     target: flick
     // A plain Flickable has no orientation (or its signal).
     ignoreUnknownSignals: true
@@ -80,7 +83,7 @@ Connections {
         v = Math.min(Math.abs(v), Motion.flingMax)
         // What was left of the last fling when this swipe began, if it went
         // the same way.
-        if (state.v !== 0 && Math.sign(state.v) === sign && v > 800) {
+        if (addsUp && state.v !== 0 && Math.sign(state.v) === sign && v > 800) {
             const left = Math.abs(state.v) - state.decel * (state.pressedAt - state.at) / 1000
             if (left > 0) v = Math.min(v + left, Motion.flingMax * 3)
         }

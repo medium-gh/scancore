@@ -122,6 +122,8 @@ Rectangle {
     function stripFill() {
         stripModel.clear()
         stripChapters = {}
+        pageRatios = []
+        resumeRow = -1
         if (mode !== "strip" || !task || !task.ok) return
         stripAppend(index, task.result)
     }
@@ -138,14 +140,24 @@ Rectangle {
         }
         stripModel.append(rows)
     }
-    // A page above the one being read changed height (it loaded, and its
-    // estimate was off): the strip moves with it, so what is on screen stays
-    // put instead of jumping (and showing the page that grew, still black
-    // while it fades in).
-    function keepStripPlace(item, delta, oldHeight) {
-        if (delta === 0 || !strip.visible) return
-        if (item.y + oldHeight <= strip.contentY + strip.height * 0.5 && item.y < strip.contentY)
-            strip.contentY += delta
+    // A page whose size is not known yet stands as tall as the others here
+    // turned out: a book's page is 1.4 times its width, a strip's several
+    // times that, and a swipe ran right through a chapter still loading (#68).
+    property real pageGuess: 1.4
+    property var pageRatios: []
+    function learnPage(ratio) {
+        pageRatios.push(ratio)
+        const n = pageRatios.length
+        if (n !== 1 && n !== 4 && n !== 12) return
+        pageGuess = Math.max(0.5, Math.min(12, pageRatios.slice().sort((a, b) => a - b)[n >> 1]))
+    }
+    // The place gone back to, until its page has its real height (or the
+    // strip is scrolled): so far down that page, not down its guess.
+    property int resumeRow: -1
+    property real resumeOffset: 0
+    function returnToPlace() {
+        const item = resumeRow >= 0 && mode === "strip" ? strip.itemAtIndex(resumeRow) : null
+        if (item) strip.contentY = Math.max(strip.originY, item.y + item.height * resumeOffset - strip.height * 0.35)
     }
     function stripRow(p) {
         const c = stripChapters[index]
@@ -679,6 +691,7 @@ Rectangle {
         App.setVolumeKeys(volumeKeys)
     }
     Component.onDestruction: {
+        App.tidySoon()
         App.setSystemBars(true)
         App.keepAwake("reader", false)
         App.setVolumeKeys(false)
@@ -708,9 +721,11 @@ Rectangle {
                         strip.positionViewAtIndex(row, ListView.Beginning)
                         // Where in that image: tall webtoon images hold a
                         // whole scene each.
-                        const item = strip.itemAtIndex(row)
-                        if (item && at.offset > 0)
-                            strip.contentY = Math.max(strip.originY, item.y + item.height * at.offset - strip.height * 0.35)
+                        if (at.offset > 0) {
+                            reader.resumeRow = row
+                            reader.resumeOffset = at.offset
+                            reader.returnToPlace()
+                        }
                     } else {
                         pageView.page = pageView.views[pageView.viewOf(p)][0]
                         // A wide page split in two: its second half.
@@ -808,7 +823,7 @@ Rectangle {
         onTriggered: {
             // Stay up while the pointer rests on the controls, a popup is
             // open, or there are no pages yet (loading, or an error to act on).
-            if (settingsPopup.opened || chapterPopup.opened || comments.opened || reactPopup.opened || translatePopup.opened || topHover.hovered || dockHover.hovered
+            if (settingsPopup.opened || chapterPopup.opened || comments.opened || reactPopup.opened || translatePopup.opened || topHover.hovered || dock.hovered
                 || reader.panels.length === 0 || (Router.shell && Router.shell.onControl(reader)))
                 restart()
             else
@@ -850,6 +865,7 @@ Rectangle {
 
     function scrollBy(delta) {
         if (mode === "strip") {
+            resumeRow = -1
             stripWheel.scrollTo(stripWheel.ease.running ? stripWheel.target + delta : strip.contentY + delta)
         } else {
             pageView.turn(delta > 0 ? 1 : -1)
@@ -1034,7 +1050,10 @@ Rectangle {
         reuseItems: false
 
         // A tap waiting on a second (see tapWait) is not one once it scrolls.
-        onMovementStarted: reader.cancelTap()
+        onMovementStarted: {
+            reader.cancelTap()
+            reader.resumeRow = -1
+        }
         onContentYChanged: {
             const i = indexAt(width / 2, contentY + height * 0.35)
             const row = i >= 0 ? stripModel.get(i) : null
@@ -1056,6 +1075,11 @@ Rectangle {
         WheelScroll {
             id: stripWheel
             wheelStep: 180
+            glide.addsUp: false
+        }
+        Connections {
+            target: stripWheel
+            function onWheel() { reader.resumeRow = -1 }
         }
 
         // Phone: a tap toggles the controls; on desktop single clicks are left
@@ -1178,12 +1202,9 @@ Rectangle {
                 : folded ? 52
                 : image.status === PanelImage.Ready && image.sourceWidth > 0
                 ? reader.stripWidth * image.sourceHeight / image.sourceWidth
-                : reader.stripWidth * (ratio > 0 ? ratio : 1.4)
-            property real lastHeight: 0
-            onHeightChanged: {
-                if (lastHeight > 0) reader.keepStripPlace(panelItem, height - lastHeight, lastHeight)
-                lastHeight = height
-            }
+                : reader.stripWidth * (ratio > 0 ? ratio : reader.pageGuess)
+            HeldRow { target: panelItem; list: strip; index: panelItem.index }
+            onHeightChanged: if (index === reader.resumeRow) Qt.callLater(reader.returnToPlace)
             function onScreen() { return y < strip.contentY + strip.height && y + height > strip.contentY }
 
             // Between two chapters of the strip.
@@ -1237,8 +1258,10 @@ Rectangle {
                         opacity = 0
                         return
                     }
-                    if (sourceWidth > 0 && panelItem.ratio <= 0)
+                    if (sourceWidth > 0 && panelItem.ratio <= 0) {
+                        reader.learnPage(sourceHeight / sourceWidth)
                         stripModel.setProperty(panelItem.index, "ratio", sourceHeight / sourceWidth)
+                    }
                     if (panelItem.onScreen()) fadeIn.restart()
                     else opacity = 1
                 }
@@ -1338,6 +1361,7 @@ Rectangle {
             preventStealing: true
             function go(y) {
                 const row = Math.max(0, Math.min(stripBar.rows - 1, Math.floor(y / Math.max(1, height) * stripBar.rows)))
+                reader.resumeRow = -1
                 strip.positionViewAtIndex(row, ListView.Beginning)
             }
             onPressed: (mouse) => go(mouse.y)
@@ -2032,88 +2056,75 @@ Rectangle {
         }
     }
 
-    // Glass: the page slider and the reader's main buttons on a card along
-    // the bottom (as the draft): chapter back, chapters, strip or pages,
-    // settings, chapter on.
-    Item {
-        id: glassDock
+    // Phones and tablets, and Glass: the reader's main buttons on a card
+    // along the bottom, by the thumb. In Glass with the page slider (as the
+    // draft).
+    readonly property bool touchBars: Theme.touch && !App.tv
+    readonly property bool docked: Theme.glass || touchBars
+    ReaderDock {
+        id: dock
         z: 60
-        visible: Theme.glass && opacity > 0
-        readonly property real cardW: Math.min(reader.width - 52, 560)
-        x: (reader.width - cardW) / 2
-        width: cardW
+        shown: reader.docked && reader.controlsShown
+        backdrop: glassPages.item
+        insetBottom: reader.insetBottom
+        // Clear of a page bar along the bottom edge.
+        gap: Theme.glass ? 24 : 12 + (rail.shown && (App.settings.readerProgressEdge || "left") === "bottom" ? 28 : 0)
         // The page bar is the reader's progress bar (Settings → Reading):
         // without it, only the buttons.
-        readonly property bool barShown: App.settings.readerProgressBar !== false && reader.panels.length > 0
-        height: barShown ? 112 : 70
-        Behavior on height { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
-        y: reader.controlsShown ? reader.height - reader.insetBottom - 24 - height : reader.height + 20
-        opacity: reader.controlsShown ? 1 : 0
-        Behavior on y { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
-        Behavior on opacity { NumberAnimation { duration: Motion.normal } }
-        HoverHandler { id: dockHover; enabled: !App.mobile }
-        // Taps on the card stay on it (they do not turn pages).
-        MouseArea { anchors.fill: parent; onPressed: (mouse) => { reader.showControls(); mouse.accepted = true } }
+        readonly property bool barShown: Theme.glass && App.settings.readerProgressBar !== false && reader.panels.length > 0
+        above: barShown ? 42 : 0
+        onTouched: reader.showControls()
 
-        GlassSurface {
-            visible: !!glassPages.item
-            x: -10; y: -10
-            width: parent.width + 20
-            height: parent.height + 20
-            backdrop: glassPages.item
-            shapes: [{ x: 10, y: 10, w: glassDock.width, h: glassDock.height, r: 32 }]
+        IconButton {
+            diameter: dock.button
+            iconName: "skip-back"; iconColor: "white"; iconSize: 20
+            enabled: reader.hasPrev
+            tip: qsTr("Previous chapter") + reader.keyHint("reader.prev")
+            onClicked: reader.load(reader.index - 1)
         }
-        GlassInk {
-            anchors.fill: parent
-            backdrop: glassPages.item
-            Column {
-                anchors.fill: parent
-                anchors.margins: 18
-                spacing: 12
-                // Room for the page bar, drawn below outside the ink (it
-                // keeps the colours chosen for it).
-                Item { visible: glassDock.barShown; width: parent.width; height: 24 }
-                Row {
-                    width: parent.width
-                    spacing: (width - 5 * 34) / 4
-                    IconButton {
-                        iconName: "skip-back"; iconColor: "white"; iconSize: 20
-                        enabled: reader.hasPrev
-                        tip: qsTr("Previous chapter") + reader.keyHint("reader.prev")
-                        onClicked: reader.load(reader.index - 1)
-                    }
-                    IconButton {
-                        iconName: "list"; iconColor: "white"; iconSize: 20
-                        tip: qsTr("Chapters")
-                        togglesPopup: chapterPopup; onClicked: if (!popupWasUp) chapterPopup.open()
-                    }
-                    IconButton {
-                        iconName: reader.mode === "strip" ? "move-vertical" : "layers"; iconColor: "white"; iconSize: 20
-                        tip: (reader.mode === "strip" ? qsTr("Switch to pages") : qsTr("Switch to vertical strip")) + reader.keyHint("reader.mode")
-                        onClicked: reader.setOpt("readerMode", reader.mode === "strip" ? "paged" : "strip")
-                    }
-                    IconButton {
-                        iconName: "sliders-horizontal"; iconColor: "white"; iconSize: 20
-                        tip: qsTr("Reader settings")
-                        togglesPopup: settingsPopup; onClicked: if (!popupWasUp) settingsPopup.open()
-                    }
-                    IconButton {
-                        iconName: "skip-forward"; iconColor: "white"; iconSize: 20
-                        enabled: reader.hasNext
-                        tip: qsTr("Next chapter") + reader.keyHint("reader.next")
-                        onClicked: reader.load(reader.index + 1)
-                    }
-                }
-            }
+        IconButton {
+            diameter: dock.button
+            iconName: "list"; iconColor: "white"; iconSize: 20
+            tip: qsTr("Chapters")
+            togglesPopup: chapterPopup; onClicked: if (!popupWasUp) chapterPopup.open()
         }
+        IconButton {
+            diameter: dock.button
+            iconName: reader.mode === "strip" ? "move-vertical" : "layers"; iconColor: "white"; iconSize: 20
+            tip: (reader.mode === "strip" ? qsTr("Switch to pages") : qsTr("Switch to vertical strip")) + reader.keyHint("reader.mode")
+            onClicked: reader.setOpt("readerMode", reader.mode === "strip" ? "paged" : "strip")
+        }
+        // (Glass has it at the top.)
+        IconButton {
+            visible: !Theme.glass
+            diameter: dock.button
+            iconName: reader.autoScrolling ? "pause" : "play"; iconSize: 20
+            iconColor: reader.autoScrolling ? Theme.accent : "white"
+            tip: (reader.autoScrolling ? qsTr("Pause auto-scroll") : qsTr("Auto-scroll")) + reader.keyHint("reader.auto")
+            onClicked: reader.autoScrolling = !reader.autoScrolling
+        }
+        IconButton {
+            diameter: dock.button
+            iconName: "sliders-horizontal"; iconColor: "white"; iconSize: 20
+            tip: qsTr("Reader settings")
+            togglesPopup: settingsPopup; onClicked: if (!popupWasUp) settingsPopup.open()
+        }
+        IconButton {
+            diameter: dock.button
+            iconName: "skip-forward"; iconColor: "white"; iconSize: 20
+            enabled: reader.hasNext
+            tip: qsTr("Next chapter") + reader.keyHint("reader.next")
+            onClicked: reader.load(reader.index + 1)
+        }
+
         // The page bar: the reader's own progress bar, as Settings → Reading
         // sets it (look, size, colours, strength, reaction marks), along the
         // card. The floating look is a line here (the card floats already).
-        ReaderProgress {
-            visible: glassDock.barShown
+        over: ReaderProgress {
+            visible: dock.barShown
             x: 18
             y: 18
-            width: parent.width - 36
+            width: dock.width - 36
             height: 24
             count: reader.panels.length
             current: reader.currentPanel
@@ -2179,7 +2190,8 @@ Rectangle {
         // Phones: right under the status bar, as in the novel reader.
         readonly property int pad: Theme.compact ? 8 : 16
         // Too narrow for the title beside the buttons.
-        readonly property bool twoRows: reader.width - 100 - topActions.width < 160
+        readonly property bool twoRows: reader.width - 100 - topActions.width < (reader.touchBars ? 120 : 160)
+        readonly property int button: reader.touchBars ? 40 : reader.width < 420 ? 32 : 34
         width: parent.width
         height: (Theme.compact ? 64 : 76) + (twoRows ? 56 : 0) + reader.insetTop
         y: reader.controlsShown ? 0 : -height
@@ -2205,9 +2217,9 @@ Rectangle {
             // Three pieces, apart (the draft's), not one flowing surface.
             merge: 0
             readonly property real hgt: 48
-            readonly property real cy: topBar.pad + reader.insetTop + 17
+            readonly property real cy: topBar.pad + reader.insetTop + topBar.button / 2
             shapes: [
-                { x: 18 + 17 - hgt / 2, y: cy - hgt / 2, w: hgt, h: hgt, r: hgt / 2 },
+                { x: 18 + topBar.button / 2 - hgt / 2, y: cy - hgt / 2, w: hgt, h: hgt, r: hgt / 2 },
                 { x: titleBeside.visible ? 18 + titleBeside.x - 14 : 0, y: cy - hgt / 2,
                   w: titleBeside.visible ? Math.max(1, titleBeside.width + 28) : 0, h: hgt, r: hgt / 2 },
                 { x: rightInk.x + topActions.x - 7, y: cy - hgt / 2, w: topActions.width > 0 ? topActions.width + 14 : 0, h: hgt, r: hgt / 2 }
@@ -2236,6 +2248,7 @@ Rectangle {
                 y: topBar.pad + reader.insetTop
                 spacing: Theme.glass ? 28 : 12
                 IconButton {
+                    diameter: Math.max(34, topBar.button)
                     iconName: "arrow-left"
                     iconColor: "white"
                     tip: qsTr("Close reader (Esc)")
@@ -2252,7 +2265,7 @@ Rectangle {
             TitleLines {
                 visible: topBar.twoRows
                 x: 18
-                y: topBar.pad + reader.insetTop + 40
+                y: topBar.pad + reader.insetTop + topBar.button + 6
                 maxWidth: reader.width - 36
             }
         }
@@ -2268,7 +2281,7 @@ Rectangle {
                 anchors.rightMargin: 18
                 y: topBar.pad + reader.insetTop
                 // Phones: smaller buttons, no gaps, so all fit beside the close button.
-                readonly property int button: reader.width < 420 ? 32 : 34
+                readonly property int button: topBar.button
                 spacing: reader.width < 420 ? 0 : 4
                 // What the row would hold; when that is wider than the room
                 // beside the close button, the occasional ones (reactions,
@@ -2279,7 +2292,8 @@ Rectangle {
                 readonly property int spares: (canReact ? 1 : 0) + (online ? 1 : 0) + (canHandOff ? 1 : 0) + 1
                 readonly property int core: (Theme.glass ? 2 : Theme.touch ? 6 : 7) + (translateTo.visible ? 1 : 0) + (newWindow.visible ? 1 : 0) + (splitButton.visible ? 1 : 0)
                 readonly property real room: reader.width - 36 - 34 - 12
-                readonly property bool crowded: (core + spares + (Theme.touch ? 1 : 0)) * (button + spacing) > room
+                // (Phones and tablets: always, and the main ones on the card.)
+                readonly property bool crowded: reader.touchBars || (core + spares + (Theme.touch ? 1 : 0)) * (button + spacing) > room
                 // Pages are on the progress bar at the left edge; chapters here.
                 // Computers: on in a window of its own (where it left off).
                 IconButton {
@@ -2295,10 +2309,10 @@ Rectangle {
                         Router.leave(reader)
                     }
                 }
-                // Glass: these five are on the card at the bottom (as the draft).
+                // On the card at the bottom where there is one.
                 IconButton {
                     diameter: topActions.button
-                    visible: !Theme.glass
+                    visible: !reader.docked
                     iconName: "skip-back"
                     iconColor: "white"
                     enabled: reader.hasPrev
@@ -2308,7 +2322,7 @@ Rectangle {
                 }
                 IconButton {
                     diameter: topActions.button
-                    visible: !Theme.glass
+                    visible: !reader.docked
                     iconName: "skip-forward"
                     iconColor: "white"
                     enabled: reader.hasNext
@@ -2318,7 +2332,7 @@ Rectangle {
                 }
                 IconButton {
                     diameter: topActions.button
-                    visible: !Theme.glass
+                    visible: !reader.docked
                     iconName: "list"
                     iconColor: "white"
                     tip: qsTr("Chapters")
@@ -2326,6 +2340,7 @@ Rectangle {
                 }
                 IconButton {
                     diameter: topActions.button
+                    visible: !reader.docked || Theme.glass
                     iconName: reader.autoScrolling ? "pause" : "play"
                     iconColor: reader.autoScrolling ? Theme.accent : "white"
                     tip: (reader.autoScrolling ? qsTr("Pause auto-scroll") : qsTr("Auto-scroll")) + reader.keyHint("reader.auto")
@@ -2333,7 +2348,7 @@ Rectangle {
                 }
                 IconButton {
                     diameter: topActions.button
-                    visible: !Theme.glass && !topActions.crowded
+                    visible: !reader.docked && !topActions.crowded
                     iconName: reader.mode === "strip" ? "move-vertical" : "layers"
                     iconColor: "white"
                     tip: (reader.mode === "strip" ? qsTr("Switch to pages") : qsTr("Switch to vertical strip")) + reader.keyHint("reader.mode")
@@ -2440,11 +2455,11 @@ Rectangle {
                         reader.showControls()
                         const list = []
                         const page = reader.pageInView()
-                        if (Theme.touch && !Theme.glass)
+                        if (Theme.touch && !reader.docked)
                             list.push({ text: qsTr("Reader settings"), icon: "sliders-horizontal", run: () => settingsPopup.open() })
                         if (page) list.push({ text: qsTr("This page…"), icon: "image", run: () => reader.pageMenu(moreActions, moreActions.width, moreActions.height, page) })
                         if (topActions.crowded) {
-                        if (!Theme.glass)
+                        if (!reader.docked)
                             list.push({ text: reader.mode === "strip" ? qsTr("Switch to pages") : qsTr("Switch to vertical strip"),
                                         icon: reader.mode === "strip" ? "move-vertical" : "layers",
                                         run: () => reader.setOpt("readerMode", reader.mode === "strip" ? "paged" : "strip") })
