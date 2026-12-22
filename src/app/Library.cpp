@@ -1103,16 +1103,22 @@ Task *Library::continueItems(const QString &media, int limit) {
                     continue;
                 if (entry.value("media") == "comic" && entry.value("completed").toBool() && !advanceComic(entry))
                     continue;
+                const auto extra = entry.value(QStringLiteral("extra")).toMap();
+                const bool film = extra.value(QStringLiteral("mediaKind")).toString() == QLatin1String("movie") ||
+                                  extra.value(QStringLiteral("single")).toBool();
+                const auto position = entry.value(QStringLiteral("position")).toMap();
+                const bool barely = position.value(QStringLiteral("type")).toString() == QLatin1String("video") &&
+                                    position.value(QStringLiteral("seconds")).toDouble() < 120;
                 // A film or a first episode tried for under two minutes: a
                 // look, not something being watched. Where it stopped is kept.
-                if (entry.value(QStringLiteral("media")).toString() == QLatin1String("anime") && !entry.value(QStringLiteral("completed")).toBool()) {
-                    const auto position = entry.value(QStringLiteral("position")).toMap();
-                    const bool film = entry.value(QStringLiteral("extra")).toMap().value(QStringLiteral("mediaKind")).toString() == QLatin1String("movie");
-                    if (position.value(QStringLiteral("type")).toString() == QLatin1String("video") &&
-                        position.value(QStringLiteral("seconds")).toDouble() < 120 &&
-                        (film || entry.value(QStringLiteral("unitNumber")).toString().toDouble() <= 1))
-                        continue;
-                }
+                if (entry.value(QStringLiteral("media")).toString() == QLatin1String("anime") && !entry.value(QStringLiteral("completed")).toBool() &&
+                    barely && (film || entry.value(QStringLiteral("unitNumber")).toString().toDouble() <= 1))
+                    continue;
+                // A film (or a single video) seen to its end, unless it is
+                // being watched again.
+                if (entry.value(QStringLiteral("media")).toString() == QLatin1String("anime") && entry.value(QStringLiteral("completed")).toBool() &&
+                    film && (barely || entry.value(QStringLiteral("percent")).toDouble() >= 0.9))
+                    continue;
                 if (entry.value(QStringLiteral("media")).toString() == QLatin1String("anime") && entry.value(QStringLiteral("completed")).toBool()) {
                     const int episodes = entry.value(QStringLiteral("extra")).toMap().value(QStringLiteral("episodes")).toInt();
                     if (episodes > 0 && entry.value(QStringLiteral("unitNumber")).toString().toDouble() >= episodes)

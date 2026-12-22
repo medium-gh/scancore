@@ -69,8 +69,12 @@ Item {
         }
         Rectangle {
             anchors.fill: parent
+            // Phones: it comes up out of the page's colour, or the status bar
+            // cuts it off in a line.
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Theme.alpha(Theme.bg, 0.15) }
+                GradientStop { position: 0.0; color: Theme.alpha(Theme.bg, Theme.compact ? 1 : 0.15) }
+                GradientStop { position: 0.07; color: Theme.alpha(Theme.bg, Theme.compact ? 0.55 : 0.21) }
+                GradientStop { position: 0.16; color: Theme.alpha(Theme.bg, 0.3) }
                 GradientStop { position: 0.6; color: Theme.alpha(Theme.bg, 0.8) }
                 GradientStop { position: 1.0; color: Theme.bg }
             }
@@ -84,7 +88,8 @@ Item {
         visible: false
         layer.enabled: true
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "white" }
+            GradientStop { position: 0.0; color: Theme.compact ? "transparent" : "white" }
+            GradientStop { position: 0.14; color: Qt.rgba(1, 1, 1, 0.92) }
             GradientStop { position: 0.45; color: Qt.rgba(1, 1, 1, 0.7) }
             GradientStop { position: 1.0; color: "transparent" }
         }
