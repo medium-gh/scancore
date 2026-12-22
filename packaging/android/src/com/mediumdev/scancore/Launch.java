@@ -1,0 +1,81 @@
+package com.mediumdev.scancore;
+
+import android.app.Activity;
+import android.app.Application;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.PixelFormat;
+import android.graphics.PorterDuff;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.SurfaceHolder;
+import org.qtproject.qt.android.bindings.QtActivity;
+import org.qtproject.qt.android.bindings.QtApplication;
+
+// Qt draws in a surface of its own, behind the activity's window. Android
+// draws that window too, always empty, and gives it three or four pictures
+// the size of the screen to do so: 30 to 40 MB on a phone. Taking its surface
+// (as a game does) stops that: it gets one clear picture, and no more.
+// It cannot do without that one: a window that shows nothing has no size,
+// and no touch reaches it.
+//
+// Nothing else in the window is seen then, so web views, the only Android
+// views SCANCORE shows, get a window of their own (WebPane).
+public class Launch extends QtApplication {
+    // Android 9 has no hook before the activity is made: left as it is.
+    static final boolean TAKES = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
+
+    @Override
+    public void onCreate() {
+        if (TAKES) registerActivityLifecycleCallbacks(new Windows());
+        super.onCreate();
+    }
+
+    private static final class Windows implements Application.ActivityLifecycleCallbacks {
+        @Override
+        public void onActivityPreCreated(Activity activity, Bundle state) {
+            if (activity instanceof QtActivity) activity.getWindow().takeSurface(new Clear());
+        }
+
+        @Override
+        public void onActivityCreated(Activity activity, Bundle state) {
+            if (activity instanceof QtActivity) WebPane.watch(activity);
+        }
+
+        @Override public void onActivityStarted(Activity activity) {}
+        @Override public void onActivityResumed(Activity activity) {}
+        @Override public void onActivityPaused(Activity activity) {}
+        @Override public void onActivityStopped(Activity activity) {}
+        @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) {}
+        @Override public void onActivityDestroyed(Activity activity) {}
+    }
+
+    private static final class Clear implements SurfaceHolder.Callback2 {
+        @Override
+        public void surfaceCreated(SurfaceHolder holder) {
+            holder.setFormat(PixelFormat.TRANSLUCENT);
+        }
+
+        @Override
+        public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
+            clear(holder);
+        }
+
+        @Override
+        public void surfaceRedrawNeeded(SurfaceHolder holder) {}
+
+        @Override
+        public void surfaceDestroyed(SurfaceHolder holder) {}
+
+        private static void clear(SurfaceHolder holder) {
+            try {
+                Canvas canvas = holder.getSurface().lockCanvas(null);
+                if (canvas == null) return;
+                canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+                holder.getSurface().unlockCanvasAndPost(canvas);
+            } catch (RuntimeException ignored) {
+                // Gone again already: the next one is cleared.
+            }
+        }
+    }
+}
