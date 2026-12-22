@@ -9,6 +9,7 @@
 
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QFile>
 #include <QGuiApplication>
 #include <QJniEnvironment>
 #include <QJniObject>
@@ -21,6 +22,19 @@
 #include <QUrl>
 
 #include <cmath>
+#include <link.h>
+#include <malloc.h>
+#include <sys/mman.h>
+#include <unistd.h>
+#elif defined(Q_OS_WIN)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#elif defined(Q_OS_APPLE)
+#include <malloc/malloc.h>
+#elif __has_include(<malloc.h>)
+#include <malloc.h>
 #endif
 #ifdef Q_OS_IOS
 #include <QCoreApplication>
@@ -641,6 +655,70 @@ bool relaunch() {
     return true;
 #else
     return false;
+#endif
+}
+
+#ifdef Q_OS_ANDROID
+namespace {
+
+// Our own program code, as mapped from the package: [start, end) of each
+// range that is only ever read from the file.
+QList<std::pair<quintptr, quintptr>> packageCode() {
+    QList<std::pair<quintptr, quintptr>> mapped;
+    QFile maps(QStringLiteral("/proc/self/maps"));
+    if (!maps.open(QIODevice::ReadOnly))
+        return mapped;
+    const auto lines = maps.readAll().split('\n');
+    for (const auto &line : lines) {
+        // 7f…-7f… r-xp 00000000 fe:2c 1234   /data/app/…/base.apk
+        if (!line.contains(" /data/app/") || !line.contains("/com.mediumdev.scancore"))
+            continue;
+        const auto dash = line.indexOf('-');
+        const auto space = line.indexOf(' ');
+        if (dash < 0 || space < dash || line.size() < space + 5 || line[space + 1] != 'r' || line[space + 2] != '-' || line[space + 4] != 'p')
+            continue;
+        mapped.append({quintptr(line.left(dash).toULongLong(nullptr, 16)), quintptr(line.mid(dash + 1, space - dash - 1).toULongLong(nullptr, 16))});
+    }
+    return mapped;
+}
+
+} // namespace
+#endif
+
+void returnMemory() {
+#if defined(Q_OS_ANDROID)
+    // The allocator keeps what is freed for the next request.
+    if (mallopt(M_PURGE_ALL, 0) == 0)
+        mallopt(M_PURGE, 0);
+    // Program code that ran once (starting up, a page since closed) stays in
+    // memory and counts as SCANCORE's. Let go of here, what still runs comes
+    // back from the system's file cache as it does. Only parts no one can
+    // have written to: not the libraries' relocated tables, and nothing the
+    // linker copied into memory of its own (a 16 KB page phone loading a
+    // library made for 4 KB pages).
+    const auto mapped = packageCode();
+    dl_iterate_phdr([](dl_phdr_info *info, size_t, void *data) {
+        const auto &mapped = *static_cast<const QList<std::pair<quintptr, quintptr>> *>(data);
+        const quintptr page = quintptr(sysconf(_SC_PAGESIZE));
+        for (int i = 0; i < info->dlpi_phnum; ++i) {
+            const auto &part = info->dlpi_phdr[i];
+            if (part.p_type != PT_LOAD || (part.p_flags & PF_W))
+                continue;
+            const quintptr start = (info->dlpi_addr + part.p_vaddr) & ~(page - 1);
+            const quintptr end = (info->dlpi_addr + part.p_vaddr + part.p_filesz + page - 1) & ~(page - 1);
+            for (const auto &[from, to] : mapped)
+                if (from <= start && end <= to)
+                    madvise(reinterpret_cast<void *>(start), end - start, MADV_DONTNEED);
+        }
+        return 0;
+    }, const_cast<QList<std::pair<quintptr, quintptr>> *>(&mapped));
+#elif defined(Q_OS_APPLE)
+    malloc_zone_pressure_relief(nullptr, 0);
+#elif defined(Q_OS_WIN)
+    HEAP_OPTIMIZE_RESOURCES_INFORMATION all{HEAP_OPTIMIZE_RESOURCES_CURRENT_VERSION, 0};
+    HeapSetInformation(nullptr, HeapOptimizeResources, &all, sizeof(all));
+#elif defined(__GLIBC__)
+    malloc_trim(0);
 #endif
 }
 

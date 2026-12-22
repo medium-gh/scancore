@@ -46,7 +46,7 @@ TvStage {
                                           { value: 1.25, label: qsTr("Large"), sample: 32 }, { value: 1.5, label: qsTr("Huge"), sample: 38 }]
 
     readonly property var groups: {
-        if (cat !== "profiles") App.dependOn(App.settings)
+        if (cat !== "profiles") App.dependOn(App.settingsRevision)
         switch (cat) {
         case "profiles":
             return [{ label: qsTr("Who watches here"), rows: Profiles.list.map(p => ({
@@ -402,11 +402,11 @@ TvStage {
                                 kind: modelData.kind === "toggle" || modelData.kind === "swatches" || modelData.kind === "segmented" ? modelData.kind
                                     : modelData.kind === "choice" || modelData.kind === "person" ? "value" : "action"
                                 value: settings.valueLabel(modelData)
-                                checked: { App.dependOn(App.settings); return modelData.kind === "toggle" ? modelData.get() : false }
+                                checked: { App.dependOn(App.settingsRevision); return modelData.kind === "toggle" ? modelData.get() : false }
                                 swatches: modelData.colors || []
-                                swatch: { App.dependOn(App.settings); return modelData.kind === "swatches" ? modelData.get() : 0 }
+                                swatch: { App.dependOn(App.settingsRevision); return modelData.kind === "swatches" ? modelData.get() : 0 }
                                 choices: modelData.choices || []
-                                choice: { App.dependOn(App.settings); return modelData.kind === "segmented" ? modelData.get() : 0 }
+                                choice: { App.dependOn(App.settingsRevision); return modelData.kind === "segmented" ? modelData.get() : 0 }
                                 onStepped: (d) => modelData.set(modelData.get() + d)
                                 onActivated: settings.runRow(modelData)
                                 onActiveFocusChanged: if (activeFocus) {

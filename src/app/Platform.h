@@ -45,6 +45,9 @@ void libraryCheckDone();
 bool notify(const QString &title, const QString &body, const QString &tag);
 // Android 13 and later: ask once to allow notifications.
 void askNotificationPermission();
+// Gives memory SCANCORE is done with back to the system. Takes a while: never
+// on the interface's thread.
+void returnMemory();
 // Whether the system shows SCANCORE's notifications (Android 13+ asks).
 bool notificationsAllowed();
 

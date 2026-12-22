@@ -336,6 +336,7 @@ Rectangle {
     }
     // However the player is closed (Back, Esc, the arrow), leave full screen.
     Component.onDestruction: {
+        App.tidySoon()
         dropAhead()
         playbackGeneration++
         if (videosTask?.loading) videosTask.cancel()

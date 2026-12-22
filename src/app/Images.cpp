@@ -6,6 +6,7 @@
 
 #include <QBuffer>
 #include <QColor>
+#include <QColorSpace>
 #include <QCache>
 #include <QGuiApplication>
 #include <QFile>
@@ -263,14 +264,22 @@ QImage soften(const QImage &picture) {
 class UploadOnce : public QQuickTextureFactory {
 public:
     // `again` decodes it anew; none when it could not (nothing on disk).
-    UploadOnce(QImage image, std::function<QImage()> again)
-        : m_size(image.size()), m_bytes(int(image.sizeInBytes())), m_image(std::move(image)), m_again(std::move(again)) {}
+    UploadOnce(QImage image, std::function<QImage()> again, QQuickWindow::CreateTextureOptions options = {})
+        : m_size(image.size()), m_bytes(int(image.sizeInBytes())), m_options(options), m_again(std::move(again)) {
+        m_standIn.fill(Qt::transparent);
+        m_standIn.setColorSpace(image.colorSpace());
+        m_image = std::move(image);
+    }
 
     QSGTexture *createTexture(QQuickWindow *window) const override {
-        QImage image = this->image();
-        // Never in an atlas: every one is drawn by a shader or an effect,
-        // which would copy it out again.
-        auto *texture = window->createTextureFromImage(image, {});
+        QImage image;
+        {
+            QMutexLocker lock(&m_mutex);
+            image = m_image;
+        }
+        if (image.isNull() && m_again)
+            image = m_again();
+        auto *texture = window->createTextureFromImage(image.isNull() ? m_standIn : image, m_options);
         if (m_again && window->rendererInterface()->graphicsApi() != QSGRendererInterface::Software) {
             QMutexLocker lock(&m_mutex);
             m_image = {};
@@ -279,25 +288,23 @@ public:
     }
     QSize textureSize() const override { return m_size; }
     int textureByteCount() const override { return m_bytes; }
+    // Qt asks for this on the interface's thread each time a picture it
+    // still has is used again, only to learn its colour space: never decoded
+    // for that (a cover is 15 to 50 ms of a standstill).
     QImage image() const override {
-        {
-            QMutexLocker lock(&m_mutex);
-            if (!m_image.isNull() || !m_again)
-                return m_image;
-        }
-        auto image = m_again();
-        if (image.isNull()) {
-            image = QImage(1, 1, QImage::Format_ARGB32_Premultiplied);
-            image.fill(Qt::transparent);
-        }
-        return image;
+        QMutexLocker lock(&m_mutex);
+        return m_image.isNull() ? m_standIn : m_image;
     }
 
 private:
     const QSize m_size;
     const int m_bytes;
+    // Covers are never in an atlas: every one is drawn by a shader or an
+    // effect, which would copy it out again.
+    const QQuickWindow::CreateTextureOptions m_options;
     mutable QMutex m_mutex;
     mutable QImage m_image;
+    QImage m_standIn{1, 1, QImage::Format_ARGB32_Premultiplied};
     const std::function<QImage()> m_again;
 };
 
@@ -371,6 +378,9 @@ public:
                 const auto image = file.open(QIODevice::ReadOnly) ? decode(file.readAll(), size) : QImage();
                 return soft ? soften(image) : image;
             };
+#ifdef SCANCORE_TEST_HOOKS
+        qInfo() << "LAB cover" << m_size << image.size() << m_url.right(40);
+#endif
         QMutexLocker lock(&m_state->mutex);
         m_state->image = std::move(image);
         m_state->again = std::move(again);
@@ -440,9 +450,11 @@ QQuickImageResponse *RemoteImageProvider::requestImageResponse(const QString &id
 
 // ---------------------------------------------------------------- Icons
 
-IconProvider::IconProvider() : QQuickImageProvider(QQuickImageProvider::Image, ForceAsynchronousImageLoading) {}
+IconProvider::IconProvider() : QQuickImageProvider(QQuickImageProvider::Texture, ForceAsynchronousImageLoading) {}
 
-QImage IconProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize) {
+namespace {
+
+QImage drawIcon(const QString &id, const QSize &requestedSize) {
     static QMutex mutex;
     static QHash<QString, QByteArray> sources;
     const auto name = id.section(QLatin1Char('?'), 0, 0);
@@ -494,9 +506,20 @@ QImage IconProvider::requestImage(const QString &id, QSize *size, const QSize &r
         renderer.render(&painter);
     }
     painter.end();
-    if (size)
-        *size = target;
     return image;
+}
+
+} // namespace
+
+QQuickTextureFactory *IconProvider::requestTexture(const QString &id, QSize *size, const QSize &requestedSize) {
+    auto image = drawIcon(id, requestedSize);
+#ifdef SCANCORE_TEST_HOOKS
+    if (image.sizeInBytes() > 40000)
+        qInfo() << "LAB icon" << id << image.size();
+#endif
+    if (size)
+        *size = image.size();
+    return new UploadOnce(std::move(image), [id, requestedSize] { return drawIcon(id, requestedSize); }, QQuickWindow::TextureCanUseAtlas);
 }
 
 // ---------------------------------------------------------------- PanelImage

@@ -714,14 +714,6 @@ int main(int argc, char *argv[]) {
     engine.addImageProvider(QStringLiteral("remote"), new RemoteImageProvider);
     engine.addImageProvider(QStringLiteral("icon"), new IconProvider);
     engine.addImageProvider(QStringLiteral("colorwheel"), new ColorWheelProvider);
-    // Settings saved by Settings pages that App does not list among its
-    // defaults (text and cover size, animation speed, start page and others)
-    // are restored as they were stored.
-    for (const auto &row : Database::query(QStringLiteral("SELECT key FROM prefs WHERE key LIKE 'setting.%'"))) {
-        const auto key = row.toMap().value(QStringLiteral("key")).toString().mid(8);
-        if (!key.isEmpty() && !appState->settings().contains(key))
-            appState->setSetting(key, Database::pref(QStringLiteral("setting.") + key));
-    }
     // 2.12.0 called the Retro look "Metro": its settings, the mode and its
     // accents move to their new names once.
     for (const auto &key : appState->settings().keys()) {

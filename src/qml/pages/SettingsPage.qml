@@ -67,7 +67,7 @@ Item {
 
     // One line under each category.
     function summary(key) {
-        App.dependOn(App.settings)
+        App.dependOn(App.settingsRevision)
         switch (key) {
         case "theme": {
             const theme = { system: qsTr("System"), light: qsTr("Light"), dark: qsTr("Dark"), black: qsTr("Black"), custom: qsTr("Custom") }[App.settings.theme] || qsTr("Dark")
@@ -113,7 +113,7 @@ Item {
 
     // Quick switches (both layouts).
     readonly property var quick: {
-        App.dependOn(App.settings)
+        App.dependOn(App.settingsRevision)
         return [
             { label: qsTr("Dark theme"), icon: "moon", on: Theme.dark, run: () => App.setSetting("theme", Theme.dark ? "light" : "dark") },
             { label: qsTr("Incognito"), icon: "eye-off", on: App.settings.incognito === true, run: () => {

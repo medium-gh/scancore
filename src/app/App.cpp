@@ -72,6 +72,7 @@
 #include <QKeyEvent>
 #include <QThreadPool>
 #include <QQmlExpression>
+#include <QQmlPropertyMap>
 #include <QQmlContext>
 #include <memory>
 #ifdef Q_OS_WIN
@@ -390,11 +391,14 @@ App::App(QObject *parent) : QObject(parent) {
     // Qt's surface can come a moment after the window: ask again for it.
     if (!g_windowless)
         QTimer::singleShot(2500, this, [this] { platform::setFastestRefresh(m_settings.value(QStringLiteral("highRefresh"), true).toBool()); });
+    // Everything stored, in one read: the defaults' own and those that
+    // Settings pages add (text and cover size, the start page and others).
     m_settings = kDefaults;
-    for (auto it = kDefaults.begin(); it != kDefaults.end(); ++it)
-        m_settings.insert(it.key(), Database::pref(QStringLiteral("setting.") + it.key(), it.value()));
+    const auto stored = Database::prefs(QStringLiteral("setting."));
+    for (auto it = stored.begin(); it != stored.end(); ++it)
+        m_settings.insert(it.key(), it.value());
     // Before 2.0 the only catalogue was Comick's, switched by comickCatalog.
-    if (!Database::pref(QStringLiteral("setting.catalogComic")).isValid() && m_settings.value("comickCatalog") == false)
+    if (!stored.contains(QStringLiteral("catalogComic")) && m_settings.value("comickCatalog") == false)
         m_settings.insert(QStringLiteral("catalogComic"), QStringLiteral("none"));
     // A profile kept from adult titles never sees adult sources, whatever
     // was set before; a kids' one sees family films and series alone.
@@ -402,6 +406,9 @@ App::App(QObject *parent) : QObject(parent) {
         m_settings.insert(QStringLiteral("showNsfwSources"), false);
         Database::setPref(QStringLiteral("setting.showNsfwSources"), false);
     }
+    auto *live = new QQmlPropertyMap(this);
+    live->insert(QVariantHash(m_settings.begin(), m_settings.end()));
+    m_live = live;
     catalogue::tmdb::setFamilyOnly(Profiles::instance()->maturity() == profiles::Kids);
     profiles::setAskByDefault(platform::isTv());
     // The network's kind (metered, cellular) for "only on Wi-Fi" checks.
@@ -762,11 +769,21 @@ static bool keptFromProfile(const QString &key, const QVariant &value) {
     return key == QLatin1String("showNsfwSources") && value.toBool() && Profiles::instance()->restricted();
 }
 
+void App::keepSetting(const QString &key, const QVariant &value) {
+    const bool fresh = !m_settings.contains(key);
+    m_settings.insert(key, value);
+    if (!m_live)
+        return;
+    static_cast<QQmlPropertyMap *>(m_live)->insert(key, value);
+    if (fresh)
+        emit settingKeysChanged();
+}
+
 void App::setSetting(const QString &key, const QVariant &input) {
     const auto value = plain(input);
     if (m_settings.value(key) == value || keptFromProfile(key, value))
         return;
-    m_settings.insert(key, value);
+    keepSetting(key, value);
     Database::setPref(QStringLiteral("setting.") + key, value);
     if (key == QLatin1String("hiddenSources") || key == QLatin1String("englishOnlySources"))
         Extensions::instance()->notifyExtensionsChanged();
@@ -793,6 +810,7 @@ void App::setSetting(const QString &key, const QVariant &input) {
         // A smaller limit takes effect now, not at the next start.
         runInBackground([] { ImageCache::trim(); });
     }
+    ++m_settingsRevision;
     emit settingsChanged();
 }
 
@@ -834,7 +852,7 @@ void App::rememberSetting(const QString &key, const QVariant &input) {
     const auto value = plain(input);
     if (m_settings.value(key) == value || keptFromProfile(key, value))
         return;
-    m_settings.insert(key, value);
+    keepSetting(key, value);
     Database::setPref(QStringLiteral("setting.") + key, value);
 }
 
@@ -1434,7 +1452,44 @@ void App::scheduleLibraryCheck() {
     m_libraryTimer.start(mobile() ? 30000 : 10000);
 }
 
+void App::tidySoon() {
+    if (g_windowless)
+        return;
+    if (!m_tidy) {
+        m_tidy = new QTimer(this);
+        m_tidy->setSingleShot(true);
+        m_tidy->setInterval(1500);
+        connect(m_tidy, &QTimer::timeout, this, &App::tidy);
+        // When something last moved, from the thread that draws.
+        for (QWindow *window : QGuiApplication::topLevelWindows())
+            if (auto *quick = qobject_cast<QQuickWindow *>(window))
+                connect(quick, &QQuickWindow::frameSwapped, this, [this] { m_lastFrame = QDateTime::currentMSecsSinceEpoch(); }, Qt::DirectConnection);
+    }
+    m_tidy->start();
+}
+
+void App::tidy() {
+    // Not under a finger or an animation: it would be felt.
+    if (QGuiApplication::applicationState() == Qt::ApplicationActive && QDateTime::currentMSecsSinceEpoch() - m_lastFrame < 1000) {
+        m_tidy->start();
+        return;
+    }
+    for (QWindow *window : QGuiApplication::topLevelWindows())
+        if (auto *quick = qobject_cast<QQuickWindow *>(window)) {
+            if (auto *engine = qmlEngine(quick))
+                engine->collectGarbage();
+            quick->releaseResources();
+        }
+    QThreadPool::globalInstance()->start([] { platform::returnMemory(); });
+}
+
 void App::startBackgroundWork() {
+    // What starting up needed, and what is over once SCANCORE leaves the screen.
+    QTimer::singleShot(5000, this, &App::tidySoon);
+    connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+        if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden)
+            tidySoon();
+    });
     auto *recovery = new QTimer(this);
     connect(recovery, &QTimer::timeout, this, &App::checkRecovery);
     recovery->start(3600000);

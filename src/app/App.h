@@ -9,6 +9,8 @@
 #include <QTimer>
 #include <QVariantMap>
 
+#include <atomic>
+
 class QSystemTrayIcon;
 
 namespace sc {
@@ -28,7 +30,12 @@ class App : public QObject {
     // On a television: driven by a remote's D-pad (spatial focus, a focus
     // ring, Select presses).
     Q_PROPERTY(bool tv READ tv CONSTANT)
-    Q_PROPERTY(QVariantMap settings READ settings NOTIFY settingsChanged)
+    // One property per setting, each with its own change: a binding on
+    // App.settings.theme runs again when the theme changes and at no other
+    // time. The signal is for a setting that did not exist until now.
+    Q_PROPERTY(QObject *settings READ settingsForQml NOTIFY settingKeysChanged)
+    // Goes up with every change, for what depends on all of them.
+    Q_PROPERTY(int settingsRevision READ settingsRevision NOTIFY settingsChanged)
     Q_PROPERTY(QString dataFolder READ dataFolder CONSTANT)
     // The system's fixed-width font (Courier New, Menlo, Android's
     // monospace): "monospace" is no family on Windows or macOS, and looking
@@ -70,6 +77,9 @@ public:
     bool embeddedBrowser() const;
     bool nativeBrowser() const;
     QVariantMap settings() const { return m_settings; }
+    Q_INVOKABLE QVariantMap allSettings() const { return m_settings; }
+    QObject *settingsForQml() const { return m_live; }
+    int settingsRevision() const { return m_settingsRevision; }
     // Sources the user pinned (setting pinnedSources: their keys) go first
     // in a list of sources, marked "pinned"; the rest keep their order.
     static void pinnedFirst(QVariantList &sources);
@@ -97,10 +107,8 @@ public:
     // (WebView2 keeps it once its page loads). Windows only; elsewhere a
     // request to activate the window.
     Q_INVOKABLE void reclaimFocus(QObject *window);
-    // Stored and kept in `settings`, without settingsChanged: for what only
-    // matters the next time it is read (a place to come back to). Every
-    // binding on App.settings runs again on a change, which costs a phone a
-    // frame or more.
+    // Stored and kept in `settings`, without a change signal: for what only
+    // matters the next time it is read (a place to come back to).
     Q_INVOKABLE void rememberSetting(const QString &key, const QVariant &value);
     // The look (theme, Glass or Retro, accent, roundness, greeting) is the
     // same on every synced device: its stored settings and when one last
@@ -241,10 +249,14 @@ public:
     Q_INVOKABLE sc::Task *importBackup(const QUrl &file, bool previewOnly = false, bool merge = false);
 
     void startBackgroundWork();
+    // Something big was just put away: once nothing moves, its memory goes
+    // back to the system.
+    Q_INVOKABLE void tidySoon();
     void setTrayIcon(QSystemTrayIcon *tray) { m_tray = tray; }
 
 signals:
     void settingsChanged();
+    void settingKeysChanged();
     void manifestChanged();
     void updateAvailable(const QString &version, const QString &url);
     void activateRequested();
@@ -274,10 +286,16 @@ private:
 
     void scheduleLibraryCheck();
 
+    void keepSetting(const QString &key, const QVariant &value);
     QVariantMap m_settings;
+    QObject *m_live = nullptr; // m_settings for the interface (QQmlPropertyMap)
+    int m_settingsRevision = 0;
     void checkRecovery();
     bool m_savingRecovery = false;
     QTimer m_libraryTimer;
+    void tidy();
+    QTimer *m_tidy = nullptr;
+    std::atomic<qint64> m_lastFrame{0};
     bool m_batteryRestricted = false;
     bool m_keyboardVisible = false;
     QRectF m_keyboardRect;
