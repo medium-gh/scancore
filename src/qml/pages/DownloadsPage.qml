@@ -31,6 +31,10 @@ Item {
     property var items: []
     property var progress: ({})
     property string shape: ""
+    // For the shell letting this tab go (Main.qml).
+    readonly property bool inUse: false
+    readonly property Flickable scroller: list
+    readonly property var keeps: ["expanded"]
     Connections {
         target: page.task
         function onFinished(result) {

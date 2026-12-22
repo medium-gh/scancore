@@ -72,7 +72,15 @@ Column {
         if (nearPage && visible && pageView && pageView.height > 0) rowVisited = true
     }
     onNearPageChanged: if (nearPage) Qt.callLater(rememberRow)
-    Component.onCompleted: Qt.callLater(rememberRow)
+    // Kept past this row's own life, by section and title (a row without a
+    // title has no name to be found by).
+    readonly property string placeKey: title.length ? Router.section + "/" + title : ""
+    property string madeKey
+    Component.onCompleted: {
+        madeKey = placeKey
+        Qt.callLater(rememberRow)
+    }
+    Component.onDestruction: if (Theme.touch && !grid && madeKey) list.keepPlace(madeKey)
     Timer {
         interval: 3500
         running: Theme.touch && shelf.rowVisited && !!shelf.pageView && shelf.visible && !list.moving
@@ -214,7 +222,19 @@ Column {
             // ListView resets its offset when a JS array is replaced. Anchor
             // refreshes to the first visible card, even if new titles arrived.
             property var savedAnchor: null
+            function keepPlace(key) {
+                const stride = shelf.cardWidth + spacing
+                const offset = contentX - originX + leftMargin
+                const first = Math.max(0, Math.floor(offset / stride))
+                const place = savedAnchor || (offset > 1 && cards.length ? { key: cards[first]?.id, index: first, fraction: offset / stride - first } : null)
+                if (place) Router.rowPlaces[key] = place
+                else delete Router.rowPlaces[key]
+            }
             onCardsChanged: {
+                if (shelf.placeKey && !savedAnchor && !model?.length && cards.length && Router.rowPlaces[shelf.placeKey]) {
+                    savedAnchor = Router.rowPlaces[shelf.placeKey]
+                    delete Router.rowPlaces[shelf.placeKey]
+                }
                 const stride = shelf.cardWidth + spacing
                 const offset = contentX - originX + leftMargin
                 const previous = Math.max(0, Math.floor(offset / stride))

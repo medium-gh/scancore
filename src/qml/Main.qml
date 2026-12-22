@@ -312,6 +312,32 @@ ApplicationWindow {
         // Sections whose page is ready to be shown.
         property var drawn: ({})
         function setDrawn(key) { const d = Object.assign({}, drawn); d[key] = true; drawn = d }
+        // Phones: a section left for a while is let go (its page, covers and
+        // all) and made again when it is next opened, where it was. A page
+        // says when it may: `inUse` false (nothing searched, picked or
+        // edited), with `scroller` and the properties it `keeps`. Pages that
+        // say nothing, and sections with a page opened over theirs, stay.
+        property var letGo: ({})
+        function release(loader) {
+            const stack = loader.item
+            const page = stack && stack.depth === 1 && !stack.busy ? stack.currentItem : null
+            if (!page || page.inUse !== false) return
+            const view = page.scroller || null
+            letGo[loader.key] = { y: view ? view.contentY - view.originY : 0, props: page.gather ? [["inner", page.gather()]] : Array.from(page.keeps || []).map(name => [name, page[name]]) }
+            const v = Object.assign({}, visited)
+            delete v[loader.key]
+            visited = v
+        }
+        // What it was let go with, given back as soon as it is made again.
+        // Returns how far down it was.
+        function giveBack(loader) {
+            const kept = letGo[loader.key]
+            if (!kept) return 0
+            delete letGo[loader.key]
+            const page = loader.item.currentItem
+            for (const [name, value] of kept.props) page[name] = value
+            return kept.y
+        }
         // Phones: the sections stand side by side and slide with the tab
         // bar's pill, both at full strength. Fading one out before the next
         // dipped the screen to black, which flashed in the dark themes.
@@ -731,33 +757,51 @@ ApplicationWindow {
                         // drawn almost clear, so the fade in is not lost to them.
                         FrameAnimation {
                             running: sectionLoader.current && sectionLoader.built && !sectionLoader.drawn
-                            onTriggered: if (!shell.settled || Motion.reduced || currentFrame >= 3) shell.setDrawn(sectionLoader.key)
+                            onTriggered: {
+                                const view = sectionLoader.item.currentItem.scroller
+                                if (sectionLoader.returnTo > 0 && view) {
+                                    // Back where it was, once there is that much of it.
+                                    if (view.contentHeight < sectionLoader.returnTo + view.height && elapsedTime < 0.7) return
+                                    if (view.touched !== undefined) view.touched = true
+                                    view.contentY = view.originY + Math.min(sectionLoader.returnTo, Math.max(0, view.contentHeight - view.height))
+                                    sectionLoader.returnTo = 0
+                                    return
+                                }
+                                if (!shell.settled || Motion.reduced || currentFrame >= 3) shell.setDrawn(sectionLoader.key)
+                            }
                         }
-                        onBuiltChanged: if (built && current && !shell.settled) shell.setDrawn(key)
+                        property real returnTo: 0
+                        onBuiltChanged: {
+                            if (!built) return
+                            returnTo = shell.giveBack(sectionLoader)
+                            if (current && !shell.settled) shell.setDrawn(key)
+                        }
                         onActiveChanged: if (!active && drawn) { const d = Object.assign({}, shell.drawn); delete d[key]; shell.drawn = d }
                         function checkPage() {
                             if (selected && (status === Loader.Error || (status === Loader.Ready && !item?.initialLoading && !item?.currentItem)))
                                 shell.failedSection = key
                         }
-                        onSelectedChanged: if (selected) {
-                            artworkParked = false
-                            Qt.callLater(checkPage)
-                        }
+                        onSelectedChanged: if (selected) Qt.callLater(checkPage)
                         onStatusChanged: if (selected) Qt.callLater(checkPage)
                         anchors.fill: parent
                         // Avoid constructing Home, running feeds and decoding covers
                         // behind the first-run wizard. Replaying it keeps the current stack.
                         active: !window.tvUi && (App.settings.onboarded === true || !onboarding.active)
                             && shell.visited[key] === true && shell.failedSection !== key
-                        // Keep navigation, live edits and the last tab warm. Release only
-                        // replaceable artwork on older phone tabs after transitions settle.
-                        property bool artworkParked: false
+                        // The tab before this one stays: people go back and forth.
+                        // (Development hook: SCANCORE_START {"letGoAfter": ms}.)
                         Timer {
-                            interval: 30000
-                            running: window.phoneOs && !sectionLoader.selected && !sectionLoader.current
-                                     && sectionLoader.key !== shell.previousSection
-                                     && sectionLoader.status === Loader.Ready && !sectionLoader.artworkParked
-                            onTriggered: sectionLoader.artworkParked = true
+                            interval: App.startAction.letGoAfter || 20000
+                            repeat: true
+                            running: (window.phoneOs || App.startAction.letGoAfter > 0) && !sectionLoader.selected && !sectionLoader.current
+                                     && sectionLoader.key !== shell.previousSection && sectionLoader.status === Loader.Ready
+                            onTriggered: shell.release(sectionLoader)
+                        }
+                        // Off the screen, only the tab in front stays.
+                        Connections {
+                            target: Qt.application
+                            enabled: window.phoneOs && !sectionLoader.selected && sectionLoader.status === Loader.Ready
+                            function onStateChanged() { if (Qt.application.state !== Qt.ApplicationActive) shell.release(sectionLoader) }
                         }
                         asynchronous: shell.settled
                         enabled: selected && current && drawn

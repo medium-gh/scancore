@@ -7,6 +7,10 @@ Item {
     id: page
     property string media: ""
     property string filter: ""
+    // For the shell letting this tab go (Main.qml).
+    readonly property bool inUse: filter.length > 0
+    readonly property Flickable scroller: list
+    readonly property var keeps: ["media"]
     property var task: Library.history("", 300)
 
     function search(text) { filter = text }

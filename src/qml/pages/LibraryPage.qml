@@ -13,6 +13,9 @@ Item {
     property var skipped: []
     // Select: pick several series to move, list or remove together.
     property bool selecting: false
+    // For the shell letting this tab go (Main.qml).
+    readonly property bool inUse: selecting || filter.length > 0 || (!!checkTask && checkTask.loading)
+    readonly property Flickable scroller: flick
     property var selection: ({})
     readonly property int selectedCount: Object.keys(selection).length
     onMediaChanged: { selecting = false; selection = ({}) }

@@ -55,6 +55,9 @@ Item {
     readonly property bool searching: !editing && (query.length > 0 || source === "local")
     // Edit page: arrange the sections (PageLayout).
     property bool editing: false
+    // For the shell letting this tab go (Main.qml).
+    readonly property bool inUse: editing || query.length > 0 || mode === "local"
+    readonly property Flickable scroller: flick
     PageArranger { id: topLayout; page: "novels-top"; column: column; editing: page.editing; defaults: ["search", "sources"] }
     PageArranger {
         id: idleLayout

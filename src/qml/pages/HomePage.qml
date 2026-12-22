@@ -214,6 +214,9 @@ Item {
 
     // Edit page: arrange the sections (PageLayout).
     property bool editing: false
+    // For the shell letting this tab go (Main.qml).
+    readonly property bool inUse: editing
+    readonly property Flickable scroller: flick
     readonly property int greetingSpace: App.settings.homeSpacing === "compact" ? 12
         : App.settings.homeSpacing === "spacious" ? 44 : Theme.sectionGap
     readonly property bool inlineEdit: Theme.compact && !Theme.glass && !editing

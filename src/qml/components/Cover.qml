@@ -43,14 +43,6 @@ Item {
     // listing's): the first stays until the second is ready.
     property bool keepWhileLoading: false
     property bool held: false
-    // The section owns the grace period. Do not suspend invisible shader
-    // inputs, reader preloads or artwork outside the section stacks.
-    readonly property bool parked: {
-        if (!Theme.touch || visible) return false
-        for (let p = parent; p; p = p.parent)
-            if (p.artworkParked !== undefined) return p.artworkParked
-        return false
-    }
     // A flying cover can sample the card's existing texture throughout the
     // flight. Resizing the proxy must never start a decode on every frame.
     readonly property alias textureImage: image
@@ -112,7 +104,7 @@ Item {
         // decoded once, at the size it is shown.
         // A retry is a new request (the image provider ignores the part
         // after a third "~").
-        readonly property string address: !root.borrowed && !root.parked && root.source && root.width > 0 ? App.image(root.source, root.referer) : ""
+        readonly property string address: !root.borrowed && root.source && root.width > 0 ? App.image(root.source, root.referer) : ""
         source: root.retries > 0 && address.startsWith("image://remote/") ? address + "~" + root.retries : address
         // A little larger where a pointer or remote zooms covers; touch screens
         // show them at their size (a third less memory per cover).

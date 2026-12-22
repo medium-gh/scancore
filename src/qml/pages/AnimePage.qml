@@ -27,6 +27,10 @@ Item {
 
     // Edit page: arrange the sections (PageLayout).
     property bool editing: false
+    // For the shell letting this tab go (Main.qml).
+    readonly property bool inUse: editing
+    readonly property Flickable scroller: flick
+    readonly property var keeps: ["spot"]
     PageArranger {
         id: layout
         page: "anime"

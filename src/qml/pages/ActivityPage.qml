@@ -25,6 +25,10 @@ Item {
     property string media: ""
     // "days", "weeks" or "months".
     property string span: "days"
+    // For the shell letting this tab go (Main.qml).
+    readonly property bool inUse: false
+    readonly property Flickable scroller: flick
+    readonly property var keeps: ["media", "span"]
 
     readonly property var mediaKeys: ["comic", "novel", "anime"]
     readonly property var mediaLabels: ({ comic: qsTr("Comics"), novel: qsTr("Novels"), anime: qsTranslate("ShowsPage", "Shows"), app: qsTr("Browsing") })

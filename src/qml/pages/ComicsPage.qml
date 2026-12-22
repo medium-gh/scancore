@@ -127,6 +127,9 @@ Item {
         && !(mode === "picked" && picks.length === 1)
     // Edit page: arrange the sections (PageLayout).
     property bool editing: false
+    // For the shell letting this tab go (Main.qml).
+    readonly property bool inUse: editing || query.length > 0 || browsingSource || mode === "local"
+    readonly property Flickable scroller: flick
     PageArranger { id: topLayout; page: "comics-top"; column: column; editing: page.editing; defaults: ["search", "sources"] }
     PageArranger {
         id: idleLayout

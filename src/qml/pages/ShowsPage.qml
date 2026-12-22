@@ -10,6 +10,10 @@ Item {
     id: page
     // "all", "movie", "tv" or "anime".
     property string filter: "all"
+    // For the shell letting this tab go (Main.qml).
+    readonly property bool inUse: false
+    readonly property Flickable scroller: flick
+    readonly property var keeps: ["filter"]
     readonly property bool catalogue: Shows.available
     readonly property bool animeOnly: filter === "anime" || (!catalogue && filter === "all")
 

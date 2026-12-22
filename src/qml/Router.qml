@@ -8,6 +8,9 @@ QtObject {
     property var shell: null
     // Shared by grids and shelves. Coalesce progress notifications, and
     // keep the last snapshot while the next one loads.
+    // How far along each row of covers was, for a tab let go and made again
+    // (Shelf). Plain values: nothing follows them.
+    property var rowPlaces: ({})
     property var animeStatus: ({})
     property var statusTask: null
     property Timer statusRefresh: Timer {
