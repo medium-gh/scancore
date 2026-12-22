@@ -787,6 +787,13 @@ int main(int argc, char *argv[]) {
             window->setVisible(true);
         }
 #endif
+        // Development hook: SCANCORE_START {"losesGraphics": true} drops every
+        // picture on the graphics chip when the window hides, as a phone short
+        // of memory can.
+        if (appState->startAction().value(QStringLiteral("losesGraphics")).toBool()) {
+            window->setPersistentSceneGraph(false);
+            window->setPersistentGraphics(false);
+        }
         Profiler::instance()->attach(window);
         QObject::connect(appState, &App::activateRequested, window, [window] {
             if (window->visibility() == QWindow::Hidden || window->visibility() == QWindow::Minimized)

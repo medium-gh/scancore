@@ -17,6 +17,7 @@
 #include <QSGGeometryNode>
 #include <QSGMaterial>
 #include <QSGMaterialShader>
+#include <QSGRendererInterface>
 #include <QSGTexture>
 #include <QSvgRenderer>
 #include <QThreadPool>
@@ -27,6 +28,7 @@
 #include <cstring>
 #include <functional>
 #include <memory>
+#include <utility>
 
 #ifdef SCANCORE_HAVE_AVIF
 #include <avif/avif.h>
@@ -202,7 +204,54 @@ struct RemoteState {
     QMutex mutex;
     QQuickImageResponse *response = nullptr; // null once it is deleted
     QImage image;
+    std::function<QImage()> again;
     QString error;
+};
+
+// A picture for the graphics chip that is not kept a second time: Qt's own
+// factory holds the decoded image for as long as the picture is used, a
+// third of a phone's memory for the app with covers on screen. Once uploaded
+// it is let go. Should the chip's memory be lost, it is decoded again from
+// the disk cache.
+class UploadOnce : public QQuickTextureFactory {
+public:
+    // `again` decodes it anew; none when it could not (nothing on disk).
+    UploadOnce(QImage image, std::function<QImage()> again)
+        : m_size(image.size()), m_bytes(int(image.sizeInBytes())), m_image(std::move(image)), m_again(std::move(again)) {}
+
+    QSGTexture *createTexture(QQuickWindow *window) const override {
+        QImage image = this->image();
+        // Never in an atlas: every one is drawn by a shader or an effect,
+        // which would copy it out again.
+        auto *texture = window->createTextureFromImage(image, {});
+        if (m_again && window->rendererInterface()->graphicsApi() != QSGRendererInterface::Software) {
+            QMutexLocker lock(&m_mutex);
+            m_image = {};
+        }
+        return texture;
+    }
+    QSize textureSize() const override { return m_size; }
+    int textureByteCount() const override { return m_bytes; }
+    QImage image() const override {
+        {
+            QMutexLocker lock(&m_mutex);
+            if (!m_image.isNull() || !m_again)
+                return m_image;
+        }
+        auto image = m_again();
+        if (image.isNull()) {
+            image = QImage(1, 1, QImage::Format_ARGB32_Premultiplied);
+            image.fill(Qt::transparent);
+        }
+        return image;
+    }
+
+private:
+    const QSize m_size;
+    const int m_bytes;
+    mutable QMutex m_mutex;
+    mutable QImage m_image;
+    const std::function<QImage()> m_again;
 };
 
 class RemoteResponse : public QQuickImageResponse {
@@ -218,7 +267,9 @@ public:
 
     QQuickTextureFactory *textureFactory() const override {
         QMutexLocker lock(&m_state->mutex);
-        return QQuickTextureFactory::textureFactoryForImage(m_state->image);
+        if (m_state->image.isNull())
+            return nullptr;
+        return new UploadOnce(std::exchange(m_state->image, {}), m_state->again);
     }
     QString errorString() const override {
         QMutexLocker lock(&m_state->mutex);
@@ -263,8 +314,15 @@ public:
                 ImageCache::forget(m_url);
             }
         }
+        std::function<QImage()> again;
+        if (const auto path = ImageCache::cachedPath(m_url); !image.isNull() && !path.isEmpty() && QFile::exists(path))
+            again = [path, size = m_size] {
+                QFile file(path);
+                return file.open(QIODevice::ReadOnly) ? decode(file.readAll(), size) : QImage();
+            };
         QMutexLocker lock(&m_state->mutex);
         m_state->image = std::move(image);
+        m_state->again = std::move(again);
         m_state->error = error;
         // Posted while the response cannot go away; a response deleted
         // later drops the event with it.
