@@ -1,2 +1,2 @@
-Sync retries incomplete files and resolves simultaneous reading progress. Novel extensions can open larger illustrated EPUB chapters.
-Home waits until setup finishes. Tap a switch’s label to change it, or use arrow keys and accessibility controls to move through chapter pages.
+A new video player with picture in picture, redesigned TV pages, your own playlists and videos, and downloads that finish with the app closed.
+Tabs open faster and use less memory. The comic reader no longer jumps or skips pages. Undo, library filters, an Updates page and swipe actions.

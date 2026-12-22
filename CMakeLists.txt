@@ -9,7 +9,7 @@ project(SCANCORE
 # A pre-release label ("beta.1") makes the app 2.0.0-beta.1, tagged
 # v2.0.0-beta.1 and published as a GitHub pre-release, which installed copies
 # never take as an update; empty for a release.
-set(SCANCORE_PRERELEASE "")
+set(SCANCORE_PRERELEASE "beta.1")
 set(SCANCORE_VERSION_FULL ${PROJECT_VERSION})
 if(SCANCORE_PRERELEASE)
     string(APPEND SCANCORE_VERSION_FULL "-${SCANCORE_PRERELEASE}")
@@ -32,6 +32,7 @@ option(SCANCORE_WITH_SYSTEM_WEBVIEW "Play anime in the system web view (WebView2
 option(SCANCORE_WITH_MPV "Native video playback through libmpv (anime extensions; off: web players only)" ON)
 option(SCANCORE_WITH_AVIF "AVIF covers and pages through libavif when it is found (Android uses the system's decoder)" ON)
 option(SCANCORE_BUILD_TESTS "Build unit tests" ON)
+option(SCANCORE_QML_CACHE "Compile the QML files ahead (off: much quicker builds while working on screens, slower to run)" ON)
 option(SCANCORE_WITH_EXTENSION_HOST "Build the Kotlin extension host: for development and tests on desktop, inside the APK on Android (needs JDK 17+)" ON)
 # Public ids of SCANCORE's registered apps (not secrets: the sign-ins use
 # PKCE or show a token, as every desktop and phone app must); features that
