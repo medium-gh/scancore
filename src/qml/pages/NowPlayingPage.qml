@@ -65,34 +65,10 @@ Rectangle {
     function openFrom() {
         MusicQueue.askFrom = false
         if (!song) return
-        const here = MusicQueue.sourceKey(song)
-        const q = [song.title, MusicQueue.artistsOf(song)].filter(x => x).join(" ")
-        const list = []
-        for (const s of Music.sources())
-            if (s.key !== here) list.push({ key: s.key, name: s.key === ":soundcloud" ? "SoundCloud" : s.name, task: Music.searchSource(s.key, q) })
-        if (here !== "files" && (App.settings.musicFolders || []).length)
-            list.push({ key: "files", name: qsTr("Your files"), task: Music.localSongs() })
-        fromTasks = list
+        fromTasks = MusicQueue.askOthers(song)
         fromList.open()
     }
-    function plain(t) { return String(t || "").toLowerCase().replace(/\(.*?\)|\[.*?\]/g, "").replace(/[^a-z0-9\u00c0-\uffff]+/g, " ").trim() }
-    // {song, same} for a source's answer, or null.
-    function matchIn(task) {
-        if (!song || !task || !task.ok) return null
-        const title = plain(song.title)
-        const artists = (song.artists || []).map(plain).filter(a => a)
-        let near = null
-        for (const c of Array.from(task.result)) {
-            const t = plain(c.title)
-            if (!t || !title || !(t === title || t.includes(title) || title.includes(t))) continue
-            const theirs = (c.artists || []).map(plain).filter(a => a)
-            const artistOk = !artists.length || !theirs.length || theirs.some(a => artists.some(b => a.includes(b) || b.includes(a)))
-            if (!artistOk) continue
-            if (t === title) return { song: c, same: true }
-            if (!near) near = { song: c, same: false }
-        }
-        return near
-    }
+    function matchIn(task) { return MusicQueue.matchIn(song, task) }
     onSongChanged: if (video) showVideo(false)
 
     function showVideo(on) {
@@ -277,6 +253,16 @@ Rectangle {
                     active: page.saved
                     tip: page.cloud ? qsTr("View on SoundCloud") : page.saved ? qsTr("Remove from library") : qsTr("Save to library")
                     onClicked: page.toggleSaved()
+                }
+                IconButton {
+                    anchors.right: parent.right
+                    anchors.rightMargin: page.song && page.song.video ? 108 : 60
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: !!page.song && !page.cloud
+                    iconName: "list-music"
+                    iconColor: "#ffffff"
+                    tip: qsTr("Add to playlist")
+                    onClicked: Router.addToPlaylist([page.song])
                 }
             }
 

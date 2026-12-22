@@ -24,6 +24,7 @@ Item {
     readonly property var providers: { App.dependOn(Extensions.revision); return Music.sources() }
     readonly property var sources: providers.filter(s => s.key !== ":soundcloud")
 
+    readonly property int playlistCount: { App.dependOn(Playlists.revision); return Playlists.all().length }
     function count(list, key) {
         const seen = {}
         for (const s of list) {
@@ -97,6 +98,7 @@ Item {
                     Link { label: qsTr("artists"); detail: hub.collection.length ? String(hub.count(hub.collection, "artists")) : ""; onClicked: hub.open("artists") }
                     Link { label: qsTr("albums"); detail: hub.collection.length ? String(hub.count(hub.collection, "albums")) : ""; onClicked: hub.open("albums") }
                     Link { label: qsTr("songs"); detail: hub.collection.length ? String(hub.collection.length) : ""; onClicked: hub.open("songs") }
+                    Link { label: qsTr("playlists"); detail: hub.playlistCount ? String(hub.playlistCount) : ""; onClicked: hub.open("playlists") }
                     Link { label: qsTr("saved"); detail: hub.saved.length ? String(hub.saved.length) : ""; onClicked: hub.open("saved") }
                     Link { visible: hub.providers.some(s => s.key === ":soundcloud"); label: "SoundCloud"; onClicked: hub.full(":soundcloud") }
                     Link { visible: hub.sources.length > 0; label: qsTr("radio"); detail: String(hub.sources.length); onClicked: hub.full("extensions") }
