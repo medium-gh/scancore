@@ -242,7 +242,8 @@ TvStage {
     function openCard(card) {
         if (card.open) { card.open(); return }
         if (card.tmdbEpisode) { watchFromSources(tmdbSeason, card.tmdbEpisode); return }
-        if (card.episode) watch(episodes.indexOf(card.episode))
+        // By key: a list hands its cards copies of the episodes.
+        if (card.episode) watch(episodes.findIndex(e => e.key === card.episode.key))
     }
 
     // ------------------------------------------------------------ focus

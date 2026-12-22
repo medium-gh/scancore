@@ -116,7 +116,7 @@ TvControl {
                 radius: 16
                 color: Tv.surface
                 SequentialAnimation on opacity {
-                    running: parent.visible
+                    running: parent?.visible ?? false
                     loops: Animation.Infinite
                     NumberAnimation { from: 0.6; to: 1; duration: 900; easing.type: Easing.InOutSine }
                     NumberAnimation { from: 1; to: 0.6; duration: 900; easing.type: Easing.InOutSine }

@@ -84,7 +84,7 @@ TvStage {
     function catalogCard(it) {
         return { key: "cat:" + (it.id || it.title), title: it.title, poster: it.cover || "", wide: "",
                  meta: join([(it.genres || []).slice(0, 3).join(", "), it.year]), overview: strip(it.description),
-                 open: () => readFrom.start(it), play: () => readFrom.start(it) }
+                 open: () => readFrom.get().start(it), play: () => readFrom.get().start(it) }
     }
     function seriesCard(it) {
         return { key: "s:" + (it.id || it.url), title: it.title, poster: it.cover || "", wide: "",
@@ -261,7 +261,9 @@ TvStage {
         const d = dataOf(rows[i])
         return !d.done || d.items.length > 0
     })
-    readonly property Item currentRail: railRepeater.count > rowIndex ? railRepeater.itemAt(rowIndex) : null
+    // (The count says a row is there a moment before the row is.)
+    property int railsMade: 0
+    readonly property Item currentRail: { App.dependOn(railsMade); return railRepeater.count > rowIndex ? railRepeater.itemAt(rowIndex) : null }
     readonly property var focusedCard: zone === "hero" ? heroItem
         : currentRail && currentRail.currentItem ? currentRail.currentItem : null
     // The top of the screen as first seen: the spotlight, or (no
@@ -328,7 +330,7 @@ TvStage {
         event.accepted = true
     }
 
-    ReadFromDialog { id: readFrom }
+    LazyPanel { id: readFrom; ReadFromDialog {} }
 
     // ------------------------------------------------------------ picture
     TvBackdrop {
@@ -562,6 +564,8 @@ TvStage {
             Behavior on y { NumberAnimation { duration: Tv.ms(450); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
             Repeater {
                 id: railRepeater
+                onItemAdded: home.railsMade++
+                onItemRemoved: home.railsMade++
                 model: rowModel
                 TvRail {
                     id: rail

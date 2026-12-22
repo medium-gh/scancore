@@ -58,7 +58,9 @@ Item {
         verticalAlignment: Image.AlignTop
         asynchronous: true
         cache: true
-        sourceSize.width: Math.ceil(backdrop.width * Tv.unit * Screen.devicePixelRatio)
+        // The whole screen's width: the backdrop narrows over the rows, and
+        // following it decoded the picture again on every frame.
+        sourceSize.width: Math.ceil(1920 * Tv.unit * Screen.devicePixelRatio)
         opacity: status === Image.Ready ? p : 0
         scale: 1.045 - 0.045 * p
         function reveal() { fade.stop(); p = 0; if (status === Image.Ready) anim.restart() }

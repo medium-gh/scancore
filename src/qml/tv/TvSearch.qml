@@ -74,9 +74,9 @@ TvStage {
         for (const m of ((f.anime || {}).results || []))
             anime.push({ key: "a" + m.anilistId, title: m.title, poster: m.cover, sub: qsTr("Anime"), open: () => Router.openSeries(m, null) })
         for (const c of ((f.comics || {}).comics || []))
-            comics.push({ key: "c" + (c.id || c.title), title: c.title, poster: c.cover, sub: qsTr("Comic"), open: () => readFrom.start(c) })
+            comics.push({ key: "c" + (c.id || c.title), title: c.title, poster: c.cover, sub: qsTr("Comic"), open: () => readFrom.get().start(c) })
         for (const b of ((f.novels || {}).books || []))
-            novels.push({ key: "n" + (b.id || b.title), title: b.title, poster: b.cover, sub: qsTr("Novel"), open: () => readFrom.start(b) })
+            novels.push({ key: "n" + (b.id || b.title), title: b.title, poster: b.cover, sub: qsTr("Novel"), open: () => readFrom.get().start(b) })
         if (kind === "shows") return shows.concat(anime)
         if (kind === "comics") return comics
         if (kind === "novels") return novels
@@ -161,7 +161,7 @@ TvStage {
         focusIn()
     }
 
-    ReadFromDialog { id: readFrom }
+    LazyPanel { id: readFrom; ReadFromDialog {} }
 
     // ------------------------------------------------------------ keypad
     Column {
