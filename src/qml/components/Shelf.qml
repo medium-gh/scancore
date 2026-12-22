@@ -140,17 +140,22 @@ Column {
                 compact: true
                 onClicked: shelf.action()
             }
-            IconButton {
-                visible: !Theme.compact && !shelf.grid
-                iconName: "chevron-left"
-                enabled: list.contentX > 1
-                onClicked: list.scrollBy(-list.width * 0.8)
-            }
-            IconButton {
-                visible: !Theme.compact && !shelf.grid
-                iconName: "chevron-right"
-                enabled: list.contentX < list.contentWidth - list.width - 1
-                onClicked: list.scrollBy(list.width * 0.8)
+            Loader {
+                active: !Theme.compact && !shelf.grid
+                visible: active
+                sourceComponent: Row {
+                    spacing: 4
+                    IconButton {
+                        iconName: "chevron-left"
+                        enabled: list.contentX > 1
+                        onClicked: list.scrollBy(-list.width * 0.8)
+                    }
+                    IconButton {
+                        iconName: "chevron-right"
+                        enabled: list.contentX < list.contentWidth - list.width - 1
+                        onClicked: list.scrollBy(list.width * 0.8)
+                    }
+                }
             }
         }
     }
@@ -300,7 +305,9 @@ Column {
                 visible: shelf.moreTile && shelf.items.length > 0
                 width: visible ? shelf.cardWidth + list.spacing : 0
                 height: list.height
-                Rectangle {
+                Loader {
+                active: shelf.moreTile
+                sourceComponent: Rectangle {
                     id: moreCard
                     x: list.spacing
                     width: shelf.cardWidth
@@ -342,6 +349,7 @@ Column {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: shelf.action()
                     }
+                }
                 }
             }
 

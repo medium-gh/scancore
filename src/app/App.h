@@ -113,6 +113,9 @@ public:
     // into null.
     static QVariant plain(const QVariant &value);
     Q_INVOKABLE QString image(const QString &url, const QString &referer = QString()) const;
+    // The same picture small and well blurred, to stretch behind a page or a
+    // card: blurred once, off the interface, instead of on every frame.
+    Q_INVOKABLE QString softImage(const QString &url, const QString &referer = QString()) const;
     Q_INVOKABLE Task *cachedAnimation(const QString &url) const;
     Q_INVOKABLE QString icon(const QString &name, const QString &color) const;
     Q_INVOKABLE bool openBrowser(const QString &url) const;

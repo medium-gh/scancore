@@ -38,13 +38,17 @@ Item {
         size: 26
     }
 
+    // Built when there is something to say: every list and row has one.
+    Loader {
+        anchors.fill: parent
+        active: !root.loading && (root.error.length > 0 || root.empty)
+        sourceComponent: Item {
     Column {
         anchors.centerIn: parent
         width: Math.min(parent.width - 40, 420)
         spacing: 12
-        visible: !root.loading && (root.error.length > 0 || root.empty)
-        opacity: visible ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Motion.normal } }
+        opacity: 0
+        NumberAnimation on opacity { to: 1; duration: Motion.normal }
 
         Loader {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -103,6 +107,8 @@ Item {
                 compact: true
                 onClicked: root.retry()
             }
+        }
+    }
         }
     }
 }

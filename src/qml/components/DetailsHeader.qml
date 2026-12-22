@@ -48,27 +48,14 @@ Item {
             maskThresholdMin: 0.5
             maskSpreadAtMin: 1
         }
-        Image {
-            id: backdropSource
+        Cover {
             anchors.fill: parent
-            source: header.series.banner ? App.image(header.series.banner) : (header.series.cover ? App.image(header.series.cover, header.coverReferer) : "")
-            sourceSize.width: 320
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            retainWhileLoading: true
-            property bool shown: false
-            onStatusChanged: if (status !== Image.Loading) shown = status === Image.Ready
-            visible: false
-        }
-        MultiEffect {
-            anchors.fill: parent
-            source: backdropSource
-            blurEnabled: true
-            blur: 1
-            blurMax: 64
-            saturation: 0.1
-            opacity: backdropSource.shown ? (Theme.dark ? 0.42 : 0.3) : 0
-            Behavior on opacity { NumberAnimation { duration: 700 } }
+            soft: true
+            keepWhileLoading: true
+            radius: 0
+            source: header.series.banner || header.series.cover || ""
+            referer: header.series.banner ? "" : header.coverReferer
+            opacity: Theme.dark ? 0.42 : 0.3
         }
         Rectangle {
             anchors.fill: parent

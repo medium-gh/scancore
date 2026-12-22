@@ -17,10 +17,13 @@ Item {
     property real zoom: 1
     property color tint: Theme.surface2
     property bool retryOnError: false
+    // A backdrop: the picture blurred (App.softImage), nothing in its place
+    // while it loads.
+    property bool soft: false
     // Drawn scaled (the TV interface, laid out at 1080p): decoded at the
     // size it shows on the screen, not at its own.
     property real pixelScale: 1
-    property real decodeWidth: width
+    property real decodeWidth: soft ? 96 : width
     // The width it is decoded at. A cover growing or shrinking (a sidebar
     // folding, a card in motion) is decoded again once it rests, and shows
     // the picture it has until then.
@@ -69,13 +72,13 @@ Item {
         anchors.fill: parent
         radius: root.radius
         color: root.tint
-        visible: !root.ready
+        visible: !root.ready && !root.soft
         // The title and the sweep are built only while they show: a list
         // makes covers as it scrolls, and most arrive already loaded.
         Loader {
             anchors.fill: parent
             anchors.margins: root.titleMargin
-            active: image.status === Image.Error || root.source.length === 0
+            active: !root.soft && (image.status === Image.Error || root.source.length === 0)
             sourceComponent: Text {
                 text: root.title
                 textFormat: Text.PlainText
@@ -91,7 +94,7 @@ Item {
         }
         Loader {
             anchors.fill: parent
-            active: image.status === Image.Loading && !root.ready
+            active: image.status === Image.Loading && !root.ready && !root.soft
             sourceComponent: Shimmer { radius: root.radius }
         }
     }
@@ -104,7 +107,8 @@ Item {
         // decoded once, at the size it is shown.
         // A retry is a new request (the image provider ignores the part
         // after a third "~").
-        readonly property string address: !root.borrowed && root.source && root.width > 0 ? App.image(root.source, root.referer) : ""
+        readonly property string address: !root.borrowed && root.source && root.width > 0
+            ? (root.soft ? App.softImage(root.source, root.referer) : App.image(root.source, root.referer)) : ""
         source: root.retries > 0 && address.startsWith("image://remote/") ? address + "~" + root.retries : address
         // A little larger where a pointer or remote zooms covers; touch screens
         // show them at their size (a third less memory per cover).

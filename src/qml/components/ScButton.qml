@@ -45,14 +45,16 @@ AbstractButton {
         }
         // Keyboard focus: a ring just inside the edge, never over what is
         // next to the button.
-        Rectangle {
+        Loader {
             anchors.fill: parent
             anchors.margins: 2
-            radius: Theme.pill(height)
-            color: "transparent"
-            border.width: 1.5
-            border.color: control.variant === "primary" ? Theme.alpha(Theme.accentInk, 0.7) : Theme.alpha(Theme.text, 0.55)
-            visible: control.visualFocus
+            active: control.visualFocus
+            sourceComponent: Rectangle {
+                radius: Theme.pill(height)
+                color: "transparent"
+                border.width: 1.5
+                border.color: control.variant === "primary" ? Theme.alpha(Theme.accentInk, 0.7) : Theme.alpha(Theme.text, 0.55)
+            }
         }
     }
 

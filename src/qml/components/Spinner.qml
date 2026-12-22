@@ -2,8 +2,9 @@ import QtQuick
 import QtQuick.Shapes
 import Scancore
 
-// Indeterminate progress arc.
-Item {
+// Indeterminate progress arc. Drawn only while it shows: every button and
+// list has one ready.
+Loader {
     id: spinner
     property int size: 22
     property color color: Theme.textMuted
@@ -11,9 +12,8 @@ Item {
 
     width: size
     height: size
-
-    Shape {
-        anchors.fill: parent
+    active: visible
+    sourceComponent: Shape {
         preferredRendererType: Shape.CurveRenderer
         RotationAnimator on rotation {
             from: 0

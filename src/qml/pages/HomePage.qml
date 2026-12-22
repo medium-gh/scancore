@@ -290,11 +290,14 @@ Item {
                 key: "greeting"
                 label: qsTr("Greeting")
                 // Glass: what was read last is the hero, where to pick up on it.
-                GlassHero {
-                    visible: Theme.glass && page.history.length > 0
-                    height: visible ? implicitHeight : 0
-                    entry: page.history.length ? page.history[0] : ({})
-                    onEditPage: page.editing = !page.editing
+                Loader {
+                    active: Theme.glass && page.history.length > 0
+                    visible: active
+                    width: parent.width
+                    sourceComponent: GlassHero {
+                        entry: page.history.length ? page.history[0] : ({})
+                        onEditPage: page.editing = !page.editing
+                    }
                 }
                 Column {
                     visible: !(Theme.glass && page.history.length > 0)

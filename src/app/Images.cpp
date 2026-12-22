@@ -29,6 +29,7 @@
 #include <functional>
 #include <memory>
 #include <utility>
+#include <vector>
 
 #ifdef SCANCORE_HAVE_AVIF
 #include <avif/avif.h>
@@ -208,6 +209,52 @@ struct RemoteState {
     QString error;
 };
 
+// A backdrop: small, blurred until nothing in it can be made out, its colours
+// a little stronger. Stretched over a page it looks as a live blur does.
+constexpr int kSoftWidth = 96;
+QImage soften(const QImage &picture) {
+    if (picture.isNull())
+        return picture;
+    QImage image = picture.scaledToWidth(kSoftWidth, Qt::SmoothTransformation).convertToFormat(QImage::Format_RGB32);
+    const int w = image.width();
+    const int h = image.height();
+    constexpr int radius = 6;
+    // Three box blurs, each way: close to a Gaussian.
+    const auto blur = [&](int lines, int length, const auto &at) {
+        std::vector<QRgb> line(size_t(std::max(1, length)));
+        for (int l = 0; l < lines; ++l) {
+            int r = 0, g = 0, b = 0;
+            const auto pixel = [&](int i) { return at(l, std::clamp(i, 0, length - 1)); };
+            for (int i = -radius; i <= radius; ++i) {
+                const QRgb p = *pixel(i);
+                r += qRed(p), g += qGreen(p), b += qBlue(p);
+            }
+            for (int i = 0; i < length; ++i) {
+                constexpr int n = 2 * radius + 1;
+                line[size_t(i)] = qRgb(r / n, g / n, b / n);
+                const QRgb in = *pixel(i + radius + 1), out = *pixel(i - radius);
+                r += qRed(in) - qRed(out), g += qGreen(in) - qGreen(out), b += qBlue(in) - qBlue(out);
+            }
+            for (int i = 0; i < length; ++i)
+                *at(l, i) = line[size_t(i)];
+        }
+    };
+    auto *bits = reinterpret_cast<QRgb *>(image.bits());
+    const auto stride = image.bytesPerLine() / 4;
+    for (int pass = 0; pass < 3; ++pass) {
+        blur(h, w, [&](int y, int x) { return bits + y * stride + x; });
+        blur(w, h, [&](int x, int y) { return bits + y * stride + x; });
+    }
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) {
+            QRgb &p = bits[y * stride + x];
+            const int grey = qGray(p);
+            const auto strong = [grey](int v) { return std::clamp(grey + (v - grey) * 6 / 5, 0, 255); };
+            p = qRgb(strong(qRed(p)), strong(qGreen(p)), strong(qBlue(p)));
+        }
+    return image;
+}
+
 // A picture for the graphics chip that is not kept a second time: Qt's own
 // factory holds the decoded image for as long as the picture is used, a
 // third of a phone's memory for the app with covers on screen. Once uploaded
@@ -284,8 +331,9 @@ private:
 
 class RemoteJob : public QRunnable {
 public:
-    RemoteJob(QString url, QString referer, QSize size, std::shared_ptr<RemoteState> state, CancelFlag cancel)
-        : m_url(std::move(url)), m_referer(std::move(referer)), m_size(size), m_state(std::move(state)), m_cancel(std::move(cancel)) {}
+    RemoteJob(QString url, QString referer, QSize size, bool soft, std::shared_ptr<RemoteState> state, CancelFlag cancel)
+        : m_url(std::move(url)), m_referer(std::move(referer)), m_size(soft ? QSize(2 * kSoftWidth, 0) : size), m_soft(soft),
+          m_state(std::move(state)), m_cancel(std::move(cancel)) {}
 
     void run() override {
         QImage image;
@@ -314,11 +362,14 @@ public:
                 ImageCache::forget(m_url);
             }
         }
+        if (m_soft)
+            image = soften(image);
         std::function<QImage()> again;
         if (const auto path = ImageCache::cachedPath(m_url); !image.isNull() && !path.isEmpty() && QFile::exists(path))
-            again = [path, size = m_size] {
+            again = [path, size = m_size, soft = m_soft] {
                 QFile file(path);
-                return file.open(QIODevice::ReadOnly) ? decode(file.readAll(), size) : QImage();
+                const auto image = file.open(QIODevice::ReadOnly) ? decode(file.readAll(), size) : QImage();
+                return soft ? soften(image) : image;
             };
         QMutexLocker lock(&m_state->mutex);
         m_state->image = std::move(image);
@@ -334,6 +385,7 @@ private:
     QString m_url;
     QString m_referer;
     QSize m_size;
+    bool m_soft;
     std::shared_ptr<RemoteState> m_state;
     CancelFlag m_cancel;
 };
@@ -381,7 +433,8 @@ QQuickImageResponse *RemoteImageProvider::requestImageResponse(const QString &id
     auto state = std::make_shared<RemoteState>();
     auto cancel = std::make_shared<std::atomic_bool>(false);
     auto *response = new RemoteResponse(state, cancel);
-    coverPool().start(new RemoteJob(unb64(parts.value(0)), unb64(parts.value(1)), requestedSize, state, cancel));
+    coverPool().start(new RemoteJob(unb64(parts.value(0)), unb64(parts.value(1)), requestedSize,
+                                    parts.value(2) == QLatin1String("soft"), state, cancel));
     return response;
 }
 

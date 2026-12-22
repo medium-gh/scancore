@@ -685,10 +685,12 @@ ApplicationWindow {
 
         // Glass: the stage below, well blurred, for menus, sheets and dialogs
         // (rendered only while one is open).
-        MultiEffect {
+        Loader {
+        anchors.fill: parent
+        visible: false
+        active: Theme.glass
+        sourceComponent: MultiEffect {
             id: glassFrost
-            anchors.fill: parent
-            visible: false
             source: Theme.glass && GlassScene.frostUsers > 0 ? glassStage : null
             layer.enabled: Theme.glass && GlassScene.frostUsers > 0
             layer.textureSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio / 2), Math.ceil(height * Screen.devicePixelRatio / 2))
@@ -698,6 +700,7 @@ ApplicationWindow {
             blurMax: 48
             blurMultiplier: 0.8
             Component.onCompleted: GlassScene.frosted = glassFrost
+        }
         }
 
         // The pages over their background. In the Glass mode this stage is

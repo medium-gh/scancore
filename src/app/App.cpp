@@ -847,6 +847,13 @@ QString App::image(const QString &url, const QString &referer) const {
     return RemoteImageProvider::encode(url, referer);
 }
 
+QString App::softImage(const QString &url, const QString &referer) const {
+    // Pictures of the app's own have no web address to be fetched by.
+    if (url.isEmpty() || url.startsWith(QLatin1String("qrc:")) || url.startsWith(QLatin1String("image:")))
+        return image(url, referer);
+    return RemoteImageProvider::encode(url, referer) + QStringLiteral("~soft");
+}
+
 Task *App::cachedAnimation(const QString &url) const {
     return Task::run([url]() -> QVariant {
         const auto path = ImageCache::cachedPath(url);
