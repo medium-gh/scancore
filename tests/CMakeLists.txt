@@ -1,4 +1,5 @@
 find_package(Qt6 REQUIRED COMPONENTS Test)
+add_test(NAME icons COMMAND ${CMAKE_COMMAND} -DSOURCE_DIR=${PROJECT_SOURCE_DIR} -P ${CMAKE_CURRENT_SOURCE_DIR}/icons.cmake)
 # Real QML controls and page bindings with deterministic service boundaries.
 # Qt 6's own first: Linux distributions keep Qt 5's runner on the PATH (Arch:
 # /usr/bin), and it needs versioned imports.
@@ -120,8 +121,11 @@ add_test(NAME catalogue COMMAND scancore_catalogue_tests)
 target_compile_definitions(scancore_catalogue_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 
 # The library on a scratch database: moving series between sources.
-qt_add_executable(scancore_library_tests tst_library.cpp)
-target_link_libraries(scancore_library_tests PRIVATE scancore_core Qt6::Test Qt6::CorePrivate)
+qt_add_executable(scancore_library_tests tst_library.cpp
+    ${PROJECT_SOURCE_DIR}/src/app/Playlists.cpp ${PROJECT_SOURCE_DIR}/src/app/Playlists.h
+    ${PROJECT_SOURCE_DIR}/src/core/Task.cpp ${PROJECT_SOURCE_DIR}/src/core/Task.h)
+target_include_directories(scancore_library_tests PRIVATE ${PROJECT_SOURCE_DIR}/src ${PROJECT_SOURCE_DIR}/src/app)
+target_link_libraries(scancore_library_tests PRIVATE scancore_core Qt6::Qml Qt6::Test Qt6::CorePrivate)
 target_compile_definitions(scancore_library_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 add_test(NAME library COMMAND scancore_library_tests)
 

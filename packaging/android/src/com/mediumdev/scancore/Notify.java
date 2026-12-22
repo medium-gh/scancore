@@ -9,13 +9,18 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 // System notifications for SCANCORE's notification area
 // (src/app/Notifications.cpp): new chapters, announcements and updates.
-// Tapping one opens the app, whose own panel lists them all.
+// Tapping one opens what it is about; the app's own panel lists them all.
 public final class Notify {
     private static final String CHANNEL = "updates";
     private static final String PERMISSION = "android.permission.POST_NOTIFICATIONS";
@@ -67,25 +72,51 @@ public final class Notify {
         }
     }
 
-    public static void show(Context context, String title, String body, String tag, String channelName) {
+    // `json`: title, body, tag, channel (its name), and link, picture (a file)
+    // and buttons ([{label, act}]) when it has them.
+    public static void show(Context context, String json) {
         if (!allowed(context)) return;
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager == null) return;
-        if (Build.VERSION.SDK_INT >= 26 && manager.getNotificationChannel(CHANNEL) == null)
-            manager.createNotificationChannel(new NotificationChannel(CHANNEL, channelName, NotificationManager.IMPORTANCE_DEFAULT));
-        Intent open = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
-        PendingIntent tap = null;
-        if (open != null) {
-            open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            tap = PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        JSONObject notice;
+        try {
+            notice = new JSONObject(json);
+        } catch (JSONException e) {
+            return;
         }
-        Notification.Builder builder = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(context, CHANNEL) : new Notification.Builder(context);
-        builder.setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
+        if (manager.getNotificationChannel(CHANNEL) == null)
+            manager.createNotificationChannel(new NotificationChannel(CHANNEL, notice.optString("channel"), NotificationManager.IMPORTANCE_DEFAULT));
+        String tag = notice.optString("tag"), body = notice.optString("body"), link = notice.optString("link"), picture = notice.optString("picture");
+        Notification.Builder builder = new Notification.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(notice.optString("title"))
             .setContentText(body)
             .setStyle(new Notification.BigTextStyle().bigText(body))
             .setAutoCancel(true);
-        if (tap != null) builder.setContentIntent(tap);
+        Intent open;
+        if (!link.isEmpty()) {
+            open = new Intent(Intent.ACTION_VIEW, Uri.parse(link));
+            open.setClassName(context, "org.qtproject.qt.android.bindings.QtActivity");
+            open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        } else {
+            open = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+            if (open != null) open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        }
+        if (open != null)
+            builder.setContentIntent(PendingIntent.getActivity(context, link.isEmpty() ? 0 : link.hashCode(), open,
+                                                               PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        if (!picture.isEmpty()) {
+            Bitmap cover = BitmapFactory.decodeFile(picture);
+            if (cover != null) builder.setLargeIcon(cover);
+        }
+        JSONArray buttons = notice.optJSONArray("buttons");
+        for (int i = 0; buttons != null && i < buttons.length(); ++i) {
+            JSONObject button = buttons.optJSONObject(i);
+            if (button == null) continue;
+            Intent act = new Intent(context, NoticeAction.class).putExtra(NoticeAction.TAG, tag).putExtra(NoticeAction.ACT, button.optString("act"));
+            builder.addAction(new Notification.Action.Builder(null, button.optString("label"),
+                PendingIntent.getBroadcast(context, (tag + "#" + i).hashCode(), act, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build());
+        }
         manager.notify(tag, 0, builder.build());
     }
 }

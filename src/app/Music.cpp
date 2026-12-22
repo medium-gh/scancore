@@ -1,4 +1,5 @@
 #include "Music.h"
+#include "Playlists.h"
 #include "SoundCloud.h"
 #include "YtMusic.h"
 
@@ -608,6 +609,13 @@ Task *Music::appOpen(const QVariantMap &item, const QString &tab) {
     const auto key = item.value("source").toString();
     if (key == ytm::Key)
         return ytmOpen(item);
+    if (key == QLatin1String(":own"))
+        return Task::run([id = item.value("id").toString()]() -> QVariant {
+            const auto playlist = Playlists::read(id);
+            const auto songs = playlist.value("songs").toList();
+            return QVariantMap{{"kind", "playlist"}, {"title", playlist.value("title")}, {"subtitle", QString()}, {"description", QString()},
+                               {"songs", songs}, {"shelves", QVariantList()}, {"tabs", QVariantList()}, {"radio", false}};
+        });
     const auto raw = QJsonObject::fromVariantMap(item.value("raw").toMap());
     return Task::run([key, raw, tab]() -> QVariant {
         return appCall(key, QStringLiteral("musicOpen"), {raw, tab.isEmpty() ? QJsonValue() : QJsonValue(tab)});
@@ -625,10 +633,8 @@ Task *Music::appRadio(const QVariantMap &song) {
 Task *Music::streamOf(const QVariantMap &song) {
     if (song.value("source").toString() == QLatin1String(":soundcloud"))
         return Task::run([id = song.value("id").toString()]() -> QVariant { return soundcloud::stream(id); });
-    if (song.value("source").toString() == ytm::Key) {
-        ytmPlayed(song);
+    if (song.value("source").toString() == ytm::Key)
         return Task::run([id = song.value("raw").toMap().value("videoId").toString()]() -> QVariant { return ytm::stream(id); });
-    }
     const auto key = song.value("source").toString();
     const auto raw = song.value("raw").toMap();
     return Task::run([key, raw]() -> QVariant {
@@ -720,6 +726,11 @@ void Music::ytmSetSaved(const QVariantMap &item, bool saved) {
     Database::setPref(kYtmSaved, all);
     ++m_ytmRevision;
     emit ytmChanged();
+}
+
+void Music::played(const QVariantMap &song) {
+    if (song.value("source").toString() == ytm::Key)
+        ytmPlayed(song);
 }
 
 QVariantList Music::ytmHistory() const {

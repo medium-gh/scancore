@@ -57,6 +57,10 @@ class App : public QObject {
     // keyboardRect is in the units Qt.inputMethod.keyboardRectangle uses.
     Q_PROPERTY(bool keyboardVisible READ keyboardVisible NOTIFY keyboardChanged)
     Q_PROPERTY(QRectF keyboardRect READ keyboardRect NOTIFY keyboardChanged)
+    // The episode is in a small window over other apps (Android): all of
+    // SCANCORE is, so the player shows its picture and nothing else.
+    Q_PROPERTY(bool pip READ pip NOTIFY pipChanged)
+
     // Development hook: SCANCORE_START='{"open": {...}, "autoResume": true}'
     // opens a page at startup for smoke tests and screenshots.
     Q_PROPERTY(QVariantMap startAction READ startAction CONSTANT)
@@ -140,7 +144,16 @@ public:
     Q_INVOKABLE bool protectedSite(const QString &url) const;
     // The user agent to pass a site's check with: the extension's own when
     // one met the check, else SCANCORE's (Cloudflare ties the clearance to it).
+    // Phones: what is open (Main's shell), kept as SCANCORE leaves the
+    // screen; and given back, once, when the system closed it there and the
+    // person returns to it (not after they closed it themselves, a few
+    // hours, an update, or with incognito or the app lock on).
+    Q_INVOKABLE void keepPlace(const QVariantMap &place);
+    Q_INVOKABLE QVariantMap keptPlace();
     Q_INVOKABLE QString siteAgent(const QString &url) const;
+    // A video track's language ("eng", "pt-BR") by its own name, or the
+    // code when it is not known.
+    Q_INVOKABLE QString languageName(const QString &code) const;
     // A site's check window: open (ad networks blocked meanwhile) or
     // closed, and whether an address is on the checked site.
     // A chapter's number as every source shares it (sc::chapterNumber).
@@ -182,7 +195,9 @@ public:
     Q_INVOKABLE QVariantMap stopFrameTimes() const;
     Q_INVOKABLE void openFolder(const QString &path) const;
     // A file dialog's address as a path to show or store.
-    Q_INVOKABLE QString localPath(const QUrl &url) const { return url.isLocalFile() ? url.toLocalFile() : url.toString(); }
+    Q_INVOKABLE QString localPath(const QUrl &url) const { return url.isLocalFile() ? url.toLocalFile() : url.toString(QUrl::FullyEncoded); }
+    // The file's own name, asked of Android where the address does not say it.
+    Q_INVOKABLE QString fileName(const QUrl &url) const;
     Q_INVOKABLE Task *prepareDocument(const QUrl &url) const;
     Q_INVOKABLE void copy(const QString &text) const;
     // Crash reports and diagnostics (see CrashLog): [{file, when, summary,
@@ -196,6 +211,9 @@ public:
     Q_INVOKABLE QString diagnostics() const;
     Q_INVOKABLE QString sanitizeDiagnostics(const QString &text) const;
     Q_INVOKABLE bool shareText(const QString &text, const QString &subject) const;
+    // A word or passage from a novel: the device's dictionary or translator,
+    // or Wiktionary where it has none.
+    Q_INVOKABLE void lookUp(const QString &text) const;
     // A comic page as a file of its own, to copy, save or share:
     // {path, suffix, mime}. Its own bytes (a JPEG stays one), or a PNG for
     // AVIF, which few other apps open.
@@ -205,13 +223,28 @@ public:
     // (Android).
     Q_INVOKABLE bool copyImageFile(const QString &path, const QString &mime) const;
     Q_INVOKABLE bool saveFileTo(const QString &path, const QUrl &target) const;
+    // A grabbed picture (ItemGrabResult.image), as a PNG.
+    Q_INVOKABLE bool savePicture(const QVariant &image, const QUrl &target) const;
     Q_INVOKABLE bool shareFile(const QString &path, const QString &mime, const QString &subject) const;
     // A new GitHub issue for a report, its first part filled in.
     Q_INVOKABLE QString reportIssueUrl(const QString &text) const;
     // A report shortened for that link: Windows' mangled names read as
     // Class::function, and log lines already there once are left out.
     static QString compactReport(const QString &text);
-    Q_INVOKABLE void notify(const QString &title, const QString &body);
+    bool pip() const { return m_pip; }
+    // Leaving SCANCORE now keeps its window (the small one).
+    bool pipReady() const { return m_pip || m_pipReady; }
+    Q_INVOKABLE bool pipAllowed() const;
+    // While an episode plays: `byItself` when SCANCORE is left; `place` where
+    // the video is in the window.
+    Q_INVOKABLE void setPip(bool byItself, bool playing, double aspect, const QRectF &place, bool enter = false);
+    // SCANCORE left the screen altogether: the small window was closed.
+    void pipOver();
+    // A light tick under the finger, where the device has one and its owner
+    // left it on.
+    Q_INVOKABLE void tick() const;
+    // From the tray; `link` is opened when it is clicked.
+    Q_INVOKABLE void notify(const QString &title, const QString &body, const QString &link = {});
     Q_INVOKABLE QString relativeTime(const QVariant &when) const;
     static QString relativeText(const QDateTime &time, qint64 now);
     // The part each chapter title names ("volume", "chapter", "extra"; see
@@ -252,7 +285,7 @@ public:
     // Something big was just put away: once nothing moves, its memory goes
     // back to the system.
     Q_INVOKABLE void tidySoon();
-    void setTrayIcon(QSystemTrayIcon *tray) { m_tray = tray; }
+    void setTrayIcon(QSystemTrayIcon *tray);
 
 signals:
     void settingsChanged();
@@ -273,6 +306,12 @@ signals:
     // Android: the player's web view is ready to load (see prepareWebPlayer).
     void webPlayerPrepared();
     void volumeKey(bool down);
+    // Android's back swipe as it goes (platform::setBackSwiped).
+    void backSwiped(int state, double progress, bool fromRight);
+    void pipChanged();
+    // A button on the small window: seconds to skip, 0 to play or pause.
+    void pipPressed(int seconds);
+    void pipClosed();
 
 private:
     // Extension requests waiting on the reader's browser check, by site.
@@ -302,6 +341,9 @@ private:
     bool m_running = false;
     bool m_applyingLook = false;
     QSystemTrayIcon *m_tray = nullptr;
+    QString m_trayLink;
+    bool m_pip = false;
+    bool m_pipReady = false;
 };
 
 } // namespace sc

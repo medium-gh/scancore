@@ -301,6 +301,30 @@ const char *const kMigrations[] = {
     ALTER TABLE music_plays_by_device RENAME TO music_plays;
     ALTER TABLE progress ADD COLUMN finished_at INTEGER;
     )",
+    // 16: when a chapter or episode of a library series first turned up, for
+    // the Updates page. Its own table: a source's list is written afresh
+    // each time it is read.
+    R"(
+    CREATE TABLE finds (
+        series_id TEXT NOT NULL,
+        unit_key TEXT NOT NULL,
+        found_at INTEGER NOT NULL,
+        PRIMARY KEY (series_id, unit_key)
+    );
+    CREATE INDEX finds_at ON finds(found_at);
+    )",
+    // 17: the user's own playlists (3.7), their songs as JSON in order.
+    // One deleted stays, marked, so other devices delete it too.
+    R"(
+    CREATE TABLE playlists (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        songs TEXT NOT NULL DEFAULT '[]',
+        created_at INTEGER NOT NULL,
+        changed_at INTEGER NOT NULL,
+        removed INTEGER NOT NULL DEFAULT 0
+    );
+    )",
 };
 
 // Each thread's own connection, named once per thread and closed when the

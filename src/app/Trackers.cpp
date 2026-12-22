@@ -1122,6 +1122,11 @@ QVariantMap Trackers::links(const QString &seriesId) const {
     return entry;
 }
 
+QSet<QString> Trackers::linkedSeries() {
+    const auto links = allLinks();
+    return QSet<QString>(links.keyBegin(), links.keyEnd());
+}
+
 QStringList Trackers::misses(const QString &seriesId) const {
     QStringList out;
     const auto entry = allMisses().value(seriesId).toMap();

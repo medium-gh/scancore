@@ -1,12 +1,22 @@
 #include "Notifications.h"
 
 #include "App.h"
+#include "Downloads.h"
+#include "HomeWidget.h"
+#include "Library.h"
 #include "Platform.h"
 #include "SiteNotifications.h"
 #include "core/Database.h"
 
+#include <QCryptographicHash>
+#include <QDir>
+#include <QFile>
 #include <QGuiApplication>
+#include <QJsonArray>
 #include <QJsonDocument>
+#include <QJsonObject>
+#include <QStandardPaths>
+#include <QUrl>
 
 namespace sc {
 
@@ -22,6 +32,46 @@ QVariantMap rowMap(const QVariantMap &row) {
             {"action", QJsonDocument::fromJson(row.value("action").toString().toUtf8()).toVariant()},
             {"createdAt", row.value("created_at").toLongLong() * 1000},
             {"read", !row.value("read_at").isNull()}};
+}
+
+// The same item as the system shows it: a tap opens what it is about, new
+// chapters come with their cover and what can be done with them.
+platform::Notice noticeOf(const Notifications::Item &item) {
+    platform::Notice notice{item.title, item.body, item.key.isEmpty() ? item.kind : item.key};
+    if (item.kind != QLatin1String("chapters"))
+        return notice;
+    const auto id = item.action.value(QStringLiteral("seriesId")).toString();
+    notice.link = id.isEmpty() ? QStringLiteral("scancore://updates")
+                               : QStringLiteral("scancore://series/") + QString::fromUtf8(QUrl::toPercentEncoding(id));
+    // With the app lock on, what is read stays behind it.
+    if (!Database::pref(QStringLiteral("lock.pin")).toString().isEmpty()) {
+        notice.title = QStringLiteral("SCANCORE");
+        notice.body = Notifications::tr("New in your library");
+        notice.tag = QStringLiteral("chapters:locked");
+        notice.link = QStringLiteral("scancore://updates");
+        return notice;
+    }
+#ifdef Q_OS_ANDROID
+    const auto row = id.isEmpty() ? QVariantMap() : Library::instance()->seriesRow(id);
+    if (row.isEmpty())
+        return notice;
+    const auto dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/notices");
+    QDir().mkpath(dir);
+    const auto name = QString::fromLatin1(QCryptographicHash::hash(id.toUtf8(), QCryptographicHash::Md5).toHex().left(16));
+    notice.picture = HomeWidget::picture(row.value(QStringLiteral("cover")).toString(), row.value(QStringLiteral("source")).toString(),
+                                         dir + QLatin1Char('/') + name + QStringLiteral(".jpg"), {144, 204});
+    if (item.units.isEmpty())
+        return notice;
+    const auto act = [&](const char *what) {
+        return QString::fromUtf8(QJsonDocument(QJsonObject{{"do", QLatin1String(what)}, {"series", id}, {"units", QJsonArray::fromStringList(item.units)}})
+                                     .toJson(QJsonDocument::Compact));
+    };
+    const bool anime = row.value(QStringLiteral("media")).toString() == QLatin1String("anime");
+    notice.buttons.append({anime ? Notifications::tr("Mark watched") : Notifications::tr("Mark read"), act("read")});
+    if (!anime)
+        notice.buttons.append({Notifications::tr("Download"), act("download")});
+#endif
+    return notice;
 }
 
 } // namespace
@@ -127,14 +177,58 @@ void Notifications::post(const Item &item) {
                            {kKept});
         });
         QMetaObject::invokeMethod(instance(), [item] {
-            auto *self = instance();
-            self->refreshUnread();
-            emit self->arrived(item.title, item.body);
+            instance()->refreshUnread();
+            emit instance()->arrived(item.title, item.body);
+        });
+        if (!item.system)
+            return;
+        QMetaObject::invokeMethod(instance(), [item, notice = noticeOf(item)] {
             const bool onScreen = QGuiApplication::applicationState() == Qt::ApplicationActive;
-            if (item.system && (item.urgent || !onScreen) && !platform::notify(item.title, item.body, item.key.isEmpty() ? item.kind : item.key))
-                App::instance()->notify(item.title, item.body);
+            if ((item.urgent || !onScreen) && !platform::notify(notice))
+                App::instance()->notify(notice.title, notice.body, notice.link);
         });
     });
+}
+
+void Notifications::carryOut() {
+#ifdef Q_OS_ANDROID
+    const auto path = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/notice-actions");
+    // Taken first: one tapped meanwhile starts a new file.
+    const auto taken = path + QStringLiteral(".now");
+    if (!QFile::exists(taken) && !QFile::rename(path, taken))
+        return;
+    QFile file(taken);
+    if (!file.open(QIODevice::ReadOnly))
+        return;
+    const auto lines = file.readAll().split('\n');
+    file.close();
+    try {
+        for (const auto &line : lines) {
+            const auto asked = QJsonDocument::fromJson(line).object();
+            const auto id = asked.value(QLatin1String("series")).toString();
+            // Another profile's, or gone since.
+            const auto series = id.isEmpty() ? QVariantMap() : Library::instance()->seriesRow(id);
+            if (series.isEmpty())
+                continue;
+            QSet<QString> keys;
+            for (const auto &key : asked.value(QLatin1String("units")).toArray())
+                keys.insert(key.toString());
+            QVariantList units;
+            for (const auto &unit : Library::cachedUnits(id))
+                if (keys.contains(unit.toMap().value(QStringLiteral("key")).toString()))
+                    units.append(unit);
+            if (units.isEmpty())
+                continue;
+            if (asked.value(QLatin1String("do")).toString() == QLatin1String("download"))
+                Downloads::instance()->enqueue(series, units);
+            else
+                Library::instance()->markUnits(series, units, true);
+        }
+    } catch (const Error &e) {
+        qWarning().noquote() << "Notifications:" << e.message();
+    }
+    QFile::remove(taken);
+#endif
 }
 
 void Notifications::withdraw(const QString &key) {

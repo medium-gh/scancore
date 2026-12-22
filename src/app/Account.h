@@ -87,6 +87,8 @@ public:
     // The same, blocking (on a worker thread); throws Error.
     static QVariantMap call(const QByteArray &method, const QString &path, const QVariantMap &body = {});
     Q_INVOKABLE bool animatedImage(const QUrl &url) const;
+    // An address as a picture a phone reads (a TV has no browser to open).
+    Q_INVOKABLE QString qr(const QString &address) const;
     // Website rules, so the form can explain problems before submitting.
     Q_INVOKABLE QVariantList passwordChecks(const QString &password) const;
     Q_INVOKABLE QString usernameProblem(const QString &username) const;

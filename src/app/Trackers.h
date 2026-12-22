@@ -89,6 +89,8 @@ public:
     // {anilist: {id, title}, mal: {id, title}, comick: {id, title}} for a
     // series. Comick's ids are short text.
     Q_INVOKABLE QVariantMap links(const QString &seriesId) const;
+    // Every series the reader linked to a tracker; any thread.
+    static QSet<QString> linkedSeries();
     // Connected services that could not find the series by its titles the
     // last time progress was sent ("anilist", "mal", "comick").
     Q_INVOKABLE QStringList misses(const QString &seriesId) const;

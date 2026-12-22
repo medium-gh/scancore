@@ -711,9 +711,12 @@ QVariantList Extensions::availableRows(const QVariantMap &filter) const {
     const auto language = filter.value(QStringLiteral("language")).toString();
     const auto media = filter.value(QStringLiteral("media")).toString();
     const auto repo = filter.value(QStringLiteral("repo")).toString();
+    const int most = filter.value(QStringLiteral("limit")).toInt();
     QVariantList out;
     QString last;
     for (const auto &row : available()) {
+        if (most > 0 && out.size() >= most)
+            break;
         auto map = row.toMap();
         const auto rowLanguage = map.value(QStringLiteral("languageName")).toString();
         if ((!language.isEmpty() && rowLanguage != language) || (!media.isEmpty() && map.value(QStringLiteral("media")).toString() != media) ||

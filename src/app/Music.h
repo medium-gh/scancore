@@ -58,8 +58,11 @@ public:
     Q_INVOKABLE sc::Task *appHome(const QString &key, const QString &tab = {});
     Q_INVOKABLE sc::Task *appOpen(const QVariantMap &item, const QString &tab = {});
     Q_INVOKABLE sc::Task *appRadio(const QVariantMap &song);
-    // {url, headers} for a plugin's song.
+    // {url, headers} for a plugin's song, and its loudness (dB over the
+    // usual) where the source says.
     Q_INVOKABLE sc::Task *streamOf(const QVariantMap &song);
+    // A song from a source plays now (asked for ahead, it may never).
+    Q_INVOKABLE void played(const QVariantMap &song);
     // A plugin's answer as a song (public for the tests).
     static QVariantMap songOfPlugin(const QString &key, const QString &name, const QJsonObject &o);
 

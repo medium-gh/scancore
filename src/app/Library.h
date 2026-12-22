@@ -3,6 +3,7 @@
 #include "core/Task.h"
 
 #include <QHash>
+#include <QMutex>
 #include <QObject>
 #include <QQmlEngine>
 #include <QVariantMap>
@@ -74,14 +75,35 @@ public:
     // brief: only what the library page shows (no description, genres,
     // extra or reading position).
     Q_INVOKABLE sc::Task *entries(const QString &media = QString(), bool brief = false);
+    // The library's filters. rules: {status: [...], genres, notGenres,
+    // sources, notSources: [...], from: [source keys, one of them], tracked,
+    // started: "only" or "not"}. Returns {ids: {id: true} for the series that
+    // pass, named: {id: true} for those whose author or genres hold the text,
+    // statuses, genres, sources: [{value, count}] there are to choose from}.
+    Q_INVOKABLE sc::Task *sift(const QString &media, const QVariantMap &rules, const QString &text = {});
     Q_INVOKABLE sc::Task *history(const QString &media = QString(), int limit = 60);
+    // What is in the library, or was read or watched, by title: every word of
+    // `text` somewhere in it, whatever the accents.
+    Q_INVOKABLE sc::Task *find(const QString &text, int limit = 8);
     Q_INVOKABLE sc::Task *continueItems(const QString &media, int limit = 12);
     Q_INVOKABLE void forget(const QString &seriesId);
     Q_INVOKABLE void clearHistory(const QString &media = QString());
 
     Q_INVOKABLE void recordProgress(const QVariantMap &series, const QVariantMap &unit, const QVariantMap &position,
                                     double percent, bool completed);
+    // The same for a chapter or episode still going, as it goes: written
+    // beside the interface (another write under way, an import or a sync,
+    // would hold up the page being scrolled). Only the latest place counts.
+    Q_INVOKABLE void keepPlace(const QVariantMap &series, const QVariantMap &unit, const QVariantMap &position, double percent);
     Q_INVOKABLE void markUnits(const QVariantMap &series, const QVariantList &units, bool completed);
+    // Undo (LibraryUndo.cpp): keep() the series as they are, with what was
+    // read of them when that is what changes; make the change; settle(); and
+    // putBack() if it was a mistake. Whoever listens hears of one change, and
+    // trackers and sync only once the time to take it back has passed.
+    Q_INVOKABLE int keep(const QStringList &seriesIds, bool progress);
+    Q_INVOKABLE void settle(int kept);
+    Q_INVOKABLE void putBack(int kept);
+    static int undoLeft();   // ms
     Q_INVOKABLE sc::Task *animeCardStatus();
     Q_INVOKABLE QVariantMap progressMap(const QString &seriesId) const;
     Q_INVOKABLE QVariantMap lastProgress(const QString &seriesId) const;
@@ -146,6 +168,11 @@ public:
     // rules (Settings > Library) pick. An automatic check also waits for an
     // unmetered network or a charger when asked to.
     Q_INVOKABLE sc::Task *checkUpdates(bool automatic = false, const QString &only = {});
+    // What turned up in the library lately, newest day first: [{day
+    // ("2026-12-22"), series: [{id, media, source, sourceUrl, title, cover,
+    // extra, units: [{key, number, title, url, released, scanlator, read,
+    // downloaded}]}]}].
+    Q_INVOKABLE sc::Task *found(int days = 45);
     Q_INVOKABLE QVariantMap stats() const;
 
     // Used by services.
@@ -191,14 +218,32 @@ signals:
 private:
     void saveProgress(const QVariantMap &series, const QVariantMap &unit, const QVariantMap &position, double percent,
                       bool completed);
+    // Its first half, on any thread. Whether it had been finished before.
+    static bool storeProgress(const QVariantMap &series, const QVariantMap &unit, const QVariantMap &position, double percent,
+                              bool completed);
+    struct Place {
+        QVariantMap series, unit, position;
+        double percent = 0;
+    };
+    // Writes the places kept and not written yet; on any thread.
+    void writePlaces();
+    QMutex m_placesLock;   // m_places, m_placesDue
+    QMutex m_placesWriting; // one writer at a time, in order
+    QHash<QString, Place> m_places;
+    bool m_placesDue = false;
     static void markCopiesRead(const QString &seriesId, const QStringList &keys);
     // Private so QML uses create(): Qt builds its own instance of a
     // singleton it can default-construct, and C++ and QML would then
     // work on different objects.
     explicit Library(QObject *parent = nullptr);
 
+    // Whether the trackers are told of it once its Undo has passed.
+    static bool tellLater(const QString &seriesId);
+
     int m_revision = 0;
     int m_listsRevision = 0;
+    int m_batch = 0;
+    bool m_batchChanged = false;
 };
 
 } // namespace sc

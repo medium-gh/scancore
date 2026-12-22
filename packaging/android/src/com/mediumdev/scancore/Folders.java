@@ -69,6 +69,15 @@ public final class Folders {
         }
     }
 
+    // A descriptor the caller closes, or -1.
+    public static int open(Context context, String address) {
+        try (ParcelFileDescriptor file = context.getContentResolver().openFileDescriptor(Uri.parse(address), "r")) {
+            return file == null ? -1 : file.detachFd();
+        } catch (Exception ignored) {
+            return -1;
+        }
+    }
+
     public static boolean remove(Context context, String address, boolean folder) {
         try {
             if (folder && !"".equals(list(context, address))) return false;
@@ -78,7 +87,9 @@ public final class Folders {
 
     // Document IDs need not contain the file name. Some providers expose
     // only the MIME type, others only a display name.
-    public static String epubName(Context context, String address) {
+    // What the provider calls a file: its address may be no more than a number.
+    // A video without an ending gets one, so it is known as a video.
+    public static String name(Context context, String address) {
         final Uri uri = Uri.parse(address);
         String name = null;
         try (Cursor cursor = context.getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
@@ -87,6 +98,19 @@ public final class Folders {
         } catch (Exception ignored) {}
         if (name == null || name.isEmpty())
             name = uri.getLastPathSegment();
+        if (name != null && !name.matches(".*\\.[A-Za-z0-9]{2,5}$")) {
+            try {
+                final String type = context.getContentResolver().getType(uri);
+                if (type != null && type.startsWith("video/"))
+                    name += ".mp4";
+            } catch (Exception ignored) {}
+        }
+        return name;
+    }
+
+    public static String epubName(Context context, String address) {
+        final Uri uri = Uri.parse(address);
+        final String name = name(context, address);
         if (name != null && name.toLowerCase(Locale.ROOT).endsWith(".epub"))
             return name;
         try {

@@ -17,6 +17,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Fingerprint or face for the app lock. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- The TV home screen's "continue watching" row (TvRow). -->
+    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
     <!-- Casting: finding TVs, Chromecasts and Rokus on the Wi-Fi (SSDP, mDNS). -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
@@ -24,6 +26,12 @@
          controls on the lock screen (ReadAloudService). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Downloads that go on once SCANCORE leaves the screen
+         (DownloadWork): a transfer on Android 14 and later, a service
+         before. -->
+    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Library update checks carry on after a restart (LibraryCheckJob). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- %%INSERT_PERMISSIONS -->
@@ -59,6 +67,11 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <!-- Dictionaries and translators, for a word in a novel. -->
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT" />
+            <data android:mimeType="text/plain" />
+        </intent>
     </queries>
     <!-- Android TV: SCANCORE runs there with the remote (no touch screen
          needed) and shows in the TV's launcher. -->
@@ -88,6 +101,8 @@
             android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|layoutDirection|locale|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|density"
             android:label="SCANCORE"
             android:launchMode="singleTop"
+            android:supportsPictureInPicture="true"
+            android:enableOnBackInvokedCallback="true"
             android:screenOrientation="unspecified"
             android:windowSoftInputMode="adjustNothing"
             android:exported="true">
@@ -186,6 +201,41 @@
             <meta-data
                 android:name="android.app.arguments"
                 android:value="--library-check" />
+        </service>
+
+        <!-- The buttons on an episode's small window. -->
+        <receiver
+            android:name="com.mediumdev.scancore.Pip"
+            android:exported="false" />
+
+        <!-- The buttons on notifications about new chapters. -->
+        <receiver
+            android:name="com.mediumdev.scancore.NoticeAction"
+            android:exported="false" />
+
+        <!-- Downloads once SCANCORE has left the screen, and SCANCORE without
+             a window to go on with them after it was swiped away. -->
+        <receiver
+            android:name="com.mediumdev.scancore.DownloadWork"
+            android:exported="false" />
+        <service
+            android:name="com.mediumdev.scancore.DownloadJob"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+        <service
+            android:name="com.mediumdev.scancore.DownloadService"
+            android:foregroundServiceType="dataSync"
+            android:exported="false" />
+        <service
+            android:name="com.mediumdev.scancore.DownloadRunner"
+            android:process=":downloads"
+            android:exported="false">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="-- %%INSERT_APP_LIB_NAME%% --" />
+            <meta-data
+                android:name="android.app.arguments"
+                android:value="--downloads" />
         </service>
 
         <provider

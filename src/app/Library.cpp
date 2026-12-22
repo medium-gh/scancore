@@ -226,6 +226,10 @@ void Library::refreshCover(const QString &seriesId) {
 }
 
 void Library::notifyChanged() {
+    if (m_batch > 0) {
+        m_batchChanged = true;
+        return;
+    }
     ++m_revision;
     emit changed();
 }
@@ -313,12 +317,42 @@ void Library::upsertSeries(const QVariantMap &shownSeries) {
                     genreText, json(s.value(QStringLiteral("extra"))), Database::now()});
 }
 
+// What a library series lists now and did not before (nothing the first time
+// its list is read).
+static void noteFinds(const QString &seriesId, const QVariantList &units) {
+    // An anime's first check only learns its episodes: before it the list
+    // counts those watched, not those aired.
+    if (Database::scalar(QStringLiteral("SELECT 1 FROM library WHERE series_id = ? AND (last_checked IS NOT NULL OR series_id NOT LIKE 'anime:%')"),
+                         {seriesId}).isNull())
+        return;
+    QSet<QString> known;
+    for (const auto &value : Database::query(QStringLiteral("SELECT unit_key FROM units WHERE series_id = ? AND removed = 0"), {seriesId}))
+        known.insert(value.toMap().value(QStringLiteral("unit_key")).toString());
+    if (known.isEmpty())
+        return;
+    QStringList fresh;
+    for (const auto &value : units)
+        if (const auto key = value.toMap().value(QStringLiteral("key")).toString(); !known.contains(key))
+            fresh.append(key);
+    // Never more than the list grew by: a source that changed its links
+    // would otherwise make every chapter new.
+    const int grew = std::max(0, int(units.size() - known.size()));
+    if (fresh.size() > grew)
+        fresh = fresh.mid(fresh.size() - grew);
+    const qint64 now = Database::now();
+    for (const auto &key : std::as_const(fresh))
+        Database::query(QStringLiteral("INSERT OR IGNORE INTO finds(series_id, unit_key, found_at) VALUES(?, ?, ?)"), {seriesId, key, now});
+    if (!fresh.isEmpty())
+        Database::query(QStringLiteral("DELETE FROM finds WHERE found_at < ?"), {now - 60 * 86400});
+}
+
 QVariantList Library::storeUnits(const QString &seriesId, const QVariantList &units) {
     if (units.isEmpty())
         return units;
     QVariantList merged;
     Database::transaction([&] {
         merged = withKeptUnits(seriesId, units);
+        noteFinds(seriesId, units);
         Database::query(QStringLiteral("DELETE FROM units WHERE series_id = ?"), {seriesId});
         int index = 0;
         for (const auto &value : std::as_const(merged)) {
@@ -789,6 +823,96 @@ Task *Library::entries(const QString &media, bool brief) {
     });
 }
 
+// A site's word for how a series stands, as one of a few.
+static QString standing(const QString &status) {
+    const auto s = status.trimmed().toLower();
+    if (s.isEmpty())
+        return QStringLiteral("unknown");
+    if (updates::finishedStatus(s))
+        return QStringLiteral("finished");
+    if (s.contains(QLatin1String("hiatus")) || s.contains(QLatin1String("hold")) || s.contains(QLatin1String("paus")))
+        return QStringLiteral("hiatus");
+    if (s.contains(QLatin1String("cancel")) || s.contains(QLatin1String("drop")) || s.contains(QLatin1String("discontin")))
+        return QStringLiteral("cancelled");
+    if (s.contains(QLatin1String("unknown")))
+        return QStringLiteral("unknown");
+    return QStringLiteral("ongoing");
+}
+
+Task *Library::sift(const QString &media, const QVariantMap &input, const QString &text) {
+    const auto rules = App::plain(input).toMap();
+    return Task::run([media, rules, text]() -> QVariant {
+        const auto rows = withAllEdits(Database::query(QStringLiteral(
+            "SELECT s.id, s.source, s.author, s.status, s.genres, EXISTS (SELECT 1 FROM progress p WHERE p.series_id = s.id) AS started "
+            "FROM library l JOIN series s ON s.id = l.series_id WHERE s.media = ?"), {media}));
+        const auto linked = Trackers::linkedSeries();
+        const auto set = [&](const char *key) {
+            const auto list = rules.value(QString::fromLatin1(key)).toStringList();
+            return QSet<QString>(list.begin(), list.end());
+        };
+        const auto folded = [](const QSet<QString> &in) {
+            QSet<QString> out;
+            for (const auto &v : in) out.insert(v.toCaseFolded());
+            return out;
+        };
+        const auto statuses = set("status"), sources = set("sources"), notSources = set("notSources"), from = set("from");
+        const auto genres = folded(set("genres")), notGenres = folded(set("notGenres"));
+        const bool byLanguage = rules.contains(QStringLiteral("from"));
+        const auto tracked = rules.value(QStringLiteral("tracked")).toString(), started = rules.value(QStringLiteral("started")).toString();
+        const auto wanted = text.trimmed();
+        // Names as first written ("Sci-fi" and "Sci-Fi" are one).
+        QHash<QString, QPair<QString, int>> genreCounts;
+        QHash<QString, int> statusCounts, sourceCounts;
+        QVariantMap ids, named;
+        for (const auto &value : rows) {
+            const auto row = value.toMap();
+            const auto id = row.value(QStringLiteral("id")).toString();
+            const auto status = standing(row.value(QStringLiteral("status")).toString());
+            const auto source = row.value(QStringLiteral("source")).toString();
+            const auto stored = row.value(QStringLiteral("genres"));
+            const auto list = stored.typeId() == QMetaType::QString ? stored.toString().split(QStringLiteral(", "), Qt::SkipEmptyParts)
+                                                                    : stored.toStringList();
+            QSet<QString> has;
+            for (const auto &g : list) {
+                const auto name = g.trimmed();
+                const auto key = name.toCaseFolded();
+                if (name.isEmpty() || has.contains(key)) continue;
+                has.insert(key);
+                auto &count = genreCounts[key];
+                if (count.first.isEmpty()) count.first = name;
+                ++count.second;
+            }
+            ++statusCounts[status];
+            ++sourceCounts[source];
+            if (!wanted.isEmpty() && (row.value(QStringLiteral("author")).toString().contains(wanted, Qt::CaseInsensitive) ||
+                                      std::any_of(has.begin(), has.end(), [&](const QString &g) { return g.contains(wanted, Qt::CaseInsensitive); })))
+                named.insert(id, true);
+            // Every genre asked for, none left out; any one of the statuses
+            // and sources.
+            const auto is = [](const QString &rule, bool on) { return rule.isEmpty() || on == (rule == QLatin1String("only")); };
+            if ((statuses.isEmpty() || statuses.contains(status)) && (sources.isEmpty() || sources.contains(source)) &&
+                !notSources.contains(source) && (!byLanguage || from.contains(source)) && has.contains(genres) && !has.intersects(notGenres) &&
+                is(tracked, linked.contains(id)) && is(started, row.value(QStringLiteral("started")).toInt() > 0))
+                ids.insert(id, true);
+        }
+        const auto counted = [](const QHash<QString, int> &counts) {
+            QVariantList out;
+            for (auto it = counts.begin(); it != counts.end(); ++it)
+                out.append(QVariantMap{{"value", it.key()}, {"count", it.value()}});
+            std::sort(out.begin(), out.end(), [](const QVariant &a, const QVariant &b) {
+                return a.toMap().value(QStringLiteral("count")).toInt() > b.toMap().value(QStringLiteral("count")).toInt(); });
+            return out;
+        };
+        QVariantList genreList;
+        for (const auto &[name, count] : std::as_const(genreCounts))
+            genreList.append(QVariantMap{{"value", name}, {"count", count}});
+        std::sort(genreList.begin(), genreList.end(), [](const QVariant &a, const QVariant &b) {
+            return a.toMap().value(QStringLiteral("value")).toString().localeAwareCompare(b.toMap().value(QStringLiteral("value")).toString()) < 0; });
+        return QVariantMap{{"media", media}, {"text", wanted}, {"ids", ids}, {"named", named},
+                           {"statuses", counted(statusCounts)}, {"genres", genreList}, {"sources", counted(sourceCounts)}};
+    });
+}
+
 namespace {
 
 // Only project the resume target into Continue Reading. Leave History and
@@ -862,6 +986,89 @@ QVariantList historyRows(const QString &media, int limit, int offset = 0) {
 
 Task *Library::history(const QString &media, int limit) {
     return Task::run([media, limit]() -> QVariant { return historyRows(media, limit); });
+}
+
+namespace {
+
+// Lower case without accents: "Pokemon" finds "Pokémon".
+QString plainTitle(const QString &title) {
+    QString out;
+    const auto parts = title.normalized(QString::NormalizationForm_KD);
+    out.reserve(parts.size());
+    for (const auto c : parts)
+        if (!c.isMark())
+            out.append(c.toCaseFolded());
+    return out.simplified();
+}
+
+// How well a title answers the words: 0 it starts with them, 1 a word of it
+// does, 2 they are in it, -1 they are not.
+int titleRank(const QString &title, const QString &wanted, const QStringList &words) {
+    const auto plain = plainTitle(title);
+    if (plain.startsWith(wanted))
+        return 0;
+    for (const auto &word : words)
+        if (!plain.contains(word))
+            return -1;
+    return plain.contains(QLatin1Char(' ') + words.first()) || plain.startsWith(words.first()) ? 1 : 2;
+}
+
+} // namespace
+
+Task *Library::find(const QString &text, int limit) {
+    return Task::run([text, limit]() -> QVariant {
+        const auto wanted = plainTitle(text);
+        const auto words = wanted.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+        if (words.isEmpty())
+            return QVariantList();
+        const auto edits = allEdits();
+        struct Hit { int rank; bool saved; qint64 at; QString id; };
+        QList<Hit> hits;
+        for (const auto &value : Database::query(QStringLiteral(R"(
+                SELECT s.id, s.title, CASE WHEN s.extra LIKE '%"titles"%' THEN s.extra END AS extra, l.series_id IS NOT NULL AS saved,
+                       (SELECT MAX(updated_at) FROM progress WHERE series_id = s.id) AS at
+                FROM series s LEFT JOIN library l ON l.series_id = s.id
+                WHERE l.series_id IS NOT NULL OR EXISTS(SELECT 1 FROM progress WHERE series_id = s.id))"))) {
+            const auto row = value.toMap();
+            const auto id = row.value(QStringLiteral("id")).toString();
+            QStringList titles{row.value(QStringLiteral("title")).toString()};
+            if (edits.contains(id))
+                titles.append(edits.value(id).value(QStringLiteral("title")).toString());
+            if (const auto extra = row.value(QStringLiteral("extra")); !extra.isNull())
+                titles += parse(extra).toMap().value(QStringLiteral("titles")).toStringList();
+            int best = -1;
+            for (const auto &title : std::as_const(titles))
+                if (const int rank = titleRank(title, wanted, words); rank >= 0 && (best < 0 || rank < best))
+                    best = rank;
+            if (best >= 0)
+                hits.append({best, row.value(QStringLiteral("saved")).toBool(), row.value(QStringLiteral("at")).toLongLong(), id});
+        }
+        std::stable_sort(hits.begin(), hits.end(), [](const Hit &a, const Hit &b) {
+            return std::tuple(a.rank, !a.saved, -a.at) < std::tuple(b.rank, !b.saved, -b.at);
+        });
+        QVariantList out;
+        QSet<QString> seen;
+        for (const auto &hit : std::as_const(hits)) {
+            const auto row = Database::one(kEntrySelect + QStringLiteral(R"(
+                FROM series s LEFT JOIN library l ON l.series_id = s.id
+                LEFT JOIN progress p ON p.series_id = s.id AND p.updated_at = (SELECT MAX(updated_at) FROM progress WHERE series_id = s.id)
+                WHERE s.id = ? ORDER BY CAST(p.unit_number AS REAL) DESC LIMIT 1)"), {hit.id});
+            if (row.isEmpty())
+                continue;
+            // The same series from another source, saved or read later: once.
+            const auto key = row.value(QStringLiteral("media")).toString() + QLatin1Char(':') + titleKey(row.value(QStringLiteral("title")).toString());
+            if (seen.contains(key))
+                continue;
+            const auto entry = withAllEdits({shapeEntry(row)});
+            if (entry.isEmpty())
+                continue;   // not for this profile's age
+            seen.insert(key);
+            out += entry;
+            if (out.size() >= limit)
+                break;
+        }
+        return out;
+    });
 }
 
 Task *Library::continueItems(const QString &media, int limit) {
@@ -1047,6 +1254,8 @@ void Library::recordProgress(const QVariantMap &series, const QVariantMap &unit,
     // Called while reading and watching: a storage failure must not end
     // the app.
     try {
+        // (What was kept on the way goes first.)
+        writePlaces();
         saveProgress(series, unit, position, percent, completed);
         emit progressRecorded(seriesId, key);
     } catch (const Error &e) {
@@ -1054,16 +1263,59 @@ void Library::recordProgress(const QVariantMap &series, const QVariantMap &unit,
     }
 }
 
-void Library::saveProgress(const QVariantMap &series, const QVariantMap &unit, const QVariantMap &position, double percent,
-                           bool completed) {
+static void readNew(const QString &seriesId, const QStringList &keys);
+
+void Library::keepPlace(const QVariantMap &series, const QVariantMap &unit, const QVariantMap &position, double percent) {
     const auto seriesId = series.value(QStringLiteral("id")).toString();
     const auto key = unit.value(QStringLiteral("key")).toString();
-    if (seriesId.isEmpty())
+    if (seriesId.isEmpty() || key.isEmpty() || App::instance()->incognito())
         return;
+    {
+        QMutexLocker lock(&m_placesLock);
+        m_places.insert(seriesId + QLatin1Char('\n') + key, {series, unit, position, percent});
+        if (std::exchange(m_placesDue, true))
+            return;
+    }
+    runInBackground([this] { writePlaces(); });
+}
+
+void Library::writePlaces() {
+    QMutexLocker writing(&m_placesWriting);
+    QHash<QString, Place> places;
+    {
+        QMutexLocker lock(&m_placesLock);
+        places.swap(m_places);
+        m_placesDue = false;
+    }
+    QList<std::pair<QString, QString>> written;
+    for (const auto &place : std::as_const(places)) {
+        try {
+            storeProgress(place.series, place.unit, place.position, place.percent, false);
+            written.append({place.series.value(QStringLiteral("id")).toString(), place.unit.value(QStringLiteral("key")).toString()});
+        } catch (const Error &e) {
+            qWarning() << "Progress not saved:" << e.message();
+        }
+    }
+    writing.unlock();
+    if (written.isEmpty())
+        return;
+    QMetaObject::invokeMethod(this, [this, written] {
+        notifyChanged();
+        for (const auto &[seriesId, key] : written)
+            emit progressRecorded(seriesId, key);
+    });
+}
+
+bool Library::storeProgress(const QVariantMap &series, const QVariantMap &unit, const QVariantMap &position, double percent,
+                            bool completed) {
+    const auto seriesId = series.value(QStringLiteral("id")).toString();
+    const auto key = unit.value(QStringLiteral("key")).toString();
     upsertSeries(series);
     const bool wasCompleted =
         Database::scalar(QStringLiteral("SELECT completed FROM progress WHERE series_id = ? AND unit_key = ?"), {seriesId, key})
             .toBool();
+    if (completed && !wasCompleted)
+        readNew(seriesId, {key});
     Database::exec(QStringLiteral(R"(
         INSERT INTO progress(series_id, unit_key, unit_title, unit_number, unit_url, position, percent, completed, updated_at, finished_at)
         VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -1090,6 +1342,16 @@ void Library::saveProgress(const QVariantMap &series, const QVariantMap &unit, c
                        {Database::now(), seriesId});
         Activity::listMoved(seriesId, QStringLiteral("planned"), QStringLiteral("reading"));
     }
+    return wasCompleted;
+}
+
+void Library::saveProgress(const QVariantMap &series, const QVariantMap &unit, const QVariantMap &position, double percent,
+                           bool completed) {
+    const auto seriesId = series.value(QStringLiteral("id")).toString();
+    const auto key = unit.value(QStringLiteral("key")).toString();
+    if (seriesId.isEmpty())
+        return;
+    const bool wasCompleted = storeProgress(series, unit, position, percent, completed);
     // Finished just now, by reading or watching (not marked by hand).
     if (completed && !wasCompleted) {
         markCopiesRead(seriesId, {key});
@@ -1113,14 +1375,42 @@ void Library::saveProgress(const QVariantMap &series, const QVariantMap &unit, c
                                                      {seriesId, key}))
                 if (!Downloads::isExternal(value.toMap().value(QStringLiteral("path")).toString()))
                     Downloads::instance()->removeUnit(seriesId, value.toMap().value(QStringLiteral("unit_key")).toString());
+        // A show whose next episodes stay downloaded: one goes, one comes.
+        if (seriesId.startsWith(QLatin1String("anime:")))
+            Downloads::instance()->tend(seriesId, key);
     }
     notifyChanged();
+}
+
+// New chapters a check found that are read now, before their series was ever
+// opened (from Updates, a notification, or straight in the reader): no
+// longer counted as new.
+static void readNew(const QString &seriesId, const QStringList &keys) {
+    const int counted = Database::scalar(QStringLiteral("SELECT new_units FROM library WHERE series_id = ?"), {seriesId}).toInt();
+    if (counted <= 0)
+        return;
+    int read = 0;
+    for (const auto &key : keys) {
+        read += Database::scalar(QStringLiteral("SELECT COUNT(*) FROM finds f WHERE f.series_id = ? AND f.unit_key = ? AND NOT EXISTS "
+                                                "(SELECT 1 FROM progress p WHERE p.series_id = f.series_id AND p.unit_key = f.unit_key AND p.completed = 1)"),
+                                 {seriesId, key}).toInt();
+        if (read >= counted)
+            break;
+    }
+    if (read > 0)
+        Database::query(QStringLiteral("UPDATE library SET new_units = MAX(0, new_units - ?) WHERE series_id = ?"), {read, seriesId});
 }
 
 void Library::markUnits(const QVariantMap &series, const QVariantList &units, bool completed) {
     const auto seriesId = series.value(QStringLiteral("id")).toString();
     upsertSeries(series);
     Database::transaction([&] {
+        if (completed) {
+            QStringList keys;
+            for (const auto &value : units)
+                keys.append(value.toMap().value(QStringLiteral("key")).toString());
+            readNew(seriesId, keys);
+        }
         for (const auto &value : units) {
             const auto u = value.toMap();
             if (completed)
@@ -1143,7 +1433,10 @@ void Library::markUnits(const QVariantMap &series, const QVariantList &units, bo
         for (const auto &value : units)
             keys.append(value.toMap().value(QStringLiteral("key")).toString());
         markCopiesRead(seriesId, keys);
-        Trackers::unitFinished(seriesId);
+        if (!tellLater(seriesId))
+            Trackers::unitFinished(seriesId);
+        if (seriesId.startsWith(QLatin1String("anime:")))
+            Downloads::instance()->tend(seriesId);
     }
     notifyChanged();
 }
@@ -1764,26 +2057,33 @@ Task *Library::checkUpdates(bool automatic, const QString &only) {
             if (fresh.isEmpty())
                 return;
             Database::exec(QStringLiteral("UPDATE series_health SET last_new = ? WHERE series_id = ?"), {now, id});
-            total += int(fresh.size());
             found += int(fresh.size());
-            withEpisodes = withEpisodes || anime;
             const auto title = row.value(QStringLiteral("title")).toString();
-            updated.append(title);
+            // Its new chapters still count and show in Updates.
+            const bool muted = seriesSettings(id).value(QStringLiteral("muted")).toBool();
+            if (!muted) {
+                total += int(fresh.size());
+                withEpisodes = withEpisodes || anime;
+                updated.append(title);
+            }
             // One per series; more chapters later replace it.
             const auto latest = fresh.last().toMap().value(QStringLiteral("title")).toString();
-            if (digest)
+            QStringList keys;
+            for (const auto &u : std::as_const(fresh))
+                keys.append(u.toMap().value(QStringLiteral("key")).toString());
+            if (digest && !muted)
                 Database::setPref(QStringLiteral("library.pendingDigest"),
                                   QString::fromUtf8(QJsonDocument(QJsonObject{{"total", total},
                                                                               {"episodes", withEpisodes},
                                                                               {"titles", QJsonArray::fromStringList(updated)}})
                                                         .toJson(QJsonDocument::Compact)));
-            else
+            else if (!muted)
                 Notifications::post({QStringLiteral("chapters"), QStringLiteral("chapters:") + id, title,
                                      (anime ? (fresh.size() == 1 ? tr("1 new episode") : tr("%1 new episodes").arg(fresh.size()))
                                             : (fresh.size() == 1 ? tr("1 new chapter") : tr("%1 new chapters").arg(fresh.size())))
                                          + (latest.isEmpty() ? QString() : QStringLiteral(" · ") + latest),
                                      QVariantMap{{"seriesId", id}},
-                                     Database::pref(QStringLiteral("setting.notifyUpdates"), true).toBool()});
+                                     Database::pref(QStringLiteral("setting.notifyUpdates"), true).toBool(), false, keys});
             const auto category = row.value(QStringLiteral("category")).toString();
             if (!anime && row.value(QStringLiteral("source")).toString() != QLatin1String("wtr-lab")
                 && autoDownload.contains(category.isEmpty() ? QStringLiteral("reading") : category)) {
@@ -1828,7 +2128,7 @@ Task *Library::checkUpdates(bool automatic, const QString &only) {
                                  withEpisodes ? tr("%1 new chapters and episodes in your library").arg(total)
                                  : total == 1 ? tr("1 new chapter in your library") : tr("%1 new chapters in your library").arg(total),
                                  QLocale().createSeparatedList(updated.mid(0, 4)) + (updated.size() > 4 ? QStringLiteral(" …") : QString()),
-                                 QVariantMap{{"section", "library"}},
+                                 QVariantMap{{"page", "updates"}},
                                  Database::pref(QStringLiteral("setting.notifyUpdates"), true).toBool()});
         Database::setPref(QStringLiteral("library.pendingDigest"), QString());
         QMetaObject::invokeMethod(this, [this, found, updated] {
@@ -1837,9 +2137,66 @@ Task *Library::checkUpdates(bool automatic, const QString &only) {
             if (found > 0)
                 emit updatesFound(found, updated);
         });
+        // New episodes of shows kept downloaded.
+        if (App::windowless())
+            Downloads::tendNow({}, {});
+        else
+            QMetaObject::invokeMethod(Downloads::instance(), [] { Downloads::instance()->tend(); });
         if (only.isEmpty())
             fillDetails();
         return QVariantMap{{"checked", rows.size()}, {"notDue", notDue}, {"skipped", skipped}, {"newUnits", found}, {"titles", updated}};
+    });
+}
+
+Task *Library::found(int days) {
+    return Task::run([days]() -> QVariant {
+        const auto rows = Database::query(QStringLiteral(R"(
+            SELECT f.series_id AS id, f.found_at, u.unit_key AS key, u.number, u.title, u.url, u.released_at AS released, u.scanlator, u.idx,
+                   COALESCE(p.completed, 0) AS read,
+                   EXISTS (SELECT 1 FROM downloads d WHERE d.series_id = f.series_id AND d.unit_key = f.unit_key AND d.status = 'done') AS downloaded
+            FROM finds f JOIN library l ON l.series_id = f.series_id
+            JOIN units u ON u.series_id = f.series_id AND u.unit_key = f.unit_key
+            LEFT JOIN progress p ON p.series_id = f.series_id AND p.unit_key = f.unit_key
+            WHERE f.found_at > ? ORDER BY f.found_at DESC, u.idx LIMIT 1200
+        )"), {Database::now() - qint64(days) * 86400});
+        QVariantList out;
+        QVariantList series;
+        QHash<QString, int> at;
+        QString day;
+        const auto close = [&] {
+            if (!series.isEmpty())
+                out.append(QVariantMap{{"day", day}, {"series", series}});
+            series.clear();
+            at.clear();
+        };
+        for (const auto &value : rows) {
+            auto unit = value.toMap();
+            const auto id = unit.take(QStringLiteral("id")).toString();
+            const auto on = QDateTime::fromSecsSinceEpoch(unit.take(QStringLiteral("found_at")).toLongLong()).date().toString(Qt::ISODate);
+            unit.remove(QStringLiteral("idx"));
+            unit.insert(QStringLiteral("read"), unit.value(QStringLiteral("read")).toInt() > 0);
+            unit.insert(QStringLiteral("downloaded"), unit.value(QStringLiteral("downloaded")).toInt() > 0);
+            if (on != day) {
+                close();
+                day = on;
+            }
+            if (!at.contains(id)) {
+                auto row = Library::instance()->seriesRow(id);
+                if (row.isEmpty())
+                    continue;
+                row.remove(QStringLiteral("description"));
+                row.insert(QStringLiteral("units"), QVariantList());
+                at.insert(id, int(series.size()));
+                series.append(row);
+            }
+            auto row = series.at(at.value(id)).toMap();
+            auto units = row.value(QStringLiteral("units")).toList();
+            units.append(unit);
+            row.insert(QStringLiteral("units"), units);
+            series[at.value(id)] = row;
+        }
+        close();
+        return out;
     });
 }
 

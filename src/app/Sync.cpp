@@ -10,6 +10,7 @@
 #include "App.h"
 #include "Library.h"
 #include "Live.h"
+#include "Playlists.h"
 #include "core/Migration.h"
 #include "core/Profiles.h"
 #include "core/Database.h"
@@ -370,6 +371,7 @@ int Sync::mergeBackup(const QString &path) {
 QJsonObject Sync::snapshot() {
     auto result = readingSnapshot(nullptr);
     result.insert("activity", Activity::rowsForSync());
+    result.insert("playlists", Playlists::forSync());
     result.insert("seriesTime", Activity::seriesForSync());
     result.insert("year", Activity::yearForSync());
     result.insert("moved", QJsonObject::fromVariantMap(migration::moves()));
@@ -726,6 +728,7 @@ int Sync::merge(const QJsonObject &s, bool own) {
     Activity::mergeRows(device, s.value("activity").toArray(), own);
     Activity::mergeYear(device, s.value("year").toObject());
     Activity::mergeSeries(device, s.value("seriesTime").toObject());
+    changes += Playlists::merge(s.value("playlists").toObject());
     // The look: the latest change wins, as a whole.
     if (s.value("look").isArray() && App::mergeLook(s.value("look").toArray()))
         ++changes;
@@ -808,6 +811,9 @@ std::unique_ptr<Sync::Store> Sync::serverStore(const QString &site) { return std
 Sync::Sync(QObject *parent) : QObject(parent) {
     m_soon.setSingleShot(true);
     connect(&m_soon, &QTimer::timeout, this, [this] {
+        // A change that can still be taken back waits.
+        if (const int left = Library::undoLeft(); left > 0)
+            return m_soon.start(left + 100);
         if (!kind().isEmpty() && !m_syncing)
             sync();
     });
@@ -825,6 +831,7 @@ Sync::Sync(QObject *parent) : QObject(parent) {
             else m_soon.start(3000);
         });
     connect(Library::instance(), &Library::changed, this, &Sync::schedule);
+    connect(Playlists::instance(), &Playlists::changed, this, &Sync::schedule);
     if (!kind().isEmpty())
         QTimer::singleShot(8000, this, [this] { sync(); });
 }

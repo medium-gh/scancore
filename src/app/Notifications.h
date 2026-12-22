@@ -51,9 +51,16 @@ public:
         bool system = false;
         // Even while SCANCORE is on screen.
         bool urgent = false;
+        // The chapters or episodes it is about (their keys), of the series
+        // in `action`: the system's notification can mark and download them.
+        QStringList units = {};
     };
     // From any thread.
     static void post(const Item &item);
+    // What was tapped on system notifications since: chapters marked read or
+    // downloaded. Kept in a file by NoticeAction.java, as SCANCORE need not
+    // be running then. On the GUI thread.
+    static void carryOut();
     // Drops the one with this key (an announcement taken down).
     static void withdraw(const QString &key);
 

@@ -5,6 +5,7 @@
 #include <QDebug>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QMetaMethod>
 #include <QThreadPool>
 
 namespace sc {
@@ -150,10 +151,27 @@ void Task::complete(const QVariant &value, const QString &error, int status, con
     m_error = error;
     m_status = status;
     emit changed();
+    m_unheard = status != 499 && !isSignalConnected(error.isEmpty() ? QMetaMethod::fromSignal(&Task::finished) : QMetaMethod::fromSignal(&Task::failed));
     if (error.isEmpty())
         emit finished(value);
     else
         emit failed(error);
+}
+
+void Task::connectNotify(const QMetaMethod &signal) {
+    if (!m_unheard || signal != (m_error.isEmpty() ? QMetaMethod::fromSignal(&Task::finished) : QMetaMethod::fromSignal(&Task::failed)))
+        return;
+    m_unheard = false;
+    // Once whatever is connecting is done with that.
+    QMetaObject::invokeMethod(
+        this,
+        [this] {
+            if (m_error.isEmpty())
+                emit finished(m_result);
+            else
+                emit failed(m_error);
+        },
+        Qt::QueuedConnection);
 }
 
 void runInBackground(std::function<void()> work) {

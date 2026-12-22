@@ -2,6 +2,7 @@
 // sources.
 
 #include "app/LibraryUpload.h"
+#include "app/Playlists.h"
 #include "core/Backups.h"
 #include "core/Database.h"
 #include "core/Epub.h"
@@ -14,11 +15,16 @@
 #include "sources/local/Local.h"
 #include "sources/local/ComicExport.h"
 #include "sources/local/LocalSources.h"
+#include "sources/local/LocalVideos.h"
 #include "sources/local/MihonLayout.h"
+#include "core/Task.h"
 #include "core/ThemeLook.h"
 #include "core/UpdateRules.h"
 
 #include <QBuffer>
+#include <QQmlComponent>
+#include <QQmlContext>
+#include <QQmlEngine>
 #include <QRandomGenerator>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -53,6 +59,41 @@ class LibraryTests : public QObject {
     }
 
 private slots:
+    // A page made a piece at a time can start listening after the answer.
+    void lateListener() {
+        QScopedPointer<Task> task(Task::run([] { return QVariant(7); }));
+        QTRY_VERIFY(task->ok());
+        QSignalSpy first(task.data(), &Task::finished), second(task.data(), &Task::finished);
+        QTRY_COMPARE(first.size(), 1);
+        QCOMPARE(second.size(), 1);
+        QCOMPARE(first.first().first().toInt(), 7);
+        // Told once: what listens later was not waiting for it.
+        QSignalSpy third(task.data(), &Task::finished);
+        QTest::qWait(20);
+        QCOMPARE(third.size(), 0);
+        QCOMPARE(first.size(), 1);
+
+        QScopedPointer<Task> wrong(Task::run([]() -> QVariant { throw Error(QStringLiteral("no")); }));
+        QTRY_VERIFY(wrong->done());
+        QSignalSpy ended(wrong.data(), &Task::finished), failed(wrong.data(), &Task::failed);
+        QTRY_COMPARE(failed.size(), 1);
+        QCOMPARE(ended.size(), 0);
+
+        // The same from QML, whose Connections is not a plain connection.
+        QScopedPointer<Task> page(Task::run([] { return QVariant(9); }));
+        QTRY_VERIFY(page->ok());
+        QQmlEngine engine;
+        QQmlEngine::setObjectOwnership(page.data(), QQmlEngine::CppOwnership);
+        engine.rootContext()->setContextProperty(QStringLiteral("late"), page.data());
+        QQmlComponent component(&engine);
+        component.setData("import QtQml\nQtObject { id: root; property int heard: 0; property var c: Connections { target: late; function onFinished(r) { root.heard += r } } }", {});
+        QScopedPointer<QObject> made(component.create());
+        QVERIFY2(made, qPrintable(component.errorString()));
+        QTRY_COMPARE(made->property("heard").toInt(), 9);
+        QTest::qWait(20);
+        QCOMPARE(made->property("heard").toInt(), 9);
+    }
+
     void initTestCase() {
         QVERIFY(m_dir.isValid());
         Database::open(m_dir.filePath(QStringLiteral("library.db")));
@@ -91,6 +132,157 @@ private slots:
         QVERIFY(!profiles::allowsSeries(thriller, profiles::Kids, true));
         QVERIFY(profiles::allowsSeries(thriller, profiles::NoAdult, true));
         QVERIFY(profiles::allowsSeries(unknown, profiles::All, true));
+    }
+
+    void videoNames_data() {
+        QTest::addColumn<QString>("file");
+        QTest::addColumn<QString>("title");
+        QTest::addColumn<int>("season");
+        QTest::addColumn<double>("number");
+        QTest::addColumn<QString>("episode");
+        QTest::addColumn<int>("year");
+        const auto row = [](const char *file, const char *title, int season, double number, const char *episode = "", int year = 0) {
+            QTest::newRow(file) << QString::fromUtf8(file) << QString::fromUtf8(title) << season << number << QString::fromUtf8(episode) << year;
+        };
+        row("[Group] Lamp Harbour - 05v2 [1080p][A1B2C3D4].mkv", "Lamp Harbour", -1, 5);
+        row("Lamp.Harbour.S01E02.The.Quiet.Tide.1080p.WEB-DL.x264-GRP.mkv", "Lamp Harbour", 1, 2, "The Quiet Tide");
+        row("Lamp Harbour S2 - 11.mkv", "Lamp Harbour", 2, 11);
+        row("Lamp Harbour 2x07 Low Water.mp4", "Lamp Harbour", 2, 7, "Low Water");
+        row("Lamp Harbour Episode 3.mp4", "Lamp Harbour", -1, 3);
+        row("Lamp Harbour - 12.5.mkv", "Lamp Harbour", -1, 12.5);
+        row("03 - The Pier.mkv", "", -1, 3, "The Pier");
+        row("The Long Walk (2019) 1080p BluRay.mkv", "The Long Walk", -1, -1, "", 2019);
+        row("The.Long.Walk.2019.2160p.x265.mkv", "The Long Walk", -1, -1, "", 2019);
+        row("Holiday.mp4", "Holiday", -1, -1);
+    }
+    void videoNames() {
+        QFETCH(QString, file);
+        const auto name = local::readVideoName(file);
+        QTEST(name.title, "title");
+        QTEST(name.season, "season");
+        QTEST(name.number, "number");
+        QTEST(name.episode, "episode");
+        QTEST(name.year, "year");
+    }
+
+    // A folder of videos becomes shows with their seasons, and films.
+    void playlists() {
+        try {
+        auto *lists = Playlists::instance();
+        const auto song = [](const QString &id, const QString &title) {
+            return QVariantMap{{"id", id}, {"title", title}, {"artists", QStringList{"Ann", "Bo"}}, {"source", ":ytm"}, {"duration", 61.0}, {"raw", QVariantMap{{"videoId", id}}}};
+        };
+        const auto titles = [&](const QString &id) {
+            QStringList out;
+            for (const auto &s : lists->get(id).value("songs").toList())
+                out.append(s.toMap().value("title").toString());
+            return out.join(QLatin1Char(' '));
+        };
+        const QVariantMap file{{"id", "local:/music/d.mp3"}, {"title", "D"}, {"local", true}, {"audio", "file:///music/d.mp3"}, {"file", "/music/d.mp3"}};
+        QVERIFY(lists->make("  ").isEmpty());
+        const auto id = lists->make("  Night  drive ", {song("a", "A"), song("b", "B"), song("a", "A")});
+        QCOMPARE(lists->get(id).value("title").toString(), QStringLiteral("Night drive"));
+        QCOMPARE(titles(id), QStringLiteral("A B"));
+        // SoundCloud's stay out, and no song twice.
+        QCOMPARE(lists->add(id, {QVariantMap{{"id", "x"}, {"source", ":soundcloud"}}, song("b", "B"), song("c", "C"), file}), 2);
+        QCOMPARE(titles(id), QStringLiteral("A B C D"));
+        lists->move(id, 0, 2);
+        QCOMPARE(titles(id), QStringLiteral("B C A D"));
+        lists->move(id, 0, 9);
+        QCOMPARE(titles(id), QStringLiteral("B C A D"));
+        lists->remove(id, "c");
+        QCOMPARE(titles(id), QStringLiteral("B A D"));
+        QVERIFY(lists->has(id, "a") && !lists->has(id, "c"));
+        QCOMPARE(lists->all().first().toMap().value("count").toInt(), 3);
+
+        // What other devices get: no place of a file, and it is known again.
+        auto sent = Playlists::forSync();
+        const auto text = QString::fromUtf8(QJsonDocument(sent).toJson());
+        QVERIFY(!text.contains(QLatin1String("/music/")));
+        auto p = sent.value(id).toArray();
+        QCOMPARE(Playlists::merge(sent), 0);
+        p[0] = QStringLiteral("Renamed there");
+        p[3] = p.at(3).toInteger() + 5;
+        QCOMPARE(Playlists::merge({{id, p}}), 1);
+        QCOMPARE(lists->get(id).value("title").toString(), QStringLiteral("Renamed there"));
+        QCOMPARE(lists->get(id).value("songs").toList().last().toMap().value("file").toString(), QStringLiteral("/music/d.mp3"));
+        // Deleted there, then taken back here.
+        p[1] = QJsonArray();
+        p[3] = p.at(3).toInteger() + 5;
+        p[4] = 1;
+        QCOMPARE(Playlists::merge({{id, p}}), 1);
+        QVERIFY(lists->get(id).isEmpty());
+        lists->putBack(id);
+        QCOMPARE(titles(id), QStringLiteral("B A D"));
+        QVERIFY(Playlists::forSync().value(id).toArray().at(3).toInteger() > p.at(3).toInteger());
+        QCOMPARE(Playlists::merge({{"never-here", QJsonArray{"Gone", QJsonArray(), 1, 2, 1}}}), 0);
+
+        // A file and back: the same songs from the same places.
+        const auto csv = QString::fromUtf8(Playlists::toCsv({song("a", "Say \"hi\", you"), file}));
+        const auto back = Playlists::fromCsv(csv);
+        QCOMPARE(back.size(), 2);
+        QCOMPARE(back.first().toMap().value("title").toString(), QStringLiteral("Say \"hi\", you"));
+        QCOMPARE(back.first().toMap().value("raw").toMap().value("videoId").toString(), QStringLiteral("a"));
+        QCOMPARE(back.last().toMap().value("source").toString(), QStringLiteral(":find"));
+        // Another app's, with its own names for things.
+        const auto theirs = Playlists::fromCsv("\"Track URI\",\"Track Name\",\"Album Name\",\"Artist Name(s)\",\"Track Duration (ms)\"\n"
+                                               "\"x:1\",\"One, two\",\"LP\",\"Ann;Bo\",\"125000\"\n\"x:2\",\"\",\"LP\",\"Ann\",\"1\"\n");
+        QCOMPARE(theirs.size(), 1);
+        QCOMPARE(theirs.first().toMap().value("artists").toStringList(), (QStringList{"Ann", "Bo"}));
+        QCOMPARE(theirs.first().toMap().value("duration").toDouble(), 125.0);
+        QVERIFY_THROWS_EXCEPTION(Error, Playlists::fromCsv("a,b\n1,2\n"));
+        const auto m3u = Playlists::fromM3u("#EXTM3U\r\n#EXTINF:200,Ann - A song\r\nD:\\music\\a song.mp3\r\nmusic/Bo - Other.mp3\r\n", "/nowhere");
+        QCOMPARE(m3u.size(), 2);
+        QCOMPARE(m3u.first().toMap().value("title").toString(), QStringLiteral("A song"));
+        QCOMPARE(m3u.last().toMap().value("artists").toStringList(), QStringList{"Bo"});
+        // Known by name only until found: then everywhere it is.
+        const auto wanted = lists->make("Imported", m3u);
+        QCOMPARE(lists->foundAgain(m3u.first().toMap().value("id").toString(), song("z", "A song")), 1);
+        QCOMPARE(lists->get(wanted).value("songs").toList().first().toMap().value("id").toString(), QStringLiteral("z"));
+        lists->drop(wanted);
+        lists->drop(id);
+        QVERIFY(lists->all().isEmpty());
+        } catch (const Error &e) {
+            QFAIL(qPrintable(e.message()));
+        }
+    }
+    void videoShelf() {
+        QCOMPARE(local::seasonOfFolder("Season 2"), 2);
+        QCOMPARE(local::seasonOfFolder("S03"), 3);
+        QCOMPARE(local::seasonOfFolder("Specials"), 0);
+        QCOMPARE(local::seasonOfFolder("Lamp Harbour"), -1);
+        QTemporaryDir scratch;
+        QVERIFY(scratch.isValid());
+        const auto put = [&](const QString &path) {
+            const auto full = scratch.filePath(path);
+            QDir().mkpath(QFileInfo(full).absolutePath());
+            QFile f(full);
+            return f.open(QIODevice::WriteOnly) && f.write("x") == 1;
+        };
+        for (const auto &path : {"Lamp Harbour/Season 1/Lamp Harbour S01E01.mkv", "Lamp Harbour/Season 1/Lamp Harbour S01E02.mkv",
+                                 "Lamp Harbour/Season 1/Lamp Harbour S01E02.en.srt", "Lamp Harbour/Season 2/01.mkv", "Lamp Harbour/Specials/Extra.mkv",
+                                 "Lamp Harbour/poster.jpg", "Two Tides - 01.mkv", "Two Tides - 02.mkv", "The Long Walk (2019).mkv", "Ocean 11.mkv", "notes.txt"})
+            QVERIFY(put(QString::fromUtf8(path)));
+        Database::setPref("setting.videoFolders", QVariantList{scratch.path()});
+        const auto undo = qScopeGuard([] {
+            Database::setPref("setting.videoFolders", QVariantList());
+            local::forgetVideos();
+        });
+        local::forgetVideos();
+        const auto source = local::videoSource();
+        const auto items = source->browse("popular", 1).items;
+        QHash<QString, QString> shows; // title -> link
+        for (const auto &item : items)
+            shows.insert(item.title, item.url);
+        QCOMPARE(shows.size(), 4);
+        for (const auto &title : {"Lamp Harbour", "Two Tides", "The Long Walk", "Ocean 11"})
+            QVERIFY2(shows.contains(title), title);
+        const auto episodes = source->episodes(shows["Lamp Harbour"]);
+        QCOMPARE(episodes.size(), 4);
+        QCOMPARE(source->episodes(shows["Two Tides"]).size(), 2);
+        QCOMPARE(source->episodes(shows["Ocean 11"]).size(), 1);
+        QCOMPARE(source->browse("search", 1, "tides").items.size(), 1);
+        QVERIFY(QFile::remove(scratch.filePath("Two Tides - 01.mkv")));
     }
 
     void comicDownloadFolder() {
@@ -913,6 +1105,12 @@ private slots:
             QSqlQuery q(db);
             QVERIFY(q.exec(QStringLiteral("CREATE TABLE downloads (id INTEGER PRIMARY KEY, status TEXT, created_at INTEGER, "
                                           "priority INTEGER NOT NULL DEFAULT 0)")));
+            // (What later steps change, with songs heard before them.)
+            QVERIFY(q.exec(QStringLiteral("CREATE TABLE progress (series_id TEXT, unit_key TEXT)")));
+            QVERIFY(q.exec(QStringLiteral("CREATE TABLE units (series_id TEXT, key TEXT)")));
+            QVERIFY(q.exec(QStringLiteral("CREATE TABLE music_plays (day TEXT NOT NULL, song TEXT NOT NULL, title TEXT, artist TEXT, "
+                                          "cover TEXT, seconds INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, song))")));
+            QVERIFY(q.exec(QStringLiteral("INSERT INTO music_plays(day, song, seconds) VALUES('2026-11-02', 'a', 200)")));
             QVERIFY(q.exec(QStringLiteral("PRAGMA user_version = 13")));
             db.close();
         }
@@ -920,13 +1118,14 @@ private slots:
         // On a thread of its own: connections are per thread, and this one
         // already has the test library open.
         const auto previous = Database::path();
-        int version = 0, index = 0;
+        int version = 0, index = 0, heard = 0;
         QString problem;
         auto *thread = QThread::create([&] {
             try {
                 Database::open(path);
                 version = Database::scalar(QStringLiteral("PRAGMA user_version")).toInt();
                 index = Database::scalar(QStringLiteral("SELECT COUNT(*) FROM sqlite_master WHERE name = 'downloads_queue'")).toInt();
+                heard = Database::scalar(QStringLiteral("SELECT seconds FROM music_plays WHERE song = 'a' AND device = ''")).toInt();
             } catch (const Error &e) {
                 problem = e.message();
             }
@@ -936,8 +1135,9 @@ private slots:
         delete thread;
         Database::open(previous);
         QCOMPARE(problem, QString());
-        QCOMPARE(version, 14);
+        QCOMPARE(version, 17);
         QCOMPARE(index, 1);
+        QCOMPARE(heard, 200);
     }
 };
 

@@ -47,8 +47,16 @@ public:
 
     // Plays `url` from `start` seconds.
     // `headers` are the ones a music plugin asks for (User-Agent, Referer,
-    // others), for this song only.
-    Q_INVOKABLE void load(const QString &url, double start = 0, const QVariantMap &headers = {});
+    // others), for this song only; `gain` (dB) brings it to the same
+    // loudness as the rest.
+    Q_INVOKABLE void load(const QString &url, double start = 0, const QVariantMap &headers = {}, double gain = 0);
+    // The song after this one: opened as this one ends and played without a
+    // gap (advanced() says so). None with an empty address.
+    Q_INVOKABLE void lineUp(const QString &url, const QVariantMap &headers = {}, double gain = 0);
+    // The gain of the song playing, and whether a file's own ReplayGain
+    // counts.
+    Q_INVOKABLE void setGain(double gain);
+    Q_INVOKABLE void setEven(bool even);
     Q_INVOKABLE void play();
     Q_INVOKABLE void pause();
     Q_INVOKABLE void toggle();
@@ -73,6 +81,8 @@ signals:
     void errorChanged();
     // The song played to its end.
     void finished();
+    // It ended and the one lined up plays now.
+    void advanced();
     // The system's next and previous buttons (the queue answers them).
     void nextRequested();
     void previousRequested();
@@ -80,6 +90,12 @@ signals:
 private:
     static QString playable(const QString &url);
     QVariantMap m_headers;
+    double m_gain = 0;
+    // The song lined up; empty when there is none.
+    QString m_next;
+    QVariantMap m_nextHeaders;
+    double m_nextGain = 0;
+    bool m_wentOn = false; // the player moved on, no sound of it yet
     explicit AudioPlayer(QObject *parent = nullptr);
     void drainEvents();
     void setError(const QString &error);

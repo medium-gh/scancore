@@ -223,6 +223,20 @@ QList<Entry> entries(const QString &dir) {
     return out;
 }
 
+QString nameOf(const QString &path) {
+#ifdef Q_OS_ANDROID
+    if (path.startsWith(QLatin1String("content:"))) {
+        const auto name = QJniObject::callStaticObjectMethod("com/mediumdev/scancore/Folders", "name",
+                                                             "(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;",
+                                                             QNativeInterface::QAndroidApplication::context().object(),
+                                                             QJniObject::fromString(path).object<jstring>());
+        if (name.isValid() && !name.toString().isEmpty())
+            return name.toString();
+    }
+#endif
+    return QUrl::fromPercentEncoding(path.toUtf8()).section(QLatin1Char('/'), -1).section(QLatin1Char(':'), -1);
+}
+
 QStringList folders() {
     QStringList out;
     for (const auto &value : Database::pref(QStringLiteral("setting.localFolders")).toList())

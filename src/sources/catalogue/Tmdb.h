@@ -33,6 +33,9 @@ QVariantMap details(const QString &apiKey, const QString &kind, int tmdbId);
 // A TV season: {number, name, episodes: [{number, title, overview, still,
 // airDate, runtime}]}.
 QVariantMap season(const QString &apiKey, int tmdbId, int number);
+// The title's own logos, transparent pictures of its name: {name, logos:
+// [address]}, the ones in `language` first, then English; none in others.
+QVariantMap logos(const QString &apiKey, const QString &kind, int tmdbId, const QString &language);
 // A film series: {name, parts: [title]}, oldest first.
 QVariantMap collection(const QString &apiKey, int collectionId);
 
@@ -50,10 +53,15 @@ bool familyOnly();
 bool familySafe(const QJsonObject &result);
 QVariantMap detailsOf(const QJsonObject &object, const QString &kind);
 QVariantMap seasonOf(const QJsonObject &object);
+QVariantMap logosOf(const QJsonObject &object, const QString &language);
 
 // The season a show's title names ("Season 2", "S02", "2nd Season",
 // "Part 2" does not count), or 0 when it names none.
 int seasonInTitle(const QString &title);
+
+// What `title` adds to `name`, its series' ("Attack on Titan Final Season"
+// to "Attack on Titan": "Final Season"); nothing when it is another title.
+QString titleRest(const QString &title, const QString &name);
 
 // The title with the season it names taken off ("Frieren Season 2" →
 // "Frieren"), for finding the show.

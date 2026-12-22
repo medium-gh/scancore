@@ -36,6 +36,15 @@ public:
     // A TV season's episodes and a film series (Tmdb.h).
     Q_INVOKABLE sc::Task *season(int tmdbId, int number);
     Q_INVOKABLE sc::Task *collection(int collectionId);
+    // A show's or film's own logo (its name as a transparent picture), in
+    // the reader's language or English: {url, width, height, left, top,
+    // across, down, light, rest}: the picture, the part of it drawn on, how
+    // light that is (0 to 1), and what the title adds to it ("Season 2"). Empty when it has none that
+    // reads on a dark picture. `of` is {kind, tmdbId}, {anilistId, title},
+    // or {kind, title, externalIds}. knownLogo() has the ones asked for
+    // already, at once; an empty map with `none` when there is none.
+    Q_INVOKABLE sc::Task *logo(const QVariantMap &of);
+    Q_INVOKABLE QVariantMap knownLogo(const QVariantMap &of) const;
     // The title's page on TMDB.
     Q_INVOKABLE QString pageUrl(const QString &kind, int tmdbId) const;
 };

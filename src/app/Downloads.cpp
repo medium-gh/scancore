@@ -308,6 +308,18 @@ Downloads::Downloads(QObject *parent) : QObject(parent) {
         ++m_revision;
         emit changed();
     });
+#ifdef Q_OS_ANDROID
+    connect(this, &Downloads::changed, this, &Downloads::tell);
+    connect(this, &Downloads::policyChanged, this, &Downloads::tell);
+    platform::setDownloadsPaused([this] { setPaused(true); });
+    if (!App::windowless()) {
+        const auto inCheck = QStringLiteral("downloads.inCheck");
+        if (platform::takeOverDownloads(Database::pref(inCheck).toBool()))
+            Database::setPref("queue.paused", true);
+        if (Database::pref(inCheck).toBool())
+            Database::setPref(inCheck, QVariant());
+    }
+#endif
     // Device-local policy, independent of library checks.
     m_paused = Database::pref("queue.paused").toBool();
     m_unmetered = Database::pref("queue.unmetered").toBool();
@@ -324,6 +336,7 @@ Downloads::Downloads(QObject *parent) : QObject(parent) {
     QTimer::singleShot(20000, this, [this] {
         if (!local::folders().isEmpty() || linkedCount() > 0)
             relinkMihon();
+        tend();
     });
 }
 
@@ -339,6 +352,23 @@ Downloads *Downloads::instance() {
 void Downloads::notify() {
     if (!m_throttle.isActive())
         m_throttle.start();
+}
+
+void Downloads::tell() {
+    const auto left = m_paused || m_waiting ? 0 : pending();
+    if (left == 0) {
+        platform::downloadState(0, {}, {}, -1);
+        return;
+    }
+    // The one furthest along.
+    const auto row = Database::one(QStringLiteral("SELECT d.unit_title, d.done, d.total, s.title FROM downloads d LEFT JOIN series s ON s.id = d.series_id "
+                                                  "WHERE d.status = 'running' ORDER BY d.total > 0 DESC, d.done * 1.0 / MAX(d.total, 1) DESC LIMIT 1"));
+    const int total = row.value(QStringLiteral("total")).toInt();
+    const auto unit = row.value(QStringLiteral("unit_title")).toString();
+    const auto more = left > 1 ? tr("%1 left").arg(left) : QString();
+    platform::downloadState(left, row.value(QStringLiteral("title")).toString(),
+                            unit.isEmpty() || more.isEmpty() ? unit + more : unit + QStringLiteral(" · ") + more,
+                            total > 0 ? std::min(1000, row.value(QStringLiteral("done")).toInt() * 1000 / total) : -1);
 }
 
 int Downloads::pending() const {
@@ -412,6 +442,163 @@ static bool suitableNetwork(bool restricted) {
 
 bool Downloads::canPreload() const { return suitableNetwork(true); }
 
+namespace {
+
+const QString kKeepPref = QStringLiteral("queue.keep.");
+// In a download's `extra`: SCANCORE's own choice, not the reader's.
+const QString kKept = QStringLiteral("\"kept\":true");
+
+// Downloaded ahead of being asked for: never on mobile data.
+bool byItself(const QVariantMap &row) {
+    const auto extra = row.value(QStringLiteral("extra")).toString();
+    return extra == QLatin1String("ahead") || extra.contains(kKept);
+}
+
+qint64 episodeSize(const QString &folder) {
+    qint64 bytes = 0;
+    QDirIterator it(folder, QDir::Files);
+    while (it.hasNext()) {
+        it.next();
+        bytes += it.fileInfo().size();
+    }
+    // Moved to the reader's own folder.
+    QFile index(folder + QStringLiteral("/video.json"));
+    if (index.open(QIODevice::ReadOnly))
+        bytes += QJsonDocument::fromJson(index.readAll()).object().value(QLatin1String("bytes")).toInteger();
+    return bytes;
+}
+
+} // namespace
+
+int Downloads::keeping(const QString &seriesId) const {
+    return seriesId.isEmpty() ? 0 : Database::pref(kKeepPref + seriesId).toMap().value(QStringLiteral("count")).toInt();
+}
+
+void Downloads::keep(const QVariantMap &series, int count, const QVariantMap &from, const QVariantList &episodes) {
+    const auto id = series.value(QStringLiteral("id")).toString();
+    if (id.isEmpty())
+        return;
+    const auto before = Database::pref(kKeepPref + id).toMap();
+    if (count <= 0) {
+        Database::setPref(kKeepPref + id, QVariant());
+        // Those not begun go; what is here stays, as the reader's own.
+        Database::exec(QStringLiteral("DELETE FROM downloads WHERE series_id = ? AND status = 'queued' AND instr(COALESCE(extra, ''), ?) > 0"), {id, kKept});
+        Database::exec(QStringLiteral("UPDATE downloads SET extra = replace(extra, ?, '\"kept\":false') WHERE series_id = ? AND instr(COALESCE(extra, ''), ?) > 0"),
+                       {kKept, id, kKept});
+        notify();
+        return;
+    }
+    QVariantMap now{{"count", count}, {"from", from}};
+    // Deleted by hand: not fetched again, unless how many changed.
+    if (before.value(QStringLiteral("count")).toInt() == count && before.contains(QStringLiteral("skip")))
+        now.insert(QStringLiteral("skip"), before.value(QStringLiteral("skip")));
+    try {
+        Library::upsertSeries(series);
+        if (!episodes.isEmpty())
+            Library::storeUnits(id, episodes);
+        Database::setPref(kKeepPref + id, now);
+    } catch (const Error &e) {
+        qWarning().noquote() << "Downloads: episodes not kept:" << e.message();
+        return;
+    }
+    tend(id);
+}
+
+void Downloads::tend(const QString &seriesId, const QString &open) {
+    if (seriesId.isEmpty() ? Database::prefs(kKeepPref).isEmpty() : keeping(seriesId) == 0)
+        return;
+    runInBackground([this, seriesId, open] {
+        QList<int> gone;
+        try {
+            gone = tendNow(seriesId, open);
+        } catch (const Error &e) {
+            qWarning().noquote() << "Downloads: episodes not kept:" << e.message();
+        }
+        QMetaObject::invokeMethod(this, [this, gone] {
+            for (const int id : gone)
+                remove(id);
+            notify();
+            pump();
+        });
+    });
+}
+
+QList<int> Downloads::tendNow(const QString &seriesId, const QString &open) {
+    // One at a time: two would count the same room twice.
+    static QMutex mutex;
+    QMutexLocker locker(&mutex);
+    auto shows = Database::prefs(kKeepPref);
+    if (!seriesId.isEmpty())
+        shows = QVariantMap{{seriesId, shows.value(seriesId)}};
+    QList<int> gone;
+    qint64 used = 0;
+    int here = 0, coming = 0;
+    for (const auto &value : Database::query(
+             QStringLiteral("SELECT d.id, d.series_id, d.unit_key, d.status, d.path, COALESCE(p.completed, 0) AS seen FROM downloads d "
+                            "LEFT JOIN progress p ON p.series_id = d.series_id AND p.unit_key = d.unit_key WHERE instr(COALESCE(d.extra, ''), ?) > 0"),
+             {kKept})) {
+        const auto row = value.toMap();
+        const auto show = row.value(QStringLiteral("series_id")).toString();
+        if (row.value(QStringLiteral("seen")).toBool() && shows.contains(show) && row.value(QStringLiteral("unit_key")).toString() != open) {
+            gone.append(row.value(QStringLiteral("id")).toInt());
+            continue;
+        }
+        if (row.value(QStringLiteral("status")).toString() == QLatin1String("done")) {
+            used += episodeSize(row.value(QStringLiteral("path")).toString());
+            ++here;
+        } else {
+            ++coming;
+        }
+    }
+    const qint64 each = here > 0 && used > 0 ? used / here : qint64(400) << 20;
+    const qint64 limit = qint64(std::max(1, Database::pref(QStringLiteral("setting.keptEpisodesGB"), 5).toInt())) << 30;
+    qint64 room = limit - used - coming * each;
+    for (auto it = shows.cbegin(); it != shows.cend(); ++it) {
+        const auto keep = it.value().toMap();
+        const auto series = Library::instance()->seriesRow(it.key());
+        const auto from = keep.value(QStringLiteral("from")).toMap();
+        if (series.isEmpty() || from.value(QStringLiteral("source")).toString().isEmpty())
+            continue;
+        const auto units = Library::cachedUnits(it.key());
+        QSet<QString> seen, have;
+        for (const auto &row : Database::query(QStringLiteral("SELECT unit_key FROM progress WHERE series_id = ? AND completed = 1"), {it.key()}))
+            seen.insert(row.toMap().value(QStringLiteral("unit_key")).toString());
+        for (const auto &row : Database::query(QStringLiteral("SELECT unit_key FROM downloads WHERE series_id = ?"), {it.key()}))
+            have.insert(row.toMap().value(QStringLiteral("unit_key")).toString());
+        const auto skip = keep.value(QStringLiteral("skip")).toStringList();
+        // From the one being watched, or after the last one finished.
+        const auto last = Library::instance()->lastProgress(it.key());
+        qsizetype at = 0;
+        for (qsizetype i = 0; i < units.size(); ++i)
+            if (units.at(i).toMap().value(QStringLiteral("key")).toString() == last.value(QStringLiteral("unitKey")).toString())
+                at = i;
+        QVariantList wanted;
+        for (int n = 0; at < units.size() && n < keep.value(QStringLiteral("count")).toInt(); ++at) {
+            auto unit = units.at(at).toMap();
+            const auto key = unit.value(QStringLiteral("key")).toString();
+            if (seen.contains(key) || unit.value(QStringLiteral("removed")).toBool())
+                continue;
+            ++n;
+            if (have.contains(key) || skip.contains(key))
+                continue;
+            if (room < each)
+                break;
+            room -= each;
+            auto download = from;
+            download.insert(QStringLiteral("kept"), true);
+            if (from.contains(QStringLiteral("animeUrl")))
+                download.insert(QStringLiteral("number"), unit.value(QStringLiteral("number")).toDouble());
+            else
+                download.insert(QStringLiteral("episodeUrl"), unit.value(QStringLiteral("url")));
+            unit.insert(QStringLiteral("download"), download);
+            wanted.append(unit);
+        }
+        if (!wanted.isEmpty())
+            queue(series, wanted);
+    }
+    return gone;
+}
+
 void Downloads::setPaused(bool value) {
     Database::setPref("queue.paused", value);
     m_paused = value;
@@ -472,12 +659,13 @@ void Downloads::pump() {
                                         "ORDER BY d.priority DESC, d.created_at, d.id LIMIT 1")
                              .arg(marks.isEmpty() ? QString() : QStringLiteral(" AND d.id NOT IN (%1)").arg(marks.join(',')),
                                   novelRunning ? QStringLiteral(" AND d.series_id NOT LIKE 'novel:%'") : QString(),
-                                  suitableNetwork(true) ? QString() : QStringLiteral(" AND COALESCE(d.extra,'') <> 'ahead'"));
+                                  suitableNetwork(true) ? QString()
+                                      : QStringLiteral(" AND COALESCE(d.extra,'') <> 'ahead' AND instr(COALESCE(d.extra,''), '\"kept\":true') = 0"));
         const auto row = Database::one(sql, exclude);
         if (row.isEmpty())
             return;
         const int id = row.value(QStringLiteral("id")).toInt();
-        if (row.value("extra") == "ahead") m_ahead.insert(id);
+        if (byItself(row)) m_ahead.insert(id);
         m_running.insert(id);
         const auto flag = std::make_shared<std::atomic_bool>(false);
         m_flags.insert(id, flag);
@@ -875,9 +1063,20 @@ QVariantMap Downloads::states(const QString &seriesId) const {
 }
 
 void Downloads::remove(int id) {
-    const auto row = Database::one(QStringLiteral("SELECT series_id, unit_key, path FROM downloads WHERE id = ?"), {id});
+    const auto row = Database::one(QStringLiteral("SELECT series_id, unit_key, path, extra FROM downloads WHERE id = ?"), {id});
     if (row.isEmpty())
         return;
+    // Kept, and deleted before it was watched: by hand, so not fetched again.
+    const auto keepPref = kKeepPref + row.value(QStringLiteral("series_id")).toString();
+    if (row.value(QStringLiteral("extra")).toString().contains(kKept)
+        && !Database::scalar(QStringLiteral("SELECT completed FROM progress WHERE series_id = ? AND unit_key = ?"),
+                             {row.value(QStringLiteral("series_id")), row.value(QStringLiteral("unit_key"))}).toBool())
+        if (auto keep = Database::pref(keepPref).toMap(); !keep.isEmpty()) {
+            auto skip = keep.value(QStringLiteral("skip")).toStringList();
+            skip.append(row.value(QStringLiteral("unit_key")).toString());
+            keep.insert(QStringLiteral("skip"), skip);
+            Database::setPref(keepPref, keep);
+        }
     // The user's own files (Mihon's downloads) stay where they are; the
     // chapter is remembered as unlinked so the next scan leaves it alone.
     if (const auto path = row.value(QStringLiteral("path")).toString(); isExternal(path)) {

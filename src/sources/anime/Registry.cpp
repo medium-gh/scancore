@@ -1,6 +1,7 @@
 #include "Registry.h"
 
 #include "extensions/Host.h"
+#include "sources/local/LocalVideos.h"
 #include "sources/servers/Servers.h"
 
 #include <QReadWriteLock>
@@ -23,6 +24,10 @@ void Registry::rebuild() {
     for (const auto &server : servers::load())
         if (auto source = servers::createAnimeSource(server))
             sources.append(std::shared_ptr<ext::AnimeSource>(std::move(source)));
+    // Video files on this device, once a folder of them is chosen.
+    local::forgetVideos();
+    if (!local::videoFolders().isEmpty())
+        sources.append(local::videoSource());
     QWriteLocker lock(&g_lock);
     g_sources = sources;
 }
@@ -36,7 +41,8 @@ std::shared_ptr<ext::AnimeSource> Registry::byKey(const QString &key) {
     for (const auto &source : all())
         if (source->key() == key)
             return source;
-    return nullptr;
+    // A file opened on its own, and what is kept from a folder taken off.
+    return key == local::kVideosKey ? local::videoSource() : nullptr;
 }
 
 std::shared_ptr<ext::AnimeSource> Registry::forUrl(const QString &url) {

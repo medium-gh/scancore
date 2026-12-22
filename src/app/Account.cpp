@@ -6,6 +6,7 @@
 #include "Library.h"
 #include "LibraryUpload.h"
 #include "Live.h"
+#include "Playlists.h"
 #include "Sync.h"
 #include "core/Cookies.h"
 #include "core/Migration.h"
@@ -442,11 +443,15 @@ Account::Account(QObject *parent) : QObject(parent) {
     });
     m_soon.setSingleShot(true);
     connect(&m_soon, &QTimer::timeout, this, [this] {
+        // A change that can still be taken back waits.
+        if (const int left = Library::undoLeft(); left > 0)
+            return m_soon.start(left + 100);
         if (signedIn() && active() && !m_syncing)
             sync();
     });
     // Mirror saves, reads and watches shortly after they happen.
     connect(Library::instance(), &Library::changed, this, &Account::scheduleSync);
+    connect(Playlists::instance(), &Playlists::changed, this, &Account::scheduleSync);
     // A series removed here is removed from the website at the next sync,
     // rather than brought back by it.
     connect(Library::instance(), &Library::removed, this, [this](const QString &id) {
@@ -835,6 +840,8 @@ Task *Account::request(const QString &method, const QString &path, const QVarian
     });
     return task;
 }
+
+QString Account::qr(const QString &address) const { return signInQr(address); }
 
 QVariantList Account::passwordChecks(const QString &password) const {
     const auto check = [](const QString &label, bool passed) { return QVariantMap{{"label", label}, {"passed", passed}}; };
