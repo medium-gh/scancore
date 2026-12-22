@@ -21,6 +21,7 @@ Item {
     Component { id: sectionStack; PageStack { anchors.fill: parent } }
     // The test module keeps every component in one folder (run.cmake).
     Component { id: firstPageStack; PageStack { anchors.fill: parent; initial: "Scancore/ComicsPage.qml" } }
+    Component { id: laterTab; PageStack { anchors.fill: parent; initial: "Scancore/ComicsPage.qml"; deferInitial: true } }
     Component { id: readerStack; ImmersiveStack { anchors.fill: parent } }
 
     TestCase {
@@ -139,10 +140,13 @@ Item {
         // open it; then a page over it and back.
         function test_sectionFirstPage_data() {
             return [ { tag: "standard", look: "standard", stack: firstPageStack },
+                     { tag: "later phone tab", look: "standard", stack: laterTab },
                      { tag: "retro", look: "retro", stack: firstPageStack } ]
         }
         function test_sectionFirstPage(data) {
             look(data)
+            tryVerify(() => !stack.initialLoading && !!stack.currentItem)
+            compare(stack.depth, 1)
             shown("the section's first page")
             const first = stack.currentItem
             stack.push(page("#802040"))

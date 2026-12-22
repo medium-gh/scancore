@@ -46,6 +46,8 @@ Item {
         }
         function test_progress() {
             progress.forceActiveFocus(Qt.TabFocusReason)
+            verify(progress.activeFocus)
+            compare(progress.opacity, 1)
             keyClick(Qt.Key_Left)
             compare(progress.current, 4)
             progress.step(-1)

@@ -26,6 +26,8 @@ Item {
         return found
     }
     Component.onCompleted: {
+        // Home is intentionally deferred during first-run setup.
+        App.setSetting("onboarded", true)
         originalLayout = PageLayout.stored("home")
         originalMode = App.settings.uiMode || "standard"
         App.setSetting("uiMode", "standard")

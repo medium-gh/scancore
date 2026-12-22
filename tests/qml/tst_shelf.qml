@@ -69,6 +69,13 @@ Item {
             view.contentY = 2000
             tryCompare(list, "count", 30)
             list.contentX = 350
+            if (Theme.touch) {
+                view.visible = false
+                wait(20)
+                compare(list.count, 30)
+                view.visible = true
+                compare(list.contentX, 350)
+            }
             view.contentY = 0
             wait(20)
             compare(list.count, 30)
@@ -87,6 +94,31 @@ Item {
             compare(retries, 0)
             App.siteChecked(target)
             compare(retries, 1)
+        }
+        function test_distantRowKeepsAnchor() {
+            if (!Theme.touch) skip("Touch-only row eviction")
+            const view = createTemporaryObject(fixture, parent)
+            const row = view.shelf
+            const list = findList(row)
+            row.items = Array.from({length: 30}, (_, i) => ({id: "id-" + i, title: "Book " + i}))
+            view.contentHeight = 5300
+            row.y = 4300
+            wait(30)
+            compare(row.preload, false)
+            view.contentY = 3100
+            tryCompare(row, "preload", true)
+            compare(list.count, 0)
+            view.contentY = 4000
+            tryCompare(list, "count", 30)
+            list.contentX = 350
+            const height = row.height
+            view.contentY = 0
+            tryCompare(list, "count", 0, 5500)
+            compare(row.height, height)
+            row.items = [{id: "new", title: "New"}].concat(row.items)
+            view.contentY = 4000
+            tryCompare(list, "count", 31)
+            tryCompare(list, "contentX", 350 + row.cardWidth + list.spacing)
         }
         function findList(item) {
             if (item instanceof ListView) return item
