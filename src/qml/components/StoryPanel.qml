@@ -55,7 +55,7 @@ Column {
     function open(form, cover) {
         if (form.media === "anime") Router.openSeries({ media: "anime", anilistId: form.anilistId, title: form.title, cover: form.cover }, cover)
         else if (form.seriesId) Router.openSeries(Library.seriesRow(form.seriesId), cover)
-        else readFrom.start(form.entry)
+        else readFrom.get().start(form.entry)
     }
     function formById(id) { return forms.find(f => f.anilistId === id) || null }
     function kindOf(form, fallbackMedia) {
@@ -93,7 +93,7 @@ Column {
     spacing: 14
     visible: forms.length > 0
 
-    ReadFromDialog { id: readFrom }
+    LazyPanel { id: readFrom; ReadFromDialog {} }
 
     Shelf {
         width: panel.width

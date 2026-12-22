@@ -11,6 +11,7 @@
 #include <QFile>
 #include <QImageReader>
 #include <QMutex>
+#include <QSemaphore>
 #include <QPainter>
 #include <QQuickWindow>
 #include <QSGGeometryNode>
@@ -119,16 +120,42 @@ QSize decodedSize(const QSize &size, const QSize &requested, int maxWidth) {
     return target.width() < size.width() ? target : size;
 }
 
+// Keep both fetch pools parallel but share a working budget for decoding.
+// Some codecs materialize the full source before resizing. Admit an oversized
+// strip on its own so we never have to reduce its resolution or drop it.
+QSemaphoreReleaser reserveDecode(const QSize &size, const CancelFlag &cancel) {
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
+    if (cancel) {
+        constexpr int capacity = 32;
+        static auto *budget = new QSemaphore(capacity);
+        constexpr qint64 pixelsPerMiB = 1024 * 1024 / 4;
+        const qint64 pixels = qint64(size.width()) * size.height();
+        const int units = size.isEmpty() ? capacity : int(std::min<qint64>(capacity, 1 + (pixels - 1) / pixelsPerMiB));
+        while (!cancel->load()) {
+            if (budget->tryAcquire(units, 50))
+                return QSemaphoreReleaser(budget, units);
+        }
+    }
+#else
+    Q_UNUSED(size)
+    Q_UNUSED(cancel)
+#endif
+    return {};
+}
+
 // `full`: set to whether the image came out at its own size (no sharper
 // decode to be had). `widthFor`, when given, says the width to decode at
 // once the image's own size is known.
 QImage decode(const QByteArray &data, const QSize &requested, int maxWidth = 0, bool *full = nullptr,
-              const std::function<int(const QSize &)> &widthFor = {}) {
+              const std::function<int(const QSize &)> &widthFor = {}, const CancelFlag &cancel = {}) {
     QBuffer buffer;
     buffer.setData(data);
     buffer.open(QIODevice::ReadOnly);
     QImageReader reader(&buffer);
     reader.setAutoTransform(true);
+    const auto reservation = reserveDecode(cancel ? reader.size() : QSize(), cancel);
+    if (cancel && cancel->load())
+        return {};
     // A Qt image plugin for AVIF (KDE's, in the Flatpak) goes first.
     if (isAvif(data) && !reader.canRead()) {
         auto image = decodeAvif(data);
@@ -223,13 +250,15 @@ public:
                 error.clear();
                 try {
                     data = ImageCache::fetch(m_url, m_referer);
-                    image = decode(data, m_size);
+                    if (m_cancel->load())
+                        break;
+                    image = decode(data, m_size, 0, nullptr, {}, m_cancel);
                 } catch (const Error &e) {
                     error = e.message();
                 } catch (const std::exception &e) {
                     error = QString::fromUtf8(e.what());
                 }
-                if (!image.isNull() || data.isEmpty())
+                if (!image.isNull() || data.isEmpty() || m_cancel->load())
                     break;
                 ImageCache::forget(m_url);
             }
@@ -951,6 +980,9 @@ void PanelImage::start(bool keep) {
                 animatedData.setData(data);
                 animatedData.open(QIODevice::ReadOnly);
                 QImageReader animation(&animatedData);
+                const auto reservation = reserveDecode(animation.size(), cancel);
+                if (cancel->load())
+                    return;
                 QList<QImage> raw;
                 if (animation.supportsAnimation() && animation.imageCount() != 1) {
                     const QSize own = animation.size();

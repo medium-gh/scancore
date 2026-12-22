@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
+import QtCore as Core
 import Scancore
 
 // Other services: lists on AniList and MyAnimeList that follow what you
@@ -277,7 +278,12 @@ SettingsPane {
         id: mihonSaveDialog
         fileMode: FileDialog.SaveFile
         defaultSuffix: "tachibk"
-        currentFile: "scancore.tachibk"
+        // Resolve a file URL only after SaveFile mode has been applied.
+        Component.onCompleted: {
+            const folders = Core.StandardPaths.standardLocations(Core.StandardPaths.DocumentsLocation)
+            if (folders.length && folders[0].toString().startsWith("file:") && !App.mobile)
+                selectedFile = folders[0].toString().replace(/\/$/, "") + "/scancore.tachibk"
+        }
         nameFilters: [qsTr("Comic backup (*.tachibk *.proto.gz)")]
         onAccepted: {
             pane.exportTask = Importer.exportMihon(selectedFile)

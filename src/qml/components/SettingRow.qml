@@ -111,6 +111,7 @@ Item {
 
     Item {
         id: holder
+        readonly property real controlLimit: row.width - 2 * row.pad
         readonly property string settingLabel: row.title
         readonly property string settingHint: row.description
         // Keep embedded buttons reachable above the full-row click target.

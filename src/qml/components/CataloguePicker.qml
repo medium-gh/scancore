@@ -7,6 +7,9 @@ Segmented {
     property string media: "comic"
     readonly property string key: media === "anime" ? "catalogAnime" : "catalogComic"
 
+    readonly property real limit: parent?.controlLimit ?? 0
+    fill: limit > 0 && limit < 360 && media === "comic"
+    width: fill ? limit : implicitWidth
     options: (media === "comic" ? [{ value: "comick", label: qsTr("Comick") }] : [])
         .concat([{ value: "anilist", label: "AniList" }])
         .concat(Trackers.malAvailable ? [{ value: "mal", label: "MyAnimeList" }] : [])

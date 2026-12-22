@@ -1,7 +1,9 @@
 import QtQuick
 import Scancore
 
-// Large page title with an optional subtitle and trailing controls. On
+// Large page title with trailing controls. A count or a short state goes
+// beside the title (note); a line of its own (subtitle) is for what a page
+// cannot do without, such as a source's address. On
 // phones, or whenever they would leave the title too little room, the
 // controls go below the title, which would otherwise be squeezed to nothing
 // beside them.
@@ -9,6 +11,7 @@ Item {
     id: header
     property string title
     property string subtitle
+    property string note
     property bool showBack: false
     // Keep the controls beside the title on phones too (icon buttons).
     property bool keepBeside: false
@@ -48,8 +51,24 @@ Item {
             font.pixelSize: Theme.textSm
             font.weight: Font.DemiBold
         }
-        Text {
+        Item {
+            id: titleLine
             width: parent.width
+            height: titleText.height
+            Text {
+                visible: header.note.length > 0
+                x: titleText.width + 10
+                width: Math.max(0, parent.width - x)
+                anchors.baseline: titleText.baseline
+                text: header.note
+                color: Theme.textMuted
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textMd
+                elide: Text.ElideRight
+            }
+        Text {
+            id: titleText
+            width: Math.min(implicitWidth, parent.width)
             text: header.title
             color: Theme.text
             font.family: Theme.fontDisplay
@@ -58,6 +77,7 @@ Item {
             font.letterSpacing: Theme.retro ? -1 : -0.6
             font.capitalization: Theme.retro ? (Retro.upperCase ? Font.MixedCase : Font.AllLowercase) : Font.MixedCase
             elide: Text.ElideRight
+        }
         }
         Text {
             visible: text.length > 0
@@ -73,7 +93,9 @@ Item {
     Row {
         id: trailingRow
         x: header.stacked ? Theme.gutter : parent.width - width - Theme.gutter
-        y: header.stacked ? column.y + column.height + 14 : 30
+        // Beside the title: centred on its line.
+        y: header.stacked ? column.y + column.height + 14
+            : Math.max(8, Math.round(column.y + titleLine.y + (titleLine.height - height) / 2))
         spacing: Theme.glass ? 10 : 8
         // Glass: icon buttons here are glass orbs as tall as the buttons
         // beside them (the drafts' header and filter buttons).
@@ -82,7 +104,11 @@ Item {
                 if (child.glassOrb === undefined || child.headerOrb) continue
                 child.headerOrb = true
                 child.glassOrb = true
-                if (child.diameter === 34) child.diameter = Qt.binding(() => Theme.glass ? 38 : 34)
+                // Phones: one look for all of them, large enough to hit.
+                if (child.diameter === 34) {
+                    child.diameter = Qt.binding(() => Theme.compact ? 40 : Theme.glass ? 38 : 34)
+                    child.filled = Qt.binding(() => Theme.compact)
+                }
             }
         }
     }

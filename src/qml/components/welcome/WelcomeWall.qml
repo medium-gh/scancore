@@ -13,9 +13,11 @@ Item {
     readonly property real gap: coverWidth * 0.14
     readonly property real coverHeight: coverWidth * 1.42
     readonly property int columns: Math.ceil(width / (coverWidth + gap)) + 3
-    // Enough for the drift's half screen too.
+    // On phones, ease into place once. A continuous drift keeps the GPU
+    // drawing the full screen even while the user is reading the choices.
+    readonly property real travel: Motion.reduced ? 0 : App.mobile ? 0.06 : 0.5
     readonly property bool drifting: moving && visible && !Motion.reduced && Qt.application.state === Qt.ApplicationActive
-    readonly property int rows: Math.ceil(height * (Motion.reduced ? 1 : 1.6) / (coverHeight + gap)) + 4
+    readonly property int rows: Math.ceil(height * (1 + travel) / (coverHeight + gap)) + 4
 
     Item {
         id: drift
@@ -24,11 +26,11 @@ Item {
         // Half a screen up over a minute, and back (a loop that jumped back
         // would show every seat changing cover at once).
         SequentialAnimation on y {
-            running: wall.moving && wall.visible && !Motion.reduced
-            paused: !wall.drifting
-            loops: Animation.Infinite
-            NumberAnimation { to: -wall.height * 0.5; duration: 60000; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 0; duration: 60000; easing.type: Easing.InOutSine }
+            running: wall.moving && wall.visible && wall.travel > 0
+            paused: running && !wall.drifting
+            loops: App.mobile ? 1 : Animation.Infinite
+            NumberAnimation { to: -wall.height * wall.travel; duration: App.mobile ? 4500 : 60000; easing.type: Easing.InOutSine }
+            NumberAnimation { to: App.mobile ? -wall.height * wall.travel : 0; duration: App.mobile ? 0 : 60000; easing.type: Easing.InOutSine }
         }
         Row {
             x: (wall.width - width) / 2

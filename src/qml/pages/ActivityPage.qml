@@ -170,11 +170,40 @@ Item {
 
             PageHeader {
                 title: qsTr("Activity")
-                subtitle: qsTr("Your reading and watching, on every device you sync")
+                keepBeside: Theme.compact
+                IconButton {
+                    visible: Theme.compact
+                    diameter: 40
+                    filled: true
+                    iconName: "users"
+                    tip: qsTr("Friends")
+                    Accessible.name: tip
+                    onClicked: Router.push("pages/FriendsPage.qml", {})
+                    Rectangle {
+                        visible: Account.signedIn && Router.friendRequests > 0
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        width: 9
+                        height: 9
+                        radius: 4.5
+                        color: Theme.accent
+                    }
+                }
+                IconButton {
+                    visible: Theme.compact
+                    diameter: 40
+                    filled: true
+                    iconName: "gift"
+                    tip: qsTr("Your ") + new Date().getFullYear()
+                    Accessible.name: tip
+                    onClicked: Router.push("pages/YearReview.qml", { year: new Date().getFullYear() })
+                }
                 ScButton {
+                    id: friendsButton
+                    visible: !Theme.compact
                     text: qsTr("Friends") + (Account.signedIn && Router.friendRequests ? " · " + Router.friendRequests : "")
-                    onVisibleChanged: if (visible && Account.signedIn) refreshRequests()
-                    Component.onCompleted: if (visible && Account.signedIn) refreshRequests()
+                    Connections { target: page; function onVisibleChanged() { if (page.visible && Account.signedIn) friendsButton.refreshRequests() } }
+                    Component.onCompleted: if (page.visible && Account.signedIn) refreshRequests()
                     function refreshRequests() {
                         const account = Account.user.email
                         Account.request("GET", "/api/app/friends").finished.connect(r => { if (Account.user.email === account) Router.friendRequests = r.received.length })
@@ -184,6 +213,7 @@ Item {
                     onClicked: Router.push("pages/FriendsPage.qml", {})
                 }
                 ScButton {
+                    visible: !Theme.compact
                     text: qsTr("Your ") + new Date().getFullYear()
                     iconName: "gift"
                     onClicked: Router.push("pages/YearReview.qml", { year: new Date().getFullYear() })

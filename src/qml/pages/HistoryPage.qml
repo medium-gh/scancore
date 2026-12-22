@@ -79,8 +79,18 @@ Item {
             spacing: 18
             PageHeader {
                 title: qsTr("History")
-                subtitle: qsTr("What you read and watched, newest first")
+                keepBeside: Theme.compact
+                IconButton {
+                    visible: Theme.compact && page.all.length > 0
+                    diameter: 40
+                    filled: true
+                    iconName: "trash"
+                    tip: qsTr("Clear history")
+                    Accessible.name: tip
+                    onClicked: confirm.open()
+                }
                 ScButton {
+                    visible: !Theme.compact
                     text: qsTr("Clear history")
                     iconName: "trash"
                     variant: "danger"
@@ -94,8 +104,10 @@ Item {
                 spacing: 12
                 Segmented {
                     visible: !Theme.retro
-                    options: [{ value: "", label: qsTr("All") }, { value: "comic", label: qsTr("Comics"), icon: "book-open" },
-                              { value: "novel", label: qsTr("Novels"), icon: "book-text" }, { value: "anime", label: qsTranslate("ShowsPage", "Shows"), icon: "tv" }]
+                    fill: parent.width < 360
+                    width: fill ? parent.width : implicitWidth
+                    options: [{ value: "", label: qsTr("All") }, { value: "comic", label: qsTr("Comics"), icon: fill ? "" : "book-open" },
+                              { value: "novel", label: qsTr("Novels"), icon: fill ? "" : "book-text" }, { value: "anime", label: qsTranslate("ShowsPage", "Shows"), icon: fill ? "" : "tv" }]
                     value: page.media
                     onPicked: (v) => page.media = v
                 }
@@ -127,7 +139,7 @@ Item {
                 task: page.all.length === 0 ? page.task : null
                 empty: page.task && page.task.ok && page.rows.length === 0
                 emptyTitle: page.filter || page.media ? qsTr("Nothing matches") : qsTr("Nothing read yet")
-                emptyText: qsTr("Chapters and episodes you open show up here, with your place saved.")
+                blank: page.all.length === 0
                 emptyIcon: "history"
                 onRetry: page.task = Library.history("", 300)
             }

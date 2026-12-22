@@ -78,7 +78,7 @@ Rectangle {
                     Text {
                         id: label
                         // Sharing the width, a long label (a translation) ends in "…".
-                        width: root.fill ? Math.min(implicitWidth, root.width / Math.max(1, root.options.length) - 20 - (glyph.visible ? 21 : 0))
+                        width: root.fill ? Math.max(0, Math.min(implicitWidth, root.width / Math.max(1, root.options.length) - 12 - (glyph.visible ? 21 : 0)))
                                          : implicitWidth
                         elide: Text.ElideRight
                         visible: text.length > 0

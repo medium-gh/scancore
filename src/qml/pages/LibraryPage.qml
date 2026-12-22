@@ -288,8 +288,7 @@ Item {
             PageHeader {
                 keepBeside: Theme.compact
                 title: qsTr("Library")
-                subtitle: page.all.length + qsTr(" saved")
-                    + (Library.unreadUpdates > 0 ? " · " + Library.unreadUpdates + qsTr(" new chapters") : "")
+                note: page.all.length + (Library.unreadUpdates > 0 ? " · " + qsTr("%1 new").arg(Library.unreadUpdates) : "")
                 ScButton {
                     visible: !Theme.compact && !page.songs
                     text: page.selecting ? qsTr("Done") : qsTr("Select")
@@ -332,24 +331,6 @@ Item {
                     onClicked: page.toggleSelecting()
                 }
                 IconButton {
-                    visible: Theme.compact
-                    diameter: 40
-                    filled: true
-                    iconName: "calendar"
-                    tip: qsTr("Upcoming", "release radar")
-                    Accessible.name: tip
-                    onClicked: Router.openUpcoming()
-                }
-                IconButton {
-                    visible: Theme.compact && Library.unreadUpdates > 0
-                    diameter: 40
-                    filled: true
-                    iconName: "check-check"
-                    tip: qsTr("Clear updates")
-                    Accessible.name: tip
-                    onClicked: Library.markAllSeen()
-                }
-                IconButton {
                     id: checkButton
                     visible: Theme.compact
                     diameter: 40
@@ -366,21 +347,32 @@ Item {
                         onRunningChanged: if (!running) checkButton.rotation = 0
                     }
                 }
-            }
-
-            Flow {
-                x: Theme.gutter
-                width: parent.width - 2 * x
-                visible: !page.songs
-                ScButton { text: qsTr("Notes"); variant: "ghost"; onClicked: Router.shell.push("pages/ReadingIndex.qml", {}) }
-                ScButton { text: qsTr("Library health"); variant: "ghost"; onClicked: Router.openLibraryCare() }
-                ScButton {
-                    visible: page.skipped.length > 0
-                    text: qsTr("%1 skipped").arg(page.skipped.length)
-                    variant: "ghost"
-                    onClicked: Router.shell.push("pages/ReadingIndex.qml", { skipped: page.skipped })
+                // What is opened now and then: no row of its own.
+                IconButton {
+                    id: moreButton
+                    diameter: Theme.compact ? 40 : 38
+                    filled: Theme.compact
+                    iconName: "ellipsis"
+                    tip: qsTr("More")
+                    Accessible.name: tip
+                    onClicked: {
+                        const items = []
+                        if (Theme.compact) items.push({ text: qsTr("Upcoming", "release radar"), icon: "calendar", run: () => Router.openUpcoming() })
+                        if (Theme.compact && Library.unreadUpdates > 0)
+                            items.push({ text: qsTr("Clear updates"), icon: "check-check", run: () => Library.markAllSeen() })
+                        if (!page.songs) {
+                            items.push({ text: qsTr("Notes"), icon: "file-text", run: () => Router.shell.push("pages/ReadingIndex.qml", {}) })
+                            items.push({ text: qsTr("Library health"), icon: "activity", run: () => Router.openLibraryCare() })
+                            if (page.skipped.length > 0)
+                                items.push({ text: qsTr("%1 skipped").arg(page.skipped.length), icon: "list",
+                                             run: () => Router.shell.push("pages/ReadingIndex.qml", { skipped: page.skipped }) })
+                        }
+                        if (items.length) moreMenu.openAt(moreButton, moreButton.width - moreMenu.implicitWidth, moreButton.height + 6, items)
+                    }
                 }
             }
+            ActionMenu { id: moreMenu }
+
             // Dismissed source warnings stay away until there are more of them.
             Rectangle {
                 id: careBanner
@@ -520,7 +512,7 @@ Item {
                 }
                 Segmented {
                     visible: !page.songs
-                    options: page.viewOptions.map(o => ({ value: o.value, icon: o.icon }))
+                    options: page.viewOptions.map(o => ({ value: o.value, icon: o.icon, tip: o.label }))
                     value: page.view
                     onPicked: (v) => App.setSetting("libraryView", v)
                 }
@@ -695,8 +687,8 @@ Item {
                     visible: page.savedSongs.length === 0
                     empty: true
                     emptyTitle: page.filter ? qsTr("Nothing matches") : qsTr("No songs saved yet")
-                    emptyText: qsTr("Saved songs show here.")
                     emptyIcon: "volume-2"
+                    blank: !page.filter
                 }
             }
 
@@ -738,6 +730,7 @@ Item {
                     : page.category === "favourites" ? qsTr("Tap the heart on a saved series to keep it here.")
                     : qsTr("Choose a category on a saved series' page to move it here.")
                 emptyIcon: page.category === "favourites" ? "heart" : "library"
+                blank: page.all.length === 0
                 onRetry: page.task = Library.entries("", true)
             }
         }

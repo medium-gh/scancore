@@ -216,7 +216,7 @@ Item {
         }
     }
 
-    ReadFromDialog { id: readFrom }
+    LazyPanel { id: readFrom; ReadFromDialog {} }
     CatalogueFilters {
         id: filterSheet
         onChosen: (filters) => {
@@ -304,7 +304,6 @@ Item {
 
             PageHeader {
                 title: qsTr("Comics")
-                subtitle: page.sources.length === 1 ? qsTr("1 source") : qsTr("%1 sources").arg(page.sources.length)
                 // Beside the title on phones too, with Extensions as an icon
                 // there: a row of their own under it took too much room.
                 keepBeside: true
@@ -561,7 +560,7 @@ Item {
                     subtitleFor: (it) => it.catalog
                         ? [it.type, it.status, it.lastChapter ? qsTr("Ch. ") + it.lastChapter : ""].filter(s => s).join(" · ")
                         : [it.sourceLabel, it.type, it.units ? (it.units === 1 ? qsTr("1 chapter") : qsTr("%1 chapters").arg(it.units)) : ""].filter(s => s).join(" · ")
-                    onOpened: (it, cover) => it.catalog ? readFrom.start(it) : Router.openSeries(it, cover)
+                    onOpened: (it, cover) => it.catalog ? readFrom.get().start(it) : Router.openSeries(it, cover)
                 }
 
                 StateView {
@@ -637,7 +636,7 @@ Item {
                         title: qsTr("For you")
                         items: page.useCatalog ? page.forYou : []
                         subtitleFor: (it) => it.because ? qsTr("Like %1").arg(it.because) : ""
-                        onOpened: (it, cover) => readFrom.start(it)
+                        onOpened: (it, cover) => readFrom.get().start(it)
                     }
                 }
 
@@ -664,7 +663,7 @@ Item {
                             title: Router.shelfTitle(feed.modelData.key)
                             items: feed.modelData.items
                             subtitleFor: (it) => [it.type, it.lastChapter ? qsTr("Ch. ") + it.lastChapter : ""].filter(s => s).join(" · ")
-                            onOpened: (it, cover) => readFrom.start(it)
+                            onOpened: (it, cover) => readFrom.get().start(it)
                             // The whole list, page after page.
                             actionText: feed.modelData.more ? qsTr("See all") : ""
                             moreTile: feed.modelData.more === true

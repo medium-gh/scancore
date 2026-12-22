@@ -78,6 +78,7 @@ public:
     bool incognito() const { return m_settings.value(QStringLiteral("incognito")).toBool(); }
     QString dataFolder() const;
     QString monoFont() const;
+    Q_INVOKABLE static QString bundledFont(const QString &family);
     int manifestVersion() const;
     bool webEngine() const;
     bool batteryRestricted() const { return m_batteryRestricted; }

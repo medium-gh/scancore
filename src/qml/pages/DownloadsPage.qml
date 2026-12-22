@@ -135,7 +135,8 @@ Item {
             spacing: 14
             PageHeader {
                 title: qsTr("Downloads")
-                subtitle: (page.savedCount - page.linkedCount) + qsTr(" saved · ") + page.sizeText
+                keepBeside: Theme.compact
+                note: (page.savedCount - page.linkedCount) + " · " + page.sizeText
                     + (page.linkedCount > 0 ? " · " + qsTr("%1 linked").arg(page.linkedCount) : "")
                 Row {
                     spacing: 8
@@ -145,7 +146,8 @@ Item {
                 }
             }
             Flow {
-                width: parent.width
+                x: Theme.gutter
+                width: parent.width - 2 * Theme.gutter
                 spacing: 8
                 ScButton {
                     text: Downloads.paused ? qsTr("Resume queue") : qsTr("Pause queue")
@@ -199,8 +201,7 @@ Item {
                 task: page.items.length === 0 ? page.task : null
                 empty: page.task && page.task.ok && page.items.length === 0
                 emptyTitle: qsTr("No downloads yet")
-                emptyText: qsTr("Downloaded chapters and episodes show here.")
-                emptyIcon: "download"
+                blank: true
             }
         }
 

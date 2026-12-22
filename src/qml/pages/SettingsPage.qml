@@ -216,6 +216,7 @@ Item {
     // A tile that opens its category; what is on it can be used in place.
     component Tile: Rectangle {
         id: tile
+        required property string actionName
         signal opened()
         property alias pressed: cover.pressed
         radius: 22
@@ -228,6 +229,8 @@ Item {
         GlassCard { radius: tile.radius; tint: 0.5 }
         AbstractButton {
             id: cover
+            Accessible.name: tile.actionName
+            focusPolicy: Qt.StrongFocus
             anchors.fill: parent
             onClicked: tile.opened()
         }
@@ -844,6 +847,7 @@ Item {
                             width: parent.width
                             height: 80
                             radius: 24
+                            actionName: page.sectionFor("account")?.title || ""
                             onOpened: page.open(page.sectionFor("account"), "", this)
                             Rectangle {
                                 x: 12
@@ -912,6 +916,7 @@ Item {
                         Tile {
                             width: parent.width
                             height: themeCol.height + 28
+                            actionName: page.sectionFor("theme")?.title || ""
                             onOpened: page.open(page.sectionFor("theme"), "", this)
                             Column {
                                 id: themeCol
@@ -933,7 +938,8 @@ Item {
                                         TileNote { text: page.summary("theme") }
                                     }
                                 }
-                                Row {
+                                Flow {
+                                    width: parent.width
                                     spacing: 8
                                     Repeater {
                                         model: Theme.retro ? Theme.retroAccentNames : Theme.accentNames
@@ -965,6 +971,7 @@ Item {
                             Tile {
                                 width: phone.half
                                 height: 138
+                                actionName: page.sectionFor("interface")?.title || ""
                                 onOpened: page.open(page.sectionFor("interface"), "", this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTr("Interface") }
                                 Rectangle {
@@ -995,6 +1002,7 @@ Item {
                             Tile {
                                 width: phone.half
                                 height: 138
+                                actionName: qsTranslate("InterfaceSettings", "Size")
                                 onOpened: page.open(page.sectionFor("interface"), qsTranslate("InterfaceSettings", "Size"), this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTranslate("InterfaceSettings", "Text size") }
                                 Text {
@@ -1044,6 +1052,7 @@ Item {
                                 width: phone.half
                                 height: 266
                                 readonly property bool paged: App.settings.readerMode === "paged"
+                                actionName: page.sectionFor("reading")?.title || ""
                                 onOpened: page.open(page.sectionFor("reading"), "", this)
                                 Row {
                                     x: 14
@@ -1092,6 +1101,7 @@ Item {
                                 Tile {
                                     width: phone.half
                                     height: 128
+                                    actionName: page.sectionFor("anime")?.title || ""
                                     onOpened: page.open(page.sectionFor("anime"), "", this)
                                     Column {
                                         x: 14
@@ -1122,6 +1132,7 @@ Item {
                                 Tile {
                                     width: phone.half
                                     height: 128
+                                    actionName: page.sectionFor("library")?.title || ""
                                     onOpened: page.open(page.sectionFor("library"), "", this)
                                     readonly property int hours: Number(App.settings.libraryCheckHours) || 0
                                     Canvas {
@@ -1180,6 +1191,7 @@ Item {
                                 width: phone.half
                                 height: 120
                                 readonly property var on: page.connected()
+                                actionName: page.sectionFor("connections")?.title || ""
                                 onOpened: page.open(page.sectionFor("connections"), "", this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTr("Connections") }
                                 Row {
@@ -1231,6 +1243,7 @@ Item {
                                 width: phone.half
                                 height: 120
                                 readonly property int count: { App.dependOn(Extensions.revision); return Extensions.installedCount() }
+                                actionName: page.sectionFor("sources")?.title || ""
                                 onOpened: page.open(page.sectionFor("sources"), "", this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTr("Sources") }
                                 Row {
@@ -1271,6 +1284,7 @@ Item {
                         Tile {
                             width: parent.width
                             height: storageCol.height + 28
+                            actionName: page.sectionFor("storage")?.title || ""
                             onOpened: page.open(page.sectionFor("storage"), "", this)
                             Column {
                                 id: storageCol
@@ -1337,6 +1351,7 @@ Item {
                                 width: phone.half
                                 height: 116
                                 readonly property var people: Profiles.list
+                                actionName: page.sectionFor("profiles")?.title || ""
                                 onOpened: page.open(page.sectionFor("profiles"), "", this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTr("Profiles") }
                                 Row {
@@ -1379,6 +1394,7 @@ Item {
                             Tile {
                                 width: phone.half
                                 height: 116
+                                actionName: page.sectionFor("privacy")?.title || ""
                                 onOpened: page.open(page.sectionFor("privacy"), "", this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTr("Privacy") }
                                 Column {
@@ -1403,6 +1419,7 @@ Item {
                         Tile {
                             width: parent.width
                             height: 64
+                            actionName: page.sectionFor("sync")?.title || ""
                             onOpened: page.open(page.sectionFor("sync"), "", this)
                             Rectangle {
                                 x: 14

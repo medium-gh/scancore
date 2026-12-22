@@ -347,7 +347,11 @@ QtObject {
     }
     // The year Wrapped is in season for: December and the first week of
     // January show the year just ending; any other time -1.
+    // Off for now: it is being remade as an event of its own, opened for
+    // everyone signed in on one day, not a banner that turns up in December.
+    readonly property bool wrappedOut: !!App.startAction.wrappedSeason
     function wrappedYear(now) {
+        if (!wrappedOut) return -1
         // Development hook: SCANCORE_START {"wrappedSeason": year}.
         if (!now && App.startAction.wrappedSeason) return App.startAction.wrappedSeason
         const d = now || new Date()

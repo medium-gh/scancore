@@ -64,7 +64,7 @@ Item {
     Keys.onUpPressed: step(-1)
     Keys.onDownPressed: step(1)
 
-    opacity: visualFocus ? 1 : strength
+    opacity: activeFocus ? 1 : strength
 
     // The bar's box in the item: an edge strip, or a floating pill.
     Item {
@@ -77,7 +77,7 @@ Item {
         height: bar.horizontal ? across : bar.length
 
         Rectangle {
-            visible: bar.visualFocus
+            visible: bar.activeFocus
             anchors.fill: parent
             color: "transparent"
             border.color: bar.markColor

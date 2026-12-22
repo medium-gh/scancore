@@ -66,7 +66,7 @@ Item {
     readonly property bool mature: App.settings.showNsfwSources === true
     onMatureChanged: if (!mature && task) reload()
     Component.onCompleted: reload()
-    ReadFromDialog { id: readFrom }
+    LazyPanel { id: readFrom; ReadFromDialog {} }
 
     SmoothFlickable {
         id: flick
@@ -110,7 +110,7 @@ Item {
                 subtitleFor: (it) => page.novel ? [it.type, it.status].filter(s => s).join(" · ")
                     : [it.type, it.status, it.lastChapter ? qsTr("Ch. ") + it.lastChapter : ""].filter(s => s).join(" · ")
                 badgeFor: (it) => page.ranked ? "#" + (page.places[it.catalogId || it.hid || it.title] || "") : ""
-                onOpened: (it, cover) => readFrom.start(it)
+                onOpened: (it, cover) => readFrom.get().start(it)
             }
 
             StateView {

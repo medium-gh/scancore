@@ -99,7 +99,6 @@ Item {
 
             PageHeader {
                 title: qsTr("Diagnostics")
-                subtitle: qsTr("For when an extension misbehaves")
                 showBack: true
                 ScButton {
                     text: qsTr("Preview report")

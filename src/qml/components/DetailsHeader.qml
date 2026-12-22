@@ -55,6 +55,9 @@ Item {
             sourceSize.width: 320
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
+            retainWhileLoading: true
+            property bool shown: false
+            onStatusChanged: if (status !== Image.Loading) shown = status === Image.Ready
             visible: false
         }
         MultiEffect {
@@ -64,7 +67,7 @@ Item {
             blur: 1
             blurMax: 64
             saturation: 0.1
-            opacity: backdropSource.status === Image.Ready ? (Theme.dark ? 0.42 : 0.3) : 0
+            opacity: backdropSource.shown ? (Theme.dark ? 0.42 : 0.3) : 0
             Behavior on opacity { NumberAnimation { duration: 700 } }
         }
         Rectangle {
@@ -109,6 +112,7 @@ Item {
         Cover {
             id: cover
             anchors.fill: parent
+            keepWhileLoading: true
             radius: Theme.radiusLg
             source: header.series.cover || ""
             referer: header.coverReferer

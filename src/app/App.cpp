@@ -341,7 +341,7 @@ static void runStartSteps(QObject *owner, const QVariantList &script) {
         {"Back", Qt::Key_Back}, {"Backspace", Qt::Key_Backspace}, {"Space", Qt::Key_Space}};
     for (const auto &stepValue : script) {
         const auto step = stepValue.toMap();
-        QTimer::singleShot(step.value(QStringLiteral("at")).toInt(), owner, [step] {
+        QTimer::singleShot(step.value(QStringLiteral("at")).toInt(), Qt::PreciseTimer, owner, [step] {
             QQuickWindow *window = nullptr;
             for (auto *w : QGuiApplication::topLevelWindows())
                 if (auto *quick = qobject_cast<QQuickWindow *>(w); quick && quick->isVisible())
@@ -658,6 +658,28 @@ bool App::nativeBrowser() const {
 #endif
 }
 
+// Local resources are registered synchronously on the UI thread. A reader,
+// theme change or font picker can therefore use the family on its first frame.
+QString App::bundledFont(const QString &family) {
+    if (family == QLatin1String("Literata")) {
+        static const bool registered = [] {
+            QFontDatabase::addApplicationFont(QStringLiteral(":/fonts/Literata.ttf"));
+            QFontDatabase::addApplicationFont(QStringLiteral(":/fonts/Literata-Italic.ttf"));
+            return true;
+        }();
+        Q_UNUSED(registered)
+    } else if (family == QLatin1String("Selawik")) {
+        static const bool registered = [] {
+            for (const auto *file : {":/fonts/Selawik.ttf", ":/fonts/Selawik-Light.ttf", ":/fonts/Selawik-Semilight.ttf",
+                                     ":/fonts/Selawik-Semibold.ttf", ":/fonts/Selawik-Bold.ttf"})
+                QFontDatabase::addApplicationFont(QString::fromLatin1(file));
+            return true;
+        }();
+        Q_UNUSED(registered)
+    }
+    return family;
+}
+
 QString App::monoFont() const { return QFontDatabase::systemFont(QFontDatabase::FixedFont).family(); }
 
 QString App::dataFolder() const { return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation); }
@@ -674,7 +696,7 @@ bool App::webEngine() const {
 void App::prepareWeb() const { installWebBridge(); }
 
 QVariantMap App::startAction() const {
-#if defined(Q_OS_ANDROID) && defined(QT_DEBUG)
+#if defined(Q_OS_ANDROID) && (defined(QT_DEBUG) || defined(SCANCORE_TEST_HOOKS))
     // Android debug builds have no environment to pass: the same JSON in
     // files/start.json (adb shell run-as …), read once and removed.
     static const auto fromFile = [] {

@@ -141,7 +141,7 @@ SettingsPane {
             x: 6; y: -8
             text: "scancore"
             color: Theme.tile
-            font.family: "Selawik"
+            font.family: App.bundledFont("Selawik")
             font.pixelSize: 30
             font.weight: Font.Light
         }
@@ -388,7 +388,7 @@ SettingsPane {
             title: qsTr("Font")
             Select {
                 // The app's own, then every font on this device.
-                readonly property var own: ["DM Sans", "Space Grotesk", "Literata", "Selawik"]
+                readonly property var own: ["DM Sans", "Space Grotesk", App.bundledFont("Literata"), App.bundledFont("Selawik")]
                 model: [{ value: "", label: qsTr("Default") }]
                     .concat(own.map(f => ({ value: f, label: f, font: f })))
                     .concat(Qt.fontFamilies().filter(f => own.indexOf(f) < 0 && !f.startsWith(".") && !f.startsWith("@"))

@@ -54,40 +54,47 @@ Item {
 
             PageHeader {
                 title: qsTr("Your year")
-                subtitle: qsTr("Time, chapters and episodes, on every device you sync")
                 showBack: true
-                Row {
-                    spacing: 4
-                    IconButton { iconName: "chevron-left"; tip: qsTr("Previous year"); onClicked: page.year -= 1 }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: page.year
-                        color: Theme.text
-                        font.family: Theme.fontDisplay
-                        font.pixelSize: Theme.textLg
-                        font.weight: Font.DemiBold
-                        leftPadding: 4
-                        rightPadding: 4
+                Flow {
+                    spacing: 8
+                    width: Math.min(page.width - 2 * Theme.gutter, years.implicitWidth + wrapped.implicitWidth + save.implicitWidth + spacing * 2)
+                    Row {
+                        id: years
+                        spacing: 4
+                        IconButton { iconName: "chevron-left"; tip: qsTr("Previous year"); onClicked: page.year -= 1 }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: page.year
+                            color: Theme.text
+                            font.family: Theme.fontDisplay
+                            font.pixelSize: Theme.textLg
+                            font.weight: Font.DemiBold
+                            leftPadding: 4
+                            rightPadding: 4
+                        }
+                        IconButton {
+                            iconName: "chevron-right"
+                            tip: qsTr("Next year")
+                            enabled: page.year < new Date().getFullYear()
+                            onClicked: page.year += 1
+                        }
                     }
-                    IconButton {
-                        iconName: "chevron-right"
-                        tip: qsTr("Next year")
-                        enabled: page.year < new Date().getFullYear()
-                        onClicked: page.year += 1
+                    ScButton {
+                        id: wrapped
+                        visible: Router.wrappedOut
+                        text: qsTr("Wrapped")
+                        iconName: "sparkles"
+                        variant: "primary"
+                        enabled: page.stats !== null && !page.empty
+                        onClicked: Router.openWrapped(page.year)
                     }
-                }
-                ScButton {
-                    text: qsTr("Wrapped")
-                    iconName: "sparkles"
-                    variant: "primary"
-                    enabled: page.stats !== null && !page.empty
-                    onClicked: Router.openWrapped(page.year)
-                }
-                ScButton {
-                    text: qsTr("Save picture")
-                    iconName: "download"
-                    enabled: page.stats !== null && !page.empty
-                    onClicked: saveDialog.open()
+                    ScButton {
+                        id: save
+                        text: qsTr("Save picture")
+                        iconName: "download"
+                        enabled: page.stats !== null && !page.empty
+                        onClicked: saveDialog.open()
+                    }
                 }
             }
 
@@ -98,8 +105,7 @@ Item {
                 task: page.stats === null ? page.task : null
                 empty: page.empty
                 emptyTitle: qsTr("Nothing yet in ") + page.year
-                emptyText: qsTr("Chapters you finish and time spent reading and watching show up here.")
-                emptyIcon: "gift"
+                blank: true
             }
 
             // The card that becomes the picture.

@@ -74,6 +74,7 @@
 #include <QFontDatabase>
 #include <QIcon>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QOpenGLContext>
 #include <QPointer>
 #include <QSurfaceFormat>
@@ -109,12 +110,12 @@ using namespace sc;
 namespace {
 
 void loadFonts() {
-    for (const auto *font : {":/fonts/DMSans.ttf", ":/fonts/DMSans-Italic.ttf", ":/fonts/SpaceGrotesk.ttf",
-                             ":/fonts/Literata.ttf", ":/fonts/Literata-Italic.ttf",
-                             // Retro mode (Settings → Interface → Look).
-                             ":/fonts/Selawik.ttf", ":/fonts/Selawik-Light.ttf", ":/fonts/Selawik-Semilight.ttf",
-                             ":/fonts/Selawik-Semibold.ttf", ":/fonts/Selawik-Bold.ttf"})
+    for (const auto *font : {":/fonts/DMSans.ttf", ":/fonts/DMSans-Italic.ttf", ":/fonts/SpaceGrotesk.ttf"})
         QFontDatabase::addApplicationFont(QString::fromLatin1(font));
+#ifndef Q_OS_ANDROID
+    App::bundledFont(QStringLiteral("Literata"));
+    App::bundledFont(QStringLiteral("Selawik"));
+#endif
     QFont font(QStringLiteral("DM Sans"));
     font.setPixelSize(14);
     font.setHintingPreference(QFont::PreferNoHinting);
@@ -538,6 +539,15 @@ int main(int argc, char *argv[]) {
     } endProcess;
 #endif
     g_startClock.start();
+#if defined(Q_OS_ANDROID) && defined(SCANCORE_TEST_HOOKS)
+    // The test copy only: files/env.json sets environment variables, to try
+    // memory settings without a new build.
+    if (QFile env(QStringLiteral("/data/data/com.mediumdev.scancore.test/files/env.json")); env.open(QIODevice::ReadOnly)) {
+        const auto values = QJsonDocument::fromJson(env.readAll()).object();
+        for (auto it = values.begin(); it != values.end(); ++it)
+            qputenv(it.key().toUtf8().constData(), it->toString().toUtf8());
+    }
+#endif
 #if defined(Q_OS_ANDROID)
     for (int i = 1; i < argc; ++i)
         if (qstrcmp(argv[i], "--library-check") == 0)
@@ -746,6 +756,11 @@ int main(int argc, char *argv[]) {
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); },
                      Qt::QueuedConnection);
     startStep("before the interface");
+#ifdef SCANCORE_TEST_HOOKS
+    if (qEnvironmentVariableIsSet("LAB_BLANK"))
+        engine.loadData("import QtQuick\nimport QtQuick.Window\nWindow { visible: true; color: '#0c0c0d' }");
+    else
+#endif
     engine.loadFromModule("Scancore", "Main");
     if (engine.rootObjects().isEmpty())
         return 1;

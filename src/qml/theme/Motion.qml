@@ -19,6 +19,13 @@ QtObject {
     readonly property int slow: ms(380)
     readonly property int page: ms(420)
     readonly property int hero: ms(520)
+    // One page taking over from another: the old one is gone before the new
+    // one shows, so neither is ever seen through the other.
+    readonly property int leave: ms(80)
+    readonly property int arriveDelay: ms(60)
+    readonly property int arrive: ms(220)
+    // From one tab to the next, side by side.
+    readonly property int turn: ms(300)
 
     // Cubic bezier control points for Easing.BezierSpline.
     readonly property var standard: [0.2, 0, 0, 1, 1, 1]

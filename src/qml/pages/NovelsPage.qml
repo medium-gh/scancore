@@ -177,7 +177,7 @@ Item {
         }
     }
 
-    ReadFromDialog { id: readFrom }
+    LazyPanel { id: readFrom; ReadFromDialog {} }
 
     SmoothFlickable {
         id: flick
@@ -191,7 +191,6 @@ Item {
 
             PageHeader {
                 title: qsTr("Novels")
-                subtitle: page.sources.length === 1 ? qsTr("1 source") : qsTr("%1 sources").arg(page.sources.length)
                 // Beside the title on phones too, with Extensions as an icon
                 // there: a row of their own under it took too much room.
                 keepBeside: true
@@ -210,6 +209,7 @@ Item {
                 // A book of your own (issue #16): an EPUB, FB2 or MOBI
                 // opens in the novel reader, a PDF as pages.
                 IconButton {
+                    visible: !Theme.compact
                     iconName: "folder-open"
                     tip: qsTr("Open a book file, including EPUB exports from WebToEpub")
                     onClicked: bookFile.open()
@@ -221,6 +221,18 @@ Item {
                     tip: qsTr("Extensions")
                     onClicked: Router.openExtensions()
                 }
+                IconButton {
+                    id: moreButton
+                    visible: Theme.compact
+                    iconName: "ellipsis"
+                    tip: qsTr("More")
+                    onClicked: moreMenu.openAt(moreButton, moreButton.width - moreMenu.implicitWidth, moreButton.height + 6, [
+                        { text: qsTr("Browse WTR-LAB"), icon: "book-text", run: () => Router.openSource("wtr-lab") },
+                        { text: qsTr("Search WTR-LAB"), icon: "search", run: () => Router.openWtr("https://wtr-lab.com/en/novel-list#search") },
+                        null,
+                        { text: qsTr("Open a book file"), icon: "folder-open", run: () => bookFile.open() }
+                    ])
+                }
                 ScButton {
                     visible: !Theme.compact
                     text: qsTr("Extensions")
@@ -228,6 +240,8 @@ Item {
                     onClicked: Router.openExtensions()
                 }
             }
+
+            ActionMenu { id: moreMenu }
 
             PageSection {
                 arranger: topLayout
@@ -270,6 +284,7 @@ Item {
                     width: parent.width
                     spacing: 12
                     Flow {
+                        visible: !Theme.compact
                         x: Theme.gutter
                         width: parent.width - 2 * Theme.gutter
                         spacing: 8
@@ -365,7 +380,7 @@ Item {
                     subtitleFor: (it) => it.catalog
                         ? [it.type, it.status, it.year > 0 ? String(it.year) : ""].filter(s => s).join(" · ")
                         : it.sourceLabel + (it.author ? " · " + it.author : "")
-                    onOpened: (it, cover) => it.catalog ? readFrom.start(it) : Router.openSeries(it, cover)
+                    onOpened: (it, cover) => it.catalog ? readFrom.get().start(it) : Router.openSeries(it, cover)
                 }
                 StateView {
                     width: parent.width
@@ -424,7 +439,7 @@ Item {
                         title: qsTr("For you")
                         items: page.useCatalog ? page.forYou : []
                         subtitleFor: (it) => it.because ? qsTr("Like %1").arg(it.because) : ""
-                        onOpened: (it, cover) => readFrom.start(it)
+                        onOpened: (it, cover) => readFrom.get().start(it)
                     }
                 }
                 PageSection {
@@ -454,7 +469,7 @@ Item {
                             items: feed.modelData.items
                             subtitleFor: (it) => [it.type, it.status].filter(s => s).join(" · ")
                             badgeFor: (it) => it.rating ? "★ " + it.rating : ""
-                            onOpened: (it, cover) => readFrom.start(it)
+                            onOpened: (it, cover) => readFrom.get().start(it)
                             // The whole list, page after page.
                             actionText: feed.modelData.more ? qsTr("See all") : ""
                             moreTile: feed.modelData.more === true

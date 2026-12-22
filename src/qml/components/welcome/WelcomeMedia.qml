@@ -144,7 +144,8 @@ AbstractButton {
                                 color: "#ffffff"
                                 SequentialAnimation on height {
                                     running: media.on && media.visible && !Motion.reduced
-                                    loops: Animation.Infinite
+                                    loops: App.mobile ? 4 : Animation.Infinite
+                                    paused: running && Qt.application.state !== Qt.ApplicationActive
                                     NumberAnimation { to: songArt.height * [0.28, 0.14, 0.3][index]; duration: 300 + index * 80 }
                                     NumberAnimation { to: songArt.height * [0.12, 0.24, 0.16][index]; duration: 300 + index * 80 }
                                 }

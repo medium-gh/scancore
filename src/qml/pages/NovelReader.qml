@@ -345,7 +345,7 @@ Rectangle {
     readonly property real lineHeight: App.settings.novelLineHeight || 1.5
     readonly property int margin: App.settings.novelMargin === undefined ? 32 : App.settings.novelMargin
     readonly property int columnWidth: Math.min(width - 2 * margin, App.settings.novelWidth || 720)
-    readonly property string fontFamily: App.settings.novelFont || Theme.fontSerif
+    readonly property string fontFamily: App.bundledFont(App.settings.novelFont || Theme.fontSerif)
     readonly property int fontWeight: App.settings.novelWeight || Font.Normal
     readonly property real paragraphSpacing: App.settings.novelParagraphSpacing === undefined ? 0.9 : App.settings.novelParagraphSpacing
     readonly property bool indent: App.settings.novelIndent === true
@@ -1427,7 +1427,7 @@ Rectangle {
                     color: colors.bg
                     border.width: (App.settings.novelTheme || "app") === modelData ? 2 : 1
                     border.color: (App.settings.novelTheme || "app") === modelData ? Theme.accent : Theme.borderStrong
-                    Text { anchors.centerIn: parent; text: "Aa"; color: parent.colors.text; font.family: Theme.fontSerif; font.pixelSize: 15 }
+                    Text { anchors.centerIn: parent; text: "Aa"; color: parent.colors.text; font.family: App.bundledFont(Theme.fontSerif); font.pixelSize: 15 }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: App.setSetting("novelTheme", parent.modelData) }
                 }
             }
@@ -1443,9 +1443,9 @@ Rectangle {
         Select {
             width: parent.width
             // The app's own three first, then every font on this device.
-            model: [{ value: "Literata", label: qsTr("Literata (serif)"), font: "Literata" }, { value: "DM Sans", label: qsTr("DM Sans (sans)"), font: "DM Sans" },
+            model: [{ value: "Literata", label: qsTr("Literata (serif)"), font: App.bundledFont("Literata") }, { value: "DM Sans", label: qsTr("DM Sans (sans)"), font: "DM Sans" },
                     { value: "Space Grotesk", label: "Space Grotesk", font: "Space Grotesk" }]
-                .concat(Qt.fontFamilies().filter(f => ["Literata", "DM Sans", "Space Grotesk"].indexOf(f) < 0 && !f.startsWith("."))
+                .concat((App.bundledFont("Selawik"), Qt.fontFamilies()).filter(f => ["Literata", "DM Sans", "Space Grotesk"].indexOf(f) < 0 && !f.startsWith("."))
                 .map(f => ({ value: f, label: f, font: f })))
             value: opts.reader.fontFamily
             onPicked: (v) => App.setSetting("novelFont", v)

@@ -446,7 +446,7 @@ SettingsPane {
                     text: qsTr("The lamps of the old city came on one by one, and for a moment the whole street seemed to hold its breath. ")
                         + qsTr("She turned the page and kept reading.")
                     color: pane.look.text
-                    font.family: App.settings.novelFont || Theme.fontSerif
+                    font.family: App.bundledFont(App.settings.novelFont || Theme.fontSerif)
                     font.weight: App.settings.novelWeight || Font.Normal
                     font.pixelSize: App.settings.novelSize || 19
                     lineHeight: App.settings.novelLineHeight || 1.5
@@ -482,7 +482,7 @@ SettingsPane {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: "Aa"
                                 color: chip.colors.text
-                                font.family: Theme.fontSerif
+                                font.family: App.bundledFont(Theme.fontSerif)
                                 font.pixelSize: 15
                             }
                             Text {

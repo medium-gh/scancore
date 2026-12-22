@@ -38,11 +38,37 @@ Item {
     readonly property bool toolsOnSpotlight: !editing && (PageLayout.revision, PageLayout.order("anime", layout.declared)
         .filter(k => !PageLayout.isHidden("anime", k))[0] === "spotlight")
 
-    // Browse, Schedule, Extensions, Edit page and search (phones get a
-    // search button instead).
+    // Browse, Schedule, Extensions, Edit page and search. Phones: the title
+    // with the same as icons on one row, as on Comics and Novels (search
+    // opens the browse page, so it stands for both).
     component AnimeTools: Item {
         width: parent ? parent.width : 800
-        height: Math.max(80, buttons.y + buttons.height + 8)
+        height: Theme.compact ? phoneTools.height : Math.max(80, buttons.y + buttons.height + 8)
+        PageHeader {
+            id: phoneTools
+            visible: Theme.compact
+            title: qsTranslate("ShowsPage", "Shows")
+            keepBeside: true
+            IconButton { diameter: 40; filled: true; iconName: "search"; tip: qsTr("Search shows"); onClicked: Router.openAnimeBrowse({}) }
+            IconButton { diameter: 40; filled: true; iconName: "calendar"; tip: qsTr("Schedule"); onClicked: Router.openAnimeSchedule() }
+            IconButton { diameter: 40; filled: true; iconName: "puzzle"; tip: qsTr("Extensions"); onClicked: Router.openExtensions() }
+            IconButton {
+                id: phoneMore
+                diameter: 40
+                filled: true
+                iconName: "ellipsis"
+                active: page.editing
+                tip: qsTr("More")
+                onClicked: {
+                    const items = []
+                    if (Account.signedIn)
+                        items.push({ text: Party.active ? qsTr("Party %1").arg(Party.code) : qsTr("Watch party"), icon: "users", run: () => partyPanel.open() })
+                    items.push({ text: page.editing ? qsTr("Done editing") : qsTr("Edit page"), icon: "layout-dashboard", run: () => page.editing = !page.editing })
+                    phoneMenu.openAt(phoneMore, phoneMore.width - phoneMenu.implicitWidth, phoneMore.height + 6, items)
+                }
+            }
+        }
+        ActionMenu { id: phoneMenu }
         SearchField {
             visible: !Theme.compact
             anchors.right: parent.right
@@ -52,16 +78,15 @@ Item {
             placeholderText: qsTr("Search shows")
             onSubmitted: (text) => Router.openAnimeBrowse({ q: text })
         }
-        // Wraps on phones rather than running off the screen.
         Flow {
             id: buttons
+            visible: !Theme.compact
             x: Theme.gutter
             y: 24
-            width: parent.width - 2 * Theme.gutter - (Theme.compact ? 0 : 330)
+            width: parent.width - 2 * Theme.gutter - 330
             spacing: 8
             ScButton { text: qsTr("Browse"); iconName: "compass"; compact: true; onClicked: Router.openAnimeBrowse({}) }
             ScButton { text: qsTr("Schedule"); iconName: "calendar"; compact: true; onClicked: Router.openAnimeSchedule() }
-            ScButton { visible: Theme.compact; text: qsTr("Search"); iconName: "search"; compact: true; onClicked: Router.openAnimeBrowse({}) }
             ScButton { text: qsTr("Extensions"); iconName: "puzzle"; compact: true; onClicked: Router.openExtensions() }
             ScButton {
                 visible: Account.signedIn
@@ -100,6 +125,9 @@ Item {
     // Slide timing: the active dot fills as it runs; hovering the spotlight
     // pauses it.
     property real slideProgress: 0
+    // In sight: scrolled past, it neither turns nor zooms (nor draws).
+    readonly property real heroTop: { App.dependOn(column.height); return hero.mapToItem(column, 0, 0).y }
+    readonly property bool heroSeen: visible && flick.contentY < heroTop + hero.height && flick.contentY + flick.height > heroTop
     function showSlide(i) {
         const n = spotlight.length
         if (n === 0) return
@@ -113,7 +141,7 @@ Item {
         from: 0
         to: 1
         duration: 7000
-        running: page.spotlight.length > 1 && page.visible && !Motion.reduced
+        running: page.spotlight.length > 1 && page.heroSeen && !Motion.reduced
         paused: running && (heroHover.hovered || swipe.active)
         onFinished: page.showSlide(page.spot + 1)
     }
@@ -250,12 +278,14 @@ Item {
                                 Image {
                                     id: banner
                                     anchors.fill: parent
-                                    source: App.image(slide.modelData.banner)
+                                    // This one and the next; the others once it is their turn.
+                                    readonly property bool wanted: slide.current || slide.visible || slide.index === (page.spot + 1) % page.spotlight.length
+                                    source: wanted ? App.image(slide.modelData.banner) : ""
                                     fillMode: Image.PreserveAspectCrop
                                     asynchronous: true
                                     sourceSize.width: 1920
-                                    scale: slide.current ? 1.08 : 1.0
-                                    Behavior on scale { NumberAnimation { duration: 8000; easing.type: Easing.Linear } }
+                                    scale: slide.current && page.heroSeen ? 1.08 : 1.0
+                                    Behavior on scale { enabled: page.heroSeen; NumberAnimation { duration: 8000; easing.type: Easing.Linear } }
                                 }
                             }
                         }

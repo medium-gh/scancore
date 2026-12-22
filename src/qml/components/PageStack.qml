@@ -2,15 +2,31 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Scancore
 
-// Per-section navigation stack. Pages slide and fade with a slight depth
-// shift; the page underneath recedes rather than vanishing. In the Retro
+// Per-section navigation stack. Pages slide a little and hand over: the old
+// one fades out before the new one fades in. In the Retro
 // mode pages turn like a door about the screen's left edge instead
 // (Windows Phone's turnstile): the old one swings away, the new one in.
 StackView {
     id: stack
     property string initial
 
-    Component.onCompleted: if (initial) push(Qt.resolvedUrl("../" + initial), {}, StackView.Immediate)
+    // Pushing a URL in onCompleted builds the entire first page in that
+    // frame, even inside an asynchronous section loader. Incubate the
+    // page itself for later phone tabs. The stack retains its root page.
+    property bool deferInitial: false
+    readonly property bool initialLoading: firstPage.status === Loader.Loading
+    Loader {
+        id: firstPage
+        anchors.fill: parent
+        asynchronous: true
+        onLoaded: stack.push(item, {}, StackView.Immediate)
+    }
+    Component.onCompleted: {
+        if (!initial) return
+        const url = Qt.resolvedUrl("../" + initial)
+        if (deferInitial) firstPage.source = url
+        else push(url, {}, StackView.Immediate)
+    }
 
     // A TV's remote: a page that opens takes the focus (its main action,
     // else its first control), and going back gives it to the control
@@ -114,28 +130,36 @@ StackView {
     Transition {
         id: slideIn
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.normal; easing.type: Easing.OutCubic }
+            SequentialAnimation {
+                PropertyAction { property: "opacity"; value: 0 }
+                PauseAnimation { duration: Motion.arriveDelay }
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.arrive; easing.type: Easing.OutCubic }
+            }
             NumberAnimation { property: "x"; from: 48; to: 0; duration: Motion.page; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
         }
     }
     Transition {
         id: slideOut
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Motion.normal; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Motion.leave }
             NumberAnimation { property: "x"; from: 0; to: -28; duration: Motion.page; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
         }
     }
     Transition {
         id: slideBackIn
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.normal; easing.type: Easing.OutCubic }
+            SequentialAnimation {
+                PropertyAction { property: "opacity"; value: 0 }
+                PauseAnimation { duration: Motion.arriveDelay }
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.arrive; easing.type: Easing.OutCubic }
+            }
             NumberAnimation { property: "x"; from: -28; to: 0; duration: Motion.page; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
         }
     }
     Transition {
         id: slideBackOut
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Motion.fast; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: Motion.leave }
             NumberAnimation { property: "x"; from: 0; to: 48; duration: Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.accelerate }
         }
     }

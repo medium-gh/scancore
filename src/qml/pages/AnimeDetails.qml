@@ -211,12 +211,12 @@ Item {
         if (canDownload || job) {
             items.push(null)
             items.push(job && job.status === "done"
-                ? { text: qsTr("Remove download"), icon: "trash", danger: true, run: () => removal.ask(page.seriesId, [ep]) }
+                ? { text: qsTr("Remove download"), icon: "trash", danger: true, run: () => removal.get().ask(page.seriesId, [ep]) }
                 : { text: qsTr("Download"), icon: "download", enabled: !job || job.status === "failed", run: () => download([ep]) })
         }
         episodeActions.openAt(anchor, x, y, items)
     }
-    RemoveDownloadsDialog { id: removal; onRemoved: if (page.selecting) page.endPicking() }
+    LazyPanel { id: removal; RemoveDownloadsDialog { onRemoved: if (page.selecting) page.endPicking() } }
     ActionMenu { id: episodeActions }
     WatchFromDialog {
         id: downloadFrom
@@ -358,7 +358,7 @@ Item {
                     iconName: "server"
                     filled: true
                     tip: qsTr("Watch from")
-                    onClicked: watchFrom.start(page.media, false)
+                    onClicked: watchFrom.get().start(page.media, false)
                 }
                 IconButton {
                     visible: !page.fromSource
@@ -562,7 +562,7 @@ Item {
                     iconName: "trash"
                     text: qsTr("Remove downloads")
                     enabled: page.pickedEpisodes().some(e => page.downloadStates[e.key] && page.downloadStates[e.key].status === "done")
-                    onClicked: removal.ask(page.seriesId, page.pickedEpisodes())
+                    onClicked: removal.get().ask(page.seriesId, page.pickedEpisodes())
                 }
             }
 
@@ -592,171 +592,190 @@ Item {
                 spacing: 16
                 readonly property int columns: Math.max(2, Math.floor((width + spacing) / (250 + spacing)))
                 readonly property real cardWidth: (width - (columns - 1) * spacing) / columns
+                readonly property real cardHeight: cardWidth * 9 / 16 + 54
+                // The rows in view, and a screen more each way.
+                readonly property real above: flick.contentY - y
+                readonly property int firstRow: Math.floor((above - flick.height) / (cardHeight + spacing))
+                readonly property int lastRow: Math.floor((above + 2 * flick.height) / (cardHeight + spacing))
                 Repeater {
                     model: page.visibleEpisodes
-                    delegate: AbstractButton {
-                        id: ep
+                    // A card is made as it nears the screen, off the frame, and stays.
+                    delegate: Item {
+                        id: slot
                         required property var modelData
                         required property int index
-                        readonly property var state: page.progress[modelData.key] || null
+                        readonly property int row: Math.floor(index / episodeFlow.columns)
                         width: episodeFlow.cardWidth
-                        height: width * 9 / 16 + 54
-                        hoverEnabled: true
-                        // By key: a Repeater hands its delegates copies of the
-                        // model's objects, so indexOf(modelData) is always -1.
-                        readonly property int at: page.episodes.findIndex(e => e.key === modelData.key)
-                        readonly property bool picked: page.selecting && page.selection[modelData.key] === true
-                        onClicked: page.selecting ? page.pick(at) : page.watch(at)
-                        // A long press or right click: mark it (or those
-                        // before it) watched, download it; while picking,
-                        // everything up to it.
-                        onPressAndHold: page.selecting ? page.pickRange(at) : page.episodeMenu(ep, ep.width / 2, ep.width * 9 / 32, modelData)
-                        TapHandler {
-                            acceptedButtons: Qt.RightButton
-                            // Mice only: touch taps ignore acceptedButtons.
-                            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                            onTapped: (point) => page.selecting ? page.pickRange(ep.at) : page.episodeMenu(ep, point.position.x, point.position.y, ep.modelData)
-                        }
-                        background: null
-                        contentItem: Column {
-                            spacing: 8
-                            Item {
-                                width: ep.width
-                                height: width * 9 / 16
-                                Cover {
-                                    anchors.fill: parent
-                                    source: ep.modelData.image || page.media.banner || page.media.cover || ""
-                                    title: ep.modelData.title
-                                    zoom: ep.hovered ? 1.05 : 1
-                                    Behavior on zoom { NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } }
+                        height: episodeFlow.cardHeight
+                        Loader {
+                            id: card
+                            property bool made: false
+                            anchors.fill: parent
+                            asynchronous: true
+                            active: made || (slot.row >= episodeFlow.firstRow && slot.row <= episodeFlow.lastRow)
+                            onLoaded: made = true
+                            sourceComponent: AbstractButton {
+                                readonly property var modelData: slot.modelData
+                                id: ep
+                                readonly property var state: page.progress[modelData.key] || null
+                                hoverEnabled: true
+                                // By key: a Repeater hands its delegates copies of the
+                                // model's objects, so indexOf(modelData) is always -1.
+                                readonly property int at: page.episodes.findIndex(e => e.key === modelData.key)
+                                readonly property bool picked: page.selecting && page.selection[modelData.key] === true
+                                onClicked: page.selecting ? page.pick(at) : page.watch(at)
+                                // A long press or right click: mark it (or those
+                                // before it) watched, download it; while picking,
+                                // everything up to it.
+                                onPressAndHold: page.selecting ? page.pickRange(at) : page.episodeMenu(ep, ep.width / 2, ep.width * 9 / 32, modelData)
+                                TapHandler {
+                                    acceptedButtons: Qt.RightButton
+                                    // Mice only: touch taps ignore acceptedButtons.
+                                    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                                    onTapped: (point) => page.selecting ? page.pickRange(ep.at) : page.episodeMenu(ep, point.position.x, point.position.y, ep.modelData)
                                 }
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: Theme.radiusMd
-                                    color: "black"
-                                    opacity: ep.hovered ? 0.35 : (ep.state && ep.state.completed ? 0.45 : 0)
-                                    Behavior on opacity { NumberAnimation { duration: Motion.normal } }
-                                }
-                                // Picked: a ring and a tick.
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: Theme.radiusMd
-                                    visible: page.selecting
-                                    color: ep.picked ? Theme.alpha(Theme.accent, 0.28) : "transparent"
-                                    border.width: ep.picked ? 2 : 0
-                                    border.color: Theme.accent
-                                    Rectangle {
-                                        x: 8
-                                        anchors.bottom: parent.bottom
-                                        anchors.bottomMargin: 16
-                                        width: 26; height: 26; radius: 13
-                                        color: ep.picked ? Theme.accent : Theme.alpha("#000000", 0.55)
-                                        border.width: ep.picked ? 0 : 2
-                                        border.color: "white"
-                                        Icon { anchors.centerIn: parent; visible: ep.picked; name: "check"; size: 15; color: "white" }
-                                    }
-                                }
-                                Rectangle {
-                                    anchors.centerIn: parent
-                                    width: 46
-                                    height: 46
-                                    radius: 23
-                                    color: Theme.alpha("#ffffff", 0.92)
-                                    scale: ep.hovered && !page.selecting ? 1 : 0.6
-                                    opacity: ep.hovered && !page.selecting ? 1 : 0
-                                    Behavior on scale { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutBack } }
-                                    Behavior on opacity { NumberAnimation { duration: Motion.fast } }
-                                    Icon { anchors.centerIn: parent; anchors.horizontalCenterOffset: 2; name: "play"; size: 20; color: "#111" }
-                                }
-                                Rectangle {
-                                    x: 8; y: 8
-                                    height: 22
-                                    width: epNum.implicitWidth + 14
-                                    radius: 6
-                                    color: Theme.alpha("#000000", 0.65)
-                                    Text { id: epNum; anchors.centerIn: parent; text: "EP " + ep.modelData.number; color: "white"; font.family: Theme.fontSans; font.pixelSize: 11; font.weight: Font.Bold }
-                                }
-                                // Download: start it, see it go, or delete it.
-                                IconButton {
-                                    readonly property var job: page.downloadStates[ep.modelData.key] || null
-                                    visible: page.canDownload || job !== null
-                                    anchors.right: parent.right
-                                    anchors.top: parent.top
-                                    anchors.margins: 4
-                                    diameter: 32
-                                    iconSize: 16
-                                    iconName: !job ? "download" : job.status === "done" ? "check" : job.status === "failed" ? "triangle-alert" : job.status === "running" ? "loader-circle" : "clock"
-                                    iconColor: "white"
-                                    background: Rectangle { radius: 16; color: Theme.alpha("#000000", 0.6) }
-                                    tip: !job ? qsTr("Download")
-                                        : job.status === "done" ? qsTr("Downloaded · manage download")
-                                        : job.status === "failed" ? qsTr("Download failed: try again")
-                                        : job.status === "running" && job.total > 0 ? Math.floor(job.done / job.total * 100) + "%" + qsTr(": stop")
-                                        : qsTr("Waiting: stop")
-                                    onClicked: {
-                                        if (!job) page.download([ep.modelData])
-                                        else if (job.status === "failed") page.download([ep.modelData])
-                                        else if (job.status === "done") removal.ask(page.seriesId, [ep.modelData])
-                                        else Downloads.removeUnit(page.seriesId, ep.modelData.key)
-                                    }
-                                    onPressAndHold: if (job?.status === "done") removal.ask(page.seriesId, [ep.modelData])
-                                }
-                                Rectangle {
-                                    visible: ep.state !== null
-                                    anchors.left: parent.left
-                                    anchors.right: parent.right
-                                    anchors.bottom: parent.bottom
-                                    anchors.margins: 8
-                                    height: 4
-                                    radius: 2
-                                    color: Theme.alpha("#000000", 0.5)
-                                    Rectangle {
-                                        width: parent.width * (ep.state ? (ep.state.completed ? 1 : Math.max(0.04, ep.state.percent)) : 0)
-                                        height: parent.height
-                                        radius: 2
-                                        color: "white"
-                                    }
-                                }
-                            }
-                            Item {
-                                width: ep.width
-                                height: Math.max(epText.implicitHeight, watchedButton.height)
-                                Column {
-                                    id: epText
-                                    width: parent.width - watchedButton.width - 6
-                                    anchors.verticalCenter: parent.verticalCenter
+                                background: null
+                                contentItem: Column {
                                     spacing: 8
-                                    Text {
-                                        width: parent.width
-                                        text: ep.modelData.title
-                                        color: Theme.text
-                                        font.family: Theme.fontSans
-                                        font.pixelSize: Theme.textSm
-                                        font.weight: Font.DemiBold
-                                        elide: Text.ElideRight
+                                    Item {
+                                        width: ep.width
+                                        height: width * 9 / 16
+                                        Cover {
+                                            anchors.fill: parent
+                                            source: ep.modelData.image || page.media.banner || page.media.cover || ""
+                                            title: ep.modelData.title
+                                            zoom: ep.hovered ? 1.05 : 1
+                                            Behavior on zoom { NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } }
+                                        }
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            radius: Theme.radiusMd
+                                            color: "black"
+                                            opacity: ep.hovered ? 0.35 : (ep.state && ep.state.completed ? 0.45 : 0)
+                                            Behavior on opacity { NumberAnimation { duration: Motion.normal } }
+                                        }
+                                        // Picked: a ring and a tick.
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            radius: Theme.radiusMd
+                                            visible: page.selecting
+                                            color: ep.picked ? Theme.alpha(Theme.accent, 0.28) : "transparent"
+                                            border.width: ep.picked ? 2 : 0
+                                            border.color: Theme.accent
+                                            Rectangle {
+                                                x: 8
+                                                anchors.bottom: parent.bottom
+                                                anchors.bottomMargin: 16
+                                                width: 26; height: 26; radius: 13
+                                                color: ep.picked ? Theme.accent : Theme.alpha("#000000", 0.55)
+                                                border.width: ep.picked ? 0 : 2
+                                                border.color: "white"
+                                                Icon { anchors.centerIn: parent; visible: ep.picked; name: "check"; size: 15; color: Theme.accentInk }
+                                            }
+                                        }
+                                        Rectangle {
+                                            anchors.centerIn: parent
+                                            width: 46
+                                            height: 46
+                                            radius: 23
+                                            color: Theme.alpha("#ffffff", 0.92)
+                                            scale: ep.hovered && !page.selecting ? 1 : 0.6
+                                            opacity: ep.hovered && !page.selecting ? 1 : 0
+                                            Behavior on scale { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutBack } }
+                                            Behavior on opacity { NumberAnimation { duration: Motion.fast } }
+                                            Icon { anchors.centerIn: parent; anchors.horizontalCenterOffset: 2; name: "play"; size: 20; color: "#111" }
+                                        }
+                                        Rectangle {
+                                            x: 8; y: 8
+                                            height: 22
+                                            width: epNum.implicitWidth + 14
+                                            radius: 6
+                                            color: Theme.alpha("#000000", 0.65)
+                                            Text { id: epNum; anchors.centerIn: parent; text: "EP " + ep.modelData.number; color: "white"; font.family: Theme.fontSans; font.pixelSize: 11; font.weight: Font.Bold }
+                                        }
+                                        // Download: start it, see it go, or delete it.
+                                        IconButton {
+                                            readonly property var job: page.downloadStates[ep.modelData.key] || null
+                                            visible: page.canDownload || job !== null
+                                            anchors.right: parent.right
+                                            anchors.top: parent.top
+                                            anchors.margins: 4
+                                            diameter: 32
+                                            iconSize: 16
+                                            iconName: !job ? "download" : job.status === "done" ? "check" : job.status === "failed" ? "triangle-alert" : job.status === "running" ? "loader-circle" : "clock"
+                                            iconColor: "white"
+                                            background: Rectangle { radius: 16; color: Theme.alpha("#000000", 0.6) }
+                                            tip: !job ? qsTr("Download")
+                                                : job.status === "done" ? qsTr("Downloaded · manage download")
+                                                : job.status === "failed" ? qsTr("Download failed: try again")
+                                                : job.status === "running" && job.total > 0 ? Math.floor(job.done / job.total * 100) + "%" + qsTr(": stop")
+                                                : qsTr("Waiting: stop")
+                                            onClicked: {
+                                                if (!job) page.download([ep.modelData])
+                                                else if (job.status === "failed") page.download([ep.modelData])
+                                                else if (job.status === "done") removal.get().ask(page.seriesId, [ep.modelData])
+                                                else Downloads.removeUnit(page.seriesId, ep.modelData.key)
+                                            }
+                                            onPressAndHold: if (job?.status === "done") removal.get().ask(page.seriesId, [ep.modelData])
+                                        }
+                                        Rectangle {
+                                            visible: ep.state !== null
+                                            anchors.left: parent.left
+                                            anchors.right: parent.right
+                                            anchors.bottom: parent.bottom
+                                            anchors.margins: 8
+                                            height: 4
+                                            radius: 2
+                                            color: Theme.alpha("#000000", 0.5)
+                                            Rectangle {
+                                                width: parent.width * (ep.state ? (ep.state.completed ? 1 : Math.max(0.04, ep.state.percent)) : 0)
+                                                height: parent.height
+                                                radius: 2
+                                                color: "white"
+                                            }
+                                        }
                                     }
-                                    Text {
-                                        width: parent.width
-                                        text: ep.modelData.airDate ? App.relativeTime(ep.modelData.airDate)
-                                            : ep.modelData.released ? App.relativeTime(ep.modelData.released) : ep.modelData.filler ? qsTr("Filler") : ""
-                                        color: Theme.textFaint
-                                        font.family: Theme.fontSans
-                                        font.pixelSize: Theme.textXs
+                                    Item {
+                                        width: ep.width
+                                        height: Math.max(epText.implicitHeight, watchedButton.height)
+                                        Column {
+                                            id: epText
+                                            width: parent.width - watchedButton.width - 6
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            spacing: 8
+                                            Text {
+                                                width: parent.width
+                                                text: ep.modelData.title
+                                                color: Theme.text
+                                                font.family: Theme.fontSans
+                                                font.pixelSize: Theme.textSm
+                                                font.weight: Font.DemiBold
+                                                elide: Text.ElideRight
+                                            }
+                                            Text {
+                                                width: parent.width
+                                                text: ep.modelData.airDate ? App.relativeTime(ep.modelData.airDate)
+                                                    : ep.modelData.released ? App.relativeTime(ep.modelData.released) : ep.modelData.filler ? qsTr("Filler") : ""
+                                                color: Theme.textFaint
+                                                font.family: Theme.fontSans
+                                                font.pixelSize: Theme.textXs
+                                            }
+                                        }
+                                        // Watched, or not, without playing it.
+                                        IconButton {
+                                            id: watchedButton
+                                            readonly property bool on: !!(ep.state && ep.state.completed)
+                                            anchors.right: parent.right
+                                            anchors.rightMargin: -4
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            diameter: 32
+                                            iconSize: 16
+                                            iconName: on ? "circle-check" : "circle"
+                                            iconColor: on ? Theme.accent : Theme.textFaint
+                                            tip: on ? qsTr("Watched: mark unwatched") : qsTr("Mark as watched")
+                                            onClicked: page.markWatched(ep.modelData, !on)
+                                        }
                                     }
-                                }
-                                // Watched, or not, without playing it.
-                                IconButton {
-                                    id: watchedButton
-                                    readonly property bool on: !!(ep.state && ep.state.completed)
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: -4
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    diameter: 32
-                                    iconSize: 16
-                                    iconName: on ? "circle-check" : "circle"
-                                    iconColor: on ? Theme.accent : Theme.textFaint
-                                    tip: on ? qsTr("Watched: mark unwatched") : qsTr("Mark as watched")
-                                    onClicked: page.markWatched(ep.modelData, !on)
                                 }
                             }
                         }
@@ -844,12 +863,14 @@ Item {
 
     BackToTop { flick: flick }
 
-    WatchFromDialog { id: watchFrom }
+    LazyPanel { id: watchFrom; WatchFromDialog {} }
 
-    TrackingDialog {
+    LazyPanel {
         id: tracking
-        seriesId: page.seriesId
-        media: page.trackMedia
-        seriesTitle: page.media.title || ""
+        TrackingDialog {
+            seriesId: page.seriesId
+            media: page.trackMedia
+            seriesTitle: page.media.title || ""
+        }
     }
 }

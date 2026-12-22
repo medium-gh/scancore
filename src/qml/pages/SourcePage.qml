@@ -102,7 +102,7 @@ Item {
             page.reload()
         }
     }
-    SourceSettingsDialog { id: settingsDialog }
+    LazyPanel { id: settingsDialog; SourceSettingsDialog {} }
 
     SmoothFlickable {
         id: flick
@@ -143,7 +143,7 @@ Item {
                         visible: page.info.extension === true
                         iconName: "sliders-horizontal"
                         tip: qsTr("Source settings")
-                        onClicked: settingsDialog.start(page.sourceKey, page.info.label)
+                        onClicked: settingsDialog.get().start(page.sourceKey, page.info.label)
                     }
                     IconButton {
                         visible: !!page.info.base && (App.embeddedBrowser || App.platform === "android" || Qt.platform.os === "ios")

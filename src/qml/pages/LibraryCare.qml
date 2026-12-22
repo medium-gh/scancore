@@ -77,7 +77,6 @@ Item {
 
             PageHeader {
                 title: qsTr("Library health")
-                subtitle: qsTr("Stopped sources and duplicates")
                 showBack: true
             }
 
@@ -455,8 +454,7 @@ Item {
                 task: page.task
                 empty: page.task && page.task.ok && page.empty
                 emptyTitle: qsTr("All is well")
-                emptyText: qsTr("Every source answered lately, and nothing is saved twice.")
-                emptyIcon: "check"
+                blank: true
                 onRetry: page.reload()
             }
         }

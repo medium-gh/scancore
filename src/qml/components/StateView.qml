@@ -12,6 +12,10 @@ Item {
     property string emptyTitle: qsTr("Nothing here yet")
     property string emptyText: ""
     property string emptyIcon: "sparkles"
+    // A whole page with nothing on it yet: a blank cover keeps it company,
+    // with only the title under it.
+    property bool blank: false
+    readonly property bool blankShown: blank && !loading && error.length === 0 && empty
     property bool compact: false
     signal retry()
 
@@ -42,8 +46,14 @@ Item {
         opacity: visible ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Motion.normal } }
 
+        Loader {
+            anchors.horizontalCenter: parent.horizontalCenter
+            active: root.blankShown
+            visible: active
+            sourceComponent: BlankCover {}
+        }
         Rectangle {
-            visible: !root.compact
+            visible: !root.compact && !root.blankShown
             anchors.horizontalCenter: parent.horizontalCenter
             width: 52
             height: 52
@@ -68,7 +78,7 @@ Item {
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            visible: text.length > 0
+            visible: text.length > 0 && !root.blankShown
             text: root.error.length > 0 ? root.error : root.emptyText
             color: Theme.textMuted
             font.family: Theme.fontSans

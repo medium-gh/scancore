@@ -8,14 +8,43 @@ Item {
     id: layer
     property rect from: Qt.rect(0, 0, 0, 0)
     property Item target: null
+    property Item origin: null
+    readonly property bool landed: active && progress >= 1
+    // Restore the original bindings even if navigation interrupts the flight.
+    Binding {
+        target: layer.origin
+        property: "opacity"
+        when: !!layer.origin && proxy.borrowed
+        value: 0
+    }
+    Binding {
+        target: layer.target
+        property: "opacity"
+        when: !!layer.target && layer.active && !fade.running
+        value: 0
+    }
+    function finish() {
+        fly.stop()
+        fade.stop()
+        giveUp.stop()
+        active = false
+        target = null
+        origin = null
+        proxy.source = ""
+        proxy.borrowedImage = null
+    }
     property real progress: 0
     property bool active: false
     enabled: false
 
     function launch(fromItem, source) {
+        finish()
         if (Motion.reduced || !fromItem) return
         const r = fromItem.mapToItem(layer, 0, 0, fromItem.width, fromItem.height)
         from = Qt.rect(r.x, r.y, r.width, r.height)
+        origin = fromItem
+        proxy.borrowedImage = fromItem.textureImage ?? null
+        proxy.referer = fromItem.referer || ""
         proxy.source = source
         target = null
         progress = 0
@@ -25,11 +54,20 @@ Item {
     }
 
     function land(item) {
-        if (!active || !item) return
+        if (!active || target || !item || fade.running) return
         giveUp.stop()
         target = item
-        target.opacity = 0
         fly.restart()
+    }
+
+    // A slow destination can still be decoding as the animation ends.
+    // Hand off on its first fully painted frame, with a bounded fallback.
+    readonly property bool canHandOff: landed && !!target && (target.painted ?? true)
+    onCanHandOffChanged: if (canHandOff) Qt.callLater(completeFlight)
+    function completeFlight() {
+        if (!landed) return
+        if (canHandOff || !target) finish()
+        else if (!giveUp.running && !fade.running) giveUp.start()
     }
 
     function lerp(a, b, t) { return a + (b - a) * t }
@@ -45,6 +83,7 @@ Item {
 
     Cover {
         id: proxy
+        decodeWidth: layer.from.width
         visible: layer.active
         x: layer.lerp(layer.from.x, layer.to.x, layer.progress)
         y: layer.lerp(layer.from.y, layer.to.y, layer.progress)
@@ -64,13 +103,7 @@ Item {
             easing.type: Easing.BezierSpline
             easing.bezierCurve: Motion.emphasized
         }
-        ScriptAction {
-            script: {
-                if (layer.target) layer.target.opacity = 1
-                layer.active = false
-                layer.target = null
-            }
-        }
+        ScriptAction { script: layer.completeFlight() }
     }
 
     Timer {
@@ -81,6 +114,6 @@ Item {
     SequentialAnimation {
         id: fade
         NumberAnimation { target: proxy; property: "opacity"; to: 0; duration: Motion.normal }
-        ScriptAction { script: layer.active = false }
+        ScriptAction { script: layer.finish() }
     }
 }
