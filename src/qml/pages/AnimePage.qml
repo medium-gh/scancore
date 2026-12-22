@@ -316,8 +316,13 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         visible: !Theme.glass
+                        // Phones: up out of the page's colour, or the status
+                        // bar cuts it off in a line.
                         gradient: Gradient {
-                            GradientStop { position: 0.55; color: "transparent" }
+                            GradientStop { position: 0.0; color: Theme.compact ? Theme.bg : "transparent" }
+                            GradientStop { position: 0.07; color: Theme.alpha(Theme.bg, Theme.compact ? 0.45 : 0) }
+                            GradientStop { position: 0.16; color: Theme.alpha(Theme.bg, 0) }
+                            GradientStop { position: 0.55; color: Theme.alpha(Theme.bg, 0) }
                             GradientStop { position: 1.0; color: Theme.bg }
                         }
                     }

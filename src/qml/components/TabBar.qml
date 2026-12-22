@@ -942,6 +942,26 @@ Item {
                 Translate { y: 16 * barHide.value }
             ]
 
+            // The rim round the buttons and the strip under the bar are the
+            // bar's too: a tap there opened the cover lying behind it.
+            MouseArea {
+                x: capsule.x
+                y: capsule.y
+                width: capsule.width
+                height: bar.height - y
+                onClicked: (mouse) => {
+                    const at = tabRow.childAt(Math.max(1, Math.min(tabRow.width - 1, mouse.x - tabRow.x)), tabRow.height / 2)
+                    if (at) at.click()
+                }
+            }
+            MouseArea {
+                x: box.x
+                y: box.y
+                width: box.width
+                height: bar.height - y
+                onClicked: if (!bar.searching) bar.openSearch()
+            }
+
             // ------------------------------------------------------------ capsule
             Shadow { target: capsule; lift: 0.6 }
             Rectangle {
@@ -969,6 +989,7 @@ Item {
                 }
 
                 Row {
+                    id: tabRow
                     x: bar.pad
                     y: bar.pad
                     height: bar.barH - 2 * bar.pad
