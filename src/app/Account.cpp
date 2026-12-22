@@ -921,10 +921,11 @@ void Account::clearAccountData() {
     Database::exec(QStringLiteral("DELETE FROM prefs WHERE key LIKE 'queue.limit.%' AND key NOT LIKE 'queue.limit.%:local:%'"));
     Database::transaction([] {
         // Files from the device's own folders never reach the account.
-        for (const auto *table : {"library", "library_removed", "progress", "bookmarks", "bookmarks_removed", "series_settings"})
+        for (const auto *table : {"library", "library_removed", "progress", "bookmarks", "bookmarks_removed", "series_settings", "sittings", "list_moves"})
             Database::query(QStringLiteral("DELETE FROM %1 WHERE series_id NOT LIKE '%:local:%'").arg(QLatin1String(table)));
         Database::query(QStringLiteral("DELETE FROM history_cleared WHERE scope NOT LIKE '%:local:%'"));
         Database::query(QStringLiteral("DELETE FROM activity"));
+        Database::query(QStringLiteral("DELETE FROM music_plays"));
         Database::query(QStringLiteral("DELETE FROM notifications WHERE kind = 'comments'"));
     });
     for (const auto *key : {"libraryCategories", "library.moved", "account.devicesSince", "account.devicesSeen", "account.devicesSeen.written",

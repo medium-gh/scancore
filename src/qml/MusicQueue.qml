@@ -275,7 +275,7 @@ QtObject {
     function countListening() {
         if (listenedFrom > 0 && listenedSong) {
             const seconds = Math.round((Date.now() - listenedFrom) / 1000)
-            if (seconds > 0 && listenedSong.source !== ":soundcloud") Activity.listened(listenedSong, seconds)
+            if (seconds > 0 && listenedSong.source !== ":soundcloud") Activity.listened(listenedSong, seconds, AudioPlayer.position)
         }
         const on = AudioPlayer.playing && current !== null
         listenedFrom = on ? Date.now() : 0

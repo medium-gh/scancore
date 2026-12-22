@@ -220,7 +220,6 @@ const char *const kMigrations[] = {
     );
     )",
     // 10: songs listened to (2.16), per day, for Wrapped's music slide.
-    // This device's only; not synced.
     R"(
     CREATE TABLE music_plays (
         day TEXT NOT NULL,
@@ -257,6 +256,50 @@ const char *const kMigrations[] = {
     R"(
     ALTER TABLE downloads ADD COLUMN priority INTEGER NOT NULL DEFAULT 0;
     CREATE INDEX IF NOT EXISTS downloads_queue ON downloads(status, priority DESC, created_at, id);
+    )",
+    // 15: what a year is told from (Wrapped). A sitting is one stretch with
+    // one series, read or watched here, never marked, imported or pulled:
+    // seconds leave idle time out, utc_offset is in minutes. A list move is a
+    // series put on, moved between or taken off the lists by hand. Songs are
+    // kept per device and counted, as they are synced now ('' until the
+    // device's own id is put there). finished_at is when a chapter or episode
+    // was first finished and never moves.
+    R"(
+    CREATE TABLE sittings (
+        device TEXT NOT NULL,
+        started_at INTEGER NOT NULL,
+        series_id TEXT NOT NULL,
+        ended_at INTEGER NOT NULL,
+        seconds INTEGER NOT NULL DEFAULT 0,
+        units INTEGER NOT NULL DEFAULT 0,
+        utc_offset INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (device, started_at)
+    );
+    CREATE INDEX sittings_series ON sittings(series_id, started_at);
+    CREATE TABLE list_moves (
+        series_id TEXT NOT NULL,
+        at INTEGER NOT NULL,
+        from_list TEXT NOT NULL,
+        to_list TEXT NOT NULL,
+        device TEXT NOT NULL,
+        PRIMARY KEY (series_id, at)
+    );
+    CREATE TABLE music_plays_by_device (
+        day TEXT NOT NULL,
+        device TEXT NOT NULL,
+        song TEXT NOT NULL,
+        title TEXT,
+        artist TEXT,
+        cover TEXT,
+        seconds INTEGER NOT NULL DEFAULT 0,
+        plays INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (day, device, song)
+    );
+    INSERT INTO music_plays_by_device(day, device, song, title, artist, cover, seconds)
+        SELECT day, '', song, title, artist, cover, seconds FROM music_plays;
+    DROP TABLE music_plays;
+    ALTER TABLE music_plays_by_device RENAME TO music_plays;
+    ALTER TABLE progress ADD COLUMN finished_at INTEGER;
     )",
 };
 
@@ -447,6 +490,18 @@ QVariant Database::pref(const QString &key, const QVariant &fallback) {
     if (doc.isNull())
         return fallback;
     return doc.object().value(QStringLiteral("v")).toVariant();
+}
+
+QVariantMap Database::prefs(const QString &prefix) {
+    QVariantMap out;
+    auto q = run(QStringLiteral("SELECT key, value FROM prefs WHERE substr(key, 1, ?) = ?"), {prefix.size(), prefix});
+    while (q.next()) {
+        const auto key = q.value(0).toString().mid(prefix.size());
+        const auto doc = QJsonDocument::fromJson(q.value(1).toByteArray());
+        if (!key.isEmpty() && !doc.isNull())
+            out.insert(key, doc.object().value(QStringLiteral("v")).toVariant());
+    }
+    return out;
 }
 
 void Database::setPref(const QString &key, const QVariant &value) {

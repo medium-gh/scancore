@@ -20,6 +20,7 @@
 #include "core/Text.h"
 #include "core/UpdateRules.h"
 #include "sources/comics/Registry.h"
+#include "sources/novels/Registry.h"
 #include "sources/anime/Registry.h"
 
 #include <QElapsedTimer>
@@ -420,8 +421,10 @@ void Library::save(const QVariantMap &series, const QString &category) {
             if (list.isEmpty())
                 list = QStringLiteral("reading");
         }
-        added = !Database::scalar(QStringLiteral("SELECT 1 FROM library WHERE series_id = ?"), {id}).isValid();
+        const auto before = Database::scalar(QStringLiteral("SELECT COALESCE(category, '') FROM library WHERE series_id = ?"), {id});
+        added = !before.isValid();
         Database::transaction([&] {
+            Activity::listMoved(id, before.toString(), list);
             Database::query(QStringLiteral("INSERT INTO library(series_id, category, added_at, known_units, changed_at) "
                                            "VALUES(?, ?, ?, ?, ?) ON CONFLICT(series_id) DO UPDATE SET "
                                            "category = excluded.category, changed_at = excluded.changed_at"),
@@ -450,6 +453,7 @@ void Library::remove(const QString &seriesId) {
         });
     // The removal is kept so file sync can remove it on other devices too.
     Database::transaction([&] {
+        Activity::listMoved(seriesId, Database::scalar(QStringLiteral("SELECT category FROM library WHERE series_id = ?"), {seriesId}).toString(), QString());
         Database::query(QStringLiteral("DELETE FROM library WHERE series_id = ?"), {seriesId});
         Database::query(QStringLiteral("INSERT OR REPLACE INTO library_removed(series_id, removed_at) VALUES(?, ?)"),
                         {seriesId, Database::now()});
@@ -459,8 +463,13 @@ void Library::remove(const QString &seriesId) {
 }
 
 void Library::setCategory(const QString &seriesId, const QString &category) {
-    Database::exec(QStringLiteral("UPDATE library SET category = ?, changed_at = ? WHERE series_id = ?"),
-                   {category, Database::now(), seriesId});
+    Database::transaction([&] {
+        const auto before = Database::scalar(QStringLiteral("SELECT COALESCE(category, '') FROM library WHERE series_id = ?"), {seriesId});
+        if (before.isValid())
+            Activity::listMoved(seriesId, before.toString(), category);
+        Database::query(QStringLiteral("UPDATE library SET category = ?, changed_at = ? WHERE series_id = ?"),
+                        {category, Database::now(), seriesId});
+    });
     notifyChanged();
 }
 
@@ -962,6 +971,7 @@ int clearScope(const QString &scope, qint64 at) {
         const auto id = item.toMap().value("id").toString();
         return scope == "*" || scope == id || (scope.endsWith(":*") && id.startsWith(scope.chopped(1)));
     })) Database::setPref("sync.positionChoices", choices);
+    Activity::clear(scope, at);
     Database::query(QStringLiteral("INSERT INTO history_cleared(scope, cleared_at) VALUES(?, ?) "
                                    "ON CONFLICT(scope) DO UPDATE SET cleared_at = MAX(cleared_at, excluded.cleared_at)"),
                     {scope, at});
@@ -1055,16 +1065,18 @@ void Library::saveProgress(const QVariantMap &series, const QVariantMap &unit, c
         Database::scalar(QStringLiteral("SELECT completed FROM progress WHERE series_id = ? AND unit_key = ?"), {seriesId, key})
             .toBool();
     Database::exec(QStringLiteral(R"(
-        INSERT INTO progress(series_id, unit_key, unit_title, unit_number, unit_url, position, percent, completed, updated_at)
-        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO progress(series_id, unit_key, unit_title, unit_number, unit_url, position, percent, completed, updated_at, finished_at)
+        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(series_id, unit_key) DO UPDATE SET
+            finished_at = CASE WHEN progress.completed THEN progress.finished_at ELSE excluded.finished_at END,
             unit_title = excluded.unit_title, unit_number = excluded.unit_number, unit_url = excluded.unit_url,
             position = excluded.position, percent = MAX(excluded.percent, CASE WHEN excluded.completed THEN 1 ELSE 0 END),
             completed = MAX(progress.completed, excluded.completed), updated_at = excluded.updated_at
     )"),
                    {seriesId, key, unit.value(QStringLiteral("title")).toString(),
                     unit.value(QStringLiteral("number")).toString(), unit.value(QStringLiteral("url")).toString(),
-                    json(position), std::clamp(percent, 0.0, 1.0), completed ? 1 : 0, Database::now()});
+                    json(position), std::clamp(percent, 0.0, 1.0), completed ? 1 : 0, Database::now(),
+                    completed ? QVariant(Database::now()) : QVariant()});
     // An episode from the reader's Jellyfin: the server keeps the position
     // too, so its other apps resume there.
     if (const auto source = series.value(QStringLiteral("source")).toString();
@@ -1073,12 +1085,15 @@ void Library::saveProgress(const QVariantMap &series, const QVariantMap &unit, c
             servers::videoWatched(source, key, seconds, completed);
         });
     // Started: a series planned in the library is being read or watched now.
-    Database::exec(QStringLiteral("UPDATE library SET category = 'reading', changed_at = ? WHERE series_id = ? AND category = 'planned'"),
-                   {Database::now(), seriesId});
+    if (Database::scalar(QStringLiteral("SELECT 1 FROM library WHERE series_id = ? AND category = 'planned'"), {seriesId}).isValid()) {
+        Database::exec(QStringLiteral("UPDATE library SET category = 'reading', changed_at = ? WHERE series_id = ? AND category = 'planned'"),
+                       {Database::now(), seriesId});
+        Activity::listMoved(seriesId, QStringLiteral("planned"), QStringLiteral("reading"));
+    }
     // Finished just now, by reading or watching (not marked by hand).
     if (completed && !wasCompleted) {
         markCopiesRead(seriesId, {key});
-        Activity::unitFinished(seriesId.section(QLatin1Char(':'), 0, 0));
+        Activity::unitFinished(seriesId);
         Trackers::unitFinished(seriesId);
         if (const auto source = series.value(QStringLiteral("source")).toString(); source.startsWith(QLatin1String("aniyomi:server-")))
             runInBackground([source, url = series.value(QStringLiteral("sourceUrl")).toString(), key] {
@@ -1522,6 +1537,58 @@ Task *Library::migrate(const QString &fromId, const QString &toId, const QVarian
     });
 }
 
+namespace {
+
+// Series finished in lately that never had their details read (saved from a
+// search, imported, read straight from Home) know no genre or author, which
+// Wrapped tells a year by. A few after each check, one try a month each.
+void fillDetails() {
+    const auto key = QStringLiteral("library.detailsTried");
+    const qint64 now = Database::now();
+    constexpr qint64 month = 30 * 86400;
+    auto tried = Database::pref(key).toMap();
+    for (auto it = tried.begin(); it != tried.end();)
+        it = it.value().toLongLong() < now - month ? tried.erase(it) : std::next(it);
+    int left = 5;
+    for (const auto &value : Database::query(QStringLiteral(
+             "SELECT s.id, s.media, s.source, s.source_url FROM series s JOIN "
+             "(SELECT series_id, MAX(updated_at) AS at FROM progress WHERE completed = 1 AND updated_at > ? GROUP BY series_id) p ON p.series_id = s.id "
+             "WHERE s.media IN ('comic', 'novel') AND s.source != 'local' AND (COALESCE(s.genres, '') = '' OR COALESCE(s.author, '') = '') "
+             "ORDER BY p.at DESC LIMIT 60"), {now - 365 * 86400})) {
+        const auto row = value.toMap();
+        const auto id = row.value(QStringLiteral("id")).toString();
+        if (tried.contains(id))
+            continue;
+        if (left-- == 0)
+            break;
+        tried.insert(id, now);
+        try {
+            const auto source = row.value(QStringLiteral("source")).toString();
+            const auto url = row.value(QStringLiteral("source_url")).toString();
+            QString author;
+            QStringList genres;
+            if (row.value(QStringLiteral("media")).toString() == QLatin1String("comic")) {
+                const auto site = comics::Registry::byKey(source);
+                if (const auto details = site ? site->details(url) : std::nullopt) {
+                    author = details->author;
+                    genres = details->genres;
+                }
+            } else if (const auto site = novels::Registry::byKey(source)) {
+                QList<novels::ChapterRef> chapters;
+                const auto book = site->book(url, chapters);
+                author = book.author;
+                genres = book.genres;
+            }
+            Database::exec(QStringLiteral("UPDATE series SET author = COALESCE(NULLIF(author, ''), ?), genres = COALESCE(NULLIF(genres, ''), ?) WHERE id = ?"),
+                           {author, genres.join(QStringLiteral(", ")), id});
+        } catch (const Error &) {
+        }
+    }
+    Database::setPref(key, tried);
+}
+
+} // namespace
+
 Task *Library::checkUpdates(bool automatic, const QString &only) {
     const auto settings = App::instance()->settings();
     updates::Rules rules;
@@ -1770,6 +1837,8 @@ Task *Library::checkUpdates(bool automatic, const QString &only) {
             if (found > 0)
                 emit updatesFound(found, updated);
         });
+        if (only.isEmpty())
+            fillDetails();
         return QVariantMap{{"checked", rows.size()}, {"notDue", notDue}, {"skipped", skipped}, {"newUnits", found}, {"titles", updated}};
     });
 }

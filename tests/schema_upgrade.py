@@ -40,6 +40,9 @@ def check(path, version, count):
     db = sqlite3.connect(path)
     upgrade(db, version)
     populate(db, count)
+    if version >= 10:
+        with db:
+            db.execute("INSERT INTO music_plays(day, song, title, seconds) VALUES ('2026-01-01', 's', 'Song', 40)")
     try:
         upgrade(db, 14, interrupt=True)
     except InterruptedError:
@@ -61,6 +64,9 @@ def check(path, version, count):
         WHERE s.source='source-' || (CAST(s.id AS INTEGER) % 10)
           AND l.category='reading' AND p.percent=0.5 AND d.status='queued' AND d.priority=0
     """).fetchone() == (count,)
+    if version >= 10:
+        assert db.execute("SELECT day, device, song, title, seconds, plays FROM music_plays").fetchall() == [("2026-01-01", "", "s", "Song", 40, 0)]
+    assert db.execute("SELECT count(*) FROM progress WHERE finished_at IS NULL").fetchone() == (count,)
     assert db.execute("PRAGMA quick_check").fetchone() == ("ok",)
     print(f"schema {version}, {count:,} entries, interrupted upgrade recovered in {elapsed:.3f}s")
     db.close()

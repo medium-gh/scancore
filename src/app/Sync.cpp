@@ -287,16 +287,18 @@ static QJsonObject readingSnapshot(QSqlDatabase *backup) {
         removed.insert(row.value("series_id").toString(), row.value("removed_at").toLongLong());
     }
     QJsonObject progress;
+    // A backup from before finished_at has no such column.
+    const bool finishes = !backup || !rows(QStringLiteral("SELECT 1 FROM pragma_table_info('progress') WHERE name = 'finished_at'")).isEmpty();
     for (const auto &value : rows(QStringLiteral(
-             "SELECT series_id, unit_key, unit_title, unit_number, unit_url, position, percent, completed, updated_at FROM progress "
-             "WHERE series_id NOT LIKE '%:local:%'"))) {
+             "SELECT series_id, unit_key, unit_title, unit_number, unit_url, position, percent, completed, updated_at, %1 AS finished_at FROM progress "
+             "WHERE series_id NOT LIKE '%:local:%'").replace(QLatin1String("%1"), finishes ? QStringLiteral("finished_at") : QStringLiteral("NULL")))) {
         const auto row = value.toMap();
         const auto id = row.value("series_id").toString();
         auto units = progress.value(id).toObject();
         units.insert(row.value("unit_key").toString(),
                      QJsonArray{row.value("unit_title").toString(), row.value("unit_number").toString(), row.value("unit_url").toString(),
                                 row.value("position").toString(), row.value("percent").toDouble(), row.value("completed").toInt(),
-                                row.value("updated_at").toLongLong()});
+                                row.value("updated_at").toLongLong(), row.value("finished_at").toLongLong()});
         progress.insert(id, units);
     }
     // Bookmarks, and those taken off lately: {series: {chapter: when}}.
@@ -369,6 +371,7 @@ QJsonObject Sync::snapshot() {
     auto result = readingSnapshot(nullptr);
     result.insert("activity", Activity::rowsForSync());
     result.insert("seriesTime", Activity::seriesForSync());
+    result.insert("year", Activity::yearForSync());
     result.insert("moved", QJsonObject::fromVariantMap(migration::moves()));
     result.insert("look", App::lookForSync());
     result.insert("extensions", Extensions::setupForSync());
@@ -612,10 +615,13 @@ int Sync::merge(const QJsonObject &s, bool own) {
         changes += Library::applyHistoryCleared(s.value("historyCleared").toObject().toVariantMap());
         const auto cleared = Library::historyCleared();
         QHash<QString, ProgressStamp> localProgress;
-        for (const auto &value : Database::query(QStringLiteral("SELECT series_id, unit_key, updated_at, completed, percent FROM progress"))) {
+        QSet<QString> undated; // finished here at a time not known
+        for (const auto &value : Database::query(QStringLiteral("SELECT series_id, unit_key, updated_at, completed, percent, finished_at FROM progress"))) {
             const auto row = value.toMap();
-            localProgress.insert(row.value("series_id").toString() + QLatin1Char('\n') + row.value("unit_key").toString(),
-                                 ProgressStamp::from(row));
+            const auto key = QString(row.value("series_id").toString() + QLatin1Char('\n') + row.value("unit_key").toString());
+            localProgress.insert(key, ProgressStamp::from(row));
+            if (row.value("completed").toBool() && row.value("finished_at").isNull())
+                undated.insert(key);
         }
         const auto moves = migration::moves();
         auto choices = Database::pref(kPositions).toList();
@@ -630,24 +636,31 @@ int Sync::merge(const QJsonObject &s, bool own) {
                 const qint64 at = p.at(6).toInteger();
                 // From before this series was moved to another source.
                 const auto local = localProgress.value(it.key() + QLatin1Char('\n') + unit.key());
-                if (at <= movedAway || !local.accepts(p))
+                if (at <= movedAway || !local.accepts(p)) {
+                    // Told first by itself (Live), without when it was finished.
+                    if (at > movedAway && p.at(7).toInteger() > 0 && undated.contains(it.key() + QLatin1Char('\n') + unit.key()))
+                        Database::query(QStringLiteral("UPDATE progress SET finished_at = ? WHERE series_id = ? AND unit_key = ?"),
+                                        {p.at(7).toInteger(), it.key(), unit.key()});
                     continue;
+                }
                 if (!known && !(known = ensureSeries(it.key())))
                     break;
                 const auto localAt = local.time;
                 if (review && localAt > movedAway && rememberPosition(choices, it.key(), unit.key(), p, localAt))
                     changedChoices = true;
                 Database::query(QStringLiteral(R"(
-                    INSERT INTO progress(series_id, unit_key, unit_title, unit_number, unit_url, position, percent, completed, updated_at)
-                    VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO progress(series_id, unit_key, unit_title, unit_number, unit_url, position, percent, completed, updated_at, finished_at)
+                    VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(series_id, unit_key) DO UPDATE SET unit_title = excluded.unit_title,
+                        finished_at = COALESCE(MIN(progress.finished_at, excluded.finished_at), progress.finished_at, excluded.finished_at),
                         unit_number = excluded.unit_number, unit_url = excluded.unit_url, position = excluded.position,
                         percent = excluded.percent, completed = MAX(progress.completed, excluded.completed),
                         updated_at = excluded.updated_at
                 )"),
                                 {it.key(), unit.key(), p.at(0).toString(), p.at(1).toString(), p.at(2).toString(),
                                  p.at(3).toString().isEmpty() ? QVariant() : QVariant(p.at(3).toString()),
-                                 std::clamp(p.at(4).toDouble(), 0.0, 1.0), p.at(5).toInt() ? 1 : 0, at});
+                                 std::clamp(p.at(4).toDouble(), 0.0, 1.0), p.at(5).toInt() ? 1 : 0, at,
+                                 p.at(7).toInteger() > 0 ? QVariant(p.at(7).toInteger()) : QVariant()});
                 ++changes;
             }
         }
@@ -710,7 +723,8 @@ int Sync::merge(const QJsonObject &s, bool own) {
     });
     if (!own)
         Extensions::noteSetupElsewhere(device, s.value("device").toObject().value("name").toString(), s.value("extensions").toObject());
-    Activity::mergeRows(device, s.value("activity").toArray());
+    Activity::mergeRows(device, s.value("activity").toArray(), own);
+    Activity::mergeYear(device, s.value("year").toObject());
     Activity::mergeSeries(device, s.value("seriesTime").toObject());
     // The look: the latest change wins, as a whole.
     if (s.value("look").isArray() && App::mergeLook(s.value("look").toArray()))
