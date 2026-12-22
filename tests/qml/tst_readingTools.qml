@@ -48,6 +48,19 @@ TestCase {
         verify(!ReadingTools.sourceGaps(list, parts)[6])
         compare(ReadingTools.sourceGaps([{number:3},{number:1}],parts), {})
     }
+    function test_comicKind() {
+        compare(ReadingTools.comicKind({ type: "Manhwa" }), "strip")
+        compare(ReadingTools.comicKind({ type: "Manga" }), "rtl")
+        compare(ReadingTools.comicKind({ type: "Manga", genres: ["Long Strip"] }), "strip")
+        compare(ReadingTools.comicKind({ genres: ["Action", "Webtoon"] }), "strip")
+        compare(ReadingTools.comicKind({ genres: ["Manga"] }), "rtl")
+        compare(ReadingTools.comicKind({ genres: ["Action"] }), "")
+        compare(ReadingTools.comicKind({}), "")
+        compare(ReadingTools.shapeKind([1.42, 1.42, 1.4], 20), "paged")
+        compare(ReadingTools.shapeKind([1.4, 6, 5], 20), "strip")
+        compare(ReadingTools.shapeKind([1.4, 1.4, 1.4], 140), "strip")
+        compare(ReadingTools.shapeKind([0, 0], 20), "")
+    }
     function test_markers() {
         const intro = {start: 0, end: 90, type: "op"}
         const ending = {start: 800, end: 900, type: "ed"}
@@ -56,5 +69,16 @@ TestCase {
         verify(!ReadingTools.segments([intro,intro],900)[0].safe)
         verify(!ReadingTools.segments([intro,{start:60,end:100,type:"recap"}],900)[0].safe)
         verify(!ReadingTools.segments([{start:60,end:100,type:"mixed-op"}],900)[0].safe)
+    }
+    function test_chapterSkips() {
+        const named = (...titles) => titles.map((title, i) => ({ title: title, start: i * 90 }))
+        const kinds = (chapters, duration) => ReadingTools.chapterSkips(chapters, duration).map(s => s.type + s.start + "-" + s.end).join(" ")
+        compare(kinds(named("Prologue", "Opening", "Part A", "Part B", "Ending", "Preview"), 500), "op90-180 ed360-450")
+        compare(kinds(named("OP", "Episode", "NCED2"), 270), "op0-90 ed180-270")
+        compare(kinds(named("Recap", "Intro", "Chapter 3", "End Credits"), 350), "recap0-90 op90-180 ed270-350")
+        // A part of the story by a name that only begins like one, and one too long to be the song.
+        compare(kinds(named("Open water", "Edwin", "Operation", "Endless"), 400), "")
+        compare(kinds([{ title: "Opening", start: 0 }], 1400), "")
+        compare(kinds(undefined, 100), "")
     }
 }

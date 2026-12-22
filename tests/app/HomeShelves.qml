@@ -10,6 +10,7 @@ Item {
     property var extra
     readonly property string extraKey: "src:test-layout:latest"
     property int step: 0
+    property int waited: 0
     property var failures: []
     property var originalLayout
     property var originalMode
@@ -41,7 +42,17 @@ Item {
         interval: 150
         repeat: true
         onTriggered: {
-            if (!test.home) return
+            // Asked again each time: what the shell opens it from is not
+            // always announced in time on a slow machine.
+            if (!test.home) {
+                test.home = Router.shell?.stackFor("home")?.currentItem ?? null
+                if (++test.waited === 150) {
+                    console.warn("HOME SHELVES no Home page: shell", Router.shell, "stack", Router.shell?.stackFor("home"),
+                                 "section", Router.section, "onboarded", App.settings.onboarded)
+                    Qt.exit(1)
+                }
+                return
+            }
             switch (test.step++) {
             case 0:
                 test.extra = test.sections(test.home).find(s => s.key === test.extraKey)

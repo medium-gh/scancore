@@ -86,27 +86,46 @@ Item {
         interval: 100
         repeat: true
         property int phase: 0
+        property var slow
         onTriggered: {
             const popular = listings.children.find(c => c.objectName === "popularSources")
             const latest = listings.children.find(c => c.objectName === "latestSources")
-            if (!phase++) {
+            switch (phase++) {
+            case 0:
                 test.check(fixture.requests.latest.scope === "all", "global listing")
                 fixture.requests.latest.task.succeed("Latest")
                 test.check(latest.items[0]?.title === "Latest" && popular.loading, "independent shelves")
-                const slow = fixture.requests.popular.task
+                slow = fixture.requests.popular.task
+                // Both changes make one new pair of requests.
                 listings.media = "novel"
                 listings.scope = "pick:a,b"
-                test.check(!slow.loading && !latest.items.length, "old scope was not cleared")
-                return
+                break
+            case 1:
+                test.check(!slow.loading && !latest.items.length && popular.loading, "old scope was not cleared")
+                test.check(fixture.requests.popular.scope === "pick:a,b", "novel selection")
+                fixture.requests.popular.task.succeed("Novel")
+                fixture.requests.latest.task.succeed("Novel")
+                test.check(popular.items.length === 1 && !latest.visible, "duplicate listing")
+                slow = popular.task
+                listings.active = false
+                test.check(!listings.hasContent, "catalogue mode")
+                break
+            case 2:
+                // The rows stay for a while: coming back asks for nothing.
+                listings.active = true
+                break
+            case 3:
+                test.check(listings.hasContent && popular.task === slow && popular.items.length === 1, "asked again")
+                popular.request(true)
+                slow = popular.task
+                listings.active = false
+                break
+            case 4:
+                test.check(slow !== fixture.requests.latest.task && !slow.loading && popular.items.length === 1,
+                           "a hidden row went on loading")
+                console.warn("BROWSE RECOVERY", test.failures.length ? test.failures.join(", ") : "passed")
+                Qt.exit(test.failures.length ? 1 : 0)
             }
-            test.check(fixture.requests.popular.scope === "pick:a,b", "novel selection")
-            fixture.requests.popular.task.succeed("Novel")
-            fixture.requests.latest.task.succeed("Novel")
-            test.check(popular.items.length === 1 && !latest.visible, "duplicate listing")
-            listings.active = false
-            test.check(!listings.hasContent && !popular.items.length, "catalogue mode")
-            console.warn("BROWSE RECOVERY", test.failures.length ? test.failures.join(", ") : "passed")
-            Qt.exit(test.failures.length ? 1 : 0)
         }
     }
 }

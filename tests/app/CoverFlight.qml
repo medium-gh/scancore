@@ -11,6 +11,7 @@ Item {
     property var destination
     property var sourcePage
     property bool interrupted: false
+    property bool returning: false
     property bool released: false
     property bool hidden: false
     property int frames: 0
@@ -86,6 +87,19 @@ Item {
         id: observe
         onTriggered: {
             const hero = test.flight
+            // Back in the middle of it: the cover flies to its card again,
+            // and is that card's own picture at the end.
+            if (test.returning) {
+                if (hero.active) {
+                    if (test.card.coverItem.opacity) return test.fail("two covers on the way back")
+                    return
+                }
+                running = false
+                test.returning = false
+                if (!test.card.coverItem.opacity) return test.fail("no cover after going back")
+                open.restart()
+                return
+            }
             if (!hero.active) {
                 running = false
                 if (!test.released || !test.destination?.painted || !test.destination.opacity
@@ -100,11 +114,9 @@ Item {
                 return test.fail("missing or duplicate cover")
             if (!hero.target) return
             if (!test.interrupted) {
-                running = false
                 test.interrupted = true
                 Router.shell.back()
-                if (hero.active || !test.card.coverItem.opacity) return test.fail("interrupted flight")
-                open.restart()
+                test.returning = true
                 return
             }
             test.frames++

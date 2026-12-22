@@ -1,8 +1,8 @@
 import QtQuick
 import Scancore
 
-// Start at 480px where Large still fits three columns. Pick sizes through
-// the phone menu and check the actual library grid after changing sections.
+// Start at 480px where Large still fits three columns. Pick sizes as the
+// filters' sheet does and check the actual library grid after changing sections.
 Item {
     id: test
     property int step: 0
@@ -30,14 +30,17 @@ Item {
         repeat: true
         onTriggered: {
             const page = Router.shell.stackFor("library")?.currentItem
-            if (!page || !page.viewMenu) return
+            if (!page || !page.coverOptions) return
             const grid = test.findGrid(page)
             if (!grid) return
-            const menu = page.viewMenu()
+            const pick = value => {
+                test.check(page.coverOptions.some(o => o.value === value), "no choice " + value)
+                App.setSetting(page.coverKey, value)
+            }
             switch (test.step++) {
             case 0:
                 test.check(page.coverSize === "inherit" && grid.columns >= 3, "inherited large")
-                menu[menu.length - 1].run()
+                pick("extraLarge")
                 break
             case 1:
                 test.check(grid.columns === 2 && Theme.coverScale === 1.22, "extra large")
@@ -57,13 +60,13 @@ Item {
                 App.setSetting("libraryView", "list")
                 break
             case 5:
-                test.check(menu.length === 3 && !grid.visible, "list")
+                test.check(!grid.visible, "list")
                 App.setSetting("libraryView", "grid")
                 test.Window.window.width = 1360
                 break
             case 6:
                 test.check(page.coverSize === "extraLarge" && grid.columns > 2, "wide")
-                menu[page.viewOptions.length + 1].run()
+                pick("inherit")
                 break
             case 7:
                 test.check(page.coverSize === "inherit" && page.coverScale === Theme.coverScale, "reset")
