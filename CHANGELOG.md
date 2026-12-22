@@ -13,7 +13,7 @@ A faster, calmer app with a new video player, redesigned TV pages, your own play
 - **Your own videos.** Add folders under Settings → Sources and play what is in them, with progress, next episode and subtitles beside the file.
 - **TV.** Home, Shows, Comics, Novels, Music, Library, details, search and settings are redesigned for the remote. What you are watching shows in the TV’s own “continue watching” row. Under Settings → Shows, match the TV’s refresh rate to the video or send the sound straight to a receiver.
 - **Comic reader.** Pages loading above no longer move the one you are reading, and quick swipes no longer add up and skip pages. A chapter opens where you left it, phones get the buttons along the bottom, and strip or pages is chosen for each comic. This addresses [#68](https://github.com/medium-gh/scancore/issues/68).
-- **Novels.** Select a word and look it up in your dictionary or translator. Extensions can read larger illustrated chapters, and more sites offer a way through their browser check.
+- **Novels.** Taps and quick swipes on the words work again on phones, and the status bar stays hidden when you come back to a book. Select a word and look it up in your dictionary or translator. Extensions can read larger illustrated chapters, and more sites offer a way through their browser check.
 - **Music.** The next song is ready before this one ends, at an even volume. Make your own playlists, arrange them, and bring them in or take them out as files. They sync with your library.
 - **Library.** Filter by status, genre, source and more, and save a set of filters as a view. An Updates page lists new chapters and episodes by day.
 - **Undo.** Marking, clearing, moving and removing can be taken back for a few seconds.

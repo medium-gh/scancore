@@ -97,6 +97,15 @@ Item {
             }
             case 7: {
                 const text = passage(reader)
+                // Under a finger, taps and swipes on the words are the page's.
+                reader.byTouch = true
+                check(!text.enabled, "touches go to the page")
+                const list = text.parent.parent.parent.parent
+                check(list.passageAt(text.mapToItem(list, 20, 8)) === text && !list.passageAt(Qt.point(1, 1)), "the words under a finger")
+                text.selectAt(Qt.point(20, 8))
+                check(reader.selection === text, "holding a word")
+                reader.byTouch = false
+                check(text.enabled, "a mouse selects")
                 text.select(2, 8)
                 check(reader.selection === text && text.selectedText === "bright", "selection across markup")
                 reader.saveHighlight(false)

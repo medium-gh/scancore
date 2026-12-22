@@ -237,10 +237,24 @@ public final class Screen {
 
     // Readers on full screen (as Mihon's): the status and navigation bars
     // hidden while the reader's own controls are, a swipe from the edge
-    // shows them for a moment; shown again with the controls.
+    // shows them for a moment; shown again with the controls. Qt puts them
+    // back whenever its window gets the focus (back from another app, a
+    // system dialog), so they are hidden again then.
+    private static boolean barsHidden;
+    private static View barsWatched;
+
     public static void systemBars(final Activity activity, final boolean show) {
         activity.runOnUiThread(() -> {
-            View decor = activity.getWindow().getDecorView();
+            final View decor = activity.getWindow().getDecorView();
+            barsHidden = !show;
+            if (barsHidden && barsWatched != decor) {
+                barsWatched = decor;
+                decor.getViewTreeObserver().addOnWindowFocusChangeListener(focused -> {
+                    // After Qt's turn; once more for a slow phone.
+                    if (focused && barsHidden) for (int wait : new int[]{60, 400})
+                        decor.postDelayed(() -> { if (barsHidden) systemBars(activity, false); }, wait);
+                });
+            }
             if (Build.VERSION.SDK_INT >= 30) {
                 WindowInsetsController c = decor.getWindowInsetsController();
                 if (c == null) return;

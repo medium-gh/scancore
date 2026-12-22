@@ -129,6 +129,7 @@ Rectangle {
     }
     function plainHtml(text) { return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") }
     property bool barsShown: true
+    property bool byTouch: App.mobile
     // Text offsets belong to a particular chapter and paragraph. Check the
     // original words as well, so edits and translations cannot move a mark.
     property var marks: series.id ? Library.seriesSettings(series.id).highlights || [] : []
@@ -162,6 +163,10 @@ Rectangle {
         readonly property int indentSize: reader.indent && paragraph.kind === "paragraph" ? 1 : 0
         objectName: "novelPassage"
         readOnly: true
+        // Under a finger the page takes the touches (see the list): a text
+        // that selects by mouse keeps every press on it, so taps did nothing
+        // and a quick swipe over the words did not scroll.
+        enabled: !reader.byTouch
         selectByMouse: true
         persistentSelection: true
         activeFocusOnPress: false
@@ -201,9 +206,12 @@ Rectangle {
         onChapterKeyChanged: reset()
         TapHandler {
             onLongPressed: {
-                passage.cursorPosition = passage.positionAt(point.position.x, point.position.y)
-                passage.selectWord()
+                passage.selectAt(point.position)
             }
+        }
+        function selectAt(at) {
+            cursorPosition = positionAt(at.x, at.y)
+            selectWord()
         }
         // Draw behind the original glyphs. No rewriting HTML around links,
         // emphasis, entities or the sentence currently being read aloud.
@@ -699,12 +707,46 @@ Rectangle {
         }
         WheelScroll { id: wheel; wheelStep: 110 }
 
-        // Phone: a tap toggles the bar. On the list, which takes touches
-        // before anything behind it. E-ink: the sides turn a page at once
-        // (no scrolling to redraw), the middle toggles the bar.
+        // The paragraph at a point of the screen, here or in the next
+        // chapter's beginning under this one.
+        function passageAt(at) {
+            const y = contentY + at.y
+            const row = itemAt(width / 2, y)
+            const found = row ? row.passage : footerItem && footerItem.passageAt(y - footerItem.y)
+            return found && found.contains(mapToItem(found, at)) ? found : null
+        }
+        // A finger or a pointer: whichever was used last.
+        PointHandler {
+            acceptedDevices: PointerDevice.TouchScreen
+            onActiveChanged: if (active) reader.byTouch = true
+        }
+        HoverHandler {
+            enabled: !App.mobile
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            property point last
+            onPointChanged: {
+                if (point.scenePosition === last) return
+                last = point.scenePosition
+                reader.byTouch = false
+            }
+        }
+
+        // Phone: a tap toggles the bar, on a link opens its note, and lets go
+        // of selected words; holding a word selects it. On the list, which
+        // takes touches before anything behind it. E-ink: the sides turn a
+        // page at once (no scrolling to redraw), the middle toggles the bar.
         TapHandler {
-            enabled: (App.mobile || Theme.eink) && !reader.selection
+            enabled: App.mobile || Theme.eink || reader.byTouch
+            acceptedDevices: App.mobile || Theme.eink ? PointerDevice.AllDevices : PointerDevice.TouchScreen
+            onLongPressed: {
+                const words = reader.byTouch ? flick.passageAt(point.position) : null
+                if (words) words.selectAt(flick.mapToItem(words, point.position))
+            }
             onSingleTapped: (point) => {
+                if (reader.selection) return reader.clearSelection()
+                const words = reader.byTouch ? flick.passageAt(point.position) : null
+                const link = words ? words.linkAt(flick.mapToItem(words, point.position).x, flick.mapToItem(words, point.position).y) : ""
+                if (link) return reader.openNote(link)
                 const x = point.position.x
                 if (Theme.eink && x < flick.width / 3) flick.scrollTo(flick.contentY - flick.height * 0.92, false)
                 else if (Theme.eink && x > flick.width * 2 / 3) flick.scrollTo(flick.contentY + flick.height * 0.92, false)
@@ -793,6 +835,7 @@ Rectangle {
         delegate: Item {
             required property var modelData
             required property int index
+            readonly property alias passage: text
             // ListView puts every delegate at x 0; the column is centred inside.
             width: flick.width
             height: block.height
@@ -839,6 +882,10 @@ Rectangle {
             id: tail
             width: flick.width
             readonly property bool runOn: reader.nextReady && reader.blocks.length > 0
+            function passageAt(y) {
+                const row = runOn ? preview.childAt(preview.width / 2, y - preview.y) : null
+                return row && row.passage ? row.passage : null
+            }
             // Where the next chapter's first line is, in the footer.
             readonly property real startsAt: preview.y + preview.topPadding
             // Room below it to scroll its title up to the top.
@@ -888,6 +935,7 @@ Rectangle {
                     Item {
                         required property int index
                         required property var modelData
+                        readonly property alias passage: line
                         width: preview.width
                         height: modelData.kind === "image" ? linePicture.height : modelData.kind === "break" ? reader.fontSize * 1.6 : line.implicitHeight
                         Loader {
