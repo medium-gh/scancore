@@ -15,6 +15,8 @@ SettingsPane {
     property var blocked: []
     property var sessions: []
     property var methods: ({})
+    // Two-step sign-in, where the site has it.
+    property var twoStep: null
     property bool busy: false
     property string editor: ""
     function reload() {
@@ -23,7 +25,10 @@ SettingsPane {
         Account.request("GET", "/api/app/friends").finished.connect(r => pane.blocked = r.blocked || [])
         Account.request("GET", "/api/auth/identities").finished.connect(r => pane.methods = r)
         Account.request("GET", "/api/auth/sessions").finished.connect(r => pane.sessions = r.sessions || [])
-        Account.signupOptions().finished.connect(r => pane.canDelete = !!r.accountDeletion)
+        Account.signupOptions().finished.connect(r => {
+            pane.canDelete = !!r.accountDeletion
+            if (r.twoStep) Account.request("GET", "/api/auth/two-step").finished.connect(s => pane.twoStep = s)
+        })
     }
     Component.onCompleted: reload()
     onSignedInChanged: if (signedIn) reload()
@@ -100,7 +105,7 @@ SettingsPane {
         visible: active
         sourceComponent: Column {
             width: parent.width
-            spacing: 22
+            spacing: 28
             ProfileHeader {
                 width: parent.width
                 user: pane.user
@@ -112,14 +117,15 @@ SettingsPane {
                     ScButton { text: qsTr("Share profile"); variant: "ghost"; iconName: "share-2"; onClicked: { App.copy(Account.site + "/u/" + pane.user.username); Router.toast(qsTr("Copied"), "success") } }
                 }
             }
+            PlusCard { id: plusCard; width: parent.width }
             SettingsGroup {
-                title: qsTr("Profile visibility")
+                title: qsTr("Who sees what")
                 Repeater {
                     model: [
-                        ["profileVisibility", qsTr("Who can see my profile"), ["everyone", "signed_in", "friends", "only_me"]],
-                        ["activityVisibility", qsTr("Who can see my activity"), ["friends", "only_me"]],
-                        ["libraryVisibility", qsTr("Who can see my library"), ["friends", "only_me"]],
-                        ["friendRequests", qsTr("Who can send friend requests"), ["everyone", "nobody"]]
+                        ["profileVisibility", qsTr("Profile"), ["everyone", "signed_in", "friends", "only_me"]],
+                        ["activityVisibility", qsTr("Activity"), ["friends", "only_me"]],
+                        ["libraryVisibility", qsTr("Library"), ["friends", "only_me"]],
+                        ["friendRequests", qsTr("Friend requests"), ["everyone", "nobody"]]
                     ]
                     delegate: SettingRow {
                         id: row
@@ -142,8 +148,19 @@ SettingsPane {
             }
             SettingsGroup {
                 title: qsTr("Sign-in & security")
+                SettingRow {
+                    title: qsTr("Email")
+                    Text {
+                        // (Only as wide as leaves the title its room.)
+                        width: Math.min(implicitWidth, Math.max(120, parent.controlLimit - 90))
+                        text: pane.user.email || ""
+                        color: Theme.textMuted
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textMd
+                        elide: Text.ElideMiddle
+                    }
+                }
                 SettingRow { title: qsTr("Change password"); clickable: true; onClicked: pane.editor = "password" }
-                SettingRow { title: qsTr("Sign-in methods"); description: pane.user.email || "" }
                 Loader {
                     width: parent.width
                     active: !!pane.methods.googleAvailable
@@ -157,18 +174,21 @@ SettingsPane {
                         }
                     }
                 }
+                Loader {
+                    width: parent.width
+                    active: pane.twoStep !== null
+                    visible: active
+                    sourceComponent: SettingRow {
+                        title: qsTr("Two-step sign-in")
+                        description: !pane.twoStep.method ? qsTr("Off") : pane.twoStep.paused ? qsTr("Paused")
+                            : pane.twoStep.method === "email" ? qsTr("Codes by email") : qsTr("Authenticator app")
+                        clickable: true
+                        onClicked: twoStepSheet.active = true
+                    }
+                }
                 SettingRow { title: qsTr("Signed-in devices"); clickable: true; onClicked: pane.editor = "sessions" }
             }
             SettingsGroup {
-                title: qsTr("Plus")
-                SettingRow {
-                    title: pane.user.plus ? qsTr("Plus") : qsTr("Free")
-                    description: pane.user.plusUntil ? new Date(pane.user.plusUntil).toLocaleDateString() : ""
-                    ScButton { text: qsTr("Manage"); onClicked: App.openUrl(Account.site + "/plus") }
-                }
-            }
-            SettingsGroup {
-                title: qsTr("Danger zone")
                 SettingRow {
                     title: qsTr("Sign out")
                     iconName: "log-out"
@@ -194,6 +214,16 @@ SettingsPane {
         objectName: "profileEditorLoader"
         active: pane.editor !== ""
         sourceComponent: ProfileEditor { accountPane: pane }
+    }
+    Loader {
+        id: twoStepSheet
+        active: false
+        sourceComponent: TwoStepSheet {
+            Component.onCompleted: open()
+            onClosed: Qt.callLater(() => twoStepSheet.active = false)
+            status: pane.twoStep
+            onChanged: (status) => pane.twoStep = status
+        }
     }
     Loader {
         id: deleteConfirm

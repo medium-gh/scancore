@@ -17,6 +17,8 @@ Column {
     // search's entry per source key ({pending, ok, count}).
     property var picked: []
     property var providers: ({})
+    // Without the choice itself, where the page's head has it.
+    property bool choice: true
     signal chose(string mode)
     signal editPicks()
     signal openSource(string key)
@@ -35,6 +37,7 @@ Column {
     }
 
     Segmented {
+        visible: root.choice
         x: Theme.gutter
         width: Theme.compact ? root.width - 2 * Theme.gutter : implicitWidth
         fill: Theme.compact

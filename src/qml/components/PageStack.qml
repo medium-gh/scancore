@@ -9,6 +9,10 @@ import Scancore
 StackView {
     id: stack
     property string initial
+    // A page whose picture goes up under the status bar (`overTop`); the
+    // others keep to their place.
+    readonly property bool reaching: !!currentItem && currentItem.overTop === true
+    clip: !reaching
 
     // Pushing a URL in onCompleted builds the entire first page in that
     // frame, even inside an asynchronous section loader. Incubate the
@@ -188,6 +192,10 @@ StackView {
     readonly property bool canPeek: depth > 1 && !busy && !turnstile && !Motion.reduced && !letting.running
     property bool peeking: false
     readonly property bool peekSolid: !Theme.glass && !Theme.layered
+    // iPhone: it goes all the way with the finger, as pages do there.
+    readonly property bool peekWhole: App.platform === "ios"
+    // How much of it is gone, 0 to 1.
+    readonly property real peekGone: peekWhole ? peekAt + (1 - peekAt) * peekOut : peekOut
     property Item peekPage: null
     property Item peekUnder: null
     property int peekSide: 1
@@ -211,7 +219,11 @@ StackView {
     function peekPlace() {
         if (!peeking || !peekPage || !peekUnder) return
         const p = peekAt
-        if (peekSolid) {
+        if (peekSolid && peekWhole) {
+            const q = p + (1 - p) * peekOut
+            peekPage.x = peekSide * width * q
+            peekUnder.x = -peekSide * width * 0.3 * (1 - q)
+        } else if (peekSolid) {
             peekPage.scale = 1 - 0.08 * p
             peekPage.x = peekSide * width * (0.16 * p + 0.84 * peekOut)
             peekPage.opacity = 1 - peekOut
@@ -269,7 +281,7 @@ StackView {
         visible: stack.peeking && stack.peekSolid
         z: 1
         anchors.fill: parent
-        color: Qt.rgba(0, 0, 0, (Theme.dark ? 0.4 : 0.16) * (1 - stack.peekOut))
+        color: Qt.rgba(0, 0, 0, (Theme.dark ? 0.4 : 0.16) * (1 - stack.peekGone))
     }
     Rectangle {
         visible: stack.peeking && stack.peekSolid

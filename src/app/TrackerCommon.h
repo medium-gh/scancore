@@ -18,6 +18,11 @@ bool hasId(const QVariant &id);
 void saveLink(const QString &seriesId, const QString &service, const QVariant &id, const QString &title);
 void saveMiss(const QString &seriesId, const QString &service, bool missed);
 bool missedRecently(const QString &seriesId, const QString &service);
+// Whether finishing something of the series is told to `service`: with
+// everything (Settings → Connections), or only when linked by hand or
+// already ("linked"), or never ("none"); not where the reader took its link
+// away.
+bool told(const QString &seriesId, const QString &service);
 QJsonObject seriesExtra(const QString &seriesId);
 QStringList lookupTitles(const QString &seriesId, const QString &title);
 QVariantMap exactMatch(const QVariantList &candidates, const QString &title);

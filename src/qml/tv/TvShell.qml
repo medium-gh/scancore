@@ -198,9 +198,10 @@ FocusScope {
         const id = item && item.id || ""
         if (!id) return []
         if (!Library.isSaved(id)) return [{ value: "save", label: qsTr("Add to library"), icon: "bookmark-plus" }]
-        const at = Library.category(id) || "reading"
-        const list = Router.libraryCategories(item.media, true, at).find(c => c.value === at)
-        return [{ value: "list", label: qsTr("List"), icon: "library", detail: list ? list.label : "" },
+        const on = Array.from(Library.lists(id))
+        const named = Router.libraryCategories(item.media, true, on).filter(c => on.indexOf(c.value) >= 0)
+        const list = named.find(c => c.value === on[0]) || named[0]
+        return [{ value: "list", label: qsTr("Lists"), icon: "library", detail: !list ? "" : named.length > 1 ? list.label + " +" + (named.length - 1) : list.label },
                 Library.isFavourite(id) ? { value: "unlike", label: qsTr("Remove from favourites"), icon: "heart" }
                                         : { value: "like", label: qsTr("Add to favourites"), icon: "heart" },
                 { value: "unsave", label: qsTr("Remove from library"), icon: "trash", danger: true }]
@@ -210,10 +211,21 @@ FocusScope {
             Library.save(item)
             Router.toast(qsTr("Added to your library"), "success")
         } else if (v === "list") {
-            const at = Library.category(item.id) || "reading"
-            ask({ kicker: item.title || "", title: qsTr("List"), selected: at,
-                  options: Router.libraryCategories(item.media, false, at).map(c => ({ value: c.value, label: c.label })),
-                  onPick: (list) => Library.setCategory(item.id, list) })
+            const on = Array.from(Library.lists(item.id)), all = Router.libraryCategories(item.media, false, on)
+            const options = all.map(c => ({ value: c.value, label: c.label }))
+            // Only the built-in ones: one of them. With the user's own, those
+            // are ticked besides.
+            if (!all.some(c => c.custom))
+                ask({ kicker: item.title || "", title: qsTr("Lists"), selected: on[0], options: options,
+                      onPick: (list) => Library.setOnList([item.id], list, true) })
+            else
+                ask({ kicker: item.title || "", title: qsTr("Lists"), several: true, picked: on, options: options,
+                      onPick: (picked) => {
+                          const was = Array.from(Library.lists(item.id))
+                          const turned = picked.find(v => was.indexOf(v) < 0) || was.find(v => picked.indexOf(v) < 0)
+                          if (turned) Library.setOnList([item.id], turned, picked.indexOf(turned) >= 0)
+                          shellSheet.picked = Array.from(Library.lists(item.id))
+                      } })
         } else if (v === "like" || v === "unlike") Library.setFavourite(item.id, v === "like")
         else if (v === "unsave") Router.unsave(item)
     }

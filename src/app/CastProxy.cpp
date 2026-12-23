@@ -72,6 +72,14 @@ QByteArray typeFor(const QString &path) {
         return "audio/aac";
     if (suffix == QLatin1String("m4a"))
         return "audio/mp4";
+    if (suffix == QLatin1String("mp3"))
+        return "audio/mpeg";
+    if (suffix == QLatin1String("jpg") || suffix == QLatin1String("jpeg"))
+        return "image/jpeg";
+    if (suffix == QLatin1String("png"))
+        return "image/png";
+    if (suffix == QLatin1String("webp"))
+        return "image/webp";
     return "application/octet-stream";
 }
 
@@ -186,7 +194,8 @@ QString CastProxy::shareSubtitle(const QUrl &url, const Headers &headers, const 
     return wrap(token, url);
 }
 
-QString CastProxy::share(const QUrl &url, const Headers &headers, const QHostAddress &device, double startAt, bool playlist) {
+QString CastProxy::share(const QUrl &url, const Headers &headers, const QHostAddress &device, double startAt, bool playlist,
+                         const QByteArray &type) {
     if (!ensureListening())
         return {};
     m_host = base(device);
@@ -197,10 +206,18 @@ QString CastProxy::share(const QUrl &url, const Headers &headers, const QHostAdd
     quint64 bits[2];
     QRandomGenerator::system()->fillRange(bits);
     const auto token = QString::number(bits[0], 36) + QString::number(bits[1], 36);
+    if (url.scheme() == QLatin1String("content")) {
+        Share share;
+        share.content = url.toString(QUrl::FullyEncoded);
+        share.type = type;
+        m_shares.insert(token, share);
+        return QStringLiteral("%1/c/%2/song").arg(m_host, token);
+    }
     if (url.isLocalFile()) {
         const QFileInfo file(url.toLocalFile());
         Share share;
         share.headers = headers;
+        share.type = type;
         share.folder = file.absolutePath();
         share.file = file.fileName();
         share.startAt = startAt;
@@ -210,6 +227,7 @@ QString CastProxy::share(const QUrl &url, const Headers &headers, const QHostAdd
     }
     Share share;
     share.headers = headers;
+    share.type = type;
     share.root = url;
     share.allow(url);
     share.startAt = startAt;
@@ -266,6 +284,8 @@ void CastProxy::serve(QTcpSocket *socket) {
     if (parts.size() < 3 || !m_shares.contains(parts[1]))
         return respond(socket, 404);
     const auto &share = m_shares[parts[1]];
+    if (parts[0] == QLatin1String("c") && !share.content.isEmpty())
+        return sendFile(socket, share.content, range, head, share.type);
     if (parts[0] == QLatin1String("f") && !share.folder.isEmpty()) {
         // Within the download's folder only.
         const auto relative = QDir::cleanPath(QUrl::fromPercentEncoding(parts.mid(2).join(QLatin1Char('/')).toLatin1()));
@@ -291,7 +311,7 @@ void CastProxy::serve(QTcpSocket *socket) {
             body = roku::playlistFrom(body, share.startAt);
             return respond(socket, 200, "application/vnd.apple.mpegurl", body, {}, head);
         }
-        return sendFile(socket, path, range, head);
+        return sendFile(socket, path, range, head, relative == share.file ? share.type : QByteArray());
     }
     if (parts[0] == QLatin1String("r") && share.folder.isEmpty()) {
         const QUrl target = QUrl::fromEncoded(QByteArray::fromBase64(parts[2].toLatin1(), QByteArray::Base64UrlEncoding));
@@ -304,7 +324,7 @@ void CastProxy::serve(QTcpSocket *socket) {
     respond(socket, 404);
 }
 
-void CastProxy::sendFile(QTcpSocket *socket, const QString &path, const QByteArray &range, bool head) {
+void CastProxy::sendFile(QTcpSocket *socket, const QString &path, const QByteArray &range, bool head, const QByteArray &type) {
     auto *file = new QFile(path, socket);
     if (!file->open(QIODevice::ReadOnly))
         return respond(socket, 404);
@@ -314,7 +334,7 @@ void CastProxy::sendFile(QTcpSocket *socket, const QString &path, const QByteArr
         return respond(socket, 416, {}, {}, "Content-Range: bytes */" + QByteArray::number(size) + "\r\n");
     const bool partial = !range.isEmpty();
     QByteArray headers = "HTTP/1.1 " + QByteArray(partial ? "206 Partial Content" : "200 OK") + "\r\n" + kCors +
-                         "Connection: close\r\nAccept-Ranges: bytes\r\nContent-Type: " + typeFor(path) +
+                         "Connection: close\r\nAccept-Ranges: bytes\r\nContent-Type: " + (type.isEmpty() ? typeFor(path) : type) +
                          "\r\nContent-Length: " + QByteArray::number(to - from + 1) + "\r\n";
     if (partial)
         headers += "Content-Range: bytes " + QByteArray::number(from) + '-' + QByteArray::number(to) + '/' + QByteArray::number(size) + "\r\n";
@@ -433,7 +453,8 @@ void CastProxy::relay(QTcpSocket *socket, const QString &token, const QUrl &targ
                              "Connection: close\r\nAccept-Ranges: bytes\r\n";
         // Media parts by their name (servers often label them wrongly, or
         // as images to disguise them), anything else as the server says.
-        const auto known = typeFor(path);
+        const auto share = m_shares.value(token);
+        const auto known = !share.type.isEmpty() && target == share.root ? share.type : typeFor(path);
         headers += "Content-Type: " + (known != "application/octet-stream" || type.isEmpty() ? known : type) + "\r\n";
         for (const auto *name : {"Content-Length", "Content-Range"})
             if (reply->hasRawHeader(name))

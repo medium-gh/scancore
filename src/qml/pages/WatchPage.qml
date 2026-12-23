@@ -28,10 +28,55 @@ Rectangle {
     property var media: ({})
     property var episodes: []
     property int index: 0
+    // The page that lists them, if it is there: what it learns of them later
+    // (a source's show: their names, their pictures) and new ones come from it.
+    property Item opener: null
+    Connections {
+        target: watch.opener
+        ignoreUnknownSignals: true
+        function onEpisodesChanged() { watch.takeEpisodes(watch.opener.episodes) }
+    }
+    function takeEpisodes(next) {
+        if (!next || !next.length || !episode.key) return
+        const was = episode
+        let at = next.findIndex(e => e.key === was.key)
+        if (at < 0) at = next.findIndex(e => Number(e.number) === Number(was.number) && (e.season ?? "") === (was.season ?? ""))
+        if (at < 0) return
+        episodes = next
+        index = at
+        // Its address was another one when the list was kept.
+        if (fromOwn && episode.url !== was.url && !currentUrl && !offline) load(at)
+        if (panel.opened) fillPanel()
+    }
 
     readonly property var episode: episodes[index] || ({})
-    readonly property bool hasPrev: index > 0
-    readonly property bool hasNext: index < episodes.length - 1
+    // The ones before and after it, or -1. Fillers are passed over when they
+    // are skipped, or the show's list leaves them out.
+    readonly property bool noFiller: { App.dependOn(Library.revision); return !!series.id && Library.seriesSettings(series.id).noFiller === true }
+    readonly property bool passFiller: noFiller || App.settings.skipFiller === true
+    function beyond(step) {
+        let i = index + step
+        while (passFiller && episodes[i]?.filler) i += step
+        return i >= 0 && i < episodes.length ? i : -1
+    }
+    function goNext() {
+        if (!hasNext) return
+        const passed = nextAt - index - 1
+        load(nextAt)
+        if (passed > 0) Router.toast(passed === 1 ? qsTr("1 filler skipped") : qsTr("%1 fillers skipped").arg(passed), "info")
+    }
+    readonly property int prevAt: beyond(-1)
+    readonly property int nextAt: beyond(1)
+    readonly property bool hasPrev: prevAt >= 0
+    readonly property bool hasNext: nextAt >= 0
+    // As AniList has it: opened from there, or found to be one of its titles
+    // (a source's show, Anime.sourceAnime). Its number is the title's own.
+    readonly property int knownId: media.anilistId || episode.anilistId || (media.match || {}).anilistId || 0
+    readonly property real knownNumber: Number((!media.anilistId && episode.entryNumber) || episode.number) || 0
+    onKnownIdChanged: {
+        Party.watching = knownId
+        Qt.callLater(askSkips)
+    }
     // An extension's own anime (opened from its source) plays from there;
     // an AniList anime from the extension picked for it.
     readonly property bool fromSource: Router.extensionAnime(media.source)
@@ -67,12 +112,29 @@ Rectangle {
     property real position: 0
     property real duration: 0
     property real resumeAt: 0
-    property bool sideOpen: false
+    // A computer: the episodes and what is said, beside the video. Full
+    // screen has only the video until they are asked for there.
+    property bool sideOpen: App.settings.playerSideList === true
+    property bool sideInFull: false
+    readonly property bool sideShown: !phone && !App.tv && !floating && (fullScreen ? sideInFull : sideOpen)
+    function showSide(on) {
+        if (fullScreen) return sideInFull = on
+        sideOpen = on
+        App.setSetting("playerSideList", on)
+    }
+    onFullScreenChanged: sideInFull = false
     property bool ended: false
 
     readonly property bool phone: App.mobile
     readonly property bool holdShellLayout: phone && !App.tv && App.platform === "android"
     readonly property bool landscape: width > height
+    // A phone held upright: the video, and under it all that belongs to it.
+    readonly property bool upright: phone && !immersed && !App.tv
+    // …or only the video there too: one that is taller than wide, or with
+    // the button that turns the screen.
+    property bool tallFull: false
+    readonly property real pictureShape: player.item?.player?.pictureAspect || 0
+    readonly property bool tallPicture: pictureShape > 0 && pictureShape < 0.9
     readonly property bool fullScreen: Window.window !== null && Window.window.visibility === Window.FullScreen
     readonly property bool systemView: !nativeStream && Anime.playerEngine === "system"
     // Desktop layout for a native player view (SCANCORE_START
@@ -109,7 +171,7 @@ Rectangle {
     onPlayingChanged: {
         if (floating) tellFloating(false)
         // Paused: the controls come, and stay until they are sent away.
-        else if (!playing && whole && player.item?.player?.paused) wake()
+        else if (!playing && whole && (player.item?.player?.paused || player.item?.player?.ended)) wake()
         else if (playing && !idle) idleTimer.restart()
     }
     onFloatingChanged: {
@@ -145,8 +207,8 @@ Rectangle {
         if (chromeShown) settleTimer.restart()
     }
     Timer { id: settleTimer; interval: 350; onTriggered: watch.chromeSettled = watch.chromeShown }
-    // Phone landscape: full screen, the controls over the video.
-    readonly property bool immersed: phone && landscape
+    // A phone's full screen, the controls over the video.
+    readonly property bool immersed: phone && (landscape || tallFull)
     // SCANCORE's own player off a TV: one set of controls, the page's among
     // them (PlayerTop, PlayerPanel).
     readonly property bool whole: nativeStream && !App.tv
@@ -190,7 +252,7 @@ Rectangle {
     readonly property bool gettingVideo: finding || (App.tv && opening && currentUrl.length > 0) || (videosTask !== null && videosTask.loading) || (resolveTask !== null && resolveTask.loading)
     readonly property bool choosing: nativeStream && !currentId && streams.length > 0 && VideoPrefs.pickMyself
     readonly property string noteText: finding ? (App.tv ? qsTr("Looking on your show sources…") : qsTr("Looking for %1 on your show sources…").arg(media.title || ""))
-        : choosing ? (App.tv ? "" : qsTr("Choose a quality below."))
+        : choosing ? ""
         : ownMissing ? qsTr("Its source is not installed here.")
         : nativeStream ? (playError || (videosTask && !videosTask.loading
             ? (videosTask.ok ? (videosTask.result.message || "") : videosTask.error) : ""))
@@ -200,6 +262,8 @@ Rectangle {
         const list = [], answered = videosTask !== null && !videosTask.loading && !currentId
         if (App.tv && choosing)
             list.push({ label: qsTr("Choose a quality"), icon: "sliders-horizontal", choices: streams.map(s => ({ label: s.quality, run: () => pickServer(s) })) })
+        else if (choosing)
+            list.push({ label: qsTr("Choose a quality"), icon: "sliders-horizontal", run: () => openPanel("from") })
         if (!ownMissing && answered && !pickedHosterTask && (!streams.length || !!playError))
             list.push({ label: qsTr("Try again"), icon: "refresh-cw", run: () => load(index) })
         if (canPick && hasSources && !finding && (!nativeStream || answered))
@@ -244,6 +308,25 @@ Rectangle {
         if (key === "more") return watchFrom.start(media, false)
         if (key === (provider.source || "")) return
         watchFrom.startWith(media, [key])
+    }
+
+    // Where it plays from, in two words: the source and the quality.
+    readonly property var stream: streams.find(s => isCurrent(s)) || null
+    readonly property string placeName: offline ? qsTr("Downloaded") : choosing ? qsTr("Choose a quality")
+        : provider.sourceLabel || (finding ? qsTr("Looking…") : qsTr("Watch from"))
+    readonly property string placeDetail: {
+        if (!nativeStream || choosing) return ""
+        const tall = VideoPrefs.heightOf(stream && stream.video ? stream.video.title : "") || VideoPrefs.heightOf(currentVideo.title || currentVideo.quality || "")
+        return tall ? tall + "p" : stream && !offline ? serverName(stream) : ""
+    }
+    readonly property bool canChoosePlace: !offline && !casting && (sourceChips.length > 0 || streams.length > 1)
+    // A server and its video, apart: "Server A", "1080p".
+    function serverName(s) { return s.type === "hoster" || !s.hoster ? s.quality : s.hoster }
+    function serverDetail(s) {
+        if (failedIds[s.id]) return qsTr("Not working")
+        if (s.type === "hoster" || !s.hoster || !s.video) return ""
+        const said = String(s.video.title || "")
+        return said.startsWith(s.hoster) ? said.slice(s.hoster.length).replace(/^[\s·:|–—-]+/, "") : said
     }
 
     // What the source marked, else the video's own chapters, else AniSkip's.
@@ -307,7 +390,14 @@ Rectangle {
     readonly property string episodeName: String(episode.title || "").split(/\s+[·|\-–—:]\s+/)
         .filter(part => !/^(s(eason)?\s*\d+\s*)?(e|ep|episode)?\.?\s*\d+$/i.test(part.trim()) && !/^s(eason)?\s*\d+$/i.test(part.trim()))
         .join(" · ").trim()
-    readonly property string episodeLine: film ? "" : qsTr("Episode ") + (episode.episode ?? episode.number ?? "")
+    // "5", or "S2 E5" in a show with several seasons in its list.
+    readonly property bool bySeason: episodes.some(e => (e.season ?? "") !== (episodes[0].season ?? ""))
+    function numberOf(ep) {
+        const n = String(Router.episodeNumber(ep))
+        return bySeason && Number(ep.season) > 0 ? "S" + ep.season + " E" + n : n
+    }
+    readonly property string episodeTag: film ? "" : (numberOf(episode).startsWith("S") ? "" : qsTr("Episode ")) + numberOf(episode)
+    readonly property string episodeLine: film ? "" : episodeTag
         + (episodeName ? " · " + episodeName : "")
         + (offline ? qsTr(" · Downloaded") : "") + (App.settings.incognito === true ? qsTr(" · Incognito") : "")
 
@@ -339,11 +429,11 @@ Rectangle {
             position < duration * 0.75 || duration - position > 150 || Date.now() < nextCheckAt) return
         nextCheckAt = Date.now() + 15000
         if (!Downloads.canPreload()) return
-        const next = episodes[index + 1]
+        const next = episodes[nextAt]
         if (!next.key || Downloads.localVideo(series.id || "", next.key).url) return
-        aheadKey = episodeKey(index + 1)
+        aheadKey = episodeKey(nextAt)
         aheadAt = Date.now()
-        aheadTask = requestVideos(index + 1)
+        aheadTask = requestVideos(nextAt)
     }
 
     property bool refreshedStream: false
@@ -409,12 +499,13 @@ Rectangle {
         }
         if (publishAnimeActivity)
             Presence.show("anime", series.title || "", episodeLine)
-        if (phone && !landscape) phoneList.positionViewAtIndex(i, ListView.Contain)
     }
 
     // The screen stays on while the episode plays: SCANCORE's player says
     // so, a web player while its ticks keep coming and it is not paused.
     property bool webPlaying: false
+    // (SCANCORE's own player says so itself.)
+    onWebPlayingChanged: if (webPlaying && !nativeStream && !AudioPlayer.device) AudioPlayer.pause()
     readonly property bool keepScreenOn: !casting && (Qt.application.state === Qt.ApplicationActive || floating)
         && (player.item && player.item.playing !== undefined ? player.item.playing : webPlaying)
     onKeepScreenOnChanged: App.keepAwake("watch", keepScreenOn)
@@ -430,11 +521,11 @@ Rectangle {
         }
         load(index)
         if (holdShellLayout) Qt.callLater(syncAndroidWindow)
-        else if (phone && landscape) Window.window.showFullScreen()
+        else if (immersed) Window.window.showFullScreen()
         wake()
         if (publishAnimeActivity)
             Activity.setMedia("anime", watch.series.id || "")
-        Party.watching = media.anilistId || 0
+        Party.watching = knownId
     }
     // However the player is closed (Back, Esc, the arrow), leave full screen.
     Component.onDestruction: {
@@ -450,11 +541,11 @@ Rectangle {
         App.keepAwake("watch", false)
         Activity.setMedia("")
         Presence.clear()
-        if (Party.watching === (media.anilistId || 0)) Party.watching = 0
+        if (Party.watching === knownId) Party.watching = 0
         saveProgress(true)
         stopPlayerEvent()
         endScrobble()
-        if (castDevice) Cast.stop()
+        if (castDevice && !Cast.music) Cast.stop()
         if (phone && fullScreen) Window.window.showNormal()
         if (phone) App.setOrientation("")
         // The brightness a swipe set was the player's only.
@@ -465,9 +556,13 @@ Rectangle {
     // full screen buttons (which turn it, even with auto-rotate off).
     onLandscapeChanged: {
         if (floatsWhenLeft) Qt.callLater(tellFloating, false)
+        // Held upright again, a wide video leaves full screen, a tall one stays.
+        if (landscape) tallFull = tallPicture
+    }
+    onImmersedChanged: {
         if (!phone || floating) return
         if (holdShellLayout) Qt.callLater(syncAndroidWindow)
-        else if (landscape) Window.window.showFullScreen()
+        else if (immersed) Window.window.showFullScreen()
         else Window.window.showNormal()
     }
 
@@ -476,9 +571,9 @@ Rectangle {
     function syncAndroidWindow() {
         const win = watch.Window.window
         if (!win || width <= 0 || height <= 0 || floating || StackView.view?.currentItem !== watch) return
-        if (landscape === fullScreen) return
-        console.info("Player layout", width, height, landscape ? "fullscreen" : "normal")
-        if (landscape) win.showFullScreen()
+        if (immersed === fullScreen) return
+        console.info("Player layout", width, height, immersed ? "fullscreen" : "normal")
+        if (immersed) win.showFullScreen()
         else win.showNormal()
     }
 
@@ -489,8 +584,7 @@ Rectangle {
         if (stream.type === "hoster") return loadHoster(stream)
         if (stream.type === "video") {
             // A new server goes on from where this one was.
-            const played = progressReady && position > 5
-        if (played) resumeAt = position
+            if (progressReady && position > 5) resumeAt = position
             return playVideo(stream)
         }
         currentUrl = stream.url
@@ -659,7 +753,8 @@ Rectangle {
     // The video would not play: the next one does, if there is one. After
     // the extension host restarted, the episode's videos are asked again.
     function videoFailed(message, status) {
-        if (progressReady && position > 5) resumeAt = position
+        const played = progressReady && position > 5
+        if (played) resumeAt = position
         resetSamples()
         // A handle can expire after a host restart, or a signed URL during
         // playback. Refresh at most once per episode before trying alternatives.
@@ -686,7 +781,11 @@ Rectangle {
 
     // This episode for watching offline: the video playing now (the source
     // is asked again if its address has expired by then).
-    readonly property var downloadJob: { App.dependOn(Downloads.revision); return (Downloads.states(series.id || "")[episode.key] || null) }
+    readonly property var downloads: { App.dependOn(Downloads.revision); return series.id ? Downloads.states(series.id) : ({}) }
+    readonly property var downloadJob: downloads[episode.key] || null
+    readonly property bool canDownload: nativeStream && !offline && !!provider.source && Anime.nativePlayerAvailable
+    // An episode marked by hand, in the lists here.
+    function mark(ep, on) { Library.markUnits(series, [ep], on) }
     function downloadEpisode() {
         Downloads.enqueue(series, [{ key: episode.key, title: episode.title, url: episode.url || "",
             download: Object.assign({ source: provider.source, video: currentVideo },
@@ -716,19 +815,20 @@ Rectangle {
     // Watch parties (Party): the host's player goes out on every tick and
     // its changes; someone playing along follows it (episode, position, and
     // with SCANCORE's player, play and pause).
-    readonly property var partyAnime: ({ anilistId: media.anilistId || 0, title: series.title || media.title || "",
-                                         cover: series.cover || media.cover || "", episode: Number(episode.number) || 1 })
+    readonly property var partyAnime: ({ anilistId: knownId, title: (media.match || {}).title || series.title || media.title || "",
+                                         cover: series.cover || media.cover || "", episode: knownNumber || 1 })
     readonly property bool playingNow: casting ? Cast.state === "playing" : nativeStream ? !!player.item && player.item.playing === true : webPlaying
-    readonly property bool following: Party.active && !Party.hosting && !!Party.state.anime && Party.state.anime.anilistId === (media.anilistId || 0)
+    readonly property bool following: Party.active && !Party.hosting && !!Party.state.anime && knownId > 0 && Party.state.anime.anilistId === knownId
     function reportParty() {
-        if (Party.hosting && media.anilistId)
-            Party.report(partyAnime, Number(episode.number) || 0, playingNow, position)
+        if (Party.hosting && knownId)
+            Party.report(partyAnime, knownNumber, playingNow, position)
     }
     onPlayingNowChanged: reportParty()
     function followParty() {
         if (!following) return
         const s = Party.state
-        const i = episodes.findIndex(e => Number(e.number) === Number(s.episode))
+        const i = episodes.findIndex(e => media.anilistId ? Number(e.number) === Number(s.episode)
+            : (e.anilistId || knownId) === knownId && Number(e.entryNumber ?? e.number) === Number(s.episode))
         if (i >= 0 && i !== index) {
             load(i)
             return
@@ -757,7 +857,7 @@ Rectangle {
                     if (Live.handoff(d.id, series.id || "")) Router.toast(qsTr("Sent to %1").arg(d.name), "success")
                     else Router.toast(qsTr("Nothing to send yet: read or watch a little first."), "info")
                 } })
-        if (nativeStream && !offline && !!provider.source && Anime.nativePlayerAvailable)
+        if (canDownload)
             items.push({ text: downloadJob ? qsTr("Downloading…") : qsTr("Download this episode"), icon: "download",
                          enabled: !downloadJob && currentUrl.length > 0, run: downloadEpisode })
         if (nativeStream && (currentUrl.length > 0 || casting))
@@ -772,27 +872,46 @@ Rectangle {
         else if (!App.mobile && nativeStream && player.item?.togglePictureInPicture)
             items.push({ text: player.item.pictureInPicture ? qsTr("Return video to player") : qsTr("Picture in picture"),
                          icon: "minimize", run: () => player.item.togglePictureInPicture() })
-        if (media.anilistId)
+        if (talks)
             items.push({ text: Party.active ? qsTr("Watch party (%1)").arg(Party.code) : qsTr("Watch together"), icon: "users", run: () => partyPanel.open() })
-        if (media.anilistId)
-            items.push({ text: qsTr("Comments"), icon: "message-circle", run: () => comments.open() })
+        if (talks)
+            items.push({ text: qsTr("Comments"), icon: "message-circle", run: () => openComments() })
         return items
     }
     ActionMenu { id: moreMenu }
-    // Server names differ at their end (Sub or Dub, 720p): room for them.
-    ActionMenu { id: serverMenu; implicitWidth: 400 }
 
     // Casting: the TV plays (through Cast) and this page follows it, saving
     // progress; another episode goes to the same TV.
     property string castDevice: ""
-    readonly property bool casting: castDevice !== "" && Cast.active
+    readonly property bool casting: castDevice !== "" && Cast.active && !Cast.music
     function castTo(device) {
+        // A song playing here would go on beside it.
+        if (!AudioPlayer.device) AudioPlayer.pause()
         castDevice = device.id
         castCurrent()
     }
     function pressCast() { if (casting) stopCasting(); else castPicker.open() }
     function openParty() { partyPanel.open() }
-    function openComments() { comments.open() }
+    // There is something to say of what is known beyond its source.
+    readonly property bool talks: knownId > 0
+    // Under the video, beside it, or over it where there is no such room.
+    readonly property bool wide: !phone && !App.tv && width >= 900
+    function openComments() {
+        if (upright && phoneList.item) return phoneList.item.openTab("talk", true)
+        if (!wide) return comments.open()
+        beside("talk")
+    }
+    function openEpisodes() {
+        if (upright) return
+        if (!wide) return openPanel("episodes")
+        beside("episodes")
+    }
+    // The list beside the video on this tab, or away when it shows it.
+    function beside(tab) {
+        const there = sideShown, same = there && !!sideList.item && (sideList.item.shown === "talk") === (tab === "talk")
+        showSide(!same)
+        if (!same) Qt.callLater(() => { if (sideList.item) sideList.item.openTab(tab, there) })
+    }
     function castCurrent() {
         if (!castDevice || !currentUrl) return
         Cast.play(castDevice, Object.assign({}, currentVideo, { url: currentUrl,
@@ -822,12 +941,14 @@ Rectangle {
             watch.saveProgress(false)
         }
         function onStateChanged() {
+            // Songs play there now: the episode is back here, waiting.
+            if (watch.castDevice && Cast.music) { Router.holdPlayback = true; watch.castDevice = ""; return }
             if (watch.castDevice && Cast.state === "error" && Cast.error)
                 Router.toast(Cast.error, "error")
             if (!watch.casting || Cast.state !== "ended") return
             watch.position = watch.duration
             watch.saveProgress(true)
-            if (watch.hasNext && App.settings.autoNext !== false) watch.load(watch.index + 1)
+            if (App.settings.autoNext !== false) watch.goNext()
         }
     }
     CastPicker { id: castPicker; onPicked: (device) => watch.castTo(device) }
@@ -939,6 +1060,13 @@ Rectangle {
         else Library.keepPlace(series, what, at, percent)
     }
 
+    function askSkips() {
+        if (skipTask || duration <= 0) return
+        if (knownId && (media.anilistId || !showIds.imdb))
+            skipTask = Anime.skipTimes(knownId, film ? 1 : knownNumber, Math.round(duration))
+        else if (showIds.imdb)
+            skipTask = Anime.showSkipTimes(showIds.imdb, film ? 0 : Number(episode.season) || showSeason, Number(Router.episodeNumber(episode)) || 1)
+    }
     function onPlayerTime(seconds, total, status) {
         // Web players say how they are doing with every tick.
         webPlaying = status !== "Paused" && status !== "Ended"
@@ -947,10 +1075,7 @@ Rectangle {
         if (total > 0 && duration === 0) {
             if (following) Qt.callLater(followParty)
             duration = total
-            if (media.anilistId)
-                skipTask = Anime.skipTimes(media.anilistId, episode.number, Math.round(total))
-            else if (showIds.imdb)
-                skipTask = Anime.showSkipTimes(showIds.imdb, film ? 0 : showSeason, Number(episode.number) || 1)
+            askSkips()
             // SCANCORE's player starts there by itself; web players are told.
             if (resumeAt > 5 && resumeAt < total - 30 && (nativeStream || seconds < resumeAt - 5)) {
                 if (!nativeStream) player.seek(resumeAt)
@@ -971,6 +1096,8 @@ Rectangle {
                 consumed = Object.assign({}, consumed, { [activeSkip.id]: true })
             return
         }
+        // Gone back from its end: it ends again later.
+        if (ended && status === "Playing" && total > 0 && seconds < total - 5 && !nextCountdown.running && !askContinue) ended = false
         if (status === "Playing") prepareNext()
         if (seconds > 30 && !carrySaved) saveCarry()
         saveProgress(false)
@@ -1006,11 +1133,33 @@ Rectangle {
     }
 
     function toggleFullScreen() {
-        if (holdShellLayout) console.info("Player rotation requested", landscape ? "portrait" : "landscape")
-        if (phone) App.setOrientation(landscape ? "portrait" : "landscape")
-        else if (fullScreen) Window.window.showNormal()
-        else Window.window.showFullScreen()
+        if (!phone) {
+            if (fullScreen) Window.window.showNormal()
+            else Window.window.showFullScreen()
+        } else if (immersed) {
+            tallFull = false
+            if (landscape) turnTo("portrait")
+        } else if (tallPicture) {
+            tallFull = true
+        } else {
+            turnTo("landscape")
+        }
     }
+    function turnTo(way) {
+        if (holdShellLayout) console.info("Player rotation requested", way)
+        const wide = way === "landscape"
+        turned.stop()
+        if (!App.setOrientation(way)) tallFull = tallFull || wide
+        else if (wide) turned.restart()
+    }
+    // The other way up, full screen all along.
+    function turnScreen() {
+        if (landscape) tallFull = true
+        turnTo(landscape ? "portrait" : "landscape")
+    }
+    // Some screens stay as they are held (large ones, from Android 16): full
+    // screen that way, then.
+    Timer { id: turned; interval: 900; onTriggered: if (!watch.immersed) watch.tallFull = true }
 
     // The sleep timer: pauses after so many minutes, or (-1) stops at the
     // end of the episode.
@@ -1068,7 +1217,7 @@ Rectangle {
         if (tvNote && tvNoteFace.item && tvNoteFace.item.back()) return true
         // The site's own menu (quality, subtitles) in the web player.
         if (systemView && App.closeWebPlayerMenu()) return true
-        if (phone && landscape && !App.tv) {
+        if (immersed && !App.tv) {
             toggleFullScreen()
             return true
         }
@@ -1099,9 +1248,9 @@ Rectangle {
 
     // The settings panel: the player's own settings, the server and the
     // episodes, then the page's actions.
-    function openPanel(section) {
+    function openPanel(section, from) {
         fillPanel()
-        panel.open(section)
+        panel.open(section, from)
         wake()
     }
     // What the panel lists; again while it is open when the episode or its
@@ -1117,15 +1266,19 @@ Rectangle {
                     if (!App.settings.incognito) Library.setSeriesSetting(series.id, "introJump", n)
                 } })) })
         }
-        if (sourceChips.length > 1)
-            sections.push({ key: "source", icon: "globe", label: qsTr("Source"), value: (sourceChips.find(c => c.key === (provider.source || "")) || { label: "" }).label,
-                            choices: sourceChips.map(c => ({ label: c.label, selected: c.key === (provider.source || ""), pick: () => pickSource(c.key) })) })
+        const from = []
+        if (sourceChips.length > 0)
+            from.push({ label: qsTr("Source"), choices: sourceChips.filter(c => c.key !== "more").map(c => {
+                const on = c.key === (provider.source || "")
+                return { label: c.label, detail: on ? qsTr("Playing") : "", selected: on, pick: () => pickSource(c.key) }
+            }).concat([{ label: qsTr("All sources"), detail: String(Anime.sources().filter(s => s.enabled).length), pick: () => watchFrom.start(media, false) }]) })
         if (streams.length > 1)
-            sections.push({ key: "server", icon: "server", label: qsTr("Server"), value: (streams.find(s => isCurrent(s)) || { quality: "" }).quality, stay: false,
-                            choices: streams.map(s => ({ label: s.quality, selected: isCurrent(s), pick: () => pickServer(s) })) })
+            from.push({ label: qsTr("Server"), choices: streams.map(s => ({ label: serverName(s), detail: serverDetail(s), selected: isCurrent(s), pick: () => pickServer(s) })) })
+        if (from.length > 0 && !offline)
+            sections.push({ key: "from", icon: "server", label: qsTr("Playing from"), value: [placeName, placeDetail].filter(Boolean).join(" · "), groups: from, choices: [] })
         if (episodes.length > 1)
-            sections.push({ key: "episodes", icon: "list", label: qsTr("Episodes"), value: qsTr("Episode ") + (episode.number || ""),
-                            choices: episodes.map((e, i) => ({ label: qsTr("Episode ") + e.number, detail: e.title && !String(e.title).startsWith("Episode") ? e.title : "",
+            sections.push({ key: "episodes", icon: "list", label: qsTr("Episodes"), value: qsTr("Episode ") + numberOf(episode),
+                            choices: episodes.map((e, i) => ({ label: qsTr("Episode ") + numberOf(e), detail: [Router.episodeName(e), e.filler ? qsTr("Filler") : ""].filter(Boolean).join(" · "),
                                                                selected: i === index, pick: () => load(i) })) })
         if (nativeStream && !casting && duration > 0) {
             const left = Math.max(1, Math.ceil((sleepAt - Date.now()) / 60000))
@@ -1135,9 +1288,6 @@ Rectangle {
                                 label: n < 0 ? qsTr("End of the episode") : n ? qsTr("%1 minutes").arg(n) : qsTr("Off"), selected: n === sleepMinutes, pick: () => setSleep(n) })) })
         }
         const actions = []
-        const upright = phone && !landscape
-        if (canPick && (hasSources || nativeStream) && !(whole && upright))
-            actions.push({ icon: "server", label: qsTr("Watch from…"), run: () => watchFrom.start(media, false) })
         if (sections.some(s => s.key === "intro")) {
             const jump = manualIntro || Number(Library.seriesSettings(series.id).introJump) || 90
             if (position + jump < duration)
@@ -1148,7 +1298,7 @@ Rectangle {
         if (canLock && upright)
             actions.push({ icon: "lock", label: qsTr("Lock controls"), run: () => controlsLocked = true })
         // (What the controls show already is not said twice.)
-        const shown = !whole ? [] : upright ? ["cast", "download", "message-circle"] : phone ? ["cast", "message-circle"] : ["cast", "download", "users", "message-circle", "minimize"]
+        const shown = upright ? ["cast", "download", "users", "message-circle"] : !whole ? [] : phone ? ["cast", "message-circle"] : ["cast", "download", "users", "message-circle", "minimize"]
         if (whole && Router.windows && !(Window.window && Window.window.isPageWindow === true))
             actions.push({ icon: "columns-2", label: qsTr("Open in a new window"), run: () => {
                 saveProgress(true)
@@ -1184,7 +1334,7 @@ Rectangle {
         movedOn = true
         saveProgress(true)
         movedOn = false
-        load(index + 1)
+        goNext()
     }
 
     // The embedded browser takes keyboard focus once the video is clicked and
@@ -1194,7 +1344,7 @@ Rectangle {
         autoPlays = 0
         if (press.key === "Escape") leave()
         else if (Keymap.matchesWeb("player.next", press)) nextEpisode()
-        else if (Keymap.matchesWeb("player.prev", press) && hasPrev) load(index - 1)
+        else if (Keymap.matchesWeb("player.prev", press) && hasPrev) load(prevAt)
     }
     function keyHint(action) {
         const keys = Keymap.labels(action)
@@ -1265,8 +1415,8 @@ Rectangle {
     // The keys come from Settings → Keyboard (see Keymap).
     Shortcut { sequence: "Esc"; enabled: !watch.phone && !watch.tvOwn; onActivated: watch.remoteOnControl ? watch.remoteToVideo() : watch.leave() }
     Shortcut { sequences: Keymap.sequences("player.fullscreen"); enabled: !watch.phone; onActivated: watch.toggleFullScreen() }
-    Shortcut { sequences: Keymap.sequences("player.next"); enabled: !watch.phone && watch.hasNext; onActivated: watch.load(watch.index + 1) }
-    Shortcut { sequences: Keymap.sequences("player.prev"); enabled: !watch.phone && watch.hasPrev; onActivated: watch.load(watch.index - 1) }
+    Shortcut { sequences: Keymap.sequences("player.next"); enabled: !watch.phone && watch.hasNext; onActivated: watch.goNext() }
+    Shortcut { sequences: Keymap.sequences("player.prev"); enabled: !watch.phone && watch.hasPrev; onActivated: watch.load(watch.prevAt) }
 
     // Any mouse movement, including over the video, brings the chrome back.
     PointerMotion {
@@ -1278,7 +1428,7 @@ Rectangle {
         onTriggered: {
             const at = player.item
             if (bar.item?.hovered || sideHover.hovered || topBar.item?.hovered || at?.hovered || panel.opened
-                    || (watch.whole && at?.player?.paused && at.player.loaded) || watch.nextOffered) restart()
+                    || (watch.whole && (at?.player?.paused || at?.player?.ended) && at.player.loaded) || watch.nextOffered) restart()
             else watch.idle = true
         }
     }
@@ -1304,10 +1454,13 @@ Rectangle {
         x: -cutoutLeft
         // The small window has nothing else in it.
         z: watch.floating ? 100 : 0
-        y: watch.controlsLocked || watch.floating ? 0 : watch.phone ? (watch.landscape ? (strip.visible ? strip.height : 0) : watch.whole ? 0 : bar.height)
+        y: watch.controlsLocked || watch.floating ? 0 : watch.upright ? bar.height : watch.phone ? (strip.visible ? strip.height : 0)
          : watch.docked ? (watch.chromeShown ? bar.height : edge.visible ? edge.height : 0) : 0
-        width: watch.docked ? watch.width - side.width : watch.width + cutoutLeft + cutoutRight
-        height: watch.phone && !watch.landscape && !watch.controlsLocked ? Math.round(Math.min(watch.width * 9 / 16, watch.height * 0.45))
+        width: watch.phone ? watch.width + cutoutLeft + cutoutRight : watch.width - side.width
+        // A tall picture gets more of the height.
+        property real tallness: watch.tallPicture ? 1 : 0
+        Behavior on tallness { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+        height: watch.upright && !watch.controlsLocked ? Math.round(Math.min(watch.width * 9 / 16, watch.height * 0.45) * (1 - tallness) + watch.height * 0.56 * tallness)
               : watch.height - y
 
         Loader {
@@ -1346,11 +1499,12 @@ Rectangle {
                 item.hasNext = Qt.binding(() => watch.hasNext)
                 item.panelOpen = Qt.binding(() => panel.opened)
                 item.fullScreen = Qt.binding(() => watch.immersed || watch.fullScreen)
+                item.turns = Qt.binding(() => watch.immersed && !App.tv)
                 item.bare = Qt.binding(() => watch.floating)
                 item.unitKey = Qt.binding(() => (watch.series.id || "") + "|" + (watch.episode.key || ""))
                 item.segments = Qt.binding(() => watch.skips)
                 // What of the page lies over the picture's top.
-                item.topLift = Qt.binding(() => !watch.chromeShown || watch.tvOwn || watch.controlsLocked ? 0
+                item.topLift = Qt.binding(() => !watch.chromeShown || watch.tvOwn || watch.controlsLocked || watch.upright ? 0
                     : topBar.height)
             }
             function seek(seconds) { if (item) item.seek(seconds) }
@@ -1366,11 +1520,12 @@ Rectangle {
                 function onUnsupported() { watch.unsupported = true }
                 function onFailed(message) { watch.videoFailed(message, 0) }
                 function onFullScreenRequested() { watch.toggleFullScreen() }
+                function onTurnRequested() { watch.turnScreen() }
                 function onAlternativePicked(id) { watch.pickServer(watch.streams.find(s => s.id === id)) }
                 function onStirred() { watch.autoPlays = 0; if (!watch.idle) watch.wake() }
                 function onSettingsRequested() { watch.openPanel() }
-                function onPanelRequested(section) { watch.openPanel(section) }
-                function onPreviousRequested() { if (watch.hasPrev) watch.load(watch.index - 1) }
+                function onPanelRequested(section) { if (section === "episodes") watch.openEpisodes(); else watch.openPanel(section) }
+                function onPreviousRequested() { if (watch.hasPrev) watch.load(watch.prevAt) }
                 function onNextRequested() { watch.nextEpisode() }
                 function onTapped() { watch.toggleChrome() }
                 function onLockRequested() { if (watch.canLock) watch.controlsLocked = true }
@@ -1384,7 +1539,7 @@ Rectangle {
             title: watch.film ? (watch.series.title || "") : watch.episodeLine
             hasNext: watch.hasNext
             onStopRequested: watch.stopCasting()
-            onNextRequested: watch.load(watch.index + 1)
+            onNextRequested: watch.goNext()
         }
 
         // This build's browser cannot play the video: say so, and offer the
@@ -1505,6 +1660,7 @@ Rectangle {
                 anchors.centerIn: parent
                 of: App.tv ? null : VideoPrefs.logoOf(watch.media.anilistId || watch.media.extra ? watch.media : watch.series)
                 here: watch.settingUp && watch.visible
+                alone: true
                 mostWidth: stage.width * 0.62
                 mostHeight: stage.height * 0.4
                 area: Math.min(90000, stage.width * stage.height * 0.085)
@@ -1537,427 +1693,201 @@ Rectangle {
                 remaining -= 0.1
                 if (remaining <= 0) {
                     stop()
-                    if (watch.hasNext) { watch.autoPlays++; watch.load(watch.index + 1) }
+                    if (watch.hasNext) { watch.autoPlays++; watch.goNext() }
                 }
             }
         }
     }
 
     // ---------------------------------------------------------------- top bar
-    // Desktop: floats over the video and fades with the rest of the chrome.
-    // Phone portrait: a plain header above the player. Hidden in landscape.
-    // (SCANCORE's own player has PlayerTop.)
+    // On a phone held upright a plain row over the video. On a computer it is
+    // there until something plays; then the player has its own (PlayerTop).
     Loader {
         id: bar
-        active: !watch.whole
+        active: watch.upright || !watch.whole
         width: parent.width
-        height: watch.phone ? 52 : watch.docked ? 64 : 72
-        visible: !watch.whole && !watch.controlsLocked && !watch.tvOwn && (watch.phone ? !watch.landscape : watch.docked ? watch.chromeShown : opacity > 0.01)
+        height: watch.phone ? 48 : 64
+        visible: active && !watch.controlsLocked && !watch.floating && !watch.tvOwn && (watch.phone ? watch.upright : watch.docked ? watch.chromeShown : opacity > 0.01)
         opacity: watch.phone || watch.docked || watch.chromeShown ? 1 : 0
         // Fading or just back: looks, takes no clicks (see chromeSettled).
         enabled: watch.phone || watch.docked || watch.chromeSettled
         Behavior on opacity { enabled: !watch.phone && !watch.docked; NumberAnimation { duration: Motion.slow } }
-        sourceComponent: Rectangle {
-        readonly property bool hovered: barHover.hovered
-        color: watch.phone || watch.docked ? "#0b0b0c" : "transparent"
-        gradient: watch.phone || watch.docked ? null : barShade
-        Gradient {
-            id: barShade
-            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.85) }
-            GradientStop { position: 1.0; color: "transparent" }
-        }
-        HoverHandler { id: barHover }
-
-        IconButton {
-            id: backButton
-            x: 12
-            anchors.verticalCenter: parent.verticalCenter
-            iconName: "arrow-left"
-            iconColor: "white"
-            tip: qsTr("Close player (Esc)")
-            onClicked: watch.exit()
-        }
-        Column {
-            anchors.left: backButton.right
-            anchors.leftMargin: 10
-            anchors.right: watch.phone ? parent.right : barActions.left
-            anchors.rightMargin: watch.phone ? 16 : 12
-            anchors.verticalCenter: parent.verticalCenter
-            Text {
-                width: parent.width
-                text: watch.media.title || ""
-                color: "white"
-                font.family: Theme.fontSans
-                font.pixelSize: Theme.textMd
-                font.weight: Font.DemiBold
-                elide: Text.ElideRight
-            }
-            Text {
-                width: parent.width
-                visible: !watch.phone
-                text: watch.episodeLine + (watch.provider.sourceLabel ? "  ·  " + watch.provider.sourceLabel : "")
-                color: "#a1a1aa"
-                font.family: Theme.fontSans
-                font.pixelSize: Theme.textSm
-                elide: Text.ElideRight
-            }
-        }
-        // Docked: skip and up-next live here, as nothing can float over the video.
-        Row {
-            id: barActions
-            anchors.right: controls.left
-            anchors.rightMargin: visible ? 12 : 0
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 6
-            visible: watch.systemView && !watch.phone && (skipNow.visible || nextNow.visible)
-            ScButton {
-                id: skipNow
-                visible: watch.showSkip
-                compact: true
-                variant: "primary"
-                iconName: "skip-forward"
-                text: watch.skipLabel
-                onClicked: watch.pressSkip()
-            }
-            ScButton {
-                id: nextNow
-                visible: watch.nextOffered
-                compact: true
-                variant: "primary"
-                text: watch.nextLabel
-                onClicked: watch.nextEpisode()
-            }
-            ScButton {
-                visible: watch.nextOffered
-                compact: true
-                text: qsTr("Cancel")
-                onClicked: watch.cancelNext()
-            }
-        }
-        Row {
-            id: controls
-            anchors.right: parent.right
-            anchors.rightMargin: 12
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 6
-            visible: !watch.phone
-            // The sources and servers as chips while they fit beside the
-            // title (at least 200 px of it) and the buttons; else one chip
-            // with the server in use that lists them all.
-            readonly property bool chipsFit: inlineChips.implicitWidth <= bar.width - backButton.x - backButton.width - 10 - 200
-                                             - (barActions.visible ? barActions.width + 12 : 0) - 12 - playerButtons.width - 14
-            readonly property bool anyChips: watch.sourceChips.length > 0 || watch.streams.length > 0
-            Row {
-                id: inlineChips
-                visible: controls.chipsFit && controls.anyChips
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 6
-                Repeater {
-                    model: watch.sourceChips
-                    Chip {
-                        required property var modelData
-                        text: modelData.label
-                        iconName: modelData.key === "more" ? "" : "server"
-                        selected: modelData.key === (watch.provider.source || "")
-                        onClicked: watch.pickSource(modelData.key)
-                    }
+        sourceComponent: watch.phone ? phoneBar : deskBar
+        Component {
+            id: phoneBar
+            Rectangle {
+                readonly property bool hovered: false
+                color: "black"
+                PlayerButton {
+                    x: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    diameter: 44
+                    iconSize: 24
+                    iconName: "arrow-left"
+                    tip: qsTr("Close player")
+                    onClicked: watch.exit()
                 }
-                Rectangle { visible: watch.sourceChips.length > 0 && watch.streams.length > 0; width: 1; height: 20; color: "#3f3f46"; anchors.verticalCenter: parent.verticalCenter }
-                Repeater {
-                    model: watch.streams
-                    Chip {
-                        required property var modelData
-                        text: modelData.quality
-                        selected: watch.isCurrent(modelData)
-                        onClicked: watch.pickServer(modelData)
-                    }
+                Text {
+                    x: 52
+                    width: (castButton.visible ? castButton.x - 4 : parent.width - 16) - x
+                    anchors.verticalCenter: parent.verticalCenter
+                    // (A film's own name stands under it.)
+                    text: watch.film ? "" : watch.media.title || watch.series.title || ""
+                    textFormat: Text.PlainText
+                    color: PlayerLook.text
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textMd
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
                 }
-            }
-            Chip {
-                id: serverPick
-                visible: !controls.chipsFit && controls.anyChips
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(implicitWidth, 320)
-                iconName: "server"
-                trailingIcon: "chevron-down"
-                text: (watch.streams.find(s => watch.isCurrent(s)) || { quality: "" }).quality
-                      || (watch.sourceChips.find(c => c.key === (watch.provider.source || "")) || { label: qsTr("Server") }).label
-                onClicked: {
-                    const list = watch.sourceChips.map(c => ({ text: c.label, icon: c.key === "more" ? "" : "server",
-                                                               checked: c.key === (watch.provider.source || ""), run: () => watch.pickSource(c.key) }))
-                    if (list.length > 0 && watch.streams.length > 0) list.push(null)
-                    for (const s of watch.streams)
-                        list.push({ text: s.quality, checked: watch.isCurrent(s), run: () => watch.pickServer(s) })
-                    serverMenu.openAt(serverPick, 0, height + 6, list)
-                }
-            }
-            Item { width: 8; height: 1 }
-            Row {
-                id: playerButtons
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 6
-                IconButton { iconName: "skip-back"; iconColor: "white"; enabled: watch.hasPrev; tip: qsTr("Previous episode") + watch.keyHint("player.prev"); onClicked: watch.load(watch.index - 1) }
-                IconButton { iconName: "skip-forward"; iconColor: "white"; enabled: watch.hasNext; tip: qsTr("Next episode") + watch.keyHint("player.next"); onClicked: watch.load(watch.index + 1) }
-                IconButton { visible: !watch.film; iconName: "list"; iconColor: "white"; active: watch.sideOpen; tip: qsTr("Episodes"); onClicked: watch.sideOpen = !watch.sideOpen }
-                IconButton {
-                    visible: watch.canPick && (watch.hasSources || watch.nativeStream)
-                    iconName: "server"
-                    iconColor: "white"
-                    tip: qsTr("Watch from")
-                    onClicked: watchFrom.start(watch.media, false)
-                }
-                // On in a window of its own (a second screen).
-                IconButton {
-                    visible: !App.mobile && watch.nativeStream && !!player.item?.togglePictureInPicture
-                    iconName: "minimize"
-                    iconColor: "white"
-                    tip: player.item?.pictureInPicture ? qsTr("Return video to player") : qsTr("Picture in picture")
-                    onClicked: player.item.togglePictureInPicture()
-                }
-                IconButton {
-                    visible: Router.windows && !(Window.window && Window.window.isPageWindow === true)
-                    iconName: "columns-2"
-                    iconColor: "white"
-                    tip: qsTr("Open in a new window")
-                    onClicked: {
-                        watch.saveProgress(true)
-                        Router.openWindow("pages/WatchPage.qml", { media: watch.media, episodes: watch.episodes, index: watch.index })
-                        Router.leave(watch)
-                    }
-                }
-                IconButton {
-                    visible: !!watch.media.anilistId
-                    iconName: "users"
-                    iconColor: Party.active ? Theme.accent : "white"
-                    tip: Party.active ? qsTr("Watch party (%1)").arg(Party.code) : qsTr("Watch together")
-                    onClicked: partyPanel.open()
-                    Rectangle {
-                        visible: Party.unread > 0
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.margins: 4
-                        width: 8
-                        height: 8
-                        radius: 4
-                        color: Theme.accent
-                    }
-                }
-                IconButton { visible: !!watch.media.anilistId; iconName: "message-circle"; iconColor: "white"; tip: qsTr("Comments"); onClicked: comments.open() }
-                ContinueOn { seriesId: watch.series.id || ""; iconColor: "white"; save: () => watch.saveProgress(true) }
-                IconButton {
-                    visible: watch.nativeStream && !watch.offline && !!watch.provider.source && Anime.nativePlayerAvailable
-                    iconName: !watch.downloadJob ? "download" : watch.downloadJob.status === "done" ? "check" : "loader-circle"
-                    iconColor: "white"
-                    enabled: !watch.downloadJob && watch.currentUrl.length > 0
-                    tip: watch.downloadJob ? qsTr("Downloading…") : qsTr("Download this episode")
-                    onClicked: watch.downloadEpisode()
-                }
-                IconButton {
+                PlayerButton {
+                    id: castButton
                     visible: watch.nativeStream && (watch.currentUrl.length > 0 || watch.casting)
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    diameter: 44
+                    iconSize: 20
                     iconName: "cast"
-                    iconColor: watch.casting ? Theme.accent : "white"
+                    iconColor: watch.casting ? PlayerLook.accent : PlayerLook.text
+                    active: watch.casting
                     tip: watch.casting ? qsTr("Stop casting") : qsTr("Cast to a TV")
-                    onClicked: watch.casting ? watch.stopCasting() : castPicker.open()
-                }
-                IconButton {
-                    id: outsideButton
-                    visible: watch.canOpenOutside
-                    iconName: "external-link"
-                    iconColor: "white"
-                    tip: qsTr("Open in another player")
-                    onClicked: watch.pickOutside(outsideButton)
-                }
-                IconButton {
-                    // A web player's page opens in the browser.
-                    visible: !watch.nativeStream
-                    iconName: "external-link"
-                    iconColor: "white"
-                    enabled: watch.currentUrl.length > 0
-                    tip: qsTr("Open in your browser")
-                    onClicked: App.openUrl(watch.currentUrl)
-                }
-                IconButton {
-                    iconName: watch.fullScreen ? "minimize" : "maximize"
-                    iconColor: "white"
-                    tip: (watch.fullScreen ? qsTr("Exit full screen") : qsTr("Full screen")) + watch.keyHint("player.fullscreen")
-                    onClicked: watch.toggleFullScreen()
+                    onClicked: watch.pressCast()
                 }
             }
         }
-        }
-    }
-
-    // ---------------------------------------------------------------- episodes
-    component EpisodeRow: PlayerEpisode {
-        current: index === watch.index
-        playing: watch.playing
-        progress: watch.progress[modelData.key] || null
-        onClicked: watch.load(index)
-    }
-
-    // Desktop: slides over the right edge of the video; docked, it sits
-    // beside it (and does not animate, which would resize the video on
-    // every frame).
-    Rectangle {
-        id: side
-        visible: !watch.phone && width > 0
-        y: bar.visible ? bar.height : 0
-        height: parent.height - y
-        anchors.right: parent.right
-        width: watch.sideOpen && watch.chromeShown ? 340 : 0
-        color: watch.docked ? "#0b0b0c" : Qt.rgba(0.055, 0.055, 0.063, 0.94)
-        radius: watch.docked ? 0 : Theme.radiusLg
-        clip: true
-        Behavior on width { enabled: !watch.docked; NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
-        HoverHandler { id: sideHover }
-
-        ListView {
-            maximumFlickVelocity: Motion.flickVelocity
-            flickDeceleration: Motion.flickDeceleration
-            WheelScroll {}
-            anchors.fill: parent
-            anchors.margins: 8
-            width: 324
-            clip: true
-            model: watch.phone || watch.whole ? [] : watch.episodes
-            currentIndex: watch.index
-            ScrollBar.vertical: ScScrollBar {}
-            Component.onCompleted: positionViewAtIndex(watch.index, ListView.Center)
-            delegate: EpisodeRow { width: 324 }
-        }
-    }
-
-    // Phone portrait: details, skip/next and the episode list under the player.
-    Item {
-        id: phonePanel
-        visible: watch.phone && !watch.landscape && !watch.controlsLocked
-        anchors.top: stage.bottom
-        anchors.bottom: parent.bottom
-        width: parent.width
-
-        Column {
-            id: phoneHead
-            width: parent.width
-            topPadding: 16
-            bottomPadding: 8
-            spacing: 14
-
-            Item {
-                x: 16
-                width: parent.width - 24
-                height: names.height
+        Component {
+            id: deskBar
+            Rectangle {
+                id: desk
+                readonly property bool hovered: barHover.hovered
+                color: watch.docked ? PlayerLook.page : "transparent"
+                HoverHandler { id: barHover }
+                PlayerShade { visible: !watch.docked; width: parent.width; height: parent.height * 1.6; upper: true; depth: 0.72 }
+                PlayerButton {
+                    x: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    diameter: 40
+                    iconSize: 20
+                    iconName: "arrow-left"
+                    tip: qsTr("Close player (Esc)")
+                    onClicked: watch.exit()
+                }
                 Column {
-                    id: names
-                    width: parent.width - (phonePrompt.visible ? phonePrompt.width + 12 : 8)
-                    spacing: 3
+                    x: 64
+                    width: deskTools.x - x - 16
+                    anchors.verticalCenter: parent.verticalCenter
                     Text {
                         width: parent.width
-                        text: watch.media.title || watch.series.title || ""
+                        text: watch.media.title || ""
+                        textFormat: Text.PlainText
                         color: PlayerLook.text
-                        font.family: Theme.fontDisplay
-                        font.pixelSize: Theme.textLg
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textMd
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
                     Text {
                         width: parent.width
                         visible: text.length > 0
-                        text: watch.episodeLine
-                        color: PlayerLook.dim
+                        text: watch.film ? "" : watch.episodeName ? watch.numberOf(watch.episode) + "  " + watch.episodeName : watch.episodeLine
+                        textFormat: Text.PlainText
+                        color: PlayerLook.soft
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textSm
                         elide: Text.ElideRight
                     }
                 }
-                PlayerPrompt {
-                    id: phonePrompt
-                    watch: self
-                    width: implicitWidth
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-            }
-            Item {
-                x: 16
-                width: parent.width - 24
-                height: 36
-                Flickable {
-                    maximumFlickVelocity: Motion.flickVelocity
-                    flickDeceleration: Motion.flickDeceleration
-                    anchors.left: parent.left
-                    anchors.right: phoneNav.left
-                    anchors.rightMargin: 8
-                    height: parent.height
-                    contentWidth: chips.width
-                    clip: true
-                    flickableDirection: Flickable.HorizontalFlick
-                    Row {
-                        id: chips
-                        spacing: 6
-                        anchors.verticalCenter: parent.verticalCenter
-                        Repeater {
-                            model: watch.sourceChips
-                            PlayerChip {
-                                required property var modelData
-                                text: modelData.label
-                                selected: modelData.key === (watch.provider.source || "")
-                                onClicked: watch.pickSource(modelData.key)
-                            }
-                        }
-                        Rectangle { visible: watch.sourceChips.length > 0 && watch.streams.length > 0; width: 1; height: 20; color: PlayerLook.held; anchors.verticalCenter: parent.verticalCenter }
-                        Repeater {
-                            model: watch.streams
-                            PlayerChip {
-                                required property var modelData
-                                text: modelData.quality
-                                selected: watch.isCurrent(modelData)
-                                onClicked: watch.pickServer(modelData)
-                            }
-                        }
-                    }
-                }
                 Row {
-                    id: phoneNav
+                    id: deskTools
                     anchors.right: parent.right
+                    anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
+                    spacing: 6
+                    PlayerPill {
+                        watch: self
+                        visible: more
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, 300)
+                    }
+                    PlayerButton { diameter: 40; iconSize: 18; iconName: "skip-back-filled"; visible: !watch.film; enabled: watch.hasPrev; tip: qsTr("Previous episode") + watch.keyHint("player.prev"); onClicked: watch.load(watch.prevAt) }
+                    PlayerButton { diameter: 40; iconSize: 18; iconName: "skip-forward-filled"; visible: !watch.film; enabled: watch.hasNext; tip: qsTr("Next episode") + watch.keyHint("player.next"); onClicked: watch.goNext() }
+                    PlayerButton { diameter: 40; iconSize: 18; iconName: "list"; visible: !watch.film; active: watch.sideShown; tip: qsTr("Episodes"); onClicked: watch.openEpisodes() }
                     PlayerButton {
-                        visible: watch.canPick && (watch.hasSources || watch.nativeStream)
+                        id: deskMore
                         diameter: 40
-                        iconName: "server"
-                        tip: qsTr("Watch from…")
-                        onClicked: watchFrom.start(watch.media, false)
+                        iconSize: 18
+                        iconName: "ellipsis"
+                        tip: qsTr("More")
+                        onClicked: moreMenu.openAt(deskMore, 0, height, watch.moreItems())
                     }
                     PlayerButton {
-                        visible: watch.nativeStream && !watch.offline && !!watch.provider.source && Anime.nativePlayerAvailable
                         diameter: 40
-                        iconName: !watch.downloadJob ? "download" : watch.downloadJob.status === "done" ? "check" : "loader-circle"
-                        enabled: !watch.downloadJob && watch.currentUrl.length > 0
-                        tip: watch.downloadJob ? qsTr("Downloading…") : qsTr("Download this episode")
-                        onClicked: watch.downloadEpisode()
+                        iconSize: 18
+                        iconName: watch.fullScreen ? "minimize" : "maximize"
+                        tip: (watch.fullScreen ? qsTr("Exit full screen") : qsTr("Full screen")) + watch.keyHint("player.fullscreen")
+                        onClicked: watch.toggleFullScreen()
                     }
-                    PlayerButton { visible: !!watch.media.anilistId; diameter: 40; iconName: "message-circle"; tip: qsTr("Comments"); onClicked: watch.openComments() }
-                    // SCANCORE's own player has these; a web player has none.
-                    PlayerButton { visible: !watch.nativeStream; iconName: "skip-back-filled"; diameter: 40; enabled: watch.hasPrev; tip: qsTr("Previous episode"); onClicked: watch.load(watch.index - 1) }
-                    PlayerButton { visible: !watch.nativeStream; iconName: "skip-forward-filled"; diameter: 40; enabled: watch.hasNext; tip: qsTr("Next episode"); onClicked: watch.load(watch.index + 1) }
-                    PlayerButton { visible: !watch.nativeStream; iconName: "settings"; diameter: 40; tip: qsTr("Settings"); onClicked: watch.openPanel() }
                 }
             }
         }
+    }
 
-        ListView {
-            maximumFlickVelocity: Motion.flickVelocity
-            flickDeceleration: Motion.flickDeceleration
-            WheelScroll {}
+    // -------------------------------------------------- beside the video
+    // A computer: the episodes and what is said, the video as wide as they
+    // leave it. (A native web view would be resized at every step: there it
+    // does not slide.)
+    Item {
+        id: side
+        visible: width > 0 || !!sideList.item
+        y: watch.docked && bar.visible ? bar.height : 0
+        height: parent.height - y
+        anchors.right: parent.right
+        width: watch.sideShown ? Math.min(380, watch.width * 0.42) : 0
+        clip: true
+        Behavior on width { enabled: !watch.docked && watch.started; NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+        HoverHandler { id: sideHover }
+        Loader {
+            id: sideList
+            width: Math.min(380, watch.width * 0.42)
+            height: parent.height
+            // (Made once the video runs, so that it is all there when it is
+            // asked for.)
+            property bool made: false
+            asynchronous: !watch.sideShown
+            active: watch.sideShown || made || (watch.playing && watch.wide)
+            onLoaded: made = true
+            sourceComponent: WatchList { watch: self }
+        }
+    }
+
+    // ----------------------------------------------------- under the video
+    Item {
+        id: phonePanel
+        visible: watch.upright && !watch.controlsLocked && !watch.floating
+        anchors.top: stage.bottom
+        anchors.bottom: parent.bottom
+        width: parent.width
+        Loader {
             id: phoneList
-            anchors.top: phoneHead.bottom
+            property bool made: false
+            anchors.fill: parent
+            active: watch.upright || made
+            onLoaded: made = true
+            sourceComponent: WatchList {
+                watch: self
+                headed: true
+                ground: "black"
+            }
+        }
+        // What the video offers, where the thumb is.
+        PlayerPrompt {
+            watch: self
+            offered: phonePanel.visible && !panel.opened && (watch.showSkip || watch.nextOffered)
+            anchors.right: parent.right
             anchors.bottom: parent.bottom
-            x: 8
-            width: parent.width - 16
-            clip: true
-            model: watch.phone ? watch.episodes : []
-            currentIndex: watch.index
-            Component.onCompleted: positionViewAtIndex(watch.index, ListView.Contain)
-            delegate: EpisodeRow { width: phoneList.width }
+            anchors.rightMargin: 16
+            anchors.bottomMargin: 20
         }
     }
 
@@ -2058,6 +1988,14 @@ Rectangle {
             IconButton {
                 visible: !top.overVideo
                 diameter: 44
+                iconName: "rotate-cw-square"
+                iconColor: "white"
+                tip: qsTr("Rotate the screen")
+                onClicked: watch.turnScreen()
+            }
+            IconButton {
+                visible: !top.overVideo
+                diameter: 44
                 iconName: "minimize"
                 iconColor: "white"
                 tip: qsTr("Exit full screen")
@@ -2070,7 +2008,7 @@ Rectangle {
         parent: stage
         z: 4
         width: stage.width
-        visible: !watch.controlsLocked && !watch.floating && !watch.tvOwn && (watch.whole || (watch.immersed && !watch.systemView))
+        visible: !watch.controlsLocked && !watch.floating && !watch.tvOwn && !watch.upright && (watch.whole || (watch.immersed && !watch.systemView))
         enabled: watch.chromeSettled || (watch.whole && watch.settingUp)
         sourceComponent: watch.whole ? ownTop : watch.immersed && !watch.systemView ? webTop : null
         Component {
@@ -2171,9 +2109,8 @@ Rectangle {
         id: panel
         parent: watch.phone ? watch : stage
         form: !watch.phone ? "card" : watch.landscape ? "side" : "sheet"
-        episodes: watch.episodes
-        episodeIndex: watch.index
-        episodeRow: Component { EpisodeRow { width: ListView.view.width - 16; onClicked: panel.close() } }
+        clear: watch.upright ? stage.y + stage.height : 0
+        episodeList: Component { WatchList { watch: self; bare: true; onChosen: panel.close() } }
         onStale: Qt.callLater(watch.fillPanel)
         onOpenedChanged: if (!opened) {
             watch.wake()
@@ -2184,9 +2121,9 @@ Rectangle {
     CommentsPanel {
         id: comments
         media: "anime"
-        anilistId: watch.media.anilistId || 0
+        anilistId: watch.knownId
         title: watch.media.title || watch.series.title || ""
-        unit: String(watch.episode.number || "")
+        unit: String(watch.knownNumber || "")
         label: watch.episodeLine
     }
 }

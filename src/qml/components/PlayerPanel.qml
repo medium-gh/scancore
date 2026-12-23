@@ -6,22 +6,30 @@ import Scancore
 // the bottom on a phone held upright, in from the right on its side, and a
 // card over the bar on a computer. A row with choices opens them in place;
 // Back or a tap outside closes it.
-//   sections: [{key, icon, label, value, under, look, keep,
+//   sections: [{key, icon, label, value, under, look, keep, groups,
 //               choices: [{label, detail, selected, closes, pick}]}]
 //             under: shown at the end of that section, not in the main list;
 //             look: "chips" a few short choices side by side, "switch" off
 //             and on (its two choices), else a list;
-//             keep: a choice leaves it open, to go on from there
+//             keep: a choice leaves it open, to go on from there;
+//             groups: [{label, choices}], each under its own name; opened
+//             by itself such a section needs no title (at the side, where
+//             there is room, it has one as the others do)
 //   actions:  [{icon, label, run, enabled}]
 Item {
     id: panel
     property var sections: []
     property var actions: []
     property string form: "sheet"   // or "side", "card"
+    // What stays bright over a sheet: the video.
+    property real clear: 0
+    // A card opened from the bar at the top hangs under what was pressed;
+    // the others stand over the controls.
+    property bool hangs: false
+    property real hangsAt: 0
+    property real hangsRight: 0
     // The section "episodes": the list itself.
-    property var episodes: []
-    property int episodeIndex: 0
-    property Component episodeRow: null
+    property Component episodeList: null
     // The section whose choices show ("" for the main list).
     property string page: ""
     // Where it was opened at: Back closes it there.
@@ -31,7 +39,9 @@ Item {
     readonly property var nested: page === "" ? [] : sections.filter(s => s.under === page)
     property bool opened: false
     readonly property var current: sections.find(s => s.key === page) || null
-    readonly property bool listing: page === "episodes" && episodeRow !== null
+    readonly property bool listing: page === "episodes" && episodeList !== null
+    readonly property bool grouped: !!current && !!current.groups
+    readonly property bool untitled: grouped && page === entry && form !== "side"
     // 0 away, 1 in place.
     property real slide: opened ? 1 : 0
     Behavior on slide { NumberAnimation { duration: panel.opened ? Motion.slow : Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: panel.opened ? Motion.decelerate : Motion.standard } }
@@ -40,7 +50,13 @@ Item {
     visible: slide > 0.001
     z: 20
 
-    function open(section) {
+    function open(section, from) {
+        hangs = form === "card" && !!from
+        if (hangs) {
+            const p = from.mapToItem(panel, from.width, from.height)
+            hangsRight = p.x
+            hangsAt = p.y
+        }
         // (One without that section, say a film's episodes: the main list.)
         entry = section && sections.some(s => s.key === section) ? section : ""
         page = entry
@@ -78,7 +94,12 @@ Item {
         enabled: panel.opened
         onClicked: panel.close()
         onWheel: (wheel) => wheel.accepted = true
-        Rectangle { anchors.fill: parent; color: "black"; opacity: panel.slide * (panel.form === "sheet" ? 0.5 : panel.form === "side" ? 0.3 : 0) }
+        Rectangle {
+            anchors.fill: parent
+            anchors.topMargin: panel.clear
+            color: "black"
+            opacity: panel.slide * (panel.form === "sheet" ? 0.6 : panel.form === "side" ? 0.3 : 0)
+        }
     }
 
     Rectangle {
@@ -96,8 +117,10 @@ Item {
         width: (side ? Math.min(400, Math.max(320, panel.width * 0.44)) : sheet ? Math.min(panel.width, 560) : 372) + (side ? beyond : 0)
         height: (side ? panel.height : Math.min(tallest, wanted)) + (sheet ? beyond : 0)
         Behavior on height { enabled: panel.slide > 0.99; NumberAnimation { duration: Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
-        x: side ? panel.width - (width - beyond) * panel.slide : sheet ? (panel.width - width) / 2 : panel.width - width - 16
-        y: side ? 0 : sheet ? panel.height - (height - beyond) * panel.slide : panel.height - height - 88 + 14 * (1 - panel.slide)
+        x: side ? panel.width - (width - beyond) * panel.slide : sheet ? (panel.width - width) / 2
+         : panel.hangs ? Math.max(12, Math.min(panel.width - width - 12, panel.hangsRight - width)) : panel.width - width - 16
+        y: side ? 0 : sheet ? panel.height - (height - beyond) * panel.slide
+         : panel.hangs ? panel.hangsAt + 8 - 12 * (1 - panel.slide) : panel.height - height - 88 + 14 * (1 - panel.slide)
         opacity: panel.form === "card" ? panel.slide : 1
         radius: PlayerLook.radius + 4
         // (Over the page's text nothing may show through.)
@@ -111,12 +134,12 @@ Item {
         Item {
             id: head
             width: box.width - (box.side ? box.beyond : 0)
-            height: box.sheet ? 56 : 52
+            height: panel.untitled ? (box.sheet ? 18 : 6) : box.sheet ? 56 : 52
             Rectangle {
                 visible: box.sheet
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 7
-                width: 34
+                y: panel.untitled ? 10 : 7
+                width: 36
                 height: 4
                 radius: 2
                 color: PlayerLook.held
@@ -132,6 +155,7 @@ Item {
             }
             Text {
                 id: title
+                visible: !panel.untitled
                 anchors.left: backButton.visible ? backButton.right : parent.left
                 anchors.leftMargin: backButton.visible ? 4 : 20
                 anchors.right: nowText.left
@@ -158,6 +182,7 @@ Item {
             }
             PlayerButton {
                 id: closeButton
+                visible: !panel.untitled
                 anchors.right: parent.right
                 anchors.rightMargin: 8
                 anchors.verticalCenter: title.verticalCenter
@@ -275,15 +300,53 @@ Item {
                 readonly property string shows: panel.page
                 onShowsChanged: {
                     contentY = 0
+                    if (panel.grouped) return Qt.callLater(showChosen)
                     const at = panel.current && !chips ? panel.current.choices.findIndex(c => c.selected) : -1
                     if (at > 4) Qt.callLater(() => contentY = Math.max(0, Math.min(contentHeight - height, at * 46 - height / 2)))
+                }
+                // The last group's chosen one, where that is further down.
+                function showChosen() {
+                    const group = groupRows.itemAt(groupRows.count - 1)
+                    const low = group ? group.y + group.chosenAt() : 0
+                    contentY = Math.max(0, Math.min(contentHeight - height, low - height / 2))
                 }
                 Column {
                     id: choiceColumn
                     width: parent.width
-                    bottomPadding: 8
+                    bottomPadding: panel.grouped ? (box.sheet ? 24 : 10) : 8
                     Repeater {
-                        model: panel.current && !choices.chips && !panel.listing ? panel.current.choices : []
+                        id: groupRows
+                        model: panel.grouped ? panel.current.groups : []
+                        Column {
+                            id: group
+                            required property var modelData
+                            width: choiceColumn.width
+                            function chosenAt() {
+                                const i = modelData.choices.findIndex(c => c.selected)
+                                const row = i > 0 ? placeRows.itemAt(i) : null
+                                return row ? row.y + row.height / 2 : 0
+                            }
+                            Item {
+                                width: parent.width
+                                height: 40
+                                Text {
+                                    x: 20
+                                    y: 15
+                                    text: group.modelData.label
+                                    color: PlayerLook.quiet
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: Theme.textSm
+                                }
+                            }
+                            Repeater {
+                                id: placeRows
+                                model: group.modelData.choices
+                                PlaceRow { onClicked: panel.choose(panel.current, modelData) }
+                            }
+                        }
+                    }
+                    Repeater {
+                        model: panel.current && !choices.chips && !panel.listing && !panel.grouped ? panel.current.choices : []
                         PanelRow {
                             required property var modelData
                             label: modelData.label
@@ -329,21 +392,7 @@ Item {
             Loader {
                 anchors.fill: parent
                 active: panel.listing
-                sourceComponent: ListView {
-                    id: list
-                    maximumFlickVelocity: Motion.flickVelocity
-                    flickDeceleration: Motion.flickDeceleration
-                    WheelScroll {}
-                    leftMargin: 8
-                    rightMargin: 8
-                    bottomMargin: 10
-                    clip: true
-                    boundsBehavior: Flickable.StopAtBounds
-                    model: panel.episodes
-                    delegate: panel.episodeRow
-                    ScrollBar.vertical: ScScrollBar {}
-                    Component.onCompleted: positionViewAtIndex(panel.episodeIndex, ListView.Center)
-                }
+                sourceComponent: panel.episodeList
             }
         }
     }
@@ -369,6 +418,83 @@ Item {
                 text: modelData.label
                 selected: modelData.selected === true
                 onClicked: panel.choose(options.of, modelData)
+            }
+        }
+    }
+
+    // Where it can play from: the name, what it has, and the one it uses.
+    component PlaceRow: AbstractButton {
+        id: place
+        required property var modelData
+        readonly property bool chosen: modelData.selected === true
+        readonly property string says: modelData.detail || ""
+        // (Some servers write a line of it: that goes under the name.)
+        readonly property bool wordy: says.length > 18
+        width: parent ? parent.width : 300
+        height: Math.max(box.sheet ? 52 : 46, names.height + 20)
+        hoverEnabled: true
+        focusPolicy: Qt.TabFocus
+        Accessible.name: [modelData.label, says].filter(Boolean).join(", ")
+        background: Rectangle {
+            x: 8
+            width: place.width - 16
+            height: place.height
+            radius: Theme.radiusMd
+            color: place.pressed ? PlayerLook.held : place.hovered && !App.mobile ? PlayerLook.wash : "transparent"
+            border.width: place.visualFocus ? 2 : 0
+            border.color: PlayerLook.text
+        }
+        contentItem: Item {
+            Column {
+                id: names
+                x: 20
+                width: parent.width - 20 - 51 - (place.wordy || !place.says ? 0 : detail.width + 12)
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+                Text {
+                    width: parent.width
+                    text: place.modelData.label
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    color: place.chosen ? PlayerLook.text : PlayerLook.post
+                    font.family: Theme.fontSans
+                    font.pixelSize: Math.round(15 * Theme.textScale)
+                    font.weight: place.chosen ? Font.DemiBold : Font.Medium
+                }
+                Text {
+                    visible: place.wordy
+                    width: parent.width
+                    text: place.says
+                    textFormat: Text.PlainText
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                    elide: Text.ElideRight
+                    color: PlayerLook.quiet
+                    font.family: Theme.fontSans
+                    font.pixelSize: Theme.textSm
+                }
+            }
+            Text {
+                id: detail
+                visible: !place.wordy
+                anchors.right: parent.right
+                anchors.rightMargin: 51
+                anchors.verticalCenter: parent.verticalCenter
+                text: place.says
+                textFormat: Text.PlainText
+                color: PlayerLook.quiet
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textSm
+                font.features: { "tnum": 1 }
+            }
+            Icon {
+                visible: place.chosen
+                anchors.right: parent.right
+                anchors.rightMargin: 20
+                anchors.verticalCenter: parent.verticalCenter
+                name: "check"
+                size: 19
+                color: PlayerLook.text
             }
         }
     }

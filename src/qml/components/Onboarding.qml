@@ -737,7 +737,7 @@ Rectangle {
                 { kind: "comic", icon: "book-open", label: qsTr("Comics"), detail: qsTr("Manhwa, manga and webtoons") },
                 { kind: "novel", icon: "book-text", label: qsTr("Novels"), detail: qsTr("Web novels and your EPUB books") },
                 { kind: "anime", icon: "tv", label: qsTranslate("ShowsPage", "Shows"), detail: qsTr("Episodes that resume where you stopped") },
-                { kind: "music", icon: "volume-2", label: qsTr("Music"), detail: qsTr("Songs and albums, with lyrics") }]
+                { kind: "music", icon: "music", label: qsTr("Music"), detail: qsTr("Songs and albums, with lyrics") }]
             readonly property string signInLink: (Theme.retro ? qsTr("used scancore before?") : qsTr("Used SCANCORE before?"))
                 + " <a href=\"signin\">" + (Theme.retro ? qsTr("sign in") : qsTr("Sign in")) + "</a>"
 

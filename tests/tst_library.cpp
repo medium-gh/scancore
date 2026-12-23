@@ -8,6 +8,7 @@
 #include "core/Epub.h"
 #include "core/Http.h"
 #include "core/ImageCache.h"
+#include "core/KeptAnswers.h"
 #include "core/ListOrder.h"
 #include "core/Migration.h"
 #include "core/Proto.h"
@@ -26,6 +27,7 @@
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QRandomGenerator>
+#include <QSemaphore>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
@@ -94,9 +96,208 @@ private slots:
         QCOMPARE(made->property("heard").toInt(), 9);
     }
 
+    // What a page need not wait for comes after its answer and takes its
+    // place, unless nobody wants it any more.
+    void restOfATask() {
+        QSemaphore go;
+        QScopedPointer<Task> task(Task::run([] { return QVariant(1); }, [&go](const QVariant &first) {
+            go.acquire();
+            Task::amend(first.toInt() + 1);
+        }));
+        QSignalSpy finished(task.data(), &Task::finished), changed(task.data(), &Task::changed);
+        QTRY_COMPARE(finished.size(), 1);
+        QCOMPARE(task->result().toInt(), 1);
+        const auto before = changed.size();
+        go.release();
+        QTRY_COMPARE(task->result().toInt(), 2);
+        QCOMPARE(changed.size(), before + 1);
+        QCOMPARE(finished.size(), 1);
+
+        std::atomic_bool ended = false;
+        QScopedPointer<Task> dropped(Task::run([] { return QVariant(1); }, [&](const QVariant &) {
+            go.acquire();
+            Task::amend(5);
+            ended = CancelScope::cancelled();
+        }));
+        QTRY_VERIFY(dropped->ok());
+        dropped->cancel();
+        QVERIFY(dropped->ok());
+        go.release();
+        QTRY_VERIFY(ended);
+        QTest::qWait(20);
+        QCOMPARE(dropped->result().toInt(), 1);
+
+        // Not after an answer that failed.
+        std::atomic_bool asked = false;
+        QScopedPointer<Task> wrong(Task::run([]() -> QVariant { throw Error(QStringLiteral("no")); }, [&](const QVariant &) { asked = true; }));
+        QTRY_VERIFY(wrong->done());
+        QVERIFY(Task::waitAll(2000));
+        QVERIFY(!asked);
+    }
+
     void initTestCase() {
         QVERIFY(m_dir.isValid());
         Database::open(m_dir.filePath(QStringLiteral("library.db")));
+    }
+
+    // The library's connections go from thread to thread. Opening one can take
+    // the system ten seconds (its virus scanner looks through the file first):
+    // that holds nobody up.
+    void connectionsAreShared() {
+        const auto previous = Database::path();
+        const auto links = [] {
+            int count = 0;
+            for (const auto &name : QSqlDatabase::connectionNames())
+                count += name.startsWith(QStringLiteral("sc-"));
+            return count;
+        };
+        std::atomic_bool stuck = true;
+        std::atomic_int opened = 0;
+        Database::beforeOpening([&] {
+            ++opened;
+            while (stuck)
+                QThread::msleep(2);
+        });
+        const auto tidy = qScopeGuard([&] {
+            stuck = false;
+            QVERIFY(Database::path() == previous || (Database::open(previous), true));
+            Database::beforeOpening({});
+        });
+        Database::open(m_dir.filePath(QStringLiteral("shared.db")));
+
+        // Many threads at once with one connection between them.
+        std::atomic_int wrong = 0;
+        const auto crowd = [&](int threads, const std::function<void(int)> &work) {
+            QList<QThread *> all;
+            for (int i = 0; i < threads; ++i)
+                all.append(QThread::create([&, i] {
+                    try {
+                        work(i);
+                    } catch (const std::exception &) {
+                        ++wrong;
+                    }
+                }));
+            for (auto *t : std::as_const(all))
+                t->start();
+            for (auto *t : std::as_const(all)) {
+                if (!t->wait(20000))
+                    ++wrong;
+                delete t;
+            }
+        };
+        const auto writeAndRead = [&](int i) {
+            for (int k = 0; k < 10; ++k) {
+                const auto key = QStringLiteral("crowd.%1.%2").arg(i).arg(k);
+                Database::setPref(key, k);
+                Database::cachePut(key, QByteArray(20000, char('a' + k)), 60);
+                if (Database::pref(key).toInt() != k || Database::cacheGet(key)->size() != 20000)
+                    ++wrong;
+            }
+        };
+        QElapsedTimer timer;
+        timer.start();
+        crowd(16, writeAndRead);
+        QCOMPARE(wrong.load(), 0);
+        QVERIFY2(timer.elapsed() < 1900, qPrintable(QString::number(timer.elapsed())));
+        QCOMPARE(links(), 1);
+        QCOMPARE(opened.load(), 1);
+
+        // A transaction that waits for another thread's reading: that thread
+        // opens its own in the end.
+        Database::transaction([&] {
+            Database::setPref(QStringLiteral("crowd.within"), 1);
+            QCOMPARE(Database::pref(QStringLiteral("crowd.within")).toInt(), 1);
+            crowd(1, [&](int) {
+                if (Database::pref(QStringLiteral("crowd.within")).isValid())
+                    ++wrong;
+            });
+        });
+        QCOMPARE(wrong.load(), 0);
+        QCOMPARE(links(), 2);
+        QCOMPARE(Database::pref(QStringLiteral("crowd.within")).toInt(), 1);
+
+        // Any number of threads: a few connections.
+        stuck = false;
+        crowd(40, writeAndRead);
+        QCOMPARE(wrong.load(), 0);
+        QVERIFY2(links() <= 7, qPrintable(QString::number(links())));
+
+        // Long readings leave one for the interface.
+        const auto slow = QStringLiteral("WITH RECURSIVE c(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM c WHERE n < 2000000) SELECT COUNT(*) FROM c");
+        QList<QThread *> readers;
+        for (int i = 0; i < 9; ++i) {
+            readers.append(QThread::create([&] { Database::scalar(slow); }));
+            readers.last()->start();
+        }
+        QThread::msleep(60);
+        timer.restart();
+        QCOMPARE(Database::pref(QStringLiteral("crowd.0.3")).toInt(), 3);
+        const auto waited = timer.elapsed();
+        const bool busy = !readers.last()->isFinished();
+        for (auto *t : std::as_const(readers)) {
+            QVERIFY(t->wait(20000));
+            delete t;
+        }
+        QVERIFY(busy);
+        QVERIFY2(waited < 100, qPrintable(QString::number(waited)));
+
+        // An attached file stays with the thread that attached it.
+        {
+            const Database::Session session;
+            Database::exec(QStringLiteral("ATTACH DATABASE ? AS other"), {previous});
+            QVERIFY(Database::scalar(QStringLiteral("SELECT COUNT(*) FROM other.sqlite_master")).toInt() > 5);
+            Database::exec(QStringLiteral("DETACH DATABASE other"));
+        }
+        Database::trim();
+        crowd(4, writeAndRead);
+        QCOMPARE(wrong.load(), 0);
+
+        // Another library: none of the old connections answers for it.
+        Database::open(previous);
+        QVERIFY(!Database::pref(QStringLiteral("crowd.within")).isValid());
+        QTRY_VERIFY(links() <= 2);
+    }
+
+    // A page shows last time's answer while it asks again, and two asking for
+    // the same thing ask once.
+    void keptAnswersComeFirst() {
+        std::atomic_int asked = 0;
+        const auto work = [&asked]() -> QVariant {
+            const auto key = QStringLiteral("test:kept");
+            if (const auto hit = keptAnswer(key))
+                return QString::fromUtf8(*hit);
+            const OneAtATime turn(key);
+            if (const auto hit = Database::cacheGet(key))
+                return QString::fromUtf8(*hit);
+            ++asked;
+            QThread::msleep(60);
+            Database::cachePut(key, "new", 60);
+            return QStringLiteral("new");
+        };
+        const auto first = [&work] { return Task::run([work] { return keptFirst(work); }); };
+        // Nothing kept: nothing to show before the answer.
+        {
+            QScopedPointer<Task> one(first()), two(first());
+            QTRY_VERIFY(one->done() && two->done());
+            QCOMPARE(one->result().toString(), QStringLiteral("new"));
+            QCOMPARE(two->result().toString(), QStringLiteral("new"));
+            QVERIFY(!one->partial().isValid());
+            QCOMPARE(asked.load(), 1);
+        }
+        // Fresh: not asked for.
+        {
+            QScopedPointer<Task> task(first());
+            QTRY_VERIFY(task->done());
+            QVERIFY(!task->partial().isValid());
+            QCOMPARE(asked.load(), 1);
+        }
+        Database::cachePut(QStringLiteral("test:kept"), "old", -60);
+        QScopedPointer<Task> task(first());
+        QTRY_COMPARE(task->partial().toString(), QStringLiteral("old"));
+        QTRY_VERIFY(task->done());
+        QCOMPARE(task->result().toString(), QStringLiteral("new"));
+        QCOMPARE(asked.load(), 2);
+        QVERIFY(!AsKept::now());
     }
 
     void profileIsolation() {
@@ -631,8 +832,8 @@ private slots:
         const auto from = QStringLiteral("comic:old:1");
         const auto to = QStringLiteral("comic:new:1");
         addUnits(from, {"1", "2", "3", "4", "5"});
-        Database::exec(QStringLiteral("INSERT INTO library(series_id, category, favourite, added_at, known_units, changed_at) "
-                                      "VALUES(?, 'paused', 1, 100, 5, 100)"),
+        Database::exec(QStringLiteral("INSERT INTO library(series_id, category, lists, favourite, added_at, known_units, changed_at) "
+                                      "VALUES(?, 'paused', ',c-1,c-2,', 1, 100, 5, 100)"),
                        {from});
         read(from, "1", 1, 1000);
         read(from, "2", 1, 2000);
@@ -658,8 +859,9 @@ private slots:
         QCOMPARE(Database::scalar(QStringLiteral("SELECT value FROM series_settings WHERE series_id = ?"), {to}).toString(),
                  QStringLiteral("{\"sort\":\"asc\"}"));
 
-        const auto entry = Database::one(QStringLiteral("SELECT category, favourite, added_at, known_units FROM library WHERE series_id = ?"), {to});
+        const auto entry = Database::one(QStringLiteral("SELECT category, lists, favourite, added_at, known_units FROM library WHERE series_id = ?"), {to});
         QCOMPARE(entry.value("category").toString(), QStringLiteral("paused"));
+        QCOMPARE(entry.value("lists").toString(), QStringLiteral(",c-1,c-2,"));
         QCOMPARE(entry.value("favourite").toInt(), 1);
         QCOMPARE(entry.value("added_at").toLongLong(), 100);
         QCOMPARE(entry.value("known_units").toInt(), 7);
@@ -725,6 +927,52 @@ private slots:
         QVERIFY(!shouldCheck({QStringLiteral("reading"), QString(), 10, 4, true}, strict));
         QVERIFY(!shouldCheck({QStringLiteral("planned"), QString(), 10, 10, false}, strict));
         QVERIFY(shouldCheck({QString(), QString(), 10, 10, true}, strict));
+
+        // On several lists: any that is checked will do, unless it is set
+        // aside on one that is not.
+        Rules weekly;
+        weekly.lists = {QStringLiteral("c-1")};
+        const auto on = [](const char *list, const QStringList &more) {
+            return Entry{QString::fromLatin1(list), QString(), 10, 10, true, more};
+        };
+        QVERIFY(shouldCheck(on("reading", {QStringLiteral("c-2"), QStringLiteral("c-1")}), weekly));
+        QVERIFY(shouldCheck(on("c-1", {}), weekly));
+        QVERIFY(shouldCheck(on("c-2", {QStringLiteral("c-1")}), weekly));
+        QVERIFY(!shouldCheck(on("reading", {QStringLiteral("c-2")}), weekly));
+        QVERIFY(!shouldCheck(on("dropped", {QStringLiteral("c-1")}), weekly));
+        weekly.lists.append(QStringLiteral("dropped"));
+        QVERIFY(shouldCheck(on("dropped", {}), weekly));
+    }
+
+    // One built-in list at a time, and any number of the user's own.
+    void severalLists() {
+        using namespace lists;
+        const auto at = [](const QString &main, const QStringList &more = {}) { return Placed{main, more}; };
+        const QString reading = QStringLiteral("reading"), done = QStringLiteral("completed"), a = QStringLiteral("c-1"), b = QStringLiteral("c-2");
+        QCOMPARE(put(at(reading), a, true).all(), (QStringList{reading, a}));
+        QCOMPARE(put(at(reading, {a}), done, true).all(), (QStringList{done, a}));
+        QCOMPARE(put(at(reading, {a}), a, true).all(), (QStringList{reading, a}));
+        QCOMPARE(put(at(reading, {a, b}), a, false).all(), (QStringList{reading, b}));
+        // Off the built-in one: the first of its own stands for it.
+        QCOMPARE(put(at(reading, {a, b}), reading, false).all(), (QStringList{a, b}));
+        QCOMPARE(put(at(a, {b}), done, true).all(), (QStringList{done, a, b}));
+        QCOMPARE(put(at(a, {b}), a, false).all(), (QStringList{b}));
+        // Never on none.
+        QCOMPARE(put(at(a), a, false).all(), QStringList{reading});
+        QCOMPARE(put(at(reading), reading, false).all(), QStringList{reading});
+        QCOMPARE(put(at(done), done, false).all(), QStringList{reading});
+
+        QCOMPARE(packed({a, b, a, done, QString(), QStringLiteral("x,y")}), QStringLiteral(",c-1,c-2,"));
+        QCOMPARE(packed({}), QString());
+        // (The column takes no null: a series on built-in lists alone.)
+        QVERIFY(!packed({}).isNull());
+        QCOMPARE(placed(QString(), QString()).all(), QStringList{reading});
+        QCOMPARE(placed(a, QStringLiteral(",c-2,c-1,")).all(), (QStringList{a, b}));
+
+        // Another app's: its first built-in one, the others kept.
+        QCOMPARE(gathered({a, done, QStringLiteral("planned"), b}).all(), (QStringList{done, a, b}));
+        QCOMPARE(gathered({a, b}).all(), (QStringList{a, b}));
+        QCOMPARE(gathered({QString()}).all(), QStringList{reading});
     }
 
     // A theme file's look keeps known settings with sensible values and
@@ -1003,7 +1251,8 @@ private slots:
             const QJsonObject away{{"id", 6}, {"path", "x"}, {"pluginId", "royalroad"}, {"name", "Not saved"}, {"inLibrary", 0}};
             zip.addFile(QStringLiteral("NovelAndChapters/6.json"), QJsonDocument(away).toJson());
             zip.addFile(QStringLiteral("Category.json"),
-                        QJsonDocument(QJsonArray{QJsonObject{{"id", 2}, {"name", "Completed"}, {"novelIds", QJsonArray{5}}}}).toJson());
+                        QJsonDocument(QJsonArray{QJsonObject{{"id", 2}, {"name", "Completed"}, {"novelIds", QJsonArray{5}}},
+                                                 QJsonObject{{"id", 3}, {"name", "Weekend"}, {"novelIds", QJsonArray{5, 6}}}}).toJson());
         }
         const auto items = backups::parseLNReader(buffer.data());
         QCOMPARE(items.size(), 1);
@@ -1012,6 +1261,7 @@ private slots:
         QCOMPARE(item.extensionKey, QStringLiteral("lnreader:royalroad"));
         QCOMPARE(item.url, QStringLiteral("novel/lord"));
         QCOMPARE(item.category, QStringLiteral("completed"));
+        QCOMPARE(item.otherCategories, QStringList{QStringLiteral("custom:Weekend")});
         QCOMPARE(item.doneLinks, QSet<QString>{QStringLiteral("c/1")});
         QCOMPARE(item.parts.keys(), QStringList{QStringLiteral("c/2")});
         QCOMPARE(item.parts.value(QStringLiteral("c/2")).percent, 0.4);
@@ -1108,6 +1358,7 @@ private slots:
             // (What later steps change, with songs heard before them.)
             QVERIFY(q.exec(QStringLiteral("CREATE TABLE progress (series_id TEXT, unit_key TEXT)")));
             QVERIFY(q.exec(QStringLiteral("CREATE TABLE units (series_id TEXT, key TEXT)")));
+            QVERIFY(q.exec(QStringLiteral("CREATE TABLE library (series_id TEXT, category TEXT)")));
             QVERIFY(q.exec(QStringLiteral("CREATE TABLE music_plays (day TEXT NOT NULL, song TEXT NOT NULL, title TEXT, artist TEXT, "
                                           "cover TEXT, seconds INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, song))")));
             QVERIFY(q.exec(QStringLiteral("INSERT INTO music_plays(day, song, seconds) VALUES('2026-11-02', 'a', 200)")));
@@ -1115,8 +1366,6 @@ private slots:
             db.close();
         }
         QSqlDatabase::removeDatabase(QStringLiteral("ahead"));
-        // On a thread of its own: connections are per thread, and this one
-        // already has the test library open.
         const auto previous = Database::path();
         int version = 0, index = 0, heard = 0;
         QString problem;
@@ -1135,7 +1384,7 @@ private slots:
         delete thread;
         Database::open(previous);
         QCOMPARE(problem, QString());
-        QCOMPARE(version, 17);
+        QCOMPARE(version, 18);
         QCOMPARE(index, 1);
         QCOMPARE(heard, 200);
     }

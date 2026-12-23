@@ -1,8 +1,10 @@
 #pragma once
 
+#include <QElapsedTimer>
 #include <QObject>
 #include <QQmlEngine>
 #include <QString>
+#include <QTimer>
 
 #include <memory>
 
@@ -12,7 +14,10 @@ struct AudioCore;
 
 // Music: mpv with no picture, one per app, so a song keeps playing while
 // pages change (MusicQueue in QML says what plays next). Every mpv call is
-// asynchronous; events arrive on the interface thread.
+// asynchronous; events arrive on the interface thread. A second mpv opens
+// the next song when one is to fade into the other (setFade). Songs can
+// also play on a speaker or TV (playOn): everything here, and so every
+// player and the system's controls, is then about that device.
 class AudioPlayer : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -28,6 +33,12 @@ class AudioPlayer : public QObject {
     Q_PROPERTY(double volume READ volume WRITE setVolume NOTIFY volumeChanged)
     Q_PROPERTY(bool muted READ muted WRITE setMuted NOTIFY volumeChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
+    // How long one song fades into the next, in seconds; 0: not at all.
+    Q_PROPERTY(double fade READ fade WRITE setFade NOTIFY fadeChanged)
+    // The speaker or TV songs play on (Cast.speakers), and its name; empty
+    // for this device.
+    Q_PROPERTY(QString device READ device NOTIFY deviceChanged)
+    Q_PROPERTY(QString deviceName READ deviceName NOTIFY deviceChanged)
 
 public:
     static AudioPlayer *instance();
@@ -44,15 +55,21 @@ public:
     double volume() const { return m_volume; }
     bool muted() const { return m_muted; }
     QString error() const { return m_error; }
+    double fade() const { return m_fade; }
+    void setFade(double seconds);
+    QString device() const { return m_device; }
+    QString deviceName() const { return m_deviceName; }
 
     // Plays `url` from `start` seconds.
     // `headers` are the ones a music plugin asks for (User-Agent, Referer,
     // others), for this song only; `gain` (dB) brings it to the same
-    // loudness as the rest.
-    Q_INVOKABLE void load(const QString &url, double start = 0, const QVariantMap &headers = {}, double gain = 0);
+    // loudness as the rest. `plain`: the same song in a format more speakers
+    // and TVs know, when there is one.
+    Q_INVOKABLE void load(const QString &url, double start = 0, const QVariantMap &headers = {}, double gain = 0, const QString &plain = {});
     // The song after this one: opened as this one ends and played without a
-    // gap (advanced() says so). None with an empty address.
-    Q_INVOKABLE void lineUp(const QString &url, const QVariantMap &headers = {}, double gain = 0);
+    // gap, or as this one fades (advanced() says so). None with an empty
+    // address.
+    Q_INVOKABLE void lineUp(const QString &url, const QVariantMap &headers = {}, double gain = 0, const QString &plain = {});
     // The gain of the song playing, and whether a file's own ReplayGain
     // counts.
     Q_INVOKABLE void setGain(double gain);
@@ -61,9 +78,14 @@ public:
     Q_INVOKABLE void pause();
     Q_INVOKABLE void toggle();
     Q_INVOKABLE void seek(double seconds);
-    Q_INVOKABLE void stop();
+    // Quiet until the next load(), which is on its way with `more` (said as
+    // loading); a speaker or TV stays the one it plays on.
+    Q_INVOKABLE void stop(bool more = false);
     void setVolume(double volume);
     void setMuted(bool muted);
+    // Songs play on this speaker or TV from now on, or on this device again
+    // (empty). The one playing goes on from the same moment.
+    Q_INVOKABLE void playOn(const QString &device, const QString &name = {});
     // The system's controls (lock screen, media controls, MPRIS, Windows'
     // and macOS' now playing) for the song playing: its title, artists,
     // cover and album (or anime), with the time and seeking; none once
@@ -79,40 +101,94 @@ signals:
     void durationChanged();
     void volumeChanged();
     void errorChanged();
+    void fadeChanged();
+    void deviceChanged();
     // The song played to its end.
     void finished();
-    // It ended and the one lined up plays now.
+    // It could not be played, or not to its end (`started`).
+    void failed(bool started);
+    // It ended (or fades) and the one lined up plays now.
     void advanced();
+    // The speaker or TV went away: the song waits here. Or it does not play
+    // this one.
+    void deviceLost(const QString &name);
+    void deviceRefused(const QString &name);
+    // Play was asked for with nothing here to play: the queue's song again.
+    void wanted();
     // The system's next and previous buttons (the queue answers them).
     void nextRequested();
     void previousRequested();
 
 private:
-    static QString playable(const QString &url);
-    QVariantMap m_headers;
-    double m_gain = 0;
-    // The song lined up; empty when there is none.
-    QString m_next;
-    QVariantMap m_nextHeaders;
-    double m_nextGain = 0;
-    bool m_wentOn = false; // the player moved on, no sound of it yet
+    struct Song {
+        QString url, plain;
+        QVariantMap headers;
+        double gain = 0;
+    };
     explicit AudioPlayer(QObject *parent = nullptr);
+    static QString playable(const QString &url);
+    std::shared_ptr<AudioCore> makeCore();
+    void play(const Song &song, double start, bool paused);
+    // The song as it starts, before its first sound.
+    void begin(const Song &song, double start, bool paused);
+    void open(AudioCore &core, const Song &song, double start, bool paused);
+    void applyVolume(AudioCore &core);
     void drainEvents();
+    void drain(const std::shared_ptr<AudioCore> &core);
     void setError(const QString &error);
+    // The song ran out here: its end, or its connection was cut.
+    void ranOut();
+    // The next song takes over from this one within so many seconds.
+    void crossOver(double seconds);
+    void fadeOn();
+    // Ends a fade, or lets go of the song opened ahead.
+    void quietOther();
+    void sendToDevice(double start);
+    void hereNow(bool paused);
+    void deviceState();
+    void devicePosition();
+    void countOn();
+    void leaveDevice(bool goOn);
+    void tellFocus();
+    void updateControls();
 
-    std::shared_ptr<AudioCore> m_core;
+    std::shared_ptr<AudioCore> m_core;  // the song playing
+    std::shared_ptr<AudioCore> m_other; // the next one, or the one fading out
     QString m_source;
+    Song m_song;
+    Song m_next; // the one lined up; no address when there is none
+    bool m_nextApart = false; // in the other mpv, to fade in
+    bool m_wentOn = false;    // the player moved on, no sound of it yet
     bool m_paused = true;
     bool m_loading = false;
+    bool m_heard = false; // a sound of it has come
     bool m_ended = false;
+    bool m_stale = false; // it has to be opened again to go on
     double m_position = 0;
+    double m_cutAt = -1; // where it ran out too early last
     double m_reported = -1;
     double m_duration = 0;
     double m_volume = 100;
     bool m_muted = false;
+    bool m_even = false;
     QString m_error;
+
+    double m_fade = 0;
+    double m_fadeLength = 0, m_fadeDone = 0;
+    QTimer m_fadeStep;
+    QElapsedTimer m_fadeClock;
+
+    QString m_device, m_deviceName;
+    bool m_handed = false;      // the device has been given a song
+    bool m_pauseWanted = false; // asked for before it played there
+    int m_sent = 0;
+    double m_base = 0; // where it was said to be last, and when
+    QElapsedTimer m_since;
+    QElapsedTimer m_moved; // sent to another moment
+    QTimer m_count;
+    QTimer m_settle; // asked for something, it may still say how it was
+
     QString m_title, m_subtitle, m_cover, m_album;
-    void updateControls();
 };
 
 } // namespace sc

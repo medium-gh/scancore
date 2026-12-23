@@ -12,30 +12,32 @@ Column {
     property int anilistId: 0
     property string url
     property bool active: true
+    property bool dark: false
+    property bool raised: false
+    readonly property TalkLook look: TalkLook { dark: reviews.dark; raised: reviews.raised }
 
     property var thread: null
     property var items: []
     property real average: 0
     property int total: 0
-    property string state: "loading"
+    property string phase: "loading"
     property string problem
-    property int rating: 5
+    property int asked: 0
+    property int rating: 0
     // The star under the pointer while choosing (0: none), shown as the
     // rating it would give.
     property int hoveredStar: 0
     property var saveTask: null
+    property bool writing: false
     // One review per person per title: yours, when you wrote one, is
     // edited rather than added to.
-    readonly property var mine: {
+    readonly property var mine: items.find(own) || null
+    function own(r) {
         const name = Account.user ? Account.user.username : ""
-        return name ? items.find(r => r.user && (r.mine ?? (!r.anonymous && r.user.username === name))) || null : null
-    }
-    onMineChanged: if (mine) {
-        rating = mine.rating
-        reviewBox.text = mine.body
+        return !!name && !!r.user && (r.mine ?? (!r.anonymous && r.user.username === name))
     }
 
-    spacing: 14
+    spacing: 10
 
     function query(params) {
         return Object.keys(params).filter(k => params[k] !== undefined && params[k] !== null && params[k] !== "")
@@ -43,245 +45,263 @@ Column {
     }
 
     function load() {
+        thread = null
+        items = []
+        shownItems = 2
+        writing = false
+        phase = "loading"
+        const now = ++asked
         if (!active || !title) return
-        state = "loading"
         if (Account.customSite) {
             const check = Account.request("GET", "/api/capabilities")
-            check.finished.connect((caps) => caps.discussions ? reviews.resolve() : reviews.state = "unavailable")
-            check.failed.connect(() => reviews.state = "unavailable")
+            check.finished.connect((caps) => { if (now === asked) caps.discussions ? reviews.resolve(now) : reviews.phase = "unavailable" })
+            check.failed.connect(() => { if (now === asked) reviews.phase = "unavailable" })
             return
         }
-        resolve()
+        resolve(now)
     }
 
-    function resolve() {
+    function resolve(now) {
         const task = Account.request("GET", "/api/discussions/resolve?" + query({
             media: media, title: title.slice(0, 200), comickHid: comickHid,
             anilistId: anilistId > 0 ? anilistId : "", url: /^https?:/.test(url) ? url : ""
         }))
-        task.finished.connect((found) => { reviews.thread = found; reviews.refresh() })
-        task.failed.connect((message) => { reviews.state = "error"; reviews.problem = message })
+        task.finished.connect((found) => { if (now === asked) { reviews.thread = found; reviews.refresh() } })
+        task.failed.connect((message) => { if (now === asked) { reviews.phase = "error"; reviews.problem = message } })
     }
 
     function refresh() {
+        const now = ++asked
         const task = Account.request("GET", "/api/reviews?" + query({
             seriesName: thread.seriesName, seriesId: thread.seriesId, mediaType: thread.mediaType
         }))
         task.finished.connect((result) => {
-            reviews.items = result.reviews || []
+            if (now !== asked) return
+            // (Yours is the first.)
+            const all = Array.from(result.reviews || []), at = all.findIndex(own)
+            if (at > 0) all.unshift(all.splice(at, 1)[0])
+            reviews.items = all
             reviews.average = Number(result.averageRating || 0)
             reviews.total = Number(result.totalRatings || 0)
-            reviews.state = "ready"
+            reviews.phase = "ready"
         })
-        task.failed.connect((message) => { reviews.state = "error"; reviews.problem = message })
+        task.failed.connect((message) => { if (now === asked) { reviews.phase = "error"; reviews.problem = message } })
     }
 
-    function save(body) {
+    function save(body, anonymous) {
         const input = { seriesName: thread.seriesName, mediaType: thread.mediaType, rating: rating, body: body.trim() }
         if (thread.seriesId) input.seriesId = thread.seriesId
-        saveTask = Account.request("POST", identity.anonymous ? "/api/reviews/anonymous" : "/api/reviews", input)
-        saveTask.finished.connect(() => { Router.toast(reviews.mine ? qsTr("Review updated") : qsTr("Review saved"), "success"); reviews.refresh() })
+        saveTask = Account.request("POST", anonymous ? "/api/reviews/anonymous" : "/api/reviews", input)
+        saveTask.finished.connect(() => {
+            Router.toast(reviews.mine ? qsTr("Review updated") : qsTr("Review saved"), "success")
+            reviews.writing = false
+            reviews.refresh()
+        })
         saveTask.failed.connect((message) => Router.toast(message, "error"))
     }
+    function write() {
+        if (!Account.signedIn) return Router.openSettings("account")
+        if (writing) return writing = false
+        rating = mine ? mine.rating : 0
+        writing = true
+    }
 
-    onActiveChanged: if (active && state === "loading") load()
-    onComickHidChanged: if (comickHid) load()
-    Component.onCompleted: load()
+    readonly property string subject: [media, title, comickHid, anilistId].join("\n")
+    property string askedFor: ""
+    function follow() {
+        if (!active || !title || askedFor === subject) return
+        askedFor = subject
+        load()
+    }
+    onSubjectChanged: Qt.callLater(follow)
+    onActiveChanged: follow()
+    Component.onCompleted: follow()
 
-    Row {
-        visible: reviews.state === "ready"
-        spacing: 14
+    Item {
+        width: parent.width
+        height: 40
         Text {
+            id: headingText
             anchors.verticalCenter: parent.verticalCenter
-            text: reviews.total ? reviews.average.toFixed(1) : "–"
-            color: Theme.text
+            text: qsTr("Reviews")
+            color: reviews.look.ink
             font.family: Theme.fontDisplay
-            font.pixelSize: Theme.text2xl
+            font.pixelSize: Math.round(18 * Theme.textScale)
             font.weight: Font.DemiBold
         }
-        Column {
-            anchors.verticalCenter: parent.verticalCenter
-            Row {
-                spacing: 2
-                Repeater {
-                    model: 5
-                    Icon {
-                        required property int index
-                        readonly property bool lit: index < Math.round(reviews.average)
-                        name: lit ? "star-filled" : "star"
-                        size: 15
-                        color: lit ? Theme.starColor : Theme.textFaint
-                    }
-                }
-            }
-            Text {
-                text: reviews.total + (reviews.total === 1 ? qsTr(" rating") : qsTr(" ratings"))
-                color: Theme.textFaint
-                font.family: Theme.fontSans
-                font.pixelSize: Theme.textXs + 1
-            }
-        }
-    }
-
-    Column {
-        visible: reviews.state === "ready" && Account.signedIn
-        width: parent.width
-        spacing: 8
-        Row {
-            spacing: 4
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                rightPadding: 6
-                text: reviews.mine ? qsTr("Your review") : qsTr("Your rating")
-                color: Theme.textMuted
-                font.family: Theme.fontSans
-                font.pixelSize: Theme.textSm
-            }
-            Repeater {
-                model: 5
-                IconButton {
-                    id: starButton
-                    required property int index
-                    readonly property bool lit: index < (reviews.hoveredStar || reviews.rating)
-                    diameter: 30
-                    iconSize: 18
-                    iconName: lit ? "star-filled" : "star"
-                    iconColor: lit ? Theme.starColor : Theme.textFaint
-                    tip: (index + 1) + (index === 0 ? qsTr(" star") : qsTr(" stars"))
-                    scale: pressed ? 0.88 : lit && reviews.hoveredStar === index + 1 ? 1.12 : 1
-                    Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutBack } }
-                    onHoveredChanged: reviews.hoveredStar = hovered ? index + 1 : (reviews.hoveredStar === index + 1 ? 0 : reviews.hoveredStar)
-                    onClicked: reviews.rating = index + 1
-                    Accessible.checked: index < reviews.rating
-                }
-            }
-        }
-        TextArea {
-            id: reviewBox
-            width: parent.width
-            implicitHeight: Math.max(90, contentHeight + 24)
-            wrapMode: TextEdit.Wrap
-            placeholderText: qsTr("What did you think? At least 10 characters.")
-            placeholderTextColor: Theme.textFaint
-            color: Theme.text
+        Text {
+            visible: reviews.total > 0
+            anchors.left: headingText.right
+            anchors.leftMargin: 8
+            anchors.baseline: headingText.baseline
+            text: "★ " + reviews.average.toFixed(1) + " · " + reviews.total
+            color: reviews.look.faint
             font.family: Theme.fontSans
-            font.pixelSize: Theme.textMd
-            padding: 12
-            selectByMouse: true
-            background: Rectangle {
-                radius: Theme.radiusMd
-                color: Theme.surface2
-                border.width: 1
-                border.color: reviewBox.activeFocus ? Theme.alpha(Theme.accent, 0.7) : Theme.border
-            }
+            font.pixelSize: Theme.textSm
+            font.features: { "tnum": 1 }
         }
-        PostIdentity {
-            id: identity
-            width: parent.width
-            existing: reviews.mine
-            enabled: !reviews.saveTask?.loading
-            onExistingChanged: reset()
+        TalkWord {
+            visible: reviews.phase === "ready"
+            anchors.right: parent.right
+            anchors.rightMargin: -8
+            anchors.verticalCenter: parent.verticalCenter
+            look: reviews.look
+            ink: hovered ? reviews.look.ink : reviews.look.soft
+            text: !Account.signedIn ? qsTr("Sign in to write one") : reviews.writing ? qsTr("Close") : reviews.mine ? qsTr("Edit yours") : qsTr("Write one")
+            onClicked: reviews.write()
         }
-        ScButton {
-            compact: true
-            variant: "primary"
-            text: reviews.mine ? qsTr("Update review") : qsTr("Save review")
-            enabled: reviewBox.text.trim().length >= 10 && !(reviews.saveTask && reviews.saveTask.loading)
-                && !(reviews.mine && reviews.mine.rating === reviews.rating && reviews.mine.body === reviewBox.text.trim()
-                     && !!reviews.mine.anonymous === identity.anonymous)
-            loading: !!reviews.saveTask && reviews.saveTask.loading
-            onClicked: reviews.save(reviewBox.text)
-        }
-    }
-    Text {
-        visible: reviews.state === "ready" && !Account.signedIn
-        width: parent.width
-        wrapMode: Text.Wrap
-        text: qsTr("Sign in to your account in Settings → Sync to write a review.")
-        color: Theme.textMuted
-        font.family: Theme.fontSans
-        font.pixelSize: Theme.textSm
-    }
-    Text {
-        visible: reviews.state !== "ready"
-        width: parent.width
-        wrapMode: Text.Wrap
-        text: reviews.state === "loading" ? qsTr("Loading reviews…")
-            : reviews.state === "unavailable" ? qsTr("This server has no reviews. They are on scancore.onl.")
-            : qsTr("Reviews could not be loaded. ") + reviews.problem
-        color: Theme.textMuted
-        font.family: Theme.fontSans
-        font.pixelSize: Theme.textSm
-    }
-    Text {
-        visible: reviews.state === "ready" && reviews.items.length === 0
-        text: qsTr("No reviews yet.")
-        color: Theme.textFaint
-        font.family: Theme.fontSans
-        font.pixelSize: Theme.textSm
     }
 
-    // The first reviews until asked for more (up to 100 load).
-    property int shownItems: 20
-    Repeater {
-        model: reviews.state === "ready" ? reviews.items.slice(0, reviews.shownItems) : []
-        Rectangle {
-            id: card
-            required property var modelData
-            width: reviews.width
-            height: reviewColumn.implicitHeight + 28
-            radius: Theme.radiusLg
-            color: Theme.surface
-            border.width: 1
-            border.color: Theme.border
-            Column {
-                id: reviewColumn
-                x: 14
-                y: 14
-                width: parent.width - 28
+    Reveal {
+        open: reviews.writing
+        visible: open || height > 0
+        Loader {
+            width: parent.width
+            active: reviews.writing || parent.parent.height > 0
+            sourceComponent: Column {
+                bottomPadding: 6
                 spacing: 6
                 Row {
-                    spacing: 8
-                    Text {
-                        text: modelData.user.username
-                        textFormat: Text.PlainText
-                        color: Theme.text
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textSm
-                        font.weight: Font.DemiBold
-                    }
-                    Row {
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 1
-                        Repeater {
-                            model: 5
-                            Icon {
-                                required property int index
-                                readonly property bool lit: index < card.modelData.rating
-                                name: lit ? "star-filled" : "star"
-                                size: 12
-                                color: lit ? Theme.starColor : Theme.textFaint
-                            }
+                    x: -6
+                    Repeater {
+                        model: 5
+                        IconButton {
+                            id: starButton
+                            required property int index
+                            readonly property bool lit: index < (reviews.hoveredStar || reviews.rating)
+                            diameter: 38
+                            iconSize: 22
+                            iconName: lit ? "star-filled" : "star"
+                            iconColor: lit ? reviews.look.star : reviews.look.faint
+                            tip: index === 0 ? qsTr("1 star") : qsTr("%1 stars").arg(index + 1)
+                            onHoveredChanged: if (!Theme.touch) reviews.hoveredStar = hovered ? index + 1 : (reviews.hoveredStar === index + 1 ? 0 : reviews.hoveredStar)
+                            onClicked: reviews.rating = index + 1
+                            Accessible.checked: index < reviews.rating
                         }
                     }
                 }
-                Text {
+                CommentBox {
                     width: parent.width
-                    text: modelData.body
-                    color: Theme.text
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textMd
-                    lineHeight: 1.35
-                    wrapMode: Text.Wrap
-                    textFormat: Text.PlainText
+                    look: reviews.look
+                    hint: qsTr("What did you think?")
+                    action: reviews.mine ? qsTr("Save") : qsTr("Post")
+                    ready: true
+                    // (The site wants a few words and a rating.)
+                    least: reviews.rating > 0 ? 10 : 4001
+                    existing: reviews.mine
+                    busy: !!reviews.saveTask && reviews.saveTask.loading
+                    Component.onCompleted: if (reviews.mine) text = reviews.mine.body
+                    onSent: (body, anonymous) => reviews.save(body, anonymous)
                 }
             }
         }
     }
-    ScButton {
-        visible: reviews.state === "ready" && reviews.items.length > reviews.shownItems
-        variant: "ghost"
-        text: qsTr("Show more reviews (%1)").arg(reviews.items.length - reviews.shownItems)
-        onClicked: reviews.shownItems += 40
+
+    Shimmer {
+        visible: reviews.phase === "loading"
+        width: parent.width
+        height: 85
+        radius: Theme.radiusLg
+        color: reviews.look.card
+    }
+    Text {
+        visible: reviews.phase === "error" || reviews.phase === "unavailable" || (reviews.phase === "ready" && reviews.items.length === 0 && !reviews.writing)
+        width: parent.width
+        bottomPadding: 6
+        wrapMode: Text.Wrap
+        text: reviews.phase === "unavailable" ? qsTr("This server has no reviews. They are on scancore.onl.")
+            : reviews.phase === "error" ? qsTr("Reviews could not be loaded. ") + reviews.problem
+            : qsTr("No reviews yet")
+        color: reviews.look.faint
+        font.family: Theme.fontSans
+        font.pixelSize: Theme.textMd
+    }
+
+    // Two of them until all are asked for (up to 100 load).
+    property int shownItems: 2
+    Repeater {
+        model: reviews.phase === "ready" ? Math.min(reviews.items.length, reviews.shownItems) : 0
+        Rectangle {
+            id: card
+            required property int index
+            readonly property var of: reviews.items[index] || ({ user: {}, body: "", rating: 0 })
+            width: reviews.width
+            height: words.height + 28
+            radius: Theme.radiusLg
+            color: reviews.look.card
+            border.width: reviews.look.edge
+            border.color: Theme.border
+            Column {
+                id: words
+                x: 16
+                y: 14
+                width: parent.width - 32
+                spacing: 8
+                Item {
+                    width: parent.width
+                    height: 28
+                    ProfileAvatar {
+                        id: avatar
+                        width: 28
+                        height: 28
+                        tint: reviews.dark ? "#2a2a2e" : Theme.surface3
+                        url: card.of.user.avatarUrl || ""
+                        name: card.of.user.username || ""
+                    }
+                    Row {
+                        anchors.left: avatar.right
+                        anchors.leftMargin: 10
+                        anchors.right: stars.left
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
+                        clip: true
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(implicitWidth, parent.width * 0.65)
+                            text: card.of.user.username || ""
+                            textFormat: Text.PlainText
+                            elide: Text.ElideRight
+                            color: reviews.look.ink
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textMd
+                            font.weight: Font.DemiBold
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: App.relativeTime(card.of.createdAt || "")
+                            color: reviews.look.faint
+                            font.family: Theme.fontSans
+                            font.pixelSize: Theme.textSm
+                        }
+                    }
+                    Text {
+                        id: stars
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "★ " + card.of.rating
+                        Accessible.name: qsTr("%1 stars").arg(card.of.rating)
+                        color: reviews.look.soft
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textMd
+                        font.features: { "tnum": 1 }
+                    }
+                    TapHandler { enabled: !card.of.anonymous && !!card.of.user.username; onTapped: Router.openProfile(card.of.user.username) }
+                }
+                CommentText {
+                    width: parent.width
+                    look: reviews.look
+                    body: card.of.body
+                    lines: 6
+                }
+            }
+        }
+    }
+    TalkWord {
+        visible: reviews.phase === "ready" && reviews.items.length > reviews.shownItems
+        x: -8
+        look: reviews.look
+        text: reviews.shownItems < 3 ? qsTr("All %1 reviews").arg(reviews.items.length) : qsTr("Show more reviews (%1)").arg(reviews.items.length - reviews.shownItems)
+        onClicked: reviews.shownItems += 20
     }
 }

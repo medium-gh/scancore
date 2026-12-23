@@ -15,11 +15,13 @@ Item {
     property alias text: input.text
     readonly property bool complete: input.text.length === length
     signal accepted()
-    // Every slot filled by typing or pasting.
+    // Every slot filled by typing or pasting. (Use the code it gives: `text`
+    // and `complete` can still say what was there before.)
     signal completed(string code)
+    property string told: ""
 
     function focusInput() { input.forceActiveFocus() }
-    function clear() { input.text = "" }
+    function clear() { input.text = ""; told = "" }
 
     readonly property bool grouped: length === 6
     readonly property int gap: 8
@@ -47,7 +49,10 @@ Item {
             const clean = (boxes.digits ? text.replace(/\D/g, "") : text.toUpperCase().replace(/[^A-Z0-9]/g, ""))
                 .slice(0, boxes.length)
             if (clean !== text) text = clean
-            if (clean.length === boxes.length) boxes.completed(clean)
+            const whole = clean.length === boxes.length ? clean : ""
+            if (whole === boxes.told) return
+            boxes.told = whole
+            if (whole) boxes.completed(whole)
         }
         onAccepted: boxes.accepted()
         Accessible.name: boxes.label

@@ -15,7 +15,12 @@ AbstractButton {
     property bool showAnime: true
     // Text colour (white over Now Playing's dark backdrop).
     property color ink: Theme.text
+    // The one playing; over a picture, where the accent can be seen on it.
+    readonly property color lit: Theme.retro ? Theme.tile : ink === Theme.text ? Theme.accent : PlayerLook.accent
     readonly property bool isCurrent: MusicQueue.current !== null && MusicQueue.current.id === item.id
+    // In a page's own rows of them: its cover, its name and who sings it;
+    // the menu is a long press or a right click away.
+    property bool plain: false
     signal played()
     property var extraActions: []
     // Where it is from, as a dot and a name after the artists (lists that
@@ -70,8 +75,8 @@ AbstractButton {
 
     background: Rectangle {
         radius: Theme.retro ? 0 : Theme.radiusMd
-        color: row.isCurrent && !Theme.retro ? Theme.alpha(Theme.accent, Theme.dark ? 0.14 : 0.09)
-             : row.hovered || row.activeFocus ? Theme.surface2 : "transparent"
+        color: row.isCurrent && !Theme.retro && !row.plain ? Theme.alpha(row.lit, Theme.dark || row.lit !== Theme.accent ? 0.14 : 0.09)
+             : row.hovered || (row.plain ? row.visualFocus : row.activeFocus) ? Theme.surface2 : "transparent"
     }
     contentItem: Item {
         Cover {
@@ -81,7 +86,7 @@ AbstractButton {
             visible: row.item.source !== ":soundcloud" || !App.settings.cloudNoArt
             width: visible ? 48 : 0
             height: 48
-            radius: Theme.retro ? 0 : Theme.radiusSm
+            radius: Theme.retro ? 0 : row.plain ? Theme.radiusMd : Theme.radiusSm
             source: visible ? row.item.cover || "" : ""
             readonly property bool initials: row.item.source === ":soundcloud" && (!source || failed)
             title: initials ? "" : row.item.anime || row.item.title || ""
@@ -109,7 +114,7 @@ AbstractButton {
             // The one playing: three bars over its cover.
             Rectangle {
                 anchors.fill: parent
-                visible: row.isCurrent
+                visible: row.isCurrent && !row.plain
                 radius: parent.radius
                 color: Qt.rgba(0, 0, 0, 0.45)
                 Row {
@@ -125,7 +130,7 @@ AbstractButton {
                             anchors.bottom: parent.bottom
                             height: 6
                             SequentialAnimation on height {
-                                running: row.isCurrent && AudioPlayer.playing && !Motion.reduced
+                                running: row.isCurrent && !row.plain && AudioPlayer.playing && !Motion.reduced
                                 loops: Animation.Infinite
                                 NumberAnimation { to: [16, 10, 18][index]; duration: 260 + index * 70 }
                                 NumberAnimation { to: 6; duration: 260 + index * 70 }
@@ -137,8 +142,8 @@ AbstractButton {
         }
         Column {
             anchors.left: art.right
-            anchors.leftMargin: 12
-            anchors.right: more.left
+            anchors.leftMargin: row.plain ? 13 : 12
+            anchors.right: row.plain && !more.visible ? (now.visible ? now.left : parent.right) : more.left
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
@@ -146,9 +151,9 @@ AbstractButton {
             Text {
                 width: parent.width
                 text: row.item.title || ""
-                color: row.isCurrent ? (Theme.retro ? Theme.tile : Theme.accent) : row.ink
+                color: row.isCurrent ? row.lit : row.ink
                 font.family: Theme.fontSans
-                font.pixelSize: Theme.retro ? Theme.textLg : Theme.textMd
+                font.pixelSize: Theme.retro ? Theme.textLg : row.plain ? Math.round(15 * Theme.textScale) : Theme.textMd
                 font.weight: Theme.retro ? Font.Normal : Font.DemiBold
                 elide: Text.ElideRight
             }
@@ -163,7 +168,7 @@ AbstractButton {
                 }
             Text {
                 width: parent.width - (row.sourceName.length > 0 ? 12 : 0)
-                text: [row.sourceName, (row.item.artists || []).join(", "),
+                text: row.plain ? (row.item.artists || []).join(", ") || row.item.anime || row.item.album || "" : [row.sourceName, (row.item.artists || []).join(", "),
                        row.showAnime ? row.item.anime || row.item.album : "",
                        (row.item.label || "") + (row.item.episodes ? " · " + qsTr("Episodes %1").arg(row.item.episodes) : ""),
                        (row.item.local || row.item.source === ":ytm") && row.item.duration > 0 ? Math.floor(row.item.duration / 60) + ":" + String(Math.floor(row.item.duration % 60)).padStart(2, "0") : ""].filter(s => s).join(" · ")
@@ -174,11 +179,26 @@ AbstractButton {
             }
             }
         }
+        // The one playing, where the row is plain.
+        Icon {
+            id: now
+            visible: row.plain && row.isCurrent && !more.visible
+            anchors.right: parent.right
+            anchors.rightMargin: 14
+            anchors.verticalCenter: parent.verticalCenter
+            name: "volume-2"
+            size: 18
+            color: Theme.text
+            opacity: AudioPlayer.playing ? 1 : 0.5
+            Behavior on opacity { NumberAnimation { duration: Motion.fast } }
+        }
         IconButton {
             id: more
+            visible: !row.plain || row.hovered || row.visualFocus || activeFocus
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             iconName: "ellipsis"
+            iconColor: Theme.alpha(row.ink, 0.65)
             tip: qsTr("More")
             onClicked: row.openMenu(more.x, more.y + more.height)
         }

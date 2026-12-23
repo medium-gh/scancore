@@ -71,6 +71,7 @@ void SiteNotifications::check() {
             // comments: asked again later.
         }
         auto seen = Database::pref(kSeenPref).toStringList();
+        bool fromFriends = false;
         // Oldest first, so the newest ends up on top.
         for (auto it = rows.crbegin(); it != rows.crend(); ++it) {
             const auto n = it->toMap();
@@ -80,8 +81,9 @@ void SiteNotifications::check() {
             seen.append(id);
             const auto type = n.value(QStringLiteral("type")).toString();
             const auto who = n.value(QStringLiteral("actor")).toMap().value(QStringLiteral("username")).toString();
+            auto body = n.value(QStringLiteral("comment")).toMap().value(QStringLiteral("body")).toString();
             QString title;
-            bool system = false;
+            bool system = false, friends = false;
             if (type == QLatin1String("COMMENT_REPLY")) {
                 title = tr("%1 replied to your comment").arg(who);
                 system = true;
@@ -92,20 +94,37 @@ void SiteNotifications::check() {
                 title = tr("%1 upvoted your comment").arg(who);
             } else if (type == QLatin1String("COMMENT_DOWNVOTE")) {
                 title = tr("%1 downvoted your comment").arg(who);
+            } else if (type == QLatin1String("FRIEND_REQUEST")) {
+                title = tr("%1 wants to be friends").arg(who);
+                system = friends = true;
+            } else if (type == QLatin1String("FRIEND_ACCEPTED")) {
+                title = tr("%1 is your friend now").arg(who);
+                friends = true;
+            } else if (type == QLatin1String("RECOMMENDATION")) {
+                const auto sent = n.value(QStringLiteral("recommendation")).toMap();
+                title = tr("%1 recommends %2").arg(who, sent.value(QStringLiteral("item")).toMap().value(QStringLiteral("title")).toString());
+                body = sent.value(QStringLiteral("note")).toString();
+                system = friends = true;
             } else {
                 continue;
             }
             QVariantMap action;
-            if (const auto link = n.value(QStringLiteral("deepLink")).toString(); link.startsWith(QLatin1Char('/')))
+            if (friends)
+                action.insert(QStringLiteral("page"), QStringLiteral("friends"));
+            else if (const auto link = n.value(QStringLiteral("deepLink")).toString(); link.startsWith(QLatin1Char('/')))
                 action.insert(QStringLiteral("url"), site + link);
-            Notifications::post({QStringLiteral("comments"), QStringLiteral("site:") + id, title,
-                                 clipped(n.value(QStringLiteral("comment")).toMap().value(QStringLiteral("body")).toString()), action,
-                                 system});
+            Notifications::post({friends ? QStringLiteral("friends") : QStringLiteral("comments"), QStringLiteral("site:") + id, title, clipped(body),
+                                 action, system});
+            fromFriends = fromFriends || friends;
         }
         if (seen.size() > kSeenKept)
             seen = seen.mid(seen.size() - kSeenKept);
         Database::setPref(kSeenPref, seen);
-        QMetaObject::invokeMethod(this, [this] { m_checking = false; });
+        QMetaObject::invokeMethod(this, [this, fromFriends] {
+            m_checking = false;
+            if (fromFriends)
+                emit Account::instance()->friendsMoved();
+        });
     });
 }
 

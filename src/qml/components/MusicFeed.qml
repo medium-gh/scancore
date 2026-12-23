@@ -183,10 +183,10 @@ Item {
     // The long list under the header, when a source's songs are the view.
     readonly property var listed: viewName !== "songs" ? [] : from === "files" ? mine : from === "saved" ? saved
         : current && current.kind === "extension" ? songsOf(from) : []
-    function shuffle(list) {
+    function shuffle(list, of = null) {
         if (!list.length) return
         MusicQueue.shuffle = true
-        MusicQueue.playList(list, Math.floor(Math.random() * list.length))
+        MusicQueue.playList(list, Math.floor(Math.random() * list.length), of)
         Router.toast(qsTr("Shuffling %1 songs").arg(list.length))
     }
     // "content://…/tree/primary%3AMusic" is "Music".

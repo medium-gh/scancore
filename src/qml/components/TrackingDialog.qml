@@ -130,6 +130,7 @@ Dialog {
                     id: card
                     required property var modelData
                     readonly property var link: dialog.links[modelData.key] || null
+                    readonly property bool tracked: { App.dependOn(Trackers.services, App.settings.trackerUpdates); return Trackers.tracks(dialog.seriesId, modelData.key) }
                     width: parent.width
                     height: cardRow.height + 28
                     radius: Theme.radiusLg
@@ -156,10 +157,11 @@ Dialog {
                             }
                             Text {
                                 width: parent.width
-                                readonly property bool missed: !card.link && dialog.misses.indexOf(card.modelData.key) >= 0
-                                text: card.link ? (card.link.title || qsTr("Entry ") + card.link.id) + (card.link.auto ? qsTr(" · from this show") : "")
+                                readonly property bool missed: !card.link && card.tracked && dialog.misses.indexOf(card.modelData.key) >= 0
+                                text: !card.tracked ? qsTr("Not tracked")
+                                    : card.link ? (card.link.title || qsTr("Entry ") + card.link.id) + (card.link.auto ? qsTr(" · from this show") : "")
                                     : missed ? qsTr("Not found by its title; pick the entry")
-                                    : dialog.watching ? qsTr("Linked when you finish an episode") : qsTr("Found by title when you finish a chapter")
+                                    : dialog.watching ? qsTr("Links as you watch") : qsTr("Links as you read")
                                 color: missed ? Theme.warning : Theme.textMuted
                                 font.family: Theme.fontSans
                                 font.pixelSize: Theme.textSm
@@ -177,17 +179,23 @@ Dialog {
                                 tip: qsTr("Open on ") + card.modelData.label
                                 onClicked: App.openUrl(Trackers.entryUrl(card.modelData.key, dialog.media, card.link.id))
                             }
+                            IconButton {
+                                visible: !!card.link && Theme.compact
+                                iconName: "pencil"
+                                tip: qsTr("Change")
+                                onClicked: dialog.search(card.modelData.key, dialog.lookupTitle)
+                            }
                             ScButton {
+                                visible: !card.link || !Theme.compact
                                 compact: true
                                 text: card.link ? qsTr("Change") : qsTr("Link")
                                 variant: !card.link && dialog.misses.indexOf(card.modelData.key) >= 0 ? "primary" : "secondary"
                                 onClicked: dialog.search(card.modelData.key, dialog.lookupTitle)
                             }
-                            ScButton {
-                                visible: !!card.link && !card.link.auto
-                                compact: true
-                                variant: "ghost"
-                                text: qsTr("Unlink")
+                            IconButton {
+                                visible: !!card.link || card.tracked
+                                iconName: "unlink"
+                                tip: card.link && !card.link.auto ? qsTr("Unlink") : qsTr("Don’t track")
                                 onClicked: Trackers.unlink(dialog.seriesId, card.modelData.key)
                             }
                         }

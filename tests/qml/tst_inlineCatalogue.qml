@@ -6,7 +6,8 @@ import Scancore
 Item {
     width: 1100; height: 800
     FontLoader { source: "../../resources/fonts/DMSans.ttf" }
-    FontLoader { source: "../../resources/fonts/SpaceGrotesk.ttf" }
+    FontLoader { source: "../../resources/fonts/SpaceGrotesk-SemiBold.ttf" }
+    FontLoader { source: "../../resources/fonts/SpaceGrotesk-Bold.ttf" }
     Rectangle { anchors.fill: parent; color: Theme.bg }
     Component { id: pageComponent; ComicsPage { anchors.fill: parent } }
     // Capture navigation with either the real Router or the QML test mock.
@@ -195,7 +196,7 @@ Item {
             page.destroy()
             App.settings = {comicSource:"all",catalogComic:data.catalog,theme:"dark",reducedMotion:true}
             page = createTemporaryObject(pageComponent, parent)
-            const button = descendants(page).find(item => item.iconName === "funnel" && item.diameter !== undefined)
+            const button = descendants(page).find(item => item.iconName === "sliders-horizontal" && item.togglesPopup !== undefined)
             verify(button !== undefined && button.visible, "the filter button shows")
             // Without filters, words go where they did.
             page.search("hero")

@@ -39,6 +39,13 @@ public:
     // Starts `work` on the background pool. The task is owned by QML's
     // garbage collector once returned to it.
     static Task *run(Work work);
+    // The same, and `more` after it has finished: what the page need not
+    // wait for. It has the result, and hands over a better one with amend(),
+    // which takes its place (changed(), never finished() again). Not run
+    // when the work failed or the task is gone.
+    using More = std::function<void(const QVariant &result)>;
+    static Task *run(Work work, More more);
+    static void amend(const QVariant &value);
     // A task that has already finished with `value`.
     static Task *resolved(const QVariant &value);
     // When the app quits: drops tasks not started yet and waits up to
@@ -80,6 +87,7 @@ protected:
 
 private:
     explicit Task(QObject *parent = nullptr);
+    static QString digestOf(const QVariant &value);
     void complete(const QVariant &value, const QString &error, int status, const QString &verifyUrl = QString(),
                   const QString &digest = QString());
 

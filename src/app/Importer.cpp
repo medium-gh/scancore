@@ -9,6 +9,7 @@
 #include "Trackers.h"
 #include "core/Backups.h"
 #include "core/Database.h"
+#include "core/ListOrder.h"
 #include "core/Parallel.h"
 #include "core/Proto.h"
 #include "core/Text.h"
@@ -51,7 +52,8 @@ QVariantMap toMap(const Item &item) {
     for (const double n : item.numbers)
         numbers.append(n);
     QVariantMap map{{"title", item.title()}, {"titles", item.titles},       {"media", item.media},     {"cover", item.cover},
-                    {"category", item.category}, {"source", item.sourceName}, {"anilistId", item.anilistId}, {"malId", item.malId},
+                    {"category", item.category}, {"lists", item.otherCategories}, {"source", item.sourceName}, {"anilistId", item.anilistId},
+                    {"malId", item.malId},
                     {"comick", item.comickHid},
                     {"trackers", item.trackerIds},
                     {"numbers", numbers},        {"count", item.count},       {"read", item.numbers.isEmpty() ? item.count : int(item.numbers.size())}};
@@ -74,6 +76,7 @@ Item fromMap(const QVariantMap &map) {
         item.titles = {map.value("title").toString()};
     item.cover = map.value("cover").toString();
     item.category = map.value("category").toString();
+    item.otherCategories = map.value("lists").toStringList();
     item.sourceName = map.value("source").toString();
     item.anilistId = map.value("anilistId").toInt();
     item.malId = map.value("malId").toInt();
@@ -215,15 +218,16 @@ struct Tally {
     QStringList saved;
     // Reader settings per series (readerSeries), applied on the main thread.
     QVariantMap reader;
-    // Series that were in more than one list.
-    int inSeveral = 0;
 };
 
 // Into the library (when not there yet), with its chapters or episodes done.
 int store(const QVariantMap &series, const QString &list, const QVariantList &units, const Item &item) {
     const auto id = series.value("id").toString();
     // A backup's own list becomes one of the user's (made once, by name).
-    const auto category = list.startsWith(QLatin1String("custom:")) ? Library::categoryNamed(list.mid(7)) : list;
+    QStringList on;
+    for (const auto &named : QStringList{list} + item.otherCategories)
+        on.append(named.startsWith(QLatin1String("custom:")) ? Library::categoryNamed(named.mid(7)) : named);
+    const auto at = lists::gathered(on);
     const auto now = Database::now();
     const auto when = item.updatedAt > 0 ? std::min(item.updatedAt, now) : now;
     // When it was added there, else when it was last read.
@@ -241,8 +245,22 @@ int store(const QVariantMap &series, const QString &list, const QVariantList &un
     if (!units.isEmpty() && series.value("media").toString() != QLatin1String("anime"))
         Library::storeUnits(id, units);
     Database::transaction([&] {
-        Database::query(QStringLiteral("INSERT OR IGNORE INTO library(series_id, category, added_at, known_units, changed_at) VALUES(?, ?, ?, ?, ?)"),
-                        {id, category, added, units.size(), now});
+        const auto here = Database::one(QStringLiteral("SELECT category, lists FROM library WHERE series_id = ?"), {id});
+        if (here.isEmpty()) {
+            Database::query(QStringLiteral("INSERT INTO library(series_id, category, lists, added_at, known_units, changed_at) VALUES(?, ?, ?, ?, ?, ?)"),
+                            {id, at.main, lists::packed(at.more), added, units.size(), now});
+        } else {
+            // There already: where it stands is left alone, the backup's own
+            // lists join those it is on.
+            const auto before = lists::placed(here.value("category").toString(), here.value("lists").toString());
+            auto after = before;
+            for (const auto &own : at.all())
+                if (!lists::builtin().contains(own))
+                    after = lists::put(after, own, true);
+            if (after != before)
+                Database::query(QStringLiteral("UPDATE library SET category = ?, lists = ?, changed_at = ? WHERE series_id = ?"),
+                                {after.main, lists::packed(after.more), now, id});
+        }
         Database::query(QStringLiteral("DELETE FROM library_removed WHERE series_id = ?"), {id});
         for (const auto &value : units) {
             const auto unit = value.toMap();
@@ -347,8 +365,6 @@ void stored(const QVariantMap &series, const Item &item, Tally &outcome) {
     ++outcome.imported;
     if (!item.reader.isEmpty() && series.value("media").toString() == QLatin1String("comic"))
         outcome.reader.insert(series.value("id").toString(), item.reader);
-    if (!item.otherCategories.isEmpty())
-        ++outcome.inSeveral;
 }
 
 template <typename SourcePtr>
@@ -716,7 +732,6 @@ void storeAll(const QList<Item> &items, Tally &outcome, bool searchEverywhere) {
             outcome.progress += result.value->progress;
             outcome.saved += result.value->saved;
             outcome.unmatched += result.value->unmatched;
-            outcome.inSeveral += result.value->inSeveral;
             outcome.reader.insert(result.value->reader);
         }
     }
@@ -753,7 +768,6 @@ QVariantMap summary(const Tally &outcome) {
             {"unmatched", outcome.unmatched.size()},
             {"progress", outcome.progress},
             {"saved", outcome.saved},
-            {"inSeveral", outcome.inSeveral},
             {"reader", outcome.reader}};
 }
 
@@ -1079,7 +1093,7 @@ Task *Importer::exportMihon(const QUrl &file) {
     return Task::run([file]() -> QVariant {
         const auto rows = Database::query(QStringLiteral(R"(
             SELECT s.id, s.source, s.source_url, s.title, s.cover, s.description, s.author, s.status, s.genres,
-                   l.category, l.added_at
+                   l.category, l.lists, l.added_at
             FROM library l JOIN series s ON s.id = l.series_id
             WHERE s.media = 'comic' ORDER BY s.title
         )"));
@@ -1172,8 +1186,9 @@ Task *Importer::exportMihon(const QUrl &file) {
                 }
                 manga.message(16, chapter);
             }
+            const auto on = lists::placed(row.value("category").toString(), row.value("lists").toString());
             for (int c = 0; c < lists.size(); ++c)
-                if (lists[c].first == row.value("category").toString())
+                if (on.on(lists[c].first))
                     manga.varint(17, quint64(c + 1));
             // Trackers it is linked to: Mihon's id for each, its id there.
             const auto links = trackerLinks.value(id).toMap();

@@ -18,8 +18,10 @@ Popup {
         if (a.seriesId) {
             const row = Library.seriesRow(a.seriesId)
             if (row && row.id) Router.openSeries(row, null)
+        } else if (a.page === "friends") {
+            Router.openFriends()
         } else if (a.url) {
-            App.openUrl(a.url)
+            if (!Router.takeProfileLink(a.url)) App.openUrl(a.url)
         } else if (a.page === "updates") {
             Router.openUpdates()
         } else if (a.page === "extensions") {
@@ -32,7 +34,7 @@ Popup {
     }
     function iconFor(kind) {
         return kind === "chapters" ? "book-open" : kind === "announcement" ? "megaphone"
-            : kind === "extensions" ? "puzzle" : kind === "app" ? "download" : kind === "comments" ? "message-circle" : "bell"
+            : kind === "extensions" ? "puzzle" : kind === "app" ? "download" : kind === "comments" ? "message-circle" : kind === "friends" ? "users" : "bell"
     }
 
     onOpened: reload()

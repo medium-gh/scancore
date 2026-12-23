@@ -18,9 +18,14 @@ Item {
     // Coloured content (an accent, a cover) keeps its colour; otherwise only
     // what is drawn counts and it all takes the ink.
     property bool keepColour: false
+    // As the glass's under it: what shows through is that much of it.
+    property real tint: 0.12
+    property color tintColor: "white"
+    // Off (a bar that is glass only in the Glass mode): plain, and no work.
+    property bool on: true
 
     readonly property rect area: {
-        const b = ink.backdrop
+        const b = ink.on ? ink.backdrop : null
         if (!b || b.width <= 0 || b.height <= 0) return Qt.rect(0, 0, 1, 1)
         let moved = b.x + b.y + b.width + b.height + ink.width + ink.height
         for (let p = ink; p; p = p.parent) moved += p.x + p.y + p.scale
@@ -28,7 +33,7 @@ Item {
         return Qt.rect(at.x / b.width, at.y / b.height, ink.width / b.width, ink.height / b.height)
     }
 
-    layer.enabled: shaded && width > 0 && height > 0
+    layer.enabled: on && shaded && width > 0 && height > 0
     // At the screen's own resolution (the default is one texel per point,
     // which stretches text on scaled displays).
     layer.textureSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio), Math.ceil(height * Screen.devicePixelRatio))
@@ -42,6 +47,7 @@ Item {
         readonly property real halo: ink.halo
         readonly property real haloRadius: ink.haloRadius
         readonly property real keepColour: ink.keepColour ? 1 : 0
+        readonly property vector4d tone: Qt.vector4d(ink.tintColor.r, ink.tintColor.g, ink.tintColor.b, ink.tint)
         fragmentShader: "qrc:/shaders/ink.frag.qsb"
     }
 }

@@ -35,7 +35,7 @@ Item {
         id: picture
         anchors.fill: parent
         active: backdrop.source.length > 0
-        opacity: status === Loader.Ready && item.ready ? Theme.windowOpacity : 0
+        opacity: item?.ready ? Theme.windowOpacity : 0
         Behavior on opacity { NumberAnimation { duration: Motion.slow } }
         sourceComponent: backdrop.settings.backgroundAnimated === true ? animated : still
     }

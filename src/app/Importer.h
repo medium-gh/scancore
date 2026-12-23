@@ -43,7 +43,7 @@ public:
     // here offers; other anime are found on AniList. The
     // backup's lists are made in its order. `prepare` first adds
     // repositories ([urls]) and installs extensions ([{kind, pkg}]), as
-    // previewMihon offers them. Also returns {lists, inSeveral,
+    // previewMihon offers them. Also returns {lists,
     // repositoriesAdded, extensionsInstalled}.
     Q_INVOKABLE sc::Task *importMihon(const QUrl &file, const QVariantMap &prepare = {});
     // An LNReader backup (.zip): novels onto the same LNReader plugin.

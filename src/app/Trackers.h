@@ -94,10 +94,13 @@ public:
     // Connected services that could not find the series by its titles the
     // last time progress was sent ("anilist", "mal", "comick").
     Q_INVOKABLE QStringList misses(const QString &seriesId) const;
+    // Whether finishing something of the series is told to `service`.
+    Q_INVOKABLE bool tracks(const QString &seriesId, const QString &service) const;
     // The best name to search the trackers with: the catalogue's title when
     // the series was opened from one, else its own.
     Q_INVOKABLE QString lookupTitle(const QString &seriesId, const QString &title) const;
     Q_INVOKABLE void link(const QString &seriesId, const QString &service, const QVariant &remoteId, const QString &title);
+    // Also when it has no link yet: it stays off until linked by hand.
     Q_INVOKABLE void unlink(const QString &seriesId, const QString &service);
 
     // The player: Simkl hears what is playing ("start", "pause", "stop").

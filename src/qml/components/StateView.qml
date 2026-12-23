@@ -1,8 +1,9 @@
 import QtQuick
 import Scancore
 
-// Loading, error and empty states for a task-backed view.
-Item {
+// Loading, error and empty states for a task-backed view. With `within` (the
+// list or flickable of the page) it takes what is left of the page.
+PageMiddle {
     id: root
     property var task: null
     property bool loading: task ? task.loading : false
@@ -23,7 +24,7 @@ Item {
     signal retry()
     signal acted()
 
-    implicitHeight: compact ? 120 : 320
+    least: compact ? 120 : 320
 
     // Once the reader passed this site's check, try again by itself.
     Connections {
@@ -38,6 +39,7 @@ Item {
 
     Spinner {
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: root.lean
         visible: root.loading
         size: 26
     }
@@ -49,6 +51,7 @@ Item {
         sourceComponent: Item {
     Column {
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: root.lean
         width: Math.min(parent.width - 40, 420)
         spacing: 12
         opacity: 0

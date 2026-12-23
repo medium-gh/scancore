@@ -244,6 +244,7 @@ Item {
         return i < 0 ? name.length % 16 : [1,0,2,5,6,3,14,7,11,4,9,10,15,12,8,13,13,2,10,9][i]
     }
     readonly property var recent: App.settings.incognito ? [] : MusicQueue.recentQueries
+    readonly property bool holdsBack: editing || filters || manageLists || trail.length > 0 || !!results || !!account || tab !== "discover"
     function handleBack() {
         if (editing) { editing = false; return true }
         if (filters) { filters = false; return true }

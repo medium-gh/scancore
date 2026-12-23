@@ -31,7 +31,7 @@ Item {
         row.requestDownload.connect(() => ++retries)
         button.clicked()
         button.pressAndHold()
-        check(asks === 2 && !retries && button.iconName === "check", "manage downloaded chapter")
+        check(asks === 2 && !retries && button.iconName === "circle-check", "manage downloaded chapter")
         row.download = {status: "failed"}
         button.clicked()
         check(retries === 1 && asks === 2, "retry failed chapter")

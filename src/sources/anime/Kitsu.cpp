@@ -214,6 +214,8 @@ QJsonArray list(const QString &listing) {
         params = {{"filter[season]", season}, {"filter[seasonYear]", QString::number(year)}, {"sort", "-userCount"}};
     } else if (listing == QLatin1String("top")) {
         params = {{"sort", "ratingRank"}};
+    } else if (listing == QLatin1String("movies")) {
+        params = {{"filter[subtype]", "movie"}, {"sort", "-userCount"}};
     } else {
         params = {{"sort", "-userCount"}};
     }

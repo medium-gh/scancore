@@ -4,7 +4,6 @@ import Scancore
 
 SettingsPane {
     title: qsTranslate("ShowsPage", "Shows")
-    subtitle: qsTr("Playback and skipping")
     iconName: "tv"
 
     SettingsGroup {
@@ -40,7 +39,6 @@ SettingsPane {
         SettingRow {
             visible: !!App.settings.externalPlayerExe
             title: qsTr("Launch arguments")
-            description: qsTr("Optional flags passed before the video address.")
             InlineField {
                 width: 190
                 text: App.settings.externalPlayerArgs || ""
@@ -67,7 +65,6 @@ SettingsPane {
         SettingRow {
             iconName: "skip-forward"
             title: qsTr("Play the next episode automatically")
-            description: qsTr("Starts after a short countdown you can cancel.")
             Toggle { checked: App.settings.autoNext !== false; onToggled: App.setSetting("autoNext", checked) }
         }
         SettingRow {
@@ -84,14 +81,17 @@ SettingsPane {
         SettingRow {
             iconName: "rotate-ccw"
             title: qsTr("Skip intros and recaps automatically")
-            description: qsTr("Native playback only. Uncertain markers stay manual.")
             Toggle { checked: App.settings.autoSkip === true; onToggled: App.setSetting("autoSkip", checked) }
         }
         SettingRow {
             iconName: "skip-forward"
             title: qsTr("Skip endings automatically")
-            description: qsTr("Endings that reach the last second stay manual.")
             Toggle { checked: App.settings.autoSkipEndings === true; onToggled: App.setSetting("autoSkipEndings", checked) }
+        }
+        SettingRow {
+            iconName: "funnel"
+            title: qsTr("Skip filler episodes automatically")
+            Toggle { checked: App.settings.skipFiller === true; onToggled: App.setSetting("skipFiller", checked) }
         }
     }
 
@@ -131,6 +131,19 @@ SettingsPane {
                 inset: 16
                 onPicked: (key) => App.setSetting("animeMatchSources", key === "all" ? []
                     : matchSources.indexOf(key) >= 0 ? matchSources.filter(k => k !== key) : matchSources.concat([key]))
+            }
+        }
+    }
+
+    SettingsGroup {
+        title: qsTr("Shows from extensions")
+        SettingRow {
+            iconName: "type"
+            title: qsTr("Episode names and pictures")
+            Segmented {
+                options: [{ value: "anilist", label: "AniList" }, { value: "source", label: qsTr("The extension") }]
+                value: App.settings.sourceEpisodeNames === "source" ? "source" : "anilist"
+                onPicked: (v) => App.setSetting("sourceEpisodeNames", v)
             }
         }
     }
@@ -229,7 +242,6 @@ SettingsPane {
         SettingRow {
             iconName: "square"
             title: qsTr("Dark box behind the lines")
-            description: qsTr("Easier to read over bright scenes.")
             Toggle { checked: App.settings.subtitleBox === true; onToggled: App.setSetting("subtitleBox", checked) }
         }
     }
@@ -265,7 +277,7 @@ SettingsPane {
             visible: App.platform === "android"
             iconName: "gauge"
             title: qsTr("Video decoding")
-            description: qsTr("Copy is steadiest. Applies to the next video.")
+            description: qsTr("From the next video")
             Select {
                 model: [{ value: "copy", label: qsTr("Hardware (steady)") }, { value: "direct", label: qsTr("Hardware, direct") },
                         { value: "off", label: qsTr("Software") }]
@@ -299,13 +311,11 @@ SettingsPane {
         SettingRow {
             iconName: "rotate-ccw"
             title: qsTr("Double tap the sides to skip 10 seconds")
-            description: qsTr("A double tap in the middle pauses either way.")
             Toggle { checked: App.settings.playerDoubleTapSeek !== false; onToggled: App.setSetting("playerDoubleTapSeek", checked) }
         }
         SettingRow {
             iconName: "gauge"
             title: qsTr("Hold for 2× speed")
-            description: qsTr("Slide while holding for more or less.")
             Toggle { checked: App.settings.playerHoldSpeed !== false; onToggled: App.setSetting("playerHoldSpeed", checked) }
         }
     }

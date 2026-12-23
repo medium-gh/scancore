@@ -9,13 +9,7 @@ AbstractButton {
     id: card
     property var item: ({})
     property string coverUrl: item.cover || ""
-    // Library and history entries carry no referer: their source gives it
-    // (sites that refuse covers without one, and extensions, which fetch
-    // covers themselves).
-    property string referer: item.referer
-        || (item.sourceUrl
-            ? (item.media === "comic" ? Comics.imageReferer(item.sourceUrl) : item.media === "novel" ? Novels.imageReferer(item.sourceUrl)
-               : item.media === "anime" ? Anime.imageReferer(item.source || "") : "") : "")
+    property string referer: Router.refererOf(item)
     property string title: item.title || ""
     property string subtitle: ""
     property string badge: ""
@@ -48,6 +42,8 @@ AbstractButton {
     // The title over the cover's foot instead of under it (the library's
     // compact grid).
     property bool titleInside: false
+    // How many lines its title may take under the cover.
+    property int titleLines: 2
     readonly property alias coverItem: cover
 
     signal opened(var item, Item coverItem)
@@ -140,7 +136,7 @@ AbstractButton {
                 referer: card.referer
                 // Its stand-in shows the title, unless the card already does.
                 title: card.titleInside ? "" : card.title
-                radius: Theme.radiusMd
+                radius: Theme.radiusCover
                 // A saved series whose site moved its pictures.
                 onFailedChanged: if (failed && card.item.id && card.item.progressAt !== undefined) Library.refreshCover(card.item.id)
                 zoom: card.hovered ? 1.06 : 1
@@ -151,7 +147,7 @@ AbstractButton {
 
             Rectangle {
                 anchors.fill: cover
-                radius: Theme.radiusMd
+                radius: Theme.radiusCover
                 color: "transparent"
                 border.width: card.visualFocus || card.marked ? 2 : 1
                 border.color: card.visualFocus || card.marked ? Theme.accent : Theme.alpha(Theme.text, 0.06)
@@ -198,7 +194,7 @@ AbstractButton {
                 active: card.marked
                 anchors.fill: cover
                 sourceComponent: Rectangle {
-                    radius: Theme.radiusMd
+                    radius: Theme.radiusCover
                     color: Theme.alpha(Theme.accent, 0.22)
                     Rectangle {
                         x: 8
@@ -214,13 +210,13 @@ AbstractButton {
 
             Loader {
                 active: card.badge.length > 0
-                anchors.top: parent.top
-                anchors.right: parent.right
-                anchors.margins: 8
-                anchors.topMargin: card.watch && !card.marked ? 32 : 8
+                // At its left, unless something is there already.
+                readonly property bool aside: !!card.watch || card.marked
+                x: aside ? parent.width - width - 7 : 7
+                y: card.watch && !card.marked ? 32 : 7
                 sourceComponent: Rectangle {
                 height: 22
-                width: badgeText.implicitWidth + 14
+                width: badgeText.implicitWidth + 16
                 radius: 11
                 color: Theme.accent
                 Text {
@@ -230,7 +226,7 @@ AbstractButton {
                     textFormat: Text.PlainText
                     color: Theme.accentInk
                     font.family: Theme.fontSans
-                    font.pixelSize: 11
+                    font.pixelSize: 12
                     font.weight: Font.Bold
                 }
                 }
@@ -244,7 +240,7 @@ AbstractButton {
                 anchors.bottom: cover.bottom
                 sourceComponent: Rectangle {
                 height: Math.min(cover.height, insideTitle.implicitHeight + chapterCount.height + (card.shownProgress >= 0 ? 30 : 22))
-                radius: Theme.radiusMd
+                radius: Theme.radiusCover
                 gradient: Gradient {
                     GradientStop { position: 0; color: "transparent" }
                     GradientStop { position: 0.45; color: Qt.rgba(0, 0, 0, 0.55) }
@@ -296,15 +292,15 @@ AbstractButton {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.margins: 8
-                height: 4
+                height: 3
                 sourceComponent: Rectangle {
-                radius: 2
-                color: Theme.alpha("#000000", 0.45)
+                radius: 1.5
+                color: "#990c0c0d"
                 Rectangle {
                     width: parent.width * Math.max(0.04, Math.min(1, card.shownProgress))
                     height: parent.height
-                    radius: 2
-                    color: "white"
+                    radius: 1.5
+                    color: "#f2f2f3"
                 }
                 }
             }
@@ -314,7 +310,7 @@ AbstractButton {
             id: textColumn
             visible: !card.titleInside
             anchors.top: coverWrap.bottom
-            anchors.topMargin: 10
+            anchors.topMargin: 9
             width: parent.width
             spacing: 2
             Text {
@@ -325,10 +321,10 @@ AbstractButton {
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textMd
                 font.weight: Font.DemiBold
-                wrapMode: Text.Wrap
-                maximumLineCount: 2
+                wrapMode: card.titleLines > 1 ? Text.Wrap : Text.NoWrap
+                maximumLineCount: card.titleLines
                 elide: Text.ElideRight
-                lineHeight: 1.1
+                lineHeight: card.titleLines > 1 ? 1.1 : 1
             }
             Text {
                 visible: text.length > 0

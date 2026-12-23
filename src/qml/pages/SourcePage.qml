@@ -137,6 +137,8 @@ SourceFeed {
 
             StateView {
                 width: parent.width
+                within: flick
+                end: 60
                 visible: page.shownItems.length === 0
                 task: page.task
                 error: page.problem

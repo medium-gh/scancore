@@ -30,9 +30,9 @@ TvStage {
     readonly property var videoPlayer: video && picture.item ? picture.item.player : null
     readonly property real playedAt: videoPlayer ? videoPlayer.position : AudioPlayer.position
     readonly property real duration: videoPlayer ? videoPlayer.duration : AudioPlayer.duration
-    readonly property bool paused: videoPlayer ? videoPlayer.paused : AudioPlayer.paused
+    readonly property bool paused: videoPlayer ? videoPlayer.paused || videoPlayer.ended : AudioPlayer.paused
     function seek(t) { if (videoPlayer) videoPlayer.seek(t); else AudioPlayer.seek(t) }
-    function toggle() { if (videoPlayer) videoPlayer.paused = !videoPlayer.paused; else AudioPlayer.toggle() }
+    function toggle() { if (videoPlayer) videoPlayer.togglePause(); else AudioPlayer.toggle() }
     // The song's own video from the same moment, and back.
     function showVideo(on) {
         if (on === video || on && !(song && song.video)) return

@@ -4,7 +4,6 @@ import Scancore
 SettingsPane {
     id: pane
     title: qsTr("Library")
-    subtitle: qsTr("New chapters, notifications and background work")
     iconName: "library"
 
     SettingsGroup {
@@ -22,7 +21,6 @@ SettingsPane {
         SettingRow {
             iconName: "bell"
             title: qsTr("Notify me about new chapters and episodes")
-            description: qsTr("Also in the system's notifications")
             Toggle {
                 checked: App.settings.notifyUpdates !== false
                 onToggled: {
@@ -81,8 +79,7 @@ SettingsPane {
         id: listRemove
         property var list: null
         heading: list ? qsTr("Remove the list %1?").arg(list.label) : ""
-        message: qsTr("Its series move to %1; nothing is removed from your library.")
-            .arg((pane.allLists.find(c => c.value === "reading") || { label: qsTr("Reading") }).label)
+        message: qsTr("Its series stay in your library.")
         confirmText: qsTr("Remove")
         destructive: true
         onConfirmed: Library.removeCategory(list.value)

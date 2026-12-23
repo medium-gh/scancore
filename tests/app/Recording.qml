@@ -29,7 +29,7 @@ Item {
             Library.recordProgress(Object.assign({}, series, { id: "comic:test:secret" }), unit(1), {}, 1, true)
             App.setSetting("incognito", false)
         } else if (args.phase === "move") {
-            Library.setCategory(series.id, "dropped")
+            Library.setOnList([series.id], "dropped", true)
         } else if (args.phase === "forget") {
             Library.forget(series.id)
         }

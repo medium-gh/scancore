@@ -23,6 +23,7 @@
 #include "sources/catalogue/Tmdb.h"
 #include "core/Http.h"
 #include "core/ImageCache.h"
+#include "core/SyncExport.h"
 #include "extensions/ExtensionSource.h"
 #include "extensions/LineHost.h"
 #include "extensions/Manager.h"
@@ -128,6 +129,9 @@ const QVariantMap kDefaults{
     // ones in animeMatchSources, all when empty) or "ask".
     {"animeTrackerPlayer", "extensions"},
     {"animeMatchSources", QStringList()},
+    // Episodes of a source's shows are named by "anilist" (and TMDB) or as
+    // the "source" has them.
+    {"sourceEpisodeNames", "anilist"},
     {"readerProgressEdge", "left"},
     {"readerProgressOpacity", 0.85},
     // Readers open in full screen (their full screen button sets it).
@@ -178,6 +182,8 @@ const QVariantMap kDefaults{
     {"playerHoldSpeed", true},
     {"autoSkip", false},
     {"autoSkipEndings", false},
+    // The next episode is never a filler, in every show.
+    {"skipFiller", false},
     // What plays first: a picture height (0 for the best) and the audio
     // (VideoPrefs.languages: "" for the source's choice, "ja", "en", …).
     {"animeQuality", 0},
@@ -275,6 +281,9 @@ const QVariantMap kDefaults{
     // anilist, mal or none (novels: anilist, mal or none).
     {"catalogComic", "comick"},
     {"catalogNovel", "anilist"},
+    // What finishing a chapter or an episode is told to trackers of:
+    // "all", "linked" (only series linked to one) or "none".
+    {"trackerUpdates", "all"},
     // Anime: anilist or mal (the Anime page's shelves).
     {"catalogAnime", "anilist"},
     // Content language "All sources" searches; empty for every language.
@@ -303,6 +312,8 @@ const QVariantMap kDefaults{
     {"novelSearchPicks", QVariantList()},
     {"animeSearchPicks", QVariantList()},
     {"videoSection", QStringLiteral("anime")},
+    // What it is about when not anime alone: "all", "tv" or "movie".
+    {"showsKind", QStringLiteral("all")},
     // Several sources' results: a row per source ("sources") or one grid
     // ("mixed").
     {"searchResults", "sources"},
@@ -780,7 +791,7 @@ namespace {
 const QStringList &lookKeys() {
     static const QStringList keys{"theme", "accent", "customAccent", "customTheme", "uiMode", "roundness", "barRoundness",
                                   "coverSize", "motionSpeed", "reducedMotion", "retroCase", "retroTitle",
-                                  "retroTitleColor", "retroLiveTiles", "homeGreeting", "homeName", "videoSection"};
+                                  "retroTitleColor", "retroLiveTiles", "homeGreeting", "homeName", "videoSection", "showsKind"};
     return keys;
 }
 constexpr auto kLookChangedPref = "sync.lookChangedAt";
@@ -976,6 +987,11 @@ void App::openUrl(const QString &url) const {
         QDesktopServices::openUrl(parsed);
 }
 
+bool App::openAuthenticator(const QString &uri) const {
+    const QUrl parsed(uri);
+    return parsed.scheme() == QLatin1String("otpauth") && QDesktopServices::openUrl(parsed);
+}
+
 void App::moveToBackground() const {
 #ifdef Q_OS_ANDROID
     // What Back on an app's first screen does on Android 12 and later. Runs on
@@ -1068,7 +1084,7 @@ void App::askBatteryUnrestricted() const { platform::askBatteryUnrestricted(); }
 void App::prepareWebPlayer() const { platform::prepareWebPlayer(); }
 bool App::closeWebPlayerMenu() const { return platform::closeWebPlayerMenu(); }
 
-void App::setOrientation(const QString &mode) const { platform::setOrientation(mode); }
+bool App::setOrientation(const QString &mode) const { return platform::setOrientation(mode); }
 
 void App::setBarIcons(bool darkScreen) const { platform::setBarIcons(darkScreen); }
 void App::setSystemBars(bool shown) const { platform::setSystemBars(shown); }
@@ -1081,6 +1097,17 @@ bool App::profiling() const { return Profiler::enabled(); }
 void App::profilePlace(const QString &place) const { Profiler::instance()->setPlace(place); }
 void App::startFrameTimes() const { Profiler::instance()->startFrameTimes(); }
 QVariantMap App::stopFrameTimes() const { return Profiler::instance()->stopFrameTimes(); }
+
+bool App::shiftHeld() const
+{
+    return QGuiApplication::keyboardModifiers().testFlag(Qt::ShiftModifier);
+}
+
+bool App::offline() const {
+    const auto *network = QNetworkInformation::instance();
+    return network && (network->reachability() == QNetworkInformation::Reachability::Disconnected ||
+                       network->reachability() == QNetworkInformation::Reachability::Local);
+}
 
 void App::openFolder(const QString &path) const {
     QDir().mkpath(path);
@@ -1201,10 +1228,25 @@ QString App::relativeText(const QDateTime &time, qint64 now) {
         return QStringLiteral("%1h ago").arg(secs / 3600);
     if (secs < 7 * 86400)
         return QStringLiteral("%1d ago").arg(secs / 86400);
-    return QLocale().toString(time.date(), QLocale::ShortFormat);
+    // "18 Nov", and "18 Nov 2023" once the year is another: a day written in
+    // numbers reads as a code.
+    thread_local QString locale;
+    thread_local std::pair<QString, QString> formats;
+    if (const auto name = QLocale().name(); name != locale) {
+        locale = name;
+        auto full = QLocale().dateFormat(QLocale::LongFormat);
+        full.remove(QRegularExpression(QStringLiteral("d{3,4}[\\s,.\u060C]*")));
+        full.replace(QStringLiteral("MMMM"), QStringLiteral("MMM"));
+        full.remove(QRegularExpression(QStringLiteral("^[\\s,.\u060C]+|[\\s,\u060C]+$")));
+        auto sameYear = full;
+        sameYear.remove(QRegularExpression(QStringLiteral("^y+[^Md'\\s]*[\\s,./-]*|[\\s,./-]*(?:'[^']*'\\s*)?y+.*$")));
+        formats = {full, sameYear.contains(QLatin1Char('d')) && sameYear.contains(QLatin1Char('M')) ? sameYear : full};
+    }
+    const auto day = time.toLocalTime().date();
+    return QLocale().toString(day, day.year() == QDateTime::fromSecsSinceEpoch(now).date().year() ? formats.second : formats.first);
 }
 
-QString App::formatBytes(qint64 bytes) const { return QLocale().formattedDataSize(bytes); }
+QString App::formatBytes(qint64 bytes) const { return sizeText(bytes); }
 
 bool App::saveWindowImage(QObject *window, const QString &path) const {
     auto *quick = qobject_cast<QQuickWindow *>(window);
@@ -1536,15 +1578,41 @@ Task *App::importBackup(const QUrl &file, bool previewOnly, bool merge) {
     return Task::run([file, previewOnly, merge]() -> QVariant {
         const auto path = file.scheme() == "content" ? file.toString() : file.toLocalFile();
         QFile in(path);
-        if (!in.open(QIODevice::ReadOnly) || in.read(16) != QByteArray("SQLite format 3\0", 16))
-            throw Error(QStringLiteral("That file is not a SCANCORE backup."));
+        const auto head = in.open(QIODevice::ReadOnly) ? in.read(16) : QByteArray();
         in.close();
+        // Synced data downloaded from an account: always added to what is
+        // here, the latest change to each thing winning.
+        const bool synced = head.startsWith('{');
+        if (!synced && head != QByteArray("SQLite format 3\0", 16))
+            throw Error(QStringLiteral("That file is not a SCANCORE backup."));
         const auto pending = Database::path() + QStringLiteral(".restore");
         QTemporaryDir temp;
         if (!temp.isValid())
             throw Error(QStringLiteral("Could not stage the backup."));
         const auto snapshot = temp.filePath(QStringLiteral("backup.db"));
         copyBackup(path, snapshot);
+        if (synced) {
+            QFile file(snapshot);
+            if (!file.open(QIODevice::ReadOnly))
+                throw Error(QStringLiteral("Could not stage the backup."));
+            if (previewOnly) {
+                QSet<QString> saved, places;
+                syncexport::each(file, [&](const QJsonObject &device) {
+                    for (const auto &id : device.value("library").toObject().keys())
+                        saved.insert(id);
+                    const auto progress = device.value("progress").toObject();
+                    for (auto it = progress.begin(); it != progress.end(); ++it)
+                        for (const auto &unit : it.value().toObject().keys())
+                            places.insert(it.key() + QLatin1Char('\n') + unit);
+                });
+                return QVariantMap{{"entries", saved.size()}, {"progress", places.size()}, {"synced", true}};
+            }
+            if (QFile::exists(pending)) throw Error(tr("Restart to finish the pending restore first."));
+            int changes = 0;
+            syncexport::each(file, [&](const QJsonObject &device) { changes += Sync::merge(device, true); });
+            QMetaObject::invokeMethod(Library::instance(), [] { Library::instance()->notifyChanged(); }, Qt::QueuedConnection);
+            return tr("Library merged. %1 changes.").arg(changes);
+        }
         const auto info = validateBackup(snapshot);
         if (previewOnly)
             return info;
@@ -1602,15 +1670,25 @@ void App::tidy() {
                 engine->collectGarbage();
             quick->releaseResources();
         }
-    QThreadPool::globalInstance()->start([] { platform::returnMemory(); });
+    QThreadPool::globalInstance()->start([] {
+        Database::trim();
+        platform::returnMemory();
+    });
 }
 
 void App::startBackgroundWork() {
     // What starting up needed, and what is over once SCANCORE leaves the screen.
     QTimer::singleShot(5000, this, &App::tidySoon);
     connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
-        if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden)
+        static QElapsedTimer away;
+        if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden) {
             tidySoon();
+            away.start();
+        } else if (state == Qt::ApplicationActive && away.isValid()) {
+            if (away.elapsed() > 30000)
+                renewConnections();
+            away.invalidate();
+        }
     });
     auto *recovery = new QTimer(this);
     connect(recovery, &QTimer::timeout, this, &App::checkRecovery);

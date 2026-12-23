@@ -1,12 +1,11 @@
 import QtQuick
 import Scancore
 
-// Large page title with trailing controls. A count or a short state goes
+// The top of a page opened from another one: its name in a line with its
+// buttons, as the tabs have it (TabHead). A count or a short state goes
 // beside the title (note); a line of its own (subtitle) is for what a page
-// cannot do without, such as a source's address. On
-// phones, or whenever they would leave the title too little room, the
-// controls go below the title, which would otherwise be squeezed to nothing
-// beside them.
+// cannot do without, such as a source's address. On phones, or whenever they
+// would leave the title too little room, wide controls go below the title.
 Item {
     id: header
     property string title
@@ -17,97 +16,93 @@ Item {
     property bool keepBeside: false
     default property alias trailing: trailingRow.data
 
-    readonly property real titleX: showBack && !Theme.retro ? Theme.gutter + 34 : Theme.gutter
+    readonly property bool big: Theme.retro
+    readonly property int above: big ? 8 : Theme.compact ? 0 : 20
+    readonly property int line: big ? titleText.height + brand.height + 2 : Math.round(48 * Math.max(1, Theme.textScale))
+    readonly property real titleX: Theme.gutter + (showBack && !big ? 36 : 0)
     readonly property bool stacked: !keepBeside && trailingRow.width > 0
         && (Theme.compact || width - titleX - Theme.gutter - trailingRow.width - 12 < 240)
     width: parent ? parent.width : 800
-    implicitHeight: column.implicitHeight + 28 + (stacked ? trailingRow.height + 14 : 0)
+    implicitHeight: above + line + (words.visible ? words.height : 0) + (stacked ? trailingRow.height + 10 : 0) + 6
 
     IconButton {
-        id: back
         // Retro has its back button in the app bar.
-        visible: header.showBack && !Theme.retro
-        x: Theme.gutter - 8
-        y: 26
-        glassOrb: true
-        iconName: "arrow-left"
+        visible: header.showBack && !header.big
+        x: Theme.gutter - 10
+        y: header.above + (header.line - height) / 2
+        diameter: 40
+        iconName: "chevron-left"
+        iconSize: 26
+        iconColor: Theme.text
         tip: qsTr("Back")
         onClicked: Router.back()
     }
-
-    Column {
-        id: column
-        x: header.titleX
-        y: 24
-        width: parent.width - x - Theme.gutter - (header.stacked ? 0 : trailingRow.width + 12)
-        spacing: 4
-        // Retro: the app's name small above a big, thin title, as Windows
-        // Phone's pages had.
-        Text {
-            visible: Theme.retro
-            text: "SCANCORE"
-            color: Theme.text
-            font.family: Theme.fontSans
-            font.pixelSize: Theme.textSm
-            font.weight: Font.DemiBold
-        }
-        Item {
-            id: titleLine
-            width: parent.width
-            height: titleText.height
-            Text {
-                visible: header.note.length > 0
-                x: titleText.width + 10
-                width: Math.max(0, parent.width - x)
-                anchors.baseline: titleText.baseline
-                text: header.note
-                color: Theme.textMuted
-                font.family: Theme.fontSans
-                font.pixelSize: Theme.textMd
-                elide: Text.ElideRight
-            }
-        Text {
-            id: titleText
-            width: Math.min(implicitWidth, parent.width)
-            text: header.title
-            color: Theme.text
-            font.family: Theme.fontDisplay
-            font.pixelSize: Theme.retro ? Math.round(Theme.text3xl * 1.55) : Theme.text3xl
-            font.weight: Theme.retro ? Font.Light : Font.Bold
-            font.letterSpacing: Theme.retro ? -1 : -0.6
-            font.capitalization: Theme.retro ? (Retro.upperCase ? Font.MixedCase : Font.AllLowercase) : Font.MixedCase
-            elide: Text.ElideRight
-        }
-        }
-        Text {
-            visible: text.length > 0
-            width: parent.width
-            text: header.subtitle
-            color: Theme.textMuted
-            font.family: Theme.fontSans
-            font.pixelSize: Theme.textMd
-            elide: Text.ElideRight
-        }
+    // Retro: the app's name small above a big, thin title, as Windows
+    // Phone's pages had.
+    Text {
+        id: brand
+        visible: header.big
+        x: Theme.gutter
+        y: header.above
+        text: "SCANCORE"
+        color: Theme.text
+        font.family: Theme.fontSans
+        font.pixelSize: Theme.textSm
+        font.weight: Font.DemiBold
     }
-
+    Text {
+        id: titleText
+        x: header.titleX
+        y: header.big ? brand.y + brand.height + 2 : header.above + Math.round((header.line - height) / 2)
+        width: Math.min(implicitWidth, header.width - x - Theme.gutter - (header.stacked || !trailingRow.width ? 0 : trailingRow.width + 12))
+        text: header.title
+        color: Theme.text
+        font.family: Theme.fontDisplay
+        font.pixelSize: header.big ? Math.round(Theme.text3xl * 1.55) : Math.round(28 * Theme.textScale)
+        font.weight: header.big ? Font.Light : Font.DemiBold
+        font.letterSpacing: header.big ? -1 : -0.3
+        font.capitalization: !header.big ? Font.MixedCase : Retro.upperCase ? Font.MixedCase : Font.AllLowercase
+        elide: Text.ElideRight
+    }
+    Text {
+        visible: header.note.length > 0 && width > 20
+        x: titleText.x + titleText.width + 10
+        width: Math.max(0, (header.stacked || !trailingRow.width ? header.width - Theme.gutter : trailingRow.x - 12) - x)
+        anchors.baseline: titleText.baseline
+        text: header.note
+        color: Theme.textFaint
+        font.family: Theme.fontSans
+        font.pixelSize: Theme.textMd
+        elide: Text.ElideRight
+    }
+    Text {
+        id: words
+        visible: text.length > 0
+        x: header.titleX
+        y: header.above + header.line
+        width: parent.width - x - Theme.gutter
+        text: header.subtitle
+        color: Theme.textMuted
+        font.family: Theme.fontSans
+        font.pixelSize: Theme.textMd
+        elide: Text.ElideRight
+    }
     Row {
         id: trailingRow
         x: header.stacked ? Theme.gutter : parent.width - width - Theme.gutter
         // Beside the title: centred on its line.
-        y: header.stacked ? column.y + column.height + 14
-            : Math.max(8, Math.round(column.y + titleLine.y + (titleLine.height - height) / 2))
-        spacing: Theme.glass ? 10 : 8
-        // Glass: icon buttons here are glass orbs as tall as the buttons
-        // beside them (the drafts' header and filter buttons).
+        y: header.stacked ? header.above + header.line + (words.visible ? words.height : 0) + 8
+            : Math.round(header.big ? titleText.y + (titleText.height - height) / 2 : header.above + (header.line - height) / 2)
+        spacing: 8
+        // Icon buttons here are the round ones of the tabs' heads.
         onChildrenChanged: {
             for (const child of children) {
                 if (child.glassOrb === undefined || child.headerOrb) continue
                 child.headerOrb = true
                 child.glassOrb = true
-                // Phones: one look for all of them, large enough to hit.
                 if (child.diameter === 34) {
-                    child.diameter = Qt.binding(() => Theme.compact ? 40 : Theme.glass ? 38 : 34)
-                    child.filled = Qt.binding(() => Theme.compact)
+                    child.diameter = 44
+                    child.filled = true
                 }
             }
         }

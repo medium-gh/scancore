@@ -8,7 +8,6 @@ import Scancore
 SettingsPane {
     id: pane
     title: qsTr("Profiles")
-    subtitle: qsTr("Several people on one device")
     iconName: "users"
 
     readonly property var colors: ["#6366f1", "#ec4899", "#10b981", "#f59e0b", "#0ea5e9", "#ef4444", "#8b5cf6", "#14b8a6"]

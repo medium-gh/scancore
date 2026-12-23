@@ -230,6 +230,33 @@ QUrl playOnRokuUrl(const QHostAddress &host, int port, const QString &mediaUrl, 
     return url;
 }
 
+QUrl songOnRokuUrl(const QHostAddress &host, int port, const Song &song, bool launch, const QString &appId) {
+    const QString path = launch ? QStringLiteral("/launch/") + appId
+                         : appId == kPlayOnRokuId ? QStringLiteral("/input/") + appId
+                                                  : QStringLiteral("/input");
+    QUrl url = ecpUrl(host, port, path);
+    QStringList query;
+    const auto add = [&](const QString &key, const QString &value) {
+        if (!value.isEmpty())
+            query.append(key + QLatin1Char('=') + QString::fromLatin1(QUrl::toPercentEncoding(value)));
+    };
+    const auto format = song.type.contains(QLatin1String("mpegurl"), Qt::CaseInsensitive) ? QStringLiteral("hls")
+                        : song.type == QLatin1String("audio/mpeg")                         ? QStringLiteral("mp3")
+                        : song.type == QLatin1String("audio/mp4")                          ? QStringLiteral("m4a")
+                                                                                           : song.type.section(QLatin1Char('/'), 1);
+    add(QStringLiteral("u"), song.url);
+    add(QStringLiteral("t"), QStringLiteral("a"));
+    if (appId == kPlayOnRokuId)
+        add(QStringLiteral("k"), QStringLiteral("(null)"));
+    add(QStringLiteral("songFormat"), format);
+    add(QStringLiteral("songName"), song.title);
+    add(QStringLiteral("artistName"), song.artist);
+    if (song.cover.startsWith(QLatin1String("http")))
+        add(QStringLiteral("albumArtUrl"), song.cover);
+    url.setQuery(query.join(QLatin1Char('&')), QUrl::StrictMode);
+    return url;
+}
+
 QByteArray playlistFrom(const QByteArray &playlist, double startAt) {
     if (startAt <= 0.5 || !playlist.startsWith("#EXTM3U"))
         return playlist;

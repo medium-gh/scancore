@@ -63,6 +63,9 @@ using Headers = QList<QPair<QByteArray, QByteArray>>;
 // them first.
 QNetworkAccessManager *appManager(QObject *parent);
 void closeConnections();
+// New ones from here on: those from before a while asleep may be dead
+// without having heard, and every request would wait on them.
+void renewConnections();
 
 enum class Lane { Pages, Images };
 
@@ -78,6 +81,9 @@ struct Request {
     // redirect's): empty to go on, else why not. Set, redirects are followed
     // here rather than by Qt, so none slips past it.
     std::function<QString(const QUrl &)> guard;
+    // A question, however it is asked: one that gets stuck is asked again
+    // over another connection. (Pictures always are.)
+    bool repeatable = false;
 };
 
 struct Response {
@@ -127,9 +133,12 @@ public:
     // Blocking; must run on a worker thread (Task or image loader).
     static Response send(const Request &request);
 
-    static Response get(const QUrl &url, const Headers &headers = {}, int timeoutMs = 15000);
+    static Response get(const QUrl &url, const Headers &headers = {}, int timeoutMs = 15000, bool repeatable = false);
     static Response postForm(const QUrl &url, const QList<QPair<QString, QString>> &form, const Headers &headers = {});
-    static Response postJson(const QUrl &url, const QByteArray &json, const Headers &headers = {});
+    static Response postJson(const QUrl &url, const QByteArray &json, const Headers &headers = {}, bool repeatable = false);
+    // Opens a connection to where the pictures of what is being asked for
+    // are, so they do not wait for one after it.
+    static void expectPictures(const QString &host);
 
     // Fails with a readable Error when the status is not 2xx.
     static Response getOk(const QUrl &url, const Headers &headers = {}, int timeoutMs = 15000);

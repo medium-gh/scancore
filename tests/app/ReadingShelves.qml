@@ -7,6 +7,8 @@ Item {
     width: 390
     height: 800
     property int step: 0
+    property int waits: 0
+    property var early: null
     property var task
     property var comic
     property var units
@@ -28,6 +30,15 @@ Item {
         property bool done: true
         property string error: ""
         property var result: ({blocks:[{kind:"paragraph", text:"A bright green leaf.", html:"A <i>bright</i> green leaf."}]})
+        signal finished()
+    }
+    QtObject {
+        id: longChapter
+        property bool ok: true
+        property bool loading: false
+        property bool done: true
+        property string error: ""
+        property var result: ({blocks: Array.from({length: 80}, (_, i) => ({kind:"paragraph", text:"Paragraph " + i + ". A bright green leaf fell on the water and went on down the river past the mill."}))})
         signal finished()
     }
     Timer {
@@ -85,7 +96,17 @@ Item {
                 break
             case 5:
                 check(task.result[0]?.unitKey === units[2].key, "history intact")
+                // What is known of a title is there before its source answers.
+                Library.save(Object.assign({}, comic, {description:"What the source said", author:"Someone"}))
+                task = Comics.series(App.startAction.testComic, {title:"Test comic"})
+                task.progressed.connect(sofar => early = sofar)
+                step = 12
+                break
+            case 12:
+                check(early?.series.description === "What the source said" && early.series.author === "Someone", "known words at once")
+                check(task.result.series.description === "What the source said" && task.result.chapters.length === 3, "and the answer after")
                 task = Library.entries("comic", true)
+                step = 6
                 break
             case 6: {
                 check(task.result[0]?.availableUnits === 3 && task.result[0].downloaded === 0, "library counts")
@@ -115,6 +136,40 @@ Item {
                 check(text.overlaps, "highlight selected")
                 reader.saveHighlight(true)
                 check(!text.highlights.length, "highlight removed")
+                // What trackers hear of.
+                const id = reader.series.id
+                check(Trackers.tracks(id, "mal"), "tracked at first")
+                Trackers.unlink(id, "mal")
+                check(!Trackers.tracks(id, "mal") && Trackers.tracks(id, "anilist"), "unlinked stays off")
+                App.setSetting("trackerUpdates", "linked")
+                check(!Trackers.tracks(id, "anilist"), "only linked")
+                Trackers.link(id, "mal", 5, "Book")
+                check(Trackers.tracks(id, "mal"), "linked by hand")
+                App.setSetting("trackerUpdates", "none")
+                check(!Trackers.tracks(id, "mal"), "nothing tracked")
+                App.setSetting("trackerUpdates", "all")
+                // Opening a chapter again leaves its saved place alone until
+                // the page is back there.
+                Library.recordProgress(reader.series, reader.unit, {block:40}, 0.5, false)
+                reader.load(0)
+                reader.task = longChapter
+                reader.savePosition(true)
+                check(Library.lastProgress(id).position.block === 40, "place kept while opening")
+                reader.arrived()
+                check(Math.abs(reader.firstVisibleBlock() - 40) <= 1, "back at the place")
+                reader.savePosition(true)
+                // The end of a scroll is kept too, a moment later.
+                reader.goToBlock(20)
+                reader.savePosition(false)
+                check(Math.abs(Library.lastProgress(id).position.block - 40) <= 1, "saved at most every so often")
+                step = 11
+                interval = 500
+                break
+            }
+            case 11: {
+                const rested = Math.abs(Library.lastProgress(reader.series.id).position.block - 20) <= 1
+                if (!rested && ++waits < 12) { step = 11; break }
+                check(rested, "where a scroll came to rest")
                 console.warn("SMOKE reading shelves", failures.length ? failures.join(", ") : "passed")
                 stop()
                 Qt.exit(failures.length ? 1 : 0)

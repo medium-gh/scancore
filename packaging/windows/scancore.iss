@@ -55,6 +55,9 @@ Root: HKA; Subkey: "Software\Classes\Applications\scancore.exe\SupportedTypes"; 
 Root: HKA; Subkey: "Software\Classes\Applications\scancore.exe\SupportedTypes"; ValueType: string; ValueName: ".mobi"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\Applications\scancore.exe\SupportedTypes"; ValueType: string; ValueName: ".azw3"; ValueData: ""
 
+; The name and picture of its notifications, which SCANCORE writes itself.
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\MediumDev.SCANCORE"; Flags: dontcreatekey uninsdeletekey
+
 ; Links SCANCORE answers: its own and the one-tap "add repository" links
 ; repository pages publish for Mihon, Tachiyomi, Aniyomi and LNReader.
 Root: HKA; Subkey: "Software\Classes\scancore"; ValueType: string; ValueName: ""; ValueData: "URL:scancore link"; Flags: uninsdeletekey

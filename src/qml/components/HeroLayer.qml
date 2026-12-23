@@ -53,6 +53,8 @@ Item {
         from = Qt.rect(r.x, r.y, r.width, r.height)
         origin = fromItem
         proxy.borrowedImage = fromItem.textureImage ?? null
+        fromRadius = fromItem.radius ?? Theme.radiusMd
+        fromSquare = fromItem.square ?? Qt.vector4d(0, 0, 0, 0)
         proxy.referer = fromItem.referer || ""
         proxy.source = source
         target = null
@@ -75,11 +77,20 @@ Item {
     onCanHandOffChanged: if (canHandOff) Qt.callLater(completeFlight)
     function completeFlight() {
         if (!landed) return
-        if (canHandOff || !target) finish()
+        // (Under a shade the page has more to show: it comes through.)
+        if (canHandOff && shade && !backwards) fade.restart()
+        else if (canHandOff || !target) finish()
         else if (!giveUp.running && !fade.running) giveUp.start()
     }
 
     function lerp(a, b, t) { return a + (b - a) * t }
+    property real fromRadius: Theme.radiusMd
+    property vector4d fromSquare: Qt.vector4d(0, 0, 0, 0)
+    readonly property real toRadius: target ? target.radius ?? Theme.radiusLg : fromRadius
+    readonly property vector4d toSquare: target ? target.square ?? Qt.vector4d(0, 0, 0, 0) : fromSquare
+    // A page may lay a shade over its picture: the cover takes it on as it
+    // comes there, and off again as it leaves.
+    readonly property Component shade: (backwards ? origin?.shade : target?.shade) ?? null
 
     readonly property rect to: {
         // Re-evaluated every frame while progress animates, so the target
@@ -98,7 +109,15 @@ Item {
         y: layer.lerp(layer.from.y, layer.to.y, layer.progress)
         width: layer.lerp(layer.from.width, layer.to.width, layer.progress)
         height: layer.lerp(layer.from.height, layer.to.height, layer.progress)
-        radius: layer.lerp(Theme.radiusMd, Theme.radiusLg, layer.backwards ? 1 - layer.progress : layer.progress)
+        radius: layer.lerp(layer.fromRadius, layer.toRadius, layer.progress)
+        square: Qt.vector4d(layer.lerp(layer.fromSquare.x, layer.toSquare.x, layer.progress), layer.lerp(layer.fromSquare.y, layer.toSquare.y, layer.progress),
+                            layer.lerp(layer.fromSquare.z, layer.toSquare.z, layer.progress), layer.lerp(layer.fromSquare.w, layer.toSquare.w, layer.progress))
+        Loader {
+            anchors.fill: parent
+            active: layer.active && layer.shade !== null
+            opacity: layer.backwards ? 1 - layer.progress : layer.progress
+            sourceComponent: layer.shade
+        }
     }
 
     SequentialAnimation {

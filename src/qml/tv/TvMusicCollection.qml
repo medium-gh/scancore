@@ -79,13 +79,13 @@ TvStage {
     readonly property bool hasRadio: !!info && (ytm ? !!info.radio && !!info.radio.playlistId : info.radio === true)
     function startRadio() {
         if (ytm) { MusicQueue.playRadio(info.radio); return }
-        MusicQueue.playList(songs, 0)
+        MusicQueue.playList(songs, 0, item)
         MusicQueue.radioFrom(songs[0], true)
     }
     function shuffleAll() {
         if (ytm && round && info.shuffle) { MusicQueue.playRadio(info.shuffle); return }
         MusicQueue.shuffle = true
-        MusicQueue.playList(songs, Math.floor(Math.random() * songs.length))
+        MusicQueue.playList(songs, Math.floor(Math.random() * songs.length), item)
     }
     function play(from, at) {
         if (!from[at]) return
@@ -193,7 +193,7 @@ TvStage {
         Item { width: 1; height: 28 }
         Row {
             spacing: 12
-            TvButton { id: playButton; visible: page.songs.length > 0; text: qsTr("Play"); icon: "play"; kind: "primary"; onActivated: MusicQueue.playList(page.songs, 0) }
+            TvButton { id: playButton; visible: page.songs.length > 0; text: qsTr("Play"); icon: "play"; kind: "primary"; onActivated: MusicQueue.playList(page.songs, 0, page.item) }
             TvButton { id: shuffleButton; visible: page.songs.length > 1 || page.round && page.ytm && !!page.info && !!page.info.shuffle; icon: "shuffle"; Accessible.name: qsTr("Shuffle"); onActivated: page.shuffleAll() }
             TvButton { id: radioButton; visible: page.hasRadio; icon: "radio"; Accessible.name: qsTr("Radio"); onActivated: page.startRadio() }
             TvButton { id: saveButton; visible: !!page.save; on: page.saved; icon: page.round ? (page.saved ? "user-check" : "user-plus") : page.saved ? "bookmark-check" : "bookmark-plus"

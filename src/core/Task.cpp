@@ -50,7 +50,19 @@ Task::Task(QObject *parent) : QObject(parent), m_cancel(std::make_shared<std::at
 
 Task::~Task() { m_cancel->store(true); }
 
-Task *Task::run(Work work) {
+Task *Task::run(Work work) { return run(std::move(work), {}); }
+
+QString Task::digestOf(const QVariant &value) {
+    if (value.metaType() != QMetaType::fromType<QVariantList>())
+        return {};
+    const auto list = value.toList();
+    if (list.size() < kDigestFrom)
+        return {};
+    return QString::fromLatin1(
+        QCryptographicHash::hash(QJsonDocument(QJsonArray::fromVariantList(list)).toJson(QJsonDocument::Compact), QCryptographicHash::Sha1).toHex());
+}
+
+Task *Task::run(Work work, More more) {
     auto *task = new Task;
     QQmlEngine::setObjectOwnership(task, QQmlEngine::JavaScriptOwnership);
     QPointer<Task> guard(task);
@@ -59,7 +71,7 @@ Task *Task::run(Work work) {
         cancel->store(true);
         return task;
     }
-    pool().start([guard, cancel, work = std::move(work)] {
+    pool().start([guard, cancel, work = std::move(work), more = std::move(more)] {
         if (cancel->load())
             return;
         CancelScope scope(cancel);
@@ -83,15 +95,7 @@ Task *Task::run(Work work) {
             return;
         if (!error.isEmpty() && status != 499)
             qWarning().noquote() << "task failed:" << error;
-        QString digest;
-        if (value.metaType() == QMetaType::fromType<QVariantList>()) {
-            const auto list = value.toList();
-            if (list.size() >= kDigestFrom)
-                digest = QString::fromLatin1(
-                    QCryptographicHash::hash(QJsonDocument(QJsonArray::fromVariantList(list)).toJson(QJsonDocument::Compact),
-                                             QCryptographicHash::Sha1)
-                        .toHex());
-        }
+        const auto digest = digestOf(value);
         QMetaObject::invokeMethod(
             QCoreApplication::instance(),
             [guard, value, error, status, verifyUrl, digest] {
@@ -99,8 +103,32 @@ Task *Task::run(Work work) {
                     guard->complete(value, error, status, verifyUrl, digest);
             },
             Qt::QueuedConnection);
+        if (!more || !error.isEmpty() || g_finished)
+            return;
+        t_current = &current;
+        try {
+            more(value);
+        } catch (const std::exception &e) {
+            qInfo().noquote() << "the rest of a task failed:" << e.what();
+        }
+        t_current = nullptr;
     });
     return task;
+}
+
+void Task::amend(const QVariant &value) {
+    if (!t_current)
+        return;
+    QMetaObject::invokeMethod(
+        QCoreApplication::instance(),
+        [guard = *t_current, value, digest = digestOf(value)] {
+            if (!guard || !guard->ok() || guard->m_cancel->load())
+                return;
+            guard->m_result = value;
+            guard->m_digest = digest;
+            emit guard->changed();
+        },
+        Qt::QueuedConnection);
 }
 
 Task *Task::resolved(const QVariant &value) {
@@ -126,9 +154,10 @@ void Task::report(const QVariant &value) {
 }
 
 void Task::cancel() {
+    // (One that has finished may still be at the rest of its work.)
+    m_cancel->store(true);
     if (!m_loading)
         return;
-    m_cancel->store(true);
     complete({}, QStringLiteral("Cancelled"), 499);
 }
 

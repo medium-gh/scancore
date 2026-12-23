@@ -29,8 +29,10 @@ public:
     explicit CastProxy(QObject *parent = nullptr);
 
     // An address the device at `device` can fetch `url` (http(s) or a local
-    // file) from, with `headers`; empty when no server could start.
-    QString share(const QUrl &url, const Headers &headers, const QHostAddress &device, double startAt = 0, bool playlist = false);
+    // file) from, with `headers`; empty when no server could start. `type`:
+    // what it is called in the answers, for one its name does not tell.
+    QString share(const QUrl &url, const Headers &headers, const QHostAddress &device, double startAt = 0, bool playlist = false,
+                  const QByteArray &type = {});
     // A subtitle address the Roku can fetch. WebVTT, ASS and HLS subtitle
     // playlists are converted to SubRip and served as subs.srt.
     QString shareSubtitle(const QUrl &url, const Headers &headers, const QHostAddress &device, double startAt = 0);
@@ -49,6 +51,8 @@ private:
         Headers headers;
         QString folder; // a download's folder, for local files
         QString file;   // the shared file in it
+        QString content; // Android: a file in a folder chosen there (content://)
+        QByteArray type;
         // What /r/ may relay for this share: the shared address and those
         // in the playlists relayed for it (two generations, so a live
         // stream's new parts keep coming while old ones age out). Nothing
@@ -66,7 +70,7 @@ private:
     struct SubtitleBatch;
     void subtitlePart(QTcpSocket *socket, const QString &token, const std::shared_ptr<SubtitleBatch> &batch);
     void relay(QTcpSocket *socket, const QString &token, const QUrl &target, const QByteArray &range, bool head);
-    void sendFile(QTcpSocket *socket, const QString &path, const QByteArray &range, bool head);
+    void sendFile(QTcpSocket *socket, const QString &path, const QByteArray &range, bool head, const QByteArray &type = {});
     QString base(const QHostAddress &device) const;
     QString wrap(const QString &token, const QUrl &target) const;
 

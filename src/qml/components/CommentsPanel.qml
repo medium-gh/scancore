@@ -81,6 +81,9 @@ Drawer {
                 // Loaded on first open, so readers make no requests otherwise.
                 active: panel.seen
                 sourceComponent: Discussion {
+                    heading: ""
+                    raised: true
+                    active: panel.seen
                     media: panel.media
                     title: panel.title
                     comickHid: panel.comickHid

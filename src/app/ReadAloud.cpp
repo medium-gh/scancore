@@ -3,6 +3,7 @@
 #include "App.h"
 #include "Library.h"
 #include "MediaControls.h"
+#include "SoundFocus.h"
 #include "Novels.h"
 #include "Speech.h"
 #include "core/Task.h"
@@ -80,12 +81,17 @@ ReadAloud::ReadAloud(QObject *parent) : QObject(parent) {
 
     // The lock screen, the notification, media keys.
     auto *controls = MediaControls::instance();
-    connect(controls, &MediaControls::playRequested, this, &ReadAloud::play);
-    connect(controls, &MediaControls::pauseRequested, this, &ReadAloud::pause);
-    connect(controls, &MediaControls::toggleRequested, this, &ReadAloud::toggle);
-    connect(controls, &MediaControls::stopRequested, this, &ReadAloud::stop);
-    connect(controls, &MediaControls::nextRequested, this, [this] { skip(1); });
-    connect(controls, &MediaControls::previousRequested, this, [this] { skip(-1); });
+    // Theirs only while they show what is read: a song has the same ones.
+    const auto ours = [controls] { return controls->current().kind == QLatin1String("readAloud"); };
+    connect(controls, &MediaControls::playRequested, this, [this, ours] { if (ours()) play(); });
+    connect(controls, &MediaControls::pauseRequested, this, [this, ours] { if (ours()) pause(); });
+    connect(controls, &MediaControls::toggleRequested, this, [this, ours] { if (ours()) toggle(); });
+    connect(controls, &MediaControls::stopRequested, this, [this, ours] { if (ours()) stop(); });
+    connect(controls, &MediaControls::nextRequested, this, [this, ours] { if (ours()) skip(1); });
+    connect(controls, &MediaControls::previousRequested, this, [this, ours] { if (ours()) skip(-1); });
+    connect(this, &ReadAloud::stateChanged, this, [this] {
+        SoundFocus::instance()->set(this, SoundFocus::Voice, m_playing, [this] { pause(); }, [this] { play(); });
+    });
 }
 
 QList<QPair<int, int>> ReadAloud::sentences(const QString &text) { return sentenceSpans(text); }

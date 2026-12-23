@@ -17,6 +17,7 @@ layout(std140, binding = 0) uniform buf {
     float halo;         // strength of the soft halo behind the ink (0..1)
     float haloRadius;   // its reach, pixels
     float keepColour;   // 1: coloured content (an accent, a cover) keeps its colour
+    vec4 tone;          // the glass's own tint, and how much of it (a)
 };
 layout(binding = 1) uniform sampler2D source;
 layout(binding = 2) uniform sampler2D backdrop;
@@ -30,9 +31,10 @@ void main() {
     for (int gx = 0; gx < 5; ++gx)
         for (int gy = 0; gy < 3; ++gy)
             behind += texture(backdrop, area.xy + vec2((float(gx) + 0.5) / 5.0, (float(gy) + 0.5) / 3.0) * area.zw).rgb;
-    behind /= 15.0;
+    behind = mix(behind / 15.0, tone.rgb, tone.a);
     float lum = dot(behind, vec3(0.2126, 0.7152, 0.0722));
-    float overLight = smoothstep(0.42, 0.62, lum);
+    // (Quickly from one to the other: half way is a grey that shows on neither.)
+    float overLight = smoothstep(0.47, 0.53, lum);
     vec4 ink = mix(light, dark, overLight);
 
     // A soft halo in the opposite tone around every glyph: dark behind light

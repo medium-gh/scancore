@@ -35,15 +35,22 @@ public:
     Q_INVOKABLE static QString idFor(const QString &media, const QString &source, const QString &key);
 
     Q_INVOKABLE bool isSaved(const QString &seriesId) const;
+    // The list a series stands on: reading (watching, for anime), planned,
+    // paused (on hold), completed or dropped; without one of those the first
+    // of the user's own.
     Q_INVOKABLE QString category(const QString &seriesId) const;
-    // Without a list: the one it is on, else the one chosen for new series.
-    Q_INVOKABLE void save(const QVariantMap &series, const QString &category = {});
+    // Every list it is on: that one, then the user's own besides.
+    Q_INVOKABLE QStringList lists(const QString &seriesId) const;
+    // How many of these series are on each list: {list id: count}.
+    Q_INVOKABLE QVariantMap listCounts(const QStringList &seriesIds) const;
+    // Onto a list, or off it: one of the built-in ones at a time, any number
+    // of the user's own (lists::put).
+    Q_INVOKABLE void setOnList(const QStringList &seriesIds, const QString &list, bool on);
+    // Onto the list chosen for new series, unless it is there already.
+    Q_INVOKABLE void save(const QVariantMap &series);
     Q_INVOKABLE void remove(const QString &seriesId);
-    // reading (watching, for anime), planned, paused (on hold), completed,
-    // dropped.
-    Q_INVOKABLE void setCategory(const QString &seriesId, const QString &category);
     // The user's own lists (issue #9): [{id, name, media}] in their order.
-    // Removing one moves its series to reading. A list made in one part of
+    // A series only on one that is removed goes to reading. A list made in one part of
     // the library (media: comic, novel, anime, music) belongs to it; one
     // without (older, or made in Settings) to every part.
     Q_INVOKABLE QVariantList customCategories() const { return storedCategories(); }
@@ -173,6 +180,10 @@ public:
     // extra, units: [{key, number, title, url, released, scanlator, read,
     // downloaded}]}]}].
     Q_INVOKABLE sc::Task *found(int days = 45);
+    // What came out of the titles in the library and has not been looked at,
+    // the latest first: each title with {count, latestTitle, at, units:
+    // [{key, number, title}]} (its unread new ones).
+    Q_INVOKABLE sc::Task *fresh(int limit = 12);
     Q_INVOKABLE QVariantMap stats() const;
 
     // Used by services.

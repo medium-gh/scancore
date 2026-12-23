@@ -17,7 +17,13 @@ AbstractButton {
     DragHandler {
         target: null
         xAxis.enabled: false
-        onActiveChanged: if (!active && translation.y < -40) Router.openNowPlaying()
+        // (Its distance reads 0 once the finger is up.)
+        property real went: 0
+        onActiveTranslationChanged: if (active) went = activeTranslation.y
+        onActiveChanged: {
+            if (active) went = 0
+            else if (went < -30) Router.openNowPlaying()
+        }
     }
 
     // Retro: a flat strip like the app bar, with ring buttons.
@@ -64,6 +70,7 @@ AbstractButton {
                 elide: Text.ElideRight
             }
             Text {
+                visible: !AudioPlayer.device
                 width: parent.width
                 text: mini.song ? MusicQueue.artistsOf(mini.song) || mini.song.anime || mini.song.album || "" : ""
                 color: Theme.textMuted
@@ -71,6 +78,7 @@ AbstractButton {
                 font.pixelSize: Theme.textSm
                 elide: Text.ElideRight
             }
+            DeviceName { visible: AudioPlayer.device !== ""; room: parent.width; size: Theme.textSm }
         }
         Row {
             id: buttons

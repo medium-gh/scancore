@@ -23,7 +23,8 @@ public:
     // A cover small enough for a widget or a notification, saved at `path`;
     // empty when it could not be had. Waits for the network: never on the
     // interface's thread.
-    static QString picture(const QString &url, const QString &source, const QString &path, const QSize &size);
+    // `crop`: exactly `size`, of the cover's upper part.
+    static QString picture(const QString &url, const QString &source, const QString &path, const QSize &size, bool crop = false);
 
 private:
     explicit HomeWidget(QObject *parent = nullptr);

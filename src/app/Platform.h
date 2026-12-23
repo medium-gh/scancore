@@ -52,8 +52,9 @@ void setDownloadsPaused(std::function<void()> paused);
 // reader paused it.
 bool takeOverDownloads(bool check);
 
-// A system notification (Android); false where there is none here, so the
-// caller can use the tray instead.
+// A system notification: Android's, or a computer's own (DesktopNotices,
+// told of by setNotifier); false where there is none, so the caller can use
+// the tray instead.
 struct Notice {
     QString title;
     QString body;
@@ -63,10 +64,12 @@ struct Notice {
     QString link = {};
     // A small picture file.
     QString picture = {};
-    // Label and what it does (NoticeAction.java, Notifications::carryOut).
+    // Label and what it does: on Android what Notifications::carryOut takes,
+    // on computers a link (Notifications::pressed).
     QList<std::pair<QString, QString>> buttons = {};
 };
 bool notify(const Notice &notice);
+void setNotifier(std::function<bool(const Notice &)> shown);
 // Something was tapped on a notification while SCANCORE runs; on the GUI
 // thread.
 void setNoticeTapped(std::function<void()> tapped);
@@ -124,6 +127,10 @@ bool copyFile(const QString &path, const QString &mime);
 // Lets multicast packets in on Wi-Fi (Android drops them otherwise), while
 // looking for cast devices.
 void holdMulticast(bool on);
+// Android: asks to be the app that plays sound, or gives it up (Sound.java,
+// SoundFocus::Taken); `taken` runs on the GUI thread.
+void wantSound(bool on);
+void setSoundTaken(std::function<void(int what)> taken);
 
 // Offers a video to the other player apps (the system's chooser), with its
 // headers ("Name: value"), title, start and subtitles for those that read
@@ -139,7 +146,8 @@ QImage decodeImage(const QByteArray &data);
 
 // The player's full screen on phones: "landscape", "portrait" (until the
 // phone is held upright) or "" (the system's rotation setting).
-void setOrientation(const QString &mode);
+// False when nothing turns this screen (a computer; iOS before 16).
+bool setOrientation(const QString &mode);
 // The player's swipes (Android; elsewhere brightness() is -1 and nothing
 // changes): the window's brightness 0-1 (below 0: the system's again) and
 // the media volume 0-1.

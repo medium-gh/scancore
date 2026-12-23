@@ -84,7 +84,8 @@ Item {
                     width: parent.width
                     height: Math.max(52, label.implicitHeight + 28)
                     radius: Theme.radiusLg
-                    color: Theme.surface
+                    // (What is under a notice does not show through it.)
+                    color: Theme.glass ? Theme.alpha(Theme.base, 0.92) : Theme.surface
                     border.width: 1
                     border.color: Theme.borderStrong
                     clip: true

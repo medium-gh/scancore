@@ -67,6 +67,7 @@ Item {
     }
 
     SmoothFlickable {
+        id: flick
         anchors.fill: parent
         contentHeight: column.height + 60
 
@@ -451,6 +452,8 @@ Item {
 
             StateView {
                 width: parent.width
+                within: flick
+                end: 60
                 task: page.task
                 empty: page.task && page.task.ok && page.empty
                 emptyTitle: qsTr("All is well")

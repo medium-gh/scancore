@@ -93,13 +93,16 @@ QtObject {
         return pick(names[h % names.length])
     }
 
-    // Plays `list` from `start`.
-    function playList(list, start) {
+    // Plays `list` from `start`; `of`: what it is the songs of (a playlist,
+    // an album, an artist), for Music's page to offer it again.
+    property var picked: null
+    function playList(list, start, of = null) {
         const cloud = list?.[start || 0]?.source === ":soundcloud"
         songs = Array.from(list || []).filter(s => s && (s.audio || s.source || s.local) && (s.source === ":soundcloud") === cloud)
         if (songs.length === 0) return
         if (!cloud) sleepAfter(0)
         index = Math.max(0, Math.min(songs.length - 1, start || 0))
+        picked = of || Object.assign({}, songs[index], { kind: "song" })
         shuffleOrder()
         go(index)
     }
@@ -169,11 +172,14 @@ QtObject {
     function clear() {
         sleepAfter(0)
         streamTask = null
+        finder = null
         ahead = null
         AudioPlayer.stop()
         AudioPlayer.showControls("", "", "")
         songs = []
         index = -1
+        // The next one starts here again, not in another room.
+        AudioPlayer.playOn("")
     }
 
     // ------------------------------------------------------------ inside
@@ -325,7 +331,8 @@ QtObject {
         songs = list
         go(index, at)
     }
-    function go(i, startAt) {
+    // `again`: its link did not play, another is asked for.
+    function go(i, startAt, again) {
         // Asked for ahead: no wait.
         const ready = ahead && songs[i] && ahead.song === songs[i] ? ahead : null
         ahead = null
@@ -334,10 +341,12 @@ QtObject {
         if (!song) return
         streamTask = null
         finder = null
+        waitsAt = 0
         if (nameOnly(song)) {
-            AudioPlayer.stop()
+            AudioPlayer.stop(true)
             lookFor(song, found => {
                 if (found) { queue.missed = 0; queue.go(queue.index); return }
+                AudioPlayer.stop()
                 Router.toast(qsTr("%1 is not on your sources").arg(song.title), "info")
                 if (++queue.missed < 5 && queue.position(queue.index) < queue.songs.length - 1) queue.next()
                 else queue.missed = 0
@@ -345,20 +354,60 @@ QtObject {
         } else if (song.audio) {
             AudioPlayer.load(song.audio, startAt || 0)
         } else if (ready) {
-            AudioPlayer.load(ready.url, startAt || 0, ready.headers, ready.gain)
+            AudioPlayer.load(ready.url, startAt || 0, ready.headers, ready.gain, ready.plain)
             Music.played(song)
         } else {
-            AudioPlayer.stop()
-            const task = Music.streamOf(song)
+            AudioPlayer.stop(true)
+            const task = Music.streamOf(song, again === true)
             streamTask = task
             task.finished.connect(r => {
                 if (queue.streamTask !== task || queue.current !== song) return
-                AudioPlayer.load(r.url, startAt || 0, r.headers, queue.gainOf(r))
-                Music.played(song)
+                AudioPlayer.load(r.url, startAt || 0, r.headers || ({}), queue.gainOf(r), r.plain || "")
+                if (!again) Music.played(song)
             })
-            task.failed.connect(e => { if (queue.streamTask === task) Router.toast(e, "error") })
+            task.failed.connect(e => {
+                if (queue.streamTask !== task) return
+                AudioPlayer.stop()
+                queue.waitsAt = startAt || 0
+                // Offline the next one has no chance either.
+                if (App.offline()) Router.toast(e, "error")
+                else queue.leaveOut(e)
+            })
         }
         arrived(song)
+    }
+
+    // -------------------------------------------- a song that does not play
+    // Its link is asked for once more (one goes stale while a song waits
+    // paused) and it goes on from the same moment; then the next one plays,
+    // three in a row at most.
+    property string askedAgain: ""
+    property int leftOut: 0
+    // Where the song goes on when Play is pressed after all that.
+    property real waitsAt: 0
+    function wontPlay(text) {
+        const song = current
+        if (!song) return
+        if (!song.audio && askedAgain !== song.id && !App.offline()) {
+            askedAgain = song.id
+            return go(index, AudioPlayer.position, true)
+        }
+        leaveOut(text)
+    }
+    function leaveOut(text) {
+        Router.toast(text, "error")
+        if (repeat !== "one" && songs.length > 1 && hasNext && ++leftOut < 3) next()
+        else leftOut = 0
+    }
+    property Timer playsFine: Timer {
+        interval: 10000
+        running: AudioPlayer.playing
+        onTriggered: {
+            queue.askedAgain = ""
+            queue.leftOut = 0
+            if (queue.picked && !App.settings.incognito) Music.notePick(queue.picked)
+            queue.picked = null
+        }
     }
     function arrived(song) {
         AudioPlayer.showControls(song.title, artistsOf(song) || song.anime || song.album || "", song.cover || "", song.album || song.anime || "")
@@ -371,7 +420,10 @@ QtObject {
     // song is has it brought to the same level, up a little, down as needed.
     readonly property bool even: App.settings.musicEvenVolume !== false
     onEvenChanged: { AudioPlayer.setEven(even); AudioPlayer.setGain(even ? loudGain : 0) }
-    Component.onCompleted: AudioPlayer.setEven(even)
+    // Songs fade into each other (Settings: musicFade), in seconds.
+    readonly property real fade: Number(App.settings.musicFade || 0)
+    onFadeChanged: AudioPlayer.fade = fade
+    Component.onCompleted: { AudioPlayer.setEven(even); AudioPlayer.fade = fade }
     property real loudGain: 0
     function gainOf(stream) {
         loudGain = stream && stream.loudness ? Math.max(-15, Math.min(4, -stream.loudness)) : 0
@@ -385,7 +437,7 @@ QtObject {
         const i = at < songs.length - 1 ? order[at + 1] : repeat === "all" ? order[0] : -1
         return i >= 0 && i !== index ? songs[i] || null : null
     }
-    // {song, url, headers, gain, handed}: where it plays, asked once this
+    // {song, url, plain, headers, gain, handed}: where it plays, asked once this
     // one has played a little (its last minute for a source whose links may
     // not last), and handed to the player shortly before the end.
     property var ahead: null
@@ -411,21 +463,21 @@ QtObject {
             return
         }
         if (!ahead) {
-            if (song.audio) ahead = { song: song, url: song.audio, headers: ({}), gain: 0, handed: false }
+            if (song.audio) ahead = { song: song, url: song.audio, plain: "", headers: ({}), gain: 0, handed: false }
             else if (aheadFailed !== song.id && !(aheadTask && aheadTask.loading) && (song.source === ":ytm" || left < 60)) {
                 const task = Music.streamOf(song)
                 aheadTask = task
                 task.finished.connect(r => {
                     if (queue.aheadTask !== task || queue.following !== song || queue.ahead) return
                     const loud = r.loudness ? Math.max(-15, Math.min(4, -r.loudness)) : 0
-                    queue.ahead = { song: song, url: r.url, headers: r.headers || ({}), gain: queue.even ? loud : 0, loud: loud, handed: false }
+                    queue.ahead = { song: song, url: r.url, plain: r.plain || "", headers: r.headers || ({}), gain: queue.even ? loud : 0, loud: loud, handed: false }
                     if (AudioPlayer.duration - AudioPlayer.position < 25) queue.prepare()
                 })
                 task.failed.connect(() => queue.aheadFailed = song.id)
             }
         }
         if (ahead && !ahead.handed && left < 25) {
-            AudioPlayer.lineUp(ahead.url, ahead.headers, ahead.gain)
+            AudioPlayer.lineUp(ahead.url, ahead.headers, ahead.gain, ahead.plain)
             ahead = Object.assign({}, ahead, { handed: true })
         }
     }
@@ -471,6 +523,10 @@ QtObject {
             if (queue.hasNext) queue.next()
         }
         function onAdvanced() { queue.wentOn() }
+        function onFailed() { queue.wontPlay(qsTr("%1 can't be played").arg(queue.current ? queue.current.title : "")) }
+        function onWanted() { if (queue.current && !queue.resolving && !queue.finding) queue.go(queue.index, queue.waitsAt) }
+        function onDeviceRefused(name) { queue.wontPlay(qsTr("%1 can't play this song").arg(name)) }
+        function onDeviceLost(name) { Router.toast(qsTr("%1 stopped answering").arg(name), "error") }
         function onNextRequested() { queue.next() }
         function onPreviousRequested() { queue.previous() }
     }

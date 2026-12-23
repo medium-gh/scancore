@@ -30,7 +30,7 @@ Result move(const QString &fromId, const QString &toId, const Options &options) 
         throw Error(QStringLiteral("The new source lists no chapters for this series."));
     Result result;
     Database::transaction([&] {
-        const auto entry = Database::one(QStringLiteral("SELECT category, favourite, added_at FROM library WHERE series_id = ?"), {fromId});
+        const auto entry = Database::one(QStringLiteral("SELECT category, lists, favourite, added_at FROM library WHERE series_id = ?"), {fromId});
         if (options.progress) {
             // The furthest chapter read, and when each numbered chapter was
             // last touched (so history keeps its order).
@@ -103,12 +103,12 @@ Result move(const QString &fromId, const QString &toId, const Options &options) 
         }
         if (!entry.isEmpty()) {
             Database::query(QStringLiteral(R"(
-                INSERT INTO library(series_id, category, favourite, added_at, known_units, new_units, changed_at)
-                VALUES(?, ?, ?, ?, ?, 0, ?)
-                ON CONFLICT(series_id) DO UPDATE SET category = excluded.category, favourite = excluded.favourite,
+                INSERT INTO library(series_id, category, lists, favourite, added_at, known_units, new_units, changed_at)
+                VALUES(?, ?, ?, ?, ?, ?, 0, ?)
+                ON CONFLICT(series_id) DO UPDATE SET category = excluded.category, lists = excluded.lists, favourite = excluded.favourite,
                     known_units = excluded.known_units, new_units = 0, changed_at = excluded.changed_at
             )"),
-                            {toId, entry.value(QStringLiteral("category")), entry.value(QStringLiteral("favourite")),
+                            {toId, entry.value(QStringLiteral("category")), entry.value(QStringLiteral("lists")), entry.value(QStringLiteral("favourite")),
                              entry.value(QStringLiteral("added_at")), units.size(), Database::now()});
             Database::query(QStringLiteral("DELETE FROM library_removed WHERE series_id = ?"), {toId});
         }

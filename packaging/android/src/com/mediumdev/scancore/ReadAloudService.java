@@ -10,7 +10,9 @@ import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.media.AudioAttributes;
 import android.media.MediaMetadata;
+import android.media.VolumeProvider;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.os.Build;
@@ -29,7 +31,9 @@ import java.net.URL;
 // on the lock screen, in the media controls (Samsung's Now Bar, Android 13's
 // player) and on headphones' buttons, as music apps do. The commands go back
 // to the app as words ("play", "pause", "toggle", "next", "previous",
-// "stop", "seek:<seconds>").
+// "stop", "seek:<seconds>"). While a speaker or TV plays it (Cast), the
+// phone's volume buttons are that device's: "volume:up", "volume:down",
+// "volume:<0-100>".
 public final class ReadAloudService extends Service {
     private static final String CHANNEL = "read-aloud";
     private static final String MUSIC_CHANNEL = "music";
@@ -45,6 +49,41 @@ public final class ReadAloudService extends Service {
     private static String artUrl = "";
     private static ReadAloudService running;
     private MediaSession session;
+
+    // The speaker's volume, 0 to 100; -1: it only knows louder and quieter,
+    // -2: nothing plays elsewhere.
+    private static int away = -2;
+    private VolumeProvider provider;
+
+    public static synchronized void volume(int level) {
+        if (away == level) return;
+        away = level;
+        if (running != null) running.applyVolume();
+    }
+
+    private void applyVolume() {
+        if (session == null) return;
+        if (away == -2) {
+            if (provider == null) return;
+            provider = null;
+            session.setPlaybackToLocal(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+            return;
+        }
+        final int kind = away < 0 ? VolumeProvider.VOLUME_CONTROL_RELATIVE : VolumeProvider.VOLUME_CONTROL_ABSOLUTE;
+        final int step = Math.round(Math.max(0, away) / 5f);
+        if (provider != null && provider.getVolumeControl() == kind) {
+            if (away >= 0) provider.setCurrentVolume(step);
+            return;
+        }
+        provider = new VolumeProvider(kind, 20, step) {
+            @Override public void onAdjustVolume(int direction) {
+                if (direction != 0) nativeCommand(direction > 0 ? "volume:up" : "volume:down");
+            }
+            @Override public void onSetVolumeTo(int volume) { nativeCommand("volume:" + volume * 5); }
+        };
+        session.setPlaybackToRemote(provider);
+    }
 
     static native void nativeCommand(String command);
 
@@ -104,6 +143,9 @@ public final class ReadAloudService extends Service {
             @Override public void onSeekTo(long ms) { nativeCommand("seek:" + (ms / 1000.0)); }
         });
         session.setActive(true);
+        synchronized (ReadAloudService.class) {
+            applyVolume();
+        }
     }
 
     @Override

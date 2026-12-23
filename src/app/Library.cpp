@@ -150,7 +150,7 @@ QVariantList withAllEdits(const QVariantList &rows) {
 const QString kEntrySelect = QStringLiteral(R"(
     SELECT s.id, s.media, s.source, s.source_url AS sourceUrl, s.title, s.cover, s.description,
            s.author, s.status, s.genres, s.extra,
-           l.category, l.favourite, l.added_at AS addedAt, l.new_units AS newUnits, l.known_units AS knownUnits,
+           l.category, l.lists, l.favourite, l.added_at AS addedAt, l.new_units AS newUnits, l.known_units AS knownUnits,
            l.latest_title AS latestTitle,
            p.unit_key AS unitKey, p.unit_title AS unitTitle, p.unit_number AS unitNumber, p.unit_url AS unitUrl,
            p.position, p.percent, p.completed, p.updated_at AS progressAt
@@ -428,7 +428,20 @@ QVariantList Library::cachedUnits(const QString &seriesId) {
     return rows;
 }
 
-void Library::save(const QVariantMap &series, const QString &category) {
+namespace {
+
+lists::Placed placedOf(const QVariantMap &row) {
+    return lists::placed(row.value(QStringLiteral("category")).toString(), row.value(QStringLiteral("lists")).toString());
+}
+
+void writeLists(const QString &seriesId, const lists::Placed &at) {
+    Database::query(QStringLiteral("UPDATE library SET category = ?, lists = ?, changed_at = ? WHERE series_id = ?"),
+                    {at.main, lists::packed(at.more), Database::now(), seriesId});
+}
+
+} // namespace
+
+void Library::save(const QVariantMap &series) {
     const auto id = series.value(QStringLiteral("id")).toString();
     if (id.isEmpty())
         return;
@@ -438,30 +451,19 @@ void Library::save(const QVariantMap &series, const QString &category) {
     try {
         upsertSeries(series);
         const auto known = Database::scalar(QStringLiteral("SELECT COUNT(*) FROM units WHERE series_id = ?"), {id}).toInt();
-        // No list given: the one it is on already, else the one new series
-        // go to (Settings → Library), if that list is still there.
-        auto list = category;
-        if (list.isEmpty()) {
-            const auto current = Database::scalar(QStringLiteral("SELECT COALESCE(category, '') FROM library WHERE series_id = ?"), {id});
-            if (current.isValid()) {
-                list = current.toString();
-            } else {
-                const auto chosen = App::instance()->settings().value(QStringLiteral("newSeriesList")).toString();
-                const auto custom = storedCategories();
-                if (builtinCategories().contains(chosen) ||
-                    std::any_of(custom.begin(), custom.end(), [&](const QVariant &c) { return c.toMap().value(QStringLiteral("id")).toString() == chosen; }))
-                    list = chosen;
-            }
-            if (list.isEmpty())
-                list = QStringLiteral("reading");
-        }
-        const auto before = Database::scalar(QStringLiteral("SELECT COALESCE(category, '') FROM library WHERE series_id = ?"), {id});
-        added = !before.isValid();
+        // The list new series go to (Settings → Library), if it is still there.
+        auto list = QStringLiteral("reading");
+        const auto chosen = App::instance()->settings().value(QStringLiteral("newSeriesList")).toString();
+        const auto custom = storedCategories();
+        if (builtinCategories().contains(chosen) ||
+            std::any_of(custom.begin(), custom.end(), [&](const QVariant &c) { return c.toMap().value(QStringLiteral("id")).toString() == chosen; }))
+            list = chosen;
+        added = !isSaved(id);
         Database::transaction([&] {
-            Activity::listMoved(id, before.toString(), list);
+            if (added)
+                Activity::listMoved(id, QString(), list);
             Database::query(QStringLiteral("INSERT INTO library(series_id, category, added_at, known_units, changed_at) "
-                                           "VALUES(?, ?, ?, ?, ?) ON CONFLICT(series_id) DO UPDATE SET "
-                                           "category = excluded.category, changed_at = excluded.changed_at"),
+                                           "VALUES(?, ?, ?, ?, ?) ON CONFLICT(series_id) DO UPDATE SET changed_at = excluded.changed_at"),
                             {id, list, Database::now(), known, Database::now()});
             Database::query(QStringLiteral("DELETE FROM library_removed WHERE series_id = ?"), {id});
         });
@@ -496,15 +498,36 @@ void Library::remove(const QString &seriesId) {
     emit removed(seriesId);
 }
 
-void Library::setCategory(const QString &seriesId, const QString &category) {
+QStringList Library::lists(const QString &seriesId) const {
+    const auto row = Database::one(QStringLiteral("SELECT category, lists FROM library WHERE series_id = ?"), {seriesId});
+    return row.isEmpty() ? QStringList() : placedOf(row).all();
+}
+
+QVariantMap Library::listCounts(const QStringList &seriesIds) const {
+    QVariantMap out;
+    for (const auto &seriesId : seriesIds)
+        for (const auto &list : lists(seriesId))
+            out.insert(list, out.value(list).toInt() + 1);
+    return out;
+}
+
+void Library::setOnList(const QStringList &seriesIds, const QString &list, bool on) {
+    bool changed = false;
     Database::transaction([&] {
-        const auto before = Database::scalar(QStringLiteral("SELECT COALESCE(category, '') FROM library WHERE series_id = ?"), {seriesId});
-        if (before.isValid())
-            Activity::listMoved(seriesId, before.toString(), category);
-        Database::query(QStringLiteral("UPDATE library SET category = ?, changed_at = ? WHERE series_id = ?"),
-                        {category, Database::now(), seriesId});
+        for (const auto &id : seriesIds) {
+            const auto row = Database::one(QStringLiteral("SELECT category, lists FROM library WHERE series_id = ?"), {id});
+            if (row.isEmpty())
+                continue;
+            const auto before = placedOf(row), after = lists::put(before, list, on);
+            if (before == after)
+                continue;
+            Activity::listMoved(id, before.main, after.main);
+            writeLists(id, after);
+            changed = true;
+        }
     });
-    notifyChanged();
+    if (changed)
+        notifyChanged();
 }
 
 namespace {
@@ -545,9 +568,7 @@ QVariantMap Library::storedListLayout() {
 }
 
 const QStringList &Library::builtinCategories() {
-    static const QStringList lists{QStringLiteral("reading"), QStringLiteral("planned"), QStringLiteral("paused"),
-                                   QStringLiteral("completed"), QStringLiteral("dropped")};
-    return lists;
+    return lists::builtin();
 }
 
 void Library::storeCategories(const QVariantList &categories, qint64 changedAt) {
@@ -636,12 +657,12 @@ QString Library::addCategory(const QString &name, const QString &media) {
 QVariantMap Library::listMedia() const {
     QVariantMap out;
     for (const auto &row : Database::query(QStringLiteral(
-             "SELECT DISTINCT l.category, s.media FROM library l JOIN series s ON s.id = l.series_id"))) {
+             "SELECT DISTINCT l.category, l.lists, s.media FROM library l JOIN series s ON s.id = l.series_id"))) {
         const auto r = row.toMap();
-        const auto id = r.value(QStringLiteral("category")).toString();
-        auto media = out.value(id).toStringList();
-        media.append(r.value(QStringLiteral("media")).toString());
-        out.insert(id, media);
+        const auto kind = r.value(QStringLiteral("media")).toString();
+        for (const auto &id : placedOf(r).all())
+            if (auto media = out.value(id).toStringList(); !media.contains(kind))
+                out.insert(id, media << kind);
     }
     return out;
 }
@@ -685,7 +706,11 @@ void Library::removeCategory(const QString &id) {
             layout.insert(QLatin1String(key), ids);
     }
     storeCategories(list, Database::now(), layout);
-    Database::exec(QStringLiteral("UPDATE library SET category = 'reading', changed_at = ? WHERE category = ?"), {Database::now(), id});
+    Database::transaction([&] {
+        for (const auto &value : Database::query(QStringLiteral("SELECT series_id, category, lists FROM library WHERE category = ? OR lists LIKE ?"),
+                                                 {id, QStringLiteral("%,") + id + QStringLiteral(",%")}))
+            writeLists(value.toMap().value(QStringLiteral("series_id")).toString(), lists::put(placedOf(value.toMap()), id, false));
+    });
     for (const auto *key : {"updateLists", "autoDownloadLists"}) {
         auto lists = App::instance()->settings().value(QLatin1String(key)).toList();
         if (lists.removeAll(id) > 0)
@@ -762,15 +787,19 @@ void Library::markAllSeen() {
 // genres, extra) take long to hand to QML, on its thread.
 const QString kBriefSelect = QStringLiteral(R"(
     SELECT s.id, s.media, s.source, s.source_url AS sourceUrl, s.title, s.cover,
-           l.category, l.favourite, l.added_at AS addedAt, l.new_units AS newUnits,
+           l.category, l.lists, l.favourite, l.added_at AS addedAt, l.new_units AS newUnits,
            p.unit_key AS unitKey, p.unit_title AS unitTitle, p.unit_number AS unitNumber,
            p.percent, p.completed, p.updated_at AS progressAt,
            (SELECT COUNT(*) FROM units u WHERE u.series_id = s.id AND u.removed = 0
-                AND NOT EXISTS (SELECT 1 FROM progress q WHERE q.series_id = u.series_id AND q.unit_key = u.unit_key AND q.completed)) AS unread
+                AND NOT EXISTS (SELECT 1 FROM progress q WHERE q.series_id = u.series_id AND q.unit_key = u.unit_key AND q.completed)) AS unread,
+           CASE WHEN s.media = 'anime' AND json_valid(s.extra) THEN json_extract(s.extra, '$.episodes') END AS episodes,
+           CASE WHEN s.media = 'anime' AND json_valid(s.extra)
+                THEN json_extract(s.extra, '$.mediaKind') = 'movie' OR json_extract(s.extra, '$.single') END AS film
 )");
 
 const QString kLibraryCounts = QStringLiteral(R"(
          , (SELECT COUNT(*) FROM units u WHERE u.series_id = s.id AND u.removed = 0) AS availableUnits,
+           (SELECT MAX(CAST(u.number AS REAL)) FROM units u WHERE u.series_id = s.id AND u.removed = 0) AS lastUnit,
            (SELECT COUNT(*) FROM downloads d WHERE d.series_id = s.id AND d.status = 'done'
              AND (s.media <> 'comic' OR EXISTS (SELECT 1 FROM units u WHERE u.series_id = d.series_id
                   AND u.unit_key = d.unit_key AND u.removed = 0))) AS downloaded
@@ -1175,6 +1204,7 @@ QVariantList clearedArgs(const QString &scope) {
 // clearing (with sync, the other devices take it out too). A wider clearing
 // makes the narrower ones it covers redundant. How many rows went.
 int clearScope(const QString &scope, qint64 at) {
+    const Database::Session session;
     auto args = clearedArgs(scope);
     args.append(at);
     Database::query(QStringLiteral("DELETE FROM progress WHERE %1 AND updated_at <= ?").arg(clearedWhere(scope)), args);
@@ -1916,7 +1946,7 @@ Task *Library::checkUpdates(bool automatic, const QString &only) {
         if (automatic)
             Database::setPref(QStringLiteral("library.lastAutoCheck"), Database::now());
         const auto all = Database::query(QStringLiteral(
-            "SELECT s.id, s.media, s.source, s.source_url, s.title, s.status, l.category, l.known_units, l.last_checked, "
+            "SELECT s.id, s.media, s.source, s.source_url, s.title, s.status, l.category, l.lists, l.known_units, l.last_checked, "
             "(SELECT COUNT(*) FROM progress p WHERE p.series_id = s.id) AS touched, "
             "(SELECT COUNT(*) FROM progress p WHERE p.series_id = s.id AND p.completed = 1) AS read_units "
             "FROM library l JOIN series s ON s.id = l.series_id WHERE s.media IN ('comic', 'novel', 'anime') AND s.source != 'local' "
@@ -1942,14 +1972,13 @@ Task *Library::checkUpdates(bool automatic, const QString &only) {
             const auto row = value.toMap();
             const updates::Entry entry{row.value(QStringLiteral("category")).toString(), row.value(QStringLiteral("status")).toString(),
                                        row.value(QStringLiteral("known_units")).toInt(), row.value(QStringLiteral("read_units")).toInt(),
-                                       row.value(QStringLiteral("touched")).toInt() > 0};
+                                       row.value(QStringLiteral("touched")).toInt() > 0, placedOf(row).more};
             if (!only.isEmpty()) {
                 if (row.value("id").toString() == only) rows.append(row);
                 continue;
             }
             if (!updates::shouldCheck(entry, rules)) {
-                const auto category = entry.category.isEmpty() ? QStringLiteral("reading") : entry.category;
-                const auto reason = !rules.lists.contains(category) ? "list"
+                const auto reason = !updates::listed(entry, rules) ? "list"
                     : rules.skipFinished && updates::finishedStatus(entry.status) ? "finished"
                     : rules.skipNotStarted && !entry.started ? "unstarted" : "unread";
                 skipped.append(QVariantMap{{"id", row.value("id")}, {"title", row.value("title")}, {"reason", QString::fromLatin1(reason)}});
@@ -2090,9 +2119,9 @@ Task *Library::checkUpdates(bool automatic, const QString &only) {
                                          + (latest.isEmpty() ? QString() : QStringLiteral(" · ") + latest),
                                      QVariantMap{{"seriesId", id}},
                                      Database::pref(QStringLiteral("setting.notifyUpdates"), true).toBool(), false, keys});
-            const auto category = row.value(QStringLiteral("category")).toString();
+            const auto on = placedOf(row).all();
             if (!anime && row.value(QStringLiteral("source")).toString() != QLatin1String("wtr-lab")
-                && autoDownload.contains(category.isEmpty() ? QStringLiteral("reading") : category)) {
+                && std::any_of(on.begin(), on.end(), [&](const QString &id) { return autoDownload.contains(id); })) {
                 // Not the copies by groups this series hides (or other than
                 // the one it is read in).
                 const auto chosen = seriesSettings(id);
@@ -2202,6 +2231,35 @@ Task *Library::found(int days) {
             series[at.value(id)] = row;
         }
         close();
+        return out;
+    });
+}
+
+Task *Library::fresh(int limit) {
+    return Task::run([limit]() -> QVariant {
+        QVariantList out;
+        const auto rows = Database::query(QStringLiteral(R"(
+            SELECT l.series_id AS id, l.new_units AS count, l.latest_title AS latestTitle, COALESCE(f.at, 0) AS at
+            FROM library l LEFT JOIN (SELECT series_id, MAX(found_at) AS at FROM finds GROUP BY series_id) f ON f.series_id = l.series_id
+            WHERE l.new_units > 0 ORDER BY COALESCE(f.at, l.last_checked, 0) DESC, l.added_at DESC LIMIT ?
+        )"), {limit});
+        for (const auto &value : rows) {
+            const auto entry = value.toMap();
+            const auto id = entry.value(QStringLiteral("id")).toString();
+            auto row = Library::instance()->seriesRow(id);
+            if (row.isEmpty())
+                continue;
+            row.remove(QStringLiteral("description"));
+            row.insert(QStringLiteral("count"), entry.value(QStringLiteral("count")));
+            row.insert(QStringLiteral("latestTitle"), entry.value(QStringLiteral("latestTitle")));
+            row.insert(QStringLiteral("at"), entry.value(QStringLiteral("at")));
+            row.insert(QStringLiteral("units"), Database::query(QStringLiteral(R"(
+                SELECT u.unit_key AS key, u.number, u.title FROM finds f JOIN units u ON u.series_id = f.series_id AND u.unit_key = f.unit_key
+                LEFT JOIN progress p ON p.series_id = f.series_id AND p.unit_key = f.unit_key
+                WHERE f.series_id = ? AND COALESCE(p.completed, 0) = 0 ORDER BY f.found_at DESC, CAST(u.number AS REAL) DESC LIMIT ?
+            )"), {id, std::min(entry.value(QStringLiteral("count")).toInt(), 60)}));
+            out.append(row);
+        }
         return out;
     });
 }

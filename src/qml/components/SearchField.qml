@@ -6,15 +6,17 @@ import Scancore
 TextField {
     id: field
     property bool large: false
+    // As the heads of the tabs have it: a quiet capsule, no line round it.
+    property bool roomy: false
     signal submitted(string text)
 
-    implicitHeight: large ? (Theme.glass ? 48 : 52) : 40
-    leftPadding: large ? 48 : 40
-    rightPadding: clearButton.visible ? 40 : 16
+    implicitHeight: roomy ? 44 : large ? 52 : 40
+    leftPadding: roomy ? 45 : large ? 48 : 40
+    rightPadding: clearButton.visible ? (roomy ? 46 : 40) : 16
     font.family: Theme.fontSans
     font.pixelSize: large ? Theme.textLg : Theme.textMd
     color: Theme.text
-    placeholderTextColor: Theme.glass ? Theme.textMuted : Theme.textFaint
+    placeholderTextColor: Theme.glass || roomy ? Theme.textMuted : Theme.textFaint
     selectionColor: Theme.alpha(Theme.accent, 0.35)
     selectedTextColor: Theme.text
     selectByMouse: true
@@ -45,8 +47,8 @@ TextField {
         radius: Theme.pill(height)
         // Glass: the field is a glass capsule.
         GlassControl { radius: parent.radius; pressed: false; hovered: field.hovered || field.activeFocus }
-        color: Theme.glass ? "transparent" : field.activeFocus ? Theme.surface : Theme.surface2
-        border.width: Theme.glass && !field.activeFocus ? 0 : 1
+        color: Theme.glass ? "transparent" : field.roomy ? (field.hovered && !field.activeFocus ? Theme.surface3 : Theme.surface2) : field.activeFocus ? Theme.surface : Theme.surface2
+        border.width: (Theme.glass || field.roomy) && !field.activeFocus ? 0 : 1
         border.color: field.activeFocus ? Theme.alpha(Theme.accent, 0.55) : (field.hovered ? Theme.borderStrong : Theme.border)
         Behavior on color { ColorAnimation { duration: Motion.fast } }
         Behavior on border.color { ColorAnimation { duration: Motion.fast } }
@@ -64,21 +66,21 @@ TextField {
 
         Icon {
             anchors.left: parent.left
-            anchors.leftMargin: field.large ? 18 : 14
+            anchors.leftMargin: field.roomy ? 16 : field.large ? 18 : 14
             anchors.verticalCenter: parent.verticalCenter
             name: "search"
-            size: field.large ? 18 : 16
-            color: field.activeFocus ? Theme.text : Theme.textFaint
+            size: field.large || field.roomy ? 18 : 16
+            color: field.activeFocus ? Theme.text : field.roomy ? Theme.textMuted : Theme.textFaint
         }
     }
 
     IconButton {
         id: clearButton
         anchors.right: parent.right
-        anchors.rightMargin: 4
+        anchors.rightMargin: field.roomy ? 5 : 4
         anchors.verticalCenter: parent.verticalCenter
-        diameter: 30
-        iconSize: 14
+        diameter: field.roomy ? 36 : 30
+        iconSize: field.roomy ? 16 : 14
         iconName: "x"
         visible: field.text.length > 0
         onClicked: {

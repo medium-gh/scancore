@@ -2,28 +2,35 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Scancore
 
-// Offline chapters: queue, progress, failures and stored copies.
+// What is kept on this device: how much room it takes, what is on its way,
+// and each series with its chapters or episodes under it.
 Item {
     id: page
+    readonly property bool inUse: false
+    readonly property Flickable scroller: list
+    readonly property var keeps: ["expanded", "media"]
+    readonly property bool wide: width >= 880
+    property string media: ""
     property var task: Downloads.items()
-    // Measured in the background (a big folder takes seconds); the last
-    // size stays while it is measured again.
-    property string sizeText: ""
-    property var sizeTask: Downloads.sizeOnDisk()
+
+    // Measured in the background (a big folder takes seconds); what was
+    // known stays while it is measured again.
+    property var space: null
+    property var spaceTask: Downloads.space()
     Connections {
-        target: page.sizeTask
-        function onFinished(result) { page.sizeText = result }
+        target: page.spaceTask
+        function onFinished(result) { page.space = result; page.measured = true }
+        function onFailed() { page.measured = true }
     }
+    // The list goes by size: it waits for that a moment, not longer.
+    property bool measured: false
+    Timer { interval: 700; running: !page.measured; onTriggered: page.measured = true }
 
     Connections {
         target: Downloads
         function onChanged() { refresh.restart() }
     }
-    Timer {
-        id: refresh
-        interval: 250
-        onTriggered: page.task = Downloads.items()
-    }
+    Timer { id: refresh; interval: 250; onTriggered: page.task = Downloads.items() }
 
     // Running downloads refresh this list several times a second. The rows
     // are replaced only when downloads come, go or change state; page counts
@@ -31,10 +38,6 @@ Item {
     property var items: []
     property var progress: ({})
     property string shape: ""
-    // For the shell letting this tab go (Main.qml).
-    readonly property bool inUse: false
-    readonly property Flickable scroller: list
-    readonly property var keeps: ["expanded"]
     Connections {
         target: page.task
         function onFinished(result) {
@@ -50,19 +53,39 @@ Item {
     }
     // Measuring walks the whole downloads folder, so only when what is saved
     // changes, not on every page of a running download.
-    // Chapters read from Mihon's folder come as one row per series.
     readonly property int savedCount: items.reduce((n, i) => n + (i.status === "done" ? (i.linked || 1) : 0), 0)
-    onSavedCountChanged: sizeTask = Downloads.sizeOnDisk()
-    readonly property int linkedCount: items.reduce((n, i) => n + (i.linked || 0), 0)
+    onSavedCountChanged: if (measured) again.restart()
+    Timer { id: again; interval: 1500; onTriggered: page.spaceTask = Downloads.space() }
     readonly property int failedCount: items.filter(i => i.status === "failed").length
 
-    // One row per series: its chapters or episodes open under it. Series
-    // with something running or waiting come first, as their downloads do.
+    // One per series. (Those of Mihon's folder are one row each already.)
+    function grouped(list) {
+        const out = [], by = {}
+        for (const i of list) {
+            const key = i.linked ? "linked:" + i.seriesId : i.seriesId
+            let g = by[key]
+            if (!g) { g = by[key] = { key: key, seriesId: i.seriesId, first: i, items: [] }; out.push(g) }
+            g.items.push(i)
+        }
+        return out
+    }
+    readonly property var coming: grouped(items.filter(i => i.status !== "done"))
+    readonly property var kept: grouped(items.filter(i => i.status === "done"))
+    readonly property var medias: ["comic", "novel", "anime"].filter(m => kept.some(g => (g.first.media || "comic") === m))
+    readonly property string shown: medias.indexOf(media) >= 0 ? media : medias[0] || ""
+    function sizeOf(g) { return space && !g.first.linked ? Number(space.series[g.seriesId] || 0) : 0 }
+    readonly property var series: kept.filter(g => (g.first.media || "comic") === shown).map(g => ({ g: g, size: sizeOf(g) })).sort((a, b) => b.size - a.size)
+
     property var expanded: ({})
-    function toggle(seriesId) {
+    // The one opened last: what is in it comes in softly.
+    property string opening: ""
+    Timer { id: opened; interval: Motion.slow; onTriggered: page.opening = "" }
+    function toggle(key) {
         const next = Object.assign({}, expanded)
-        if (next[seriesId]) delete next[seriesId]
-        else next[seriesId] = true
+        opening = next[key] ? "" : key
+        opened.restart()
+        if (next[key]) delete next[key]
+        else next[key] = true
         expanded = next
     }
     // Chapter and episode order, by the first number in their titles.
@@ -72,38 +95,43 @@ Item {
         if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb
         return (a.unitTitle || "") < (b.unitTitle || "") ? -1 : (a.unitTitle || "") > (b.unitTitle || "") ? 1 : 0
     }
-    readonly property var groups: {
-        const list = []
-        const bySeries = {}
-        for (const i of items) {
-            // Mihon's folder is already one row per series.
-            const key = i.linked ? "linked:" + i.seriesId : i.seriesId
-            let g = bySeries[key]
-            if (!g) {
-                g = bySeries[key] = { seriesId: i.seriesId, first: i, items: [] }
-                list.push(g)
+    // Series side by side; one opened out has its chapters under its row.
+    readonly property int columns: width >= 960 ? 3 : width >= 720 ? 2 : 1
+    readonly property real cell: Math.floor((width - 2 * Theme.gutter - (columns - 1) * 32) / columns)
+    readonly property var lines: {
+        const out = [], n = columns
+        if (!measured) return out
+        for (let i = 0; i < series.length; i += n) {
+            const row = series.slice(i, i + n)
+            out.push({ kind: "series", cells: row })
+            for (const s of row) {
+                if (!expanded[s.g.key]) continue
+                out.push({ kind: "tools", g: s.g })
+                if (s.g.first.linked) continue
+                const units = s.g.items.slice().sort(unitOrder)
+                for (let k = 0; k < units.length; k += n) out.push({ kind: "units", cells: units.slice(k, k + n) })
             }
-            g.items.push(i)
-        }
-        for (const g of list) {
-            if (g.items.every(i => i.status === "done")) g.items.sort(unitOrder)
-        }
-        return list
-    }
-    readonly property var rows: {
-        const out = []
-        for (const g of groups) {
-            if (g.items.length === 1) {
-                out.push({ kind: "item", item: g.items[0], nested: false })
-                continue
-            }
-            const open = !!expanded[g.seriesId]
-            out.push({ kind: "group", group: g, open: open })
-            if (open)
-                for (const i of g.items) out.push({ kind: "item", item: i, nested: true })
         }
         return out
     }
+    function countText(g) {
+        const n = g.first.linked || g.items.length
+        return g.first.media === "anime" ? (n === 1 ? qsTr("1 episode") : qsTr("%1 episodes").arg(n)) : n === 1 ? qsTr("1 chapter") : qsTr("%1 chapters").arg(n)
+    }
+    function openSeries(g, cover) {
+        const i = g.first
+        Router.openSeries({ media: i.media, sourceUrl: i.sourceUrl, title: i.seriesTitle, cover: i.cover, source: i.source, extra: i.extra || {} }, cover)
+    }
+    // How a download is getting on: "18 of 42 pages".
+    function stateOf(i) {
+        const c = progress[i.id] || { done: i.done, total: i.total, estimate: "" }
+        if (i.status === "failed") return i.error || qsTr("Failed")
+        if (i.status === "queued") return qsTr("Waiting")
+        return !c.total ? qsTr("Starting…") : i.media === "anime" && c.done === c.total ? qsTr("Merging")
+            : i.media === "anime" ? Math.floor(c.done / c.total * 100) + "%" + (c.estimate ? " · ~" + c.estimate : "")
+            : c.done + qsTr(" of ") + c.total + qsTr(" pages")
+    }
+
     RemoveDownloadsDialog { id: removeOne }
     property var removing: null
     ConfirmDialog {
@@ -120,332 +148,429 @@ Item {
         }
         onDeclined: page.removing = null
     }
+    function drop(g) {
+        if (g.first.linked) Downloads.unlinkSeries(g.seriesId)
+        else { removing = g; removeAll.open() }
+    }
+    function turnUnmetered() {
+        Downloads.unmetered = !Downloads.unmetered
+        Router.toast(Downloads.unmetered ? qsTr("Wi-Fi or Ethernet") : qsTr("Any network"))
+    }
+    ActionMenu { id: menu }
 
+    // ------------------------------------------------ the room it takes
+    component Room: Column {
+        id: room
+        readonly property var parts: [["comic", qsTr("Comics")], ["novel", qsTr("Novels")], ["anime", qsTranslate("ShowsPage", "Shows")], ["other", qsTr("Other")]]
+            .map(p => ({ name: p[1], bytes: Number(page.space?.[p[0]] || 0) })).filter(p => p.bytes > 0).sort((a, b) => b.bytes - a.bytes)
+        readonly property var tints: [0, 0.42, 0.64, 0.78].map(t => Theme.mix(Theme.accent, Theme.base, t))
+        spacing: 10
+        Row {
+            visible: page.series.length > 0 || Number(page.space?.total) > 0
+            spacing: 10
+            Text {
+                id: sum
+                text: page.space ? App.formatBytes(page.space.total) : " "
+                color: Theme.text
+                font.family: Theme.fontDisplay
+                font.pixelSize: Math.round(40 * Theme.textScale)
+                font.weight: Font.DemiBold
+                font.letterSpacing: -0.8
+            }
+            Text {
+                visible: Number(page.space?.free ?? -1) >= 0
+                anchors.baseline: sum.baseline
+                text: page.space ? qsTr("%1 free").arg(App.formatBytes(page.space.free)) : ""
+                color: Theme.textMuted
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textMd
+            }
+        }
+        Row {
+            id: bar
+            visible: room.parts.length > 0
+            width: parent.width
+            height: 8
+            spacing: 2
+            readonly property real spare: width - (room.parts.length - 1) * 2 - room.parts.length * 4
+            Repeater {
+                model: room.parts
+                Rectangle {
+                    required property var modelData
+                    required property int index
+                    width: 4 + bar.spare * modelData.bytes / Math.max(1, room.parts.reduce((n, p) => n + p.bytes, 0))
+                    height: 8
+                    color: room.tints[index]
+                    topLeftRadius: index === 0 ? 4 : 0
+                    bottomLeftRadius: topLeftRadius
+                    topRightRadius: index === room.parts.length - 1 ? 4 : 0
+                    bottomRightRadius: topRightRadius
+                }
+            }
+        }
+        Flow {
+            width: parent.width
+            spacing: 12
+            Repeater {
+                model: room.parts
+                Row {
+                    id: part
+                    required property var modelData
+                    required property int index
+                    spacing: 6
+                    Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 8; height: 8; radius: 3; color: room.tints[part.index] }
+                    Text { text: part.modelData.name + " " + App.formatBytes(part.modelData.bytes); color: Theme.textMuted; font.family: Theme.fontSans; font.pixelSize: Theme.textSm }
+                }
+            }
+        }
+    }
+    // ------------------------------------------------ what is on its way
+    component Coming: Column {
+        id: queue
+        property bool all: false
+        readonly property int most: page.wide ? 3 : 4
+        spacing: 8
+        Text {
+            visible: Downloads.waiting && !Downloads.paused && page.coming.length > 0
+            bottomPadding: 2
+            text: Downloads.unmetered ? qsTr("Waiting for unmetered Wi-Fi or Ethernet") : qsTr("Waiting for network")
+            color: Theme.textMuted
+            font.family: Theme.fontSans
+            font.pixelSize: Theme.textMd
+        }
+        Repeater {
+            model: queue.all ? page.coming : page.coming.slice(0, queue.most)
+            Column {
+                id: one
+                required property var modelData
+                readonly property var g: modelData
+                readonly property var running: g.items.find(i => i.status === "running") || null
+                readonly property var failed: g.items.filter(i => i.status === "failed")
+                readonly property int waiting: g.items.filter(i => i.status === "queued").length
+                readonly property var at: running || g.items.find(i => i.status === "queued") || g.items[0]
+                readonly property var count: page.progress[at.id] || { done: at.done, total: at.total }
+                readonly property bool open: page.expanded["coming:" + g.key] === true
+                width: queue.width
+                AbstractButton {
+                    id: card
+                    width: parent.width
+                    height: Math.round(72 * Math.max(1, Theme.textScale))
+                    hoverEnabled: !Theme.touch
+                    focusPolicy: Qt.TabFocus
+                    Accessible.name: [one.g.first.seriesTitle, one.at.unitTitle, page.stateOf(one.at)].filter(Boolean).join(", ")
+                    onClicked: page.toggle("coming:" + one.g.key)
+                    background: Rectangle {
+                        radius: Math.round(16 * Theme.roundness)
+                        color: Theme.glass ? "transparent" : card.hovered || card.pressed ? Theme.surface2 : Theme.surface
+                        border.width: card.visualFocus ? 2 : 0
+                        border.color: Theme.accent
+                        GlassCard { radius: parent.radius; hovered: card.hovered }
+                        Behavior on color { ColorAnimation { duration: Motion.fast } }
+                    }
+                    contentItem: Item {
+                        Cover {
+                            id: face
+                            x: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 38
+                            height: 52
+                            radius: Math.round(8 * Theme.roundness)
+                            source: one.g.first.cover || ""
+                            title: one.g.first.seriesTitle || ""
+                            titleSize: 8
+                            titleMargin: 4
+                        }
+                        Column {
+                            anchors.left: face.right
+                            anchors.leftMargin: 13
+                            anchors.right: doings.left
+                            anchors.rightMargin: 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 2
+                            Text {
+                                width: parent.width
+                                text: one.g.first.seriesTitle || ""
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                color: Theme.text
+                                font.family: Theme.fontSans
+                                font.pixelSize: Math.round(15 * Theme.textScale)
+                                font.weight: Font.DemiBold
+                            }
+                            Text {
+                                width: parent.width
+                                readonly property bool bad: !one.running && !one.waiting && one.failed.length > 0
+                                text: bad ? (one.failed.length > 1 ? qsTr("%1 failed").arg(one.failed.length) + " · " : "") + page.stateOf(one.failed[0])
+                                    : [one.at.unitTitle, page.stateOf(one.at), one.waiting > (one.running ? 0 : 1) ? qsTr("%1 more").arg(one.waiting - (one.running ? 0 : 1)) : "",
+                                       one.failed.length ? qsTr("%1 failed").arg(one.failed.length) : ""].filter(Boolean).join(" · ")
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                color: bad ? Theme.danger : Theme.textMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: Theme.textSm
+                            }
+                        }
+                        Row {
+                            id: doings
+                            anchors.right: parent.right
+                            anchors.rightMargin: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            IconButton {
+                                visible: one.failed.length > 0
+                                diameter: 44
+                                iconSize: 18
+                                iconName: "refresh-cw"
+                                tip: qsTr("Retry failed")
+                                onClicked: { for (const i of one.failed) Downloads.retry(i.id) }
+                            }
+                            IconButton {
+                                id: go
+                                visible: one.running !== null || one.waiting > 0
+                                diameter: 44
+                                iconSize: one.running ? 14 : 18
+                                iconColor: one.running ? Theme.text : Theme.textFaint
+                                iconName: Downloads.paused ? "play-filled" : one.running ? "pause-filled" : "clock"
+                                tip: Downloads.paused ? qsTr("Resume queue") : one.running ? qsTr("Pause queue") : qsTr("Download next")
+                                onClicked: one.running || Downloads.paused ? Downloads.paused = !Downloads.paused : Downloads.downloadNext(one.at.id)
+                                ProgressRing {
+                                    visible: one.running !== null
+                                    anchors.centerIn: parent
+                                    width: 34
+                                    height: 34
+                                    thickness: 2.5
+                                    track: Theme.borderStrong
+                                    value: one.count.total > 0 ? one.count.done / one.count.total : 0
+                                }
+                            }
+                        }
+                    }
+                }
+                // Each of them, opened out: the next thirty.
+                Column {
+                    width: parent.width
+                    visible: one.open
+                    Repeater {
+                        model: one.open ? one.g.items.slice(0, 30) : []
+                        Item {
+                            id: job
+                            required property var modelData
+                            width: parent.width
+                            height: Math.round(46 * Math.max(1, Theme.textScale))
+                            Text {
+                                x: 61
+                                width: Math.max(0, tools.x - x - 10)
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: job.modelData.unitTitle + " · " + page.stateOf(job.modelData)
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                color: job.modelData.status === "failed" ? Theme.danger : Theme.textMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: Theme.textMd
+                            }
+                            Row {
+                                id: tools
+                                anchors.right: parent.right
+                                anchors.rightMargin: 6
+                                anchors.verticalCenter: parent.verticalCenter
+                                IconButton { visible: job.modelData.status === "queued"; iconName: "arrow-up"; iconSize: 17; tip: qsTr("Download next"); onClicked: Downloads.downloadNext(job.modelData.id) }
+                                IconButton { visible: job.modelData.status === "failed"; iconName: "refresh-cw"; iconSize: 17; tip: qsTr("Retry"); onClicked: Downloads.retry(job.modelData.id) }
+                                IconButton { iconName: "x"; iconSize: 17; iconColor: Theme.textMuted; tip: job.modelData.status === "running" ? qsTr("Stop and delete") : qsTr("Delete"); onClicked: Downloads.remove(job.modelData.id) }
+                            }
+                        }
+                    }
+                    Text {
+                        visible: one.g.items.length > 30
+                        x: 61
+                        height: 36
+                        text: qsTr("%1 more").arg(one.g.items.length - 30)
+                        color: Theme.textFaint
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textSm
+                    }
+                }
+            }
+        }
+        ScButton { visible: page.coming.length > queue.most && !queue.all; variant: "ghost"; text: qsTr("Show all %1").arg(page.coming.length); onClicked: queue.all = true }
+    }
+
+    Arrive { id: comes }
     ListView {
-        maximumFlickVelocity: Motion.flickVelocity
-        flickDeceleration: Motion.flickDeceleration
-        WheelScroll {}
         id: list
         anchors.fill: parent
-        model: page.rows
+        model: page.lines
         clip: true
+        maximumFlickVelocity: Motion.flickVelocity
+        flickDeceleration: Motion.flickDeceleration
+        boundsBehavior: Flickable.StopAtBounds
         bottomMargin: 40 + GlassScene.clearance
         Component.onCompleted: GlassScene.track(list)
-        boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScScrollBar {}
+        WheelScroll {}
+        // At the very top until the reader scrolls, however late the rows and
+        // the room come.
+        property bool touched: false
+        onMovementStarted: touched = true
+        function toTop() { if (!touched) Qt.callLater(() => { if (list && !list.touched) list.positionViewAtBeginning() }) }
+        onModelChanged: toTop()
+        Connections {
+            target: list.headerItem
+            function onHeightChanged() { list.toTop() }
+        }
 
         header: Column {
             width: list.width
-            spacing: 14
-            PageHeader {
+            topPadding: Theme.compact ? 0 : 20
+            TabHead {
+                id: head
                 title: qsTr("Downloads")
-                keepBeside: Theme.compact
-                note: page.items.length === 0 ? "" : (page.savedCount - page.linkedCount) + " · " + page.sizeText
-                    + (page.linkedCount > 0 ? " · " + qsTr("%1 linked").arg(page.linkedCount) : "")
-                IconButton {
-                    visible: Downloads.paused || page.items.some(i => i.status !== "done" && i.status !== "failed")
+                readonly property bool busy: Downloads.paused || page.coming.some(g => g.items.some(i => i.status !== "failed"))
+                moreFor: page.wide && !page.failedCount ? null : () => [
+                    page.failedCount ? { text: qsTr("Retry failed"), icon: "refresh-cw", run: () => Downloads.retryFailed() } : undefined,
+                    page.failedCount ? { text: qsTr("Clear failed"), icon: "x", run: () => Downloads.clearFinished() } : undefined,
+                    page.wide ? undefined : { text: qsTr("Wi-Fi or Ethernet"), checked: Downloads.unmetered, run: () => page.turnUnmetered() },
+                    App.mobile || page.wide ? undefined : { text: qsTr("Open folder"), icon: "folder-open", run: () => App.openFolder(Downloads.folder()) }].filter(r => r !== undefined)
+                RoundButton {
+                    visible: head.busy
                     iconName: Downloads.paused ? "play" : "pause"
                     active: Downloads.paused
                     tip: Downloads.paused ? qsTr("Resume queue") : qsTr("Pause queue")
-                    Accessible.name: tip
                     onClicked: Downloads.paused = !Downloads.paused
                 }
-                IconButton {
-                    iconName: "wifi"
-                    active: Downloads.unmetered
-                    tip: Downloads.unmetered ? qsTr("Wi-Fi or Ethernet") : qsTr("Any network")
-                    Accessible.name: tip
-                    onClicked: {
-                        Downloads.unmetered = !Downloads.unmetered
-                        Router.toast(tip)
-                    }
-                }
-                IconButton {
-                    visible: !App.mobile
-                    iconName: "folder-open"
-                    tip: qsTr("Open folder")
-                    Accessible.name: tip
-                    onClicked: App.openFolder(Downloads.folder())
-                }
+                RoundButton { visible: page.wide; iconName: Downloads.unmetered ? "wifi" : "globe"; tip: Downloads.unmetered ? qsTr("Wi-Fi or Ethernet") : qsTr("Any network"); onClicked: page.turnUnmetered() }
+                RoundButton { visible: page.wide && !App.mobile; iconName: "folder-open"; tip: qsTr("Open folder"); onClicked: App.openFolder(Downloads.folder()) }
             }
-            // Only while something failed.
-            Row {
-                visible: page.failedCount > 0
+            Item { width: 1; height: page.items.length ? 12 : 0 }
+            Item {
+                visible: page.items.length > 0
                 x: Theme.gutter
-                spacing: 8
-                ScButton { text: qsTr("Retry failed"); iconName: "refresh-cw"; onClicked: Downloads.retryFailed() }
-                ScButton { text: qsTr("Clear failed"); variant: "ghost"; onClicked: Downloads.clearFinished() }
+                width: parent.width - 2 * x
+                height: page.wide ? Math.max(room.height, queue.height) : room.height + (page.coming.length ? 22 + queue.height : 0)
+                Room { id: room; width: page.wide && page.coming.length ? parent.width - 460 - 48 : parent.width }
+                Coming {
+                    id: queue
+                    visible: page.coming.length > 0
+                    x: page.wide ? parent.width - width : 0
+                    y: page.wide ? 0 : room.height + 22
+                    width: page.wide ? 460 : parent.width
+                }
             }
-            Text {
-                visible: Downloads.waiting && !Downloads.paused
-                text: Downloads.unmetered ? qsTr("Waiting for unmetered Wi-Fi or Ethernet") : qsTr("Waiting for network")
-                color: Theme.textMuted
+            Item { width: 1; height: page.medias.length ? (page.wide ? 26 : 20) : 0 }
+            PageWords {
+                visible: page.medias.length > 0 && page.measured
+                arrive: comes
+                options: [{ value: "comic", label: qsTr("Comics") }, { value: "novel", label: qsTr("Novels") }, { value: "anime", label: qsTranslate("ShowsPage", "Shows") }]
+                    .filter(o => page.medias.indexOf(o.value) >= 0)
+                value: page.shown
+                onPicked: value => page.media = value
             }
+            Item { width: 1; height: 4 }
             StateView {
                 width: list.width
-                height: visible ? 320 : 0
+                within: list
                 task: page.items.length === 0 ? page.task : null
                 empty: page.task && page.task.ok && page.items.length === 0
                 emptyTitle: qsTr("No downloads yet")
             }
         }
 
-        delegate: Item {
-            id: entry
+        delegate: Loader {
+            id: line
             required property var modelData
             width: list.width
-            height: modelData.kind === "group" ? 74 : modelData.nested ? 58 : 74
-
-            Rectangle {
-                x: Theme.gutter - 12
-                width: parent.width - 2 * Theme.gutter + 24
-                height: parent.height - 6
-                radius: Theme.radiusLg
-                color: hover.hovered ? Theme.surface2 : "transparent"
-                Behavior on color { ColorAnimation { duration: Motion.fast } }
-            }
-            HoverHandler { id: hover }
-
-            // A series with several downloads: tap to see them.
-            Item {
-                id: group
-                // A TV's remote: Select opens or closes the group.
-                activeFocusOnTab: App.tv && visible
-                function tvActivate() { page.toggle(group.g.seriesId) }
-                readonly property var g: entry.modelData.group || null
-                readonly property var first: g ? g.first : ({})
-                readonly property int active: g ? g.items.filter(i => i.status === "running" || i.status === "queued").length : 0
-                readonly property bool merging: first.media === "anime" && !!g && g.items.some(i => {
-                    const c = page.progress[i.id]
-                    return i.status === "running" && c && c.total > 0 && c.done === c.total
-                })
-                readonly property int failed: g ? g.items.filter(i => i.status === "failed").length : 0
-                readonly property int saved: g ? g.items.filter(i => i.status === "done").length : 0
-                readonly property var count: {
-                    let done = 0, total = 0
-                    if (g) for (const i of g.items) {
-                        if (i.status !== "running" && i.status !== "queued") continue
-                        const c = page.progress[i.id] || { done: i.done, total: i.total }
-                        total += 1
-                        done += c.total > 0 ? c.done / c.total : 0
-                    }
-                    return { done: done, total: total }
-                }
-                visible: g !== null
-                anchors.fill: parent
-
-                TapHandler { onTapped: page.toggle(group.g.seriesId) }
-
-                Cover {
-                    id: groupCover
-                    x: Theme.gutter
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 40
-                    height: 56
-                    radius: 7
-                    source: group.first.cover || ""
-                }
-                Column {
-                    anchors.left: groupCover.right
-                    anchors.leftMargin: 16
-                    anchors.right: groupActions.left
-                    anchors.rightMargin: 16
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 6
-                    Text {
-                        width: parent.width
-                        text: group.first.seriesTitle || ""
-                        color: Theme.text
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textMd
-                        font.weight: Font.DemiBold
-                        elide: Text.ElideRight
-                    }
-                    Row {
-                        id: groupStatus
-                        width: parent.width
-                        spacing: 10
-                        Rectangle {
-                            id: groupBar
-                            visible: group.active > 0
-                            width: Math.min(120, parent.width * 0.35)
-                            height: 4
-                            radius: 2
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: Theme.surface3
-                            Rectangle {
-                                width: parent.width * (group.count.total > 0 ? group.count.done / group.count.total : 0)
-                                height: parent.height
-                                radius: 2
-                                color: Theme.accent
-                                Behavior on width { NumberAnimation { duration: Motion.normal } }
-                            }
-                        }
-                        Text {
-                            text: [
-                                group.saved > 0 ? (group.first.media === "anime" ? (group.saved === 1 ? qsTr("1 episode") : qsTr("%1 episodes").arg(group.saved))
-                                                   : (group.saved === 1 ? qsTr("1 chapter") : qsTr("%1 chapters").arg(group.saved))) : "",
-                                group.merging ? qsTr("Merging") : group.active > 0 ? qsTr("%1 downloading").arg(group.active) : "",
-                                group.failed > 0 ? qsTr("%1 failed").arg(group.failed) : ""
-                            ].filter(Boolean).join(" · ")
-                            color: group.failed > 0 && group.active === 0 && group.saved === 0 ? Theme.danger : Theme.textMuted
-                            font.family: Theme.fontSans
-                            font.pixelSize: Theme.textSm
-                            elide: Text.ElideRight
-                            width: Math.min(implicitWidth, groupStatus.width - (groupBar.visible ? groupBar.width + groupStatus.spacing : 0))
-                        }
-                    }
-                }
+            opacity: comes.shown
+            transform: Translate { x: comes.dx; y: comes.dy }
+            sourceComponent: modelData.kind === "series" ? seriesLine : modelData.kind === "tools" ? toolsLine : unitsLine
+            Component {
+                id: seriesLine
                 Row {
-                    id: groupActions
-                    anchors.right: parent.right
-                    anchors.rightMargin: Theme.gutter - 6
-                    anchors.verticalCenter: parent.verticalCenter
-                    IconButton {
-                        visible: group.failed > 0
-                        iconName: "refresh-cw"
-                        tip: qsTr("Retry failed")
-                        onClicked: { for (const i of group.g.items) if (i.status === "failed") Downloads.retry(i.id) }
-                    }
-                    IconButton {
-                        iconName: "book-open"
-                        tip: qsTr("Open series")
-                        onClicked: Router.openSeries({ media: group.first.media, sourceUrl: group.first.sourceUrl, title: group.first.seriesTitle, cover: group.first.cover, source: group.first.source, extra: group.first.extra || {} }, groupCover)
-                    }
-                    IconButton {
-                        iconName: "trash"
-                        tip: qsTr("Delete all")
-                        onClicked: { page.removing = group.g; removeAll.open() }
-                    }
-                    Item {
-                        width: 34
-                        height: 34
-                        Icon {
-                            anchors.centerIn: parent
-                            name: "chevron-down"
-                            color: Theme.textMuted
-                            rotation: entry.modelData.open ? 180 : 0
-                            Behavior on rotation { NumberAnimation { duration: Motion.normal } }
+                    leftPadding: Theme.gutter
+                    spacing: 32
+                    Repeater {
+                        model: line.modelData.cells
+                        DayLine {
+                            id: row
+                            required property var modelData
+                            readonly property var g: modelData.g
+                            readonly property bool offers: hovered && !Theme.touch
+                            width: page.cell
+                            item: ({ id: g.seriesId, media: g.first.media, title: g.first.seriesTitle, cover: g.first.cover, source: g.first.source, sourceUrl: g.first.sourceUrl })
+                            lit: page.columns > 1 && page.expanded[g.key] === true
+                            detail: page.countText(g) + (g.first.linked ? " · " + qsTr("Linked folder") : "")
+                            tail: offers || !modelData.size ? "" : App.formatBytes(modelData.size)
+                            menuFor: (item, anchor, x, y) => menu.openAt(anchor, x, y, [{ text: qsTr("Open series"), icon: "book-open", run: () => page.openSeries(g, row.coverItem) }, null,
+                                g.first.linked ? { text: qsTr("Unlink downloads and keep the files"), icon: "x", run: () => page.drop(g) } : { text: qsTr("Delete all"), icon: "trash", danger: true, run: () => page.drop(g) }])
+                            onOpened: page.toggle(g.key)
+                            IconButton { visible: row.offers; iconName: "book-open"; tip: qsTr("Open series"); onClicked: page.openSeries(row.g, row.coverItem) }
+                            IconButton { visible: row.offers; iconName: row.g.first.linked ? "x" : "trash"; tip: row.g.first.linked ? qsTr("Unlink downloads and keep the files") : qsTr("Delete all"); onClicked: page.drop(row.g) }
                         }
                     }
                 }
             }
-
-            // One download; under its series (nested), only its chapter or
-            // episode.
-            Item {
-                id: row
-                readonly property var modelData: entry.modelData.item || ({})
-                readonly property bool nested: !!entry.modelData.nested
-                readonly property var count: page.progress[modelData.id] || { done: modelData.done, total: modelData.total }
-                visible: entry.modelData.kind === "item"
-                anchors.fill: parent
-
-                Cover {
-                    id: cover
-                    visible: !row.nested
-                    x: Theme.gutter
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 40
-                    height: 56
-                    radius: 7
-                    source: row.nested ? "" : (row.modelData.cover || "")
+            Component {
+                id: toolsLine
+                Row {
+                    leftPadding: Theme.gutter + 56
+                    topPadding: 2
+                    bottomPadding: 6
+                    spacing: 8
+                    ScButton { compact: true; iconName: "book-open"; text: qsTr("Open series"); onClicked: page.openSeries(line.modelData.g, null) }
+                    ScButton { compact: true; variant: "ghost"; text: line.modelData.g.first.linked ? qsTr("Unlink") : qsTr("Delete all"); onClicked: page.drop(line.modelData.g) }
                 }
-                Column {
-                    id: details
-                    anchors.left: parent.left
-                    anchors.leftMargin: Theme.gutter + 56
-                    anchors.right: actions.left
-                    anchors.rightMargin: 16
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 6
-                    Text {
-                        width: parent.width
-                        text: row.nested ? (row.modelData.unitTitle || "")
-                            : (row.modelData.seriesTitle || "") + " · "
-                              + (row.modelData.linked ? qsTr("%1 chapters").arg(row.modelData.linked) : (row.modelData.unitTitle || ""))
-                        color: Theme.text
-                        font.family: Theme.fontSans
-                        font.pixelSize: row.nested ? Theme.textSm : Theme.textMd
-                        font.weight: row.nested ? Font.Medium : Font.DemiBold
-                        elide: Text.ElideRight
-                    }
-                    Row {
-                        id: statusRow
-                        width: parent.width
-                        spacing: 10
-                        Rectangle {
-                            id: bar
-                            visible: row.modelData.status === "running" || row.modelData.status === "queued"
-                            width: Math.min(160, details.width * 0.45)
-                            height: 4
-                            radius: 2
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: Theme.surface3
-                            Rectangle {
-                                width: parent.width * (row.count.total > 0 ? row.count.done / row.count.total : 0)
-                                height: parent.height
-                                radius: 2
-                                color: Theme.accent
-                                Behavior on width { NumberAnimation { duration: Motion.normal } }
+            }
+            Component {
+                id: unitsLine
+                Row {
+                    leftPadding: Theme.gutter
+                    spacing: 32
+                    Repeater {
+                        model: line.modelData.cells
+                        Item {
+                            id: unit
+                            required property var modelData
+                            NumberAnimation on opacity { running: page.opening.length > 0; from: 0; to: 1; duration: Motion.normal; easing.type: Easing.OutCubic }
+                            transform: Translate {
+                                NumberAnimation on y { running: page.opening.length > 0; from: -8; to: 0; duration: Motion.normal; easing.type: Easing.OutCubic }
+                            }
+                            width: page.cell
+                            height: Math.round(46 * Math.max(1, Theme.textScale))
+                            Text {
+                                id: name
+                                x: page.columns > 1 ? 0 : 56
+                                width: Math.min(implicitWidth, when.x - x - 10)
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: unit.modelData.unitTitle || ""
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                color: Theme.text
+                                font.family: Theme.fontSans
+                                font.pixelSize: Theme.textMd
+                            }
+                            Text {
+                                id: when
+                                anchors.right: bin.left
+                                anchors.rightMargin: 4
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: App.relativeTime(unit.modelData.createdAt)
+                                color: Theme.textFaint
+                                font.family: Theme.fontSans
+                                font.pixelSize: Theme.textSm
+                            }
+                            IconButton {
+                                id: bin
+                                anchors.right: parent.right
+                                anchors.rightMargin: -12
+                                anchors.verticalCenter: parent.verticalCenter
+                                iconName: "trash"
+                                iconSize: 16
+                                iconColor: Theme.textMuted
+                                tip: qsTr("Delete")
+                                onClicked: removeOne.ask(unit.modelData.seriesId, [{ key: unit.modelData.unitKey, title: unit.modelData.unitTitle }])
                             }
                         }
-                        Text {
-                            text: row.modelData.status === "running" ? (!row.count.total ? qsTr("Starting…")
-                                    : row.modelData.media === "anime" && row.count.done === row.count.total ? qsTr("Merging")
-                                    : row.modelData.media === "anime" ? Math.floor(row.count.done / row.count.total * 100) + "%"
-                                        + (row.count.estimate ? " · ~" + row.count.estimate : "")
-                                    : row.count.done + qsTr(" of ") + row.count.total + qsTr(" pages"))
-                                : row.modelData.status === "queued" ? qsTr("Waiting")
-                                : row.modelData.status === "failed" ? (row.modelData.error || qsTr("Failed"))
-                                : row.modelData.linked ? qsTr("Linked folder")
-                                : qsTr("Saved ") + App.relativeTime(row.modelData.createdAt)
-                            color: row.modelData.status === "failed" ? Theme.danger : Theme.textMuted
-                            font.family: Theme.fontSans
-                            font.pixelSize: row.nested ? Theme.textXs : Theme.textSm
-                            elide: Text.ElideRight
-                            width: Math.min(implicitWidth, statusRow.width - (bar.visible ? bar.width + statusRow.spacing : 0))
-                        }
-                    }
-                }
-                Row {
-                    id: actions
-                    anchors.right: parent.right
-                    anchors.rightMargin: Theme.gutter - 6
-                    anchors.verticalCenter: parent.verticalCenter
-                    Spinner { visible: row.modelData.status === "running"; size: 16; anchors.verticalCenter: parent.verticalCenter }
-                    IconButton { visible: row.modelData.status === "queued"; iconName: "arrow-up"; tip: qsTr("Download next"); onClicked: Downloads.downloadNext(row.modelData.id) }
-                    IconButton { visible: row.modelData.status === "failed"; iconName: "refresh-cw"; tip: qsTr("Retry"); onClicked: Downloads.retry(row.modelData.id) }
-                    IconButton {
-                        visible: row.modelData.status === "done" && !row.nested
-                        iconName: "book-open"
-                        tip: qsTr("Open series")
-                        onClicked: Router.openSeries({ media: row.modelData.media, sourceUrl: row.modelData.sourceUrl, title: row.modelData.seriesTitle, cover: row.modelData.cover, source: row.modelData.source, extra: row.modelData.extra || {} }, cover)
-                    }
-                    // While it runs: it stops, and what it had goes.
-                    IconButton {
-                        visible: !row.modelData.linked
-                        iconName: "trash"
-                        tip: row.modelData.status === "running" ? qsTr("Stop and delete") : qsTr("Delete")
-                        onClicked: {
-                            const item = row.modelData
-                            if (item.status === "done")
-                                removeOne.ask(item.seriesId, [{key: item.unitKey, title: item.unitTitle}])
-                            else
-                                Downloads.remove(item.id)
-                        }
-                    }
-                    // Mihon's files are never deleted from here.
-                    IconButton {
-                        visible: !!row.modelData.linked
-                        iconName: "x"
-                        tip: qsTr("Unlink downloads and keep the files")
-                        onClicked: Downloads.unlinkSeries(row.modelData.seriesId)
                     }
                 }
             }
         }
     }
-
     BackToTop { flick: list }
 }

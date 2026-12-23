@@ -12,33 +12,33 @@ Item {
 
     // keywords: what the category list's search also finds it by.
     readonly property var allSections: [
-        { key: "account", file: "ProfileSettings.qml", title: qsTr("Account"), subtitle: qsTr("Profile, privacy and security"), icon: "user-round", tint: "violet",
+        { key: "account", file: "ProfileSettings.qml", title: qsTr("Account"), icon: "user-round", tint: "violet",
           keywords: "account sign in login password username privacy block plus sign out delete avatar banner" },
-        { key: "sync", file: "AccountSettings.qml", title: qsTr("Sync"), subtitle: qsTr("scancore.onl, your server, WebDAV or a folder"), icon: "cloud", tint: "sky",
+        { key: "sync", file: "AccountSettings.qml", title: qsTr("Sync"), icon: "cloud", tint: "sky",
           keywords: "sync scancore.onl website login server self host own database webdav nextcloud owncloud synology folder syncthing dropbox onedrive devices" },
-        { key: "profiles", file: "ProfilesSettings.qml", title: qsTr("Profiles"), subtitle: qsTr("Several people on one device"), icon: "users", tint: "violet",
+        { key: "profiles", file: "ProfilesSettings.qml", title: qsTr("Profiles"), icon: "users", tint: "violet",
           keywords: "profile profiles family kids children people users switch who is reading separate library" },
-        { key: "connections", file: "ConnectionsSettings.qml", title: qsTr("Connections"), subtitle: qsTr("AniList, MyAnimeList, Comick and imports"), icon: "link", tint: "emerald",
+        { key: "connections", file: "ConnectionsSettings.qml", title: qsTr("Connections"), icon: "link", tint: "emerald",
           keywords: "anilist myanimelist mal comick tracking tracker list discord rich presence status import tachibk proto.gz zip backup export xml bring library" },
-        { key: "theme", file: "ThemeSettings.qml", title: qsTr("Theme"), subtitle: qsTr("Colours, background and transparency"), icon: "palette", tint: "violet",
+        { key: "theme", file: "ThemeSettings.qml", title: qsTr("Theme"), icon: "palette", tint: "violet",
           keywords: "dark light black system custom colour color accent wheel background picture image gif wallpaper transparency transparent opacity panels export import sct share" },
-        { key: "interface", file: "InterfaceSettings.qml", title: qsTr("Interface"), subtitle: qsTr("Navigation, size and motion"), icon: "layout-grid", tint: "indigo",
+        { key: "interface", file: "InterfaceSettings.qml", title: qsTr("Interface"), icon: "layout-grid", tint: "indigo",
           keywords: "language translation idioma langue bahasa idioma sidebar dock rail floating navigation left right top bottom text size font cover animation motion speed reduce start page" },
-        { key: "keyboard", file: "KeyboardSettings.qml", title: qsTr("Keyboard"), subtitle: qsTr("Shortcuts"), icon: "keyboard", tint: "mono",
+        { key: "keyboard", file: "KeyboardSettings.qml", title: qsTr("Keyboard"), icon: "keyboard", tint: "mono",
           keywords: "keys shortcuts keybinds hotkeys bindings key profiles per series", desktop: true },
-        { key: "reading", file: "ReadingSettings.qml", title: qsTr("Reading"), subtitle: qsTr("Comic and novel readers"), icon: "book-open", tint: "ember",
+        { key: "reading", file: "ReadingSettings.qml", title: qsTr("Reading"), icon: "book-open", tint: "ember",
           keywords: "comic novel reader strip pages direction width gap font size line spacing justify sepia paper" },
-        { key: "anime", file: "AnimeSettings.qml", title: qsTranslate("ShowsPage", "Shows"), subtitle: qsTr("Playback and skipping"), icon: "tv", tint: "rose",
+        { key: "anime", file: "AnimeSettings.qml", title: qsTranslate("ShowsPage", "Shows"), icon: "tv", tint: "rose",
           keywords: "player next episode autoplay countdown skip intro ending recap" },
-        { key: "library", file: "LibrarySettings.qml", title: qsTr("Library"), subtitle: qsTr("New chapters and notifications"), icon: "library", tint: "green",
+        { key: "library", file: "LibrarySettings.qml", title: qsTr("Library"), icon: "library", tint: "green",
           keywords: "updates new chapters check notifications tray background" },
-        { key: "privacy", file: "PrivacySettings.qml", title: qsTr("Privacy"), subtitle: qsTr("Sync, posting and app lock"), icon: "lock", tint: "rose",
+        { key: "privacy", file: "PrivacySettings.qml", title: qsTr("Privacy"), icon: "lock", tint: "rose",
           keywords: "anonymous comments replies reviews local-only cloud sync library incognito private history lock pin password fingerprint face biometric security" },
-        { key: "sources", file: "SourcesSettings.qml", title: qsTr("Sources"), subtitle: qsTr("The sites SCANCORE reads from"), icon: "globe", tint: "amber",
+        { key: "sources", file: "SourcesSettings.qml", title: qsTr("Sources"), icon: "globe", tint: "amber",
           keywords: "sites nsfw manifest novel pack extensions search global selected selective catalogue comick anilist pinned" },
-        { key: "storage", file: "StorageSettings.qml", title: qsTr("Storage"), subtitle: qsTr("Cache, downloads and backups"), icon: "hard-drive", tint: "mono",
+        { key: "storage", file: "StorageSettings.qml", title: qsTr("Storage"), icon: "hard-drive", tint: "mono",
           keywords: "cache downloads folder backup restore export data" },
-        { key: "about", file: "AboutSettings.qml", title: qsTr("About"), subtitle: qsTr("Version, updates and help"), icon: "info", tint: "mono",
+        { key: "about", file: "AboutSettings.qml", title: qsTr("About"), icon: "info", tint: "mono",
           keywords: "version updates help licence discord welcome" }
     ]
     readonly property var sections: allSections.filter(s => !s.desktop || !App.mobile)
@@ -74,10 +74,13 @@ Item {
             const accent = String(App.settings.accent || "mono").replace(/^retro-/, "")
             return theme + qsTr(" theme · ") + accent.charAt(0).toUpperCase() + accent.slice(1) + qsTr(" accent")
         }
-        case "interface":
+        case "interface": {
             if (Theme.retro) return qsTr("Retro") + " · " + ({ relaxed: "relaxed", snappy: "snappy" }[App.settings.motionSpeed] || "default") + qsTr(" motion")
-            return ({ sidebar: qsTr("Sidebar"), floating: qsTr("Floating sidebar"), rail: qsTr("Icon rail"), dock: qsTr("Dock") }[App.settings.navStyle] || qsTr("Sidebar"))
-                + " · " + (App.settings.reducedMotion === true ? qsTr("reduced motion") : ({ relaxed: "relaxed", snappy: "snappy" }[App.settings.motionSpeed] || "default") + qsTr(" motion"))
+            const motion = App.settings.reducedMotion === true ? qsTr("reduced motion") : ({ relaxed: "relaxed", snappy: "snappy" }[App.settings.motionSpeed] || "default") + qsTr(" motion")
+            // (Phones have the bar along the bottom, whatever a computer has.)
+            if (Theme.compact) return motion.charAt(0).toUpperCase() + motion.slice(1)
+            return ({ sidebar: qsTr("Sidebar"), floating: qsTr("Floating sidebar"), rail: qsTr("Icon rail"), dock: qsTr("Dock") }[App.settings.navStyle] || qsTr("Sidebar")) + " · " + motion
+        }
         case "keyboard": {
             const changed = Object.keys(Keymap.changed).length
             return changed ? changed + (changed === 1 ? qsTr(" shortcut changed") : qsTr(" shortcuts changed")) : qsTr("Default shortcuts")
@@ -202,17 +205,15 @@ Item {
 
     // ------------------------------------------------------------ pieces
 
-    // A small all-caps heading over a group of tiles.
+    // A small heading over a group of tiles.
     component Heading: Text {
-        topPadding: 26
+        topPadding: 24
         bottomPadding: 10
         leftPadding: 4
-        color: Theme.textMuted
+        color: Theme.text
         font.family: Theme.fontSans
-        font.pixelSize: Theme.textXs + 1
+        font.pixelSize: Theme.textMd + 1
         font.weight: Font.DemiBold
-        font.capitalization: Font.AllUppercase
-        font.letterSpacing: 0.8
     }
 
     // A tile that opens its category; what is on it can be used in place.
@@ -221,7 +222,7 @@ Item {
         required property string actionName
         signal opened()
         property alias pressed: cover.pressed
-        radius: 22
+        radius: Math.round(22 * Theme.roundness)
         // The card a page grows out of (PageStack.pushFrom).
         readonly property color growColor: Theme.glass ? Theme.alpha(Theme.surface, 0.5) : Theme.surface
         color: Theme.glass ? "transparent" : cover.pressed ? Theme.surface2 : Theme.surface
@@ -266,7 +267,7 @@ Item {
         scale: pressed ? 0.97 : 1
         Behavior on scale { NumberAnimation { duration: Motion.fast } }
         background: Rectangle {
-            radius: qt.small ? 18 : 22
+            radius: Math.round((qt.small ? 18 : 22) * Theme.roundness)
             color: qt.on ? Theme.accent : Theme.glass ? "transparent" : Theme.surface
             border.width: qt.on || Theme.glass ? 0 : 1
             border.color: Theme.border
@@ -423,7 +424,7 @@ Item {
                 y: 20
                 width: wide.railWidth
                 height: wide.height - 40
-                radius: 26
+                radius: Math.round(26 * Theme.roundness)
                 color: Theme.glass ? "transparent" : Theme.sidebar
                 border.width: Theme.glass ? 0 : 1
                 border.color: Theme.border
@@ -434,7 +435,7 @@ Item {
                     x: 18
                     y: 22
                     width: rail.width - 36
-                    spacing: 2
+                    spacing: 14
                     Text {
                         text: qsTr("Settings")
                         color: Theme.text
@@ -442,13 +443,6 @@ Item {
                         font.pixelSize: Theme.text2xl + 2
                         font.weight: Font.DemiBold
                         font.letterSpacing: -0.5
-                    }
-                    Text {
-                        bottomPadding: 14
-                        text: qsTr("Stored on this computer")
-                        color: Theme.textMuted
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textSm
                     }
                     SearchField {
                         id: searchField
@@ -491,10 +485,8 @@ Item {
                                     text: railGroup.modelData.title
                                     color: Theme.textMuted
                                     font.family: Theme.fontSans
-                                    font.pixelSize: Theme.textXs
+                                    font.pixelSize: Theme.textXs + 1
                                     font.weight: Font.DemiBold
-                                    font.capitalization: Font.AllUppercase
-                                    font.letterSpacing: 0.9
                                 }
                                 Repeater {
                                     model: railGroup.items
@@ -596,37 +588,16 @@ Item {
                         border.color: Theme.border
                     }
 
-                    Row {
+                    Text {
                         id: head
                         x: 8
-                        y: 40
-                        spacing: 16
-                        Rectangle {
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 52
-                            height: 52
-                            radius: 26
-                            color: Theme.alpha(page.tint(wide.current.tint), 0.14)
-                            Icon { anchors.centerIn: parent; name: wide.current.icon; size: 24; color: page.tint(wide.current.tint) }
-                        }
-                        Column {
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 2
-                            Text {
-                                text: wide.current.title
-                                color: Theme.text
-                                font.family: Theme.fontDisplay
-                                font.pixelSize: Theme.text3xl - 4
-                                font.weight: Font.DemiBold
-                                font.letterSpacing: -0.5
-                            }
-                            Text {
-                                text: wide.current.subtitle
-                                color: Theme.textMuted
-                                font.family: Theme.fontSans
-                                font.pixelSize: Theme.textMd
-                            }
-                        }
+                        y: 38
+                        text: wide.current.title
+                        color: Theme.text
+                        font.family: Theme.fontDisplay
+                        font.pixelSize: Theme.text3xl - 2
+                        font.weight: Font.DemiBold
+                        font.letterSpacing: -0.5
                     }
 
                     Item {
@@ -649,7 +620,7 @@ Item {
                         Component.onCompleted: load()
                         function load() {
                             key = wide.current.key
-                            setSource(Qt.resolvedUrl("../settings/" + wide.current.file), { tint: page.tint(wide.current.tint), showHeader: false })
+                            setSource(Qt.resolvedUrl("../settings/" + wide.current.file), { tint: page.tint(wide.current.tint) })
                         }
                         Connections {
                             target: wide
@@ -697,7 +668,7 @@ Item {
                     id: quickCard
                     width: parent.width
                     height: quickColumn.height + 32
-                    radius: 26
+                    radius: Math.round(26 * Theme.roundness)
                     color: Theme.glass ? "transparent" : Theme.sidebar
                     border.width: Theme.glass ? 0 : 1
                     border.color: Theme.border
@@ -729,7 +700,7 @@ Item {
                     visible: journal.log.length > 0
                     width: parent.width
                     height: parent.height - quickCard.height - parent.spacing
-                    radius: 26
+                    radius: Math.round(26 * Theme.roundness)
                     color: Theme.glass ? "transparent" : Theme.sidebar
                     border.width: Theme.glass ? 0 : 1
                     border.color: Theme.border
@@ -848,7 +819,7 @@ Item {
                         Tile {
                             width: parent.width
                             height: 80
-                            radius: 24
+                            radius: Math.round(24 * Theme.roundness)
                             actionName: page.sectionFor("account")?.title || ""
                             onOpened: page.open(page.sectionFor("account"), "", this)
                             Rectangle {
@@ -1030,7 +1001,7 @@ Item {
                                             height: 32
                                             Accessible.name: modelData.name
                                             onClicked: page.stepText(modelData.by)
-                                            background: Rectangle { radius: 16; color: step.pressed ? Theme.surface3 : Theme.surface2 }
+                                            background: Rectangle { radius: Math.round(16 * Theme.roundness); color: step.pressed ? Theme.surface3 : Theme.surface2 }
                                             contentItem: Text {
                                                 text: step.modelData.label
                                                 horizontalAlignment: Text.AlignHCenter
@@ -1068,7 +1039,7 @@ Item {
                                     y: 46
                                     width: parent.width - 28
                                     height: parent.height - y - 64
-                                    radius: 14
+                                    radius: Math.round(14 * Theme.roundness)
                                     color: Theme.alpha(Theme.text, 0.04)
                                     Column {
                                         visible: !readingTile.paged
@@ -1221,7 +1192,7 @@ Item {
                                                 anchors.margins: 2
                                                 visible: modelData.avatar.length > 0 && ready
                                                 source: modelData.avatar
-                                                radius: 14
+                                                radius: Math.round(14 * Theme.roundness)
                                             }
                                         }
                                     }

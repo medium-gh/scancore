@@ -123,9 +123,6 @@ Item {
 
             PageHeader {
                 title: qsTr("Feed")
-                subtitle: page.sources.length
-                    ? qsTr("The newest from each of your extensions")
-                    : qsTr("New releases from your extensions, in one place")
                 IconButton {
                     visible: page.sources.length > 0
                     iconName: "refresh-cw"
@@ -169,16 +166,14 @@ Item {
 
             StateView {
                 width: parent.width
+                within: flick
+                end: 60
                 visible: page.sources.length === 0
                 empty: true
                 emptyTitle: qsTr("Your feed is empty")
-            }
-            ScButton {
-                visible: page.sources.length === 0
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Open Extensions")
-                iconName: "puzzle"
-                onClicked: Router.openExtensions()
+                actionText: qsTr("Open Extensions")
+                actionIcon: "puzzle"
+                onActed: Router.openExtensions()
             }
         }
     }

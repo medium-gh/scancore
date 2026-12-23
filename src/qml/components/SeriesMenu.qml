@@ -24,6 +24,8 @@ Item {
             openTab ? { text: qsTr("Open in new tab"), icon: "plus", run: () => openTab(item, true) } : undefined,
             read ? { text: anime ? qsTr("Continue watching") : qsTr("Continue reading"), icon: "play", run: () => Router.resume(root.series) } : undefined,
             stored && !saved ? { text: qsTr("Add to library"), icon: "plus", run: () => root.save() } : undefined,
+            saved ? { text: qsTr("Lists"), icon: "list-checks", run: () => Router.listMenu([row.id], row.media, anchor, px, py) } : undefined,
+            Router.recommends && series.title ? Router.recommendEntry(series) : undefined,
             saved ? Router.muteEntry(row.id) : undefined,
             saved || read ? null : undefined,
             saved ? { text: qsTr("Remove from library"), icon: "library", run: () => root.unsave() } : undefined,

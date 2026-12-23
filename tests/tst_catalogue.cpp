@@ -7,6 +7,7 @@
 #include "core/Database.h"
 #include "core/Http.h"
 #include "core/Text.h"
+#include "sources/anime/EpisodeFacts.h"
 #include "sources/anime/Kitsu.h"
 #include "sources/catalogue/Catalogue.h"
 #include "sources/catalogue/Tmdb.h"
@@ -620,6 +621,137 @@ private slots:
         const auto matches = resolve(sources, {QStringLiteral("Slow")});
         QCOMPARE(matches.size(), 20);
         QVERIFY2(timer.elapsed() < 1200, qPrintable(QStringLiteral("took %1 ms").arg(timer.elapsed())));
+    }
+
+    // One show however a source writes it, and its seasons told apart.
+    void showTitlesAreRead() {
+        const auto same = [](const char *a, const char *b) {
+            const auto x = anime::showTitle(QString::fromUtf8(a)), y = anime::showTitle(QString::fromUtf8(b));
+            return x.loose == y.loose && x.season == y.season && x.part == y.part;
+        };
+        for (const char *second : {"Show Season 2", "Show 2nd Season", "Show 2nd Season (Dub)", "Show S2", "Show II", "Show 2", "Show: Season 2 [1080p]", "Show (Season 2)"})
+            QVERIFY2(same("Show Season 2", second), second);
+        QVERIFY(!same("Show", "Show Season 2"));
+        QVERIFY(!same("Show Season 2", "Show Season 2 Part 2"));
+        QVERIFY(same("Naruto Shippuden (Dub)", "Naruto: Shippuuden"));
+        QVERIFY(same("Shingeki no Kyojin", "Shingeki no Kyojin (English Dub)"));
+        QVERIFY(same("The Promised Neverland", "Promised Neverland"));
+        QCOMPARE(anime::showTitle(QStringLiteral("Overlord IV")).season, 4);
+        QCOMPARE(anime::showTitle(QStringLiteral("Ranma 1/2")).season, 1);
+        QCOMPARE(anime::showTitle(QStringLiteral("Mob Psycho 100")).season, 1);
+        QCOMPARE(anime::showTitle(QStringLiteral("Hunter x Hunter (2011)")).year, 2011);
+        QCOMPARE(anime::plainShowTitle(QStringLiteral("One Piece [1080p] (English Dub)")), QStringLiteral("One Piece"));
+        QCOMPARE(anime::plainShowTitle(QStringLiteral("Fate/Zero (Uncensored)")), QStringLiteral("Fate/Zero"));
+        // What is in brackets can be part of the name.
+        QCOMPARE(anime::plainShowTitle(QStringLiteral("Show (The Movie)")), QStringLiteral("Show The Movie"));
+        QCOMPARE(anime::plainShowTitle(QStringLiteral("(Dub)")), QStringLiteral("(Dub)"));
+    }
+
+    // Which of AniList's titles a source's show is; none rather than a
+    // wrong one.
+    void sourceShowsAreFound() {
+        const auto found = QJsonDocument::fromJson(R"([
+            {"id":1,"format":"TV","status":"FINISHED","episodes":24,"seasonYear":2019,"title":{"romaji":"Kono Show","english":"The Show"},"synonyms":["Show"]},
+            {"id":2,"format":"TV","status":"FINISHED","episodes":12,"seasonYear":2021,"title":{"romaji":"Kono Show 2nd Season","english":"The Show Season 2"},"synonyms":[]},
+            {"id":3,"format":"MOVIE","status":"FINISHED","episodes":1,"seasonYear":2020,"title":{"romaji":"Kono Show","english":"The Show"},"synonyms":[]},
+            {"id":4,"format":"MUSIC","status":"FINISHED","episodes":1,"seasonYear":2019,"title":{"romaji":"Kono Show","english":"The Show"},"synonyms":[]},
+            {"id":5,"format":"TV","status":"RELEASING","episodes":null,"nextAiringEpisode":{"episode":1101},"seasonYear":1999,"title":{"romaji":"Long","english":"Long"},"synonyms":[]},
+            {"id":6,"format":"TV","status":"FINISHED","episodes":13,"seasonYear":2023,"title":{"romaji":"Long","english":"Long"},"synonyms":[]}])").array();
+        const auto id = [&](const QStringList &titles, int last = 0, int year = 0) { return anime::sameShow(found, titles, last, year).value("id").toInt(); };
+        QCOMPARE(id({QStringLiteral("The Show (Dub)")}, 24), 1);
+        QCOMPARE(id({QStringLiteral("Kono Show II")}, 12), 2);
+        QCOMPARE(id({QStringLiteral("The Show")}, 1), 3);
+        QCOMPARE(id({QStringLiteral("The Show")}, 24, 2019), 1);
+        QCOMPARE(id({QStringLiteral("Another Show")}, 24), 0);
+        QCOMPARE(id({QStringLiteral("The Show Season 3")}, 12), 0);
+        QCOMPARE(id({QStringLiteral("Long")}, 1100), 5);
+        QCOMPARE(id({QStringLiteral("Long")}, 13), 6);
+        // Another of that name, from years later.
+        QCOMPARE(id({QStringLiteral("The Show")}, 24, 2005), 0);
+        QCOMPARE(id({}, 24), 0);
+        QCOMPARE(id({QString()}, 24), 0);
+        // By its second name.
+        QCOMPARE(id({QStringLiteral("La Serie"), QStringLiteral("The Show")}, 24), 1);
+    }
+
+    void plainNamesOfEpisodes() {
+        for (const char *name : {"Episode 12", "EP 12", "Ep. 12", "12", "", " 7 ", "Episode 12.5", "第12話", "Folge 3", "E04"})
+            QVERIFY2(anime::plainEpisodeName(QString::fromUtf8(name)), name);
+        for (const char *name : {"Homecoming", "Episode 12: Homecoming", "12 Angry Men", "The Episode", "1984 and after"})
+            QVERIFY2(!anime::plainEpisodeName(QString::fromUtf8(name)), name);
+    }
+
+    // A source's episodes with what is known of them: its keys, addresses
+    // and numbers stay, and what is not known is left alone.
+    void episodesAreDressed() {
+        const auto unit = [](const QVariant &number, const char *title, const char *key) {
+            return QVariantMap{{"number", number}, {"title", QString::fromUtf8(title)}, {"key", QString::fromUtf8(key)}, {"url", QStringLiteral("https://s.test/%1").arg(QLatin1String(key))}};
+        };
+        const QHash<QString, QVariantMap> known{
+            {QStringLiteral("1"), {{"title", QStringLiteral("Homecoming")}, {"image", QStringLiteral("https://i.test/1.jpg")}, {"overview", QStringLiteral("He is back.")}, {"runtime", 23}, {"anilistId", 9}, {"number", 1}}},
+            {QStringLiteral("2"), {{"title", QStringLiteral("Episode 2")}, {"filler", true}, {"anilistId", 9}, {"number", 2}}}};
+        QVariantList units{unit(1, "Episode 1", "a"), unit(2, "Its own name", "b"), unit(3, "Episode 3", "c"), unit(1.5, "Between", "d")};
+        auto rows = anime::dressed(units, known);
+        QCOMPARE(rows.size(), 4);
+        const auto one = rows[0].toMap(), two = rows[1].toMap();
+        QCOMPARE(one.value("title").toString(), QStringLiteral("Homecoming"));
+        QCOMPARE(one.value("key").toString(), QStringLiteral("a"));
+        QCOMPARE(one.value("url").toString(), QStringLiteral("https://s.test/a"));
+        QCOMPARE(one.value("image").toString(), QStringLiteral("https://i.test/1.jpg"));
+        QVERIFY(one.value("known").toBool());
+        QCOMPARE(one.value("runtime").toInt(), 23);
+        QCOMPARE(one.value("anilistId").toInt(), 9);
+        QCOMPARE(one.value("entryNumber").toInt(), 1);
+        // "Episode 2" says no more than the source does.
+        QCOMPARE(two.value("title").toString(), QStringLiteral("Its own name"));
+        QVERIFY(two.value("filler").toBool());
+        QCOMPARE(rows[2].toMap(), units[2].toMap());
+        QCOMPARE(rows[3].toMap(), units[3].toMap());
+        QCOMPARE(anime::dressed(units, {}), units);
+
+        // Two of one number keep the names that tell them apart.
+        units = {unit(1, "Episode 1 Sub", "a"), unit(1, "Episode 1 Dub", "b")};
+        rows = anime::dressed(units, known);
+        QCOMPARE(rows[0].toMap().value("title").toString(), QStringLiteral("Episode 1 Sub"));
+        QCOMPARE(rows[1].toMap().value("title").toString(), QStringLiteral("Episode 1 Dub"));
+        QCOMPARE(rows[1].toMap().value("image").toString(), QStringLiteral("https://i.test/1.jpg"));
+
+        // Seasons counted from 1 in one list.
+        const auto inSeason = [&](int season, int episode, int number) {
+            auto u = unit(number, "Episode", qPrintable(QStringLiteral("%1-%2").arg(season).arg(episode)));
+            u.insert("season", season);
+            u.insert("episode", episode);
+            return u;
+        };
+        units = {inSeason(1, 1, 1), inSeason(1, 2, 2), inSeason(2, 1, 3), inSeason(0, 1, 4)};
+        QCOMPARE(anime::seasonsOf(units), (QSet<int>{1, 2}));
+        QCOMPARE(anime::numbersOf(units).last, 4);
+        rows = anime::dressed(units, {{QStringLiteral("2:1"), {{"title", QStringLiteral("Back again")}}}});
+        QCOMPARE(rows[2].toMap().value("title").toString(), QStringLiteral("Back again"));
+        QCOMPARE(rows[2].toMap().value("number").toInt(), 3);
+        QCOMPARE(rows[0].toMap(), units[0].toMap());
+        QCOMPARE(rows[3].toMap(), units[3].toMap());
+    }
+
+    void fillersAreRead() {
+        const auto marks = anime::marksOnPage(R"(<table><tr class="episode-list-data">
+          <td class="episode-number nowrap" data-raw="1">1</td>
+          <td class="episode-title fs12"><a href="/anime/20/Naruto/episode/1" class="fl-l fw-b ">Filler, or Recap?</a></td></tr>
+        <tr class="episode-list-data">
+          <td class="episode-number nowrap" data-raw="26">26</td>
+          <td class="episode-title fs12"><span class="fl-r di-ib pr4 icon-episode-type-bg">Recap</span><a href="/anime/20/Naruto/episode/26" class="fl-l fw-b ">Live from the Forest</a></td></tr>
+        <tr class="episode-list-data">
+          <td class="episode-number nowrap" data-raw="97">97</td>
+          <td class="episode-title fs12"><span class="fl-r di-ib pr4 icon-episode-type-bg">Filler</span><a href="/anime/20/Naruto/episode/97" class="fl-l fw-b ">Kidnapped!</a></td></tr></table>)");
+        QCOMPARE(marks.rows, 3);
+        QCOMPARE(marks.marks, (QHash<int, QString>{{26, QStringLiteral("recap")}, {97, QStringLiteral("filler")}}));
+        QCOMPARE(anime::marksOnPage("<html>Too many requests</html>").rows, 0);
+
+        const auto answer = anime::marksInAnswer(QJsonDocument::fromJson(
+            R"({"data":[{"mal_id":1,"filler":false,"recap":false},{"mal_id":2,"filler":true,"recap":false},{"mal_id":3,"filler":false,"recap":true},{"title":"none"}]})").object());
+        QCOMPARE(answer.rows, 3);
+        QCOMPARE(answer.marks, (QHash<int, QString>{{2, QStringLiteral("filler")}, {3, QStringLiteral("recap")}}));
+        QCOMPARE(anime::marksInAnswer({}).rows, 0);
     }
 
 };

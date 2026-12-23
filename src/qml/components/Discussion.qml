@@ -4,7 +4,7 @@ import Scancore
 
 // Comments of a series, or of one of its chapters or episodes, from the
 // account's site (scancore.onl): the same threads as the website. Anyone can
-// read them; signed-in accounts can post, reply and vote.
+// read them; signed-in accounts can post, reply to any of them and vote.
 Column {
     id: discussion
     // "comic" | "novel" | "anime"
@@ -17,18 +17,40 @@ Column {
     // A chapter or episode number; empty for the series discussion.
     property string unit
     property bool active: true
+    // What stands over it, and what it is on.
+    property string heading: qsTr("Discussion")
+    property string about: ""
+    property bool dark: false
+    property bool raised: false
+    readonly property TalkLook look: TalkLook { dark: discussion.dark; raised: discussion.raised }
 
     property var thread: null
     property var comments: []
-    property string state: "loading"     // loading | ready | error | unavailable
+    readonly property int count: comments.length
+    property string phase: "loading"     // loading | ready | error | unavailable
     property string problem
     property string sort: "TOP"
-    property string replyTo
-    // The reader's own comment being edited (its id).
-    property string editing
+    // A request older than the last one asked for is not listened to.
+    property int asked: 0
     property var postTask: null
+    readonly property bool posting: !!postTask && postTask.loading
 
-    spacing: 14
+    // What is open: a comment being answered or changed (its id), the
+    // threads folded, how many replies show, what was typed.
+    property string replyTo
+    property string editing
+    property var folds: ({})
+    property var more: ({})
+    property var drafts: ({})
+    // Votes given here show at once.
+    property var votes: ({})
+    // Written here since it opened: first among theirs.
+    property var wrote: []
+    property string fresh: ""
+    readonly property var nothing: ({ id: "", gone: true, user: { username: "" } })
+    readonly property var nobody: ({ c: nothing, kids: [], all: 0 })
+
+    spacing: 10
 
     function query(params) {
         return Object.keys(params).filter(k => params[k] !== undefined && params[k] !== null && params[k] !== "")
@@ -37,51 +59,64 @@ Column {
 
     // Only the website keeps comments; a SCANCORE sync server does not.
     function load() {
+        thread = null
+        comments = []
+        votes = ({})
+        shownRoots = 12
+        replyTo = editing = fresh = ""
+        phase = "loading"
+        const mine = ++asked
         if (!active || !title) return
-        state = "loading"
         if (Account.customSite) {
             const check = Account.request("GET", "/api/capabilities")
-            check.finished.connect((caps) => caps.discussions ? discussion.resolve() : discussion.state = "unavailable")
-            check.failed.connect(() => discussion.state = "unavailable")
+            check.finished.connect((caps) => { if (mine === asked) caps.discussions ? discussion.resolve(mine) : discussion.phase = "unavailable" })
+            check.failed.connect(() => { if (mine === asked) discussion.phase = "unavailable" })
             return
         }
-        resolve()
+        resolve(mine)
     }
 
-    function resolve() {
+    function resolve(mine) {
         const task = Account.request("GET", "/api/discussions/resolve?" + query({
             media: media, title: title.slice(0, 200), comickHid: comickHid,
             anilistId: anilistId > 0 ? anilistId : "", url: /^https?:/.test(url) ? url : "", unit: unit
         }))
         task.finished.connect((found) => {
+            if (mine !== asked) return
             discussion.thread = found
             discussion.refresh()
         })
-        task.failed.connect((message) => {
-            discussion.state = "error"
-            discussion.problem = message
-        })
+        task.failed.connect((message) => { if (mine === asked) failedWith(message) })
+    }
+    function failedWith(message) {
+        phase = "error"
+        problem = message
     }
 
     function refresh() {
         if (!thread) return load()
+        const mine = ++asked
         const task = Account.request("GET", "/api/comments?" + query({
             seriesName: thread.seriesName, chapterName: thread.chapterName, seriesId: thread.seriesId,
             unitId: thread.unitId, mediaType: thread.mediaType, thread: thread.unitId || (!thread.seriesId && unit) ? "chapter" : "series",
             sort: sort
         }))
         task.finished.connect((result) => {
+            if (mine !== asked) return
             discussion.comments = result.comments || []
-            discussion.state = "ready"
+            discussion.votes = ({})
+            discussion.phase = "ready"
         })
         task.failed.connect((message) => {
-            discussion.state = "error"
-            discussion.problem = message
+            if (mine !== asked) return
+            // (What is there stays.)
+            if (discussion.comments.length) Router.toast(message, "error")
+            else failedWith(message)
         })
     }
 
     function post(body, parentId, anonymous) {
-        if (!thread || !body.trim()) return null
+        if (!thread || !body.trim() || posting) return null
         const input = {
             seriesName: thread.seriesName, chapterName: thread.chapterName, mediaType: thread.mediaType,
             body: body.trim(), parentId: parentId || null, submissionId: uuid(),
@@ -90,7 +125,15 @@ Column {
         if (thread.seriesId) input.seriesId = thread.seriesId
         if (thread.unitId) input.unitId = thread.unitId
         postTask = Account.request("POST", anonymous ? "/api/comments/anonymous" : "/api/comments", input)
-        postTask.finished.connect(() => { discussion.replyTo = ""; discussion.refresh() })
+        postTask.finished.connect((done) => {
+            delete discussion.drafts[parentId || ""]
+            discussion.replyTo = ""
+            if (done && done.commentId) {
+                discussion.wrote = [done.commentId].concat(discussion.wrote)
+                discussion.fresh = done.commentId
+            }
+            discussion.refresh()
+        })
         postTask.failed.connect((message) => Router.toast(message, "error"))
         return postTask
     }
@@ -103,23 +146,37 @@ Column {
         })
     }
 
+    // It counts at once; the site's no takes it back.
     function vote(comment, direction) {
         if (!Account.signedIn) return Router.toast(qsTr("Sign in to vote"))
-        const next = comment.viewerVote === direction ? null : direction
-        const task = Account.request("POST", "/api/comments/vote", { commentId: comment.id, direction: next })
-        task.finished.connect(() => discussion.refresh())
-        task.failed.connect((message) => Router.toast(message, "error"))
+        const now = votes[comment.id] || comment, was = now.viewerVote || null, next = was === direction ? null : direction
+        const given = (v) => { discussion.votes = Object.assign({}, discussion.votes, { [comment.id]: v }) }
+        given({ viewerVote: next,
+                upvoteCount: (now.upvoteCount || 0) + (next === "UP" ? 1 : 0) - (was === "UP" ? 1 : 0),
+                downvoteCount: (now.downvoteCount || 0) + (next === "DOWN" ? 1 : 0) - (was === "DOWN" ? 1 : 0) })
+        const task = Account.request("POST", "/api/comments/vote", { commentId: comment.id, direction: next, action: "set" })
+        task.failed.connect((message) => { given(now); Router.toast(message, "error") })
     }
+
+    function answer(c) {
+        if (!Account.signedIn) return Router.toast(qsTr("Sign in to reply"))
+        editing = ""
+        replyTo = replyTo === c.id ? "" : c.id
+        if (replyTo) fold(c.id, false)
+    }
+    function fold(id, on) { folds = Object.assign({}, folds, { [id]: on }) }
+    function showMore(id, n) { more = Object.assign({}, more, { [id]: n }) }
 
     // The site's owner (their own comments say so) can give others a title
     // and a frame, on the website.
     readonly property bool ownerHere: Account.signedIn && comments.some(c => mine(c) && c.user.isOwner === true)
 
     // The reader's own comments can be edited and deleted; others' reported.
-    function mine(c) { return Account.signedIn && !!c.user && (c.mine ?? (!c.anonymous && c.user.username === Account.user.username)) }
-    function deleted(c) { return !!c.deletedAt || c.body === "This comment has been deleted" }
+    function mine(c) { return Account.signedIn && !c.gone && !!c.user && (c.mine ?? (!c.anonymous && c.user.username === Account.user.username)) }
+    // Someone with a page of their own.
+    function known(c) { return !c.gone && !c.anonymous && !!c.user && c.user.username !== "[deleted]" }
     function save(c, body) {
-        if (!body.trim()) return null
+        if (!body.trim() || posting) return null
         postTask = Account.request("PATCH", "/api/comments", { commentId: c.id, body: body.trim() })
         postTask.finished.connect(() => { discussion.editing = ""; discussion.refresh() })
         postTask.failed.connect((message) => Router.toast(message, "error"))
@@ -137,19 +194,22 @@ Column {
     }
     property var pendingDelete: null
     ActionMenu { id: commentMenu }
-    ConfirmDialog {
+    LazyPanel {
         id: deleteConfirm
-        heading: qsTr("Delete this comment?")
-        message: qsTr("It shows as deleted for everyone; replies to it stay.")
-        confirmText: qsTr("Delete")
-        destructive: true
-        onConfirmed: if (discussion.pendingDelete) discussion.remove(discussion.pendingDelete)
+        ConfirmDialog {
+            heading: qsTr("Delete this comment?")
+            message: qsTr("It shows as deleted for everyone; replies to it stay.")
+            confirmText: qsTr("Delete")
+            destructive: true
+            onConfirmed: if (discussion.pendingDelete) discussion.remove(discussion.pendingDelete)
+        }
     }
     function openMenu(c, anchor) {
+        if (!Account.signedIn || c.gone || c.hidden) return
         if (mine(c)) {
             commentMenu.openAt(anchor, 0, anchor.height, [
                 { text: qsTr("Edit"), icon: "pencil", run: () => { discussion.replyTo = ""; discussion.editing = c.id } },
-                { text: qsTr("Delete"), icon: "trash", run: () => { discussion.pendingDelete = c; deleteConfirm.open() } }
+                { text: qsTr("Delete"), icon: "trash", danger: true, run: () => { discussion.pendingDelete = c; deleteConfirm.open() } }
             ])
         } else {
             // Shown in the reader's language; the site keeps the English.
@@ -164,286 +224,172 @@ Column {
         }
     }
 
-    function ago(iso) {
-        const minutes = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000))
-        if (minutes < 60) return minutes + qsTr(" min ago")
-        if (minutes < 1440) return Math.round(minutes / 60) + qsTr(" h ago")
-        if (minutes < 43200) return Math.round(minutes / 1440) + qsTr(" days ago")
-        return new Date(iso).toLocaleDateString(Qt.locale(), Locale.ShortFormat)
-    }
-
-    // Top-level comments with their replies under them.
-    readonly property var rows: {
-        const byParent = {}
+    // Each comment with its replies. The site leaves out deleted ones: what
+    // was said under one is kept under a mark where it was.
+    readonly property var roots: {
+        const under = {}, there = {}, lost = []
+        for (const c of comments) there[c.id] = true
         for (const c of comments) {
-            const key = c.parentId || ""
-            ;(byParent[key] = byParent[key] || []).push(c)
+            const parent = c.parentId || ""
+            if (parent && !there[parent] && !under[parent]) lost.push(parent)
+            ;(under[parent] = under[parent] || []).push(c)
         }
-        const out = []
-        const add = (parent, depth) => {
-            for (const c of byParent[parent] || []) {
-                out.push({ comment: c, depth: Math.min(depth, 2) })
-                add(c.id, depth + 1)
-            }
+        const mineFirst = (list) => wrote.length ? list.filter(c => wrote.includes(c.id)).concat(list.filter(c => !wrote.includes(c.id))) : list
+        const grow = (c) => {
+            const kids = mineFirst(under[c.id] || []).map(grow)
+            return { c: c, kids: kids, all: kids.reduce((n, kid) => n + 1 + kid.all, 0) }
         }
-        add("", 0)
-        return out
+        return mineFirst(under[""] || []).map(grow).concat(lost.map(id => grow({ id: id, gone: true, user: { username: "" } })))
     }
 
-    onActiveChanged: if (active && state === "loading") load()
-    onUnitChanged: { thread = null; comments = []; shownRows = 30; load() }
-    // The catalogue entry found after opening: the thread every source shares.
-    onComickHidChanged: if (comickHid) { thread = null; comments = []; shownRows = 30; load() }
-    Component.onCompleted: load()
+    // What it is of has changed: asked for again, once it is in sight.
+    readonly property string subject: [media, title, comickHid, anilistId, unit].join("\n")
+    property string askedFor: ""
+    function follow() {
+        if (!active || !title || askedFor === subject) return
+        askedFor = subject
+        load()
+    }
+    onSubjectChanged: Qt.callLater(follow)
+    onActiveChanged: follow()
+    Component.onCompleted: follow()
 
-    // Composer
-    Column {
+    // ------------------------------------------------------------ heading
+    Item {
         width: parent.width
-        spacing: 8
-        visible: discussion.state !== "unavailable"
-        Row {
-            width: parent.width
-            spacing: 10
-            Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: discussion.comments.length
-                      ? discussion.comments.length + (discussion.comments.length === 1 ? qsTr(" comment") : qsTr(" comments"))
-                      : qsTr("Comments")
-                color: Theme.text
-                font.family: Theme.fontDisplay
-                font.pixelSize: Theme.textLg
-                font.weight: Font.DemiBold
-            }
-            Item { width: 1; height: 1 }
-            Segmented {
-                anchors.verticalCenter: parent.verticalCenter
-                options: [{ value: "TOP", label: qsTr("Top") }, { value: "NEWEST", label: qsTr("Newest") }]
-                value: discussion.sort
-                onPicked: (v) => { discussion.sort = v; discussion.refresh() }
-            }
-        }
-        Loader {
-            width: parent.width
-            active: Account.signedIn && discussion.replyTo === ""
-            visible: active
-            sourceComponent: composerComponent
+        height: 40
+        visible: headingText.text.length > 0
+        Text {
+            id: headingText
+            anchors.verticalCenter: parent.verticalCenter
+            // (In a panel with a title of its own: how many there are.)
+            text: discussion.heading || (discussion.count > 1 ? qsTr("%1 comments").arg(discussion.count) : "")
+            color: discussion.look.ink
+            font.family: Theme.fontDisplay
+            font.pixelSize: Math.round(18 * Theme.textScale)
+            font.weight: Font.DemiBold
         }
         Text {
-            visible: !Account.signedIn
-            width: parent.width
-            wrapMode: Text.Wrap
-            text: qsTr("Sign in to your account in Settings → Sync to comment.")
-            color: Theme.textMuted
+            anchors.left: headingText.right
+            anchors.leftMargin: 8
+            anchors.baseline: headingText.baseline
+            text: discussion.about
+            color: discussion.look.faint
             font.family: Theme.fontSans
             font.pixelSize: Theme.textSm
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: Router.openSettings("account")
-            }
+        }
+        ToolWord {
+            id: order
+            visible: discussion.comments.length > 1
+            anchors.right: parent.right
+            anchors.rightMargin: -6
+            ink: discussion.look.soft
+            lit: discussion.look.ink
+            readonly property var ways: [{ id: "TOP", text: qsTr("Top") }, { id: "NEW", text: qsTr("New") }, { id: "CONTROVERSIAL", text: qsTr("Controversial") }]
+            text: (ways.find(w => w.id === discussion.sort) || ways[0]).text
+            onClicked: commentMenu.openAt(order, 0, order.height, ways.map(w => ({ text: w.text, checked: w.id === discussion.sort, run: () => {
+                discussion.sort = w.id
+                discussion.wrote = []
+                discussion.refresh()
+            } })))
         }
     }
 
-    Component {
-        id: composerComponent
-        Column {
-            property string parentId: ""
-            // Editing one of the reader's comments: it, with its text.
-            property var editOf: null
-            onEditOfChanged: if (editOf) box.text = editOf.body
-            width: parent ? parent.width : 0
-            spacing: 8
-            PostIdentity { id: identity; visible: !editOf; width: parent.width; enabled: !discussion.postTask?.loading }
-            TextArea {
-                id: box
-                width: parent.width
-                implicitHeight: Math.max(80, contentHeight + 24)
-                wrapMode: TextEdit.Wrap
-                placeholderText: parentId ? qsTr("Write a reply") : qsTr("Share your thoughts (no spoilers without a warning)")
-                placeholderTextColor: Theme.textFaint
-                color: Theme.text
+    Loader {
+        width: parent.width
+        active: Account.signedIn && discussion.phase === "ready"
+        visible: active
+        sourceComponent: CommentBox {
+            id: composer
+            look: discussion.look
+            hint: discussion.comments.length ? qsTr("Add a comment") : qsTr("Be the first to comment")
+            busy: discussion.posting && !discussion.replyTo && !discussion.editing
+            onSent: (body, anonymous) => {
+                const task = discussion.post(body, "", anonymous)
+                if (task) task.finished.connect(() => composer.clear())
+            }
+        }
+    }
+    AbstractButton {
+        id: signIn
+        visible: !Account.signedIn && discussion.phase === "ready"
+        width: parent.width
+        height: 44
+        hoverEnabled: true
+        focusPolicy: Qt.TabFocus
+        text: qsTr("Sign in to comment")
+        background: Rectangle {
+            radius: Theme.roundness > 0 ? 12 : 0
+            color: discussion.look.field
+            opacity: signIn.pressed ? 0.7 : 1
+            border.width: signIn.visualFocus || Theme.eink ? 1 : 0
+            border.color: discussion.look.ink
+        }
+        contentItem: Item {
+            Text {
+                x: 14
+                anchors.verticalCenter: parent.verticalCenter
+                text: signIn.text
+                color: signIn.hovered ? discussion.look.ink : discussion.look.soft
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textMd
-                padding: 12
-                selectByMouse: true
-                background: Rectangle {
-                    radius: Theme.radiusMd
-                    color: Theme.surface2
-                    border.width: 1
-                    border.color: box.activeFocus ? Theme.alpha(Theme.accent, 0.7) : Theme.border
-                }
             }
-            Row {
-                spacing: 8
-                ScButton {
-                    compact: true
-                    variant: "primary"
-                    text: editOf ? qsTr("Save") : parentId ? qsTr("Reply") : qsTr("Post")
-                    enabled: box.text.trim().length > 0 && !(discussion.postTask && discussion.postTask.loading)
-                    loading: !!discussion.postTask && discussion.postTask.loading
-                    onClicked: {
-                        const task = editOf ? discussion.save(editOf, box.text) : discussion.post(box.text, parentId, identity.anonymous)
-                        if (task && !editOf) task.finished.connect(() => { box.text = ""; identity.reset() })
-                    }
-                }
-                ScButton {
-                    visible: !!parentId || !!editOf
-                    compact: true
-                    text: qsTr("Cancel")
-                    onClicked: { discussion.replyTo = ""; discussion.editing = "" }
-                }
+            Icon {
+                anchors.right: parent.right
+                anchors.rightMargin: 14
+                anchors.verticalCenter: parent.verticalCenter
+                name: "chevron-right"
+                size: 16
+                color: discussion.look.faint
             }
         }
+        onClicked: Router.openSettings("account")
     }
 
-    Text {
-        visible: discussion.state === "loading"
-        text: qsTr("Loading comments…")
-        color: Theme.textFaint
-        font.family: Theme.fontSans
-        font.pixelSize: Theme.textSm
+    Repeater {
+        model: discussion.phase === "loading" ? 3 : 0
+        Shimmer {
+            width: discussion.width
+            height: 85
+            radius: Theme.radiusLg
+            color: discussion.look.card
+        }
     }
     Text {
-        visible: discussion.state === "error" || discussion.state === "unavailable"
+        visible: discussion.phase === "error" || discussion.phase === "unavailable"
         width: parent.width
         wrapMode: Text.Wrap
-        text: discussion.state === "unavailable" ? qsTr("This server has no comments. They are on scancore.onl.")
+        text: discussion.phase === "unavailable" ? qsTr("This server has no comments. They are on scancore.onl.")
                                                  : qsTr("Comments could not be loaded. ") + discussion.problem
-        color: Theme.textMuted
+        color: discussion.look.soft
         font.family: Theme.fontSans
-        font.pixelSize: Theme.textSm
+        font.pixelSize: Theme.textMd
     }
-    Text {
-        visible: discussion.state === "ready" && discussion.comments.length === 0
-        text: qsTr("No comments yet. Be the first.")
-        color: Theme.textFaint
-        font.family: Theme.fontSans
-        font.pixelSize: Theme.textSm
+    TalkWord {
+        visible: discussion.phase === "error"
+        x: -8
+        look: discussion.look
+        strong: true
+        text: qsTr("Try again")
+        onClicked: discussion.load()
     }
 
-    // The first comments until asked for more (a chapter can have 200).
-    property int shownRows: 30
+    // The first ones until more are asked for (there can be 200).
+    property int shownRoots: 12
     Repeater {
-        model: discussion.state === "ready" ? discussion.rows.slice(0, discussion.shownRows) : []
-        Column {
-            required property var modelData
-            readonly property var c: modelData.comment
-            x: modelData.depth * 28
-            width: discussion.width - x
-            spacing: 6
-            Row {
-                spacing: 8
-                ProfileAvatar {
-                    width: 26
-                    height: 26
-                    url: c.user.avatarUrl || ""
-                    name: c.user.username || ""
-                    TapHandler { enabled: !c.anonymous; onTapped: Router.openProfile(c.user.username) }
-                    frame: c.user.frame || ""
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: c.user.username
-                    activeFocusOnTab: !c.anonymous
-                    Keys.onReturnPressed: if (!c.anonymous) Router.openProfile(c.user.username)
-                    TapHandler { enabled: !c.anonymous; onTapped: Router.openProfile(c.user.username) }
-                    textFormat: Text.PlainText
-                    color: Theme.text
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textSm
-                    font.weight: Font.DemiBold
-                }
-                TitleChip {
-                    anchors.verticalCenter: parent.verticalCenter
-                    title: c.user.title || ""
-                    frame: c.user.frame || ""
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: discussion.ago(c.createdAt) + (c.editedAt ? qsTr(" · edited") : "")
-                    color: Theme.textFaint
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textXs + 1
-                }
-            }
-            Text {
-                visible: discussion.editing !== c.id
-                width: parent.width
-                leftPadding: 34
-                text: c.hidden ? qsTr("This comment is hidden.") : c.body
-                color: c.hidden ? Theme.textFaint : Theme.text
-                font.family: Theme.fontSans
-                font.pixelSize: Theme.textMd
-                lineHeight: 1.35
-                wrapMode: Text.Wrap
-                textFormat: Text.PlainText
-            }
-            Row {
-                leftPadding: 26
-                spacing: 2
-                IconButton {
-                    diameter: 30
-                    iconSize: 15
-                    iconName: "arrow-up"
-                    active: c.viewerVote === "UP"
-                    tip: qsTr("Upvote")
-                    onClicked: discussion.vote(c, "UP")
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: c.upvoteCount - c.downvoteCount
-                    color: Theme.textMuted
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textSm
-                    font.features: { "tnum": 1 }
-                }
-                IconButton {
-                    diameter: 30
-                    iconSize: 15
-                    iconName: "arrow-up"
-                    rotation: 180
-                    active: c.viewerVote === "DOWN"
-                    tip: qsTr("Downvote")
-                    onClicked: discussion.vote(c, "DOWN")
-                }
-                ScButton {
-                    visible: Account.signedIn && modelData.depth < 2
-                    compact: true
-                    text: qsTr("Reply")
-                    onClicked: { discussion.editing = ""; discussion.replyTo = discussion.replyTo === c.id ? "" : c.id }
-                }
-                IconButton {
-                    id: moreButton
-                    visible: Account.signedIn && !discussion.deleted(c) && !c.hidden
-                    diameter: 30
-                    iconSize: 15
-                    iconName: "ellipsis"
-                    tip: qsTr("More")
-                    onClicked: discussion.openMenu(c, moreButton)
-                }
-            }
-            Loader {
-                width: parent.width
-                active: discussion.replyTo === c.id
-                visible: active
-                sourceComponent: composerComponent
-                onLoaded: item.parentId = c.id
-            }
-            Loader {
-                width: parent.width
-                active: discussion.editing === c.id
-                visible: active
-                sourceComponent: composerComponent
-                onLoaded: item.editOf = c
-            }
-            Item { width: 1; height: 4 }
+        model: discussion.phase === "ready" ? Math.min(discussion.roots.length, discussion.shownRoots) : 0
+        CommentThread {
+            required property int index
+            talk: discussion
+            node: discussion.roots[index] || discussion.nobody
+            width: discussion.width
         }
     }
-
-    ScButton {
-        visible: discussion.state === "ready" && discussion.rows.length > discussion.shownRows
-        variant: "ghost"
-        text: qsTr("Show more comments (%1)").arg(discussion.rows.length - discussion.shownRows)
-        onClicked: discussion.shownRows += 50
+    TalkWord {
+        visible: discussion.phase === "ready" && discussion.roots.length > discussion.shownRoots
+        x: -8
+        look: discussion.look
+        text: qsTr("Show more comments (%1)").arg(discussion.roots.length - discussion.shownRoots)
+        onClicked: discussion.shownRoots += 20
     }
 }

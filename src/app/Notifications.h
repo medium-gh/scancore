@@ -36,7 +36,8 @@ public:
     Q_INVOKABLE void remove(qint64 id);
     Q_INVOKABLE void clear();
     // One from QML (and development hooks).
-    Q_INVOKABLE void add(const QString &kind, const QString &title, const QString &body, bool system = false);
+    Q_INVOKABLE void add(const QString &kind, const QString &title, const QString &body, bool system = false, const QVariantMap &action = {},
+                         const QStringList &units = {});
 
     struct Item {
         // chapters, announcement, extensions, app
@@ -61,6 +62,11 @@ public:
     // downloaded. Kept in a file by NoticeAction.java, as SCANCORE need not
     // be running then. On the GUI thread.
     static void carryOut();
+    // Computers: a button's link (scancore://notice/…), done here; false for
+    // any other link. On the GUI thread.
+    static bool pressed(const QString &link);
+    // The one with this key was seen.
+    static void readUnder(const QString &key);
     // Drops the one with this key (an announcement taken down).
     static void withdraw(const QString &key);
 

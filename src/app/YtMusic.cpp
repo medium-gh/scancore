@@ -1209,13 +1209,15 @@ QMutex streamLock;
 QHash<QString, QPair<qint64, QVariantMap>> streams;
 } // namespace
 
-QVariantMap stream(const QString &videoId) {
+QVariantMap stream(const QString &videoId, bool again) {
     static const QRegularExpression idPattern(QStringLiteral("^[A-Za-z0-9_-]{11}$"));
     if (!idPattern.match(videoId).hasMatch())
         throw Error(QStringLiteral("This song can't be played."));
     const auto now = QDateTime::currentSecsSinceEpoch();
     {
         QMutexLocker lock(&streamLock);
+        if (again)
+            streams.remove(videoId);
         const auto it = streams.constFind(videoId);
         if (it != streams.constEnd() && it->first > now)
             return it->second;
@@ -1233,7 +1235,10 @@ QVariantMap stream(const QString &videoId) {
     if (status != QLatin1String("OK"))
         throw Error(reason.isEmpty() ? QStringLiteral("This song can't be played.") : reason);
     // The best audio that plays as it is (no "n" left to solve).
-    QJsonObject best;
+    QJsonObject best, plain;
+    const auto better = [](const QJsonObject &f, const QJsonObject &than) {
+        return than.isEmpty() || f.value(QLatin1String("bitrate")).toDouble() > than.value(QLatin1String("bitrate")).toDouble();
+    };
     for (const auto &value : dig(answer, u"streamingData.adaptiveFormats").toArray()) {
         const auto f = value.toObject();
         const auto url = f.value(QLatin1String("url")).toString();
@@ -1245,8 +1250,11 @@ QVariantMap stream(const QString &videoId) {
         const auto track = dig(f, u"audioTrack.audioIsDefault");
         if (track.isBool() && !track.toBool())
             continue;
-        if (best.isEmpty() || f.value(QLatin1String("bitrate")).toDouble() > best.value(QLatin1String("bitrate")).toDouble())
+        if (better(f, best))
             best = f;
+        // The one more speakers and TVs know.
+        if (f.value(QLatin1String("mimeType")).toString().startsWith(QLatin1String("audio/mp4")) && better(f, plain))
+            plain = f;
     }
     QVariantMap out;
     if (!best.isEmpty()) {
@@ -1255,6 +1263,8 @@ QVariantMap stream(const QString &videoId) {
                {"mime", best.value(QLatin1String("mimeType")).toString()},
                {"bitrate", best.value(QLatin1String("bitrate")).toDouble()},
                {"loudness", dig(answer, u"playerConfig.audioConfig.loudnessDb").toDouble()}};
+        if (!plain.isEmpty() && plain != best)
+            out.insert(QStringLiteral("plain"), plain.value(QLatin1String("url")).toString());
     } else if (const auto hls = dig(answer, u"streamingData.hlsManifestUrl").toString(); !hls.isEmpty()) {
         out = {{"url", hls}, {"headers", QVariantMap{{"User-Agent", QString::fromLatin1(kWebAgent)}}}};
     } else {

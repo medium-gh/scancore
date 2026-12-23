@@ -329,6 +329,16 @@ Task *Novels::book(const QString &url, const QVariantMap &summary) {
         series.insert(QStringLiteral("source"), source->key());
         series.insert(QStringLiteral("sourceLabel"), source->label());
         series.insert(QStringLiteral("sourceUrl"), url);
+        const auto known = Library::instance()->seriesRow(id);
+        const auto withKnown = [&known](QVariantMap of) {
+            for (auto it = known.begin(); it != known.end(); ++it)
+                if (of.value(it.key()).toString().isEmpty())
+                    of.insert(it.key(), it.value());
+            return of;
+        };
+        // What is known of it already, while the site is asked: words that
+        // come late would push the chapters down.
+        Task::report(QVariantMap{{"series", withKnown(series)}});
         try {
             QList<ChapterRef> chapters;
             const auto book = source->book(url, chapters);
@@ -346,11 +356,7 @@ Task *Novels::book(const QString &url, const QVariantMap &summary) {
             const auto cached = Library::cachedUnits(id);
             if (cached.isEmpty())
                 throw;
-            const auto stored = Library::instance()->seriesRow(id);
-            for (auto it = stored.begin(); it != stored.end(); ++it)
-                if (series.value(it.key()).toString().isEmpty())
-                    series.insert(it.key(), it.value());
-            return QVariantMap{{"series", series}, {"chapters", cached}, {"offline", true}, {"error", e.message()}};
+            return QVariantMap{{"series", withKnown(series)}, {"chapters", cached}, {"offline", true}, {"error", e.message()}};
         }
     });
 }

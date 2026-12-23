@@ -11,12 +11,31 @@
 namespace sc {
 
 // Local SQLite store: library, progress, history, preferences, downloads and
-// a key/value cache for metadata. Every thread gets its own connection; WAL
-// lets readers and the single writer work at the same time.
+// a key/value cache for metadata. A few connections are kept open and lent
+// to whichever thread asks; WAL lets readers and the single writer work at
+// the same time.
 class Database {
 public:
     static void open(const QString &path);
     static QString path();
+    // Before the process ends: nothing more is opened. False when the system
+    // still holds up an opening after this long.
+    static bool finish(int msecs);
+    // Gives back the memory the idle connections keep pages in.
+    static void trim();
+
+    // Statements that only make sense on one connection (an attached file, how
+    // many rows the last one changed): this thread keeps the same one, and is
+    // the only writer, for as long as this lives.
+    class Session {
+    public:
+        Session();
+        ~Session();
+        Q_DISABLE_COPY_MOVE(Session)
+    };
+
+    // Tests: runs on the thread that opens a further connection, before it does.
+    static void beforeOpening(std::function<void()> wait);
 
     // Runs one statement. SELECTs return rows as maps keyed by column name.
     static QVariantList query(const QString &sql, const QVariantList &binds = {});

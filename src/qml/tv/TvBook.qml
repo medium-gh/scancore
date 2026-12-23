@@ -20,7 +20,9 @@ TvStage {
     readonly property bool onlineOnly: series.source === "wtr-lab"
     readonly property var series: {
         const base = Object.assign({ media: media, sourceUrl: url }, summary)
-        return task && task.ok ? Object.assign(base, task.result.series) : base
+        // Until the site answers, what is known of it already.
+        const got = task && task.ok ? task.result : task ? task.partial : null
+        return got && got.series ? Object.assign(base, got.series) : base
     }
     readonly property string seriesId: series.id || (media === "novel" ? Novels.seriesId(url) : Comics.seriesId(url))
     // As the library knows it, for a menu or an Undo.
@@ -50,7 +52,7 @@ TvStage {
     // The series' own, as on phones and computers.
     readonly property var kept: { App.dependOn(page.libraryRevision); return Library.seriesSettings(seriesId) }
     function keep(key, value) { Library.setSeriesSetting(seriesId, key, value) }
-    readonly property bool descending: kept.sort !== "asc"
+    readonly property bool descending: kept.sort ? kept.sort !== "asc" : media !== "novel"
     readonly property var hiddenGroups: Array.from(kept.hiddenScanlators || [])
     readonly property var groupNames: {
         const counts = {}
@@ -174,7 +176,7 @@ TvStage {
             local || onlineOnly ? null : flag("onlyDownloaded", qsTr("Downloaded only")),
             flag("onlyBookmarked", qsTr("Bookmarked only"))
         ].filter(Boolean), onPick: (v) => {
-            if (v === "sort") { keep("sort", descending ? "asc" : null); Qt.callLater(toResume) }
+            if (v === "sort") { keep("sort", descending ? "asc" : "desc"); Qt.callLater(toResume) }
             else if (v === "part") tv.ask({ kicker: qsTr("Chapters"), title: qsTr("Show"), selected: part, options: partOptions.map(p => ({ value: p, label: partNames[p] })), onPick: (p) => keep("part", p) })
             else if (v === "group") tv.ask({ kicker: qsTr("Chapters"), title: qsTr("Translated by"), selected: kept.scanlator || "",
                 options: [{ value: "", label: qsTr("Every group") }].concat(groupNames.map(g => ({ value: g, label: g }))), onPick: (g) => keep("scanlator", g || null) })
@@ -391,7 +393,8 @@ TvStage {
                     icon: "refresh-cw"
                     text: qsTr("Try again")
                     onActiveFocusChanged: if (activeFocus) { page.zone = "buttons"; page.buttonAt = page.buttonItems.indexOf(retryButton) }
-                    onActivated: page.task = page.load()
+                    // (Then to the button that comes in its place.)
+                    onActivated: { page.task = page.load(); page.buttonAt = 0; page.focusIn() }
                 }
                 TvButton {
                     id: saveButton

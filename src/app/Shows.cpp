@@ -3,6 +3,7 @@
 #include "app/Anime.h"
 #include "core/Database.h"
 #include "core/ImageCache.h"
+#include "core/KeptAnswers.h"
 #include "core/Parallel.h"
 #include "core/Text.h"
 #include "sources/catalogue/Tmdb.h"
@@ -12,7 +13,9 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMutex>
+#include <QNetworkInformation>
 #include <algorithm>
+#include <utility>
 
 #ifndef SCANCORE_TMDB_API_KEY
 #define SCANCORE_TMDB_API_KEY ""
@@ -26,6 +29,9 @@ const QString kKey = QStringLiteral(SCANCORE_TMDB_API_KEY);
 // Logos asked for since the start, by logoKey().
 QMutex g_logoLock;
 QHash<QString, QVariantMap> g_logos;
+// Titles whose logos are to be fetched ahead, and how many are being.
+QVariantList g_ahead;
+int g_fetchingAhead = 0;
 
 QString logoKey(const QVariantMap &of) {
     const auto ids = of.value(QStringLiteral("externalIds")).toMap();
@@ -89,13 +95,24 @@ QVariantMap findLogo(const QVariantMap &of) {
     bool film = of.value(QStringLiteral("kind")).toString() == QLatin1String("movie");
     int season = of.value(QStringLiteral("season")).toInt();
     if (const int anilist = of.value(QStringLiteral("anilistId")).toInt(); anilist > 0) {
-        ids = Anime::idsOf(anilist);
+        // (Its ids do not change: ones from last month will do.)
+        try {
+            AsKept kept;
+            ids = Anime::idsOf(anilist);
+        } catch (const Error &) {
+        }
+        if (!ids.contains("tmdb") && !ids.contains("imdb"))
+            ids = Anime::idsOf(anilist);
         film = ids.value("film").toBool();
         season = ids.value("tvdbSeason").toInt();
     }
     const auto title = of.value(QStringLiteral("title")).toString();
     QStringList urls;
     QString name;
+    // Its own wide picture, for where it stands large.
+    QString wide;
+    // And its upright one without a name on it.
+    QString tall;
     // Not answered (offline): asked again another time.
     bool missed = false;
     if (const int tmdb = ids.value("tmdb").toVariant().toInt(); tmdb > 0 && !kKey.isEmpty()) {
@@ -103,12 +120,21 @@ QVariantMap findLogo(const QVariantMap &of) {
             const auto found = catalogue::tmdb::logos(kKey, film ? QStringLiteral("movie") : QStringLiteral("tv"), tmdb, contentLanguage());
             urls = found.value("logos").toStringList();
             name = found.value("name").toString();
+            wide = found.value("wide").toString();
+            tall = found.value("tall").toString();
         } catch (const Error &) {
             missed = true;
         }
     }
-    if (const auto imdb = ids.value("imdb").toString(); imdb.startsWith(QLatin1String("tt")))
+    if (wide.isEmpty())
+        wide = ids.value("fanart").toString();
+    if (const auto imdb = ids.value("imdb").toString(); imdb.startsWith(QLatin1String("tt"))) {
         urls.append(QStringLiteral("https://images.metahub.space/logo/medium/%1/img").arg(imdb));
+        if (wide.isEmpty())
+            wide = QStringLiteral("https://images.metahub.space/background/medium/%1/img").arg(imdb);
+    }
+    if (const auto other = ids.value("logo").toString(); !other.isEmpty())
+        urls.append(other);
     if (urls.isEmpty() && of.contains(QStringLiteral("anilistId")) && !ids.contains(QStringLiteral("mal")))
         missed = true;
     int tried = 0;
@@ -129,10 +155,57 @@ QVariantMap findLogo(const QVariantMap &of) {
         auto rest = name.isEmpty() ? QString() : catalogue::tmdb::titleRest(title, name);
         if (rest.isEmpty() && !film && season > 1)
             rest = QObject::tr("Season %1").arg(season);
-        return {{"url", url}, {"width", image.width()}, {"height", image.height()}, {"rest", rest},
+        return {{"url", url}, {"wide", wide}, {"tall", tall}, {"width", image.width()}, {"height", image.height()}, {"rest", rest},
                 {"left", area.x()}, {"top", area.y()}, {"across", area.width()}, {"down", area.height()}, {"light", light}};
     }
-    return {{"none", true}, {"missed", missed}};
+    return {{"none", true}, {"wide", wide}, {"tall", tall}, {"missed", missed}};
+}
+} // namespace
+
+namespace {
+QString keptLogo(const QString &key) { return QStringLiteral("logo2:%1:%2").arg(contentLanguage(), key); }
+
+QVariantMap remembered(const QString &key, const QVariantMap &found) {
+    QMutexLocker lock(&g_logoLock);
+    if (g_logos.size() > 400)
+        g_logos.clear();
+    g_logos.insert(key, found);
+    return found;
+}
+
+QVariantMap logoOf(const QVariantMap &of) {
+    const auto key = logoKey(of);
+    if (key.isEmpty())
+        return {{"none", true}};
+    if (const auto cached = Database::cacheGet(keptLogo(key)))
+        if (const auto found = QJsonDocument::fromJson(*cached).object().toVariantMap(); found.contains(QStringLiteral("tall")))
+            return remembered(key, found);
+    auto found = findLogo(of);
+    const bool none = found.contains(QStringLiteral("none"));
+    if (!found.take(QStringLiteral("missed")).toBool())
+        Database::cachePut(keptLogo(key), QJsonDocument(QJsonObject::fromVariantMap(found)).toJson(QJsonDocument::Compact), (none ? 3 : 30) * 24 * 3600);
+    return remembered(key, found);
+}
+
+// A few at a time: nobody waits for these yet.
+constexpr int kAheadAtOnce = 3;
+void fetchAhead() {
+    QVariantMap next;
+    {
+        QMutexLocker lock(&g_logoLock);
+        if (g_ahead.isEmpty()) {
+            --g_fetchingAhead;
+            return;
+        }
+        next = g_ahead.takeFirst().toMap();
+    }
+    runInBackground([next] {
+        try {
+            logoOf(next);
+        } catch (...) {
+        }
+        fetchAhead();
+    });
 }
 } // namespace
 
@@ -140,31 +213,57 @@ QVariantMap Shows::knownLogo(const QVariantMap &of) const {
     const auto key = logoKey(of);
     if (key.isEmpty())
         return {{"none", true}};
-    QMutexLocker lock(&g_logoLock);
-    return g_logos.value(key);
+    {
+        QMutexLocker lock(&g_logoLock);
+        if (const auto it = g_logos.constFind(key); it != g_logos.constEnd())
+            return *it;
+    }
+    const auto kept = keptLogo(key);
+    if (const auto cached = Database::cacheGet(kept)) {
+        auto found = QJsonDocument::fromJson(*cached).object().toVariantMap();
+        if (found.contains(QStringLiteral("tall")))
+            return remembered(key, found);
+        // (Kept before its pictures were.)
+        found.insert(QStringLiteral("old"), true);
+        return found;
+    }
+    // One from over a month ago is still its logo, until there is another.
+    if (const auto cached = Database::cacheGet(kept, true)) {
+        auto found = QJsonDocument::fromJson(*cached).object().toVariantMap();
+        if (found.contains(QStringLiteral("url")) || !found.value(QStringLiteral("wide")).toString().isEmpty()) {
+            found.insert(QStringLiteral("old"), true);
+            return found;
+        }
+    }
+    return {};
 }
 
 Task *Shows::logo(const QVariantMap &of) {
-    return Task::run([of]() -> QVariant {
-        const auto key = logoKey(of);
-        if (key.isEmpty())
-            return QVariantMap{{"none", true}};
-        const auto kept = QStringLiteral("logo2:%1:%2").arg(contentLanguage(), key);
-        QVariantMap found;
-        if (const auto cached = Database::cacheGet(kept))
-            found = QJsonDocument::fromJson(*cached).object().toVariantMap();
-        else {
-            found = findLogo(of);
-            const bool none = found.contains(QStringLiteral("none"));
-            if (!found.take(QStringLiteral("missed")).toBool())
-                Database::cachePut(kept, QJsonDocument(QJsonObject::fromVariantMap(found)).toJson(QJsonDocument::Compact), (none ? 3 : 30) * 24 * 3600);
-        }
+    return Task::run([of]() -> QVariant { return logoOf(of); });
+}
+
+void Shows::keepLogos(const QVariantList &of) {
+    int more = 0;
+    const auto *network = QNetworkInformation::instance();
+    if (network && (network->isMetered() || network->transportMedium() == QNetworkInformation::TransportMedium::Cellular))
+        return;
+    // (Ones kept on the disk are read there, not here.)
+    {
         QMutexLocker lock(&g_logoLock);
-        if (g_logos.size() > 400)
-            g_logos.clear();
-        g_logos.insert(key, found);
-        return found;
-    });
+        QVariantList wanted;
+        for (const auto &one : of)
+            if (const auto map = one.toMap(); !logoKey(map).isEmpty() && !g_logos.contains(logoKey(map)))
+                wanted.append(map);
+        // The newest page's first; what was asked for long ago is let go.
+        for (const auto &one : std::as_const(g_ahead))
+            if (!wanted.contains(one) && wanted.size() < 40)
+                wanted.append(one);
+        g_ahead = wanted;
+        more = std::min(int(g_ahead.size()), kAheadAtOnce - g_fetchingAhead);
+        g_fetchingAhead += std::max(more, 0);
+    }
+    for (int i = 0; i < more; ++i)
+        fetchAhead();
 }
 
 bool Shows::available() const { return !kKey.isEmpty(); }
@@ -178,11 +277,11 @@ Task *Shows::list(const QString &kind, const QString &list, int page) {
 }
 
 Task *Shows::details(const QString &kind, int tmdbId) {
-    return Task::run([kind, tmdbId]() -> QVariant { return catalogue::tmdb::details(kKey, kind, tmdbId); });
+    return Task::run([kind, tmdbId] { return keptFirst([&]() -> QVariant { return catalogue::tmdb::details(kKey, kind, tmdbId); }); });
 }
 
 Task *Shows::season(int tmdbId, int number) {
-    return Task::run([tmdbId, number]() -> QVariant { return catalogue::tmdb::season(kKey, tmdbId, number); });
+    return Task::run([tmdbId, number] { return keptFirst([&]() -> QVariant { return catalogue::tmdb::season(kKey, tmdbId, number); }); });
 }
 
 Task *Shows::collection(int collectionId) {

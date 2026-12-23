@@ -10,7 +10,8 @@ namespace sc {
 struct NowPlaying {
     bool active = false;
     bool playing = false;
-    // "music" or "readAloud" (Android names the notification after it).
+    // "music", "readAloud" or "video", an episode on a TV (Android names the
+    // notification after it).
     QString kind = QStringLiteral("readAloud");
     QString title;  // the song, or the chapter read
     QString artist; // the song's artists, or the book
@@ -48,8 +49,14 @@ public:
     void show(bool active, bool playing, const QString &title, const QString &subtitle, const QString &cover);
 
     // From the platform (any thread is fine; delivered on the GUI thread):
-    // "play", "pause", "toggle", "next", "previous", "stop", "seek:<seconds>".
+    // "play", "pause", "toggle", "next", "previous", "stop", "seek:<seconds>",
+    // "volume:up", "volume:down", "volume:<0 to 100>".
     void command(const QString &word);
+
+    // The volume of the speaker or TV it plays on (0 to 100), which the
+    // phone's volume buttons then change; -1 when it only knows louder and
+    // quieter, -2 when it plays here.
+    void setAway(double volume);
 
     // Where the track is now, moved on from the last show() while playing.
     double positionNow() const;
@@ -63,6 +70,8 @@ signals:
     void previousRequested();
     void stopRequested();
     void seekRequested(double seconds);
+    void volumeRequested(double level);
+    void volumeStepped(int direction);
 
 private:
     explicit MediaControls(QObject *parent = nullptr);

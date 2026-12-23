@@ -28,10 +28,13 @@ struct Entry {
     int year = 0;
     QString lastChapter;
     QString rating;
+    QString author;
     QString description;
     QString slug;          // Comick's page name
     QString url;           // the title's page on the catalogue's site
     bool adult = false;
+    // Its newest chapter came out then (seconds; 0: not said).
+    qint64 updatedAt = 0;
     // The same title on the trackers: {"comick": hid, "anilist": id, "mal": id}.
     QVariantMap ids;
 
@@ -41,7 +44,7 @@ struct Entry {
 
 struct Shelf {
     // Shown under a translated title chosen by key (Router.shelfTitle):
-    // trending, ongoing, newfollow, popular, top, newest, manhwa, manga,
+    // trending, ongoing, newfollow, updated, popular, top, newest, manhwa, manga,
     // manhua, season, finished, completed, lightnovels.
     QString key;
     QList<Entry> entries;

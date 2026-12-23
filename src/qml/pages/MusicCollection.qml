@@ -51,14 +51,14 @@ Item {
     function startRadio() {
         if (ytm) { MusicQueue.playRadio(info.radio); return }
         if (!songs.length) return
-        MusicQueue.playList(songs, 0)
+        MusicQueue.playList(songs, 0, item)
         MusicQueue.radioFrom(songs[0], true)
     }
     function shuffleAll() {
         if (ytm && artist && info.shuffle) { MusicQueue.playRadio(info.shuffle); return }
         if (!songs.length) return
         MusicQueue.shuffle = true
-        MusicQueue.playList(songs, Math.floor(Math.random() * songs.length))
+        MusicQueue.playList(songs, Math.floor(Math.random() * songs.length), item)
     }
     function openArtist(a) {
         if (a.id) Router.openMusicItem({ kind: "artist", title: a.name, source: ":ytm", sourceName: "YouTube Music", raw: { browseId: a.id, kind: "artist" } })
@@ -292,7 +292,7 @@ Item {
             StateView {
                 width: parent.width
                 visible: !page.info
-                implicitHeight: 240
+                within: list
                 task: page.task
                 empty: !!page.task && page.task.ok
                 emptyTitle: qsTr("Nothing here")
@@ -338,7 +338,7 @@ Item {
                 width: page.inner + 16
                 song: slot.modelData
                 showAnime: page.kind !== "album" && page.kind !== "single"
-                onPlayed: MusicQueue.playList(page.songs, slot.index)
+                onPlayed: MusicQueue.playList(page.songs, slot.index, page.item)
             }
         }
         footer: Column {
@@ -415,7 +415,7 @@ Item {
                 variant: "primary"
                 iconName: "play"
                 text: qsTr("Play")
-                onClicked: MusicQueue.playList(page.songs, 0)
+                onClicked: MusicQueue.playList(page.songs, 0, page.item)
             }
             ScButton {
                 visible: page.songs.length > 0 || (page.artist && page.ytm && !!page.info && !!page.info.shuffle)

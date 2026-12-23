@@ -59,7 +59,7 @@ Dialog {
         spacing: 14
         Text {
             width: parent.width
-            text: dialog.afterCrash ? qsTr("SCANCORE closed unexpectedly") : dialog.file ? qsTr("Crash report")
+            text: dialog.afterCrash ? (dialog.text.startsWith("SCANCORE hang report") ? qsTr("SCANCORE stopped answering for a while") : qsTr("SCANCORE closed unexpectedly")) : dialog.file ? qsTr("Crash report")
                 : dialog.diagnosticsPreview ? qsTr("Diagnostics") : qsTr("Crash reports and diagnostics")
             color: Theme.text
             font.family: Theme.fontDisplay

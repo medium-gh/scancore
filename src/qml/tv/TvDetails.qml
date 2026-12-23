@@ -29,7 +29,9 @@ TvStage {
     // The catalogue.
     readonly property int tmdbId: summary.tmdbId || 0
     property var showTask: tmdb ? Shows.details(kind, tmdbId) : null
-    readonly property var show: showTask && showTask.ok ? showTask.result : summary
+    // Last time's answer, until this one is in (and when none comes).
+    function soFar(task) { return !task ? null : task.ok ? task.result : task.partial || null }
+    readonly property var show: soFar(showTask) || summary
     readonly property bool movie: tmdb && kind === "movie"
     readonly property var tmdbSeasons: (show.seasons || []).filter(s => s.number > 0)
     property int tmdbSeason: 1
@@ -43,14 +45,15 @@ TvStage {
     property var recsTask: fromSource ? Anime.sourceRelated(sourceUrl, summary) : mode === "anilist" && anilistId > 0 ? Anime.recommendations(anilistId) : null
 
     readonly property var media: tmdb ? ({})
-        : fromSource ? (episodesTask && episodesTask.ok ? episodesTask.result.series : summary)
-        : mediaTask && mediaTask.ok ? mediaTask.result : Object.assign({ anilistId: anilistId }, summary)
+        : fromSource ? (sourcePage ? sourcePage.series : summary)
+        : soFar(mediaTask) || Object.assign({ anilistId: anilistId }, summary)
+    readonly property var sourcePage: fromSource ? soFar(episodesTask) : null
     readonly property var series: tmdb ? null : fromSource ? media : Anime.seriesFor(media)
     readonly property string seriesId: tmdb ? "" : fromSource ? (summary.id || media.id || "") : Anime.seriesId(anilistId)
-    readonly property var episodes: tmdb || !episodesTask || !episodesTask.ok ? [] : fromSource ? VideoPrefs.oneAudio(episodesTask.result.episodes) : episodesTask.result
+    readonly property var episodes: tmdb ? [] : fromSource ? (sourcePage ? VideoPrefs.oneAudio(sourcePage.episodes) : []) : soFar(episodesTask) || []
     readonly property string mediaKind: media.mediaKind || (media.extra || {}).mediaKind || summary.mediaKind || ""
     readonly property bool film: movie || (fromSource && (mediaKind === "movie" || media.single === true || (media.extra || {}).single === true))
-    readonly property bool loading: tmdb ? !(showTask && showTask.done) : !(episodesTask && episodesTask.done)
+    readonly property bool loading: tmdb ? !soFar(showTask) && !(showTask && showTask.done) : !episodes.length && !(episodesTask && episodesTask.done)
 
     property int libraryRevision: Library.revision
     Connections { target: Library; function onChanged() { if (page.visible) page.libraryRevision = Library.revision } }
@@ -59,6 +62,18 @@ TvStage {
     readonly property bool saved: { App.dependOn(page.libraryRevision); return !!seriesId && Library.isSaved(seriesId) }
     Component.onCompleted: { if (seriesId) Library.markSeen(seriesId); enter(0) }
 
+    // The show's list can leave fillers out: they are passed over then.
+    readonly property bool anyFiller: episodes.some(e => e.filler)
+    readonly property bool noFiller: { App.dependOn(page.libraryRevision); return anyFiller && !!seriesId && Library.seriesSettings(seriesId).noFiller === true }
+    readonly property bool passFiller: noFiller || App.settings.skipFiller === true
+    function after(i) {
+        do ++i; while (passFiller && i < episodes.length && episodes[i].filler)
+        return i
+    }
+    function said(i, plain, season) {
+        const ep = episodes[i], n = Router.episodeNumber(ep) || i + 1
+        return seasonNumbers.length > 1 && Number(ep.season) > 0 ? season.arg(ep.season).arg(n) : plain.arg(n)
+    }
     readonly property var resumeInfo: {
         App.dependOn(page.libraryRevision)
         if (tmdb) return { index: 0, label: qsTr("Watch") }
@@ -71,23 +86,26 @@ TvStage {
         if (last && last.unitKey) {
             const i = episodes.findIndex(e => e.key === last.unitKey)
             if (i >= 0) {
-                if (last.completed && i + 1 < episodes.length) return { index: i + 1, label: qsTr("Play E%1").arg(episodes[i + 1].number || i + 2) }
-                return { index: i, label: qsTr("Resume E%1").arg(episodes[i].number || i + 1) }
+                const next = after(i)
+                if (last.completed && next < episodes.length) return { index: next, label: said(next, qsTr("Play E%1"), qsTr("Play S%1 E%2")) }
+                return { index: i, label: said(i, qsTr("Resume E%1"), qsTr("Resume S%1 E%2")) }
             }
         }
-        return { index: 0, label: qsTr("Play E%1").arg(episodes[0].number || 1) }
+        return { index: 0, label: said(0, qsTr("Play E%1"), qsTr("Play S%1 E%2")) }
     }
 
     // ------------------------------------------------------------ what shows
     function strip(html) { return String(html || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim() }
     readonly property string title: tmdb ? show.title || "" : media.title || summary.title || summary.catalogTitle || ""
-    // What its logo is known by.
+    // What its logo is known by (a source's show: as of opening, so that it
+    // does not come in place of a name that has been read).
+    readonly property var firstMatch: fromSource ? Anime.matchOf(summary.id || Library.idFor("anime", summary.source || "", sourceUrl)) : ({})
     readonly property var logoOf: tmdb ? { kind: movie ? "movie" : "tv", tmdbId: tmdbId, title: title }
-        : VideoPrefs.logoOf(Object.assign({}, media, { title: title, externalIds: media.externalIds || (media.extra || {}).externalIds || summary.externalIds, mediaKind: media.mediaKind || summary.mediaKind }))
+        : VideoPrefs.logoOf(Object.assign({}, media, { title: title, match: firstMatch, externalIds: media.externalIds || (media.extra || {}).externalIds || summary.externalIds, mediaKind: media.mediaKind || summary.mediaKind }))
     readonly property string overview: tmdb ? show.overview || "" : strip(media.description || summary.description)
     readonly property string wide: {
         if (tmdb) return show.backdrop ? show.backdrop.replace("/w780/", "/w1280/") : ""
-        return media.banner || (media.extra || {}).banner || summary.banner || ""
+        return media.banner || (media.extra || {}).banner || summary.banner || firstMatch.banner || ""
     }
     readonly property string poster: tmdb ? show.cover || "" : media.cover || summary.cover || ""
     readonly property string referer: fromSource ? Anime.imageReferer(media.source || summary.source || "") : ""
@@ -142,7 +160,7 @@ TvStage {
         if (i < 0 || i >= episodes.length) return
         if (seriesId) Library.markSeen(seriesId)
         away = true
-        Router.openWatch(media, episodes, i)
+        Router.openWatch(media, episodes, i, page)
     }
     // Back from the player: on what comes next, in its own range.
     property bool away: false
@@ -165,20 +183,27 @@ TvStage {
             autoWatch = false
             if (showTask.ok) watch(0)
         }
-        if (autoResume && episodesTask && episodesTask.done) {
-            autoResume = false
-            if (!episodesTask.ok || !episodes.length) return
-            let i = resumeInfo.index
+        if (autoResume && episodesTask) {
+            const done = episodesTask.done
+            if (!episodes.length) { if (done) autoResume = false; return }
+            // Last time's list will do where it is sure to have the episode.
+            let at = resumeInfo.index, sure = true
             if (playEpisode) {
-                const at = episodes.findIndex(e => Number(e.number) === playEpisode.number
+                const i = episodes.findIndex(e => Number(Router.episodeNumber(e)) === playEpisode.number
                     && (e.season === undefined || e.season === null || Number(e.season) === playEpisode.season))
-                if (at >= 0) i = at
+                if (i >= 0) at = i
+                sure = i >= 0
+            } else if (!film) {
+                const last = Library.lastProgress(seriesId), i = last && last.unitKey ? episodes.findIndex(e => e.key === last.unitKey) : -1
+                sure = !(last && last.unitKey) || (i >= 0 && (!last.completed || after(i) < episodes.length))
             }
-            watch(i)
+            if (!done && !sure) return
+            autoResume = false
+            watch(at)
         }
     }
     Connections { target: page.showTask; function onFinished() { page.autoStart() } }
-    Connections { target: page.episodesTask; function onFinished() { page.autoStart() } }
+    Connections { target: page.episodesTask; function onFinished() { page.autoStart() } function onProgressed() { page.autoStart() } }
     Timer { running: true; interval: 50; onTriggered: page.autoStart() }
 
     // ------------------------------------------------------------ lower part
@@ -194,8 +219,9 @@ TvStage {
     function rangeEnd(i) { return i >= ranges - 1 ? seasonEpisodes.length : (i + 1) * rangeSize }
     readonly property var seasonEpisodes: {
         if (tmdb) return []
-        if (seasonNumbers.length > 1) return episodes.filter(e => Number(e.season) === seasonNumbers[seasonAt])
-        return episodes
+        const all = noFiller ? episodes.filter(e => !e.filler) : episodes
+        if (seasonNumbers.length > 1) return all.filter(e => Number(e.season) === seasonNumbers[seasonAt])
+        return all
     }
     readonly property var chips: {
         if (tab !== "episodes") return []
@@ -203,7 +229,7 @@ TvStage {
         if (ranges < 2) return []
         const out = []
         for (let i = 0; i < ranges; ++i)
-            out.push((seasonEpisodes[i * rangeSize].number || i * rangeSize + 1) + "–" + (seasonEpisodes[rangeEnd(i) - 1].number || rangeEnd(i)))
+            out.push((Router.episodeNumber(seasonEpisodes[i * rangeSize]) || i * rangeSize + 1) + "–" + (Router.episodeNumber(seasonEpisodes[rangeEnd(i) - 1]) || rangeEnd(i)))
         return out
     }
     readonly property int chipAt: seasonNumbers.length > 1 ? seasonAt : range
@@ -229,18 +255,18 @@ TvStage {
         const pos = p.position || {}
         const left = pos.duration > 0 ? Math.round((pos.duration - (pos.seconds || 0)) / 60) : 0
         const started = !p.completed && (p.percent || 0) > 0.02
-        return { key: e.key, title: e.title || qsTr("Episode %1").arg(e.number), ep: "EP " + (e.number || ""),
-                 wide: e.image || e.still || "", poster: page.poster, referer: page.referer,
-                 unitShort: "E" + (e.number || ""), watched: !!p.completed,
+        const n = Router.episodeNumber(e)
+        return { key: e.key, title: e.naming ? "" : Router.episodeName(e) || qsTr("Episode %1").arg(n), ep: "EP " + n,
+                 wide: e.image || e.still || "", poster: e.naming ? "" : page.poster, referer: e.known ? "" : page.referer, filler: !!e.filler,
+                 unitShort: "E" + n, watched: !!p.completed,
                  progress: started ? p.percent : -1,
-                 sub: started && left > 0 ? qsTr("%1 min left").arg(left) : media.duration ? qsTr("%1 min").arg(media.duration) : "",
+                 sub: started && left > 0 ? qsTr("%1 min left").arg(left) : e.runtime || media.duration ? qsTr("%1 min").arg(e.runtime || media.duration) : "",
                  episode: e }
     }
     readonly property var episodeCards: {
         if (tab !== "episodes") return []
         if (tmdb) {
-            if (!seasonTask || !seasonTask.ok) return []
-            return (seasonTask.result.episodes || []).map(e => ({
+            return (soFar(seasonTask)?.episodes || []).map(e => ({
                 key: "s" + tmdbSeason + "e" + e.number, title: e.title || qsTr("Episode %1").arg(e.number), ep: "EP " + e.number,
                 wide: e.still || "", poster: page.poster, unitShort: "E" + e.number,
                 sub: e.runtime ? qsTr("%1 min").arg(e.runtime) : "", tmdbEpisode: e.number }))
@@ -291,12 +317,14 @@ TvStage {
             mode === "anilist" ? { value: "from", label: qsTr("Watch from"), icon: "server" } : null,
             some && some.some(e => !watched(e)) ? { value: "season", label: qsTr("Mark season %1 watched").arg(seasonNumbers[seasonAt]), icon: "check" } : null,
             seen < episodes.length && !film ? { value: "all", label: qsTr("Mark all as watched"), icon: "check-check" } : null,
-            seen > 0 ? { value: "none", label: film ? qsTr("Mark unwatched") : qsTr("Mark all as unwatched"), icon: "undo-2" } : null
+            seen > 0 ? { value: "none", label: film ? qsTr("Mark unwatched") : qsTr("Mark all as unwatched"), icon: "undo-2" } : null,
+            anyFiller ? { value: "filler", label: noFiller ? qsTr("Show fillers") : qsTr("Leave out fillers"), icon: noFiller ? "funnel-x" : "funnel" } : null
         ].concat(seriesId && saved ? tv.libraryOptions(item) : [], tmdb ? [] : [{ value: "everything", label: qsTr("Everything else"), icon: "sliders-horizontal" }]).filter(Boolean),
             onPick: (v) => {
                 if (v === "keep") watchFromSources(movie ? 0 : tmdbSeason, 0, true)
                 else if (v === "trailer") App.openUrl(show.trailer || media.trailer)
                 else if (v === "from") sourcePicker.get().start(media, false)
+                else if (v === "filler") { Library.setSeriesSetting(seriesId, "noFiller", noFiller ? null : true); libraryRevision = Library.revision; showResume() }
                 else if (v === "season") Router.markUnits(item, some, true)
                 else if (v === "all" || v === "none") Router.markUnits(item, episodes, v === "all")
                 else if (v === "everything") tv.push("pages/AnimeDetails.qml", { anilistId: anilistId, sourceUrl: sourceUrl, summary: summary, everything: true })
@@ -315,11 +343,19 @@ TvStage {
     property int buttonAt: 0
     property int tabAt: 0
     readonly property var buttonItems: [playButton, saveButton, moreButton].filter(b => b.visible)
-    readonly property int tabCount: tabs.length + chips.length
+    // (One tab is only a heading, which the remote passes by.)
+    readonly property int tabStop: tabs.length > 1 ? tabs.length : 0
+    readonly property int tabCount: tabStop + chips.length
+    property int tabStopWas: 0
+    onTabStopChanged: {
+        // Titles like it came: the remote stays on its chip.
+        if (zone === "tabs" && tabAt >= tabStopWas) tabAt += tabStop - tabStopWas
+        tabStopWas = tabStop
+    }
     function focusIn() {
         if (zone === "rail" && rail.items.length) rail.forceActiveFocus()
         else if (zone === "about" && about.stop) about.forceActiveFocus()
-        else if (zone === "tabs" && tabCount) tabStops.itemAt(tabAt) ? tabStops.itemAt(tabAt).forceActiveFocus() : chipStops.itemAt(tabAt - tabs.length).forceActiveFocus()
+        else if (zone === "tabs" && tabCount) (tabAt < tabStop ? tabStops.itemAt(tabAt) : chipStops.itemAt(tabAt - tabStop)).forceActiveFocus()
         else { zone = "buttons"; (buttonItems[Math.min(buttonAt, buttonItems.length - 1)] || playButton).forceActiveFocus() }
     }
     function focusTab(i) {
@@ -330,12 +366,12 @@ TvStage {
     function down() {
         if (zone === "about") { zone = "buttons"; focusIn() }
         else if (zone === "buttons") {
-            if (tabs.length > 1 || chips.length) { focusTab(Math.min(tabAt, tabCount - 1)) ; return }
+            if (tabCount) { focusTab(Math.min(tabAt, tabCount - 1)) ; return }
             if (rail.items.length) { zone = "rail"; focusIn() }
         } else if (zone === "tabs" && rail.items.length) { zone = "rail"; focusIn() }
     }
     function up() {
-        if (zone === "rail") { if (tabs.length > 1 || chips.length) focusTab(tabAt); else { zone = "buttons"; focusIn() } }
+        if (zone === "rail") { if (tabCount) focusTab(tabAt); else { zone = "buttons"; focusIn() } }
         else if (zone === "tabs") { zone = "buttons"; focusIn() }
         else if (zone === "buttons" && about.stop) { zone = "about"; focusIn() }
     }
@@ -363,7 +399,7 @@ TvStage {
         height: 844
         wide: page.wide
         poster: page.wide ? "" : page.poster
-        referer: page.referer
+        referer: VideoPrefs.refererOf(page.wide || page.poster, page.referer)
         settleDelay: 0
         come: Tv.phase(page.enterT, 0, 1600, [0.2, 0.6, 0.2, 1])
     }
@@ -421,7 +457,7 @@ TvStage {
                 kind: "primary"
                 icon: "play"
                 text: page.resumeInfo.label
-                enabled: page.tmdb ? !!page.showTask && page.showTask.ok : page.episodes.length > 0
+                enabled: page.tmdb ? !!page.soFar(page.showTask) : page.episodes.length > 0
                 onActiveFocusChanged: if (activeFocus) { page.zone = "buttons"; page.buttonAt = page.buttonItems.indexOf(playButton) }
                 onActivated: page.primary()
             }
@@ -531,7 +567,7 @@ TvStage {
                         required property int index
                         text: modelData
                         on: page.chipAt === index
-                        onActiveFocusChanged: if (activeFocus) { page.zone = "tabs"; page.tabAt = page.tabs.length + index }
+                        onActiveFocusChanged: if (activeFocus) { page.zone = "tabs"; page.tabAt = page.tabStop + index }
                         onActivated: page.pickChip(index)
                     }
                 }
@@ -547,7 +583,7 @@ TvStage {
             gap: 28
             showTitles: true
             items: page.tab === "episodes" ? page.episodeCards : page.moreCards
-            loading: page.tab === "episodes" && (page.loading || (page.tmdb && page.seasonTask && !page.seasonTask.done))
+            loading: page.tab === "episodes" && (page.loading || (page.tmdb && page.seasonTask && !page.seasonTask.done && !page.soFar(page.seasonTask)))
             onActiveFocusChanged: if (activeFocus) page.zone = "rail"
             onOpened: (card) => page.openCard(card)
             menus: !page.tmdb

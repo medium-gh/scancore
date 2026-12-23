@@ -4,7 +4,6 @@ import Scancore
 SettingsPane {
     id: pane
     title: qsTr("About")
-    subtitle: qsTr("Version, updates and help")
     iconName: "info"
 
     readonly property string updateLine: Updater.managedByFlatpak ? qsTr("Updates come through Flatpak.")
@@ -15,7 +14,7 @@ SettingsPane {
         : Updater.state === "ready" && Updater.error ? Updater.error
         : Updater.state === "ready" ? qsTr("Version ") + Updater.version + qsTr(" is ready to install.")
         : Updater.state === "error" ? Updater.error
-        : qsTr("Free and open source, by Medium Dev.")
+        : qsTr("By MEDIUM")
 
     // A key drawn as a keycap.
     component Key: Rectangle {
@@ -159,12 +158,12 @@ SettingsPane {
 
     SettingsGroup {
         title: qsTr("Help and community")
-        SettingRow { iconName: "globe"; title: "scancore.onl"; description: qsTr("The SCANCORE website"); clickable: true; external: true; onClicked: App.openUrl("https://scancore.onl") }
-        SettingRow { iconName: "message-circle"; title: qsTr("Discord"); description: qsTr("Questions, feedback and updates"); clickable: true; external: true; onClicked: App.openUrl("https://scancore.onl/discord") }
-        SettingRow { iconName: "triangle-alert"; title: qsTr("Report a problem"); description: qsTr("Opens GitHub Issues"); clickable: true; external: true; onClicked: App.openUrl("https://github.com/medium-gh/scancore/issues/new/choose") }
-        SettingRow { iconName: "file-text"; title: qsTr("Crash reports and diagnostics"); description: qsTr("To send to the developer when something goes wrong"); clickable: true; onClicked: crashReports.showAll() }
-        SettingRow { iconName: "sparkles"; title: qsTr("Welcome tour"); description: qsTr("See the introduction again"); clickable: true; onClicked: Router.shell.showWelcome() }
-        SettingRow { iconName: "file-text"; title: qsTr("Licences"); description: qsTr("The open-source software inside SCANCORE"); clickable: true; onClicked: licences.start() }
+        SettingRow { iconName: "globe"; title: "scancore.onl"; clickable: true; external: true; onClicked: App.openUrl("https://scancore.onl") }
+        SettingRow { iconName: "message-circle"; title: qsTr("Discord"); clickable: true; external: true; onClicked: App.openUrl("https://scancore.onl/discord") }
+        SettingRow { iconName: "triangle-alert"; title: qsTr("Report a problem"); clickable: true; external: true; onClicked: App.openUrl("https://github.com/medium-gh/scancore/issues/new/choose") }
+        SettingRow { iconName: "file-text"; title: qsTr("Crash reports and diagnostics"); clickable: true; onClicked: crashReports.showAll() }
+        SettingRow { iconName: "sparkles"; title: qsTr("Welcome tour"); clickable: true; onClicked: Router.shell.showWelcome() }
+        SettingRow { iconName: "file-text"; title: qsTr("Licences"); clickable: true; onClicked: licences.start() }
         // TMDB's terms: credited in the app's credits.
         SettingRow { iconName: "tv"; title: qsTr("Show and film data"); description: qsTr("This product uses the TMDB API but is not endorsed or certified by TMDB."); clickable: true; external: true; onClicked: App.openUrl("https://www.themoviedb.org") }
     }

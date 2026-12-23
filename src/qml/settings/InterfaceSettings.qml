@@ -5,7 +5,6 @@ import Scancore
 SettingsPane {
     id: pane
     title: qsTr("Interface")
-    subtitle: qsTr("Navigation, size and motion")
     iconName: "layout-grid"
 
     readonly property string navStyle: ["sidebar", "floating", "rail", "dock"].indexOf(App.settings.navStyle) >= 0
@@ -100,39 +99,36 @@ SettingsPane {
         }
     }
 
-    // Standard or Retro, drawn small.
+    // Classic (made of glass, when that is on) or Retro, drawn small.
     component LookPreview: Item {
         id: look
         property bool retro: false
         property bool glass: false
         anchors.fill: parent
         Rectangle { anchors.fill: parent; color: look.retro ? "#101012" : Theme.surface2 }
-        // Glass: colour behind, a floating glass capsule over it.
+        // Glass: colour behind, and the sidebar lets it through.
         Rectangle {
             visible: look.glass
             anchors.fill: parent
             gradient: Gradient {
                 orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: "#7a4cff" }
-                GradientStop { position: 0.55; color: "#ff6a8d" }
-                GradientStop { position: 1; color: "#ffb36b" }
+                GradientStop { position: 0; color: "#2c4a5e" }
+                GradientStop { position: 0.55; color: "#7d95a3" }
+                GradientStop { position: 1; color: "#3a4452" }
             }
         }
-        Rectangle {
-            visible: look.glass
-            x: 10; width: parent.width - 20; height: 22; radius: 11
-            anchors.bottom: parent.bottom; anchors.bottomMargin: 10
-            color: "#38ffffff"
-            border.width: 1
-            border.color: "#a0ffffff"
-            Rectangle { x: 3; y: 3; width: (parent.width - 6) / 4; height: parent.height - 6; radius: height / 2; color: "#50ffffff" }
-        }
         // Standard: a sidebar and covers.
-        Rectangle { visible: !look.retro && !look.glass; width: Math.min(40, parent.width * 0.3); height: parent.height; color: Theme.surface3 }
+        Rectangle {
+            visible: !look.retro
+            width: Math.min(40, parent.width * 0.3)
+            height: parent.height
+            color: look.glass ? "#40ffffff" : Theme.surface3
+            Rectangle { visible: look.glass; anchors.right: parent.right; width: 1; height: parent.height; color: "#80ffffff" }
+        }
         Row {
-            visible: !look.retro && !look.glass
+            visible: !look.retro
             x: Math.min(40, parent.width * 0.3) + 10; y: 22; spacing: 5
-            Repeater { model: look.width < 120 ? 2 : 3; Rectangle { width: 18; height: 26; radius: 3; color: Theme.borderStrong } }
+            Repeater { model: look.width < 120 ? 2 : 3; Rectangle { width: 18; height: 26; radius: 3; color: look.glass ? "#70ffffff" : Theme.borderStrong } }
         }
         // Retro: the big thin title, a header and tiles in the accent.
         Text {
@@ -163,17 +159,23 @@ SettingsPane {
             bottomPadding: 12
             spacing: 12
             Repeater {
-                model: [{ value: "standard", label: qsTr("Classic") }, { value: "retro", label: qsTr("Retro") }, { value: "glass", label: qsTr("Glass") }]
+                model: [{ value: "standard", label: qsTr("Classic") }, { value: "retro", label: qsTr("Retro") }]
                 ChoiceTile {
                     required property var modelData
-                    // Three in a row, on phones too.
-                    width: Math.min(168, Math.floor((parent.width - 2 * parent.spacing) / 3))
+                    // Side by side, on phones too.
+                    width: Math.min(168, Math.floor((parent.width - parent.spacing) / 2))
                     label: modelData.label
-                    selected: (Theme.retro ? "retro" : Theme.glass ? "glass" : "standard") === modelData.value
-                    onClicked: App.setSetting("uiMode", modelData.value)
-                    LookPreview { retro: modelData.value === "retro"; glass: modelData.value === "glass" }
+                    selected: Theme.retro === (modelData.value === "retro")
+                    onClicked: if (!selected) App.setSetting("uiMode", modelData.value)
+                    LookPreview { retro: modelData.value === "retro"; glass: !retro && Theme.glass }
                 }
             }
+        }
+        SettingRow {
+            visible: !Theme.retro && !Theme.eink
+            iconName: "layers"
+            title: qsTr("Glass")
+            Toggle { checked: App.settings.uiMode === "glass"; onToggled: App.setSetting("uiMode", checked ? "glass" : "standard") }
         }
     }
 
@@ -183,7 +185,6 @@ SettingsPane {
         SettingRow {
             iconName: "type"
             title: qsTr("Hub title")
-            description: qsTr("The big word across the top of the hub.")
             InlineField {
                 width: 180
                 text: Retro.title
@@ -204,7 +205,6 @@ SettingsPane {
         SettingRow {
             iconName: "layers"
             title: qsTr("Background")
-            description: qsTr("Behind the hub, moving slower than the tiles.")
             Segmented {
                 options: [{ value: "recent", label: qsTr("Last read") }, { value: "theme", label: qsTr("Theme picture") },
                           { value: "none", label: qsTr("None") }]
@@ -330,12 +330,21 @@ SettingsPane {
                 onToggled: App.setSetting("musicEvenVolume", checked)
             }
         }
+        SettingRow {
+            visible: App.settings.musicSection === true
+            iconName: "arrow-right-left"
+            title: qsTr("Fade between songs")
+            Segmented {
+                options: [{ value: 0, label: qsTr("Off") }].concat([3, 6, 10].map(s => ({ value: s, label: qsTr("%1 s").arg(s) })))
+                value: Number(App.settings.musicFade || 0)
+                onPicked: (v) => App.setSetting("musicFade", v)
+            }
+        }
     }
 
     SettingsGroup {
         visible: !App.mobile && !Theme.retro
         title: qsTr("Navigation")
-        note: qsTr("Narrow windows and phones always use tabs along the bottom.")
         Flow {
             x: 12
             width: parent.width - 24
@@ -381,7 +390,6 @@ SettingsPane {
         SettingRow {
             iconName: "type"
             title: qsTr("Text size")
-            description: qsTr("Titles, labels and descriptions throughout the app.")
             Segmented {
                 options: [{ value: 0.92, label: qsTr("Small") }, { value: 1, label: qsTr("Default") },
                           { value: 1.1, label: qsTr("Large") }, { value: 1.2, label: qsTr("Larger") }]
@@ -420,7 +428,6 @@ SettingsPane {
         SettingRow {
             iconName: "user"
             title: qsTr("Your name on Home")
-            description: qsTr("Said after the greeting: “Good evening, Sam”.")
             InlineField {
                 width: 180
                 text: App.settings.homeName || ""
@@ -442,7 +449,7 @@ SettingsPane {
             }
         }
         SettingRow {
-            visible: Theme.compact && !Theme.glass
+            visible: Theme.compact
             iconName: "rows-3"
             title: qsTr("Space above the Home greeting")
             Segmented {
@@ -454,7 +461,6 @@ SettingsPane {
         SettingRow {
             iconName: "rows-3"
             title: qsTr("Spacing")
-            description: qsTr("The room between a page's sections.")
             Segmented {
                 options: [{ value: "compact", label: qsTr("Compact") }, { value: "default", label: qsTr("Default") }, { value: "spacious", label: qsTr("Spacious") }]
                 value: App.settings.pageSpacing || "default"
@@ -464,7 +470,6 @@ SettingsPane {
         SettingRow {
             iconName: "square"
             title: qsTr("Corners")
-            description: qsTr("How round covers, cards, buttons and panels are.")
             Segmented {
                 options: [{ value: "square", label: qsTr("Square") }, { value: "subtle", label: qsTr("Subtle") },
                           { value: "default", label: qsTr("Default") }, { value: "round", label: qsTr("Round") }]
@@ -474,7 +479,7 @@ SettingsPane {
         }
         // The phone's floating tab bar can have its own corners.
         SettingRow {
-            visible: Theme.compact && !Theme.retro && !Theme.glass
+            visible: Theme.compact && !Theme.retro
             iconName: "panel-bottom"
             title: qsTr("Tab bar corners")
             Select {
@@ -491,7 +496,7 @@ SettingsPane {
             ScButton {
                 text: qsTr("Reset all")
                 variant: "ghost"
-                onClicked: ["home", "comics", "comics-top", "novels", "novels-top", "anime"].forEach(p => PageLayout.reset(p))
+                onClicked: Router.arrangedPages.forEach(p => PageLayout.reset(p))
             }
         }
     }
@@ -501,7 +506,6 @@ SettingsPane {
         SettingRow {
             iconName: "gauge"
             title: qsTr("Animation speed")
-            description: qsTr("How quickly pages, menus and covers move.")
             enabled: !Motion.reduced
             opacity: enabled ? 1 : 0.45
             Segmented {
@@ -514,7 +518,6 @@ SettingsPane {
             visible: !App.mobile
             iconName: "move-vertical"
             title: qsTr("Scroll speed")
-            description: qsTr("How far the mouse wheel and touchpad move pages.")
             Segmented {
                 options: [{ value: 0.7, label: qsTr("Slow") }, { value: 1, label: qsTr("Default") },
                           { value: 1.5, label: qsTr("Fast") }, { value: 2.2, label: qsTr("Faster") }]
@@ -571,7 +574,6 @@ SettingsPane {
         SettingRow {
             iconName: "house"
             title: qsTr("Open SCANCORE on")
-            description: qsTr("The page you see when the app starts.")
             Select {
                 model: [{ value: "home", label: "Home" }, { value: "comics", label: qsTr("Comics") }, { value: "novels", label: qsTr("Novels") },
                         { value: "anime", label: qsTranslate("ShowsPage", "Shows") }, { value: "library", label: qsTr("Library") }, { value: "history", label: qsTr("History") }]

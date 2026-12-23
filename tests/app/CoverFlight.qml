@@ -110,7 +110,9 @@ Item {
                 return
             }
             const proxy = hero.children[0]
-            if (!proxy?.borrowed || test.card.coverItem.opacity || hero.target?.opacity)
+            // (Landed on a shaded picture, it goes out over the page's own.)
+            const melting = hero.landed && test.released
+            if (!proxy?.borrowed || test.card.coverItem.opacity || (hero.target?.opacity && !melting))
                 return test.fail("missing or duplicate cover")
             if (!hero.target) return
             if (!test.interrupted) {

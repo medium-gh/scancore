@@ -45,7 +45,7 @@ TvPage {
                 case "reset": Library.renameCategory(list.value, ""); break
                 case "remove":
                     Qt.callLater(() => inner.confirm(qsTr("Remove the list %1?").arg(list.label),
-                        qsTr("Its series move to %1; nothing is removed from your library.").arg((inner.lists.find(c => c.value === "reading") || { label: qsTr("Reading") }).label),
+                        qsTr("Its series stay in your library."),
                         qsTr("Remove"), () => Library.removeCategory(list.value), qsTr("Keep")))
                 }
             }

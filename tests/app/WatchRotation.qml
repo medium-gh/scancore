@@ -90,9 +90,22 @@ Item {
                 break
             case 4:
                 check(player && player.fullScreen && Theme.compact, "fullscreen again")
-                Router.shell.back()
+                win.showNormal()
+                win.width = 360
+                win.height = 760
                 break
             case 5:
+                // An upright video fills the screen as it is held.
+                player.tallFull = true
+                check(player.immersed && !player.landscape && player.height === win.height, "upright fullscreen")
+                check(player.handleBack() && !player.immersed && !player.tallFull, "Back leaves it")
+                Router.shell.back()
+                break
+            case 6:
+                win.width = 820
+                win.height = 400
+                break
+            case 7:
                 check(!win.immersiveOpen && section.width > originalWidth && !Theme.compact, "restored")
                 Qt.exit(failed ? 1 : 0)
             }

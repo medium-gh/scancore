@@ -350,10 +350,16 @@ Task *Comics::search(const QString &query, const QString &only) {
 
 namespace {
 
+// (Of a description its first lines are enough: whole ones were a quarter of
+// what a page of lists weighs.)
 QVariantList entryMaps(const QList<catalogue::Entry> &entries) {
     QVariantList out;
-    for (const auto &e : entries)
-        out.append(e.toMap());
+    for (const auto &e : entries) {
+        auto map = e.toMap();
+        if (e.description.size() > 480)
+            map.insert(QStringLiteral("description"), e.description.left(480) + QChar(0x2026));
+        out.append(map);
+    }
     return out;
 }
 
@@ -368,7 +374,7 @@ QVariantMap Comics::catalogShelves(const QString &media, bool mature, bool refre
     auto catalogue = catalogue::forMedia(catalogue::chosen(media), media);
     if (!catalogue)
         return QVariantMap{{"catalog", QString()}, {"shelves", QVariantList()}};
-    const auto cacheKey = QStringLiteral("catalogue2:%1:%2:%3").arg(cacheCatalogueKey(catalogue->key()), media, mature ? "all" : "sfw");
+    const auto cacheKey = QStringLiteral("catalogue3:%1:%2:%3").arg(cacheCatalogueKey(catalogue->key()), media, mature ? "all" : "sfw");
     if (auto cached = cachedShelf(cacheKey, refresh); cached && !cached->toMap().value("shelves").toList().isEmpty())
         return cached->toMap();
     QList<catalogue::Shelf> shelves;
@@ -865,6 +871,9 @@ Task *Comics::series(const QString &url, const QVariantMap &summary) {
         for (auto it = stored.begin(); it != stored.end(); ++it)
             if (series.value(it.key()).toString().isEmpty() && !it.value().toString().isEmpty())
                 series.insert(it.key(), it.value());
+        // What is known of it already, while the site is asked: words that
+        // come late would push the chapters down.
+        Task::report(QVariantMap{{"series", series}});
 
         const auto detailsKey = QStringLiteral("comic-details:") + url;
         std::optional<Details> cachedDetails;
@@ -887,7 +896,28 @@ Task *Comics::series(const QString &url, const QVariantMap &summary) {
                                    {"author", d->author}, {"status", d->status}, {"genres", d->genres},
                                    {"trackerIds", d->trackerIds}};
             });
-        const auto results = parallel(jobs);
+        const auto fill = [](QVariantMap &into, const QVariantMap &details) {
+            for (auto it = details.begin(); it != details.end(); ++it) {
+                const bool empty = it.value().typeId() == QMetaType::QStringList ? it.value().toStringList().isEmpty()
+                                                                                   : it.value().toString().isEmpty();
+                // A source's own cover/title wins over a search thumbnail only
+                // when the summary had none.
+                if (!empty && it.key() != QLatin1String("trackerIds") &&
+                    (into.value(it.key()).toString().isEmpty() || it.key() == QLatin1String("description") ||
+                     it.key() == QLatin1String("genres") || it.key() == QLatin1String("status")))
+                    into.insert(it.key(), it.value());
+            }
+        };
+        QList<Outcome<QVariant>> results(jobs.size());
+        parallelEach<QVariant>(jobs, 10 * 60 * 1000, [&](int i, const Outcome<QVariant> &answer) {
+            results[i] = answer;
+            // Its details do not wait for a long list of chapters.
+            if (i == 1 && answer.ok() && answer.value->isValid()) {
+                auto known = series;
+                fill(known, answer.value->toMap());
+                Task::report(QVariantMap{{"series", known}});
+            }
+        });
 
         QVariantMap details;
         if (cachedDetails)
@@ -910,15 +940,7 @@ Task *Comics::series(const QString &url, const QVariantMap &summary) {
                 extra.insert(it.key(), it.value());
             series.insert(QStringLiteral("extra"), extra);
         }
-        for (auto it = details.begin(); it != details.end(); ++it) {
-            const bool empty = it.value().typeId() == QMetaType::QStringList ? it.value().toStringList().isEmpty()
-                                                                               : it.value().toString().isEmpty();
-            // A source's own cover/title wins over a search thumbnail only
-            // when the summary had none.
-            if (!empty && (series.value(it.key()).toString().isEmpty() || it.key() == QLatin1String("description") ||
-                           it.key() == QLatin1String("genres") || it.key() == QLatin1String("status")))
-                series.insert(it.key(), it.value());
-        }
+        fill(series, details);
 
         QVariantMap result{{"series", series}};
         if (results[0].ok()) {

@@ -17,6 +17,13 @@ QtObject {
     readonly property color text: "#ffffff"
     readonly property color dim: Qt.rgba(1, 1, 1, 0.66)
     readonly property color faint: Qt.rgba(1, 1, 1, 0.42)
+    // The page under or beside the picture: its ground, its texts, its cards.
+    readonly property color page: "#0b0b0c"
+    readonly property color soft: "#a3a3ab"
+    readonly property color quiet: "#8c8c95"
+    readonly property color post: "#d6d6da"
+    readonly property color card: "#151517"
+    readonly property color warning: "#fbbf24"
     // The app's accent where it can be seen on black, else white.
     readonly property color accent: Theme.luminance(Theme.accent) > 0.12 ? Theme.accent : "#ffffff"
     readonly property int radius: Theme.radiusLg

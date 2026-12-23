@@ -430,6 +430,7 @@ Rectangle {
     function reloadChapter() {
         if (speaking) stopSpeaking()
         if (blocks.length) resumePosition = { block: firstVisibleBlock() }
+        placing = true
         task = Novels.retryChapter(unit.url)
         if (task.done) Qt.callLater(arrived)
     }
@@ -448,6 +449,7 @@ Rectangle {
         nextFor = nextTask ? index : -1
         index = i
         finished = false
+        placing = true
         const p = Library.progressMap(series.id)[chapters[i].key]
         resumePosition = startAt ? startAt : !carried && p && !p.completed && p.position ? p.position : null
         startAt = null
@@ -495,6 +497,7 @@ Rectangle {
         if (resumePosition && resumePosition.block !== undefined)
             goToBlock(resumePosition.block)
         resumePosition = null
+        placing = false
         if (flick.contentHeight - flick.height <= 4) {
             finished = true
             savePosition(true)
@@ -591,16 +594,47 @@ Rectangle {
 
     property real lastSaved: 0
     property string aheadChecked: ""
+    ReadingPace { id: pace }
+    // Words of the chapter, or what takes as long in a script without
+    // spaces: told from its first paragraphs, the rest by their length.
+    property var counted: ({ unit: "", words: 0 })
+    function words() {
+        if (counted.unit === unit.key) return counted.words
+        let chars = 0, seen = 0, wide = 0
+        for (const b of blocks) {
+            const text = String(b.text || "")
+            chars += text.length
+            if (seen > 6000) continue
+            seen += text.length
+            wide += (text.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g) || []).length
+        }
+        const share = seen ? wide / seen : 0
+        counted = { unit: unit.key, words: Math.round(chars * ((1 - share) / 6 + share / 1.7)) }
+        return counted.words
+    }
+    // The chapter is not back at its place yet: its start is not where
+    // reading stopped.
+    property bool placing: false
+    // Where a scroll came to rest (saved on the way at most every 1.5 s).
+    Timer { id: saveRest; interval: 1600; onTriggered: reader.savePosition(false) }
+    // Left for another app: the system may close this one without a word.
+    Connections {
+        target: Qt.application
+        function onStateChanged() { if (Qt.application.state !== Qt.ApplicationActive) reader.savePosition(true) }
+    }
     function savePosition(force) {
-        if (!series.id || !unit.key || blocks.length === 0) return
-        if (!force && Date.now() - lastSaved < 1500) return
+        if (!series.id || !unit.key || blocks.length === 0 || placing) return
+        if (!force && Date.now() - lastSaved < 1500) { saveRest.restart(); return }
+        saveRest.stop()
         lastSaved = Date.now()
         const percent = finished ? 1 : flick.progress
         if (percent >= 0.7 && aheadChecked !== unit.key) {
             aheadChecked = unit.key
             ReadingTools.ahead(series, chapters, index)
         }
-        const at = { type: "text", block: firstVisibleBlock(), percent: percent }
+        pace.moved(unit.key, percent)
+        const at = { type: "text", block: firstVisibleBlock(), percent: percent, words: words() }
+        if (pace.whole > 0) at.pace = pace.whole
         const done = finished || percent > 0.97
         if (force || done) Library.recordProgress(series, unit, at, percent, done)
         else Library.keepPlace(series, unit, at, percent)
@@ -738,16 +772,22 @@ Rectangle {
         TapHandler {
             enabled: App.mobile || Theme.eink || reader.byTouch
             acceptedDevices: App.mobile || Theme.eink ? PointerDevice.AllDevices : PointerDevice.TouchScreen
+            // On the screen: a handler's own position is in the list's
+            // content, which scrolls.
+            function under(point) { return flick.mapFromItem(null, point.scenePosition.x, point.scenePosition.y) }
             onLongPressed: {
-                const words = reader.byTouch ? flick.passageAt(point.position) : null
-                if (words) words.selectAt(flick.mapToItem(words, point.position))
+                const at = under(point)
+                const words = reader.byTouch ? flick.passageAt(at) : null
+                if (words) words.selectAt(flick.mapToItem(words, at))
             }
             onSingleTapped: (point) => {
                 if (reader.selection) return reader.clearSelection()
-                const words = reader.byTouch ? flick.passageAt(point.position) : null
-                const link = words ? words.linkAt(flick.mapToItem(words, point.position).x, flick.mapToItem(words, point.position).y) : ""
+                const at = under(point)
+                const words = reader.byTouch ? flick.passageAt(at) : null
+                const on = words ? flick.mapToItem(words, at) : null
+                const link = words ? words.linkAt(on.x, on.y) : ""
                 if (link) return reader.openNote(link)
-                const x = point.position.x
+                const x = at.x
                 if (Theme.eink && x < flick.width / 3) flick.scrollTo(flick.contentY - flick.height * 0.92, false)
                 else if (Theme.eink && x > flick.width * 2 / 3) flick.scrollTo(flick.contentY + flick.height * 0.92, false)
                 else reader.barsShown = !reader.barsShown
@@ -1104,7 +1144,9 @@ Rectangle {
     // Reading progress along the top edge.
     Rectangle {
         z: 2
-        y: Math.max(reader.insetTop, topBar.y + topBar.height)
+        // (With the system's bars away it goes to the very edge, not across
+        // the page under the camera.)
+        y: Math.max(reader.systemBarsHidden ? 0 : reader.insetTop, topBar.y + topBar.height)
         height: reader.barsShown ? 5 : 3
         width: parent.width
         visible: reader.blocks.length > 0
@@ -1180,7 +1222,7 @@ Rectangle {
         id: topBar
         z: 1
         width: parent.width
-        // Glass: a back orb, a capsule round the title and one round the
+        // Glass: a capsule round Back and the title and one round the
         // buttons over the page (as the comic reader), not a bar.
         GlassSurface {
             visible: Theme.glass && !!glassPage.item
@@ -1190,10 +1232,11 @@ Rectangle {
             tintColor: reader.look.chrome
             tint: 0.3
             readonly property real hgt: 48
+            readonly property real from: closeButton.x + closeButton.width / 2 - hgt / 2
+            readonly property real words: Math.max(novelTitleLine.width, novelUnitLine.width)
             shapes: [
-                { x: closeButton.x + closeButton.width / 2 - hgt / 2, y: topBar.rowY - hgt / 2, w: hgt, h: hgt, r: hgt / 2 },
-                { x: titleColumn.x - 14, y: titleColumn.y + titleColumn.height / 2 - hgt / 2,
-                  w: Math.max(novelTitleLine.width, novelUnitLine.width) > 0 ? Math.max(novelTitleLine.width, novelUnitLine.width) + 28 : 0, h: hgt, r: hgt / 2 },
+                { x: from, y: topBar.rowY - hgt / 2, w: topBar.twoRows || words <= 0 ? hgt : titleColumn.x + words + 18 - from, h: hgt, r: hgt / 2 },
+                { x: titleColumn.x - 16, y: titleColumn.y + titleColumn.height / 2 - hgt / 2, w: topBar.twoRows && words > 0 ? words + 32 : 0, h: hgt, r: hgt / 2 },
                 { x: novelActions.x - 7, y: topBar.rowY - hgt / 2, w: novelActions.width + 14, h: hgt, r: hgt / 2 }
             ]
         }
@@ -1219,9 +1262,9 @@ Rectangle {
         }
         Column {
             id: titleColumn
-            x: topBar.twoRows ? 24 : closeButton.x + closeButton.width + (Theme.glass ? 28 : 12)
+            x: topBar.twoRows ? 24 : closeButton.x + closeButton.width + 12
             y: topBar.twoRows ? reader.insetTop + 60 : topBar.rowY - height / 2
-            width: topBar.twoRows ? topBar.width - 48 : Math.max(0, reader.width - (Theme.glass ? 130 : 90) - novelActions.width)
+            width: topBar.twoRows ? topBar.width - 48 : Math.max(0, reader.width - (Theme.glass ? 112 : 90) - novelActions.width)
             Text {
                 id: novelTitleLine
                 text: reader.series.title || ""
@@ -1300,7 +1343,7 @@ Rectangle {
                 id: readButton
                 visible: !reader.touchBars
                 diameter: novelActions.button
-                iconName: reader.speaking ? "pause" : "volume-2"
+                iconName: reader.speaking ? "pause" : "mic-vocal"
                 iconColor: reader.readingHere ? Theme.accent : reader.look.text
                 enabled: Speech.available && reader.blocks.length > 0
                 tip: !Speech.available ? qsTr("No voices are installed on this device")

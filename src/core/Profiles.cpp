@@ -292,6 +292,7 @@ void carryExtensions() {
     // restart), so their tables have the same columns.
     static const QStringList tables{"ext_repos", "ext_installed", "ext_trust", "ext_sources", "ext_prefs"};
     try {
+        const Database::Session session;
         Database::exec(QStringLiteral("ATTACH DATABASE ? AS previous"), {from});
         try {
             Database::transaction([&] {

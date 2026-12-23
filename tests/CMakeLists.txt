@@ -175,6 +175,7 @@ if(SCANCORE_HAVE_MPV AND NOT ANDROID)
     qt_add_executable(scancore_player_tests tst_player.cpp
         ${PROJECT_SOURCE_DIR}/src/app/MpvPlayer.cpp ${PROJECT_SOURCE_DIR}/src/app/MpvPlayer.h
         ${PROJECT_SOURCE_DIR}/src/app/CrashLog.cpp ${PROJECT_SOURCE_DIR}/src/app/CrashLog.h
+        ${PROJECT_SOURCE_DIR}/src/app/SoundFocus.cpp ${PROJECT_SOURCE_DIR}/src/app/SoundFocus.h
         ${PROJECT_SOURCE_DIR}/src/core/Task.cpp ${PROJECT_SOURCE_DIR}/src/core/Task.h)
     target_include_directories(scancore_player_tests PRIVATE ${PROJECT_SOURCE_DIR}/src ${PROJECT_SOURCE_DIR}/src/app)
     target_link_libraries(scancore_player_tests PRIVATE scancore_core scancore_mpv Qt6::Quick Qt6::OpenGL Qt6::Test)

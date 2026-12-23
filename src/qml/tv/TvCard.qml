@@ -117,8 +117,28 @@ Item {
                 font.variableAxes: ({ "wght": 600 })
             }
         }
-        // An episode's number, and a tick once watched.
+        // An episode's number, if it is a filler, and a tick once watched.
         Rectangle {
+            visible: card.item.filler === true
+            x: number.x + number.width + 8
+            y: 14
+            width: fillerText.implicitWidth + 24
+            height: 38
+            radius: 11
+            color: "#fbbf24"
+            Text {
+                id: fillerText
+                anchors.centerIn: parent
+                text: qsTr("Filler")
+                color: "#1c1400"
+                font.family: Tv.sans
+                font.pixelSize: 22
+                font.weight: Font.Bold
+                font.variableAxes: ({ "wght": 700 })
+            }
+        }
+        Rectangle {
+            id: number
             visible: !!card.item.ep
             x: 14
             y: 14

@@ -45,6 +45,7 @@ Item {
 
     SurfacePanel {
         id: panel
+        inPage: true
         readonly property bool docked: Theme.compact
         width: docked ? parent.width : Math.min(540, parent.width - 48)
         height: Math.min(content.implicitHeight + head.height + 24 + (docked ? GlassScene.clearance : 0), parent.height * (docked ? 0.88 : 0.86))

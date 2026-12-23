@@ -22,7 +22,24 @@ QtObject {
     // Bumped on every change, for bindings that read through functions.
     property int revision: 0
 
-    readonly property var defaultLook: ({ style: "row", size: "medium", count: 0, subtitles: true, progress: true })
+    readonly property var defaultLook: ({ style: "row", size: "medium", count: 0, subtitles: true, progress: true, apart: false })
+    // Where a section starts from something else: what you are in the middle
+    // of as tiles or wide pictures, picks that tell of themselves, and lists
+    // that are an order.
+    readonly property var shows: ({ continue: { style: "stills" }, airing: { style: "day" }, trending: { style: "places" }, popular: { style: "places" }, top: { style: "places" } })
+    readonly property var ownLooks: ({
+        home: { continue: { style: "tiles" } },
+        comics: { continue: { style: "tiles" }, foryou: { style: "deck" },
+                  trending: { style: "chart" }, popular: { style: "chart" }, top: { style: "chart" }, newfollow: { style: "chart" } },
+        novels: { continue: { style: "tiles" },
+                  trending: { style: "chart" }, popular: { style: "chart" }, top: { style: "chart" }, newest: { style: "chart" } },
+        anime: shows,
+        shows: shows, "shows-tv": shows, "shows-movie": shows
+    })
+    // Kept off the page until it is asked for (Edit page): a search field
+    // shows the searches made before by itself.
+    readonly property var firstHidden: ({ comics: ["recent"], novels: ["recent"] })
+    function firstLook(page, key) { return Object.assign({}, defaultLook, (ownLooks[page] || {})[key]) }
 
     function stored(page) {
         revision
@@ -56,11 +73,15 @@ QtObject {
         return out
     }
 
-    function isHidden(page, key) { return !!(stored(page).hidden || {})[key] }
+    function startsHidden(page, key) { return (firstHidden[page] || []).indexOf(key) >= 0 }
+    function isHidden(page, key) {
+        const kept = (stored(page).hidden || {})[key]
+        return kept === undefined ? startsHidden(page, key) : kept === true
+    }
 
     function look(page, key) {
         const saved = (stored(page).look || {})[key] || {}
-        return Object.assign({}, defaultLook, saved)
+        return Object.assign(firstLook(page, key), saved)
     }
 
     function isArranged(page) {
@@ -71,13 +92,13 @@ QtObject {
     function setHidden(page, key, hidden) {
         const s = stored(page)
         s.hidden = s.hidden || {}
-        if (hidden) s.hidden[key] = true
-        else delete s.hidden[key]
+        if (hidden === startsHidden(page, key)) delete s.hidden[key]
+        else s.hidden[key] = hidden
         save(page, s)
     }
 
     function optionalHomeShelf(page, key) {
-        return page === "home" && ["recentDownloads", "offlineReady", "upcoming", "wtr"].includes(key)
+        return page === "home" && ["recentDownloads", "offlineReady", "wtr"].includes(key)
     }
     function isRemoved(page, key) {
         const removed = stored(page).removed || {}
@@ -130,7 +151,7 @@ QtObject {
         const s = stored(page)
         s.look = s.look || {}
         const current = Object.assign({}, s.look[key] || {})
-        if (value === defaultLook[property]) delete current[property]
+        if (value === firstLook(page, key)[property]) delete current[property]
         else current[property] = value
         if (Object.keys(current).length) s.look[key] = current
         else delete s.look[key]

@@ -51,7 +51,7 @@ public:
     Q_INVOKABLE QString seriesId(int anilistId) const;
     Q_INVOKABLE QStringList genres() const;
 
-    // {trending, popular, season, top, seasonName, catalog}: AniList's
+    // {trending, popular, season, top, movies, seasonName, catalog}: AniList's
     // lists, or MyAnimeList's rankings when that is the anime catalogue
     // (setting "catalogAnime"). MyAnimeList's titles carry idMal and no
     // anilistId (see anilistIdFor).
@@ -63,6 +63,9 @@ public:
     Q_INVOKABLE sc::Task *search(const QVariantMap &filters);
     Q_INVOKABLE sc::Task *media(int anilistId);
     Q_INVOKABLE sc::Task *episodes(int anilistId);
+    // The pictures of these episodes ([{id, anilistId, episode}]): {id:
+    // address or ""}. Those known here come first (progressed).
+    Q_INVOKABLE sc::Task *stills(const QVariantList &rows);
     Q_INVOKABLE sc::Task *recommendations(int anilistId);
     Q_INVOKABLE sc::Task *schedule(qint64 start, qint64 end);
     Q_INVOKABLE sc::Task *skipTimes(int anilistId, int episode, int duration);
@@ -96,7 +99,19 @@ public:
     // {background, author, seasons}}, episodes: [{key, number, title, url,
     // released, filler, overview, image}], seasons: [items as browse()]}
     Q_INVOKABLE sc::Task *sourceRelated(const QString &url, const QVariantMap &summary);
+    // Its episodes have the names, pictures, days and filler marks AniList
+    // (or, for other shows, TMDB) has for them, under the source's own keys
+    // and addresses; series.match says which title that is. What is not kept
+    // yet comes after the task has finished (Task::run's `more`).
     Q_INVOKABLE sc::Task *sourceAnime(const QString &url, const QVariantMap &summary = {});
+    // The title a source's show was taken for: {anilistId | tmdbId, title},
+    // {own} for the source's own list, {none} or empty; `by` "you" when it
+    // was chosen (setMatch; an empty one is looked for again).
+    Q_INVOKABLE QVariantMap matchOf(const QString &seriesId) const;
+    Q_INVOKABLE void setMatch(const QString &seriesId, const QVariantMap &match);
+    // Which episode comes after `number` of a show in the library: fillers
+    // are passed over when they are skipped, as far as they are known here.
+    Q_INVOKABLE int episodeAfter(const QString &seriesId, int number) const;
     // "Watch from": an AniList anime on the installed sources, under any
     // of its names, content language first: {matches: [{source,
     // sourceLabel, language, preferred, url, title, cover, referer,

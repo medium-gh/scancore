@@ -13,9 +13,13 @@ import Scancore
 // has folded, pours into the room left beside it; a tap opens it out in
 // place into a sheet with the larger controls. The orb stretches into a
 // search field (the capsule folding to make room) and a panel rises above
-// it: recent searches and every page without a tab. Corners follow
-// Settings → Interface → Tab bar corners, else Corners. The bar steps out
-// of the way while the keyboard is up for anything else.
+// it: recent searches and every page without a tab. On the page of a comic
+// or a novel its next chapter takes the middle: the tabs fold to one, which
+// opens them again, and music becomes a round cover beside it once the page
+// is scrolled. Corners follow Settings → Interface → Tab bar corners, else
+// Corners. The bar steps out of the way while the keyboard is up for
+// anything else. In Glass its pieces are one liquid surface, the pill a
+// lens in it.
 Item {
     id: bar
     // Its springs move only while it shows, and not while the window is
@@ -31,7 +35,7 @@ Item {
         { key: "comics", label: qsTr("Comics"), icon: "book-open" },
         { key: "novels", label: qsTr("Novels"), icon: "book-text" },
         { key: "anime", label: qsTranslate("ShowsPage", "Shows"), icon: "tv" },
-        { key: "music", label: qsTr("Music"), icon: "volume-2" },
+        { key: "music", label: qsTr("Music"), icon: "music" },
         { key: "library", label: qsTr("Library"), icon: "library" }
     ].filter(t => Router.sectionShown(t.key)
                   // Music waits in search while all three other media show.
@@ -40,7 +44,7 @@ Item {
     readonly property int currentIndex: tabs.findIndex(t => t.key === current)
     // What the folded capsule shows on a page without a tab.
     readonly property var pageIcons: ({ history: "history", activity: "activity", feed: "rss", latest: "flame",
-                                        downloads: "download", settings: "settings", music: "volume-2" })
+                                        downloads: "download", settings: "settings", music: "music" })
     readonly property string currentIcon: currentIndex >= 0 ? tabs[currentIndex].icon : pageIcons[current] || "house"
 
     // Sizes (the design's): a 64 px capsule and orb, 14 from the sides and
@@ -78,19 +82,57 @@ Item {
             dockBeat.restart()
         } else {
             dockBeat.stop()
-            const wasDocked = docked
+            // (From beside Continue it is not in the capsule's way.)
+            const inWay = docked && !orbed
             docked = false
-            if (wasDocked && beat > 0) capBeat.restart()
+            if (inWay && beat > 0) capBeat.restart()
             else capFolded = false
         }
     }
     onMusicChanged: if (!music) { docked = false; closePlayer() }
-    Timer { id: dockBeat; interval: Math.max(1, bar.beat); onTriggered: bar.docked = bar.music && bar.folded && !bar.playerOpen }
+    // (With the capsule folded already there is nothing to wait for.)
+    Timer { id: dockBeat; interval: bar.goes ? 1 : Math.max(1, bar.beat); onTriggered: bar.docked = bar.music && bar.folded && !bar.playerOpen }
     Timer { id: capBeat; interval: Math.max(1, bar.beat); onTriggered: bar.capFolded = bar.folded }
     // A new page starts at its top: the bar opens again.
     onCurrentChanged: { GlassScene.barMinimized = false; closeSearch(); closePlayer() }
-    // Folded by scrolling, or making room for the search field.
-    readonly property bool shrunk: capFolded || searching
+    // Folded by scrolling, or making room for the search field or for what
+    // the page goes on with.
+    readonly property bool shrunk: capFolded || searching || goes
+
+    // ------------------------------------------------------------ going on
+    // The page in front goes on with something ({icon, title, short, detail,
+    // share, busy, run}): it is the bar's middle, and the tabs fold to one.
+    readonly property Item front: Router.shell?.front ?? null
+    readonly property var going: front?.carriesOn ?? null
+    readonly property bool goes: !!going && !tabsOpen
+    // Asked for all the same: until the page is scrolled, or another opens.
+    property bool tabsOpen: false
+    onFrontChanged: tabsOpen = false
+    Connections {
+        target: bar.tabsOpen ? bar.front?.scroller ?? null : null
+        function onMovementStarted() { bar.tabsOpen = false }
+    }
+    // Music beside it: the cover alone, round.
+    readonly property bool orbed: docked && goes && !playerOpen
+    // A long way for something that ends as a circle: a bounce there would
+    // squeeze it flat, and one on the way back run it off the screen.
+    property bool calm: false
+    onOrbedChanged: calm = true
+    Connections { target: accW; function onMovingChanged() { if (!accW.moving && !bar.orbed) bar.calm = false } }
+    // The page has a white button of its own: the tab's pill is quieter.
+    readonly property bool quiet: front?.ownsWhite === true
+    readonly property color pillColor: quiet ? Theme.mix(Theme.surface, Theme.text, 0.12) : Theme.accent
+    readonly property color pillInk: Theme.glass ? (quiet ? "white" : glassInk) : quiet ? Theme.text : Theme.accentInk
+    // Glass: what is on it is white (GlassInk makes it dark over a light
+    // page); an accent that is a colour stays one.
+    readonly property color glassInk: Theme.accent.hsvSaturation * Theme.accent.hsvValue > 0.3 ? Theme.accent : "white"
+    readonly property color ink: Theme.glass ? "white" : Theme.text
+    readonly property color inkMuted: Theme.glass ? "#ccffffff" : Theme.textMuted
+    // What the glass itself adds to what is behind it.
+    readonly property real tint: glassGround.item ? glassGround.item.tint : 0.12
+    readonly property color tintColor: glassGround.item ? glassGround.item.tintColor : "white"
+    readonly property color dot: Theme.glass ? glassInk : Theme.accent
+    LiquidSpring { live: bar.springsLive; id: goR; stiffness: 300; damping: 25; target: bar.width - bar.side - bar.barH - bar.gap - (bar.orbed ? bar.barH + bar.gap : 0) }
 
     // What the pages leave clear below them (Main hands it to GlassScene).
     readonly property real clearance: barH + 18 + 12 + (music && !docked ? accH + gap : 0)
@@ -197,8 +239,8 @@ Item {
     readonly property real dockW: width - 2 * (side + barH + gap)
     readonly property real sheetH: Math.min(448, height - 40)
     // Sideways bouncy, up and down soft, as the design has them.
-    LiquidSpring { live: bar.springsLive; id: accX; stiffness: 300; damping: 18; target: bar.playerOpen ? 10 : bar.docked ? bar.dockX : bar.side }
-    LiquidSpring { live: bar.springsLive; id: accW; stiffness: 300; damping: 18; target: bar.playerOpen ? bar.width - 20 : bar.docked ? bar.dockW : bar.width - 2 * bar.side }
+    LiquidSpring { live: bar.springsLive; id: accX; stiffness: 300; damping: bar.calm ? 30 : 18; target: bar.playerOpen ? 10 : bar.orbed ? bar.width - bar.side - 2 * bar.barH - bar.gap : bar.docked ? bar.dockX : bar.side }
+    LiquidSpring { live: bar.springsLive; id: accW; stiffness: 300; damping: bar.calm ? 30 : 18; target: bar.playerOpen ? bar.width - 20 : bar.orbed ? bar.barH : bar.docked ? bar.dockW : bar.width - 2 * bar.side }
     LiquidSpring { live: bar.springsLive;
         id: accY
         stiffness: 170; damping: 22
@@ -207,9 +249,9 @@ Item {
     LiquidSpring { live: bar.springsLive; id: accH2; stiffness: 170; damping: 22; target: bar.playerOpen ? bar.sheetH : bar.docked ? bar.barH : bar.accH }
     LiquidSpring { live: bar.springsLive; id: accShow; stiffness: 260; damping: 24; target: bar.music && !bar.searching ? 1 : 0 }
     // The cover: at the left, round when docked, large on the sheet.
-    LiquidSpring { live: bar.springsLive; id: coverX; stiffness: 300; damping: 18; target: bar.playerOpen ? (bar.width - 20 - 220) / 2 : bar.docked ? 12 : 9 }
-    LiquidSpring { live: bar.springsLive; id: coverY; stiffness: 170; damping: 22; target: bar.playerOpen ? 40 : bar.docked ? 12 : 9 }
-    LiquidSpring { live: bar.springsLive; id: coverS; stiffness: 300; damping: 18; target: bar.playerOpen ? 220 : 40 }
+    LiquidSpring { live: bar.springsLive; id: coverX; stiffness: 300; damping: 18; target: bar.playerOpen ? (bar.width - 20 - 220) / 2 : bar.orbed ? 8 : bar.docked ? 12 : 9 }
+    LiquidSpring { live: bar.springsLive; id: coverY; stiffness: 170; damping: 22; target: bar.playerOpen ? 40 : bar.orbed ? 8 : bar.docked ? 12 : 9 }
+    LiquidSpring { live: bar.springsLive; id: coverS; stiffness: 300; damping: 18; target: bar.playerOpen ? 220 : bar.orbed ? 48 : 40 }
     LiquidSpring { live: bar.springsLive; id: textL; stiffness: 300; damping: 18; target: bar.docked ? 62 : 60 }
     LiquidSpring { live: bar.springsLive; id: textR; stiffness: 170; damping: 22; target: bar.docked ? 56 : 104 }
     LiquidSpring { live: bar.springsLive; id: nextW; stiffness: 170; damping: 22; target: bar.docked ? 0 : 44 }
@@ -220,7 +262,8 @@ Item {
         return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0")
     }
 
-    readonly property color fill: Theme.layered ? Theme.sidebar : Theme.alpha(Theme.surface, 0.97)
+    readonly property color fill: Theme.layered ? Theme.alpha(Theme.sidebar, 0.94) : Theme.alpha(Theme.surface, 0.97)
+    readonly property color ground: Theme.glass ? "transparent" : fill
 
     // ------------------------------------------------------------ search
     property bool searching: false
@@ -314,7 +357,7 @@ Item {
             { key: "notifications", label: qsTr("Notifications"), icon: "bell", dot: Notifications.unread > 0 },
             { key: "history", label: qsTr("History"), icon: "history" },
             { key: "downloads", label: qsTr("Downloads"), icon: "download" },
-            { key: "music", label: qsTr("Music"), icon: "volume-2" },
+            { key: "music", label: qsTr("Music"), icon: "music" },
             { key: "latest", label: qsTr("Latest"), icon: "flame" },
             { key: "feed", label: qsTr("Feed"), icon: "rss" },
             { key: "activity", label: qsTr("Activity"), icon: "activity" },
@@ -345,7 +388,7 @@ Item {
     readonly property bool keyboardUp: App.keyboardVisible && App.keyboardRect.height > 0
     // The keyboard the search had takes a moment to go: not a reason to step away.
     Timer { id: closing; interval: 600 }
-    LiquidSpring { live: bar.springsLive; id: away; stiffness: 300; damping: 30; target: bar.keyboardUp && !bar.searching && !closing.running ? 1 : 0 }
+    LiquidSpring { live: bar.springsLive; id: away; stiffness: 300; damping: 30; target: (bar.keyboardUp && !bar.searching && !closing.running) || bar.front?.takesBar === true ? 1 : 0 }
     readonly property real covered: {
         if (!keyboardUp || !searching) return 0
         const bottom = bar.mapToItem(null, 0, bar.height).y
@@ -363,15 +406,16 @@ Item {
         visible: opacity > 0.01
         MouseArea { anchors.fill: parent; enabled: bar.searching; onClicked: bar.closeSearch() }
     }
-    Shadow { target: panel; visible: panel.visible; lift: 0.8; opacity: strength * panel.opacity }
-    Rectangle {
+    Shadow { target: panel; visible: panel.visible && !Theme.glass; lift: 0.8; opacity: strength * panel.opacity }
+    SurfacePanel {
         id: panel
+        pours: false
         x: bar.side
         width: bar.width - 2 * bar.side
         height: panelColumn.implicitHeight + 30
         y: bar.baseY - bar.barH - bar.gap - height - bar.lift
         radius: Math.min(28, 28 * bar.roundness)
-        color: bar.fill
+        fill: bar.fill
         border.width: 1
         border.color: Theme.borderStrong
         visible: opacity > 0.01
@@ -598,6 +642,67 @@ Item {
         visible: opacity > 0.01
         enabled: away.target === 0
 
+        // The page goes away behind the bar, rather than showing between its
+        // pieces. (Over a wallpaper there is no colour for it to go into.)
+        Rectangle {
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: bar.clearance + 34
+            Behavior on height { enabled: !Motion.reduced && bar.springsLive; NumberAnimation { duration: Motion.slow; easing.type: Motion.decelerate } }
+            visible: !Theme.layered && !Theme.glass && !Theme.eink
+            gradient: Gradient {
+                GradientStop { position: 0; color: Theme.alpha(Theme.base, 0) }
+                GradientStop { position: 0.62; color: Theme.alpha(Theme.base, 0.92) }
+                GradientStop { position: 1; color: Theme.alpha(Theme.base, 0.92) }
+            }
+        }
+
+        // Glass: one surface under the capsule, the orb, the player and
+        // whatever they are turning into; near each other they flow
+        // together. No taller than what shows.
+        Loader {
+            id: glassGround
+            active: Theme.glass
+            width: parent.width
+            height: Math.min(parent.height, (bar.playerOpen || accH2.value > bar.barH + 1 ? bar.sheetH : bar.barH + bar.gap + bar.accH) + 70)
+            y: parent.height - height
+            sourceComponent: GlassSurface {
+                id: glass
+                readonly property real lower: bar.height - height
+                // The bar goes into the player as that opens out.
+                readonly property real there: 1 - Math.min(1, Math.max(0, barHide.value))
+                readonly property real open: 1 - there
+                readonly property real shown: Math.max(0, Math.min(1.1, accShow.value))
+                property real corner: bar.playerOpen ? Math.min(48, 34 * bar.roundness) : bar.round(bar.docked ? bar.barH : bar.accH)
+                Behavior on corner { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(420); easing.type: Easing.InOutQuad } }
+                property real lit: bar.pillShown && !bar.goes ? 1 : 0
+                Behavior on lit { NumberAnimation { duration: Motion.fast } }
+                readonly property real stretch: 1 + 0.12 * Math.min(1, Math.abs(capW.velocity) / 2200)
+                readonly property real pillW: Math.max(0, Math.abs(pillR.value - pillL.value)) * lit * there
+                readonly property real pillH: (bar.barH - 2 * bar.pad) / Math.sqrt(1 + 0.4 * Math.min(1, Math.abs(pillL.velocity + pillR.velocity) / 4000)) * Math.max(0.5, lit) * there
+                readonly property real pillX: bar.side + bar.pad + Math.min(pillL.value, pillR.value) + lean.value
+                readonly property real squash: orbPress.value * 0.1
+                merge: 14
+                // The sheet has lines of text on it: more blur and the
+                // theme's own colour, as the menus' glass.
+                // (So has the small player, a little: as the cards'.)
+                readonly property real written: Math.max(0, Math.min(1, accShow.value)) * (bar.orbed ? 0 : 1)
+                tint: 0.12 + 0.26 * written + 0.16 * open
+                tintColor: Theme.mix(Qt.rgba(1, 1, 1, 1), Theme.alpha(Theme.surface, 1), Math.min(1, written + open))
+                blurPx: 3 + 4 * written + 5 * open
+                shapes: [
+                    { x: bar.side, y: bar.baseY - bar.barH / 2 - bar.barH / stretch * there / 2 - lower, w: capW.value * (there > 0.02 ? 1 : 0), h: bar.barH / stretch * there,
+                      r: bar.radius, lift: Math.min(1, Math.abs(capW.velocity) / 1500) },
+                    { x: pillX, y: bar.baseY - bar.barH / 2 - pillH / 2 - lower, w: pillW, h: pillH, r: Math.min(bar.innerRadius, pillH / 2),
+                      lift: Math.min(1, Math.abs(pillL.velocity + pillR.velocity) / 2400), inset: true },
+                    { x: box.x - box.width * squash / 2, y: bar.baseY - bar.barH / 2 - bar.barH * (1 - squash) * there / 2 - lower, w: box.width * (1 + squash) * (there > 0.02 ? 1 : 0), h: bar.barH * (1 - squash) * there,
+                      r: bar.radius, lift: orbPress.value },
+                    { x: accX.value + accW.value * (1 - shown) / 2, y: accY.value + accH2.value * (1 - shown) / 2 + (1 - Math.min(1, shown)) * 12 - lower,
+                      w: shown > 0.02 ? accW.value * shown : 0, h: accH2.value * shown, r: corner, lift: Math.min(1, Math.abs(accY.velocity) / 900) }
+                ]
+            }
+        }
+
         // ------------------------------------------------------------ player
         // Keep the springs outside the optional subtree. Start with the
         // first track, and keep the player through its closing animation.
@@ -606,7 +711,7 @@ Item {
             active: bar.music || accShow.value > 0.01 || bar.playerOpen
             z: accH2.value > bar.barH + 1 ? 2 : 0
             sourceComponent: Item {
-                Shadow { target: player; visible: player.visible; z: player.z; lift: 0.6; opacity: strength * 0.8 * player.opacity }
+                Shadow { target: player; visible: player.visible && !Theme.glass; z: player.z; lift: 0.6; opacity: strength * 0.8 * player.opacity }
                 Rectangle {
                     id: player
                     visible: accShow.value > 0.01
@@ -626,8 +731,8 @@ Item {
                     radius: corner
                     property real corner: bar.playerOpen ? Math.min(48, 34 * bar.roundness) : bar.round(bar.docked ? bar.barH : bar.accH)
                     Behavior on corner { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(420); easing.type: Easing.InOutQuad } }
-                    color: Theme.layered ? bar.fill : Theme.surface
-                    border.width: 1
+                    color: Theme.glass ? "transparent" : Theme.layered ? bar.fill : Theme.surface
+                    border.width: Theme.glass ? 0 : 1
                     border.color: Theme.borderStrong
                     clip: true
                     readonly property var song: MusicQueue.current
@@ -637,6 +742,8 @@ Item {
                     // line and Next as it docks.
                     property real miniO: bar.playerOpen ? 0 : 1
                     Behavior on miniO { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(200) } }
+                    property real faceO: bar.orbed ? 0 : 1
+                    Behavior on faceO { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(200) } }
                     property real subO: bar.docked ? 0 : 1
                     Behavior on subO { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(200) } }
                     property real sheetO: bar.sheetIn ? 1 : 0
@@ -649,10 +756,14 @@ Item {
                     DragHandler {
                         target: null
                         xAxis.enabled: false
+                        // (Its distance reads 0 once the finger is up.)
+                        property real went: 0
+                        property real speed: 0
+                        onActiveTranslationChanged: if (active) { went = activeTranslation.y; speed = centroid.velocity.y }
                         onActiveChanged: {
-                            if (active) return
-                            if (!bar.playerOpen && translation.y < -40) bar.openPlayer()
-                            else if (bar.playerOpen && translation.y > 60) bar.closePlayer()
+                            if (active) { went = 0; speed = 0; return }
+                            if (!bar.playerOpen && (went < -40 || (went < -12 && speed < -400))) bar.openPlayer()
+                            else if (bar.playerOpen && (went > 60 || (went > 16 && speed > 500))) bar.closePlayer()
                         }
                     }
 
@@ -663,20 +774,36 @@ Item {
                         width: coverS.value
                         height: width
                         // 12 at rest, round when docked, 22 on the sheet (default corners).
-                        property real cornerBase: bar.playerOpen ? 22 : bar.docked ? 20 : 12
+                        property real cornerBase: bar.playerOpen ? 22 : bar.orbed ? 24 : bar.docked ? 20 : 12
                         Behavior on cornerBase { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(420); easing.type: Easing.InOutQuad } }
                         radius: Math.min(width / 2, cornerBase * bar.roundness)
                         source: player.song ? player.song.cover || "" : ""
                         title: player.song ? player.song.anime || player.song.album || player.song.title || "" : ""
+                        // Alone, it says that it plays.
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: art.radius
+                            color: "black"
+                            opacity: 0.42 * (1 - player.faceO)
+                            visible: opacity > 0.01
+                        }
+                        Loader {
+                            anchors.centerIn: parent
+                            active: player.faceO < 1
+                            sourceComponent: PlayingBars { tall: 14; color: "white"; opacity: 1 - player.faceO; running: visible && AudioPlayer.playing }
+                        }
                     }
 
                     // ---- the small player
-                    Item {
+                    GlassInk {
+                        on: Theme.glass && visible
+                        tint: bar.tint
+                        tintColor: bar.tintColor
                         width: player.width
                         height: Math.min(player.height, 64)
-                        opacity: player.miniO
+                        opacity: player.miniO * player.faceO
                         visible: opacity > 0.01
-                        enabled: !bar.playerOpen
+                        enabled: !bar.playerOpen && !bar.orbed
                         Column {
                             x: textL.value
                             width: Math.max(0, player.width - textL.value - textR.value)
@@ -698,7 +825,7 @@ Item {
                                 // Docked: three bars that dance while it plays.
                                 Row {
                                     id: eq
-                                    visible: bar.docked
+                                    visible: bar.docked && !bar.orbed
                                     anchors.verticalCenter: miniTitle.verticalCenter
                                     spacing: 2
                                     Repeater {
@@ -727,6 +854,7 @@ Item {
                                 }
                             }
                             Text {
+                                visible: !AudioPlayer.device
                                 width: parent.width
                                 opacity: player.subO
                                 text: player.subtitle
@@ -735,6 +863,7 @@ Item {
                                 font.pixelSize: 12
                                 elide: Text.ElideRight
                             }
+                            DeviceName { visible: AudioPlayer.device !== ""; opacity: player.subO; room: parent.width }
                         }
                         Row {
                             anchors.right: parent.right
@@ -868,6 +997,13 @@ Item {
                                 font.family: Theme.fontSans
                                 font.pixelSize: 11
                             }
+                            DeviceName {
+                                y: 10
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                visible: AudioPlayer.device !== ""
+                                room: parent.width - 96
+                                size: 11
+                            }
                             MouseArea {
                                 y: -20
                                 width: parent.width
@@ -962,8 +1098,154 @@ Item {
                 onClicked: if (!bar.searching) bar.openSearch()
             }
 
+            // ------------------------------------------------------------ going on
+            // It comes out from behind the capsule as that folds, and is
+            // pushed back out of sight as it opens.
+            Loader {
+                id: goSlot
+                // (Kept until it has gone.)
+                property var way: ({})
+                readonly property var now: bar.going
+                onNowChanged: if (now) way = now
+                readonly property real from: capsule.x + capsule.width + bar.gap
+                // Gone at once for the search, and from a page without one.
+                property real stays: (bar.goes || !bar.shrunk) && !bar.searching ? 1 : 0
+                Behavior on stays { enabled: !Motion.reduced; NumberAnimation { duration: Motion.fast } }
+                active: bar.goes || opacity > 0
+                x: from
+                y: bar.baseY - bar.barH
+                width: Math.max(0, goR.value - from)
+                height: bar.barH
+                visible: opacity > 0.01
+                opacity: stays * Math.max(0, Math.min(1, (width - 30) / 70))
+                sourceComponent: AbstractButton {
+                    id: go
+                    readonly property var way: goSlot.way
+                    // Where it comes to rest: its words are laid out for that.
+                    readonly property real full: goR.target - (bar.side + bar.barH + bar.gap)
+                    readonly property real least: full - 32 - mark.width - 12
+                    readonly property bool brief: bar.orbed || longer.implicitWidth > least
+                    // 0: the whole of it, 1: the short of it.
+                    property real cut: brief ? 1 : 0
+                    Behavior on cut { enabled: !Motion.reduced; NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
+                    enabled: bar.goes && !bar.searching
+                    hoverEnabled: true
+                    focusPolicy: Qt.TabFocus
+                    Accessible.name: (way.title || "") + (way.detail ? ", " + way.detail : "")
+                    onClicked: way.run()
+                    background: Item {
+                        Shadow { target: ground; lift: 0.6 }
+                        Rectangle {
+                            id: ground
+                            anchors.fill: parent
+                            radius: bar.radius
+                            color: Theme.accent
+                            scale: go.pressed ? 0.975 : 1
+                            Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
+                            // How far along it is: the same shape again, seen
+                            // only along its lower edge.
+                            Item {
+                                visible: go.way.share > 0
+                                anchors.bottom: parent.bottom
+                                width: parent.width * Math.min(1, go.way.share || 0)
+                                height: 3
+                                clip: true
+                                Rectangle {
+                                    y: parent.height - height
+                                    width: ground.width
+                                    height: ground.height
+                                    radius: ground.radius
+                                    color: Theme.mix(Theme.accent, Theme.accentInk, 0.55)
+                                }
+                            }
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: parent.radius
+                                color: Theme.accentInk
+                                opacity: go.pressed ? 0.12 : go.hovered && !App.mobile ? 0.06 : 0
+                                Behavior on opacity { NumberAnimation { duration: Motion.fast } }
+                            }
+                            border.width: go.visualFocus ? 2 : 0
+                            border.color: Theme.text
+                        }
+                    }
+                    contentItem: Item {
+                        clip: true
+                        Item {
+                            // As wide as what it says now, in the middle.
+                            readonly property real words: Math.max(Math.min(longer.implicitWidth, go.least) * (1 - go.cut) + Math.min(shorter.implicitWidth, go.least) * go.cut, under.visible ? under.width : 0)
+                            width: mark.width + 12 + words
+                            height: parent.height
+                            x: (parent.width - width) / 2
+                            opacity: Math.max(0, Math.min(1, (go.width - go.full * 0.55) / (go.full * 0.3)))
+                            Item {
+                                id: mark
+                                width: 20
+                                height: 20
+                                anchors.verticalCenter: parent.verticalCenter
+                                Icon { anchors.centerIn: parent; visible: !go.way.busy; name: go.way.icon || "book-open"; size: 20; color: Theme.accentInk }
+                                Loader { anchors.centerIn: parent; active: go.way.busy === true; sourceComponent: Spinner { size: 18; color: Theme.accentInk } }
+                            }
+                            Item {
+                                id: lines
+                                x: mark.width + 12
+                                width: parent.words
+                                height: longer.height + (under.visible ? under.height + 1 : 0)
+                                anchors.verticalCenter: parent.verticalCenter
+                                Text {
+                                    id: longer
+                                    width: Math.min(implicitWidth, go.least)
+                                    // (One goes before the other comes.)
+                                    opacity: Math.max(0, 1 - go.cut * 2.4)
+                                    text: go.way.title || ""
+                                    textFormat: Text.PlainText
+                                    elide: Text.ElideRight
+                                    color: Theme.accentInk
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: 15
+                                    font.weight: Font.DemiBold
+                                }
+                                Text {
+                                    id: shorter
+                                    width: Math.min(implicitWidth, go.least)
+                                    opacity: Math.max(0, go.cut * 1.8 - 0.8)
+                                    visible: opacity > 0
+                                    text: go.way.short || go.way.title || ""
+                                    textFormat: Text.PlainText
+                                    elide: Text.ElideRight
+                                    color: Theme.accentInk
+                                    font: longer.font
+                                }
+                                Text {
+                                    id: under
+                                    visible: text.length > 0
+                                    anchors.top: longer.bottom
+                                    anchors.topMargin: 1
+                                    width: Math.min(implicitWidth, go.least)
+                                    text: go.way.detail || ""
+                                    textFormat: Text.PlainText
+                                    elide: Text.ElideRight
+                                    color: Theme.alpha(Theme.accentInk, 0.68)
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: 12
+                                    font.weight: Font.Medium
+                                }
+                            }
+                        }
+                    }
+                }
+                // (Just under it is its own too.)
+                MouseArea {
+                    anchors.top: parent.bottom
+                    width: parent.width
+                    height: 18
+                    enabled: bar.goes && !bar.searching
+                    onClicked: goSlot.way.run()
+                }
+            }
+
             // ------------------------------------------------------------ capsule
-            Shadow { target: capsule; lift: 0.6 }
+            Shadow { target: capsule; lift: 0.6; visible: !Theme.glass }
             Rectangle {
                 id: capsule
                 x: bar.side
@@ -971,23 +1253,32 @@ Item {
                 width: capW.value
                 height: bar.barH
                 radius: bar.radius
-                color: bar.fill
-                border.width: 1
+                color: bar.ground
+                border.width: Theme.glass ? 0 : 1
                 border.color: Theme.borderStrong
                 clip: true
 
                 // The pill: under the current tab, stretching between tabs.
+                // (Glass: a lens in the surface under all this.)
                 Rectangle {
+                    visible: !Theme.glass
                     x: bar.pad + Math.min(pillL.value, pillR.value) + lean.value
                     y: bar.pad
                     width: Math.max(0, Math.abs(pillR.value - pillL.value))
                     height: bar.barH - 2 * bar.pad
                     radius: bar.innerRadius
-                    color: Theme.accent
-                    opacity: bar.pillShown ? 1 : 0
+                    color: bar.pillColor
+                    opacity: bar.pillShown && !bar.goes ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: Motion.fast } }
+                    Behavior on color { ColorAnimation { duration: Motion.normal } }
                 }
 
+                GlassInk {
+                anchors.fill: parent
+                on: Theme.glass
+                tint: bar.tint
+                tintColor: bar.tintColor
+                keepColour: true
                 Row {
                     id: tabRow
                     x: bar.pad
@@ -1027,10 +1318,15 @@ Item {
                             opacity: Math.max(0, Math.min(1, tabShow.value))
                             clip: true
                             focusPolicy: Qt.TabFocus
-                            Accessible.name: modelData.label
+                            Accessible.name: bar.goes && lit ? qsTr("Show the tabs") : modelData.label
                             onClicked: {
                                 if (bar.dragged) { bar.dragged = false; return }
                                 if (bar.searching) { bar.closeSearch(); return }
+                                if (bar.goes) {
+                                    GlassScene.barMinimized = false
+                                    bar.tabsOpen = true
+                                    return
+                                }
                                 if (bar.capFolded) {
                                     GlassScene.barMinimized = false
                                     if (isCurrent || standIn) return
@@ -1056,7 +1352,7 @@ Item {
                                             anchors.centerIn: parent
                                             name: tab.standIn ? bar.currentIcon : tab.modelData.icon
                                             size: 22
-                                            color: tab.lit ? Theme.accentInk : Theme.textMuted
+                                            color: bar.goes ? bar.ink : tab.lit ? bar.pillInk : bar.inkMuted
                                             Behavior on color { ColorAnimation { duration: Motion.fast } }
                                         }
                                         Rectangle {
@@ -1065,7 +1361,7 @@ Item {
                                             x: parent.width - 4
                                             y: -2
                                             width: 8; height: 8; radius: 4
-                                            color: Theme.accent
+                                            color: bar.dot
                                         }
                                     }
                                     // The name opens out beside the icon.
@@ -1081,7 +1377,8 @@ Item {
                                             id: label
                                             opacity: tab.labelled ? Math.min(1, name.width / Math.max(1, implicitWidth)) : 0
                                             text: tab.modelData.label
-                                            color: Theme.accentInk
+                                            color: bar.pillInk
+                                            Behavior on color { ColorAnimation { duration: Motion.normal } }
                                             font.family: Theme.fontSans
                                             font.pixelSize: bar.fit.size
                                             font.weight: Font.DemiBold
@@ -1098,6 +1395,7 @@ Item {
                             onIsCurrentChanged: if (isCurrent && !Motion.reduced && bar.ready) pop.restart()
                         }
                     }
+                }
                 }
 
                 // A sideways swipe moves to the next or previous tab; the pill
@@ -1125,7 +1423,7 @@ Item {
 
             // ------------------------------------------------------------ search
             // The orb, stretching to the left into the search field.
-            Shadow { target: box; lift: 0.6 }
+            Shadow { target: box; lift: 0.6; visible: !Theme.glass }
             Rectangle {
                 id: box
                 x: bar.width - bar.side - width
@@ -1134,8 +1432,8 @@ Item {
                 width: Math.max(bar.barH, Math.min(boxW.value, bar.width - 2 * bar.side - capW.value - bar.gap))
                 height: bar.barH
                 radius: bar.radius
-                color: bar.fill
-                border.width: 1
+                color: bar.ground
+                border.width: Theme.glass ? 0 : 1
                 border.color: Theme.borderStrong
                 clip: true
                 scale: 1 - 0.1 * orbPress.value
@@ -1153,14 +1451,18 @@ Item {
                     background: null
                     // Spins away as the field comes.
                     opacity: Math.max(0, 1 - 2.2 * openness.value)
-                    contentItem: Item {
+                    contentItem: GlassInk {
+                        on: Theme.glass && orb.opacity > 0
+                        tint: bar.tint
+                        tintColor: bar.tintColor
+                        keepColour: true
                         scale: 1 - 0.6 * Math.min(1, openness.value)
                         rotation: -40 * openness.value
                         Icon {
                             anchors.centerIn: parent
                             name: "search"
                             size: 23
-                            color: Theme.text
+                            color: bar.ink
                         }
                         // Unread notifications: a dot (they are in search).
                         Rectangle {
@@ -1168,13 +1470,17 @@ Item {
                             x: parent.width / 2 + 7
                             y: parent.height / 2 - 15
                             width: 8; height: 8; radius: 4
-                            color: Theme.accent
+                            color: bar.dot
                         }
                     }
                 }
 
-                Item {
+                GlassInk {
                     id: fieldRow
+                    on: Theme.glass && visible
+                    tint: bar.tint
+                    tintColor: bar.tintColor
+                    keepColour: true
                     anchors.fill: parent
                     visible: opacity > 0.01
                     opacity: Math.max(0, Math.min(1, fieldIn.value))
@@ -1186,7 +1492,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         name: "search"
                         size: 20
-                        color: Theme.textMuted
+                        color: bar.inkMuted
                     }
                     TextInput {
                         id: field
@@ -1196,10 +1502,10 @@ Item {
                         anchors.rightMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
                         clip: true
-                        color: Theme.text
-                        selectionColor: Theme.accent
-                        selectedTextColor: Theme.accentInk
-                        cursorDelegate: Rectangle { width: 2; color: Theme.accent; visible: field.cursorVisible }
+                        color: bar.ink
+                        selectionColor: Theme.glass ? "#4dffffff" : Theme.accent
+                        selectedTextColor: Theme.glass ? "white" : Theme.accentInk
+                        cursorDelegate: Rectangle { width: 2; color: bar.dot; visible: field.cursorVisible }
                         font.family: Theme.fontSans
                         font.pixelSize: 16
                         font.weight: Font.Medium
@@ -1222,7 +1528,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: !field.displayText
                             text: qsTr("Search everything")
-                            color: Theme.textFaint
+                            color: Theme.glass ? "#b3ffffff" : Theme.textFaint
                             font: field.font
                         }
                     }
@@ -1238,9 +1544,9 @@ Item {
                         onClicked: bar.closeSearch()
                         scale: pressed ? 0.9 : 1
                         Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
-                        background: Rectangle { radius: bar.round(46); color: Theme.surface2 }
+                        background: Rectangle { radius: bar.round(46); color: Theme.glass ? "#26ffffff" : Theme.surface2 }
                         contentItem: Item {
-                            Icon { anchors.centerIn: parent; name: "x"; size: 18; color: Theme.text }
+                            Icon { anchors.centerIn: parent; name: "x"; size: 18; color: bar.ink }
                         }
                     }
                 }

@@ -34,13 +34,29 @@ Rectangle {
     implicitWidth: row.implicitWidth + 16
     implicitHeight: 60
     radius: height / 2
-    color: Theme.layered ? Theme.sidebar : Theme.alpha(Theme.surface, 0.97)
-    border.width: 1
+    color: Theme.glass ? "transparent" : Theme.layered ? Theme.alpha(Theme.sidebar, 0.94) : Theme.alpha(Theme.surface, 0.97)
+    border.width: Theme.glass ? 0 : 1
     border.color: Theme.borderStrong
+
+    // Glass: the highlight is a droplet in it.
+    Loader {
+        anchors.fill: parent
+        active: Theme.glass
+        sourceComponent: GlassSurface {
+            readonly property real wide: 46 * (1 + Math.min(0.4, Math.abs(flow.velocity) / 2400))
+            LiquidSpring { id: flow; live: dock.visible; target: highlight.toX }
+            shapes: [
+                { x: 0, y: 0, w: width, h: height, r: height / 2 },
+                { x: flow.value + 23 - wide / 2, y: height / 2 - 23, w: highlight.visible ? wide : 0, h: 46, r: 23,
+                  lift: Math.min(1, Math.abs(flow.velocity) / 1200), inset: true }
+            ]
+        }
+    }
 
     // Sliding highlight behind the current section.
     Rectangle {
         id: highlight
+        readonly property real toX: target ? row.x + target.x + (target.width - width) / 2 : 0
         readonly property Item target: {
             for (let i = 0; i < buttons.count; ++i) {
                 const it = buttons.itemAt(i)
@@ -53,8 +69,8 @@ Rectangle {
         height: 46
         radius: 23
         y: (dock.height - height) / 2
-        x: target ? row.x + target.x + (target.width - width) / 2 : 0
-        color: Theme.alpha(Theme.text, Theme.dark ? 0.1 : 0.08)
+        x: toX
+        color: Theme.glass ? "transparent" : Theme.alpha(Theme.text, Theme.dark ? 0.1 : 0.08)
         Behavior on x { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter

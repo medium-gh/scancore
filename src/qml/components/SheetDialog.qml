@@ -9,16 +9,19 @@ Dialog {
     id: dialog
     property string heading
     property real panelWidth: 460
+    property real gap: 16
     default property alias body: column.data
     property alias actions: buttons.data
     readonly property bool sheet: Theme.compact
-    readonly property real safeBottom: sheet && parent ? parent.SafeArea.margins.bottom : 0
+    readonly property real safeBottom: sheet && parent && covered === 0 ? parent.SafeArea.margins.bottom : 0
+    // What a phone's keyboard covers of the window: the sheet stands on it.
+    readonly property real covered: sheet && parent && Keyboard.up ? Math.max(0, parent.height - Keyboard.top) : 0
 
     parent: Overlay.overlay
     width: sheet ? (parent ? parent.width : 400) : Math.min(panelWidth, (parent ? parent.width : panelWidth) - 32)
-    height: Math.min(implicitHeight, parent ? (sheet ? parent.height * 0.86 : parent.height - 48) : 640)
+    height: Math.min(implicitHeight, parent ? (sheet ? Math.min(parent.height * 0.86, parent.height - covered - 40) : parent.height - 48) : 640)
     x: parent ? (parent.width - width) / 2 : 0
-    readonly property real restY: parent ? (sheet ? parent.height - height : (parent.height - height) / 2) : 0
+    readonly property real restY: parent ? (sheet ? parent.height - height - covered : Keyboard.dialogY(parent, height)) : 0
     // 0 at rest, 1 below the screen: what the slides move, so a sheet that
     // grows or shrinks on its way still ends on the bottom edge.
     property real slide: 0
@@ -39,7 +42,7 @@ Dialog {
     }
 
     background: SurfacePanel {
-        radius: Theme.radiusXl
+        radius: dialog.sheet ? Math.round(24 * Theme.roundness) : Theme.radiusXl
         bottomLeftRadius: dialog.sheet ? 0 : Theme.radiusXl
         bottomRightRadius: dialog.sheet ? 0 : Theme.radiusXl
         fill: Theme.surface
@@ -58,24 +61,24 @@ Dialog {
 
     contentItem: Item {
         id: frame
-        readonly property real side: dialog.sheet ? 18 : 24
+        readonly property real side: dialog.sheet ? 20 : 24
         implicitHeight: flick.y + column.implicitHeight + foot.height
 
         Text {
             id: name
             x: frame.side
-            y: dialog.sheet ? 26 : 22
+            y: dialog.sheet ? 44 - height / 2 : 22
             width: parent.width - 2 * x - 40
             text: dialog.heading
             color: Theme.text
             font.family: Theme.fontDisplay
-            font.pixelSize: Theme.textLg
+            font.pixelSize: dialog.sheet ? Theme.textXl : Theme.textLg
             font.weight: Font.DemiBold
             elide: Text.ElideRight
         }
         IconButton {
             anchors.right: parent.right
-            anchors.rightMargin: frame.side - 8
+            anchors.rightMargin: dialog.sheet ? 13 : frame.side - 8
             anchors.verticalCenter: name.verticalCenter
             iconName: "x"
             tip: qsTr("Close")
@@ -83,7 +86,7 @@ Dialog {
         }
         Flickable {
             id: flick
-            y: name.y + name.height + 14
+            y: dialog.sheet ? 70 : name.y + name.height + 14
             width: parent.width
             height: parent.height - y - foot.height
             maximumFlickVelocity: Motion.flickVelocity
@@ -97,7 +100,7 @@ Dialog {
                 id: column
                 x: frame.side
                 width: flick.width - 2 * x
-                spacing: 16
+                spacing: dialog.gap
                 bottomPadding: 6
             }
         }

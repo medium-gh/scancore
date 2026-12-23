@@ -157,6 +157,12 @@ Item {
                 }
                 Text { y: 18; text: view.formatTime(scrub.pressed ? scrub.at : view.position); color: Theme.textMuted; font.family: Theme.fontSans; font.pixelSize: Theme.textXs }
                 Text { y: 18; anchors.right: parent.right; text: view.formatTime(view.duration); color: Theme.textMuted; font.family: Theme.fontSans; font.pixelSize: Theme.textXs }
+                DeviceName {
+                    y: 18
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    room: parent.width - 100
+                    visible: AudioPlayer.device !== "" && !view.video
+                }
                 // A finger on the line moves it; the song follows on release.
                 MouseArea {
                     id: scrub
@@ -232,6 +238,14 @@ Item {
                     label: qsTr("video")
                     lit: view.video
                     onClicked: view.showVideo(!view.video)
+                }
+                RingButton {
+                    visible: !!retro.song
+                    iconName: "cast"
+                    diameter: 40
+                    label: qsTr("play on")
+                    lit: AudioPlayer.device !== ""
+                    onClicked: view.openPlayOn()
                 }
             }
             Text {

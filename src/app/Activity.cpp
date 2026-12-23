@@ -613,28 +613,143 @@ bool Activity::saveImage(const QImage &image, const QUrl &file) const {
     return !image.isNull() && out.open(QIODevice::WriteOnly) && image.save(&out, "PNG");
 }
 
-Task *Activity::summary() {
+Task *Activity::look(const QString &span, const QString &day) {
     flush();
-    return Task::run([]() -> QVariant {
-        const auto days = loadDays();
-        const auto now = QDate::currentDate();
+    return Task::run([span, day]() -> QVariant {
         const auto iso = [](const QDate &d) { return d.toString(Qt::ISODate); };
+        const auto now = QDate::currentDate();
+        auto at = QDate::fromString(day, Qt::ISODate);
+        if (!at.isValid() || at > now)
+            at = now;
+        QDate start = at, end = at, earlier = at.addDays(-1);
+        if (span == QLatin1String("week")) {
+            start = at.addDays(1 - at.dayOfWeek());
+            end = start.addDays(6);
+            earlier = start.addDays(-7);
+        } else if (span == QLatin1String("month")) {
+            start = QDate(at.year(), at.month(), 1);
+            end = start.addMonths(1).addDays(-1);
+            earlier = start.addMonths(-1);
+        } else if (span == QLatin1String("year")) {
+            start = QDate(at.year(), 1, 1);
+            end = QDate(at.year(), 12, 31);
+            earlier = start.addYears(-1);
+        }
+        const auto days = loadDays();
+        // Songs, by day: they are kept apart from what is read and watched.
+        QMap<QString, QPair<qint64, qint64>> music;
+        for (const auto &value : Database::query(QStringLiteral("SELECT day, SUM(seconds) AS s, SUM(plays) AS n FROM music_plays GROUP BY day"))) {
+            const auto row = value.toMap();
+            music.insert(row.value("day").toString(), {row.value("s").toLongLong(), row.value("n").toLongLong()});
+        }
+        const auto withMusic = [&](QVariantMap out, qint64 seconds, qint64 plays) {
+            out.insert(QStringLiteral("music"), QVariantMap{{"seconds", seconds}, {"units", plays}});
+            return out;
+        };
+        const auto sum = [&](const QDate &from, const QDate &to) {
+            Day all;
+            qint64 heard = 0, plays = 0;
+            int active = 0;
+            const auto last = iso(to);
+            for (auto it = days.lowerBound(iso(from)); it != days.end() && it.key() <= last; ++it) {
+                for (int i = 0; i < 4; ++i)
+                    all.seconds[i] += it->seconds[i];
+                for (int i = 0; i < 3; ++i)
+                    all.units[i] += it->units[i];
+                active += it->active() || music.value(it.key()).first >= 60;
+            }
+            for (auto it = music.lowerBound(iso(from)); it != music.end() && it.key() <= last; ++it) {
+                heard += it->first;
+                plays += it->second;
+                active += !days.contains(it.key()) && it->first >= 60;
+            }
+            auto out = withMusic(dayMap(all), heard, plays);
+            out.insert(QStringLiteral("days"), active);
+            return out;
+        };
+        const auto from = iso(start), to = iso(end);
+        const bool isNow = now >= start && now <= end;
+        const auto first = [&] {
+            const auto read = days.isEmpty() ? QString() : days.firstKey(), heard = music.isEmpty() ? QString() : music.firstKey();
+            return read.isEmpty() || (!heard.isEmpty() && heard < read) ? heard : read;
+        }();
+        QVariantMap out{{"span", span}, {"start", from}, {"end", to}, {"now", isNow},
+                        {"earlier", !first.isEmpty() && first < from}, {"total", sum(start, end)}};
+        if (span != QLatin1String("day")) {
+            QVariantList each;
+            for (auto d = start; d <= end; d = d.addDays(1)) {
+                const auto heard = music.value(iso(d));
+                auto one = withMusic(dayMap(days.value(iso(d))), heard.first, heard.second);
+                one.insert(QStringLiteral("key"), iso(d));
+                each.append(one);
+            }
+            out.insert(QStringLiteral("days"), each);
+            // As far into the last one as this one is.
+            const auto until = isNow ? std::min(earlier.addDays(start.daysTo(now)), start.addDays(-1)) : start.addDays(-1);
+            out.insert(QStringLiteral("before"), sum(earlier, until));
+        }
+        // What the time went to: every sitting, by the clock where it was
+        // read, and what was finished, which goes back further.
+        const qint64 opens = QDateTime(start, QTime(0, 0)).toSecsSinceEpoch(), closes = QDateTime(end.addDays(1), QTime(0, 0)).toSecsSinceEpoch();
+        QHash<QString, QPair<qint64, qint64>> spent;
+        for (const auto &value : Database::query(QStringLiteral("SELECT series_id AS id, SUM(seconds) AS s, SUM(units) AS u FROM sittings "
+                                                                "WHERE started_at >= ? AND started_at < ? "
+                                                                "AND date(started_at + utc_offset * 60, 'unixepoch') BETWEEN ? AND ? GROUP BY series_id"),
+                                                 {opens - 26 * 3600, closes + 26 * 3600, from, to})) {
+            const auto row = value.toMap();
+            spent.insert(row.value("id").toString(), {row.value("s").toLongLong(), row.value("u").toLongLong()});
+        }
+        for (const auto &value : Database::query(QStringLiteral("SELECT series_id AS id, COUNT(*) AS u FROM progress "
+                                                                "WHERE completed = 1 AND updated_at >= ? AND updated_at < ? GROUP BY series_id"),
+                                                 {opens, closes})) {
+            const auto row = value.toMap();
+            auto &one = spent[row.value("id").toString()];
+            one.second = std::max(one.second, row.value("u").toLongLong());
+        }
+        // The top of each kind, by time and by what was finished (the page
+        // orders them by the one it shows).
+        QStringList ids;
+        for (const auto &media : kMedia) {
+            QStringList of;
+            for (auto it = spent.constBegin(); it != spent.constEnd(); ++it)
+                if (it.key().startsWith(media + QLatin1Char(':')) && (it->first >= 60 || it->second > 0))
+                    of.append(it.key());
+            constexpr int kMost = 18;
+            for (const bool byTime : {true, false}) {
+                std::sort(of.begin(), of.end(), [&](const QString &a, const QString &b) {
+                    const auto x = spent.value(a), y = spent.value(b);
+                    const auto l = byTime ? x : std::pair(x.second, x.first), r = byTime ? y : std::pair(y.second, y.first);
+                    return l != r ? l > r : a < b;
+                });
+                for (const auto &id : of.mid(0, kMost))
+                    if (!ids.contains(id))
+                        ids.append(id);
+            }
+        }
+        QVariantList titles;
+        for (const auto &id : ids) {
+            auto row = Database::one(QStringLiteral("SELECT id, title, cover, media, source_url AS sourceUrl, extra FROM series WHERE id = ?"), {id});
+            if (row.isEmpty())
+                continue;
+            row.insert(QStringLiteral("extra"), QJsonDocument::fromJson(row.value("extra").toByteArray()).toVariant());
+            row.insert(QStringLiteral("seconds"), spent.value(id).first);
+            row.insert(QStringLiteral("units"), spent.value(id).second);
+            titles.append(row);
+        }
+        out.insert(QStringLiteral("titles"), titles);
+        out.insert(QStringLiteral("songs"),
+                   Database::query(QStringLiteral("SELECT song, MAX(title) AS title, MAX(artist) AS artist, MAX(cover) AS cover, SUM(seconds) AS seconds, "
+                                                  "SUM(plays) AS plays FROM music_plays WHERE day BETWEEN ? AND ? "
+                                                  "GROUP BY song HAVING SUM(seconds) >= 30 ORDER BY SUM(seconds) DESC LIMIT 18"),
+                                   {from, to}));
         const auto [current, longest] = streaks(days, now);
-        // The heat map and graphs show the last 53 weeks, from a Monday.
-        const auto first = now.addDays(-(52 * 7) - (now.dayOfWeek() - 1));
-        QVariantMap recent;
-        for (auto it = days.lowerBound(iso(first)); it != days.end(); ++it)
-            recent.insert(it.key(), dayMap(*it));
-        return QVariantMap{{"today", totals(days, iso(now), iso(now))},
-                           {"week", totals(days, iso(now.addDays(1 - now.dayOfWeek())), iso(now))},
-                           {"month", totals(days, iso(QDate(now.year(), now.month(), 1)), iso(now))},
-                           {"all", totals(days, QStringLiteral("0000"), iso(now))},
-                           {"streak", current},
-                           {"longestStreak", longest},
-                           {"since", days.isEmpty() ? QString() : days.firstKey()},
-                           {"first", iso(first)},
-                           {"todayKey", iso(now)},
-                           {"days", recent}};
+        const auto ever = totals(days, QStringLiteral("0000"), iso(now));
+        qint64 heard = 0;
+        for (const auto &one : std::as_const(music))
+            heard += one.first;
+        out.insert(QStringLiteral("ever"), QVariantMap{{"streak", current}, {"longest", longest}, {"since", first},
+                                                       {"seconds", ever.value("mediaSeconds").toLongLong() + heard}, {"units", ever.value("units")}});
+        return out;
     });
 }
 
@@ -684,6 +799,7 @@ Task *Activity::year(int year) {
         QHash<QString, QPair<QString, qint64>> genres; // lower case -> {as written, units}
         QHash<QString, QPair<QString, qint64>> authors;
         QVariantMap first;
+        QVariantList covers;
         qint64 firstAt = std::numeric_limits<qint64>::max();
         const auto weigh = [](QHash<QString, QPair<QString, qint64>> &into, const QString &name, qint64 units) {
             const auto key = name.trimmed().toLower();
@@ -726,6 +842,8 @@ Task *Activity::year(int year) {
             row.insert(QStringLiteral("extra"), QJsonDocument::fromJson(row.value("extra").toByteArray()).toVariant());
             if (series.size() < 6)
                 series.append(row);
+            if (const auto cover = row.value(QStringLiteral("cover")).toString(); !cover.isEmpty() && covers.size() < 18)
+                covers.append(cover);
             if (seriesCount.contains(media)) {
                 seriesCount[media] = seriesCount[media].toInt() + 1;
                 auto list = topByMedia[media].toList();
@@ -772,6 +890,7 @@ Task *Activity::year(int year) {
                            {"bestDay", bestDay},
                            {"bestDaySeconds", std::max<qint64>(0, bestDaySeconds)},
                            {"top", series},
+                           {"covers", covers},
                            {"topByMedia", topByMedia},
                            {"seriesCount", seriesCount},
                            {"series", int(rows.size())},

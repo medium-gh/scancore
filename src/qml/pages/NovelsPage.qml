@@ -3,8 +3,9 @@ import QtQuick.Controls.Basic
 import QtQuick.Dialogs
 import Scancore
 
-// Novel discovery (the chosen catalogue's shelves, and those of any source
-// that has its own) and search, through the catalogue or across novel sources.
+// Novels: the one lying open, the chosen catalogue's lists (or those of the
+// sources themselves), and the search, through the catalogue or across novel
+// sources. The word beside the title says where all of it comes from.
 Item {
     id: page
     property string query: ""
@@ -75,13 +76,13 @@ Item {
     // For the shell letting this tab go (Main.qml).
     readonly property bool inUse: editing || query.length > 0 || mode === "local"
     readonly property Flickable scroller: flick
-    PageArranger { id: topLayout; page: "novels-top"; column: column; editing: page.editing; defaults: ["search", "sources"] }
     PageArranger {
         id: idleLayout
         page: "novels"
         column: idle
         editing: page.editing
-        defaults: ["recent", "continue", "foryou", "saved", "trending", "popular", "top", "newest", "completed", "lightnovels", "updated", "latest"]
+        defaults: ["recent", "continue", "trending", "popular", "top", "newest", "lightnovels", "updated", "completed", "foryou", "saved", "latest"]
+        groups: [["trending", "popular", "top", "newest", "lightnovels", "updated", "completed"]]
     }
     Component.onCompleted: {
         // Before 3.0 one source was picked with novelSource: now Selected.
@@ -169,9 +170,61 @@ Item {
         function onFinished() { page.saved = Router.keepTask(page.saved, page.libraryTask) }
     }
 
+    property alias field: head.field
     function search(text) {
         field.text = text
         run(text)
+    }
+    // Back leaves what was searched for.
+    readonly property bool holdsBack: query.length > 0
+    function searchBack() {
+        if (!holdsBack) return false
+        field.text = ""
+        if (query.length > 0) run("")
+        return true
+    }
+
+    // ------------------------------------------------ where it comes from
+    readonly property string placeName: mode === "catalogue" ? catalogLabel : mode === "local" ? qsTr("This device")
+        : mode === "global" ? qsTr("Every source") : picks.length === 1 ? pickedRows[0].label : qsTr("My sources")
+    function chooseCatalogue(key) {
+        if (catalogueKey !== key) App.setSetting("catalogNovel", key)
+        choose("catalogue")
+    }
+    function places() {
+        const catalogue = (key, label) => ({ text: label, icon: "library", checked: mode === "catalogue" && catalogueKey === key, run: () => chooseCatalogue(key) })
+        return [catalogue("anilist", "AniList"), catalogue("novelupdates", "Novel Updates")].concat(Trackers.malAvailable ? [catalogue("mal", "MyAnimeList")] : []).concat([
+            { text: "WTR-LAB", icon: "book-text", run: () => Router.openSource("wtr-lab") },
+            null,
+            { text: qsTr("Every source"), icon: "globe", checked: mode === "global", run: () => choose("global") },
+            // Chosen again: which ones they are.
+            { text: qsTr("My sources"), icon: "list-checks", detail: picks.length ? String(picks.length) : "", checked: mode === "picked",
+              run: () => mode === "picked" ? pickSheet.start(pickable, picks) : choose("picked") },
+            { text: qsTr("This device"), icon: "folder-open", checked: mode === "local", run: () => choose("local") },
+            null,
+            { text: qsTr("Open a book file"), icon: "file-text", run: () => bookFile.open() },
+            { text: qsTr("Extensions"), icon: "puzzle", detail: Extensions.updateCount > 1 ? qsTr("%1 updates").arg(Extensions.updateCount)
+                : Extensions.updateCount === 1 ? qsTr("1 update") : "", run: () => Router.openExtensions() }
+        ])
+    }
+    readonly property bool wtrPlace: !!App.settings.wtrBookmark && /^https:\/\/(www\.)?wtr-lab\.com\//i.test(App.settings.wtrBookmark)
+    function more() {
+        return [{ text: editing ? qsTr("Done editing") : qsTr("Edit page"), icon: "sliders-horizontal", run: () => { editing = !editing } }]
+            .concat(pins.rows((list) => head.openMore(list)))
+            .concat([null, { text: qsTr("Search WTR-LAB"), icon: "search", run: () => Router.openWtr("https://wtr-lab.com/en/novel-list#search") }])
+            .concat(wtrPlace ? [{ text: qsTr("Resume WTR-LAB"), icon: "bookmark", run: () => Router.openWtr(App.settings.wtrBookmark) }] : [])
+    }
+    SavedQueries {
+        id: pins
+        storeKey: "pinnedNovelQueries"
+        query: page.field.text
+        scopeKey: !page.source ? "" : JSON.stringify([page.mode, page.source, App.settings.catalogNovel])
+        scopeLabel: page.mode === "catalogue" ? page.catalogLabel : page.mode === "picked"
+            ? page.pickedRows.map(r => r.label || r.key).join(", ") : page.mode
+        onChosen: item => {
+            page.field.text = item.query
+            page.run(item.query, true)
+        }
     }
 
     Component.onDestruction: if (searchTask?.loading) searchTask.cancel()
@@ -209,133 +262,42 @@ Item {
         Column {
             id: column
             width: parent.width
-            spacing: Math.round(Theme.sectionGap * 0.72)
+            topPadding: Theme.compact ? 8 : 20
 
-            PageHeader {
+            TabHead {
+                id: head
                 title: qsTr("Novels")
+                place: page.placeName
+                placesFor: page.places
+                placeDot: Extensions.updateCount > 0
                 note: page.browsingLocal && page.found && page.found.books.length > 0 ? page.found.books.length : ""
-                // Beside the title on phones too, with Extensions as an icon
-                // there: a row of their own under it took too much room.
-                keepBeside: true
-                IconButton {
-                    iconName: "layout-dashboard"
-                    tip: qsTr("Edit page")
-                    active: page.editing
-                    onClicked: page.editing = !page.editing
-                }
-                IconButton {
-                    visible: !!App.settings.wtrBookmark && /^https:\/\/(www\.)?wtr-lab\.com\//i.test(App.settings.wtrBookmark)
-                    iconName: "bookmark"
-                    tip: qsTr("Resume WTR-LAB")
-                    onClicked: Router.openWtr(App.settings.wtrBookmark)
-                }
-                // A book of your own (issue #16): an EPUB, FB2 or MOBI
-                // opens in the novel reader, a PDF as pages.
-                IconButton {
-                    visible: !Theme.compact
-                    iconName: "folder-open"
-                    tip: qsTr("Open a book file, including EPUB exports from WebToEpub")
-                    onClicked: bookFile.open()
-                }
-                // Plugins, beside comics' extensions.
-                IconButton {
-                    visible: Theme.compact
-                    iconName: "puzzle"
-                    tip: qsTr("Extensions")
-                    onClicked: Router.openExtensions()
-                }
-                IconButton {
-                    id: moreButton
-                    visible: Theme.compact
-                    iconName: "ellipsis"
-                    tip: qsTr("More")
-                    onClicked: moreMenu.openAt(moreButton, moreButton.width - moreMenu.implicitWidth, moreButton.height + 6, [
-                        { text: qsTr("Browse WTR-LAB"), icon: "book-text", run: () => Router.openSource("wtr-lab") },
-                        { text: qsTr("Search WTR-LAB"), icon: "search", run: () => Router.openWtr("https://wtr-lab.com/en/novel-list#search") },
-                        null,
-                        { text: qsTr("Open a book file"), icon: "folder-open", run: () => bookFile.open() }
-                    ])
-                }
-                ScButton {
-                    visible: !Theme.compact
-                    text: qsTr("Extensions")
-                    iconName: "puzzle"
-                    onClicked: Router.openExtensions()
+                moreFor: page.more
+                searches: true
+                searchOpen: page.query.length > 0
+                recentKey: "recentNovelSearches"
+                hint: page.mode === "catalogue" ? qsTr("Search %1, or paste a link").arg(page.catalogLabel)
+                    : page.mode === "local" ? qsTr("Search this device")
+                    : page.mode === "picked" ? qsTr("Search your selected sources") : qsTr("Search every source")
+                onSubmitted: (text) => page.run(text)
+                onCleared: if (page.query.length > 0) page.run("")
+            }
+            // The sources picked, each a way to its own page.
+            Item {
+                width: parent.width
+                height: visible ? 12 + scope.height : 0
+                visible: page.mode === "picked"
+                SearchScope {
+                    id: scope
+                    y: 12
+                    choice: false
+                    mode: page.mode
+                    picked: page.pickedRows
+                    providers: page.providerMap
+                    onEditPicks: pickSheet.start(page.pickable, page.picks)
+                    onOpenSource: (key) => page.openSource(key)
                 }
             }
-
-            ActionMenu { id: moreMenu }
-
-            PageSection {
-                arranger: topLayout
-                key: "search"
-                label: qsTr("Search bar")
-                Row {
-                    x: Theme.gutter
-                    width: Math.min(parent.width - 2 * Theme.gutter, 760)
-                    spacing: 8
-                    SearchField {
-                    id: field
-                    width: parent.width - (pins.visible ? pins.width + parent.spacing : 0)
-                    large: true
-                    placeholderText: page.mode === "catalogue" ? qsTr("Search %1, or paste a book link").arg(page.catalogLabel)
-                        : page.mode === "local" ? qsTr("Search this device")
-                        : page.mode === "picked" ? qsTr("Search your selected sources") : qsTr("Search every source")
-                    onSubmitted: (text) => page.run(text)
-                    onTextChanged: if (text.length === 0 && page.query.length > 0) page.run("")
-                    }
-                    SavedQueries {
-                        id: pins
-                        anchors.verticalCenter: parent.verticalCenter
-                        storeKey: "pinnedNovelQueries"
-                        query: field.text
-                        scopeKey: !page.source ? "" : JSON.stringify([page.mode, page.source, App.settings.catalogNovel])
-                        scopeLabel: page.mode === "catalogue" ? page.catalogLabel : page.mode === "picked"
-                            ? page.pickedRows.map(r => r.label || r.key).join(", ") : page.mode
-                        onChosen: item => {
-                            field.text = item.query
-                            page.run(item.query, true)
-                        }
-                    }
-                }
-            }
-            PageSection {
-                arranger: topLayout
-                key: "sources"
-                label: qsTr("Where to search")
-                Column {
-                    width: parent.width
-                    spacing: 12
-                    Flow {
-                        visible: !Theme.compact
-                        x: Theme.gutter
-                        width: parent.width - 2 * Theme.gutter
-                        spacing: 8
-                        ScButton {
-                            compact: true
-                            text: qsTr("Browse WTR-LAB")
-                            iconName: "book-text"
-                            onClicked: Router.openSource("wtr-lab")
-                        }
-                        ScButton {
-                            compact: true
-                            text: qsTr("Search WTR-LAB")
-                            iconName: "search"
-                            onClicked: Router.openWtr("https://wtr-lab.com/en/novel-list#search")
-                        }
-                    }
-                    SearchScope {
-                        catalogLabel: page.catalogueOn ? page.catalogLabel : ""
-                        mode: page.mode
-                        offersLocal: true
-                        picked: page.pickedRows
-                        providers: page.providerMap
-                        onChose: (m) => page.choose(m)
-                        onEditPicks: pickSheet.start(page.pickable, page.picks)
-                        onOpenSource: (key) => page.openSource(key)
-                    }
-                }
-            }
+            Item { width: 1; height: page.searching ? 16 : Theme.compact ? 12 : 18 }
 
             Column {
                 visible: page.searching
@@ -408,6 +370,8 @@ Item {
                 }
                 StateView {
                     width: parent.width
+                    within: page.found && page.found.books.length > 0 ? null : flick
+                    end: 60
                     task: page.searchTask
                     empty: !page.wtrLink && page.searchTask && page.searchTask.ok && !!page.found && page.found.books.length === 0
                     emptyTitle: page.browsingLocal ? qsTr("No books on this device yet") : qsTr("No novels found")
@@ -425,7 +389,7 @@ Item {
                 id: idle
                 visible: !page.searching
                 width: parent.width
-                spacing: Theme.sectionGap
+                spacing: 0
 
                 PageSection {
                     arranger: idleLayout
@@ -443,11 +407,21 @@ Item {
                     key: "continue"
                     label: qsTr("Continue reading")
                     Shelf {
+                        id: going
                         title: qsTr("Continue reading")
                         items: page.history
-                        subtitleFor: (it) => Router.unitDetail(it)
-                        progressFor: (it) => it.completed ? 1 : (it.percent || 0)
+                        subtitleFor: (it) => special ? Router.handLine(it) : Router.unitDetail(it)
+                        progressFor: (it) => special ? Router.handShare(it) : it.completed ? 1 : (it.percent || 0)
                         onOpened: (it, cover) => Router.resume(it)
+                        form: "tiles"
+                        formWord: qsTr("Tiles")
+                        formBare: true
+                        formed: BookBoard {
+                            items: going.shownItems
+                            lineFor: going.subtitleFor
+                            shareFor: going.progressFor
+                            onOpened: (it, cover) => going.opened(it, cover)
+                        }
                     }
                 }
                 PageSection {
@@ -455,10 +429,8 @@ Item {
                     key: "foryou"
                     label: qsTr("For you")
                     shown: page.useCatalog && page.forYou.length > 0
-                    Shelf {
-                        title: qsTr("For you")
-                        items: page.forYou
-                        subtitleFor: (it) => it.because ? qsTr("Like %1").arg(it.because) : ""
+                    ForYouShelf {
+                        picks: page.forYou
                         onOpened: (it, cover) => readFrom.get().start(it)
                     }
                 }
@@ -467,7 +439,9 @@ Item {
                     key: "saved"
                     label: qsTr("Saved novels")
                     Shelf {
-                        title: qsTr("Saved novels")
+                        title: qsTr("Saved")
+                        actionText: qsTr("Library")
+                        onAction: Router.openLibrary("novel")
                         items: page.saved
                         badgeFor: (it) => it.newUnits > 0 ? "+" + it.newUnits : ""
                         subtitleFor: (it) => it.author || ""
@@ -483,27 +457,37 @@ Item {
                         arranger: idleLayout
                         key: modelData.key
                         label: Router.shelfTitle(modelData.key)
+                        word: Router.shelfWord(modelData.key)
                         Shelf {
                             width: parent.width
                             title: Router.shelfTitle(feed.modelData.key)
-                            subtitle: page.catalogLabel
+                            told: true
                             items: feed.modelData.items
-                            subtitleFor: (it) => [it.type, it.status].filter(s => s).join(" · ")
+                            subtitleFor: (it) => chart ? Router.authorLine(it) : [it.type, it.status].filter(s => s).join(" · ")
                             badgeFor: (it) => it.rating ? "★ " + it.rating : ""
                             onOpened: (it, cover) => readFrom.get().start(it)
                             // The whole list, page after page.
                             actionText: feed.modelData.more ? qsTr("See all") : ""
-                            moreTile: feed.modelData.more === true
+                            moreTile: feed.modelData.more === true && !run
                             onAction: Router.openCatalogList("novel", feed.modelData.key, feed.modelData.periods)
                         }
                     }
                 }
-                Shelf {
-                    visible: page.useCatalog && !page.feeds.shelves.length
-                    title: qsTr("Trending this week")
-                    loading: page.feedsTask ? page.feedsTask.loading : false
-                    error: !loading && page.feedsTask ? page.feedsTask.error || qsTr("No titles returned by %1.").arg(page.catalogLabel) : ""
-                    onRetry: page.retryFeeds++
+                // While the catalogue loads (or fails), one shelf shows that.
+                Item {
+                    width: parent.width
+                    height: visible ? Theme.sectionGap + waiting.height : 0
+                    visible: page.useCatalog && !page.feeds.shelves.length && !page.editing
+                    Shelf {
+                        id: waiting
+                        y: Theme.sectionGap
+                        title: Router.shelfWord("trending")
+                        look: PageLayout.look("novels", "trending")
+                        told: true
+                        loading: page.feedsTask ? page.feedsTask.loading : false
+                        error: !loading && page.feedsTask ? page.feedsTask.error || qsTr("No titles returned by %1.").arg(page.catalogLabel) : ""
+                        onRetry: page.retryFeeds++
+                    }
                 }
                 ScButton {
                     objectName: "switchNovelCatalogue"
@@ -522,6 +506,7 @@ Item {
                         active: page.sourceMode && !page.searching
                     }
                 }
+                EditPill { visible: Theme.compact && !page.editing; onClicked: page.editing = true }
             }
         }
     }
@@ -529,7 +514,7 @@ Item {
     BackToTop { flick: flick }
     EditPageBar {
         editing: page.editing
-        arrangers: [topLayout, idleLayout]
+        arrangers: [idleLayout]
         onDone: page.editing = false
     }
 

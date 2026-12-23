@@ -5,7 +5,6 @@ import Scancore
 SettingsPane {
     id: pane
     title: qsTr("Sources")
-    subtitle: qsTr("The sites SCANCORE reads from")
     iconName: "globe"
 
     // Every source's key, for the sources gone from under saved series.
@@ -158,7 +157,6 @@ SettingsPane {
         SettingRow {
             iconName: "gauge"
             title: qsTr("Diagnostics")
-            description: qsTr("Test the runtime and sources")
             ScButton { text: qsTr("Open"); variant: "ghost"; onClicked: Router.openExtensionsDiagnostics() }
         }
         // For bug reports: what extensions reported (computers).
@@ -166,7 +164,6 @@ SettingsPane {
             visible: !App.mobile && pane.hostLog !== ""
             iconName: "file-text"
             title: qsTr("Extension log")
-            description: qsTr("For bug reports")
             ScButton { text: qsTr("Open"); variant: "ghost"; onClicked: App.openUrl(pane.hostLog) }
         }
         SettingRow {

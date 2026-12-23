@@ -3,6 +3,7 @@
 #include "App.h"
 #include "CrashLog.h"
 #include "Platform.h"
+#include "SoundFocus.h"
 
 #include "core/Http.h"
 #include "core/StreamRelay.h"
@@ -119,6 +120,7 @@ enum Property : quint64 {
     Hwdec,
     ChapterList,
     Aspect,
+    Turn,
     FrameRate,
 };
 
@@ -505,6 +507,8 @@ MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_co
     option("input-vo-keyboard", "no");
     option("terminal", "no");
     option("keep-open", "yes");
+    // Its end does not pause it: going back from there plays on.
+    option("keep-open-pause", "no");
     option("audio-client-name", "SCANCORE");
     // A demuxer cache that holds HLS streams through slow patches; less on
     // phones.
@@ -550,15 +554,25 @@ MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_co
     mpv_observe_property(mpv, Hwdec, "hwdec-current", MPV_FORMAT_STRING);
     mpv_observe_property(mpv, ChapterList, "chapter-list", MPV_FORMAT_NODE);
     mpv_observe_property(mpv, Aspect, "video-params/aspect", MPV_FORMAT_DOUBLE);
+    mpv_observe_property(mpv, Turn, "video-params/rotate", MPV_FORMAT_INT64);
     if (m_tv)
         mpv_observe_property(mpv, FrameRate, "container-fps", MPV_FORMAT_DOUBLE);
     mpv_set_wakeup_callback(
         mpv, [](void *core) { static_cast<MpvCore *>(core)->post(&MpvPlayer::drainEvents); }, m_core.get());
+    for (const auto signal : {&MpvPlayer::pausedChanged, &MpvPlayer::loadedChanged, &MpvPlayer::endedChanged,
+                              &MpvPlayer::mutedChanged, &MpvPlayer::volumeChanged})
+        connect(this, signal, this, &MpvPlayer::tellFocus);
 #endif
+}
+
+void MpvPlayer::tellFocus() {
+    SoundFocus::instance()->set(this, SoundFocus::Video, m_loaded && !m_paused && !m_ended && !m_muted && m_volume > 0,
+                                [this] { setPaused(true); }, [this] { setPaused(false); });
 }
 
 MpvPlayer::~MpvPlayer() {
     markTvStartup(false);
+    SoundFocus::instance()->gone(this);
 #ifdef Q_OS_ANDROID
     if (m_matchedScreen)
         platform::matchVideo(0);
@@ -773,7 +787,7 @@ void MpvPlayer::load() {
     if (m_audioOff)
         setString(mpv, "aid", QStringLiteral("no"));
     setString(mpv, "alang", m_manualAudioLanguage.isEmpty() ? m_audioLanguages : m_manualAudioLanguage);
-    // The last video's end paused mpv (keep-open); the next one plays.
+    // The last video may have been left paused; the next one plays.
     setString(mpv, "pause", QStringLiteral("no"));
     m_buffering = true;
     emit bufferingChanged();
@@ -960,6 +974,10 @@ void MpvPlayer::drainEvents() {
                     m_ended = true;
                     emit endedChanged();
                     emit finished();
+                } else if (m_ended && !flag()) {
+                    // Gone back from its end.
+                    m_ended = false;
+                    emit endedChanged();
                 }
                 break;
             case Volume:
@@ -1014,10 +1032,13 @@ void MpvPlayer::drainEvents() {
             }
             case Aspect:
                 // (Gone between two videos: the last one's until the next.)
-                if (has && number() > 0 && !qFuzzyCompare(number(), m_aspect)) {
-                    m_aspect = number();
-                    emit aspectChanged();
-                }
+                if (has && number() > 0)
+                    setShape(number(), m_onSide);
+                break;
+            // Turned by the file itself (a phone's own video) or the viewer.
+            case Turn:
+                if (has)
+                    setShape(m_uprightAspect, p->format == MPV_FORMAT_INT64 && *static_cast<qint64 *>(p->data) % 180 != 0);
                 break;
             case FrameRate:
                 if (has)
@@ -1430,6 +1451,12 @@ void MpvPlayer::setLook(const QVariantMap &look) {
     setString(mpv, "keepaspect", fit == QLatin1String("stretch") ? QStringLiteral("no") : QStringLiteral("yes"));
     setString(mpv, "panscan", fit == QLatin1String("crop") ? QStringLiteral("1.0") : QStringLiteral("0.0"));
     setString(mpv, "video-unscaled", fit == QLatin1String("original") ? QStringLiteral("yes") : QStringLiteral("no"));
+    // Turned clockwise, on top of what the file says.
+    const int turn = ((look.value(QStringLiteral("turn")).toInt() / 90) % 4 + 4) % 4 * 90;
+    if (turn != m_turn) {
+        m_turn = turn;
+        setString(mpv, "video-rotate", QString::number(turn));
+    }
     // Only when it changes: the sound stops for a moment as filters go in.
     const bool even = look.value(QStringLiteral("evenVolume")).toBool();
     if (even != m_evenVolume) {
@@ -1444,6 +1471,16 @@ void MpvPlayer::setLook(const QVariantMap &look) {
     }
     applySharpen();
 #endif
+}
+
+void MpvPlayer::setShape(double upright, bool onSide) {
+    m_uprightAspect = upright;
+    m_onSide = onSide;
+    const auto shown = upright > 0 && onSide ? 1 / upright : upright;
+    if (qFuzzyCompare(1 + shown, 1 + m_aspect))
+        return;
+    m_aspect = shown;
+    emit aspectChanged();
 }
 
 void MpvPlayer::applySharpen() {
@@ -1478,7 +1515,15 @@ void MpvPlayer::seekBy(double seconds) {
 #endif
 }
 
-void MpvPlayer::togglePause() { setPaused(!m_paused); }
+void MpvPlayer::togglePause() {
+    // Over: again from the start.
+    if (m_ended) {
+        seek(0);
+        setPaused(false);
+        return;
+    }
+    setPaused(!m_paused);
+}
 
 void MpvPlayer::setZoom(double scale, double panX, double panY) {
 #ifdef SCANCORE_HAVE_MPV

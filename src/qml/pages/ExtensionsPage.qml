@@ -415,7 +415,7 @@ Item {
                     Chip {
                         required property string modelData
                         text: modelData === "novel" ? qsTr("Novels") : modelData === "anime" ? qsTranslate("ShowsPage", "Shows") : modelData === "music" ? qsTr("Music") : qsTr("Comics")
-                        iconName: modelData === "novel" ? "book-text" : modelData === "anime" ? "tv" : modelData === "music" ? "volume-2" : "book-open"
+                        iconName: modelData === "novel" ? "book-text" : modelData === "anime" ? "tv" : modelData === "music" ? "music" : "book-open"
                         selected: page.installedMedia === modelData
                         onClicked: page.installedMedia = selected ? "" : modelData
                     }
@@ -556,33 +556,41 @@ Item {
             }
 
             // Nothing added yet: a place to paste a link, and nothing else.
-            Column {
+            PageMiddle {
+                id: bare
                 visible: page.repositories.length === 0 && page.installedCount === 0
                 x: Theme.gutter
                 width: list.width - 2 * Theme.gutter
-                spacing: 14
-                topPadding: 24
-                Loader { anchors.horizontalCenter: parent.horizontalCenter; active: parent.visible; visible: active; sourceComponent: BlankCover {} }
-                Text {
+                within: list
+                least: bareRows.height + 48
+                Column {
+                    id: bareRows
+                    anchors.centerIn: parent
+                    anchors.verticalCenterOffset: bare.lean
                     width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("No repositories yet")
-                    color: Theme.text
-                    font.family: Theme.fontDisplay
-                    font.pixelSize: Theme.textLg
-                    font.weight: Font.DemiBold
-                }
-                Row {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: 8
-                    InlineField {
-                        id: pasteField
-                        width: Math.min(340, list.width - 2 * Theme.gutter - addButton.width - 8)
-                        placeholderText: qsTr("Repository link")
-                        inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase
-                        onAccepted: Router.addRepository(text)
+                    spacing: 14
+                    Loader { anchors.horizontalCenter: parent.horizontalCenter; active: bare.visible; visible: active; sourceComponent: BlankCover {} }
+                    Text {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        text: qsTr("No repositories yet")
+                        color: Theme.text
+                        font.family: Theme.fontDisplay
+                        font.pixelSize: Theme.textLg
+                        font.weight: Font.DemiBold
                     }
-                    ScButton { id: addButton; text: qsTr("Add"); variant: "primary"; onClicked: Router.addRepository(pasteField.text) }
+                    Row {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        spacing: 8
+                        InlineField {
+                            id: pasteField
+                            width: Math.min(340, list.width - 2 * Theme.gutter - addButton.width - 8)
+                            placeholderText: qsTr("Repository link")
+                            inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase
+                            onAccepted: Router.addRepository(text)
+                        }
+                        ScButton { id: addButton; text: qsTr("Add"); variant: "primary"; onClicked: Router.addRepository(pasteField.text) }
+                    }
                 }
             }
 
@@ -978,7 +986,7 @@ Item {
                 height: 40
                 radius: 10
                 color: Theme.alpha(row.repo.error ? Theme.danger : Theme.accent, 0.12)
-                Icon { anchors.centerIn: parent; name: row.repo.media === "anime" ? "tv" : row.repo.media === "novel" ? "book-text" : row.repo.media === "music" ? "volume-2" : "book-open"; size: 18; color: row.repo.error ? Theme.danger : Theme.accent }
+                Icon { anchors.centerIn: parent; name: row.repo.media === "anime" ? "tv" : row.repo.media === "novel" ? "book-text" : row.repo.media === "music" ? "music" : "book-open"; size: 18; color: row.repo.error ? Theme.danger : Theme.accent }
             }
             Column {
                 anchors.left: badge.right

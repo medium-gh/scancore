@@ -5,7 +5,6 @@ import Scancore
 SettingsPane {
     id: pane
     title: qsTr("Reading")
-    subtitle: qsTr("Comic and novel readers")
     iconName: "book-open"
 
     readonly property int modeWidth: Theme.compact ? Math.floor((width - 48) / 3) : 168
@@ -135,7 +134,7 @@ SettingsPane {
         }
         SettingRow {
             title: qsTr("Page direction")
-            description: qsTr("For the Pages layout.")
+            description: qsTr("Pages layout")
             Segmented {
                 options: [{ value: "ltr", label: qsTr("Left to right") }, { value: "rtl", label: qsTr("Right to left") }]
                 value: App.settings.readerDirection || "ltr"
@@ -213,7 +212,6 @@ SettingsPane {
         }
         SettingRow {
             title: qsTr("Fit strip to window")
-            description: qsTr("Keep the comic at a percentage of the available width.")
             Toggle {
                 checked: App.settings.readerWidthPercent > 0
                 onToggled: App.setSetting("readerWidthPercent", checked ? 100 : 0)
@@ -221,7 +219,6 @@ SettingsPane {
         }
         SettingRow {
             title: qsTr("Strip width")
-            description: qsTr("How wide the vertical strip is on large screens.")
             Row {
                 spacing: 12
                 ScSlider {
@@ -358,7 +355,6 @@ SettingsPane {
         SettingRow {
             visible: pane.barOn
             title: qsTr("Strength")
-            description: qsTr("Lower lets the page show through.")
             Row {
                 spacing: 12
                 ScSlider {
@@ -375,7 +371,6 @@ SettingsPane {
         SettingRow {
             visible: pane.barOn
             title: qsTr("Colours")
-            description: qsTr("Pages not read yet, pages read, and the page you are on.")
             Row {
                 spacing: 10
                 Repeater {
@@ -548,12 +543,10 @@ SettingsPane {
         }
         SettingRow {
             title: qsTr("Justify text")
-            description: qsTr("Even right edges, like a printed book.")
             Toggle { checked: App.settings.novelJustify === true; onToggled: App.setSetting("novelJustify", checked) }
         }
         SettingRow {
             title: qsTr("Run on into the next chapter")
-            description: qsTr("Keep scrolling to go on reading, no button to press.")
             Toggle { checked: App.settings.novelContinuous !== false; onToggled: App.setSetting("novelContinuous", checked) }
         }
         SettingRow {
@@ -574,7 +567,6 @@ SettingsPane {
         }
         SettingRow {
             title: qsTr("Side margins")
-            description: qsTr("Space beside the text on narrow screens.")
             Row {
                 spacing: 12
                 ScSlider { width: pane.sliderWidth; from: 8; to: 120; stepSize: 2; value: App.settings.novelMargin === undefined ? 32 : App.settings.novelMargin; onMoved: App.setSetting("novelMargin", value) }
@@ -587,7 +579,6 @@ SettingsPane {
         }
         SettingRow {
             title: qsTr("Dim the page")
-            description: qsTr("Darker than the screen goes, for reading in the dark.")
             Row {
                 spacing: 12
                 ScSlider { width: pane.sliderWidth; from: 0; to: 0.8; stepSize: 0.05; value: Number(App.settings.novelDim) || 0; onMoved: App.setSetting("novelDim", Math.round(value * 100) / 100) }
@@ -639,7 +630,6 @@ SettingsPane {
         SettingRow {
             iconName: "scroll-text"
             title: qsTr("Read the page's text with")
-            description: qsTr("Finds the text in a comic's pages.")
             Select {
                 model: Translator.readers()
                 value: App.settings.translateReader || "auto"
@@ -658,7 +648,7 @@ SettingsPane {
         SettingRow {
             iconName: "lock"
             title: qsTr("DeepL key")
-            description: qsTr("From your DeepL account (free keys end in :fx).")
+            description: qsTr("Free keys end in :fx")
             InlineField {
                 width: 220
                 echoMode: TextInput.PasswordEchoOnEdit
@@ -716,7 +706,6 @@ SettingsPane {
         SettingRow {
             iconName: "trash"
             title: qsTr("Forget translations")
-            description: qsTr("Pages and chapters are translated again the next time.")
             ScButton {
                 text: qsTr("Forget")
                 variant: "ghost"
@@ -823,7 +812,6 @@ SettingsPane {
             id: perLanguage
             visible: Speech.available && languages.length > 1
             title: qsTr("Voice for a language")
-            description: qsTr("Books in this language are read with this voice.")
             readonly property var languages: {
                 const seen = {}
                 const out = []

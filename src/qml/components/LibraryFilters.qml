@@ -1,8 +1,8 @@
 import QtQuick
 import Scancore
 
-// How the Library shows its list: order and layout where the page's header
-// has no room for them, and its filters. Everything applies at once; the
+// How the Library shows its list: its order, its layout where the page's
+// header has no button for that, and its filters. Everything applies at once; the
 // page behind follows.
 SheetDialog {
     id: sheet
@@ -10,7 +10,7 @@ SheetDialog {
     readonly property var rules: library.filters
     readonly property var choices: library.sifted && library.sifted.media === library.media ? library.sifted : ({ statuses: [], genres: [], sources: [] })
 
-    heading: library.tight ? qsTr("Sort and filter") : qsTr("Filters")
+    heading: qsTr("Sort and filter")
 
     component Name: Text {
         color: Theme.textMuted
@@ -67,7 +67,6 @@ SheetDialog {
     }
 
     Group {
-        visible: sheet.library.tight
         name: qsTr("Sort")
         Repeater {
             model: sheet.library.sortOptions

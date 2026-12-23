@@ -9,7 +9,6 @@ import Scancore
 SettingsPane {
     id: pane
     title: qsTr("Sync")
-    subtitle: qsTr("Your library, progress and activity on every device")
     iconName: "cloud"
 
     readonly property string active: Sync.kind !== "" ? Sync.kind : Account.customSite ? "server" : "scancore"
@@ -155,6 +154,37 @@ SettingsPane {
             }
         }
     }
+
+    // What the account keeps of its devices, where the site tells.
+    property var storage: null
+    readonly property string storageOf: Account.signedIn && !Account.localOnly && Sync.kind === "" ? pane.host + pane.name : ""
+    onStorageOfChanged: askStorage()
+    Component.onCompleted: askStorage()
+    function askStorage() {
+        const of = storageOf
+        storage = null
+        if (of) Account.request("GET", "/api/billing/status").finished.connect(r => { if (pane.storageOf === of) pane.storage = r.sync || null })
+    }
+    Loader {
+        width: parent.width
+        active: pane.storage !== null && pane.view === (Account.customSite ? "server" : "scancore")
+        visible: active
+        sourceComponent: SettingsGroup {
+            Item {
+                width: parent.width
+                height: meter.height + 34
+                StorageMeter { id: meter; x: 16; y: 17; width: parent.width - 32; used: pane.storage?.usedBytes ?? 0; total: pane.storage?.quotaBytes ?? 1 }
+            }
+            SettingRow {
+                visible: (pane.storage?.usedBytes ?? 0) > 0
+                title: qsTr("Download data")
+                iconName: "download"
+                clickable: !saver.saving
+                onClicked: saver.open()
+            }
+        }
+    }
+    SyncedDownload { id: saver }
 
     // Your own website: its address first.
     Rectangle {

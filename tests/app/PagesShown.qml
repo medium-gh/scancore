@@ -19,7 +19,7 @@ Item {
         ["pages/ExtensionsDiagnostics.qml", {}],
         ["pages/Upcoming.qml", {}],
         ["pages/LibraryCare.qml", {}],
-        ["pages/AnimeSchedule.qml", {}],
+        ["pages/Upcoming.qml", { everything: true }],
         ["pages/AnimeBrowse.qml", { initialFilters: {} }],
         ["pages/FriendsPage.qml", {}],
         ["pages/YearReview.qml", {}],

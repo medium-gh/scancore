@@ -10,6 +10,7 @@
 #include "core/Epub.h"
 #include "core/ImageCache.h"
 #include "core/Http.h"
+#include "core/Text.h"
 #include "core/VideoSave.h"
 #include "extensions/Host.h"
 #include "sources/comics/Registry.h"
@@ -193,7 +194,7 @@ void reserveSpace(int id, const QString &folder, qint64 have, qint64 estimate, b
         for (auto it = spaceClaims.cbegin(); it != spaceClaims.cend(); ++it)
             if (it.key() != id && it->volume == disk.rootPath()) available -= it->remaining;
         if (available < required)
-            throw Error(QObject::tr("Not enough space on %1. Need %2 free.").arg(disk.rootPath(), QLocale().formattedDataSize(required)), 507);
+            throw Error(QObject::tr("Not enough space on %1. Need %2 free.").arg(disk.rootPath(), sizeText(required)), 507);
     }
     spaceClaims.insert(id, {disk.rootPath(), required, estimate});
 }
@@ -489,6 +490,16 @@ void Downloads::keep(const QVariantMap &series, int count, const QVariantMap &fr
         return;
     }
     QVariantMap now{{"count", count}, {"from", from}};
+    // Fillers are not among them when they are skipped, or left out of the
+    // show's list.
+    if (Database::pref(QStringLiteral("setting.skipFiller")).toBool() || Library::instance()->seriesSettings(id).value(QStringLiteral("noFiller")).toBool()) {
+        QStringList fillers;
+        for (const auto &value : episodes)
+            if (const auto episode = value.toMap(); episode.value(QStringLiteral("filler")).toBool())
+                fillers.append(episode.value(QStringLiteral("key")).toString());
+        if (!fillers.isEmpty())
+            now.insert(QStringLiteral("fillers"), fillers);
+    }
     // Deleted by hand: not fetched again, unless how many changed.
     if (before.value(QStringLiteral("count")).toInt() == count && before.contains(QStringLiteral("skip")))
         now.insert(QStringLiteral("skip"), before.value(QStringLiteral("skip")));
@@ -565,7 +576,7 @@ QList<int> Downloads::tendNow(const QString &seriesId, const QString &open) {
             seen.insert(row.toMap().value(QStringLiteral("unit_key")).toString());
         for (const auto &row : Database::query(QStringLiteral("SELECT unit_key FROM downloads WHERE series_id = ?"), {it.key()}))
             have.insert(row.toMap().value(QStringLiteral("unit_key")).toString());
-        const auto skip = keep.value(QStringLiteral("skip")).toStringList();
+        const auto skip = keep.value(QStringLiteral("skip")).toStringList(), fillers = keep.value(QStringLiteral("fillers")).toStringList();
         // From the one being watched, or after the last one finished.
         const auto last = Library::instance()->lastProgress(it.key());
         qsizetype at = 0;
@@ -576,7 +587,7 @@ QList<int> Downloads::tendNow(const QString &seriesId, const QString &open) {
         for (int n = 0; at < units.size() && n < keep.value(QStringLiteral("count")).toInt(); ++at) {
             auto unit = units.at(at).toMap();
             const auto key = unit.value(QStringLiteral("key")).toString();
-            if (seen.contains(key) || unit.value(QStringLiteral("removed")).toBool())
+            if (seen.contains(key) || fillers.contains(key) || unit.value(QStringLiteral("removed")).toBool())
                 continue;
             ++n;
             if (have.contains(key) || skip.contains(key))
@@ -1025,7 +1036,7 @@ Task *Downloads::items() {
             auto row = value.toMap();
             const auto claim = spaceClaims.constFind(row.value("id").toInt());
             if (claim != spaceClaims.cend() && claim->estimate > 0)
-                row.insert("estimatedSize", QLocale().formattedDataSize(claim->estimate));
+                row.insert("estimatedSize", sizeText(claim->estimate));
             row.insert(QStringLiteral("extra"), QJsonDocument::fromJson(row.value(QStringLiteral("extra")).toByteArray()).toVariant());
             value = row;
         }
@@ -1167,7 +1178,50 @@ Task *Downloads::sizeOnDisk() const {
             it.next();
             total += it.fileInfo().size();
         }
-        return QLocale().formattedDataSize(total);
+        return sizeText(total);
+    });
+}
+
+Task *Downloads::space() const {
+    return Task::run([dir = root(), profile = hashed(profiles::active())]() -> QVariant {
+        QHash<QString, QPair<QString, QString>> known;
+        for (const auto &value : Database::query(QStringLiteral(
+                 "SELECT DISTINCT d.series_id AS id, s.media FROM downloads d LEFT JOIN series s ON s.id = d.series_id"))) {
+            const auto row = value.toMap();
+            const auto id = row.value(QStringLiteral("id")).toString();
+            known.insert(hashed(id), {id, row.value(QStringLiteral("media")).toString()});
+        }
+        qint64 total = 0;
+        QHash<QString, qint64> kinds, series;
+        const auto skip = dir.size() + 1;
+        QDirIterator it(dir, QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            it.next();
+            const auto bytes = it.fileInfo().size();
+            total += bytes;
+            // <series>/<unit>/…, or profiles/<profile>/<series>/<unit>/…
+            const auto path = it.filePath();
+            const auto parts = QStringView(path).mid(skip).split(QLatin1Char('/'));
+            const auto name = parts.value(0) != QLatin1String("profiles") ? parts.value(0).toString()
+                : parts.value(1) == profile ? parts.value(2).toString() : QString();
+            const auto found = known.constFind(name);
+            if (found == known.cend()) {
+                kinds[QStringLiteral("other")] += bytes;
+                continue;
+            }
+            series[found->first] += bytes;
+            kinds[found->second.isEmpty() ? QStringLiteral("other") : found->second] += bytes;
+        }
+        QVariantMap each;
+        for (auto of = series.cbegin(); of != series.cend(); ++of) each.insert(of.key(), of.value());
+        const QStorageInfo disk(dir);
+        return QVariantMap{{"total", total},
+                           {"free", disk.isValid() && disk.isReady() ? disk.bytesAvailable() : qint64(-1)},
+                           {"comic", kinds.value(QStringLiteral("comic"))},
+                           {"novel", kinds.value(QStringLiteral("novel"))},
+                           {"anime", kinds.value(QStringLiteral("anime"))},
+                           {"other", kinds.value(QStringLiteral("other"))},
+                           {"series", each}};
     });
 }
 

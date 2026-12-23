@@ -12,32 +12,69 @@ Item {
     property var summary: ({})
     readonly property int tmdbId: summary.tmdbId || 0
     property var task: Shows.details(kind, tmdbId)
-    readonly property var show: task && task.ok ? task.result : summary
+    // Last time's answer, until this one is in (and when none comes).
+    function soFar(task) { return !task ? null : task.ok ? task.result : task.partial || null }
+    readonly property var show: soFar(task) || summary
     readonly property bool movie: kind === "movie"
     readonly property var seasons: (show.seasons || []).filter(s => s.number > 0)
-    // The season "Watch from" looks for.
-    property int season: 1
     // Opened with Watch: "Watch from" as soon as the title is in.
     property bool autoWatch: false
     readonly property Flickable scroller: flick
     function watchNow() {
         if (!autoWatch || !task || !task.done) return
         autoWatch = false
-        if (task.ok) watch(movie ? 0 : 1)
+        if (task.ok) watch(movie ? 0 : season)
     }
     Connections { target: page.task; function onFinished() { page.watchNow() } }
-    Component.onCompleted: Qt.callLater(watchNow)
-    // A season opened to its episodes.
-    property int openSeason: -1
-    property var seasonTask: null
-    function toggleSeason(number) {
-        openSeason = openSeason === number ? -1 : number
-        seasonTask = openSeason >= 0 ? Shows.season(tmdbId, openSeason) : null
-    }
-    readonly property var collectionTask: show.collection ? Shows.collection(show.collection.id) : null
+    Component.onCompleted: { if (aboutShown) aboutSeen = true; loadSeason(); Qt.callLater(watchNow) }
+    readonly property bool overTop: true
+    readonly property bool topDark: head.tall && bar.ground < 0.5
+    readonly property bool ownsWhite: true
+    readonly property real inset: Router.shell?.topInset ?? 0
 
-    function watch(number) {
-        season = number
+    // What is asked for only once its tab is opened stays after that.
+    property string tab: "episodes"
+    readonly property bool listed: !movie && (seasons.length > 0 || (!!task && task.loading && !show.overview))
+    readonly property bool aboutShown: !listed || tab === "about"
+    property bool aboutSeen: false
+    onAboutShownChanged: if (aboutShown) aboutSeen = true
+    readonly property var collectionTask: aboutSeen && show.collection ? Shows.collection(show.collection.id) : null
+
+    // The season whose episodes are listed, and the one "Watch from" looks for.
+    property int season: 1
+    property var seasonTask: null
+    property string asked: ""
+    function loadSeason() {
+        const key = listed && tmdbId > 0 && seasons.length > 0 ? tmdbId + "/" + season : ""
+        if (key === asked) return
+        asked = key
+        seasonTask = key ? Shows.season(tmdbId, season) : null
+    }
+    onSeasonChanged: loadSeason()
+    onListedChanged: loadSeason()
+    readonly property var episodes: (soFar(seasonTask)?.episodes || []).map(ep => ({
+        key: season + "/" + ep.number, number: ep.number, title: ep.title, image: ep.still || "", airDate: ep.airDate || "", duration: ep.runtime || 0,
+        upcoming: !ep.airDate || new Date(ep.airDate) > new Date()
+    }))
+    onSeasonsChanged: {
+        if (seasons.length > 0 && !seasons.some(s => s.number === season)) season = seasons[0].number
+        loadSeason()
+    }
+    function showSeason(number) { flick.showList(); season = number }
+    function seasonName(s) { return s.name || qsTr("Season %1").arg(s.number) }
+    readonly property bool boxes: App.settings.episodeLayout === "numbers"
+    // Another season, or the other view, comes up into its place.
+    readonly property string arrangement: [boxes, episodes.length > 0 ? season : 0].join()
+    onArrangementChanged: if (settled && !aboutShown && episodes.length > 0) arrive.rise()
+    property bool settled: false
+    Timer { interval: Motion.page + 200; running: true; onTriggered: page.settled = true }
+    Arrive { id: arrive }
+
+    // The episode pressed: played as soon as where to watch it is picked.
+    property int wanted: 0
+    function watch(number, episode) {
+        if (number > 0) season = number
+        wanted = episode || 0
         const ids = { tmdb: tmdbId, imdb: show.imdbId || "", tvdb: show.tvdbId || 0 }
         const names = [show.originalTitle].concat(movie || number <= 1 ? [] : [show.title + " Season " + number])
         watchFrom.start({ title: movie || number <= 1 ? show.title : show.title + " Season " + number,
@@ -49,272 +86,187 @@ Item {
         id: watchFrom
         onChosen: (picked) => {
             if (!picked.source) return
-            Router.openSeries({
+            Router.openShowFrom({
                 media: "anime", source: picked.source, url: picked.url, sourceUrl: picked.url,
-                title: picked.title, cover: page.show.cover || "",
+                title: picked.title, cover: page.show.cover || "", banner: page.show.banner || "",
                 mediaKind: page.movie ? "movie" : "series",
                 externalIds: { tmdb: page.tmdbId, imdb: page.show.imdbId || "", tvdb: page.show.tvdbId || 0 },
                 season: page.movie ? 0 : page.season,
                 catalogTitle: page.show.title || ""
-            })
+            }, page.wanted, page.season)
+            page.wanted = 0
+        }
+    }
+
+    function moreItems() {
+        return [
+            { visible: !!show.trailer, icon: "circle-play", text: qsTr("Trailer"), run: () => App.openUrl(show.trailer) },
+            Router.recommendEntry({ media: "anime", title: show.title || "", cover: show.cover || "", source: "", sourceUrl: Shows.pageUrl(kind, tmdbId) }),
+            { icon: "external-link", text: qsTr("Open on TMDB"), run: () => App.openUrl(Shows.pageUrl(kind, tmdbId)) },
+            { icon: "refresh-cw", text: qsTr("Refresh"), run: () => task = Shows.details(kind, tmdbId) }
+        ]
+    }
+    function openMore(anchor) { moreMenu.openAt(anchor, moreItems()) }
+    MoreMenu { id: moreMenu; heading: page.show.title || "" }
+    ActionMenu { id: picker; implicitWidth: 220 }
+    LazyPanel {
+        id: listSheet
+        SheetDialog {
+            heading: qsTr("Episodes")
+            SheetChips {
+                label: qsTr("View")
+                options: [{ text: qsTr("Pictures"), on: !page.boxes, run: () => { flick.showList(); App.setSetting("episodeLayout", "pictures") } },
+                          { text: qsTr("Numbers"), on: page.boxes, run: () => { flick.showList(); App.setSetting("episodeLayout", "numbers") } }]
+            }
         }
     }
 
     SmoothFlickable {
         id: flick
         anchors.fill: parent
-        contentHeight: column.height
-        bottomMargin: 40 + GlassScene.clearance
+        anchors.topMargin: -page.inset
+        property bool keepTabs: false
+        contentHeight: Math.max(column.height + 48, keepTabs ? tabSlot.y + height - bar.height - bottomMargin : 0)
+        // Another list in the same place: its start, if the last one was
+        // scrolled into.
+        function showList() {
+            keepTabs = true
+            contentY = Math.min(contentY, Math.max(0, tabSlot.y - bar.height))
+        }
+        // (As AnimeDetails: the row of tabs stays where it is on the screen.)
+        function switchTab(value) {
+            if (value === page.tab) return
+            const at = Math.max(bar.height, tabSlot.y - contentY)
+            keepTabs = true
+            arrive.side(value === "about" ? 1 : -1)
+            page.tab = value
+            const place = () => { contentY = Math.max(0, tabSlot.y - at) }
+            place()
+            Qt.callLater(place)
+        }
+
+        DetailsTabs {
+            id: tabRow
+            visible: page.listed
+            z: 4
+            y: Math.max(tabSlot.y, flick.contentY + bar.height)
+            stuck: flick.contentY + bar.height > tabSlot.y + 0.5
+            model: [{ key: "episodes", label: qsTr("Episodes"), count: page.episodes.length }, { key: "about", label: qsTr("About") }]
+            current: page.tab
+            onPicked: (key) => flick.switchTab(key)
+            ToolWord {
+                id: pickerWord
+                visible: page.tab === "episodes" && page.seasons.length > 1
+                text: qsTr("S%1").arg(page.season)
+                onClicked: picker.openAt(pickerWord, 0, height, page.seasons.map(s => ({
+                    text: page.seasonName(s), checked: s.number === page.season, run: () => page.showSeason(s.number) })))
+            }
+            IconButton {
+                visible: page.tab === "episodes" && page.episodes.length > 0
+                anchors.verticalCenter: parent.verticalCenter
+                diameter: 44
+                iconSize: 20
+                iconName: "sliders-horizontal"
+                tip: qsTr("Episode list")
+                onClicked: listSheet.open()
+            }
+        }
 
         Column {
             id: column
             width: parent.width
-            spacing: 20
 
-            PageHeader {
-                title: art.ready ? "" : page.show.title || ""
-                subtitle: [page.movie ? qsTr("Movie") : qsTr("TV show"), page.show.year, page.show.runtime ? qsTr("%1 min").arg(page.show.runtime) : "", page.show.rating || ""]
-                    .filter(Boolean).join(" · ")
-                showBack: true
+            ShowHead {
+                id: head
+                show: Object.assign({}, page.show, { description: page.show.overview || "" })
+                logoOf: page.tmdbId ? { kind: page.kind, tmdbId: page.tmdbId, title: page.show.title || "" } : null
+                here: page.visible
+                facts: [tall ? "" : (page.show.makers || []).slice(0, 2).join(", "), page.show.year || "",
+                        page.movie && page.show.runtime ? qsTr("%1 min").arg(page.show.runtime) : "",
+                        page.seasons.length === 1 ? qsTr("1 season") : page.seasons.length ? qsTr("%1 seasons").arg(page.seasons.length) : "",
+                        page.show.nextEpisode && page.show.nextEpisode.airDate ? qsTr("Ep %1 %2").arg(page.show.nextEpisode.number).arg(App.relativeTime(page.show.nextEpisode.airDate)) : page.show.rating || "", page.show.score ? "★ " + Math.round(page.show.score) + "%" : ""]
+                primaryText: qsTr("Watch")
+                primaryDetail: page.movie || page.seasons.length < 2 ? "" : qsTr("Season %1").arg(page.season)
+                keepable: false
+                extra: [
+                    { visible: !!page.show.trailer, icon: "circle-play", text: qsTr("Trailer"), run: () => App.openUrl(page.show.trailer) },
+                    { visible: !tall, icon: "ellipsis", text: qsTr("More"), run: (anchor) => page.openMore(anchor) }
+                ]
+                scrolled: flick.contentY
+                inset: page.inset
+                pageHeight: page.height + page.inset
+                barHeight: bar.height
+                onPrimary: page.watch(page.movie ? 0 : page.season)
             }
+            Item { id: tabSlot; width: 1; height: tabRow.visible ? tabRow.height : 0 }
 
-            Row {
-                x: Theme.gutter
-                width: parent.width - 2 * Theme.gutter
-                spacing: 18
-                Cover {
-                    id: poster
-                    width: Math.min(160, parent.width * 0.36)
-                    height: width * 1.5
-                    radius: Theme.radiusLg
-                    source: page.show.cover || ""
-                    title: page.show.title || ""
-                }
-                Column {
-                    width: parent.width - poster.width - parent.spacing
-                    spacing: 10
-                    TitleLogo {
-                        id: art
-                        of: page.tmdbId ? { kind: page.kind, tmdbId: page.tmdbId, title: page.show.title || "" } : null
-                        visible: ready
-                        overLight: !Theme.dark
-                        mostWidth: parent.width
-                        mostHeight: Theme.compact ? 84 : 110
-                        area: Theme.compact ? 18000 : 30000
-                    }
-                    Text {
-                        width: parent.width
-                        visible: text !== ""
-                        text: (page.show.genres || []).join(" · ")
-                        color: Theme.textMuted
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textSm
-                        wrapMode: Text.Wrap
-                    }
-                    Text {
-                        width: parent.width
-                        visible: text !== ""
-                        text: (page.show.makers || []).join(" · ")
-                        color: Theme.textMuted
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textSm
-                        wrapMode: Text.Wrap
-                    }
-                    Text {
-                        visible: !!page.show.score
-                        text: qsTr("%1% liked").arg(Math.round(page.show.score || 0))
-                        color: Theme.textMuted
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textSm
-                    }
-                    Flow {
-                        width: parent.width
-                        spacing: 8
-                        ScButton {
-                            variant: "primary"
-                            iconName: "play"
-                            text: qsTr("Watch from")
-                            onClicked: page.watch(page.movie ? 0 : page.season)
-                        }
-                        IconButton {
-                            visible: !!page.show.trailer
-                            iconName: "social-youtube"
-                            filled: true
-                            tip: qsTr("Trailer")
-                            onClicked: App.openUrl(page.show.trailer)
-                        }
-                        IconButton {
-                            iconName: "external-link"
-                            filled: true
-                            tip: qsTr("Open on TMDB")
-                            onClicked: App.openUrl(Shows.pageUrl(page.kind, page.tmdbId))
-                        }
-                    }
-                }
-            }
-
-            Text {
-                x: Theme.gutter
-                width: parent.width - 2 * Theme.gutter
-                visible: text !== ""
-                text: page.show.overview || ""
-                color: Theme.text
-                font.family: Theme.fontSans
-                font.pixelSize: Theme.textMd
-                lineHeight: 1.35
-                wrapMode: Text.Wrap
-            }
-
-            // TV: each season, to watch from that one.
             Column {
-                x: Theme.gutter
-                width: parent.width - 2 * Theme.gutter
-                visible: page.seasons.length > 0
-                spacing: 4
-                Text {
-                    text: qsTr("Seasons")
-                    color: Theme.text
-                    font.family: Theme.fontDisplay
-                    font.pixelSize: Theme.textLg
-                    font.weight: Font.DemiBold
-                    bottomPadding: 6
-                }
-                Repeater {
-                    model: page.seasons
-                    delegate: Column {
-                    id: seasonBlock
-                    required property var modelData
-                    readonly property bool open: page.openSeason === modelData.number
+                visible: !page.aboutShown
+                width: parent.width
+                topPadding: page.boxes ? 14 : Theme.compact ? 6 : 18
+                opacity: arrive.shown
+                transform: Translate { x: arrive.dx; y: arrive.dy }
+                EpisodeFlow {
                     width: parent.width
-                    AbstractButton {
-                        id: row
-                        readonly property var modelData: seasonBlock.modelData
-                        width: parent.width
-                        height: 64
-                        onClicked: page.watch(modelData.number)
-                        Accessible.name: modelData.name
-                        background: Rectangle {
-                            radius: Theme.radiusMd
-                            color: row.hovered || row.pressed ? Theme.surface2 : "transparent"
-                        }
-                        contentItem: Row {
-                            spacing: 12
-                            leftPadding: 6
-                            Cover {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 36
-                                height: 52
-                                radius: Theme.radiusSm
-                                source: row.modelData.cover || page.show.cover || ""
-                                title: row.modelData.name || ""
-                            }
-                            Column {
-                                anchors.verticalCenter: parent.verticalCenter
-                                Text {
-                                    text: row.modelData.name || qsTr("Season %1").arg(row.modelData.number)
-                                    color: Theme.text
-                                    font.family: Theme.fontSans
-                                    font.pixelSize: Theme.textMd
-                                    font.weight: Font.DemiBold
-                                }
-                                Text {
-                                    text: [row.modelData.episodes === 1 ? qsTr("1 episode") : row.modelData.episodes ? qsTr("%1 episodes").arg(row.modelData.episodes) : "", row.modelData.year].filter(Boolean).join(" · ")
-                                    color: Theme.textMuted
-                                    font.family: Theme.fontSans
-                                    font.pixelSize: Theme.textSm
-                                }
-                            }
-                        }
-                        IconButton {
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            iconName: seasonBlock.open ? "chevron-up" : "chevron-down"
-                            tip: qsTr("Episodes")
-                            onClicked: page.toggleSeason(seasonBlock.modelData.number)
-                        }
-                    }
-                    Column {
-                        width: parent.width
-                        visible: seasonBlock.open
-                        spacing: 2
-                        Spinner {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            visible: seasonBlock.open && !!page.seasonTask && page.seasonTask.loading
-                        }
-                        Repeater {
-                            model: seasonBlock.open && page.seasonTask && page.seasonTask.ok ? page.seasonTask.result.episodes : []
-                            delegate: AbstractButton {
-                                id: ep
-                                required property var modelData
-                                readonly property bool upcoming: !modelData.airDate || new Date(modelData.airDate) > new Date()
-                                width: parent.width
-                                height: 76
-                                opacity: upcoming ? 0.55 : 1
-                                onClicked: page.watch(seasonBlock.modelData.number)
-                                background: Rectangle {
-                                    radius: Theme.radiusMd
-                                    color: ep.hovered || ep.pressed ? Theme.surface2 : "transparent"
-                                }
-                                contentItem: Row {
-                                    spacing: 12
-                                    leftPadding: 6
-                                    Cover {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: 106
-                                        height: 60
-                                        radius: Theme.radiusSm
-                                        source: ep.modelData.still || ""
-                                        title: ep.modelData.title || ""
-                                    }
-                                    Column {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: ep.width - 106 - 12 - 12
-                                        spacing: 3
-                                        Text {
-                                            width: parent.width
-                                            elide: Text.ElideRight
-                                            text: ep.modelData.number + ". " + (ep.modelData.title || "")
-                                            color: Theme.text
-                                            font.family: Theme.fontSans
-                                            font.pixelSize: Theme.textMd
-                                            font.weight: Font.DemiBold
-                                        }
-                                        Text {
-                                            width: parent.width
-                                            elide: Text.ElideRight
-                                            text: [ep.modelData.airDate ? Qt.formatDate(new Date(ep.modelData.airDate + "T00:00:00"), "d MMM yyyy") : "",
-                                                   ep.modelData.runtime ? qsTr("%1 min").arg(ep.modelData.runtime) : ""].filter(Boolean).join(" · ")
-                                            color: Theme.textMuted
-                                            font.family: Theme.fontSans
-                                            font.pixelSize: Theme.textSm
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    }
+                    view: flick
+                    episodes: page.episodes
+                    waiting: !!page.seasonTask && page.seasonTask.loading
+                    boxes: page.boxes
+                    marks: false
+                    picture: page.show.banner || page.show.cover || ""
+                    onOpened: (ep) => page.watch(page.season, ep.number)
+                    onMenuRequested: (anchor, x, y, ep) => picker.openAt(anchor, x, y, [
+                        { text: qsTr("Watch from"), icon: "server", run: () => page.watch(page.season, ep.number) }])
+                }
+                EmptyLine {
+                    visible: !!page.seasonTask && !page.seasonTask.loading && page.episodes.length === 0
+                    text: qsTr("No episodes yet")
                 }
             }
 
-            Shelf {
-                title: qsTr("Cast")
-                items: page.show.cast || []
-                cardWidth: Math.round((Theme.compact ? 92 : 112) * Theme.coverScale)
-                subtitleFor: (it) => it.role || ""
-                onOpened: (it) => App.openUrl("https://www.themoviedb.org/person/" + it.personId)
-            }
-            Shelf {
-                title: page.show.collection ? page.show.collection.name : ""
-                items: page.collectionTask && page.collectionTask.ok ? page.collectionTask.result.parts : []
-                subtitleFor: (it) => it.year ? String(it.year) : ""
-                onOpened: (it, cover) => Router.openShow("movie", it, cover)
-            }
-            Shelf {
-                title: qsTr("More like this")
-                items: page.show.recommendations || []
-                subtitleFor: (it) => it.year ? String(it.year) : ""
-                onOpened: (it, cover) => Router.openShow(page.kind, it, cover)
+            Loader {
+                width: parent.width
+                active: page.aboutSeen
+                visible: page.aboutShown
+                opacity: page.listed ? arrive.shown : 1
+                transform: Translate { x: arrive.dx; y: arrive.dy }
+                sourceComponent: AboutPanel {
+                    series: page.show
+                    summary: false
+                    facts: [
+                        { label: page.movie ? qsTr("Studio") : qsTr("Made by"), value: (page.show.makers || []).join(", ") },
+                        { label: qsTr("Year"), value: page.show.year ? String(page.show.year) : "" },
+                        { label: qsTr("Status"), value: page.show.status || "" },
+                        { label: qsTr("Length"), value: page.show.runtime ? (page.movie ? qsTr("%1 min") : qsTr("%1 min each")).arg(page.show.runtime) : "" },
+                        { label: qsTr("Next episode"), value: page.show.nextEpisode && page.show.nextEpisode.airDate ? qsTr("Ep %1 %2").arg(page.show.nextEpisode.number).arg(App.relativeTime(page.show.nextEpisode.airDate)) : "" },
+                        { label: qsTr("Rating"), value: page.show.score ? "★ " + Math.round(page.show.score) + "%" : "" },
+                        { label: qsTr("Age rating"), value: page.show.rating || "" }
+                    ]
+                    rows: [
+                        Router.friendsRow("anime", [page.show.title]),
+                        { visible: !!page.show.trailer, icon: "circle-play", label: qsTr("Trailer"), external: true, run: () => App.openUrl(page.show.trailer) },
+                        { icon: "external-link", label: qsTr("Open on TMDB"), external: true, run: () => App.openUrl(Shows.pageUrl(page.kind, page.tmdbId)) }
+                    ]
+                    Shelf {
+                        title: qsTr("Cast")
+                        items: page.show.cast || []
+                        cardWidth: Math.round((Theme.compact ? 92 : 112) * Theme.coverScale)
+                        subtitleFor: (it) => it.role || ""
+                        onOpened: (it) => App.openUrl("https://www.themoviedb.org/person/" + it.personId)
+                    }
+                    Shelf {
+                        title: page.show.collection ? page.show.collection.name : ""
+                        items: page.collectionTask && page.collectionTask.ok ? page.collectionTask.result.parts : []
+                        subtitleFor: (it) => it.year ? String(it.year) : ""
+                        onOpened: (it, cover) => Router.openShow("movie", it, cover)
+                    }
+                    Shelf {
+                        title: qsTr("More like this")
+                        items: page.show.recommendations || []
+                        subtitleFor: (it) => it.year ? String(it.year) : ""
+                        onOpened: (it, cover) => Router.openShow(page.kind, it, cover)
+                    }
+                }
             }
 
             StateView {
@@ -324,7 +276,23 @@ Item {
                 task: page.task
                 onRetry: page.task = Shows.details(page.kind, page.tmdbId)
             }
-
         }
     }
+
+    DetailsBar {
+        id: bar
+        y: -page.inset
+        inset: page.inset
+        title: page.show.title || ""
+        logo: head.logo
+        overArt: head.tall
+        plain: !head.tall
+        rests: head.tall ? 0 : 16
+        ground: head.ground
+        named: head.named
+        moreShown: head.tall ? 1 : head.ground
+        onMore: (anchor) => page.openMore(anchor)
+    }
+
+    BackToTop { flick: flick }
 }

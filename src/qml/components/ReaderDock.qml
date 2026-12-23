@@ -13,22 +13,18 @@ Item {
     property color card: Qt.rgba(0.07, 0.07, 0.08, 0.97)
     property color line: Qt.rgba(1, 1, 1, 0.1)
     property real insetBottom: 0
-    property real gap: Theme.glass ? 24 : 12
-    // Room over the buttons, for `over`.
-    property real above: 0
+    property real gap: 12
     readonly property int button: Theme.touch && !App.tv ? 44 : 34
     readonly property bool hovered: hover.hovered
     default property alias buttons: row.data
-    property alias over: overlay.data
     signal touched()
 
-    width: Math.min(parent.width - (Theme.glass ? 52 : 32), Theme.glass ? 560 : 440)
-    height: (Theme.glass ? 36 : 12) + button + above
+    width: Math.min(parent.width - 32, 440)
+    height: 12 + button
     x: (parent.width - width) / 2
     y: shown ? parent.height - insetBottom - gap - height : parent.height + 20
     opacity: shown ? 1 : 0
     visible: opacity > 0
-    Behavior on height { enabled: dock.visible; NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
     Behavior on y { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
     Behavior on opacity { NumberAnimation { duration: Motion.normal } }
     HoverHandler { id: hover; enabled: !App.mobile }
@@ -43,7 +39,7 @@ Item {
         backdrop: dock.backdrop
         tintColor: dock.tintColor
         tint: dock.tint
-        shapes: [{ x: 10, y: 10, w: dock.width, h: dock.height, r: 32 }]
+        shapes: [{ x: 10, y: 10, w: dock.width, h: dock.height, r: dock.height / 2 }]
     }
     Rectangle {
         visible: !Theme.glass
@@ -54,17 +50,17 @@ Item {
         border.color: dock.line
     }
     GlassInk {
+        tint: dock.tint
+        tintColor: dock.tintColor
         anchors.fill: parent
         backdrop: dock.backdrop
         Row {
             id: row
-            readonly property real side: Theme.glass ? 18 : 10
+            readonly property real side: 10
             x: side
-            y: parent.height - height - (Theme.glass ? 18 : 6)
+            y: parent.height - height - 6
             width: parent.width - side * 2
             spacing: (width - visibleChildren.length * dock.button) / Math.max(1, visibleChildren.length - 1)
         }
     }
-    // (Outside the ink: it keeps the colours chosen for it.)
-    Item { id: overlay; anchors.fill: parent }
 }

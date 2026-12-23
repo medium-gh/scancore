@@ -43,11 +43,15 @@ public:
     // ({id, title, artists, cover}), now at `position` seconds, for Wrapped.
     Q_INVOKABLE void listened(const QVariantMap &song, int seconds, double position = -1);
 
-    // Totals for today, this week, this month and all time, the streak, and
-    // every day of the last 53 weeks: {today, week, month, all, streak,
-    // longestStreak, since, days: [{day, comic: {seconds, units}, novel,
-    // anime, app}]}.
-    Q_INVOKABLE sc::Task *summary();
+    // A "week", "month" or "year", the one with `day` in it ("yyyy-MM-dd";
+    // "" for now), or a "day" of its own: {span, start, end, now, earlier,
+    // days: [{key, comic: {seconds, units}, novel, anime, music, app}],
+    // total: the same added up, with days: how many had something; before:
+    // the span before it (as far as this one has come), titles: [{id, title,
+    // cover, media, sourceUrl, extra, seconds, units}], songs: [{song, title,
+    // artist, cover, seconds, plays}], ever: {streak, longest, since,
+    // seconds, units}}. A day has no `days` and no `before`.
+    Q_INVOKABLE sc::Task *look(const QString &span, const QString &day = QString());
     // A year in review: totals, top series (overall and per media), genres,
     // the author read most, the first series finished, busiest month and
     // weekday, longest streak. Wrapped and the year card show it.

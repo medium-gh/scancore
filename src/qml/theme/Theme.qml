@@ -64,10 +64,11 @@ QtObject {
     readonly property color border: palette.border
     readonly property color borderStrong: palette.borderStrong
     readonly property color text: palette.text
-    // Glass: secondary text is the text colour, see-through (as the drafts'
-    // 70% white): a grey mixed toward the base vanishes over coloured ground.
-    readonly property color textMuted: glass ? alpha(palette.text, 0.72) : palette.textMuted
-    readonly property color textFaint: glass ? alpha(palette.text, 0.58) : palette.textFaint
+    // Glass, or a picture behind the pages: secondary text is the text
+    // colour, see-through (as the drafts' 70% white): a grey mixed toward the
+    // base vanishes over coloured ground.
+    readonly property color textMuted: glass || layered ? alpha(palette.text, 0.72) : palette.textMuted
+    readonly property color textFaint: glass || layered ? alpha(palette.text, 0.58) : palette.textFaint
     readonly property color overlay: dark ? Qt.rgba(0, 0, 0, 0.6) : Qt.rgba(0.1, 0.1, 0.12, 0.35)
     readonly property color danger: dark ? "#f87171" : "#dc2626"
     readonly property color success: dark ? "#4ade80" : "#16a34a"
@@ -155,12 +156,13 @@ QtObject {
     }
     readonly property int radiusSm: Math.round(6 * roundness)
     readonly property int radiusMd: Math.round(10 * roundness)
+    readonly property int radiusCover: Math.round(12 * roundness)
     readonly property int radiusLg: Math.round(14 * roundness)
     readonly property int radiusXl: Math.round(20 * roundness)
 
     // Settings → Interface → Spacing: the gap between a page's sections.
     readonly property real spacingScale: ({ compact: 0.6, spacious: 1.4 })[App.settings.pageSpacing] || 1
-    readonly property int sectionGap: Math.round((compact ? 28 : 36) * spacingScale)
+    readonly property int sectionGap: Math.round(26 * spacingScale)
 
     // Settings → Interface → Text size scales every text token.
     readonly property real textScale: {

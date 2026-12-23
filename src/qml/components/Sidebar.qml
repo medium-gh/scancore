@@ -27,7 +27,7 @@ Rectangle {
         { key: "comics", label: qsTr("Comics"), icon: "book-open" },
         { key: "novels", label: qsTr("Novels"), icon: "book-text" },
         { key: "anime", label: qsTranslate("ShowsPage", "Shows"), icon: "tv" },
-        { key: "music", label: qsTr("Music"), icon: "volume-2" },
+        { key: "music", label: qsTr("Music"), icon: "music" },
         { key: "divider" },
         { key: "library", label: qsTr("Library"), icon: "library" },
         { key: "history", label: qsTr("History"), icon: "history" },
@@ -47,7 +47,7 @@ Rectangle {
     border.color: Theme.border
     Behavior on width { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
 
-    // Glass mode: the panel is liquid glass. The selection is a droplet that
+    // Glass: the same panel, of liquid glass. The selection is a droplet that
     // flows from item to item (tall and thin while it travels, wobbling as it
     // settles), a fainter one follows the pointer and melts away when it
     // leaves, and a press squashes the droplet.
@@ -59,6 +59,8 @@ Rectangle {
         }
         return -1
     }
+    // Below 0: a page with no place here, and no droplet.
+    readonly property real currentY: itemY(current)
     readonly property bool hovering: hoverKey !== "" && hoverKey !== current
     // A region of its own for a TV's remote: Up and Down from a page do
     // not slip into it (Left and Right do).
@@ -70,7 +72,7 @@ Rectangle {
             if (row.children[i] instanceof AbstractButton) return row.children[i]
         return null
     }
-    LiquidSpring { id: dropY; live: sidebar.visible && Theme.glass; target: Math.max(0, sidebar.itemY(sidebar.current)) }
+    LiquidSpring { id: dropY; live: sidebar.visible && Theme.glass; target: sidebar.currentY >= 0 ? sidebar.currentY : dropY.target }
     LiquidSpring { id: hoverY; live: sidebar.visible && Theme.glass; stiffness: 300; damping: 19; target: sidebar.hovering ? Math.max(0, sidebar.itemY(sidebar.hoverKey)) : hoverY.target }
     LiquidSpring { id: hoverSize; live: sidebar.visible && Theme.glass; stiffness: 280; damping: 16; target: sidebar.hovering ? 1 : 0 }
     LiquidSpring { id: press; live: sidebar.visible && Theme.glass; stiffness: 520; damping: 15; target: sidebar.pressedKey !== "" ? 1 : 0 }
@@ -81,15 +83,20 @@ Rectangle {
         anchors.fill: parent
         readonly property real itemW: sidebar.width - 24
         readonly property real stretch: Math.min(0.6, Math.abs(dropY.velocity) / 2400)
-        readonly property real dropH: 40 * (1 + stretch) * (1 - 0.1 * press.value)
-        readonly property real dropW: itemW / Math.sqrt(1 + stretch) * (1 + 0.05 * press.value)
+        property real there: sidebar.currentY >= 0 ? 1 : 0
+        Behavior on there { NumberAnimation { duration: Motion.normal; easing.type: Motion.decelerate } }
+        readonly property real dropH: 40 * there * (1 + stretch) * (1 - 0.1 * press.value)
+        readonly property real dropW: itemW * there / Math.sqrt(1 + stretch) * (1 + 0.05 * press.value)
         readonly property real hoverW: itemW * hoverSize.value
         readonly property real hoverH: 40 * (0.6 + 0.4 * hoverSize.value)
+        // Full height: only the edge towards the page is an edge.
+        readonly property int past: sidebar.floating ? 0 : 24
+        shadow: sidebar.floating
         shapes: [
-            { x: 0, y: 0, w: width, h: height, r: Theme.radiusXl },
-            { x: (width - dropW) / 2, y: dropY.value + 20 - dropH / 2, w: dropW, h: dropH, r: Math.min(dropW, dropH) / 2,
+            { x: sidebar.side === "right" ? 0 : -past, y: -past, w: width + past, h: height + 2 * past, r: sidebar.floating ? Theme.radiusXl : 0 },
+            { x: (width - dropW) / 2, y: dropY.value + 20 - dropH / 2, w: dropW, h: dropH, r: Math.min(dropW / 2, dropH / 2, Theme.radiusMd * (1 + 3 * stretch + press.value)),
               lift: Math.min(1, stretch * 2 + press.value), inset: true },
-            { x: (width - hoverW) / 2, y: hoverY.value + 20 - hoverH / 2, w: hoverW, h: hoverH, r: Math.min(hoverW, hoverH) / 2,
+            { x: (width - hoverW) / 2, y: hoverY.value + 20 - hoverH / 2, w: hoverW, h: hoverH, r: Math.min(hoverW / 2, hoverH / 2, Theme.radiusMd),
               lift: 0.3 * hoverSize.value, inset: true }
         ]
     }
@@ -146,12 +153,11 @@ Rectangle {
         hoverEnabled: true
         onClicked: sidebar.openPalette(searchButton)
         background: Rectangle {
-            radius: Theme.glass ? height / 2 : Theme.radiusMd
-            // Glass: a capsule of glass, like the search fields on the pages.
+            radius: Theme.radiusMd
             color: Theme.glass ? "transparent" : searchButton.hovered ? Theme.surface3 : Theme.surface2
             border.width: Theme.glass ? 0 : 1
             border.color: Theme.border
-            GlassControl { hovered: searchButton.hovered; pressed: searchButton.pressed }
+            GlassControl { radius: parent.radius; hovered: searchButton.hovered; pressed: searchButton.pressed }
             Behavior on color { ColorAnimation { duration: Motion.fast } }
         }
         contentItem: Item {
@@ -183,7 +189,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: kbd.implicitWidth + 10
                 height: 20
-                radius: Theme.glass ? 10 : 5
+                radius: 5
                 // Glass: a faint outline on the glass, not a dark chip.
                 color: Theme.glass ? "transparent" : Theme.surface3
                 border.width: Theme.glass ? 1 : 0
@@ -273,11 +279,10 @@ Rectangle {
                     required property var modelData
                     readonly property string key: modelData.key
                     width: navColumn.width
-                    // Glass: one list, no rule between its groups (as the draft).
-                    height: key === "divider" ? (Theme.glass ? 10 : 22) : 40
+                    height: key === "divider" ? 22 : 40
 
                     Rectangle {
-                        visible: parent.key === "divider" && !Theme.glass
+                        visible: parent.key === "divider"
                         anchors.centerIn: parent
                         width: parent.width - 40
                         height: 1
@@ -306,9 +311,8 @@ Rectangle {
                                 x: sidebar.collapsed ? (parent.width - width) / 2 : 12
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: modelData.key === "notifications" && Notifications.unread > 0 ? "bell-dot" : (modelData.icon || "")
-                                size: Theme.glass ? 20 : 18
-                                // Glass: white on the glass, as the draft.
-                                color: sidebar.current === modelData.key || Theme.glass ? Theme.text : Theme.textMuted
+                                size: 18
+                                color: sidebar.current === modelData.key ? Theme.text : Theme.textMuted
                                 scale: navButton.pressed ? 0.88 : 1
                                 Behavior on x { NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } }
                                 Behavior on scale { NumberAnimation { duration: Motion.fast } }
@@ -317,10 +321,10 @@ Rectangle {
                                 x: 44
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: modelData.label || ""
-                                color: sidebar.current === modelData.key || Theme.glass ? Theme.text : Theme.textMuted
+                                color: sidebar.current === modelData.key ? Theme.text : Theme.textMuted
                                 font.family: Theme.fontSans
-                                font.pixelSize: Theme.glass ? 15 : Theme.textMd
-                                font.weight: sidebar.current === modelData.key ? (Theme.glass ? Font.Bold : Font.DemiBold) : Font.Medium
+                                font.pixelSize: Theme.textMd
+                                font.weight: sidebar.current === modelData.key ? Font.DemiBold : Font.Medium
                                 opacity: sidebar.collapsed ? 0 : 1
                                 visible: opacity > 0
                                 Behavior on opacity { NumberAnimation { duration: Motion.fast } }

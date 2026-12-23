@@ -43,8 +43,8 @@ Column {
         }
         // Categories themselves (also by their keywords): open them.
         for (const s of sections)
-            if ((s.title + " " + s.subtitle + " " + s.keywords).toLowerCase().includes(q))
-                out.push({ e: { cat: s.key }, title: s.title, crumb: s.subtitle, tint: s.tint, rank: s.title.toLowerCase().includes(q) ? 0 : 2, category: true })
+            if ((s.title + " " + s.keywords).toLowerCase().includes(q))
+                out.push({ e: { cat: s.key }, title: s.title, crumb: "", tint: s.tint, rank: s.title.toLowerCase().includes(q) ? 0 : 2, category: true })
         out.sort((a, b) => a.rank - b.rank)
         return out.slice(0, limit)
     }

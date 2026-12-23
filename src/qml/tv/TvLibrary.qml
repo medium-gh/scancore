@@ -52,13 +52,13 @@ TvStage {
     readonly property var categories: [{ value: "all", label: qsTr("All") }]
         .concat(inMedia.some(e => e.favourite) || category === "favourites" ? [{ value: "favourites", label: qsTr("Favourites") }] : [], Router.libraryCategories(media))
     function countOf(value) {
-        return value === "all" ? inMedia.filter(e => outOfAll.indexOf(e.category || "reading") < 0).length
+        return value === "all" ? inMedia.filter(e => !Router.onAny(e, outOfAll)).length
              : value === "favourites" ? inMedia.filter(e => !!e.favourite).length
-                               : inMedia.filter(e => (e.category || "reading") === value).length
+                               : inMedia.filter(e => Router.onList(e, value)).length
     }
     readonly property var entries: {
-        const out = inMedia.filter(e => category === "all" ? outOfAll.indexOf(e.category || "reading") < 0
-                                        : category === "favourites" ? !!e.favourite : (e.category || "reading") === category)
+        const out = inMedia.filter(e => category === "all" ? !Router.onAny(e, outOfAll)
+                                        : category === "favourites" ? !!e.favourite : Router.onList(e, category))
         if (sort === "recent") out.sort((a, b) => (b.progressAt || 0) - (a.progressAt || 0))
         else if (sort === "added") out.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0))
         else if (sort === "title") out.sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")))

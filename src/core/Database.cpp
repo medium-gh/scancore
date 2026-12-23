@@ -3,6 +3,7 @@
 #include "Http.h"
 
 #include <QDateTime>
+#include <QDeadlineTimer>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -15,9 +16,14 @@
 #include <QSqlQuery>
 #include <QSqlRecord>
 #include <QThread>
+#include <QThreadPool>
 #include <QUuid>
+#include <QWaitCondition>
 
 #include <atomic>
+#include <memory>
+#include <utility>
+#include <vector>
 
 namespace sc {
 
@@ -325,52 +331,238 @@ const char *const kMigrations[] = {
         removed INTEGER NOT NULL DEFAULT 0
     );
     )",
+    // 18: the user's own lists a series is on besides library.category
+    // (3.7), as ",c-1,c-2,".
+    R"(
+    ALTER TABLE library ADD COLUMN lists TEXT NOT NULL DEFAULT '';
+    )",
 };
 
-// Each thread's own connection, named once per thread and closed when the
-// thread ends. Named after the thread's id, a new thread given the id of
-// one that had ended met that thread's connection ("requested database
-// does not belong to the calling thread", then "duplicate connection
-// name"), and ended threads kept theirs open.
-struct ThreadConnection {
+// One open connection. Its object belongs to no thread while it is idle, and
+// to the one that borrowed it meanwhile.
+struct Link {
     QString name;
     QSqlDatabase db;
-    ~ThreadConnection() {
-        // Not the interface thread's: that one ends with the process.
-        if (name.isEmpty() || QThread::isMainThread())
-            return;
+    int round = 0;
+
+    ~Link() {
         db.close();
         db = QSqlDatabase();
         QSqlDatabase::removeDatabase(name);
     }
 };
 
-QSqlDatabase connection() {
-    static std::atomic<quint64> made{0};
-    thread_local ThreadConnection mine;
-    if (mine.db.isOpen())
-        return mine.db;
-    if (mine.name.isEmpty())
-        mine.name = QStringLiteral("sc-%1").arg(++made);
-    mine.db = QSqlDatabase();
-    if (QSqlDatabase::contains(mine.name))
-        QSqlDatabase::removeDatabase(mine.name);
-    auto db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), mine.name);
-    db.setDatabaseName(g_path);
-    db.setConnectOptions(QStringLiteral("QSQLITE_BUSY_TIMEOUT=5000"));
-    if (!db.open())
-        throw Error(QStringLiteral("Could not open the library database: %1").arg(db.lastError().text()));
-    QSqlQuery pragma(db);
-    pragma.exec(QStringLiteral("PRAGMA journal_mode=WAL"));
-    pragma.exec(QStringLiteral("PRAGMA synchronous=NORMAL"));
-    pragma.exec(QStringLiteral("PRAGMA foreign_keys=ON"));
-    mine.db = db;
-    return db;
-}
+using LinkPtr = std::unique_ptr<Link>;
 
-QSqlQuery run(const QString &sql, const QVariantList &binds) {
-    auto db = connection();
-    QSqlQuery query(db);
+// Opening the library reads its files and the layout of every table, and on
+// Windows the virus scanner looks through a file that changed before it lets
+// anyone open it: with a connection of its own for each thread, a comic's
+// pages waited ten seconds and more for a new thread to get in. So a few
+// connections stay open and go from hand to hand, and further ones are opened
+// by a thread nobody waits for.
+class Links {
+public:
+    static Links &all() {
+        // Never destroyed: work may still run while the process ends.
+        static auto *links = new Links;
+        return *links;
+    }
+
+    LinkPtr take() {
+        // The interface's own thread, whose frames wait with it.
+        const bool screen = QThread::isMainThread();
+        const QDeadlineTimer until(kPatience);
+        QMutexLocker lock(&m_mutex);
+        while (m_made > 0 || m_opening) {
+            // One is always left for the interface, once there are two.
+            if (!m_idle.empty() && (screen || m_idle.size() > 1 || (m_made == 1 && !m_screenWaits))) {
+                auto link = std::move(m_idle.back());
+                m_idle.pop_back();
+                lock.unlock();
+                link->db.moveToThread(QThread::currentThread());
+                return link;
+            }
+            more();
+            m_screenWaits += screen;
+            const bool woken = (screen ? m_forScreen : m_forWork).wait(&m_mutex, until);
+            m_screenWaits -= screen;
+            if (!woken)
+                break;
+        }
+        // The first of all, or every one has been busy for very long.
+        const int round = m_round;
+        const auto path = m_path;
+        ++m_made;
+        lock.unlock();
+        try {
+            return connect(path, round);
+        } catch (...) {
+            lock.relock();
+            m_made -= round == m_round;
+            throw;
+        }
+    }
+
+    void give(LinkPtr link) {
+        link->db.moveToThread(nullptr);
+        QMutexLocker lock(&m_mutex);
+        if (link->round == m_round && m_made <= kMost) {
+            m_idle.push_back(std::move(link));
+        } else if (link->round == m_round) {
+            --m_made;
+        }
+        wake();
+        lock.unlock();
+        // (One too many, or of a library no longer in use: closed here.)
+    }
+
+    // Another library from here on.
+    void startOver(const QString &path) {
+        std::vector<LinkPtr> old;
+        QMutexLocker lock(&m_mutex);
+        m_path = path;
+        ++m_round;
+        m_made = 0;
+        m_opening = false;
+        old.swap(m_idle);
+        lock.unlock();
+    }
+
+    // The next one, before anybody has to wait for it.
+    void getReady() {
+        QMutexLocker lock(&m_mutex);
+        if (m_made < 2)
+            more();
+    }
+
+    bool finish(int msecs) {
+        {
+            QMutexLocker lock(&m_mutex);
+            m_finished = true;
+        }
+        return opener().waitForDone(msecs);
+    }
+
+    void trim() {
+        for (size_t i = 0; i < size_t(kMost); ++i) {
+            QMutexLocker lock(&m_mutex);
+            if (i >= m_idle.size() || (m_made > 1 && m_idle.size() < 2))
+                return;
+            // From the front, given back at the end: each one once.
+            auto link = std::move(m_idle.front());
+            m_idle.erase(m_idle.begin());
+            lock.unlock();
+            link->db.moveToThread(QThread::currentThread());
+            QSqlQuery(link->db).exec(QStringLiteral("PRAGMA shrink_memory"));
+            give(std::move(link));
+        }
+    }
+
+    std::function<void()> beforeOpening;
+
+private:
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
+    static constexpr int kMost = 5;
+#else
+    static constexpr int kMost = 7;
+#endif
+    // Longer than any ordinary statement: then a thread opens one itself.
+    static constexpr int kPatience = 2000;
+
+    static QThreadPool &opener() {
+        static QThreadPool *pool = [] {
+            auto *p = new QThreadPool;
+            p->setMaxThreadCount(1);
+            p->setExpiryTimeout(2000);
+            return p;
+        }();
+        return *pool;
+    }
+
+    static LinkPtr connect(const QString &path, int round) {
+        static std::atomic<quint64> made{0};
+        auto link = std::make_unique<Link>();
+        link->round = round;
+        link->name = QStringLiteral("sc-%1").arg(++made);
+        link->db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), link->name);
+        link->db.setDatabaseName(path);
+        link->db.setConnectOptions(QStringLiteral("QSQLITE_BUSY_TIMEOUT=5000"));
+        if (!link->db.open())
+            throw Error(QStringLiteral("Could not open the library database: %1").arg(link->db.lastError().text()));
+        QSqlQuery pragma(link->db);
+        pragma.exec(QStringLiteral("PRAGMA journal_mode=WAL"));
+        pragma.exec(QStringLiteral("PRAGMA synchronous=NORMAL"));
+        pragma.exec(QStringLiteral("PRAGMA foreign_keys=ON"));
+        return link;
+    }
+
+    // Under the lock: one more, unless there are enough or one is on its way.
+    void more() {
+        if (m_opening || m_finished || m_made >= kMost)
+            return;
+        m_opening = true;
+        opener().start([this, path = m_path, round = m_round] {
+            LinkPtr link;
+            try {
+                if (beforeOpening)
+                    beforeOpening();
+                link = connect(path, round);
+                link->db.moveToThread(nullptr);
+            } catch (const std::exception &) {
+                qWarning("A further connection to the library could not be opened");
+            }
+            QMutexLocker lock(&m_mutex);
+            if (round != m_round)
+                return;
+            m_opening = false;
+            if (link) {
+                ++m_made;
+                m_idle.push_back(std::move(link));
+                m_forScreen.wakeOne();
+                m_forWork.wakeAll();
+            }
+        });
+    }
+
+    void wake() {
+        if (m_screenWaits)
+            m_forScreen.wakeOne();
+        else
+            m_forWork.wakeOne();
+    }
+
+    QMutex m_mutex;
+    QWaitCondition m_forScreen, m_forWork;
+    QString m_path;
+    std::vector<LinkPtr> m_idle;
+    int m_made = 0, m_round = 0, m_screenWaits = 0;
+    bool m_opening = false, m_finished = false;
+};
+
+// The connection this thread has borrowed, and how many hold on to it: what
+// runs inside a transaction runs on the transaction's own.
+thread_local Link *t_link = nullptr;
+thread_local int t_holds = 0;
+
+class Lease {
+public:
+    Lease() {
+        if (!t_link)
+            t_link = Links::all().take().release();
+        ++t_holds;
+    }
+    ~Lease() {
+        if (--t_holds == 0)
+            Links::all().give(LinkPtr(std::exchange(t_link, nullptr)));
+    }
+    Q_DISABLE_COPY_MOVE(Lease)
+
+    QSqlDatabase &db() const { return t_link->db; }
+};
+
+// (The lease outlives the query read from it.)
+QSqlQuery run(const Lease &lease, const QString &sql, const QVariantList &binds) {
+    QSqlQuery query(lease.db());
     query.setForwardOnly(true);
     if (!query.prepare(sql))
         throw Error(QStringLiteral("Database error: %1").arg(query.lastError().text()));
@@ -389,8 +581,12 @@ bool isWrite(const QString &sql) {
 } // namespace
 
 void Database::open(const QString &path) {
-    g_path = path;
-    auto db = connection();
+    if (g_path != path) {
+        Links::all().startOver(path);
+        g_path = path;
+    }
+    const Lease lease;
+    auto &db = lease.db();
     QSqlQuery query(db);
     if (!query.exec(QStringLiteral("PRAGMA user_version")) || !query.next())
         throw Error(QStringLiteral("Could not read the library schema version: %1").arg(query.lastError().text()));
@@ -428,15 +624,41 @@ void Database::open(const QString &path) {
     for (const auto *suffix : {"", "-wal", "-shm"})
         if (QFile::exists(path + QLatin1String(suffix)))
             QFile::setPermissions(path + QLatin1String(suffix), QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    Links::all().getReady();
 }
 
 QString Database::path() { return g_path; }
+
+bool Database::finish(int msecs) { return Links::all().finish(msecs); }
+
+void Database::trim() { Links::all().trim(); }
+
+void Database::beforeOpening(std::function<void()> wait) { Links::all().beforeOpening = std::move(wait); }
+
+Database::Session::Session() {
+    g_writeLock.lock();
+    try {
+        if (!t_link)
+            t_link = Links::all().take().release();
+    } catch (...) {
+        g_writeLock.unlock();
+        throw;
+    }
+    ++t_holds;
+}
+
+Database::Session::~Session() {
+    if (--t_holds == 0)
+        Links::all().give(LinkPtr(std::exchange(t_link, nullptr)));
+    g_writeLock.unlock();
+}
 
 QVariantList Database::query(const QString &sql, const QVariantList &binds) {
     std::unique_ptr<QMutexLocker<QRecursiveMutex>> lock;
     if (isWrite(sql))
         lock = std::make_unique<QMutexLocker<QRecursiveMutex>>(&g_writeLock);
-    auto q = run(sql, binds);
+    const Lease lease;
+    auto q = run(lease, sql, binds);
     QVariantList rows;
     if (!q.isSelect())
         return rows;
@@ -456,18 +678,20 @@ QVariantMap Database::one(const QString &sql, const QVariantList &binds) {
 }
 
 QVariant Database::scalar(const QString &sql, const QVariantList &binds) {
-    auto q = run(sql, binds);
+    const Lease lease;
+    auto q = run(lease, sql, binds);
     return q.next() ? q.value(0) : QVariant();
 }
 
 void Database::exec(const QString &sql, const QVariantList &binds) {
     QMutexLocker lock(&g_writeLock);
-    run(sql, binds);
+    run(Lease(), sql, binds);
 }
 
 void Database::transaction(const std::function<void()> &work) {
     QMutexLocker lock(&g_writeLock);
-    auto db = connection();
+    const Lease lease;
+    auto &db = lease.db();
     if (!db.transaction())
         throw Error(QStringLiteral("The library transaction could not start."));
     try {
@@ -481,7 +705,8 @@ void Database::transaction(const std::function<void()> &work) {
 }
 
 std::optional<QByteArray> Database::cacheGet(const QString &key, bool allowStale) {
-    auto q = run(QStringLiteral("SELECT value, expires FROM cache WHERE key = ?"), {key});
+    const Lease lease;
+    auto q = run(lease, QStringLiteral("SELECT value, expires FROM cache WHERE key = ?"), {key});
     if (!q.next())
         return std::nullopt;
     if (!allowStale && q.value(1).toLongLong() < now())
@@ -491,14 +716,14 @@ std::optional<QByteArray> Database::cacheGet(const QString &key, bool allowStale
 
 void Database::cachePut(const QString &key, const QByteArray &value, qint64 ttlSeconds) {
     QMutexLocker lock(&g_writeLock);
-    run(QStringLiteral("INSERT INTO cache(key, value, expires) VALUES(?, ?, ?) "
-                       "ON CONFLICT(key) DO UPDATE SET value = excluded.value, expires = excluded.expires"),
+    run(Lease(), QStringLiteral("INSERT INTO cache(key, value, expires) VALUES(?, ?, ?) "
+                                "ON CONFLICT(key) DO UPDATE SET value = excluded.value, expires = excluded.expires"),
         {key, value, now() + ttlSeconds});
 }
 
 void Database::cacheRemove(const QString &key) {
     QMutexLocker lock(&g_writeLock);
-    run(QStringLiteral("DELETE FROM cache WHERE key = ?"), {key});
+    run(Lease(), QStringLiteral("DELETE FROM cache WHERE key = ?"), {key});
 }
 
 void Database::cachePrune() {
@@ -507,7 +732,8 @@ void Database::cachePrune() {
 }
 
 QVariant Database::pref(const QString &key, const QVariant &fallback) {
-    auto q = run(QStringLiteral("SELECT value FROM prefs WHERE key = ?"), {key});
+    const Lease lease;
+    auto q = run(lease, QStringLiteral("SELECT value FROM prefs WHERE key = ?"), {key});
     if (!q.next())
         return fallback;
     const auto doc = QJsonDocument::fromJson(q.value(0).toByteArray());
@@ -518,7 +744,8 @@ QVariant Database::pref(const QString &key, const QVariant &fallback) {
 
 QVariantMap Database::prefs(const QString &prefix) {
     QVariantMap out;
-    auto q = run(QStringLiteral("SELECT key, value FROM prefs WHERE substr(key, 1, ?) = ?"), {prefix.size(), prefix});
+    const Lease lease;
+    auto q = run(lease, QStringLiteral("SELECT key, value FROM prefs WHERE substr(key, 1, ?) = ?"), {prefix.size(), prefix});
     while (q.next()) {
         const auto key = q.value(0).toString().mid(prefix.size());
         const auto doc = QJsonDocument::fromJson(q.value(1).toByteArray());

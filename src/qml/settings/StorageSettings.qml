@@ -5,7 +5,6 @@ import Scancore
 SettingsPane {
     id: pane
     title: qsTr("Storage")
-    subtitle: qsTr("Cache, downloads and backups")
     iconName: "hard-drive"
 
     property var cacheTask: App.cacheSize()
@@ -90,7 +89,6 @@ SettingsPane {
         SettingRow {
             iconName: "layers"
             title: qsTr("Image cache")
-            description: qsTr("Covers and pages you've viewed")
             Row {
                 spacing: 8
                 Select {
@@ -257,7 +255,7 @@ SettingsPane {
     FileDialog {
         id: importDialog
         fileMode: FileDialog.OpenFile
-        nameFilters: [qsTr("SCANCORE backup (*.scancore)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("SCANCORE backup (*.scancore *.json)"), qsTr("All files (*)")]
         onAccepted: pane.preview(selectedFile, pane.mergeMode)
     }
     property bool mergeMode: false
@@ -265,8 +263,10 @@ SettingsPane {
             const task = App.importBackup(file, true)
             task.finished.connect(info => {
                 restore.file = file
+                merging = merging || !!info.synced
                 restore.merging = merging
-                restore.message = merging ? qsTr("Merge library entries, progress, bookmarks and notes? Newer changes and removals win. Local books and sign-ins stay on this device.")
+                restore.message = info.synced ? qsTr("%1 library entries and %2 progress records. Newer changes here stay.").arg(info.entries).arg(info.progress)
+                    : merging ? qsTr("Merge library entries, progress, bookmarks and notes? Newer changes and removals win. Local books and sign-ins stay on this device.")
                     : qsTr("This backup contains %1 library entries and %2 progress records. Restoring replaces all data in this profile, including settings and sign-ins, at the next start.")
                     .arg(info.entries).arg(info.progress)
                 restore.open()

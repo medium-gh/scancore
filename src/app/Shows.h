@@ -42,9 +42,13 @@ public:
     // light that is (0 to 1), and what the title adds to it ("Season 2"). Empty when it has none that
     // reads on a dark picture. `of` is {kind, tmdbId}, {anilistId, title},
     // or {kind, title, externalIds}. knownLogo() has the ones asked for
-    // already, at once; an empty map with `none` when there is none.
+    // before, at once (`old`: due to be asked for again); an empty map with
+    // `none` when there is none.
     Q_INVOKABLE sc::Task *logo(const QVariantMap &of);
     Q_INVOKABLE QVariantMap knownLogo(const QVariantMap &of) const;
+    // Those of the titles likely to be opened next, one after another in the
+    // background, so they are there with the page. Not on mobile data.
+    Q_INVOKABLE void keepLogos(const QVariantList &of);
     // The title's page on TMDB.
     Q_INVOKABLE QString pageUrl(const QString &kind, int tmdbId) const;
 };

@@ -215,6 +215,9 @@ signals:
 private:
     void load();
     void drainEvents();
+    // Whether it can be heard, for the song that plays meanwhile and, on a
+    // phone, for other apps.
+    void tellFocus();
     bool checkTvPicture(double time);
     void markTvStartup(bool pending);
     bool m_tv = false;
@@ -280,6 +283,11 @@ private:
     QVariantList m_tracks;
     QVariantList m_chapters;
     double m_aspect = 0;
+    // …before it is turned, and whether it lies on its side.
+    double m_uprightAspect = 0;
+    bool m_onSide = false;
+    int m_turn = 0;
+    void setShape(double upright, bool onSide);
     bool m_evenVolume = false;
     // A TV changing its rate for this video (tvMatchRefresh): held still
     // until its picture is back.

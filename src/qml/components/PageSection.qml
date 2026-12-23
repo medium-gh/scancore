@@ -22,6 +22,12 @@ Item {
     default property alias content: holder.data
     readonly property Item body: holder.children.length > 0 ? holder.children[0] : null
     property bool shown: body && body.hasContent !== undefined ? body.hasContent : true
+    // One of the parts at the top that stand close together.
+    property bool board: false
+    // Whatever comes after it stands close to it (a greeting).
+    property bool snug: false
+    // Its name where it is one of several in a heading.
+    property string word: label
     // Whether the Look menu applies (shelves).
     readonly property bool hasLook: !!body && body.look !== undefined
 
@@ -34,6 +40,21 @@ Item {
     readonly property bool userHidden: !!arranger && (PageLayout.revision, PageLayout.isHidden(arranger.page, key))
     readonly property var look: arranger ? (PageLayout.revision, PageLayout.look(arranger.page, key)) : PageLayout.defaultLook
     readonly property bool dragged: !!arranger && arranger.dragging === key
+
+    // Where the arranger puts it: the space above it, and the lists it takes
+    // turns with ({keys, words}; null: none).
+    readonly property bool apart: look.apart === true
+    readonly property bool groupable: !!arranger && arranger.groups.some(g => g.indexOf(key) >= 0)
+    readonly property bool available: !removed && (editing || (!userHidden && shown))
+    readonly property var place: arranger ? arranger.plan[key] || null : null
+    readonly property real lead: place ? place.lead : 0
+    readonly property bool chosen: !place || place.chosen
+    readonly property string runText: place ? place.run : ""
+    readonly property var run: runText ? JSON.parse(runText) : null
+    // Its turn may come soon (one of its run is about to be seen).
+    signal wanted()
+    // It takes the place of `before` (a word picked).
+    function arrive(direction, before, scroll, keyed) { if (body && body.arrive) body.arrive(direction, before, scroll, keyed) }
 
     component LookRow: Column {
         property alias title: caption.text
@@ -48,14 +69,21 @@ Item {
     }
 
     width: parent ? parent.width : 800
-    visible: !removed && (editing || (!userHidden && shown))
-    height: removed ? 0 : (editing ? bar.height + (userHidden || !shown ? 0 : 10) : 0)
+    visible: available && chosen
+    height: removed ? 0 : lead + (editing ? bar.height + (userHidden || !shown ? 0 : 10) : 0)
             + (userHidden && editing ? 0 : (shown ? holder.childrenRect.height : 0))
     z: dragged ? 10 : 0
     opacity: editing && userHidden ? 0.55 : 1
 
     // (Not a section inside this one, which has its own.)
-    onBodyChanged: if (body && body.look !== undefined && body.arranger === undefined) body.look = Qt.binding(() => section.look)
+    onBodyChanged: {
+        if (!body || body.arranger !== undefined) return
+        if (body.look !== undefined) body.look = Qt.binding(() => section.look)
+        if (body.run === undefined) return
+        body.run = Qt.binding(() => section.run)
+        body.runKey = Qt.binding(() => section.key)
+        body.wordPicked.connect((key, scroll, keyed) => section.arranger.choose(key, scroll, keyed))
+    }
 
     // How far the section is dragged (edit mode), and how far it steps
     // aside to show where a dragged one would land.
@@ -72,10 +100,13 @@ Item {
 
     Item {
         id: mover
-        y: section.dragOffset + section.roomShift
-        Behavior on y { enabled: !section.dragged; NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
+        y: section.lead
+        transform: Translate {
+            y: section.dragOffset + section.roomShift
+            Behavior on y { enabled: !section.dragged; NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
+        }
         width: parent.width
-        height: parent.height
+        height: parent.height - section.lead
 
     // ------------------------------------------------ edit bar
     Rectangle {
@@ -258,7 +289,9 @@ Item {
                 LookRow {
                     title: qsTr("Show as")
                     Segmented {
-                        options: [{ value: "row", label: qsTr("Row") }, { value: "grid", label: qsTr("Grid") }]
+                        options: (section.body && section.body.form ? [{ value: section.body.form, label: section.body.formWord }] : [])
+                            .concat([{ value: "row", label: qsTr("Row") }, { value: "grid", label: qsTr("Grid") }])
+                            .concat(section.body && section.body.charts ? [{ value: "chart", label: qsTr("Chart") }] : [])
                         value: section.look.style
                         onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "style", v)
                     }
@@ -277,6 +310,21 @@ Item {
                         options: [{ value: 0, label: qsTr("All") }, { value: 6, label: "6" }, { value: 12, label: "12" }, { value: 24, label: "24" }]
                         value: section.look.count
                         onPicked: (v) => PageLayout.setLook(section.arranger.page, section.key, "count", v)
+                    }
+                }
+                Row {
+                    visible: section.groupable
+                    spacing: 10
+                    Toggle {
+                        checked: section.look.apart === true
+                        onToggled: PageLayout.setLook(section.arranger.page, section.key, "apart", checked)
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Its own row")
+                        color: Theme.text
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textMd
                     }
                 }
                 Row {

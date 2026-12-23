@@ -17,6 +17,7 @@ TvPage {
                            Number(App.settings.nextCountdown) || 8, { off: App.settings.autoNext === false }),
             page.toggle(qsTr("Skip intros"), "rotate-cw", "autoSkip", false),
             page.toggle(qsTr("Skip endings"), "skip-forward", "autoSkipEndings", false),
+            page.toggle(qsTr("Skip fillers"), "funnel", "skipFiller", false),
             page.choice(qsTr("Quality"), "tv-minimal", "animeQuality", VideoPrefs.heights, Number(App.settings.animeQuality) || 0),
             page.choice(qsTr("Audio"), "languages", "animeAudio", VideoPrefs.languages, App.settings.animeAudio || ""),
             page.toggle(qsTr("On the TV's home screen"), "house", "tvHomeRow", true)] },
@@ -47,6 +48,9 @@ TvPage {
                            App.settings.animeTrackerPlayer === "ask" ? "ask" : "extensions"),
             { kind: "several", label: qsTr("Extensions to look in"), icon: "puzzle", shown: page.extensions.length > 1, none: qsTr("All"),
               options: page.extensions.map(s => ({ value: s.key, label: s.label })), picked: Array.from(App.settings.animeMatchSources || []),
-              set: (v) => App.setSetting("animeMatchSources", v) }] }
+              set: (v) => App.setSetting("animeMatchSources", v) }] },
+        { label: qsTr("Shows from extensions"), rows: [
+            page.segmented(qsTr("Episode names and pictures"), "type", "sourceEpisodeNames", [{ value: "anilist", label: "AniList" }, { value: "source", label: qsTr("The extension") }],
+                           App.settings.sourceEpisodeNames === "source" ? "source" : "anilist")] }
     ]
 }

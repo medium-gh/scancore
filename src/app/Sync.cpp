@@ -14,6 +14,7 @@
 #include "core/Migration.h"
 #include "core/Profiles.h"
 #include "core/Database.h"
+#include "core/ListOrder.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -271,15 +272,19 @@ static QJsonObject readingSnapshot(QSqlDatabase *backup) {
         series.insert(row.value("id").toString(), seriesJson(row));
     }
     QJsonObject library;
+    // A backup from before 3.7 has no such column.
+    const bool several = !backup || !rows(QStringLiteral("SELECT 1 FROM pragma_table_info('library') WHERE name = 'lists'")).isEmpty();
     for (const auto &value : rows(
-             QStringLiteral("SELECT series_id, category, added_at, COALESCE(changed_at, added_at) AS changed, favourite FROM library "
-                            "WHERE series_id NOT LIKE '%:local:%'"))) {
+             QStringLiteral("SELECT series_id, category, added_at, COALESCE(changed_at, added_at) AS changed, favourite, %1 AS lists FROM library "
+                            "WHERE series_id NOT LIKE '%:local:%'").replace(QLatin1String("%1"), several ? QStringLiteral("lists") : QStringLiteral("NULL")))) {
         const auto row = value.toMap();
-        // [category, added, changed, favourite]; apps before 2.0 read the
-        // first three.
-        library.insert(row.value("series_id").toString(),
-                       QJsonArray{row.value("category").toString(), row.value("added_at").toLongLong(), row.value("changed").toLongLong(),
-                                  row.value("favourite").toInt()});
+        // [category, added, changed, favourite, [own lists besides]]; apps
+        // before 2.0 read the first three, before 3.7 the first four.
+        QJsonArray entry{row.value("category").toString(), row.value("added_at").toLongLong(), row.value("changed").toLongLong(),
+                         row.value("favourite").toInt()};
+        if (several)
+            entry.append(QJsonArray::fromStringList(lists::unpacked(row.value("lists").toString())));
+        library.insert(row.value("series_id").toString(), entry);
     }
     QJsonObject removed;
     for (const auto &value : rows(QStringLiteral("SELECT series_id, removed_at FROM library_removed WHERE removed_at > ?"),
@@ -595,14 +600,16 @@ int Sync::merge(const QJsonObject &s, bool own) {
             if (savedAt >= removedAt) {
                 if (!ensureSeries(id))
                     continue;
-                // An older app sends no favourite; the one here stays.
-                const bool hasFavourite = entry.size() > 3;
-                Database::query(QStringLiteral("INSERT INTO library(series_id, category, added_at, changed_at, favourite) VALUES(?, ?, ?, ?, ?) "
+                // An older app sends no favourite, or only one list; those
+                // here stay.
+                const bool hasFavourite = entry.size() > 3, hasLists = entry.size() > 4;
+                Database::query(QStringLiteral("INSERT INTO library(series_id, category, added_at, changed_at, favourite, lists) VALUES(?, ?, ?, ?, ?, ?) "
                                                "ON CONFLICT(series_id) DO UPDATE SET category = excluded.category, "
-                                               "changed_at = excluded.changed_at%1")
-                                    .arg(hasFavourite ? QStringLiteral(", favourite = excluded.favourite") : QString()),
+                                               "changed_at = excluded.changed_at%1%2")
+                                    .arg(hasFavourite ? QStringLiteral(", favourite = excluded.favourite") : QString(),
+                                         hasLists ? QStringLiteral(", lists = excluded.lists") : QString()),
                                 {id, entry.at(0).toString(QStringLiteral("reading")), entry.at(1).toInteger(), savedAt,
-                                 hasFavourite ? entry.at(3).toInt() : 0});
+                                 hasFavourite ? entry.at(3).toInt() : 0, lists::packed(entry.at(4).toVariant().toStringList())});
                 Database::query(QStringLiteral("DELETE FROM library_removed WHERE series_id = ?"), {id});
             } else {
                 Database::query(QStringLiteral("DELETE FROM library WHERE series_id = ?"), {id});

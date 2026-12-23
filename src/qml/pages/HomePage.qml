@@ -2,13 +2,29 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Scancore
 
-// Everything at a glance: continue where you left off, library updates and
-// what is new across comics, novels and anime.
+// Everything at a glance: where you left off, what is new in the library and
+// what comes out today, then what there is across comics, novels and shows.
+// Its first parts stand close together: a large picture of what was read or
+// watched last, the ones before it, and what is new.
 Item {
     id: page
 
     property var historyTask: Library.continueItems("", 24)
-    property var libraryTask: Library.entries("")
+    property var freshTask: Library.fresh(24)
+    // What there is to go on with stands beside the picture (a wide page).
+    readonly property bool wide: width >= 860
+    readonly property real room: width - 2 * Theme.gutter
+    readonly property bool resuming: ready && history.length > 0 && sectionEnabled("resume")
+    readonly property var others: history.slice(resuming ? 1 : 0)
+    readonly property bool beside: {
+        App.dependOn(PageLayout.revision)
+        const order = PageLayout.order("home", layout.declared)
+        return wide && resuming && !editing && others.length > 0 && sectionEnabled("continue") && PageLayout.look("home", "continue").style === "tiles" && order.indexOf("continue") === order.indexOf("resume") + 1
+    }
+    readonly property int listWidth: Math.round(Math.max(296, Math.min(420, room * 0.3)))
+    readonly property int pictureWidth: beside ? room - listWidth - 20 : room
+    readonly property int pictureHeight: !wide ? (width < 600 ? 236 : 300)
+        : Math.round(Math.max(300, Math.min(pictureWidth * 4 / 7, Math.max(384, Math.min(480, height * 0.5)))))
     function sectionEnabled(key) {
         App.dependOn(PageLayout.revision)
         return !PageLayout.isHidden("home", key) && !PageLayout.isRemoved("home", key)
@@ -17,6 +33,8 @@ Item {
     // neither start a new request nor discard a shelf's current results.
     component HomeRequest: QtObject {
         required property string sectionKey
+        // Another section it fills too.
+        property string also: ""
         required property var fetch
         property string requestKey: ""
         property bool allowed: true
@@ -27,7 +45,7 @@ Item {
             requested = true
             sync()
         }
-        readonly property bool active: allowed && page.sectionEnabled(sectionKey)
+        readonly property bool active: allowed && (page.sectionEnabled(sectionKey) || also.length > 0 && page.sectionEnabled(also))
         onRequestKeyChanged: {
             if (task?.loading) task.cancel()
             task = null
@@ -102,15 +120,26 @@ Item {
     // Retain results once fetched. Explicit retries and pull-to-refresh still
     // work for every enabled shelf, regardless of its scroll position.
     component FeedShelf: Shelf {
+        id: feedShelf
         required property var feedRequest
+        // Of several in one place the one shown asks first, the others a
+        // moment after it.
+        property PageSection section: null
         function consider() {
-            if (preload || page.editing) feedRequest.approach()
+            if (!page.editing && (!preload || section && !section.chosen)) return
+            feedRequest.approach()
+            if (section) layout.near(section.key)
         }
         onPreloadChanged: if (preload) Qt.callLater(consider)
         Component.onCompleted: Qt.callLater(consider)
         Connections {
             target: page
-            function onEditingChanged() { if (page.editing) feedRequest.approach() }
+            function onEditingChanged() { if (page.editing) feedShelf.feedRequest.approach() }
+        }
+        Connections {
+            target: feedShelf.section
+            function onWanted() { feedShelf.feedRequest.approach() }
+            function onChosenChanged() { if (feedShelf.section.chosen) feedShelf.feedRequest.approach() }
         }
     }
     component Discovery: PageSection {
@@ -128,6 +157,7 @@ Item {
             .concat([{value: "library", label: qsTr("My library")}])
         shown: Router.sectionShown(key) && body.hasContent
         FeedShelf {
+            section: discovery
             feedRequest: discovery.request
             title: discovery.label
             subtitle: discovery.saved && discovery.localItems.length ? qsTr("My library")
@@ -142,13 +172,26 @@ Item {
             onRetry: discovery.request.reload()
             actionText: qsTr("Browse")
             onAction: Router.go(discovery.key)
-            subtitleFor: (it) => [it.type || it.format || it.author, it.year].filter(Boolean).join(" · ")
+            subtitleFor: (it) => [it.type || it.format || it.author, it.lastChapter ? qsTr("Ch. %1").arg(it.lastChapter) : it.year].filter(Boolean).join(" · ")
             onOpened: (it, cover) => it.catalog ? storyReadFrom.get().start(it) : Router.openSeries(it, cover)
         }
     }
     HomeRequest { id: recentDownloads; sectionKey: "recentDownloads"; fetch: () => Downloads.savedSeries(true) }
     HomeRequest { id: offlineReady; sectionKey: "offlineReady"; fetch: () => Downloads.savedSeries(false) }
-    HomeRequest { id: upcoming; sectionKey: "upcoming"; fetch: () => Upkeep.radar(14) }
+    HomeRequest { id: upcoming; sectionKey: "upcoming"; also: "today"; fetch: () => Upkeep.radar(14) }
+    readonly property var coming: {
+        const all = []
+        for (const day of upcoming.result || []) for (const it of day.items) if (all.length < 24) all.push(it)
+        return all
+    }
+    // What is out today of the shows followed, the next one first.
+    property double now: Date.now() / 1000
+    Timer { interval: 60000; running: page.visible && Qt.application.active; repeat: true; triggeredOnStart: true; onTriggered: page.now = Date.now() / 1000 }
+    readonly property var today: {
+        const end = new Date(now * 1000)
+        end.setHours(24, 0, 0, 0)
+        return coming.filter(it => it.media === "anime" && it.at > now - 1800 && it.at * 1000 < end.getTime())
+    }
     Connections {
         target: Downloads
         function onChanged() { downloadRefresh.restart() }
@@ -178,12 +221,31 @@ Item {
 
     // The last results, kept while a refresh runs.
     property var history: []
-    property var library: []
-    readonly property var updates: library.filter(e => e.newUnits > 0)
+    property var fresh: []
+    // Both known: the parts at the top come together.
+    property bool historyKnown: false
+    property bool freshKnown: false
+    readonly property bool ready: historyKnown && freshKnown
     Connections {
         target: page.historyTask
-        function onFinished() { page.history = Router.keepTask(page.history, page.historyTask) }
+        function onFinished() { page.history = Router.keepTask(page.history, page.historyTask); page.historyKnown = true }
+        function onFailed() { page.historyKnown = true }
     }
+    Connections {
+        target: page.freshTask
+        function onFinished() { page.fresh = Router.keepTask(page.fresh, page.freshTask); page.freshKnown = true }
+        function onFailed() { page.freshKnown = true }
+    }
+    // The whole library, only where a shelf shows it.
+    property var library: []
+    property var libraryTask: null
+    readonly property bool libraryWanted: {
+        App.dependOn(PageLayout.revision)
+        return [["comics", latest], ["novels", novels], ["anime", trending]].some(p => Router.sectionShown(p[0]) && sectionEnabled(p[0])
+            && (feed(p[0]) === "library" || !p[1].active || (p[1].requested && !p[1].waiting && !p[1].result)))
+    }
+    onLibraryWantedChanged: if (libraryWanted && !libraryTask) libraryTask = Library.entries("")
+    Component.onCompleted: if (libraryWanted && !libraryTask) libraryTask = Library.entries("")
     Connections {
         target: page.libraryTask
         function onFinished() { page.library = Router.keepTask(page.library, page.libraryTask) }
@@ -203,7 +265,8 @@ Item {
         interval: 400
         onTriggered: {
             page.historyTask = Library.continueItems("", 24)
-            page.libraryTask = Library.entries("")
+            page.freshTask = Library.fresh(24)
+            if (page.libraryWanted) page.libraryTask = Library.entries("")
             if (page.storyEnabled) Story.refreshCards()
         }
     }
@@ -217,18 +280,24 @@ Item {
     // For the shell letting this tab go (Main.qml).
     readonly property bool inUse: editing
     readonly property Flickable scroller: flick
-    readonly property int greetingSpace: App.settings.homeSpacing === "compact" ? 12
-        : App.settings.homeSpacing === "spacious" ? 44 : Theme.sectionGap
-    readonly property bool inlineEdit: !Theme.glass && !editing
-        && sectionEnabled("greeting")
-        && PageLayout.order("home", layout.declared)[0] === "greeting"
+    readonly property int greetingSpace: App.settings.homeSpacing === "compact" ? 0 : App.settings.homeSpacing === "spacious" ? 20 : Theme.compact ? 8 : 20
+    // (Hidden, or moved down the page: its buttons stand on their own.)
+    readonly property bool greets: sectionEnabled("greeting") && PageLayout.order("home", layout.declared)[0] === "greeting"
+    function openAccountMenu(button) {
+        accountMenu.openAt(button, button.width - 240, button.height + 6, (Account.signedIn
+            ? [{ text: Account.user.username || qsTr("Account"), icon: "user-round", run: () => Router.openSettings("account") }]
+            : [{ text: qsTr("Sign in"), icon: "user-round", run: () => Router.openSettings("account") }]).concat([
+                { text: qsTr("Edit page"), icon: "sliders-horizontal", run: () => { page.editing = true } }]))
+    }
+    ActionMenu { id: accountMenu }
     PageArranger {
         id: layout
         page: "home"
         column: column
         editing: page.editing
         removable: true
-        defaults: ["greeting", "resume", "continue", "story", "updates", "comics", "novels", "anime", "wtr", "recentDownloads", "offlineReady", "upcoming"]
+        defaults: ["greeting", "resume", "continue", "updates", "today", "comics", "novels", "anime", "upcoming", "story", "wtr", "recentDownloads", "offlineReady"]
+        groups: [["comics", "novels", "anime"]]
     }
 
     // The time of day's, or the reader's own words (Settings → Interface).
@@ -264,21 +333,22 @@ Item {
         Column {
             id: column
             width: parent.width
-            topPadding: page.inlineEdit ? page.greetingSpace : 0
-            spacing: Theme.sectionGap
+            topPadding: page.greets ? 0 : page.greetingSpace
 
             // Edit page, at the top right whatever comes first.
             Item {
                 width: parent.width
-                // Glass: the hero's orb has it.
-                visible: !Theme.glass && !page.inlineEdit
-                height: visible ? editButton.height : 0
+                // (A phone: at the page's end.)
+                visible: !page.greets && !Theme.compact
+                height: visible ? 52 : 0
                 IconButton {
-                    id: editButton
                     anchors.right: parent.right
-                    anchors.rightMargin: Theme.gutter - 6
-                    y: 12
-                    iconName: "layout-dashboard"
+                    anchors.rightMargin: Theme.gutter
+                    diameter: 44
+                    iconSize: 20
+                    filled: true
+                    iconColor: Theme.text
+                    iconName: "sliders-horizontal"
                     tip: qsTr("Edit page")
                     active: page.editing
                     onClicked: page.editing = !page.editing
@@ -289,121 +359,94 @@ Item {
                 arranger: layout
                 key: "greeting"
                 label: qsTr("Greeting")
-                // Glass: what was read last is the hero, where to pick up on it.
-                Loader {
-                    active: Theme.glass && page.history.length > 0
-                    visible: active
-                    width: parent.width
-                    // (A Loader emptied keeps its height: a gap after leaving Glass.)
-                    height: item ? item.implicitHeight : 0
-                    sourceComponent: GlassHero {
-                        entry: page.history.length ? page.history[0] : ({})
-                        onEditPage: page.editing = !page.editing
-                    }
-                }
+                snug: true
                 Column {
-                    visible: !(Theme.glass && page.history.length > 0)
                     width: parent.width
-                    spacing: 18
+                    spacing: 10
+                    topPadding: page.greetingSpace
+                    // (14 to what follows, with the board's own 10.)
+                    bottomPadding: 4
                     Item {
                         width: parent.width
-                        height: Theme.compact ? 70 : 84
-                        IconButton {
-                            id: inlineButton
-                            visible: page.inlineEdit
-                            anchors.right: parent.right
-                            anchors.rightMargin: Theme.gutter - 6
-                            anchors.verticalCenter: Theme.compact ? parent.verticalCenter : undefined
-                            anchors.bottom: Theme.compact ? undefined : parent.bottom
-                            anchors.bottomMargin: 8
-                            iconName: "layout-dashboard"
-                            tip: qsTr("Edit page")
-                            onClicked: page.editing = true
+                        height: Math.round(48 * Math.max(1, Theme.textScale))
+                        Text {
+                            x: Theme.gutter
+                            width: Math.max(0, corner.x - x - 12)
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: page.greeting()
+                            // A long greeting of your own shrinks to fit.
+                            fontSizeMode: Text.HorizontalFit
+                            minimumPixelSize: 17
+                            elide: Text.ElideRight
+                            color: Theme.text
+                            font.family: Theme.fontDisplay
+                            font.pixelSize: Math.round(28 * Theme.textScale)
+                            font.weight: Font.DemiBold
+                            font.letterSpacing: -0.3
                         }
-                        // Signed in: the account's picture with its frame;
-                        // a tap opens the account.
-                        ProfileAvatar {
-                            id: homeAvatar
-                            visible: Account.signedIn
-                            x: Theme.gutter + width * 0.2
-                            anchors.bottom: parent.bottom
-                            anchors.bottomMargin: Theme.compact ? 2 : 4
-                            width: Theme.compact ? 46 : 60
-                            height: width
-                            url: String(Account.user.avatar || "")
-                            name: Account.user.username || Account.user.email || ""
-                            frame: Account.user.frame || ""
-                            // (A moving frame kept Home drawing all the time.)
-                            animate: avatarHover.hovered
-                            TapHandler { onTapped: Router.openSettings("account") }
-                            HoverHandler { id: avatarHover; cursorShape: Qt.PointingHandCursor }
-                        }
-                        Column {
-                            id: heading
-                            readonly property real lead: homeAvatar.visible ? homeAvatar.width * 1.3 + 14 : 0
-                            readonly property real available: Math.max(0, page.width - 2 * Theme.gutter - lead - (page.inlineEdit ? inlineButton.width + 6 : 0))
-                            x: Theme.gutter + lead
-                            anchors.bottom: parent.bottom
-                            spacing: 6
-                            Row {
-                                spacing: 10
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: Math.max(0, Math.min(implicitWidth, heading.available - (homeTitle.visible ? homeTitle.width + 10 : 0)))
-                                    elide: Text.ElideRight
-                                    text: Qt.formatDate(new Date(), "dddd, d MMMM")
-                                    color: Theme.textFaint
-                                    font.family: Theme.fontSans
-                                    font.pixelSize: Theme.textSm
-                                    font.weight: Font.Medium
-                                    font.capitalization: Font.AllUppercase
-                                    font.letterSpacing: 1.2
-                                }
-                                TitleChip {
-                                    id: homeTitle
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    title: Account.signedIn ? (Account.user.title || "") : ""
-                                    frame: Account.user.frame || ""
-                                }
-                            }
-                            Text {
-                                id: greetingText
-                                text: page.greeting()
-                                // A long greeting of your own shrinks to fit.
-                                width: Math.min(implicitWidth, heading.available)
-                                fontSizeMode: Text.HorizontalFit
-                                minimumPixelSize: 18
-                                elide: Text.ElideRight
-                                color: Theme.text
-                                font.family: Theme.fontDisplay
-                                font.pixelSize: Theme.compact ? 32 : 42
-                                font.weight: Font.Bold
-                                font.letterSpacing: -1
-                            }
-                        }
-                        // Only when it fits beside the greeting (not on landscape phones).
                         Row {
-                            id: quickLinks
-                            visible: !Theme.compact && heading.width + width + 4 * Theme.gutter <= parent.width
-                            anchors.right: parent.right
-                            anchors.rightMargin: Theme.gutter + (inlineButton.visible ? 40 : 0)
-                            anchors.bottom: parent.bottom
-                            anchors.bottomMargin: 6
-                            spacing: 10
-                            ScButton {
-                                text: qsTr("Comics")
-                                iconName: "book-open"
-                                onClicked: Router.go("comics")
+                            id: corner
+                            x: parent.width - width - Theme.gutter
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 8
+                            RoundButton {
+                                visible: !Theme.compact
+                                iconName: "sliders-horizontal"
+                                tip: qsTr("Edit page")
+                                active: page.editing
+                                onClicked: page.editing = !page.editing
                             }
-                            ScButton {
-                                text: qsTr("Novels")
-                                iconName: "book-text"
-                                onClicked: Router.go("novels")
+                            // Settings, where nothing else on the screen
+                            // leads there (a sidebar and a dock do).
+                            RoundButton {
+                                objectName: "homeSettings"
+                                visible: Theme.compact && !Theme.retro
+                                iconName: "settings"
+                                tip: qsTr("Settings")
+                                onClicked: Router.go("settings")
                             }
-                            ScButton {
-                                text: qsTranslate("ShowsPage", "Shows")
-                                iconName: "tv"
-                                onClicked: Router.go("anime")
+                            // The account: its picture with its frame, or a
+                            // place for one. On a phone what else Home has
+                            // to offer is behind it.
+                            AbstractButton {
+                                id: account
+                                visible: Theme.compact || Account.signedIn
+                                width: 44
+                                height: 44
+                                hoverEnabled: !Theme.touch
+                                focusPolicy: Qt.TabFocus
+                                Accessible.name: qsTr("Account")
+                                onClicked: Theme.compact ? page.openAccountMenu(account) : Router.openSettings("account")
+                                scale: pressed ? 0.94 : 1
+                                Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
+                                background: Rectangle {
+                                    radius: Theme.pill(height)
+                                    color: Account.signedIn ? "transparent" : Theme.surface2
+                                    border.width: account.visualFocus ? 2 : 0
+                                    border.color: Theme.accent
+                                }
+                                contentItem: Item {
+                                    Icon {
+                                        anchors.centerIn: parent
+                                        visible: !Account.signedIn
+                                        name: "user-round"
+                                        size: 20
+                                        color: Theme.text
+                                    }
+                                    Loader {
+                                        active: Account.signedIn
+                                        anchors.centerIn: parent
+                                        sourceComponent: ProfileAvatar {
+                                            width: Account.user.frame ? 36 : 44
+                                            height: width
+                                            url: String(Account.user.avatar || "")
+                                            name: Account.user.username || Account.user.email || ""
+                                            frame: Account.user.frame || ""
+                                            // (A moving frame kept Home drawing all the time.)
+                                            animate: account.hovered
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -475,17 +518,61 @@ Item {
                 }
             }
 
-            // The latest of them, large.
+            // The latest of them, large; on a wide page the ones before it
+            // beside it.
             PageSection {
                 arranger: layout
                 key: "resume"
                 label: qsTr("Last read or watched")
-                shown: page.history.length > 0 && !Theme.glass
-                Loader {
+                board: !page.wide
+                shown: page.ready && page.history.length > 0
+                Item {
                     width: parent.width
-                    active: page.history.length > 0
-                    visible: active
-                    sourceComponent: ResumeCard { entry: page.history[0] }
+                    height: page.pictureHeight
+                    Loader {
+                        x: Theme.gutter
+                        width: page.pictureWidth
+                        height: page.pictureHeight
+                        active: page.ready && page.history.length > 0
+                        sourceComponent: BigTile {
+                            item: page.history[0] || ({})
+                            desk: page.wide
+                            onGoOn: Router.resume(item)
+                            onOpened: (it, cover) => { if (desk) Router.openSeries(it, cover) }
+                        }
+                    }
+                    Loader {
+                        active: page.beside
+                        x: parent.width - Theme.gutter - width
+                        width: page.listWidth
+                        height: parent.height
+                        sourceComponent: Item {
+                            id: side
+                            readonly property int count: Math.max(1, Math.floor((height - 44) / 64))
+                            ShelfHead {
+                                // (Its edges are the list's, not the page's.)
+                                x: -Theme.gutter
+                                width: parent.width + 2 * Theme.gutter
+                                title: qsTr("Pick up again")
+                                more: qsTr("History")
+                                onAction: Router.go("history")
+                            }
+                            Repeater {
+                                model: side.count
+                                PickRow {
+                                    required property int index
+                                    visible: index < page.others.length
+                                    item: page.others[index] || ({})
+                                    line: Router.handLine(item)
+                                    share: Router.handShare(item)
+                                    width: side.width
+                                    height: (side.height - 44) / side.count
+                                    y: 44 + index * height
+                                    onOpened: (it) => Router.resume(it)
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
@@ -493,13 +580,82 @@ Item {
                 arranger: layout
                 key: "continue"
                 label: qsTr("Continue")
+                board: !page.wide
+                shown: page.ready && page.others.length > 0 && !page.beside
                 Shelf {
+                    id: going
                     title: qsTr("Continue")
-                    items: page.history.slice(page.sectionEnabled("resume") || Theme.glass ? 1 : 0)
-                    loading: page.historyTask ? page.historyTask.loading && page.history.length === 0 : false
-                    subtitleFor: (it) => it.media === "anime" ? VideoPrefs.unitLine(it) : (it.unitTitle || "")
-                    progressFor: (it) => it.completed ? 1 : (it.percent || 0)
+                    items: page.others
+                    subtitleFor: (it) => Router.handLine(it)
+                    progressFor: (it) => special ? Router.handShare(it) : it.completed ? 1 : (it.percent || 0)
                     onOpened: (it, cover) => Router.resume(it)
+                    form: "tiles"
+                    formWord: qsTr("Tiles")
+                    formBare: true
+                    formed: PickTiles {
+                        items: going.shownItems
+                        lineFor: (it) => going.look && !going.look.subtitles ? "" : going.subtitleFor(it)
+                        shareFor: (it) => going.look && !going.look.progress ? -1 : going.progressFor(it)
+                        onOpened: (it, cover) => going.opened(it, cover)
+                    }
+                }
+            }
+
+            PageSection {
+                arranger: layout
+                key: "updates"
+                label: qsTr("New in your library")
+                board: !page.wide
+                shown: page.ready && !!body && !!body.item && body.item.hasContent
+                Loader {
+                    width: parent.width
+                    sourceComponent: page.wide ? newsGrid : newPile
+                    Component { id: newPile; NewPile { items: page.fresh } }
+                    Component { id: newsGrid; NewsGrid { items: page.fresh } }
+                }
+            }
+
+            // The next episode out today of a show in the library.
+            PageSection {
+                arranger: layout
+                key: "today"
+                label: qsTr("Out today")
+                board: true
+                shown: page.ready && !page.wide && page.today.length > 0
+                Loader {
+                    x: Theme.gutter
+                    width: parent.width - 2 * Theme.gutter
+                    active: page.today.length > 0 && !page.wide
+                    sourceComponent: DayTile {
+                        item: page.today[0] || ({})
+                        others: page.today.length - 1
+                        now: page.now
+                        onOpened: (it, cover) => Router.openSeries(it, cover)
+                    }
+                }
+            }
+
+            Discovery { key: "comics"; media: "comic"; label: qsTr("Comics"); request: latest }
+            Discovery { key: "novels"; media: "novel"; label: qsTr("Novels"); request: novels }
+            Discovery { key: "anime"; media: "anime"; label: qsTranslate("ShowsPage", "Shows"); request: trending }
+
+            PageSection {
+                arranger: layout
+                key: "upcoming"
+                label: qsTr("Coming up")
+                shown: page.coming.length > 0
+                Column {
+                    width: parent.width
+                    spacing: 4
+                    ShelfHead {
+                        title: qsTr("Coming up")
+                        more: qsTr("Calendar")
+                        onAction: Router.push("pages/Upcoming.qml", {})
+                    }
+                    DayStrip {
+                        items: page.coming
+                        onOpened: (it, cover) => Router.openSeries(it.media === "anime" ? it : Library.seriesRow(it.seriesId), cover)
+                    }
                 }
             }
 
@@ -511,60 +667,37 @@ Item {
                 shown: Story.cards.length > 0
                 Column {
                     width: parent.width
-                    spacing: 14
+                    spacing: 4
                     visible: Story.cards.length > 0
-                    Text {
-                        x: Theme.gutter
-                        text: qsTr("Continue the story")
-                        color: Theme.text
-                        font.family: Theme.fontDisplay
-                        font.pixelSize: Theme.textXl
-                        font.weight: Font.DemiBold
-                    }
+                    ShelfHead { title: qsTr("Continue the story") }
                     ListView {
-                        maximumFlickVelocity: Motion.flickVelocity
-                        flickDeceleration: Motion.flickDeceleration
-                        WheelScroll {}
+                        id: stories
+                        readonly property real each: page.wide ? 400 : count > 1 ? Math.min(400, page.room - 28) : Math.min(480, page.room)
                         width: parent.width
-                        height: Theme.compact ? 132 : 144
+                        height: Math.round(156 * Math.max(1, Theme.textScale))
                         orientation: ListView.Horizontal
                         leftMargin: Theme.gutter
                         rightMargin: Theme.gutter
                         spacing: 12
-                        clip: true
+                        maximumFlickVelocity: 1
+                        SnapRow { flick: stories; stride: stories.each + stories.spacing; most: 2 }
                         boundsBehavior: Flickable.StopAtBounds
+                        interactive: contentWidth > width - leftMargin - rightMargin
                         model: Story.cards
                         delegate: StoryCard {
                             required property var modelData
                             entry: modelData
+                            width: stories.each
                             onOpen: (e) => {
                                 if (e.seriesId) Router.openSeries(Library.seriesRow(e.seriesId), null)
                                 else if (e.entry) storyReadFrom.get().start(e.entry)
                             }
                         }
+                        RowArrows { parent: stories; visible: !Theme.touch && stories.interactive; row: stories; middle: stories.height / 2; stride: stories.each + stories.spacing }
                     }
                 }
             }
 
-            PageSection {
-                arranger: layout
-                key: "updates"
-                label: qsTr("New in your library")
-                Shelf {
-                    title: qsTr("New in your library")
-                    items: page.updates
-                    // Seen without reading: the shelf and the badges go.
-                    actionText: qsTr("Clear")
-                    onAction: Library.markAllSeen()
-                    badgeFor: (it) => "+" + it.newUnits
-                    subtitleFor: (it) => it.latestTitle || ""
-                    onOpened: (it, cover) => Router.openSeries(it, cover)
-                }
-            }
-
-            Discovery { key: "comics"; media: "comic"; label: qsTr("Comics"); request: latest }
-            Discovery { key: "novels"; media: "novel"; label: qsTr("Novels"); request: novels }
-            Discovery { key: "anime"; media: "anime"; label: qsTranslate("ShowsPage", "Shows"); request: trending }
             PageSection {
                 arranger: layout
                 key: "wtr"
@@ -615,30 +748,6 @@ Item {
                     onOpened: (it, cover) => Router.openSeries(it, cover)
                 }
             }
-            PageSection {
-                arranger: layout
-                key: "upcoming"
-                label: qsTr("Upcoming releases")
-                Shelf {
-                    title: qsTr("Upcoming releases")
-                    items: {
-                        let releases = []
-                        for (const day of upcoming.result || []) {
-                            releases = releases.concat(day.items)
-                            if (releases.length >= 24) break
-                        }
-                        return releases.slice(0, 24)
-                    }
-                    loading: upcoming.waiting
-                    error: upcoming.failure
-                    onRetry: upcoming.reload()
-                    actionText: qsTr("Calendar")
-                    onAction: Router.push("pages/Upcoming.qml", {})
-                    subtitleFor: it => Qt.formatDate(new Date(it.at * 1000), "ddd, d MMM")
-                    onOpened: (it, cover) => Router.openSeries(it.media === "anime" ? it : Library.seriesRow(it.seriesId), cover)
-                }
-            }
-
             // Shelves of an extension's own listings, added in Edit page.
             Repeater {
                 id: extraShelves
@@ -678,6 +787,8 @@ Item {
                     }
                 }
             }
+
+            EditPill { visible: Theme.compact && !page.editing; onClicked: page.editing = true }
         }
     }
 

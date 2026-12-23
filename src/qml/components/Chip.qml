@@ -16,14 +16,17 @@ AbstractButton {
     // A colour dot before the label (theme presets).
     property color dot: "transparent"
 
+    // As the pages' rows of them are: higher, and with a small dot.
+    property bool roomy: false
+
     checkable: false
     hoverEnabled: true
-    implicitHeight: 32
+    implicitHeight: roomy ? 40 : 32
     containmentMask: Theme.touch ? TouchArea.around(width, height) : null
-    implicitWidth: row.implicitWidth + 26
+    implicitWidth: row.implicitWidth + (!roomy ? 26 : text ? 30 : 22)
     font.family: Theme.fontSans
-    font.pixelSize: Theme.textSm
-    font.weight: Font.Medium
+    font.pixelSize: roomy ? Theme.textMd : Theme.textSm
+    font.weight: roomy ? (selected ? Font.DemiBold : Font.Medium) : Font.Medium
     opacity: enabled ? 1 : 0.45
 
     readonly property bool glassy: Theme.glass && !selected && !excluded
@@ -32,7 +35,7 @@ AbstractButton {
         // Glass: chips are glass (the chosen one keeps the accent).
         color: chip.glassy ? "transparent" : chip.selected ? Theme.accent : chip.excluded ? Theme.alpha(Theme.accent, 0.14)
             : chip.hovered ? Theme.surface3 : Theme.surface2
-        border.width: chip.excluded ? 1.5 : chip.selected || chip.glassy ? 0 : 1
+        border.width: chip.excluded ? 1.5 : chip.selected || chip.glassy || chip.roomy ? 0 : 1
         border.color: chip.excluded ? Theme.accent : Theme.border
         scale: chip.pressed && !chip.glassy ? 0.96 : 1
         GlassControl { visible: chip.glassy; radius: parent.radius; pressed: chip.pressed; hovered: chip.hovered }
@@ -45,22 +48,22 @@ AbstractButton {
         Row {
             id: row
             anchors.centerIn: parent
-            spacing: 6
+            spacing: chip.roomy ? 7 : 6
             Rectangle {
                 visible: chip.dot.a > 0
-                width: 12
-                height: 12
-                radius: 6
+                width: chip.roomy ? 8 : 12
+                height: width
+                radius: width / 2
                 color: chip.dot
-                border.width: 1
+                border.width: chip.roomy ? 0 : 1
                 border.color: Theme.alpha(chip.selected ? Theme.accentInk : Theme.text, 0.3)
                 anchors.verticalCenter: parent.verticalCenter
             }
             Icon {
                 visible: chip.iconName.length > 0
                 name: chip.iconName
-                size: 14
-                color: chip.selected ? Theme.accentInk : chip.excluded ? Theme.accent : Theme.textMuted
+                size: chip.roomy ? (chip.text ? 16 : 18) : 14
+                color: chip.selected ? Theme.accentInk : chip.excluded ? Theme.accent : chip.roomy ? Theme.text : Theme.textMuted
                 anchors.verticalCenter: parent.verticalCenter
             }
             Text {
@@ -76,8 +79,8 @@ AbstractButton {
                 visible: chip.detail.length > 0
                 text: chip.detail
                 font.family: Theme.fontSans
-                font.pixelSize: Theme.textXs
-                color: chip.selected ? Theme.alpha(Theme.accentInk, 0.7) : Theme.textFaint
+                font.pixelSize: chip.roomy ? Math.round(12.5 * Theme.textScale) : Theme.textXs
+                color: chip.selected ? Theme.alpha(Theme.accentInk, 0.7) : chip.roomy ? Theme.textMuted : Theme.textFaint
                 anchors.verticalCenter: parent.verticalCenter
             }
             Icon {

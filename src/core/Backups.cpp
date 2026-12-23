@@ -484,8 +484,7 @@ MihonBackup parseMihonBackup(const QByteArray &data) {
             item.sourceName = names.value(entry.source);
             item.sourceId = entry.source;
             item.extensionKey = entry.source ? QStringLiteral("%1:%2").arg(kind).arg(entry.source) : QString();
-            // One list per series here: the first of its lists in the
-            // backup's order; the others are reported.
+            // Its lists in the backup's order.
             auto orders = entry.categories;
             std::sort(orders.begin(), orders.end());
             QStringList lists;
@@ -514,7 +513,7 @@ QList<Item> parseLNReader(const QByteArray &zip) {
     auto files = local::unzip(zip);
     if (files.contains(QStringLiteral("data.zip")))
         files.insert(local::unzip(files.value(QStringLiteral("data.zip"))));
-    QHash<qint64, QString> categoryOf;
+    QHash<qint64, QStringList> listsOf;
     for (const auto &value : QJsonDocument::fromJson(files.value(QStringLiteral("Category.json"))).array()) {
         const auto category = value.toObject();
         const auto name = category.value("name").toString().trimmed();
@@ -524,8 +523,8 @@ QList<Item> parseLNReader(const QByteArray &zip) {
         if (list.isEmpty())
             continue;
         for (const auto &id : category.value("novelIds").toArray())
-            if (!categoryOf.contains(id.toInteger()))
-                categoryOf.insert(id.toInteger(), list);
+            if (auto &lists = listsOf[id.toInteger()]; !lists.contains(list))
+                lists.append(list);
     }
     QList<Item> out;
     bool any = false;
@@ -547,7 +546,10 @@ QList<Item> parseLNReader(const QByteArray &zip) {
         item.extensionKey = QStringLiteral("lnreader:") + plugin;
         if (const auto cover = novel.value("cover").toString(); cover.startsWith(QLatin1String("http")))
             item.cover = cover;
-        item.category = categoryOf.value(novel.value("id").toInteger(), QStringLiteral("reading"));
+        if (auto lists = listsOf.value(novel.value("id").toInteger()); !lists.isEmpty()) {
+            item.category = lists.takeFirst();
+            item.otherCategories = lists;
+        }
         for (const auto &value : novel.value("chapters").toArray()) {
             const auto chapter = value.toObject();
             const auto link = chapter.value("path").toString();

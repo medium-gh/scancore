@@ -35,7 +35,8 @@ Item {
             return plain.createObject(null, { name: "page " + made, color: colour })
         }
         function settle() {
-            tryVerify(() => !stack.busy, 4000, "the page change ends")
+            // (A reader's first page fades in by itself.)
+            tryVerify(() => !stack.busy && stack.arriving !== true, 4000, "the page change ends")
             // StackView hands out the last values a frame later.
             wait(40)
         }

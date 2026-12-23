@@ -16,9 +16,14 @@ Rectangle {
     // the bottom edge, anything else from its centre unless it says (a
     // menu from where it was opened, a list from its field).
     readonly property bool sheetLike: squareBottom || bottomLeftRadius === 0
+    // Part of a page rather than over the window: its glass shows what is
+    // behind the page (it is itself in the picture the others show).
+    property bool inPage: false
     property point origin: sheetLike ? Qt.point(width / 2, height) : Qt.point(width / 2, height / 2)
 
-    color: Theme.glass ? "transparent" : fill
+    // (With a picture behind the pages, hardly see-through: what is under it
+    // is words.)
+    color: Theme.glass ? "transparent" : Theme.layered ? Theme.alpha(fill, Math.max(fill.a, 0.94)) : fill
     bottomLeftRadius: squareBottom ? 0 : radius
     bottomRightRadius: squareBottom ? 0 : radius
     // Glass draws its own edge: no border (whatever the panel asked for).
@@ -35,7 +40,7 @@ Rectangle {
     }
     onVisibleChanged: startPour()
     // The frosted backdrop is made while a panel shows.
-    readonly property bool frosting: Theme.glass && visible
+    readonly property bool frosting: Theme.glass && visible && !inPage
     onFrostingChanged: GlassScene.frostUsers += frosting ? 1 : -1
     Component.onCompleted: { startPour(); if (frosting) GlassScene.frostUsers += 1 }
     Component.onDestruction: if (frosting) GlassScene.frostUsers -= 1
@@ -55,7 +60,7 @@ Rectangle {
                 x: -m; y: -m
                 width: panel.width + 2 * m
                 height: panel.height + 2 * m + extra
-                backdrop: GlassScene.frosted || GlassScene.backdrop
+                backdrop: panel.inPage ? GlassScene.backdropFor(panel) : GlassScene.frosted || GlassScene.backdrop
                 tint: 0.5
                 tintColor: Theme.alpha(panel.fill, 1)
                 blurPx: 3

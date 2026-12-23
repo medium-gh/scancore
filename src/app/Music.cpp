@@ -630,11 +630,11 @@ Task *Music::appRadio(const QVariantMap &song) {
     return Task::run([key, raw]() -> QVariant { return appCall(key, QStringLiteral("musicRadio"), {raw}); });
 }
 
-Task *Music::streamOf(const QVariantMap &song) {
+Task *Music::streamOf(const QVariantMap &song, bool again) {
     if (song.value("source").toString() == QLatin1String(":soundcloud"))
         return Task::run([id = song.value("id").toString()]() -> QVariant { return soundcloud::stream(id); });
     if (song.value("source").toString() == ytm::Key)
-        return Task::run([id = song.value("raw").toMap().value("videoId").toString()]() -> QVariant { return ytm::stream(id); });
+        return Task::run([id = song.value("raw").toMap().value("videoId").toString(), again]() -> QVariant { return ytm::stream(id, again); });
     const auto key = song.value("source").toString();
     const auto raw = song.value("raw").toMap();
     return Task::run([key, raw]() -> QVariant {
@@ -654,6 +654,7 @@ namespace {
 const QString kYtmSaved = QStringLiteral("music.ytmSaved");
 const QString kYtmHistory = QStringLiteral("music.ytmHistory");
 const QString kYtmSearches = QStringLiteral("music.ytmSearches");
+const QString kPicks = QStringLiteral("music.picks");
 
 QVariantList withoutId(QVariantList list, const QString &id) {
     list.removeIf([&](const QVariant &v) { return v.toMap().value("id").toString() == id; });
@@ -731,6 +732,33 @@ void Music::ytmSetSaved(const QVariantMap &item, bool saved) {
 void Music::played(const QVariantMap &song) {
     if (song.value("source").toString() == ytm::Key)
         ytmPlayed(song);
+}
+
+QVariantList Music::picks() const {
+    return Database::pref(kPicks).toList();
+}
+
+void Music::notePick(const QVariantMap &item) {
+    // An app's playlist, album or artist has no id of its own.
+    auto id = item.value("id").toString();
+    if (id.isEmpty() && !item.value("raw").toMap().isEmpty())
+        id = item.value("source").toString() + QLatin1Char('|')
+            + QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(item.value("raw").toMap())).toJson(QJsonDocument::Compact)).left(400);
+    if (id.isEmpty() || item.value("title").toString().isEmpty())
+        return;
+    auto kept = item;
+    for (const auto *key : {"stream", "headers", "queueIndex", "savedAt", "plays", "playedAt", "songs", "covers"})
+        kept.remove(QLatin1String(key));
+    kept.insert("id", id);
+    auto all = withoutId(picks(), id);
+    all.prepend(kept);
+    while (all.size() > 16)
+        all.removeLast();
+    Database::setPref(kPicks, all);
+}
+
+void Music::forgetPick(const QString &id) {
+    Database::setPref(kPicks, withoutId(picks(), id));
 }
 
 QVariantList Music::ytmHistory() const {

@@ -4,12 +4,13 @@ import QtQuick.Dialogs
 import Scancore
 
 // Music, sources first: a pill for every source (your files, saved songs,
-// SoundCloud, installed music extensions) and All of them together, quick
-// picks and shelves from each, search across them at once, and a sheet to
-// order, switch off and add sources.
+// SoundCloud, installed music extensions) and All of them together; what was
+// played last, quick picks and shelves from each, search across them at
+// once, and a sheet to order, switch off and add sources.
 MusicFeed {
     id: page
 
+    readonly property bool holdsBack: ytmSearch.open || search.open || sheet.open || (cloud && hub.item?.holdsBack === true)
     function musicBack() {
         if (ytmSearch.open) { ytmSearch.close(); return true }
         if (search.open) { search.close(); return true }
@@ -28,50 +29,87 @@ MusicFeed {
     function addFolder() { folderDialog.open() }
     ActionMenu { id: folderMenu }
 
-    // ---------------------------------------------------------------- top
     readonly property real side: Theme.gutter
     readonly property real contentWidth: Math.min(width - 2 * side, 1100)
+    readonly property bool everything: from === "all" && !ytm
 
+    // ---------------------------------------------------- what was played last
+    // Read as the page comes on: a tile does not move from under a finger.
+    property var picks: []
+    Component.onCompleted: picks = Music.picks()
+    onVisibleChanged: if (visible) picks = Music.picks()
+    readonly property bool looking: !!localTask && localTask.loading
+    readonly property var ours: everything ? artistsIn(saved.concat(mine)) : []
+    readonly property var albumsHere: everything && filesOn ? albums : []
+    function albumKey(a) { return "album:" + a.title + "|" + a.artist }
+    // As it is now; null once it is gone.
+    function pickNow(p) {
+        if (p.kind === "playlist" && p.source === ":own") return playlists.find(x => x.id === p.id && x.count > 0) || null
+        if (p.source !== ":ours" || looking) return p
+        return p.kind === "artist" ? ours.some(a => a.name === p.title) && p || null : albumsHere.some(a => albumKey(a) === p.id) && p || null
+    }
+    readonly property var tiles: {
+        if (!everything) return []
+        const out = picks.map(pickNow).filter(p => p).slice(0, 12), room = tiling.page
+        // Little played yet: the user's own things fill the rows.
+        const more = [playlists.filter(p => p.count > 0), ours.filter(a => a.songs.length > 1).slice(0, 6).map(artistPick), saved.slice(0, 8).map(s => Object.assign({}, s, { kind: "song" }))]
+        const has = {}
+        for (const o of out) has[o.id] = true
+        for (let i = 0; out.length < room && more.some(l => i < l.length); i++)
+            for (const l of more)
+                if (out.length < room && i < l.length && !has[l[i].id]) { has[l[i].id] = true; out.push(l[i]) }
+        return out.length > 1 ? out : []
+    }
+    function artistPick(a) { return { kind: "artist", source: ":ours", id: "artist:" + a.name, title: a.name, cover: a.cover || "" } }
+    function albumPick(a) { return { kind: "album", source: ":ours", id: albumKey(a), title: a.title, artist: a.artist, cover: a.cover || "" } }
+    function lineOf(p) {
+        return p.kind === "song" ? (p.artists || []).join(", ") || p.anime || p.album || ""
+            : p.kind === "playlist" && p.source === ":own" ? p.subtitle || ""
+            : p.kind === "album" && p.artist ? p.artist
+            : ({ album: qsTr("Album"), artist: qsTr("Artist"), playlist: qsTr("Playlist"), radio: qsTr("Radio") })[p.kind] || p.sourceName || ""
+    }
+    function songsIn(p) {
+        return p.kind === "artist" ? ours.find(a => a.name === p.title)?.songs || [] : albumsHere.find(a => albumKey(a) === p.id)?.songs || []
+    }
+    function openPick(p) {
+        if (p.kind === "song") MusicQueue.playSong(p)
+        else if (p.source === ":own") Router.openPlaylist(p)
+        else if (p.source !== ":ours") Router.openMusicItem(p)
+        else {
+            const songs = songsIn(p)
+            if (songs.length) MusicQueue.playList(songs, 0, p)
+            else Router.toast(qsTr("Still looking through your files"), "info")
+        }
+    }
+    function pickMenu(p, from, x, y) {
+        tileMenu.openAt(from, x, y, [
+            p.kind === "song" ? { text: qsTr("Play next"), icon: "skip-forward", run: () => MusicQueue.playNext(p) } : null,
+            p.kind === "song" ? { text: qsTr("Add to queue"), icon: "list", run: () => MusicQueue.addToQueue(p) } : null,
+            p.source === ":ours" && songsIn(p).length ? { text: qsTr("Shuffle"), icon: "shuffle", run: () => page.shuffle(songsIn(p), p) } : null,
+            picks.some(x => x.id === p.id) ? { text: qsTr("Remove from here"), icon: "x", run: () => { Music.forgetPick(p.id); page.picks = Music.picks() } } : null
+        ].filter(e => e))
+    }
+    ActionMenu { id: tileMenu }
+
+    // ---------------------------------------------------------------- top
     Column {
         id: head
         width: parent.width
         z: 2
-        Item {
-            width: parent.width
-            height: Theme.compact ? 64 : 84
-            Text {
-                x: page.side
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 4
-                text: qsTr("Music")
-                color: Theme.text
-                font.family: Theme.fontDisplay
-                font.pixelSize: Theme.text3xl
-                font.weight: Font.Bold
-                font.letterSpacing: -0.6
+        topPadding: Theme.compact ? 8 : 20
+        TabHead {
+            title: qsTr("Music")
+            RoundButton {
+                iconName: "search"
+                tip: page.ytm ? qsTr("Search") : qsTr("Search every source")
+                Accessible.name: tip
+                onClicked: page.ytm ? ytmSearch.show() : search.show()
             }
-            Row {
-                anchors.right: parent.right
-                anchors.rightMargin: page.side
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 4
-                spacing: 8
-                IconButton {
-                    diameter: 42
-                    filled: true
-                    iconName: "search"
-                    tip: page.ytm ? qsTr("Search") : qsTr("Search every source")
-                    Accessible.name: tip
-                    onClicked: page.ytm ? ytmSearch.show() : search.show()
-                }
-                IconButton {
-                    diameter: 42
-                    filled: true
-                    iconName: "sliders-horizontal"
-                    tip: qsTr("Music sources")
-                    Accessible.name: tip
-                    onClicked: sheet.show(false)
-                }
+            RoundButton {
+                iconName: "sliders-horizontal"
+                tip: qsTr("Music sources")
+                Accessible.name: tip
+                onClicked: sheet.show(false)
             }
         }
         // The pills.
@@ -79,7 +117,7 @@ MusicFeed {
             id: pills
             visible: !page.ytm
             width: parent.width
-            height: visible ? 52 : 0
+            height: visible ? (Theme.compact ? 12 : 14) + 40 + 6 : 0
             contentWidth: pillRow.width + 2 * page.side
             flickableDirection: Flickable.HorizontalFlick
             boundsBehavior: Flickable.StopAtBounds
@@ -87,56 +125,32 @@ MusicFeed {
             Row {
                 id: pillRow
                 x: page.side
-                anchors.verticalCenter: parent.verticalCenter
+                y: Theme.compact ? 12 : 14
                 spacing: 8
                 Repeater {
                     model: [{ key: "all", name: qsTr("All"), color: Theme.text }].concat(page.live)
-                    AbstractButton {
+                    Chip {
                         id: pill
                         required property var modelData
-                        readonly property bool on: page.from === modelData.key
                         readonly property bool bad: page.failing !== null && page.failing.key === modelData.key
-                        height: 40
-                        width: pillText.implicitWidth + 44
-                        Accessible.name: modelData.name
+                        roomy: true
+                        selected: page.from === modelData.key
+                        text: modelData.name
+                        dot: Theme.alpha(selected ? Theme.accentInk : bad ? Theme.warning : modelData.color, beat)
+                        // A source that does not answer: its dot goes on and off.
+                        property real beat: 1
+                        SequentialAnimation on beat {
+                            running: pill.bad && pill.visible && !Motion.reduced
+                            loops: Animation.Infinite
+                            onRunningChanged: if (!running) pill.beat = 1
+                            NumberAnimation { to: 0.35; duration: 700 }
+                            NumberAnimation { to: 1; duration: 700 }
+                        }
                         onClicked: page.pick(modelData.key)
-                        background: Rectangle {
-                            radius: 20
-                            color: pill.on ? Theme.accent : Theme.glass ? "transparent" : Theme.surface
-                            border.width: pill.on || Theme.glass ? 0 : 1
-                            border.color: Theme.border
-                            Behavior on color { ColorAnimation { duration: Motion.normal } }
-                            GlassControl { visible: Theme.glass && !pill.on; radius: parent.radius; pressed: pill.pressed; hovered: pill.hovered }
-                        }
-                        contentItem: Item {
-                            Rectangle {
-                                x: 14
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 8; height: 8; radius: 4
-                                color: pill.on ? Theme.accentInk : pill.bad ? Theme.warning : pill.modelData.color
-                                SequentialAnimation on opacity {
-                                    running: pill.bad && !Motion.reduced
-                                    loops: Animation.Infinite
-                                    NumberAnimation { to: 0.35; duration: 700 }
-                                    NumberAnimation { to: 1; duration: 700 }
-                                }
-                            }
-                            Text {
-                                id: pillText
-                                x: 30
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: pill.modelData.name
-                                color: pill.on ? Theme.accentInk : Theme.text
-                                font.family: Theme.fontSans
-                                font.pixelSize: Theme.textMd
-                                font.weight: Font.DemiBold
-                            }
-                        }
                     }
                 }
                 Chip {
-                    anchors.verticalCenter: parent.verticalCenter
-                    height: 40
+                    roomy: true
                     iconName: "plus"
                     text: qsTr("Add source")
                     onClicked: sheet.show(true)
@@ -147,7 +161,7 @@ MusicFeed {
         Flickable {
             visible: page.views.length > 0
             width: parent.width
-            height: visible ? 46 : 0
+            height: visible ? 44 : 0
             contentWidth: viewRow.width + 2 * page.side
             flickableDirection: Flickable.HorizontalFlick
             boundsBehavior: Flickable.StopAtBounds
@@ -155,8 +169,8 @@ MusicFeed {
             Row {
                 id: viewRow
                 x: page.side
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 6
+                height: parent.height
+                spacing: 20
                 Repeater {
                     model: page.views
                     AbstractButton {
@@ -164,23 +178,24 @@ MusicFeed {
                         required property string modelData
                         required property int index
                         readonly property bool on: page.view === index
-                        height: 34
-                        width: viewLabel.implicitWidth + 28
+                        height: viewRow.height
+                        width: Math.ceil(viewLabel.implicitWidth)
+                        hoverEnabled: !Theme.touch
+                        focusPolicy: Qt.TabFocus
+                        Accessible.role: Accessible.PageTab
+                        Accessible.name: modelData
+                        Accessible.selected: on
                         onClicked: page.pickView(index)
-                        background: Rectangle {
-                            radius: 17
-                            color: viewButton.on ? Theme.surface3 : "transparent"
-                            Behavior on color { ColorAnimation { duration: Motion.fast } }
-                        }
                         contentItem: Text {
                             id: viewLabel
                             text: viewButton.modelData
-                            horizontalAlignment: Text.AlignHCenter
+                            textFormat: Text.PlainText
                             verticalAlignment: Text.AlignVCenter
-                            color: viewButton.on ? Theme.text : Theme.textMuted
+                            color: viewButton.on ? Theme.text : viewButton.hovered || viewButton.visualFocus ? Theme.textMuted : Theme.textFaint
                             font.family: Theme.fontSans
-                            font.pixelSize: Theme.textSm
+                            font.pixelSize: Math.round(15 * Theme.textScale)
                             font.weight: Font.DemiBold
+                            Behavior on color { ColorAnimation { duration: Motion.fast } }
                         }
                     }
                 }
@@ -226,8 +241,8 @@ MusicFeed {
             id: body
             width: list.width
             onHeightChanged: if (!list.touched) Qt.callLater(() => { if (!list.touched) list.positionViewAtBeginning() })
-            topPadding: 8
-            spacing: 14
+            topPadding: page.views.length > 0 ? 4 : 12
+            spacing: Theme.sectionGap
 
             // A source that did not answer.
             Rectangle {
@@ -235,13 +250,11 @@ MusicFeed {
                 x: page.side
                 width: page.contentWidth
                 height: 56
-                radius: 18
+                radius: Theme.radiusLg
                 color: Theme.alpha(Theme.warning, 0.12)
-                border.width: 1
-                border.color: Theme.alpha(Theme.warning, 0.35)
                 Icon {
                     id: failIcon
-                    x: 14
+                    x: 16
                     anchors.verticalCenter: parent.verticalCenter
                     name: page.retrying ? "refresh-cw" : "circle-alert"
                     size: 18
@@ -249,7 +262,7 @@ MusicFeed {
                     RotationAnimator on rotation { running: page.retrying; from: 0; to: 360; duration: 900; loops: Animation.Infinite; onRunningChanged: if (!running) failIcon.rotation = 0 }
                 }
                 Text {
-                    x: 42
+                    x: 46
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x - retry.width - 24
                     text: !page.failing ? "" : page.retrying ? qsTr("Asking %1 again…").arg(page.failing.name) : qsTr("%1 didn't answer").arg(page.failing.name)
@@ -270,6 +283,18 @@ MusicFeed {
                 }
             }
 
+            // What was played last.
+            PickTiles {
+                id: lately
+                width: body.width
+                square: true
+                items: page.tiles
+                lineFor: page.lineOf
+                menuFor: page.pickMenu
+                onOpened: (item) => page.openPick(item)
+                Binding { target: tiling; property: "page"; value: lately.page }
+            }
+
             // An app's home.
             MusicShelves {
                 visible: !!page.app
@@ -280,147 +305,107 @@ MusicFeed {
             }
 
             // Quick picks: four to a column, sliding sideways.
-            Item {
-                visible: page.viewName === "songs" && page.quick.length > 0 && page.from === "all"
-                x: page.side
-                width: page.contentWidth
-                height: 44
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: page.quickTitle
-                    color: Theme.text
-                    font.family: Theme.fontDisplay
-                    font.pixelSize: Theme.textXl
-                    font.weight: Font.DemiBold
+            Column {
+                visible: page.everything && page.quick.length > 0
+                width: body.width
+                spacing: 2
+                ShelfHead {
+                    title: page.quickTitle
+                    quiet: qsTr("Play all")
+                    refreshable: page.quick.length > 1
+                    refreshTip: qsTr("Shuffle")
+                    refreshIcon: "shuffle"
+                    onQuietAction: MusicQueue.playList(page.quick, 0)
+                    onRefresh: page.shuffle(page.quick)
                 }
-                ScButton {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    compact: true
-                    iconName: "arrow-right-left"
-                    text: qsTr("Shuffle")
-                    onClicked: page.shuffle(page.quick)
-                }
-            }
-            Flickable {
-                id: picks
-                visible: page.viewName === "songs" && page.quick.length > 0 && page.from === "all"
-                width: parent.width
-                height: visible ? Math.min(4, page.quick.length) * 64 : 0
-                readonly property int columns: Theme.compact ? 1 : Math.max(1, Math.floor((page.contentWidth + 12) / 372))
-                readonly property real columnWidth: Theme.compact ? page.width - 2 * page.side - 36 : (page.contentWidth + 16 - 12 * (columns - 1)) / columns
-                contentWidth: pickRow.width + 2 * page.side
-                flickableDirection: Flickable.HorizontalFlick
-                boundsBehavior: Flickable.StopAtBounds
-                clip: true
-                Row {
-                    id: pickRow
-                    x: page.side - 8
-                    spacing: 12
-                    Repeater {
-                        model: Math.ceil(page.quick.length / 4)
-                        Column {
-                            required property int index
-                            readonly property int column: index
-                            width: picks.columnWidth
-                            Repeater {
-                                model: page.quick.slice(column * 4, column * 4 + 4)
-                                SongRow {
-                                    required property var modelData
-                                    required property int index
-                                    width: picks.columnWidth
-                                    song: modelData
-                                    sourceColor: page.tag(modelData).color
-                                    sourceName: page.tag(modelData).name
-                                    onPlayed: MusicQueue.playList(page.quick, parent.column * 4 + index)
-                                }
-                            }
-                        }
-                    }
-                }
+                SongColumns { songs: page.everything ? page.quick : [] }
             }
 
-            // The user's playlists.
-            Shelf {
-                visible: page.from === "all" && page.playlists.length > 0
+            // The user's playlists, albums and artists, by turns.
+            Column {
+                id: kept
+                readonly property var kinds: !page.everything ? [] : [
+                    { key: "playlists", word: qsTr("Playlists"), items: page.playlists.map(p => ({ title: p.title, line: p.subtitle, covers: p.covers || [], of: p })) },
+                    { key: "albums", word: qsTr("Albums"), items: page.albumsHere.map(a => ({ title: a.title, line: a.artist, cover: a.cover, of: page.albumPick(a), songs: a.songs })) },
+                    { key: "artists", word: qsTr("Artists"), items: page.ours.slice(0, 40).map(a => ({ title: a.name, cover: a.cover, round: true, of: page.artistPick(a), songs: a.songs })) }
+                ].filter(k => k.items.length > 0)
+                property string wanted
+                readonly property var at: kinds.find(k => k.key === wanted) || kinds[0] || null
+                visible: !!at
                 width: body.width
-                title: qsTr("Playlists")
-                coverRatio: 1
-                actionText: qsTr("All")
-                onAction: { page.pick("saved"); page.pickView(1) }
-                items: visible ? page.playlists.map(p => ({ id: p.id, title: p.title, cover: p.cover })) : []
-                subtitleFor: (item) => page.playlists.find(p => p.id === item.id)?.subtitle || ""
-                onOpened: (item) => Router.openPlaylist(page.playlists.find(p => p.id === item.id))
+                spacing: 4
+                ShelfHead {
+                    title: kept.at ? kept.at.word : ""
+                    run: ({ keys: kept.kinds.map(k => k.key), words: kept.kinds.map(k => k.word) })
+                    runKey: kept.at ? kept.at.key : ""
+                    more: qsTr("All")
+                    onPicked: (key) => {
+                        const from = kept.kinds.findIndex(k => k === kept.at), to = kept.kinds.findIndex(k => k.key === key)
+                        kept.wanted = key
+                        row.contentX = -row.leftMargin
+                        if (Motion.reduced) return
+                        shift.x = to > from ? 14 : -14
+                        row.opacity = 0
+                        coming.restart()
+                    }
+                    onAction: {
+                        const key = kept.at.key
+                        page.pick(key === "albums" || (key === "artists" && page.mine.length > page.saved.length) ? "files" : "saved")
+                        page.pickView(key === "artists" ? 2 : 1)
+                    }
+                }
+                MusicCards {
+                    id: row
+                    items: kept.at ? kept.at.items : []
+                    transform: Translate { id: shift }
+                    onOpened: (item) => item.songs ? MusicQueue.playList(item.songs, 0, item.of) : Router.openPlaylist(item.of)
+                    ParallelAnimation {
+                        id: coming
+                        NumberAnimation { target: shift; property: "x"; to: 0; duration: Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
+                        NumberAnimation { target: row; property: "opacity"; to: 1; duration: Motion.normal; easing.type: Easing.OutCubic }
+                    }
+                }
             }
 
             // Popular on each extension (All).
             Repeater {
-                model: page.from === "all" ? page.extensionsOn.filter(s => page.songsOf(s.key).length > 0) : []
-                Shelf {
-                    id: shelf
+                model: page.everything ? page.extensionsOn.filter(s => page.songsOf(s.key).length > 0) : []
+                Column {
+                    id: popular
                     required property var modelData
-                    width: body.width
-                    title: qsTr("Popular")
-                    subtitle: qsTr("From %1").arg(modelData.name)
-                    coverRatio: 1
                     readonly property var songs: page.songsOf(modelData.key)
-                    items: songs.map(s => ({ id: s.id, title: s.title, cover: s.cover || "" }))
-                    subtitleFor: (item) => (songs.find(s => s.id === item.id)?.artists || []).join(", ")
-                    onOpened: (item) => MusicQueue.playList(songs, songs.findIndex(s => s.id === item.id))
+                    width: body.width
+                    spacing: 2
+                    ShelfHead {
+                        title: qsTr("Popular on %1").arg(popular.modelData.name)
+                        more: qsTr("All")
+                        onAction: page.pick(popular.modelData.key)
+                    }
+                    SongColumns { songs: popular.songs.slice(0, 40) }
                 }
-            }
-            // Albums from your files.
-            Shelf {
-                visible: (page.from === "all" && page.filesOn) && page.albums.length > 0
-                width: body.width
-                title: qsTr("Albums on this device")
-                coverRatio: 1
-                items: visible ? page.albums.map((a, i) => ({ id: "album:" + i, title: a.title, cover: a.cover })) : []
-                subtitleFor: (item) => { const a = page.albums[Number(item.id.slice(6))]; return a ? a.artist + " · " + (a.songs.length === 1 ? qsTr("1 song") : qsTr("%1 songs").arg(a.songs.length)) : "" }
-                onOpened: (item) => MusicQueue.playList(page.albums[Number(item.id.slice(6))].songs, 0)
             }
 
             // A source's songs: the heading over the list below.
-            Item {
+            ShelfHead {
                 visible: page.from !== "all" && page.viewName === "songs" && page.listed.length > 0
-                x: page.side
-                width: page.contentWidth
-                height: 44
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: page.quickTitle
-                    color: Theme.text
-                    font.family: Theme.fontDisplay
-                    font.pixelSize: Theme.textXl
-                    font.weight: Font.DemiBold
-                }
-                Row {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 6
-                    ScButton {
-                        compact: true
-                        variant: "ghost"
-                        iconName: "play"
-                        text: qsTr("Play all")
-                        onClicked: MusicQueue.playList(page.listed, 0)
-                    }
-                    ScButton {
-                        compact: true
-                        iconName: "arrow-right-left"
-                        text: qsTr("Shuffle")
-                        onClicked: page.shuffle(page.listed)
-                    }
-                }
+                width: Math.min(body.width, page.contentWidth + 2 * page.side)
+                title: page.quickTitle
+                quiet: qsTr("Play all")
+                refreshable: page.listed.length > 1
+                refreshTip: qsTr("Shuffle")
+                refreshIcon: "shuffle"
+                onQuietAction: MusicQueue.playList(page.listed, 0)
+                onRefresh: page.shuffle(page.listed)
             }
 
             // Albums, as a grid.
             Flow {
                 visible: page.viewName === "albums"
                 x: page.side
-                width: page.contentWidth
+                width: page.width - 2 * page.side
                 spacing: 14
-                readonly property real cell: Math.floor((width - spacing * (Math.max(2, Math.floor(width / 170)) - 1)) / Math.max(2, Math.floor(width / 170)))
+                readonly property int across: Math.max(2, Math.floor((width + spacing) / 170))
+                readonly property real cell: Math.floor((width - spacing * (across - 1)) / across)
                 Repeater {
                     model: page.viewName === "albums" ? page.albums : []
                     AbstractButton {
@@ -428,13 +413,25 @@ MusicFeed {
                         required property var modelData
                         width: parent.cell
                         height: width + 48
-                        onClicked: MusicQueue.playList(modelData.songs, 0)
-                        Cover { width: parent.width; height: width; radius: 14; source: album.modelData.cover; title: album.modelData.title }
-                        Column {
-                            y: album.width + 8
+                        hoverEnabled: !Theme.touch
+                        focusPolicy: Qt.TabFocus
+                        Accessible.name: modelData.title
+                        onClicked: MusicQueue.playList(modelData.songs, 0, page.albumPick(modelData))
+                        Cover {
                             width: parent.width
-                            Text { width: parent.width; text: album.modelData.title; color: Theme.text; font.family: Theme.fontSans; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold; elide: Text.ElideRight }
-                            Text { width: parent.width; text: album.modelData.artist; color: Theme.textMuted; font.family: Theme.fontSans; font.pixelSize: Theme.textSm; elide: Text.ElideRight }
+                            height: width
+                            radius: Theme.radiusLg
+                            source: album.modelData.cover
+                            title: album.modelData.title
+                            scale: album.pressed ? 0.97 : 1
+                            Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
+                        }
+                        Column {
+                            y: album.width + 9
+                            width: parent.width
+                            spacing: 2
+                            Text { width: parent.width; text: album.modelData.title; textFormat: Text.PlainText; color: Theme.text; font.family: Theme.fontSans; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                            Text { width: parent.width; text: album.modelData.artist; textFormat: Text.PlainText; color: Theme.textMuted; font.family: Theme.fontSans; font.pixelSize: Theme.textSm; elide: Text.ElideRight }
                         }
                     }
                 }
@@ -443,7 +440,7 @@ MusicFeed {
                 here: page.viewName === "playlists"
                 visible: here
                 x: page.side
-                width: page.contentWidth
+                width: page.width - 2 * page.side
             }
             // Artists, each playing their songs.
             Column {
@@ -458,14 +455,17 @@ MusicFeed {
                         width: parent.width
                         height: 64
                         hoverEnabled: !Theme.touch
-                        onClicked: MusicQueue.playList(modelData.songs, 0)
-                        background: Rectangle { radius: Theme.radiusMd; color: artist.hovered ? Theme.surface2 : "transparent" }
+                        focusPolicy: Qt.TabFocus
+                        Accessible.name: modelData.name
+                        onClicked: MusicQueue.playList(modelData.songs, 0, page.artistPick(modelData))
+                        background: Rectangle { radius: Theme.radiusMd; color: artist.hovered || artist.pressed || artist.visualFocus ? Theme.surface2 : "transparent" }
                         Cover { x: 8; anchors.verticalCenter: parent.verticalCenter; width: 48; height: 48; radius: 24; source: artist.modelData.cover; title: artist.modelData.name }
                         Column {
-                            x: 70
+                            x: 69
                             anchors.verticalCenter: parent.verticalCenter
                             width: parent.width - x - 50
-                            Text { width: parent.width; text: artist.modelData.name; color: Theme.text; font.family: Theme.fontSans; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                            spacing: 2
+                            Text { width: parent.width; text: artist.modelData.name; textFormat: Text.PlainText; color: Theme.text; font.family: Theme.fontSans; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold; elide: Text.ElideRight }
                             Text { text: artist.modelData.songs.length === 1 ? qsTr("1 song") : qsTr("%1 songs").arg(artist.modelData.songs.length); color: Theme.textMuted; font.family: Theme.fontSans; font.pixelSize: Theme.textSm }
                         }
                         Icon { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; name: "play"; size: 16; color: Theme.textMuted }
@@ -483,7 +483,7 @@ MusicFeed {
                     Chip {
                         id: folderChip
                         required property string modelData
-                        height: 40
+                        roomy: true
                         iconName: "folder-open"
                         text: page.folderName(modelData)
                         onClicked: folderMenu.openAt(folderChip, folderChip.width / 2, folderChip.height, [
@@ -492,13 +492,13 @@ MusicFeed {
                         ])
                     }
                 }
-                Chip { height: 40; iconName: "plus"; text: qsTr("Add a folder"); onClicked: page.addFolder() }
+                Chip { roomy: true; iconName: "plus"; text: qsTr("Add a folder"); onClicked: page.addFolder() }
                 Chip {
                     visible: page.folders.length > 0
-                    height: 40
+                    roomy: true
                     iconName: "refresh-cw"
                     text: qsTr("Look again")
-                    enabled: !(page.localTask && page.localTask.loading)
+                    enabled: !page.looking
                     onClicked: page.loadFiles()
                 }
             }
@@ -506,16 +506,17 @@ MusicFeed {
             // Nothing to show yet.
             StateView {
                 width: parent.width
-                implicitHeight: loading ? 180 : 290
+                within: list
+                end: parent.spacing + 1
                 readonly property bool noFiles: page.from === "files" && page.folders.length === 0
                 readonly property bool noSaved: page.from === "saved" && page.saved.length === 0 && page.viewName !== "playlists"
                 readonly property bool nothing: page.from === "all" && page.quick.length === 0 && !page.extensionsOn.some(s => page.popular[s.key] && page.popular[s.key].loading)
-                    && !(page.localTask && page.localTask.loading)
+                    && !page.looking && !kept.visible
                 readonly property bool extLoading: !page.app && !!page.current && page.current.kind === "extension"
                     && ((!!page.popular[page.from] && page.popular[page.from].loading) || page.appLoading)
                 readonly property bool extEmpty: !page.app && !!page.current && page.current.kind === "extension" && !extLoading && page.songsOf(page.from).length === 0 && !page.failing
-                visible: noFiles || noSaved || nothing || extLoading || extEmpty || (page.from === "files" && !!page.localTask && page.localTask.loading)
-                loading: extLoading || (page.from === "files" && !!page.localTask && page.localTask.loading)
+                visible: noFiles || noSaved || nothing || extLoading || extEmpty || (page.from === "files" && page.looking)
+                loading: extLoading || (page.from === "files" && page.looking)
                 empty: !loading
                 emptyTitle: noFiles ? qsTr("Add a folder with your music") : noSaved ? qsTr("Nothing saved yet")
                     : extEmpty ? qsTr("Nothing popular here") : qsTr("No music yet")
@@ -531,10 +532,11 @@ MusicFeed {
             required property var modelData
             required property int index
             width: list.width
-            height: 64
+            height: 62
             SongRow {
                 x: page.side - 8
                 width: page.contentWidth + 16
+                height: parent.height
                 song: slot.modelData
                 sourceColor: page.from === "saved" ? page.tag(slot.modelData).color : "transparent"
                 sourceName: page.from === "saved" ? page.tag(slot.modelData).name : ""
@@ -543,6 +545,8 @@ MusicFeed {
         }
         ScrollBar.vertical: ScScrollBar {}
     }
+    // (How many tiles fill the rows, for the list above that is made first.)
+    QtObject { id: tiling; property int page: 4 }
 
     MusicSearch {
         id: search

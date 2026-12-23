@@ -29,6 +29,8 @@ QVariantMap Entry::toMap() const {
             {"year", year},
             {"lastChapter", lastChapter},
             {"rating", rating},
+            {"author", author},
+            {"updatedAt", updatedAt},
             {"description", description},
             {"slug", slug},
             {"catalogUrl", url},
@@ -54,6 +56,8 @@ Entry Entry::fromMap(const QVariantMap &map) {
     e.year = map.value("year").toInt();
     e.lastChapter = map.value("lastChapter").toString();
     e.rating = map.value("rating").toString();
+    e.author = map.value("author").toString();
+    e.updatedAt = map.value("updatedAt").toLongLong();
     e.description = map.value("description").toString();
     e.slug = map.value("slug").toString();
     e.url = map.value("catalogUrl").toString();
@@ -98,6 +102,8 @@ const ComickShelf kComickShelves[] = {
     {"popular", nullptr, false, "sort=view"},
     {"top", nullptr, false, "sort=rating"},
     {"newest", "news", false, nullptr},
+    // (Rated ones: every upload of the day is mostly unknown titles.)
+    {"updated", nullptr, false, "sort=uploaded&minimum_rating=7"},
     {"manhwa", nullptr, false, "sort=follow&country=kr"},
     {"manga", nullptr, false, "sort=follow&country=jp"},
     {"manhua", nullptr, false, "sort=follow&country=cn"},
@@ -240,11 +246,12 @@ private:
 
 // ---------------------------------------------------------------- AniList
 
-// Shelves leave out descriptions (a quarter of a shelf's size); the series
-// page has its source's own.
+// What a shelf shows of a title: also who wrote it and how it begins (its
+// first lines are kept, see shortened).
 const char *kAniListCardFields = R"(
   id idMal format status(version: 2) chapters countryOfOrigin startDate { year }
-  averageScore isAdult siteUrl
+  averageScore isAdult siteUrl description(asHtml: false)
+  staff(perPage: 3, sort: [RELEVANCE, ID]) { edges { role node { name { full } } } }
   title { romaji english native } synonyms coverImage { large }
 )";
 const char *kAniListFields = R"(
@@ -254,9 +261,10 @@ const char *kAniListFields = R"(
 )";
 
 QJsonObject anilist(const QString &query, const QJsonObject &variables) {
+    Http::expectPictures(QStringLiteral("s4.anilist.co"));
     const auto response = Http::postJson(QUrl(QStringLiteral("https://graphql.anilist.co/")),
                                          QJsonDocument(QJsonObject{{"query", query}, {"variables", variables}}).toJson(QJsonDocument::Compact),
-                                         {{"Accept", "application/json"}});
+                                         {{"Accept", "application/json"}}, true);
     if (response.status == 429)
         throw Error(QStringLiteral("AniList is busy. Try again in a minute."), 429);
     const auto data = QJsonDocument::fromJson(response.body).object().value("data").toObject();
@@ -649,6 +657,8 @@ Entry comickEntry(const QJsonObject &c) {
     e.lastChapter = last.isDouble() ? QString::number(last.toDouble()) : QString();
     e.rating = c.value("bayesian_rating").toString();
     e.description = c.value("desc").toString();
+    if (const auto at = QDateTime::fromString(c.value("uploaded_at").toString(), Qt::ISODate); at.isValid())
+        e.updatedAt = at.toSecsSinceEpoch();
     e.slug = c.value("slug").toString();
     if (!e.slug.isEmpty())
         e.url = QStringLiteral("https://comick.dev/comic/") + e.slug;
@@ -756,6 +766,13 @@ Entry anilistEntry(const QJsonObject &m) {
         e.lastChapter = QString::number(chapters);
     e.rating = rating(m.value("averageScore").toDouble() / 10);
     e.description = m.value("description").toString();
+    for (const auto &value : m.value("staff").toObject().value("edges").toArray()) {
+        const auto edge = value.toObject();
+        if (!edge.value("role").toString().contains(QLatin1String("Story"), Qt::CaseInsensitive))
+            continue;
+        e.author = edge.value("node").toObject().value("name").toObject().value("full").toString().simplified();
+        break;
+    }
     e.url = m.value("siteUrl").toString();
     e.adult = m.value("isAdult").toBool();
     e.ids.insert(QStringLiteral("anilist"), m.value("id").toInt());

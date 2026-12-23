@@ -1,5 +1,7 @@
 #include "UpdateRules.h"
 
+#include "ListOrder.h"
+
 #include <QDateTime>
 #include <QHash>
 #include <QTimeZone>
@@ -29,9 +31,17 @@ bool finishedStatus(const QString &status) {
     return false;
 }
 
-bool shouldCheck(const Entry &entry, const Rules &rules) {
+bool listed(const Entry &entry, const Rules &rules) {
     const auto category = entry.category.isEmpty() ? QStringLiteral("reading") : entry.category;
-    if (!rules.lists.contains(category))
+    if (rules.lists.contains(category))
+        return true;
+    if (category != QLatin1String("reading") && lists::builtin().contains(category))
+        return false;
+    return std::any_of(entry.lists.begin(), entry.lists.end(), [&](const QString &id) { return rules.lists.contains(id); });
+}
+
+bool shouldCheck(const Entry &entry, const Rules &rules) {
+    if (!listed(entry, rules))
         return false;
     if (rules.skipFinished && finishedStatus(entry.status))
         return false;

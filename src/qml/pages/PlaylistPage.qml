@@ -41,9 +41,10 @@ Item {
         Playlists.drop(id)
         Router.toast(qsTr("%1 deleted").arg(name), "info", { label: qsTr("Undo"), life: 7000, run: () => Playlists.putBack(id) })
     }
+    readonly property var asPick: ({ kind: "playlist", source: ":own", id: playlistId, title: info.title || title || "", cover: info.cover || "" })
     function shuffle() {
         MusicQueue.shuffle = true
-        MusicQueue.playList(songs, Math.floor(Math.random() * songs.length))
+        MusicQueue.playList(songs, Math.floor(Math.random() * songs.length), asPick)
     }
     function openMenu(from) {
         menu.openAt(from, from.width / 2, from.height, [
@@ -168,7 +169,7 @@ Item {
                             variant: "primary"
                             iconName: "play"
                             text: qsTr("Play")
-                            onClicked: { MusicQueue.shuffle = false; MusicQueue.playList(page.songs, 0) }
+                            onClicked: { MusicQueue.shuffle = false; MusicQueue.playList(page.songs, 0, page.asPick) }
                         }
                         ScButton {
                             visible: page.songs.length > 1
@@ -203,7 +204,7 @@ Item {
             StateView {
                 visible: page.songs.length === 0
                 width: parent.width
-                implicitHeight: 220
+                within: list
                 empty: true
                 emptyTitle: qsTr("No songs yet")
                 emptyIcon: "list-music"
@@ -235,7 +236,7 @@ Item {
                 SongRow {
                     width: parent.width - (page.arranging ? 44 : 0)
                     song: slot.modelData
-                    onPlayed: if (!page.arranging) MusicQueue.playList(page.songs, slot.index)
+                    onPlayed: if (!page.arranging) MusicQueue.playList(page.songs, slot.index, page.asPick)
                     extraActions: [{ text: qsTr("Take out of this playlist"), icon: "x", run: () => page.takeOut(slot.modelData) }]
                 }
                 Item {

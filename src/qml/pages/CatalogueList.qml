@@ -82,7 +82,7 @@ Item {
 
             PageHeader {
                 title: Router.listTitle(page.listKey)
-                subtitle: page.label ? qsTr("From %1's catalogue").arg(page.label) : ""
+                note: page.label || ""
                 showBack: true
             }
 
@@ -115,6 +115,8 @@ Item {
 
             StateView {
                 width: parent.width
+                within: flick
+                end: 60
                 visible: page.items.length === 0
                 task: page.task
                 empty: page.task !== null && page.task.ok && page.items.length === 0

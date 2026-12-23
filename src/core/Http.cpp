@@ -2,19 +2,25 @@
 
 #include "Cookies.h"
 
+#include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QEventLoop>
 #include <QHash>
 #include <QNetworkAccessManager>
+#include <QNetworkInformation>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QPointer>
 #include <QRegularExpression>
+#include <QSslConfiguration>
+#include <QThread>
 #include <QThreadStorage>
 #include <QTimer>
 
 #include <algorithm>
 #include <chrono>
 #include <condition_variable>
+#include <memory>
 #include <mutex>
 #include <thread>
 
@@ -77,6 +83,451 @@ Limiter &limiter(Lane lane) {
     return lane == Lane::Images ? images : pages;
 }
 
+// A connection manager, and the requests on it.
+struct Line {
+    QNetworkAccessManager *manager = nullptr;
+    int running = 0;
+    bool retired = false;
+    QElapsedTimer age;
+    // Sites a request to got stuck here, and when: the next ones go
+    // elsewhere for a while.
+    QHash<QString, qint64> stuck;
+};
+using LinePtr = std::shared_ptr<Line>;
+
+// A request sent. Times in ms since it was, -1 until then.
+struct Attempt {
+    QNetworkReply *reply = nullptr;
+    LinePtr line;
+    QElapsedTimer since;
+    qint64 sent = -1;
+    qint64 first = -1;
+    qint64 last = 0;
+    qint64 received = 0;
+    qint64 total = -1;
+};
+using AttemptPtr = std::shared_ptr<Attempt>;
+
+// What came of a request, from the connections' thread to whoever asked.
+struct Exchange {
+    std::mutex mutex;
+    std::condition_variable arrived;
+    bool done = false;
+    bool timedOut = false;
+    bool tooLarge = false;
+    Response response;
+    QNetworkReply::NetworkError error = QNetworkReply::NoError;
+    QString errorText;
+    // Whoever asked has gone.
+    std::atomic_bool left = false;
+
+    // The connections' thread's.
+    QNetworkRequest request;
+    QByteArray method;
+    QByteArray body;
+    QString host;
+    Lane lane = Lane::Pages;
+    qint64 maxBytes = 0;
+    int timeoutMs = 0;
+    bool repeatable = false;
+    QElapsedTimer since;
+    QList<AttemptPtr> attempts;
+    int asked = 0;
+    bool over = false;
+};
+using ExchangePtr = std::shared_ptr<Exchange>;
+
+// The app's connections, on a thread of their own and shared by every worker:
+// a request goes over the connection the last one to that site opened, where
+// each worker had its own and nearly every request began with a new one (a
+// lookup and two handshakes, a third of a second on a phone), and each had
+// its own thread and copy of the system's certificates to keep.
+//
+// A connection now and then stands still for seconds (a packet lost, a wait
+// that doubles each time) while others carry the same picture in a twentieth
+// of one. A picture stuck that way is asked for again over another
+// connection, and the first to come whole is taken.
+class Connections : public QObject {
+public:
+    // Null once the app is ending.
+    static Connections *get() {
+        // (Made here if nobody has yet: a manager takes a jar of its own
+        // thread's for its own.)
+        CookieJar::shared();
+        std::lock_guard lock(s_mutex);
+        if (s_closed || !QCoreApplication::instance())
+            return nullptr;
+        if (!s_instance) {
+            s_instance = new Connections;
+            qAddPostRoutine(&Connections::close);
+        }
+        return s_instance;
+    }
+    static bool closed() { return s_closed; }
+
+    static void close() {
+        Connections *open = nullptr;
+        {
+            std::lock_guard lock(s_mutex);
+            s_closed = true;
+            open = std::exchange(s_instance, nullptr);
+        }
+        if (!open)
+            return;
+        QMetaObject::invokeMethod(open, [open] {
+            open->m_ended = true;
+            delete std::exchange(open->m_watch, nullptr);
+            // (Nobody waits for them any more.)
+            for (const auto &exchange : std::as_const(open->m_running))
+                exchange->over = true;
+            for (auto *lines : {&open->m_pages, &open->m_images})
+                for (const auto &line : std::as_const(*lines))
+                    delete std::exchange(line->manager, nullptr);
+            open->m_running.clear();
+            open->m_pages.clear();
+            open->m_images.clear();
+            QThread::currentThread()->quit();
+        }, Qt::QueuedConnection);
+        // (Never deleted: something may still hold it, and it is the end.)
+        open->m_thread->wait(4000);
+    }
+
+    void ask(const ExchangePtr &exchange, const QNetworkRequest &request, const Request &from) {
+        exchange->request = request;
+        exchange->method = from.method;
+        exchange->body = from.body;
+        exchange->host = from.url.host().toLower();
+        exchange->lane = from.lane;
+        exchange->maxBytes = from.maxBytes;
+        exchange->timeoutMs = from.timeoutMs;
+        exchange->repeatable = from.repeatable || (from.lane == Lane::Images && from.method == "GET");
+        QMetaObject::invokeMethod(this, [this, exchange] {
+            if (exchange->left || m_ended)
+                return;
+            exchange->since.start();
+            m_running.append(exchange);
+            start(exchange);
+            if (!m_watch) {
+                m_watch = new QTimer(this);
+                m_watch->setInterval(100);
+                connect(m_watch, &QTimer::timeout, this, [this] { look(); });
+            }
+            if (!m_watch->isActive())
+                m_watch->start();
+        }, Qt::QueuedConnection);
+    }
+    static void renew() {
+        std::lock_guard lock(s_mutex);
+        if (s_instance)
+            QMetaObject::invokeMethod(s_instance, [open = s_instance] { open->renewAll(); }, Qt::QueuedConnection);
+    }
+    void leave(const ExchangePtr &exchange) {
+        exchange->left = true;
+        QMetaObject::invokeMethod(this, [this, exchange] { end(exchange); }, Qt::QueuedConnection);
+    }
+    // A connection to a site that is about to be asked for pictures, open by
+    // the time it is.
+    void warm(const QString &host) {
+        QMetaObject::invokeMethod(this, [this, host] {
+            if (m_ended || (m_warmed.contains(host) && m_clock.elapsed() - m_warmed.value(host) < 45000))
+                return;
+            m_warmed.insert(host, m_clock.elapsed());
+            auto config = QSslConfiguration::defaultConfiguration();
+            config.setAllowedNextProtocols({QSslConfiguration::ALPNProtocolHTTP2, QSslConfiguration::NextProtocolHttp1_1});
+            quietest(Lane::Images, host)->manager->connectToHostEncrypted(host, 443, config);
+        }, Qt::QueuedConnection);
+    }
+
+private:
+    Connections() : m_thread(new QThread) {
+        m_clock.start();
+        m_thread->setObjectName(QStringLiteral("connections"));
+        m_thread->moveToThread(QCoreApplication::instance()->thread());
+        moveToThread(m_thread);
+        m_thread->start();
+        // Another network: see renewConnections().
+        QMetaObject::invokeMethod(QCoreApplication::instance(), [this] {
+            if (s_closed)
+                return;
+            if (auto *network = QNetworkInformation::instance()) {
+                connect(network, &QNetworkInformation::transportMediumChanged, this, [this] { renewAll(); });
+                connect(network, &QNetworkInformation::reachabilityChanged, this, [this] { renewAll(); });
+            }
+        }, Qt::QueuedConnection);
+    }
+
+    // Pages and answers share one; pictures have three, so one that stalls
+    // does not hold up a screen of them. Two more of either when those are
+    // stuck.
+    static qsizetype usual(Lane lane) { return lane == Lane::Images ? 3 : 1; }
+    QList<LinePtr> &linesOf(Lane lane) { return lane == Lane::Images ? m_images : m_pages; }
+    bool isStuck(const LinePtr &line, const QString &host) const {
+        const auto it = line->stuck.constFind(host);
+        return it != line->stuck.cend() && m_clock.elapsed() - *it < 10000;
+    }
+
+    // The first that is free, so one request after another keeps to the same
+    // connection; not one of `besides`.
+    LinePtr quietest(Lane lane, const QString &host, const QList<LinePtr> &besides = {}) {
+        auto &lines = linesOf(lane);
+        LinePtr best, any;
+        for (const auto &line : std::as_const(lines)) {
+            if (!any || line->running < any->running)
+                any = line;
+            if (!besides.contains(line) && !isStuck(line, host) && (!best || line->running < best->running))
+                best = line;
+        }
+        if (best && (best->running == 0 || lines.size() >= usual(lane)))
+            return best;
+        if (!best && any && lines.size() >= usual(lane) + 2)
+            return any;
+        auto line = std::make_shared<Line>();
+        line->manager = new QNetworkAccessManager;
+        // The jar lives on another thread, so it stays its own.
+        line->manager->setCookieJar(&CookieJar::shared());
+        line->manager->setRedirectPolicy(QNetworkRequest::NoLessSafeRedirectPolicy);
+        line->manager->setAutoDeleteReplies(false);
+        line->age.start();
+        lines.append(line);
+        return line;
+    }
+
+    void start(const ExchangePtr &exchange) {
+        QList<LinePtr> tried;
+        for (const auto &attempt : std::as_const(exchange->attempts))
+            tried.append(attempt->line);
+        const auto attempt = std::make_shared<Attempt>();
+        attempt->line = quietest(exchange->lane, exchange->host, tried);
+        attempt->since.start();
+        auto *manager = attempt->line->manager;
+        auto *reply = exchange->method == "GET"    ? manager->get(exchange->request)
+                      : exchange->method == "POST" ? manager->post(exchange->request, exchange->body)
+                                                   : manager->sendCustomRequest(exchange->request, exchange->method, exchange->body);
+        attempt->reply = reply;
+        ++attempt->line->running;
+        ++exchange->asked;
+        exchange->attempts.append(attempt);
+        connect(reply, &QNetworkReply::requestSent, reply, [attempt] {
+            if (attempt->sent < 0)
+                attempt->sent = attempt->last = attempt->since.elapsed();
+        });
+        connect(reply, &QNetworkReply::metaDataChanged, reply, [attempt] {
+            if (attempt->first < 0)
+                attempt->first = attempt->last = attempt->since.elapsed();
+        });
+        connect(reply, &QNetworkReply::downloadProgress, reply, [this, attempt, exchange](qint64 received, qint64 total) {
+            if (received > attempt->received)
+                attempt->last = attempt->since.elapsed();
+            attempt->received = received;
+            attempt->total = total;
+            if (received <= exchange->maxBytes || exchange->over)
+                return;
+            exchange->tooLarge = true;
+            settle(exchange, {}, QNetworkReply::NoError, {});
+        });
+        connect(reply, &QNetworkReply::finished, this, [this, exchange, attempt] { finish(exchange, attempt); });
+    }
+
+    // Whether a request is likely to come sooner asked again. Each limit is
+    // longer while asking a site again has not helped: it is slow, or the
+    // network is, not a connection stuck.
+    bool isLate(const Exchange &exchange, const Attempt &attempt) const {
+        const double patience = m_patience.value(exchange.host, 1);
+        const auto over = [patience](qint64 ms, qint64 limit) { return ms > qint64(limit * patience); };
+        const auto now = attempt.since.elapsed();
+        if (attempt.sent < 0)
+            return over(now, 900);
+        const bool picture = exchange.lane == Lane::Images;
+        // Everything asked of a site goes over one connection: what else is
+        // on a stuck one is stuck too.
+        if (picture && isStuck(attempt.line, exchange.host) && now - attempt.last > 250)
+            return true;
+        const auto typical = m_answers.value(exchange.host, -1);
+        if (attempt.first < 0) {
+            if (!exchange.repeatable)
+                return false;
+            return over(now - attempt.sent, typical < 0 ? 2000 : std::clamp<qint64>(typical * 5 + 200, 400, 3000));
+        }
+        // (A page may be written as it is sent.)
+        if (over(now - attempt.last, !picture ? 2000 : typical < 0 ? 700 : std::clamp<qint64>(typical * 5 + 200, 400, 700)))
+            return true;
+        // Coming, but at a crawl where others do not.
+        const auto spent = now - attempt.first;
+        if (!picture || m_speed <= 0 || attempt.total <= 0 || attempt.received <= 0 || !over(spent, 1200))
+            return false;
+        const double speed = double(attempt.received) / spent;
+        return speed * 6 < m_speed && double(attempt.total - attempt.received) / speed > 1500;
+    }
+
+    void look() {
+        const auto running = m_running;
+        for (const auto &exchange : running) {
+            if (exchange->over)
+                continue;
+            if (exchange->since.elapsed() > exchange->timeoutMs + 5000) {
+                exchange->timedOut = true;
+                const auto line = exchange->attempts.isEmpty() ? LinePtr() : exchange->attempts.constFirst()->line;
+                settle(exchange, {}, QNetworkReply::OperationCanceledError, {});
+                renewIfLost(line);
+                continue;
+            }
+            if (exchange->attempts.isEmpty() || !isLate(*exchange, *exchange->attempts.constLast()))
+                continue;
+            const auto line = exchange->attempts.constLast()->line;
+            line->stuck.insert(exchange->host, m_clock.elapsed());
+            if (exchange->asked < 3 && (exchange->repeatable || exchange->method == "GET"))
+                start(exchange);
+        }
+    }
+
+    void finish(const ExchangePtr &exchange, const AttemptPtr &attempt) {
+        auto *reply = attempt->reply;
+        const auto line = attempt->line;
+        exchange->attempts.removeOne(attempt);
+        --line->running;
+        reply->deleteLater();
+        if (m_ended)
+            return;
+        const auto error = reply->error();
+        const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        const bool lost = !exchange->over && !exchange->left &&
+                          (error == QNetworkReply::OperationCanceledError || error == QNetworkReply::TimeoutError ||
+                           error == QNetworkReply::RemoteHostClosedError || error == QNetworkReply::TemporaryNetworkFailureError ||
+                           error == QNetworkReply::NetworkSessionFailedError || error == QNetworkReply::UnknownNetworkError);
+        // While another is on its way, one that failed is only let go.
+        if (!exchange->over && (exchange->attempts.isEmpty() || (status > 0 && status != 429 && status < 500 && !lost))) {
+            Response response;
+            response.status = status;
+            response.contentType = reply->header(QNetworkRequest::ContentTypeHeader).toByteArray().toLower();
+            response.finalUrl = reply->url();
+            response.headers = reply->rawHeaderPairs();
+            response.body = reply->readAll();
+            if (!lost && status > 0)
+                learn(*exchange, *attempt, response.body.size());
+#ifdef SCANCORE_TEST_HOOKS
+            qInfo() << "LAB net" << exchange->host << exchange->since.elapsed() << "ms sent" << attempt->sent << "first" << attempt->first
+                    << "bytes" << response.body.size() << "status" << status << "asked" << exchange->asked;
+#endif
+            settle(exchange, std::move(response), error, reply->errorString());
+        }
+        if (line->retired)
+            retire(line);
+        else if (lost && status == 0)
+            renewIfLost(line);
+        tidy(exchange->lane);
+    }
+
+    // What came goes to whoever asked, and the rest of its requests end.
+    void settle(const ExchangePtr &exchange, Response response, QNetworkReply::NetworkError error, const QString &errorText) {
+        {
+            std::lock_guard lock(exchange->mutex);
+            exchange->response = std::move(response);
+            exchange->error = error;
+            exchange->errorText = errorText;
+            exchange->done = true;
+        }
+        exchange->arrived.notify_all();
+        end(exchange);
+    }
+    void end(const ExchangePtr &exchange) {
+        exchange->over = true;
+        m_running.removeOne(exchange);
+        if (m_running.isEmpty() && m_watch)
+            m_watch->stop();
+        const auto attempts = exchange->attempts;
+        for (const auto &attempt : attempts)
+            attempt->reply->abort();
+    }
+
+    // How soon a site answers and how fast pictures come, and whether asking
+    // again helped.
+    void learn(const Exchange &exchange, const Attempt &attempt, qint64 bytes) {
+        attempt.line->stuck.remove(exchange.host);
+        if (attempt.sent >= 0 && attempt.first >= attempt.sent) {
+            if (m_answers.size() > 200)
+                m_answers.clear();
+            const auto took = attempt.first - attempt.sent;
+            const auto it = m_answers.find(exchange.host);
+            if (it == m_answers.end())
+                m_answers.insert(exchange.host, took);
+            else
+                *it = (*it * 3 + took) / 4;
+        }
+        if (const auto spent = attempt.since.elapsed() - attempt.first; exchange.lane == Lane::Images && attempt.first >= 0 && bytes > 30000) {
+            const double speed = double(bytes) / std::max<qint64>(spent, 5);
+            m_speed = m_speed <= 0 ? speed : (m_speed * 3 + speed) / 4;
+        }
+        // (Several are asked again at once: that counts once.)
+        if (exchange.asked > 1 && m_clock.elapsed() - m_judged > 1000) {
+            m_judged = m_clock.elapsed();
+            const bool helped = attempt.since.elapsed() + 50 < exchange.since.elapsed();
+            if (m_patience.size() > 200)
+                m_patience.clear();
+            const double patience = m_patience.value(exchange.host, 1);
+            m_patience.insert(exchange.host, helped ? std::max(1.0, patience * 0.7) : std::min(4.0, patience * 1.5));
+        }
+    }
+
+    // The next goes over a new one. (A site that never answers would have
+    // them all made again each time.)
+    void renewIfLost(const LinePtr &line) {
+        if (line && !line->retired && line->age.elapsed() > 20000)
+            retire(line);
+    }
+    // Those made while others were stuck go again once idle, stuck ones first.
+    void tidy(Lane lane) {
+        auto &lines = linesOf(lane);
+        while (lines.size() > usual(lane)) {
+            LinePtr idle;
+            for (const auto &line : std::as_const(lines))
+                if (line->running == 0 && (!idle || (idle->stuck.isEmpty() && !line->stuck.isEmpty())))
+                    idle = line;
+            if (!idle)
+                return;
+            retire(idle);
+        }
+    }
+    // Takes no more requests, and goes with its last.
+    void retire(const LinePtr &line) {
+        line->retired = true;
+        m_pages.removeOne(line);
+        m_images.removeOne(line);
+        if (line->running == 0 && line->manager)
+            std::exchange(line->manager, nullptr)->deleteLater();
+    }
+    void renewAll() {
+        const auto lines = m_pages + m_images;
+        for (const auto &line : lines)
+            retire(line);
+        m_warmed.clear();
+        m_answers.clear();
+        m_speed = 0;
+        m_patience.clear();
+    }
+
+    static inline std::mutex s_mutex;
+    static inline std::atomic_bool s_closed = false;
+    static inline Connections *s_instance = nullptr;
+    QThread *m_thread;
+    QElapsedTimer m_clock;
+    // The connections' thread's.
+    QList<LinePtr> m_pages;
+    QList<LinePtr> m_images;
+    QList<ExchangePtr> m_running;
+    QTimer *m_watch = nullptr;
+    // Each site's usual time to answer (ms), how much longer than usual is
+    // waited before asking it again, and when a connection was last opened
+    // ahead; and pictures' usual speed (bytes a ms).
+    QHash<QString, qint64> m_answers;
+    QHash<QString, double> m_patience;
+    QHash<QString, qint64> m_warmed;
+    double m_speed = 0;
+    qint64 m_judged = -1000;
+    bool m_ended = false;
+};
+
+// The interface's own thread's, for the odd request made there (it goes on
+// handling events meanwhile).
 QNetworkAccessManager &manager() {
     // One per thread, deleted as its thread finishes. Not a thread_local:
     // Windows runs those destructors while holding the loader lock, and a
@@ -127,7 +578,10 @@ QNetworkAccessManager *appManager(QObject *parent) {
     return manager;
 }
 
+void renewConnections() { Connections::renew(); }
+
 void closeConnections() {
+    Connections::close();
     // Ends the manager's own thread, and waits for it.
     for (const auto &manager : std::as_const(appManagers()))
         if (manager)
@@ -213,6 +667,33 @@ struct TransientError : Error {
     using Error::Error;
 };
 
+Response settled(const Request &request, const QString &host, Response response, QNetworkReply::NetworkError error, const QString &errorText,
+                 bool timedOut) {
+    // Stopped partway: a part of a picture is not the picture.
+    const bool stopped = timedOut || error == QNetworkReply::OperationCanceledError || error == QNetworkReply::TimeoutError ||
+                         (error == QNetworkReply::RemoteHostClosedError && request.lane == Lane::Images);
+    if (response.status == 0 || (stopped && response.ok())) {
+        if (timedOut || error == QNetworkReply::OperationCanceledError || error == QNetworkReply::TimeoutError)
+            throw Error(QStringLiteral("%1 took too long to respond.").arg(host), 504);
+        if (error == QNetworkReply::HostNotFoundError) {
+            const auto problem = QStringLiteral("Could not resolve %1. Check DNS or try another network.").arg(response.finalUrl.host());
+            if (response.finalUrl != request.url) throw Error(problem, 502);
+            throw LookupError(problem, 502);
+        }
+        if (error == QNetworkReply::SslHandshakeFailedError)
+            throw Error(QStringLiteral("Secure connection to %1 failed.").arg(host), 502);
+        const auto message = QStringLiteral("Could not reach %1 (%2).").arg(host, errorText);
+        // (The last two: a shared connection the site had just ended.)
+        if (error == QNetworkReply::RemoteHostClosedError || error == QNetworkReply::TemporaryNetworkFailureError ||
+            error == QNetworkReply::NetworkSessionFailedError || error == QNetworkReply::UnknownNetworkError ||
+            error == QNetworkReply::ProxyConnectionClosedError || error == QNetworkReply::ContentReSendError ||
+            error == QNetworkReply::ProtocolFailure)
+            throw TransientError(message, 502);
+        throw Error(message, 502);
+    }
+    return response;
+}
+
 Response sendOnce(const Request &request) {
     if (request.url.scheme() != QLatin1String("https") && request.url.scheme() != QLatin1String("http"))
         throw Error(QStringLiteral("Unsupported address: %1").arg(request.url.toString()));
@@ -255,6 +736,26 @@ Response sendOnce(const Request &request) {
             req.setHeader(QNetworkRequest::UserAgentHeader, value);
         else
             req.setRawHeader(name, value);
+    }
+
+    if (const auto *app = QCoreApplication::instance(); app && QThread::currentThread() != app->thread()) {
+        auto *connections = Connections::get();
+        if (!connections)
+            throw Error(QStringLiteral("Cancelled"), 499);
+        const auto exchange = std::make_shared<Exchange>();
+        connections->ask(exchange, req, request);
+        std::unique_lock lock(exchange->mutex);
+        while (!exchange->done) {
+            exchange->arrived.wait_for(lock, std::chrono::milliseconds(40));
+            if (!exchange->done && (CancelScope::cancelled() || Connections::closed())) {
+                if (!Connections::closed())
+                    connections->leave(exchange);
+                throw Error(QStringLiteral("Cancelled"), 499);
+            }
+        }
+        if (exchange->tooLarge)
+            throw Error(QStringLiteral("The response from %1 was too large.").arg(slot.host), 502);
+        return settled(request, slot.host, std::move(exchange->response), exchange->error, exchange->errorText, exchange->timedOut);
     }
 
     auto &nam = manager();
@@ -308,26 +809,7 @@ Response sendOnce(const Request &request) {
     response.finalUrl = reply->url();
     response.headers = reply->rawHeaderPairs();
     response.body = reply->readAll();
-
-    if (response.status == 0) {
-        const auto error = reply->error();
-        if (timedOut || error == QNetworkReply::OperationCanceledError || error == QNetworkReply::TimeoutError)
-            throw Error(QStringLiteral("%1 took too long to respond.").arg(slot.host), 504);
-        if (error == QNetworkReply::HostNotFoundError) {
-            const auto problem = QStringLiteral("Could not resolve %1. Check DNS or try another network.").arg(response.finalUrl.host());
-            if (response.finalUrl != request.url) throw Error(problem, 502);
-            throw LookupError(problem, 502);
-        }
-        if (error == QNetworkReply::SslHandshakeFailedError)
-            throw Error(QStringLiteral("Secure connection to %1 failed.").arg(slot.host), 502);
-        const auto message = QStringLiteral("Could not reach %1 (%2).").arg(slot.host, reply->errorString());
-        if (error == QNetworkReply::RemoteHostClosedError || error == QNetworkReply::TemporaryNetworkFailureError ||
-            error == QNetworkReply::NetworkSessionFailedError || error == QNetworkReply::UnknownNetworkError ||
-            error == QNetworkReply::ProxyConnectionClosedError)
-            throw TransientError(message, 502);
-        throw Error(message, 502);
-    }
-    return response;
+    return settled(request, slot.host, std::move(response), reply->error(), reply->errorString(), timedOut);
 }
 
 bool waitBeforeRetry(qint64 ms = 400) {
@@ -498,12 +980,20 @@ Response Http::send(const Request &request) {
     return sendGuarded(scoped, false);
 }
 
-Response Http::get(const QUrl &url, const Headers &headers, int timeoutMs) {
+Response Http::get(const QUrl &url, const Headers &headers, int timeoutMs, bool repeatable) {
     Request request;
     request.url = url;
     request.headers = headers;
     request.timeoutMs = timeoutMs;
+    request.repeatable = repeatable;
     return send(request);
+}
+
+void Http::expectPictures(const QString &host) {
+    if (g_hasTestHandler || g_shutdown)
+        return;
+    if (auto *connections = Connections::get())
+        connections->warm(host);
 }
 
 Response Http::postForm(const QUrl &url, const QList<QPair<QString, QString>> &form, const Headers &headers) {
@@ -519,8 +1009,9 @@ Response Http::postForm(const QUrl &url, const QList<QPair<QString, QString>> &f
     return send(request);
 }
 
-Response Http::postJson(const QUrl &url, const QByteArray &json, const Headers &headers) {
+Response Http::postJson(const QUrl &url, const QByteArray &json, const Headers &headers, bool repeatable) {
     Request request;
+    request.repeatable = repeatable;
     request.url = url;
     request.method = "POST";
     request.headers = headers;

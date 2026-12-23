@@ -4,6 +4,7 @@
 
 #include "core/Database.h"
 #include "core/Http.h"
+#include "core/Text.h"
 
 #include <QCollator>
 #include <QCoreApplication>
@@ -280,7 +281,7 @@ Show find(const QString &link) {
     throw Error(QObject::tr("Its folder is not there any more."), 404);
 }
 
-QString sizeOf(qint64 bytes) { return bytes > 0 ? QLocale().formattedDataSize(bytes, 1, QLocale::DataSizeTraditionalFormat) : QString(); }
+QString sizeOf(qint64 bytes) { return bytes > 0 ? sizeText(bytes) : QString(); }
 
 // "Show - 05.en.forced.srt" beside "Show - 05.mkv": English.
 QString languageOf(const QString &subtitle, const QString &video) {

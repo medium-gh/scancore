@@ -11,6 +11,7 @@ Column {
     id: form
     // "signin" | "signup" | "forgot" | "sent" | "newpass" | "done", and
     // "verify" (sign-up's emailed code) | "browser" (Continue with Google)
+    // | "code" (two-step sign-in: the password was right)
     property string mode: "signin"
     property var task: null
     property string error: ""
@@ -19,6 +20,10 @@ Column {
     readonly property bool recovering: !account
     // The one-time token a correct reset code was swapped for.
     property string resetToken: ""
+    // Two-step sign-in: {id, method: "app"|"email", to, sent}, and whether a
+    // recovery code is typed instead.
+    property var twoStep: ({})
+    property bool useRecovery: false
     property bool codeWrong: false
     // The password being chosen: a new account's, or the reset one.
     readonly property string chosen: mode === "newpass" ? newPassword.text : password.text
@@ -50,6 +55,7 @@ Column {
         : mode === "sent" ? !busy && resetCode.complete
         : mode === "verify" ? !busy && signupCode.complete
         : mode === "browser" ? false
+        : mode === "code" ? !busy && (useRecovery ? spareCode.text.replace(/[^A-Za-z0-9]/g, "").length === 10 : stepCode.complete)
         : mode === "newpass" ? !busy && passwordOk && resetToken.length > 0
         : !busy && emailOk && (mode === "forgot" ? recovery
         : mode === "signin" ? password.text.length > 0
@@ -213,8 +219,55 @@ Column {
         })
     }
 
+    // Two-step sign-in: the code after the password.
+    function askCode(step) {
+        password.text = ""
+        twoStep = step
+        useRecovery = false
+        codeWrong = false
+        cooldown = step.method === "email" && step.sent ? 30 : 0
+        stepCode.clear()
+        spareCode.text = ""
+        go("code")
+        if (step.method === "email" && !step.sent) error = qsTr("The email couldn't be sent. Send it again.")
+        stepCode.focusInput()
+    }
+    function finishCode(code) {
+        if (busy) return
+        error = ""
+        codeWrong = false
+        const sent = Account.finishSignIn(twoStep.id, code)
+        task = sent
+        sent.finished.connect(() => form.done())
+        sent.failed.connect((message) => {
+            // Too long or too many tries: from the password again.
+            if (sent.status === 410) form.go("signin")
+            else if (sent.status === 422) {
+                form.codeWrong = true
+                if (!form.useRecovery) { stepCode.clear(); stepCode.focusInput() }
+            }
+            form.error = message
+        })
+    }
+    function resendCode() {
+        error = ""
+        const sent = Account.resendSignInCode(twoStep.id)
+        task = sent
+        sent.finished.connect((r) => {
+            form.cooldown = r.wait || 30
+            form.codeWrong = false
+            stepCode.clear()
+            stepCode.focusInput()
+        })
+        sent.failed.connect((message) => {
+            if (sent.status === 410) form.go("signin")
+            form.error = message
+        })
+    }
+
     function submit() {
         if (!canSubmit) return
+        if (mode === "code") return finishCode(useRecovery ? spareCode.text.replace(/[^A-Za-z0-9]/g, "").toUpperCase() : stepCode.text)
         if (mode === "done") return go("signin")
         if (mode === "sent") return checkCode(resetCode.text)
         if (mode === "verify") return finishSignup(signupCode.text)
@@ -225,7 +278,8 @@ Column {
         const started = mode === "signin" ? Account.signIn(email.text, password.text)
                                           : Account.signUp(email.text, username.text, password.text, needsCode ? code.text : "")
         task = started
-        task.finished.connect(() => {
+        task.finished.connect((r) => {
+            if (r && r.twoStep) { form.askCode(r.twoStep); return }
             password.text = ""
             form.done()
         })
@@ -295,7 +349,8 @@ Column {
                 Icon {
                     anchors.centerIn: parent
                     name: form.mode === "sent" || form.mode === "verify" ? "mail" : form.mode === "done" ? "circle-check"
-                        : form.mode === "browser" ? "external-link" : "key-round"
+                        : form.mode === "browser" ? "external-link"
+                        : form.mode === "code" && !form.useRecovery ? (form.twoStep.method === "email" ? "mail" : "smartphone") : "key-round"
                     size: 20
                     color: form.mode === "done" ? Theme.success : Theme.text
                 }
@@ -305,6 +360,7 @@ Column {
                 topPadding: 4
                 text: form.mode === "sent" || form.mode === "verify" ? qsTr("Check your email")
                     : form.mode === "browser" ? qsTr("Finish in your browser")
+                    : form.mode === "code" ? (form.useRecovery ? qsTr("Use a recovery code") : qsTr("Enter your code"))
                     : form.mode === "newpass" ? qsTr("Choose a new password")
                     : form.mode === "done" ? qsTr("Password updated") : qsTr("Reset your password")
                 color: Theme.text
@@ -325,6 +381,10 @@ Column {
                     ? (!form.browserUrl ? qsTr("Starting sign-in…")
                        : !form.browserOpened ? qsTr("Couldn’t open the browser. Copy the link and open it in your browser.")
                        : qsTr("Continue only if the letters match."))
+                    : form.mode === "code"
+                    ? (form.useRecovery ? qsTr("One of the ten you saved. Each works once.")
+                       : form.twoStep.method === "email" ? qsTr("Check %1 for a 6-digit code.").arg("<b>" + String(form.twoStep.to || "").replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</b>")
+                       : qsTr("Your authenticator app shows it."))
                     : form.mode === "newpass" ? qsTr("Use at least 8 characters. Every device signs out once it's saved.")
                     : form.mode === "done" ? qsTr("Your new password is set, and every device was signed out. Sign in with it now.")
                     : qsTr("We'll email you a code.")
@@ -474,6 +534,31 @@ Column {
                 onCompleted: (code) => form.finishSignup(code)
                 onAccepted: form.submit()
             }
+        }
+    }
+
+    // Two-step sign-in's code, or a recovery code.
+    Reveal {
+        open: form.mode === "code"
+        gap: 20
+        CodeBoxes {
+            id: stepCode
+            visible: !form.useRecovery
+            digits: true
+            invalid: form.codeWrong
+            label: qsTr("6-digit code")
+            enabled: !form.busy
+            onTextChanged: if (text.length > 0) form.codeWrong = false
+            onCompleted: (code) => form.finishCode(code)
+            onAccepted: form.submit()
+        }
+        FormField {
+            id: spareCode
+            visible: form.useRecovery
+            label: qsTr("Recovery code")
+            placeholder: "ABCDE-23456"
+            inputMethodHints: Qt.ImhPreferUppercase | Qt.ImhNoPredictiveText
+            onAccepted: form.submit()
         }
     }
 
@@ -782,7 +867,7 @@ Column {
             iconName: "arrow-right"
             iconAfter: true
             text: ({ forgot: qsTr("Send code"), sent: qsTr("Continue"), newpass: qsTr("Save new password"),
-                     done: qsTr("Sign in"), signin: qsTr("Sign in"), verify: qsTr("Create account"),
+                     done: qsTr("Sign in"), signin: qsTr("Sign in"), code: qsTr("Sign in"), verify: qsTr("Create account"),
                      signup: form.signupRules.emailCode === true ? qsTr("Continue") : qsTr("Create account"),
                      browser: "" })[form.mode]
             loading: form.busy
@@ -830,7 +915,35 @@ Column {
     }
 
     Reveal {
-        open: form.mode === "forgot" || form.mode === "sent" || form.mode === "verify"
+        open: form.mode === "code"
+        gap: 16
+        Flow {
+            width: parent.width
+            spacing: 10
+            ScButton {
+                visible: form.twoStep.method === "email" && !form.useRecovery
+                variant: "secondary"
+                iconName: "send"
+                enabled: !form.busy && form.cooldown === 0
+                text: form.cooldown > 0 ? qsTr("Send again in %1 s").arg(form.cooldown) : qsTr("Send a new code")
+                onClicked: form.resendCode()
+            }
+            ScButton {
+                variant: "plain"
+                text: form.useRecovery ? qsTr("Use a code instead") : qsTr("Use a recovery code")
+                onClicked: {
+                    form.useRecovery = !form.useRecovery
+                    form.codeWrong = false
+                    form.error = ""
+                    if (form.useRecovery) spareCode.focusInput()
+                    else stepCode.focusInput()
+                }
+            }
+        }
+    }
+
+    Reveal {
+        open: form.mode === "forgot" || form.mode === "sent" || form.mode === "verify" || form.mode === "code"
         gap: 14
         ScButton {
             variant: "plain"

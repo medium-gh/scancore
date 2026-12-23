@@ -21,6 +21,7 @@
 
 #include <bit>
 #include <cmath>
+#include <utility>
 
 namespace sc {
 
@@ -51,11 +52,15 @@ const auto kPref = QStringLiteral("pageFilter");
 QString thumbDir() { return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/hidden"); }
 QString thumbPath(const QString &id) { return thumbDir() + QLatin1Char('/') + id + QStringLiteral(".jpg"); }
 
-// Under the store's lock.
+// Read before the store's lock is taken: every page being loaded asks here,
+// and none of them should wait for another's look into the library.
 void load(Store &s) {
-    if (s.loaded)
-        return;
-    s.loaded = true;
+    {
+        QMutexLocker lock(&s.mutex);
+        if (s.loaded)
+            return;
+    }
+    QList<Entry> kept;
     const auto array = QJsonDocument::fromJson(Database::pref(kPref).toString().toUtf8()).array();
     for (const auto &value : array) {
         const auto o = value.toObject();
@@ -71,8 +76,11 @@ void load(Store &s) {
                 e.erase.append(QRectF(a[0].toDouble(), a[1].toDouble(), a[2].toDouble(), a[3].toDouble()));
         }
         if (!e.id.isEmpty())
-            s.entries.append(e);
+            kept.append(e);
     }
+    QMutexLocker lock(&s.mutex);
+    if (!std::exchange(s.loaded, true))
+        s.entries = kept;
 }
 
 // Under the store's lock.
@@ -128,8 +136,13 @@ PageFilter::Match PageFilter::match(quint64 hash, double ratio) {
     if (!hash)
         return out;
     auto &s = store();
+    try {
+        load(s);
+    } catch (const std::exception &) {
+        // The page shows as it is; the next one asks again.
+        return out;
+    }
     QMutexLocker lock(&s.mutex);
-    load(s);
     for (const auto &e : s.entries) {
         if (!same(e, hash, ratio))
             continue;
@@ -183,8 +196,8 @@ void PageFilter::paintOver(QImage &image, const QList<QRectF> &parts) {
 
 QVariantList PageFilter::entries() const {
     auto &s = store();
-    QMutexLocker lock(&s.mutex);
     load(s);
+    QMutexLocker lock(&s.mutex);
     QList<Entry> list = s.entries;
     std::sort(list.begin(), list.end(), [](const Entry &a, const Entry &b) { return a.added > b.added; });
     QVariantList out;
@@ -199,8 +212,8 @@ QVariantList PageFilter::entries() const {
 
 int PageFilter::count() const {
     auto &s = store();
-    QMutexLocker lock(&s.mutex);
     load(s);
+    QMutexLocker lock(&s.mutex);
     return int(s.entries.size());
 }
 
@@ -227,8 +240,8 @@ Task *PageFilter::keep(const QString &url, const QString &referer, bool hide, co
         const quint64 hash = hashOf(image);
         const double ratio = double(image.height()) / std::max(1, image.width());
         auto &s = store();
-        QMutexLocker lock(&s.mutex);
         load(s);
+        QMutexLocker lock(&s.mutex);
         Entry *entry = nullptr;
         for (auto &e : s.entries)
             if (same(e, hash, ratio))
@@ -263,8 +276,8 @@ Task *PageFilter::keep(const QString &url, const QString &referer, bool hide, co
 void PageFilter::forget(const QString &id) {
     {
         auto &s = store();
-        QMutexLocker lock(&s.mutex);
         load(s);
+        QMutexLocker lock(&s.mutex);
         s.entries.removeIf([&](const Entry &e) { return e.id == id; });
         save(s);
     }

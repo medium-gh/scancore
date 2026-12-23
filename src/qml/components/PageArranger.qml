@@ -1,9 +1,10 @@
 import QtQuick
 import Scancore
 
-// Puts a page's PageSections (children of `column`) in the user's order and
-// runs its edit mode. The sections stay where the page declares them; they
-// are only restacked, so nothing is rebuilt when the order changes.
+// Puts a page's PageSections (children of `column`, which leaves the space
+// between them to it) in the user's order and runs its edit mode. The
+// sections stay where the page declares them; they are only restacked, so
+// nothing is rebuilt when the order changes.
 QtObject {
     id: arranger
     // The page's key in PageLayout ("home", "comics", …).
@@ -22,6 +23,62 @@ QtObject {
         return out
     }
     property var present: []
+
+    // Lists that are one thing seen several ways ([[keys], …]): those next
+    // to each other take turns in one place, their names the words of one
+    // heading. Apart from each other while the page is arranged, and where
+    // the reader wants one on a row of its own (its look: apart).
+    property var groups: []
+    // The word chosen in each group, by the group's first key.
+    property var picked: Router.wordPlaces[page] || ({})
+    // Counts up when they are restacked.
+    property int stacked: 0
+    // By key: the space above each section, whether it is the one shown of
+    // its run, and the run ({keys, words} as text; "": it is alone).
+    readonly property var plan: {
+        App.dependOn(stacked)
+        const out = {}
+        const list = sections().filter(s => s.available)
+        let above = null
+        for (let i = 0; i < list.length; ++i) {
+            const first = list[i], run = [first]
+            const group = editing || first.apart ? null : groups.find(g => g.indexOf(first.key) >= 0)
+            while (group && i + 1 < list.length && !list[i + 1].apart && group.indexOf(list[i + 1].key) >= 0) run.push(list[++i])
+            const lead = !above ? 0 : editing ? 14 : above.snug || above.board && first.board ? 10 : Theme.sectionGap
+            const at = (run.length > 1 && run.find(s => s.key === picked[group[0]]) || first).key
+            const text = run.length > 1 ? JSON.stringify({ keys: run.map(s => s.key), words: run.map(s => s.word) }) : ""
+            for (const s of run) out[s.key] = { lead: lead, run: text, chosen: s.key === at }
+            above = first
+        }
+        return out
+    }
+    function choose(key, scroll, keyed) {
+        const place = plan[key]
+        if (!place || place.chosen || !place.run) return
+        const keys = JSON.parse(place.run).keys, before = keys.find(k => plan[k].chosen)
+        const next = Object.assign({}, picked)
+        next[groups.find(g => g.indexOf(key) >= 0)[0]] = key
+        picked = next
+        Router.wordPlaces[page] = next
+        sections().find(s => s.key === key)?.arrive(keys.indexOf(key) > keys.indexOf(before) ? 1 : -1, before, scroll || 0, keyed === true)
+    }
+    // One of a run is about to be seen: the others get ready a moment after.
+    property var following: []
+    function near(key) {
+        const place = plan[key]
+        if (!place || !place.run) return
+        following = following.concat(JSON.parse(place.run).keys.filter(k => k !== key))
+        follow.restart()
+    }
+    property Timer follow: Timer {
+        interval: 900
+        onTriggered: {
+            const keys = arranger.following
+            arranger.following = []
+            for (const s of arranger.sections()) if (keys.indexOf(s.key) >= 0) s.wanted()
+        }
+    }
+
     // The key of the section being dragged, and where it would land.
     property string dragging: ""
     property int dropIndex: -1
@@ -51,6 +108,7 @@ QtObject {
             }
             previous = section
         }
+        stacked++
     }
 
     // One place up or down among the sections on the page now (shelves a
@@ -90,5 +148,5 @@ QtObject {
         target: arranger.column
         function onChildrenChanged() { Qt.callLater(arranger.apply) }
     }
-    Component.onCompleted: Qt.callLater(apply)
+    Component.onCompleted: { apply(); Qt.callLater(apply) }
 }

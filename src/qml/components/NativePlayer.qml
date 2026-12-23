@@ -63,7 +63,7 @@ Item {
                 look: ({ subtitleScale: Number(App.settings.subtitleScale) || 1, subtitleOutline: Number(App.settings.subtitleOutline),
                          subtitleColor: App.settings.subtitleColor || "#ffffff", subtitleBox: App.settings.subtitleBox === true,
                          sharpen: App.settings.animeSharpen || "off", fit: App.settings.playerFit || "fit",
-                         evenVolume: App.settings.playerEvenVolume === true })
+                         evenVolume: App.settings.playerEvenVolume === true, turn: root.turned })
                 ownSubtitle: root.ownSubtitle
                 secondSubtitle: App.settings.subtitleSecond || ""
                 subtitlePosition: 100
@@ -92,7 +92,7 @@ Item {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 7
             IconButton { iconName: "skip-back"; iconColor: "white"; tip: qsTr("Back 5 seconds"); onClicked: root.seekBy(-5) }
-            IconButton { iconName: pipMpv.paused ? "play" : "pause"; iconColor: "white"; tip: qsTr("Play or pause"); onClicked: root.togglePause() }
+            IconButton { iconName: pipMpv.paused || pipMpv.ended ? "play" : "pause"; iconColor: "white"; tip: qsTr("Play or pause"); onClicked: root.togglePause() }
             IconButton { iconName: "skip-forward"; iconColor: "white"; tip: qsTr("Forward 5 seconds"); onClicked: root.seekBy(5) }
             IconButton { iconName: "minimize"; iconColor: "white"; tip: qsTr("Return to player"); onClicked: root.togglePictureInPicture() }
         }
@@ -128,6 +128,8 @@ Item {
         }
         function onFailed(error) { Router.toast(error, "error") }
     }
+    // How far this title's picture is turned, in degrees.
+    readonly property int turned: Number(trackPrefs.turn) || 0
     // This title's own speed and subtitle timing, kept for its next episode.
     function rememberForTitle(key, value) {
         if ((trackPrefs[key] ?? 0) === value) return
@@ -209,6 +211,10 @@ Item {
     property bool hasPrev: false
     // Full screen now (WatchPage: phones in landscape, desktops' window).
     property bool fullScreen: false
+    // The screen can be turned while it stays full (phones).
+    property bool turns: false
+    // Full screen on a phone held upright: less room for the buttons.
+    readonly property bool narrow: wide && width < height
     property bool hasNext: false
     // Only the picture (Android's small window over other apps).
     property bool bare: false
@@ -237,6 +243,7 @@ Item {
     signal unsupported()
     signal failed(string message)
     signal fullScreenRequested()
+    signal turnRequested()
     signal alternativePicked(string id)
     signal settingsRequested()
     // The settings panel, at one of its sections.
@@ -399,6 +406,9 @@ Item {
         out.push({ key: "fit", icon: "crop", label: qsTr("Fit"), value: (fits.find(f => f.value === fit) || fits[0]).label,
                    choices: fits.map(f => ({ label: f.label, detail: f.detail, selected: f.value === fit && hands.zoom === 1,
                                                pick: () => { hands.resetZoom(); App.setSetting("playerFit", f.value) } })) })
+        out.push({ key: "turn", look: "chips", icon: "rotate-cw-square", label: qsTr("Rotate"), value: root.turned ? root.turned + "°" : qsTr("Off"),
+                   choices: [0, 90, 180, 270].map(v => ({ label: v ? v + "°" : qsTr("Off"), selected: root.turned === v,
+                                                          pick: () => { hands.resetZoom(); root.rememberForTitle("turn", v) } })) })
         // Anime4K, to compare while watching (also in Settings → Anime).
         const sharpens = [{ value: "off", label: qsTr("Off") },
                           { value: "fast", label: qsTr("Fast"), detail: root.phone ? "" : qsTr("Most graphics cards") }]
@@ -445,7 +455,7 @@ Item {
         subtitles: root.video.subtitles || []
         look: ({ subtitleScale: Number(App.settings.subtitleScale) || 1, subtitleOutline: Number(App.settings.subtitleOutline),
                  subtitleColor: App.settings.subtitleColor || "#ffffff", subtitleBox: App.settings.subtitleBox === true,
-                 sharpen: App.settings.animeSharpen || "off", fit: App.settings.playerFit || "fit",
+                 sharpen: App.settings.animeSharpen || "off", fit: App.settings.playerFit || "fit", turn: root.turned,
                  evenVolume: App.settings.playerEvenVolume === true, passthrough: App.tv && App.settings.tvPassthrough === true,
                  matchScreen: App.tv && App.settings.tvMatchRefresh === true })
         audio: root.video.audio || []
@@ -529,7 +539,8 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         // Clear of the foot on a short picture.
         y: Math.round(Math.max(0, Math.min((root.height - height) / 2, foot.y - height)))
-        spacing: root.wide ? 30 : 12
+        // (Upright there is less room between them.)
+        spacing: root.narrow ? Math.max(6, Math.min(30, Math.floor((root.width - 332) / 4))) : root.wide ? 30 : 12
         readonly property bool fits: root.phone && foot.y >= height
         readonly property bool shown: fits && root.controlsShown && root.usable && !root.panelOpen && player.loaded && !player.error && !hands.busy
         visible: root.usable && opacity > 0.01
@@ -559,7 +570,7 @@ Item {
             iconSize: root.wide ? 48 : 38
             playing: !player.paused && !player.ended
             waiting: player.buffering
-            onClicked: player.ended ? player.seek(0) : root.togglePause()
+            onClicked: root.togglePause()
         }
         TenSeconds {
             objectName: "playerForward10"
@@ -629,7 +640,7 @@ Item {
     // upright the seek bar is the picture's own lower edge.
     Item {
         id: foot
-        readonly property int pad: root.wide ? 26 : root.small ? 8 : 18
+        readonly property int pad: root.narrow ? 14 : root.wide ? 26 : root.small ? 8 : 18
         readonly property int button: root.wide ? 44 : 38
         readonly property int glyph: root.wide ? 22 : 20
         anchors.bottom: parent.bottom
@@ -654,7 +665,7 @@ Item {
             font.weight: Font.Medium
             font.features: { "tnum": 1 }
         }
-        readonly property real at: seekBar.pressed ? seekBar.value : player.position
+        readonly property real at: seekBar.pressed ? seekBar.value : player.ended ? player.duration : player.position
         readonly property string rest: App.settings.playerTimeLeft === true ? "−" + root.formatTime(player.duration - at) : root.formatTime(player.duration)
         // Tapped: what is left instead of the whole, and back.
         function turnClock() { App.setSetting("playerTimeLeft", App.settings.playerTimeLeft !== true); root.interacted() }
@@ -692,7 +703,7 @@ Item {
             to: Math.max(1, player.duration)
             hoverEnabled: true
             // Follows the video unless it is being dragged.
-            Binding on value { when: !seekBar.pressed; value: player.position }
+            Binding on value { when: !seekBar.pressed; value: player.ended ? player.duration : player.position }
             onPressedChanged: if (!pressed && !root.controlsLocked) { root.manuallySeeking(); player.seek(value) }
             readonly property bool big: pressed || (hovered && !root.phone)
             background: Rectangle {
@@ -852,8 +863,8 @@ Item {
                 iconSize: 24
                 playing: !player.paused && !player.ended
                 waiting: root.phone && player.buffering
-                tip: (player.paused ? qsTr("Play") : qsTr("Pause")) + root.keyHint("player.pause")
-                onClicked: player.ended ? player.seek(0) : root.togglePause()
+                tip: (player.paused || player.ended ? qsTr("Play") : qsTr("Pause")) + root.keyHint("player.pause")
+                onClicked: root.togglePause()
             }
             TenSeconds { visible: !root.phone; diameter: foot.button; iconSize: 24 }
             TenSeconds { visible: !root.phone; diameter: foot.button; iconSize: 24; ahead: true }
@@ -943,7 +954,7 @@ Item {
             // The part it is in; opens them all.
             AbstractButton {
                 id: partButton
-                visible: !root.small && partText.text.length > 0
+                visible: !root.small && partText.text.length > 0 && actions.x - transport.x - x > 100
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(partText.implicitWidth + 38, Math.max(0, actions.x - transport.x - x - 12))
                 height: 34
@@ -982,7 +993,7 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: foot.pad - (root.small ? 4 : 9)
             anchors.bottom: transport.bottom
-            spacing: root.wide ? 4 : 2
+            spacing: root.wide && !root.narrow ? 4 : 2
             // The settings reached for most, each its own button.
             AbstractButton {
                 id: speedButton
@@ -1043,6 +1054,15 @@ Item {
                 iconName: "picture-in-picture"
                 tip: qsTr("Picture in picture")
                 onClicked: root.togglePictureInPicture()
+            }
+            PlayerButton {
+                objectName: "turnPlayer"
+                visible: root.turns
+                diameter: foot.button
+                iconSize: foot.glyph
+                iconName: "rotate-cw-square"
+                tip: qsTr("Rotate the screen")
+                onClicked: { root.turnRequested(); root.interacted() }
             }
             // Phones: landscape is full screen (WatchPage turns the phone).
             PlayerButton {

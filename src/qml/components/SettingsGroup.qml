@@ -10,24 +10,22 @@ Column {
     default property alias rows: body.data
 
     width: parent ? parent.width : 600
-    spacing: 8
+    spacing: 10
 
     Text {
         visible: group.title.length > 0
         leftPadding: 4
         text: group.title
-        color: Theme.textFaint
+        color: Theme.text
         font.family: Theme.fontSans
-        font.pixelSize: Theme.textXs
+        font.pixelSize: Theme.textMd + 1
         font.weight: Font.DemiBold
-        font.capitalization: Font.AllUppercase
-        font.letterSpacing: 1.1
     }
 
     Rectangle {
         width: parent.width
         height: body.height
-        radius: Theme.radiusLg
+        radius: Math.round(18 * Theme.roundness)
         // Glass: a card of glass over the wallpaper.
         color: Theme.glass ? "transparent" : Theme.surface
         border.width: Theme.glass ? 0 : 1

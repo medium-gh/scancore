@@ -5,6 +5,7 @@
 #include "core/translation/Cloud.h"
 #include "core/translation/Layout.h"
 #include "core/Http.h"
+#include "core/SyncExport.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -34,6 +35,40 @@ class TextTests : public QObject {
     }
 
 private slots:
+    // What an account downloads holds every device's copy; one device's own
+    // file is a copy itself. Cut short, or something else: said, not taken.
+    void readsSyncedDataFiles() {
+        const auto read = [](const QByteArray &json, QStringList *names) {
+            QBuffer file;
+            file.setData(json);
+            file.open(QIODevice::ReadOnly);
+            return syncexport::each(file, [&](const QJsonObject &copy) { names->append(copy.value("device").toString()); });
+        };
+        // (Written with ' for ": moc loses its way in raw strings like these.)
+        const auto json = [](QByteArray text) { return text.replace('\'', '"'); };
+        const QByteArray one = json("{'format':'scancore-sync','device':'a \\'b\\' {[','list':[{'x':[1,2]}]}");
+        const QByteArray two = json("{'format':'scancore-sync','device':'devices','note':']}'}");
+        QStringList names;
+        QCOMPARE(read(json("{'format':'scancore-sync-export','version':1,'devices':[") + one + "," + two + json(",{}],'at':'now'}"), &names), 2);
+        QCOMPARE(names, (QStringList{"a \"b\" {[", "devices"}));
+        // A copy across the pieces the file is read in.
+        names.clear();
+        const QByteArray big = json("{'format':'scancore-sync','device':'big','pad':'") + QByteArray(700 * 1024, 'x') + json("'}");
+        QCOMPARE(read(json("{'format':'scancore-sync-export','devices':[") + big + "," + one + "]}", &names), 2);
+        QCOMPARE(names.first(), QStringLiteral("big"));
+        names.clear();
+        QCOMPARE(read(one, &names), 1);
+        for (const QByteArray &bad : {QByteArray(json("{'format':'scancore-sync-export','devices':[") + one + ","), json("{'hello':[{'format':'scancore-sync'}]}"), QByteArray("not json")}) {
+            bool threw = false;
+            try {
+                read(bad, &names);
+            } catch (const Error &) {
+                threw = true;
+            }
+            QVERIFY(threw);
+        }
+    }
+
     // Release signatures: RFC 8032's first vector and one OpenSSL made;
     // any changed byte, or another key, fails.
     void verifiesEd25519() {

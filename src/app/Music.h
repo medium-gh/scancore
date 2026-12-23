@@ -60,9 +60,16 @@ public:
     Q_INVOKABLE sc::Task *appRadio(const QVariantMap &song);
     // {url, headers} for a plugin's song, and its loudness (dB over the
     // usual) where the source says.
-    Q_INVOKABLE sc::Task *streamOf(const QVariantMap &song);
+    // `again`: where it played before does not any more.
+    Q_INVOKABLE sc::Task *streamOf(const QVariantMap &song, bool again = false);
     // A song from a source plays now (asked for ahead, it may never).
     Q_INVOKABLE void played(const QVariantMap &song);
+    // What was picked to play, the latest first: a song, or the playlist,
+    // album or artist it was played from ({kind, id, title, cover, source,
+    // …}, as it opens or plays again).
+    Q_INVOKABLE QVariantList picks() const;
+    Q_INVOKABLE void notePick(const QVariantMap &item);
+    Q_INVOKABLE void forgetPick(const QString &id);
     // A plugin's answer as a song (public for the tests).
     static QVariantMap songOfPlugin(const QString &key, const QString &name, const QJsonObject &o);
 

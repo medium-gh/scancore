@@ -98,9 +98,9 @@ Rectangle {
 
     readonly property real position: videoPlayer ? videoPlayer.position : AudioPlayer.position
     readonly property real duration: videoPlayer ? videoPlayer.duration : AudioPlayer.duration
-    readonly property bool paused: videoPlayer ? videoPlayer.paused : AudioPlayer.paused
+    readonly property bool paused: videoPlayer ? videoPlayer.paused || videoPlayer.ended : AudioPlayer.paused
     function seek(t) { videoPlayer ? videoPlayer.seek(t) : AudioPlayer.seek(t) }
-    function toggle() { if (videoPlayer) videoPlayer.paused = !videoPlayer.paused; else AudioPlayer.toggle() }
+    function toggle() { if (videoPlayer) videoPlayer.togglePause(); else AudioPlayer.toggle() }
     function handleBack() {
         if (video) { showVideo(false); return true }
         return false
@@ -120,6 +120,38 @@ Rectangle {
         active: !Theme.retro
         sourceComponent: classicLook
     }
+    // Its heart and playlists (SoundCloud: the way to its page there).
+    component Marks: Row {
+        IconButton {
+            visible: !!page.song && !page.cloud
+            iconName: "list-music"
+            iconSize: 20
+            diameter: 42
+            iconColor: "#ffffff"
+            tip: qsTr("Add to playlist")
+            onClicked: Router.addToPlaylist([page.song])
+        }
+        IconButton {
+            visible: !!page.song
+            iconName: page.cloud ? "external-link" : page.saved ? "heart-filled" : "heart"
+            iconSize: 20
+            diameter: 42
+            iconColor: page.saved ? PlayerLook.accent : "#ffffff"
+            tip: page.cloud ? qsTr("View on SoundCloud") : page.saved ? qsTr("Remove from library") : qsTr("Save to library")
+            onClicked: page.toggleSaved()
+        }
+    }
+    function openPlayOn() {
+        // The song goes there, not its video.
+        if (video) showVideo(false)
+        playOn.open()
+    }
+    PlayOn {
+        id: playOn
+        x: page.width - width - 12
+        y: page.SafeArea.margins.top + 54
+    }
+
     Component {
         id: classicLook
         Item {
@@ -192,7 +224,7 @@ Rectangle {
                     width: Math.min(parent.width - 150, fromRow.implicitWidth + 28)
                     hoverEnabled: !Theme.touch
                     Accessible.name: fromText.text
-                    onClicked: fromList.opened ? fromList.close() : page.openFrom()
+                    onClicked: page.openFrom()
                     background: Rectangle {
                         radius: 17
                         color: Qt.rgba(1, 1, 1, fromChip.pressed ? 0.2 : fromChip.hovered || fromList.opened ? 0.16 : 0.1)
@@ -234,7 +266,7 @@ Rectangle {
                 }
                 IconButton {
                     anchors.right: parent.right
-                    anchors.rightMargin: 12
+                    anchors.rightMargin: 60
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !!page.song && !!page.song.video
                     iconName: "tv"
@@ -245,24 +277,14 @@ Rectangle {
                 }
                 IconButton {
                     anchors.right: parent.right
-                    anchors.rightMargin: page.song && page.song.video ? 60 : 12
+                    anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !!page.song
-                    iconName: page.cloud ? "external-link" : "heart"
-                    iconColor: page.saved ? Theme.accent : "#ffffff"
-                    active: page.saved
-                    tip: page.cloud ? qsTr("View on SoundCloud") : page.saved ? qsTr("Remove from library") : qsTr("Save to library")
-                    onClicked: page.toggleSaved()
-                }
-                IconButton {
-                    anchors.right: parent.right
-                    anchors.rightMargin: page.song && page.song.video ? 108 : 60
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: !!page.song && !page.cloud
-                    iconName: "list-music"
-                    iconColor: "#ffffff"
-                    tip: qsTr("Add to playlist")
-                    onClicked: Router.addToPlaylist([page.song])
+                    iconName: "cast"
+                    iconColor: AudioPlayer.device ? PlayerLook.accent : "#ffffff"
+                    active: AudioPlayer.device !== ""
+                    tip: AudioPlayer.device ? AudioPlayer.deviceName : qsTr("Play on a speaker or TV")
+                    onClicked: page.openPlayOn()
                 }
             }
 
@@ -282,8 +304,8 @@ Rectangle {
                     readonly property bool small: !page.wide && page.tab === "lyrics"
                     visible: page.wide || (page.tab !== "queue" && page.tab !== "related")
                     x: small ? 20 : (parent.width - width) / 2
-                    y: small ? 8 : Math.max(8, (controls.y - height) / 2 - 10)
-                    width: small ? 56 : Math.min(parent.width - 48, controls.y - 40, page.video ? 900 : 520)
+                    y: small ? 8 : Math.max(8, (controls.y - height) / 2 - (Theme.glass ? 16 : 10))
+                    width: small ? 56 : Math.min(parent.width - 48, controls.y - (Theme.glass ? 52 : 40), page.video ? 900 : 520)
                     height: page.video && !small ? width * 9 / 16 : width
                     Behavior on width { enabled: !Motion.reduced; NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } }
                     Cover {
@@ -308,13 +330,45 @@ Rectangle {
                         }
                     }
                 }
+                Column {
+                    anchors.verticalCenter: picture.verticalCenter
+                    x: picture.x + picture.width + 14
+                    width: smallMarks.x - x - 8
+                    visible: opacity > 0
+                    opacity: picture.small ? 1 : 0
+                    Behavior on opacity { enabled: picture.small && !Motion.reduced; NumberAnimation { duration: Motion.normal } }
+                    spacing: 2
+                    Text {
+                        width: parent.width
+                        text: page.song ? page.song.title : ""
+                        color: "#ffffff"
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textLg
+                        font.weight: Font.DemiBold
+                        elide: Text.ElideRight
+                    }
+                    Text {
+                        width: parent.width
+                        text: MusicQueue.artistsOf(page.song)
+                        color: Qt.rgba(1, 1, 1, 0.7)
+                        font.family: Theme.fontSans
+                        font.pixelSize: Theme.textMd
+                        elide: Text.ElideRight
+                    }
+                }
+                Marks {
+                    id: smallMarks
+                    visible: picture.small
+                    anchors.verticalCenter: picture.verticalCenter
+                    x: parent.width - width - 10
+                }
                 // Lyrics under the small cover on phones.
                 LyricsView {
                     visible: !page.wide && page.tab === "lyrics"
                     x: 20
                     y: picture.y + picture.height + 12
                     width: parent.width - 40
-                    height: controls.y - y - 8
+                    height: controls.y - y - (Theme.glass ? 24 : 8)
                     song: page.song
                     large: true
                     ink: "#ffffff"
@@ -323,28 +377,29 @@ Rectangle {
                     onSeekRequested: (t) => page.seek(t)
                 }
 
-                // Glass: the position and the buttons on a card of glass over
-                // the blurred cover (as the draft); the play button keeps its
-                // own white.
+                // Glass: all of it on one card of glass over the blurred cover;
+                // the play button keeps its own white.
                 GlassSurface {
                     visible: Theme.glass
                     anchors.fill: parent
                     backdrop: backdrop
-                    readonly property real cardTop: controls.y + where.y - 22
-                    readonly property real cardBottom: controls.y + buttons.y + buttons.height + 20
-                    shapes: [{ x: 24, y: cardTop, w: parent.width - 48, h: Math.max(1, cardBottom - cardTop), r: 36 }]
+                    shapes: [{ x: controls.x - 16, y: controls.y - 16, w: controls.width + 32, h: Math.max(1, controls.height + 24), r: 30 }]
                 }
                 Column {
                     id: controls
-                    // Glass: inside the card, with room around it.
-                    x: Theme.glass ? 46 : 24
+                    // Under the picture, as wide as it is.
+                    x: page.wide ? Math.max(24, Math.round((parent.width - Math.max(340, picture.width)) / 2)) : 24
                     width: parent.width - 2 * x
-                    y: parent.height - height - (Theme.glass ? 36 : 16)
-                    spacing: Theme.glass ? 22 : 14
-                    // Title and who sings it.
-                    Column {
+                    y: parent.height - height - 16
+                    spacing: 14
+                    // Title and who sings it, saving it at the end of the row.
+                    Item {
                         visible: page.tab !== "lyrics" || page.wide
                         width: parent.width
+                        height: names.height
+                    Column {
+                        id: names
+                        width: parent.width - marks.width - 2
                         spacing: 4
                         Text {
                             width: parent.width
@@ -364,9 +419,13 @@ Rectangle {
                             elide: Text.ElideRight
                         }
                     }
-                    // Glass: room between the title and the card (a positioner skips an
-                    // item of no height, so it has some).
-                    Item { visible: Theme.glass; width: 1; height: 6 }
+                    Marks {
+                        id: marks
+                        anchors.right: parent.right
+                        anchors.rightMargin: -10
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                    }
                     // Where it is.
                     Column {
                         id: where
@@ -374,6 +433,8 @@ Rectangle {
                         spacing: 2
                         ScSlider {
                             id: scrub
+                            fill: PlayerLook.accent
+                            track: Qt.rgba(1, 1, 1, 0.22)
                             width: parent.width
                             from: 0
                             to: Math.max(1, page.duration)
@@ -387,6 +448,11 @@ Rectangle {
                             height: 16
                             Text { text: page.formatTime(scrub.pressed ? scrub.value : page.position); color: Qt.rgba(1, 1, 1, 0.6); font.family: Theme.fontSans; font.pixelSize: Theme.textXs }
                             Text { anchors.right: parent.right; text: page.formatTime(page.duration); color: Qt.rgba(1, 1, 1, 0.6); font.family: Theme.fontSans; font.pixelSize: Theme.textXs }
+                            DeviceName {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                room: parent.width - 100
+                                visible: AudioPlayer.device !== "" && !page.video
+                            }
                         }
                     }
                     // The buttons.
@@ -397,7 +463,7 @@ Rectangle {
                         IconButton {
                             anchors.verticalCenter: parent.verticalCenter
                             iconName: "arrow-right-left"
-                            iconColor: MusicQueue.shuffle ? Theme.accent : "#ffffff"
+                            iconColor: MusicQueue.shuffle ? PlayerLook.accent : "#ffffff"
                             active: MusicQueue.shuffle
                             tip: MusicQueue.shuffle ? qsTr("Shuffle on") : qsTr("Shuffle off")
                             onClicked: MusicQueue.shuffle = !MusicQueue.shuffle
@@ -449,7 +515,7 @@ Rectangle {
                         IconButton {
                             anchors.verticalCenter: parent.verticalCenter
                             iconName: "rotate-ccw"
-                            iconColor: MusicQueue.repeat !== "off" ? Theme.accent : "#ffffff"
+                            iconColor: MusicQueue.repeat !== "off" ? PlayerLook.accent : "#ffffff"
                             active: MusicQueue.repeat !== "off"
                             tip: MusicQueue.repeat === "one" ? qsTr("Repeat this song") : MusicQueue.repeat === "all" ? qsTr("Repeat the queue") : qsTr("Repeat off")
                             onClicked: MusicQueue.repeat = ({ off: "all", all: "one", one: "off" })[MusicQueue.repeat]
@@ -458,15 +524,13 @@ Rectangle {
                                 anchors.right: parent.right
                                 anchors.top: parent.top
                                 text: "1"
-                                color: Theme.accent
+                                color: PlayerLook.accent
                                 font.family: Theme.fontSans
                                 font.pixelSize: 10
                                 font.weight: Font.Bold
                             }
                         }
                     }
-                    // Glass: room between the card and the chips.
-                    Item { visible: Theme.glass && !page.wide; width: 1; height: 6 }
                     // Phones: what the space above shows.
                     UnderlineTabs {
                         visible: !page.wide
@@ -519,7 +583,7 @@ Rectangle {
                     visible: page.tab === "related"
                     anchors.fill: parent
                     anchors.topMargin: page.wide ? 48 : 0
-                    anchors.bottomMargin: page.wide ? 24 : controls.height + 32
+                    anchors.bottomMargin: page.wide ? 24 : controls.height + (Theme.glass ? 40 : 32)
                     anchors.leftMargin: 12
                     anchors.rightMargin: 12
                     clip: true
@@ -569,7 +633,7 @@ Rectangle {
                     visible: page.tab === "queue" || (page.cloud && page.wide)
                     anchors.fill: parent
                     anchors.topMargin: page.wide ? 48 : 0
-                    anchors.bottomMargin: page.wide ? 24 : controls.height + 32
+                    anchors.bottomMargin: page.wide ? 24 : controls.height + (Theme.glass ? 40 : 32)
                     anchors.leftMargin: 12
                     anchors.rightMargin: 12
                     clip: true
@@ -611,9 +675,11 @@ Rectangle {
         y: page.SafeArea.margins.top + 52
         width: Math.min(360, page.width - 24)
         padding: 8
-        modal: false
+        // A press beside it only closes it.
+        modal: true
+        dim: false
         focus: true
-        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.fast } }
         exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Motion.fast } }
         background: Rectangle {
@@ -652,7 +718,7 @@ Rectangle {
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
-                Icon { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; name: "check"; size: 16; color: Theme.accent }
+                Icon { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; name: "check"; size: 16; color: PlayerLook.accent }
             }
             Repeater {
                 model: page.fromTasks

@@ -10,7 +10,7 @@ QtObject {
     // A film saved or watched: one video, no episodes to count.
     function isFilm(it) {
         const extra = (it && it.extra) || {}
-        return extra.mediaKind === "movie" || extra.single === true
+        return extra.mediaKind === "movie" || extra.single === true || (!!it && it.film == 1)
     }
 
     // What a show's card says under its title: the episode, or for a film
@@ -65,14 +65,20 @@ QtObject {
     // Seconds to wait for more servers before one plays; 0 picks nothing.
     readonly property int waitSeconds: App.settings.streamWait === undefined ? 4 : Number(App.settings.streamWait)
     // What Shows.logo() knows a show or film by; null for one it cannot.
+    // What a picture is asked for with: the source's own page for its own
+    // pictures, nothing for those of AniList and the like.
+    function refererOf(url, own) {
+        return own && !/^https?:\/\/([^/]+\.)?(anilist\.co|tmdb\.org|thetvdb\.com|ani\.zip)\//.test(url || "") ? own : ""
+    }
     function logoOf(e) {
         if (!e) return null
-        const extra = e.extra || {}, title = e.title || ""
-        const anilist = e.anilistId || extra.anilistId || 0
+        // (match: what a source's show was found to be.)
+        const extra = e.extra || {}, title = e.title || "", match = e.match || {}
+        const anilist = e.anilistId || extra.anilistId || match.anilistId || 0
         if (anilist) return { anilistId: anilist, title: title }
         const ids = e.externalIds || extra.externalIds || {}
         const kind = (e.kind || e.mediaKind || extra.mediaKind) === "movie" ? "movie" : "tv"
-        if (e.tmdbId) return { kind: kind, tmdbId: e.tmdbId, title: title }
+        if (e.tmdbId || match.tmdbId) return { kind: kind, tmdbId: e.tmdbId || match.tmdbId, title: title }
         return ids.tmdb || ids.imdb ? { kind: kind, title: title, season: e.season || extra.season || 0, externalIds: ids } : null
     }
     readonly property bool pickMyself: App.settings.streamPickMyself === true

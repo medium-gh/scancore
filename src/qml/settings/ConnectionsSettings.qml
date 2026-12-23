@@ -10,7 +10,6 @@ import Scancore
 SettingsPane {
     id: pane
     title: qsTr("Connections")
-    subtitle: qsTr("Tracking and imports")
     iconName: "link"
 
     property var importTask: null
@@ -32,7 +31,6 @@ SettingsPane {
             if (r.unmatched > 0) parts.push(r.unmatched + qsTr(" waiting to be found"))
             if (r.downloadsLinked > 0) parts.push(qsTr("%1 downloaded chapters linked").arg(r.downloadsLinked))
             if (r.extensionsInstalled > 0) parts.push(qsTr("%1 extensions installed").arg(r.extensionsInstalled))
-            if (r.inSeveral > 0) parts.push(qsTr("%1 were in several lists and are in the first").arg(r.inSeveral))
             if (r.hiddenLists > 0) parts.push(qsTr("%1 hidden lists stay hidden").arg(r.hiddenLists))
             if (r.merged > 0) parts.push(qsTr("%1 merged entries came in as their main source").arg(r.merged))
             // Komikku / TachiyomiSY extras without a place here.
@@ -98,6 +96,18 @@ SettingsPane {
                 TrackerConnect { id: connector; visible: trackerRow.modelData.auth !== "server"; service: trackerRow.modelData.key }
             }
         }
+        SettingRow {
+            visible: Trackers.anyConnected
+            iconName: "refresh-cw"
+            title: qsTr("Update trackers with")
+            Select {
+                title: qsTr("Update trackers with")
+                model: [{ value: "all", label: qsTr("Everything") }, { value: "linked", label: qsTr("Only what I link") },
+                    { value: "none", label: qsTr("Nothing") }]
+                value: App.settings.trackerUpdates || "all"
+                onPicked: v => App.setSetting("trackerUpdates", v)
+            }
+        }
     }
 
     // ------------------------------------------------------------ Discord
@@ -117,7 +127,7 @@ SettingsPane {
             visible: App.settings.discordPresence === true
             iconName: "eye-off"
             title: qsTr("Keep titles private")
-            description: qsTr("Shows “Reading a comic” without saying which.")
+            description: qsTr("“Reading a comic”")
             Toggle { checked: App.settings.discordHideTitles === true; onToggled: App.setSetting("discordHideTitles", checked) }
         }
     }
@@ -129,7 +139,7 @@ SettingsPane {
         SettingRow {
             iconName: "book-open"
             title: qsTr("Comic and anime backup")
-            description: qsTr("Choose a .tachibk or .proto.gz file.")
+            description: ".tachibk, .proto.gz"
             ScButton {
                 text: qsTr("Choose file")
                 iconName: "folder-open"
@@ -163,7 +173,7 @@ SettingsPane {
         SettingRow {
             iconName: "book-text"
             title: qsTr("Novel backup")
-            description: qsTr("Choose a .zip backup.")
+            description: ".zip"
             ScButton {
                 text: qsTr("Choose file")
                 iconName: "folder-open"
@@ -175,7 +185,7 @@ SettingsPane {
         SettingRow {
             iconName: "download"
             title: qsTr("Export comics")
-            description: qsTr("Save comics from extensions as a .tachibk file.")
+            description: ".tachibk"
             ScButton {
                 text: qsTr("Save file")
                 iconName: "download"
@@ -186,7 +196,6 @@ SettingsPane {
         SettingRow {
             iconName: "list"
             title: "AniList"
-            description: qsTr("Anime, comics and novels from a public AniList list.")
             Row {
                 spacing: 8
                 InlineField {

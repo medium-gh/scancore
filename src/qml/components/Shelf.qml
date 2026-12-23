@@ -2,8 +2,9 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Scancore
 
-// A titled horizontal row of covers with smooth arrow and wheel scrolling,
-// or a grid. Inside a PageSection it follows the user's look for it.
+// A titled row of covers, or a grid, or a chart (titles in their order).
+// Inside a PageSection it follows the user's look for it, and may be one of
+// several that take turns under one heading (run).
 Column {
     id: shelf
     property string title
@@ -12,6 +13,8 @@ Column {
     property bool loading: false
     property bool refreshable: false
     property bool refreshing: false
+    // Said of its refresh button, which then always shows ("Other picks").
+    property string refreshTip: ""
     property bool cached: false
     property string error: ""
     property string verifyUrl: ""
@@ -19,12 +22,50 @@ Column {
     // progress}); null outside an arranged page.
     property var look: null
     readonly property bool grid: !!look && look.style === "grid"
+    // (Its look can be a chart: PageSection.)
+    property bool charts: form.length === 0
+    readonly property bool chart: !!look && look.style === "chart"
+    // A form of its own besides those (tiles, cards that tell, wide
+    // pictures, posters with their places): its name in the look, the word
+    // for it there, what builds it, and how high it is before it is built.
+    property string form: ""
+    property string formWord: ""
+    property Component formed: null
+    property real formHeight: 0
+    // It needs no heading in that form.
+    property bool formBare: false
+    readonly property bool special: form.length > 0 && !!look && look.style === form
+    readonly property bool plain: !grid && !chart && !special
+    // Novels: taller rows, with how each begins.
+    property bool told: false
+    // The lists it takes turns with ({keys, words}), and its own key there.
+    property var run: null
+    property string runKey
+    signal wordPicked(string key, real scroll, bool keyed)
+    property bool fromStart: false
+    // It takes the place of the one before: its titles come in from the side.
+    function arrive(direction, before, scroll, keyed) {
+        head.arrive(before, scroll, keyed)
+        turn(direction)
+    }
+    // What it shows is another lot of the same.
+    function turn(direction) {
+        if (Motion.reduced) return
+        shift.x = 14 * direction
+        contents.opacity = 0
+        coming.restart()
+    }
     readonly property real lookScale: !look ? 1 : look.size === "small" ? 0.8 : look.size === "large" ? 1.25 : 1
     readonly property var shownItems: look && look.count > 0 ? items.slice(0, look.count) : items
     readonly property bool hasContent: loading || error.length > 0 || items.length > 0
-    property int cardWidth: Math.round((Theme.compact ? 118 : 156) * Theme.coverScale * lookScale)
+    property int cardWidth: Math.round((Theme.compact ? 118 : 132) * Theme.coverScale * lookScale)
+    readonly property int gap: Theme.compact ? 12 : 14
+    readonly property real chartHeight: 3 * Math.round((told ? 124 : 92) * Math.max(1, Theme.textScale))
     property real coverRatio: 1.5
     property string actionText: ""
+    // Said in words at the heading's end instead of an arrow ("Clear").
+    property string quietText: ""
+    signal quietAction()
     // A last card that runs action() too ("See all" at the row's end, as
     // Comick's "See more"; a button under the grid).
     property bool moreTile: false
@@ -32,7 +73,7 @@ Column {
     // Under the covers: a title of two lines, and the line under it when
     // these have one (it left an empty strip above the next row).
     readonly property bool captioned: (!look || look.subtitles) && shownItems.some(i => !!subtitleFor(i))
-    readonly property real captionRoom: 10 + Math.ceil(Theme.textMd * 2.75) + (captioned ? 2 + Math.ceil(Theme.textSm * 1.4) : 0) + 6
+    readonly property real captionRoom: 9 + Math.ceil(Theme.textMd * 2.75) + (captioned ? 2 + Math.ceil(Theme.textSm * 1.4) : 0) + 6
     property var badgeFor: (item) => ""
     property var progressFor: (item) => -1
     signal action()
@@ -44,7 +85,7 @@ Column {
     property bool settled: false
     onItemsChanged: if (items.length > 0 && !settled) Qt.callLater(() => { if (shelf) shelf.settled = true })
 
-    spacing: 14
+    spacing: 4
     width: parent ? parent.width : 800
     visible: hasContent
 
@@ -99,7 +140,7 @@ Column {
         madeKey = placeKey
         Qt.callLater(rememberRow)
     }
-    Component.onDestruction: if (Theme.touch && !grid && madeKey) list.keepPlace(madeKey)
+    Component.onDestruction: if (Theme.touch && plain && madeKey) list.keepPlace(madeKey)
     Timer {
         interval: 3500
         running: Theme.touch && shelf.rowVisited && !!shelf.pageView && shelf.visible && !list.moving
@@ -108,95 +149,74 @@ Column {
         onTriggered: shelf.rowVisited = false
     }
 
-    Item {
+    ShelfHead {
+        id: head
+        visible: !(shelf.special && shelf.formBare && !shelf.run)
+        refreshTip: shelf.refreshTip
+        title: shelf.title
+        note: shelf.cached ? qsTr("Showing saved results") : shelf.subtitle
+        run: shelf.run
+        runKey: shelf.runKey
+        more: shelf.actionText
+        quiet: shelf.quietText
+        refreshable: shelf.refreshable
+        refreshing: shelf.refreshing
+        onPicked: (key, scroll, keyed) => shelf.wordPicked(key, scroll, keyed)
+        onAction: shelf.action()
+        onQuietAction: shelf.quietAction()
+        onRefresh: shelf.retry()
+    }
+
+    Column {
+    id: contents
+    width: parent.width
+    spacing: 14
+    transform: Translate { id: shift }
+    ParallelAnimation {
+        id: coming
+        NumberAnimation { target: shift; property: "x"; to: 0; duration: Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
+        NumberAnimation { target: contents; property: "opacity"; to: 1; duration: Motion.normal; easing.type: Easing.OutCubic }
+    }
+
+    // A phone builds these too only as they come near, and gives them up
+    // far away; how far along the row was is kept.
+    component Form: Loader {
+        id: former
+        property bool wanted: false
+        property real tall: 0
+        property real along: 0
+        active: wanted && shelf.items.length > 0 && (!Theme.touch || !shelf.pageView || shelf.rowVisited)
+        visible: wanted && !shelf.loading && shelf.error.length === 0 && shelf.items.length > 0
         width: parent.width
-        height: 30
-        Row {
-            anchors.left: parent.left
-            anchors.leftMargin: Theme.gutter
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 10
-            Text {
-                // Elide rather than run under the buttons on narrow screens.
-                width: Math.min(implicitWidth, shelf.width - Theme.gutter - actions.width - Theme.gutter)
-                elide: Text.ElideRight
-                text: shelf.title
-                textFormat: Text.PlainText
-                color: Theme.text
-                font.family: Theme.fontDisplay
-                font.pixelSize: Theme.textXl
-                font.weight: Font.DemiBold
-                anchors.verticalCenter: parent.verticalCenter
-            }
-            Text {
-                visible: shelf.subtitle.length > 0
-                text: shelf.subtitle
-                textFormat: Text.PlainText
-                color: Theme.textFaint
-                font.family: Theme.fontSans
-                font.pixelSize: Theme.textSm
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 2
-            }
-        }
-        Row {
-            id: actions
-            anchors.right: parent.right
-            anchors.rightMargin: Theme.gutter - 6
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 4
-            // Pages are made of rows: each one builds only what it shows.
-            Loader {
-                active: shelf.refreshable
-                visible: active
-                sourceComponent: IconButton {
-                    enabled: !shelf.refreshing
-                    tip: qsTr("Refresh shelf")
-                    iconName: "refresh-cw"
-                    onClicked: shelf.retry()
-                }
-            }
-            Loader {
-                active: shelf.actionText.length > 0
-                visible: active
-                anchors.verticalCenter: parent.verticalCenter
-                sourceComponent: ScButton {
-                    text: shelf.actionText
-                    variant: "ghost"
-                    compact: true
-                    onClicked: shelf.action()
-                }
-            }
-            Loader {
-                active: !Theme.compact && !shelf.grid
-                visible: active
-                sourceComponent: Row {
-                    spacing: 4
-                    IconButton {
-                        iconName: "chevron-left"
-                        enabled: list.contentX > 1
-                        onClicked: list.scrollBy(-list.width * 0.8)
-                    }
-                    IconButton {
-                        iconName: "chevron-right"
-                        enabled: list.contentX < list.contentWidth - list.width - 1
-                        onClicked: list.scrollBy(list.width * 0.8)
-                    }
-                }
-            }
+        height: item ? item.implicitHeight : tall
+        onLoaded: if (along > 1 && (item as ListView)) Qt.callLater(() => {
+            const row = former.item as ListView
+            if (!row) return
+            row.forceLayout()
+            row.contentX = Math.max(row.originX - row.leftMargin, Math.min(row.originX + row.contentWidth + row.rightMargin - row.width, row.originX - row.leftMargin + former.along))
+        })
+        Connections {
+            target: former.item as ListView
+            function onContentXChanged() { if (target.count > 0) former.along = target.contentX - target.originX + target.leftMargin }
         }
     }
 
-    Loader {
-        active: shelf.cached
-        visible: active
-        x: Theme.gutter
-        sourceComponent: Text {
-            text: qsTr("Showing saved results")
-            font.family: Theme.fontSans
-            font.pixelSize: Theme.textSm
-            color: Theme.textMuted
+    // Chart: in their order, three to a column.
+    Form {
+        wanted: shelf.chart
+        tall: shelf.chartHeight
+        sourceComponent: ChartRow {
+            items: shelf.shownItems
+            told: shelf.told
+            lineFor: (it) => shelf.look && !shelf.look.subtitles ? "" : shelf.subtitleFor(it)
+            openTab: shelf.openTab
+            onOpened: (it, cover) => shelf.opened(it, cover)
         }
+    }
+    Form {
+        wanted: shelf.special && shelf.formed !== null
+        tall: shelf.formHeight
+        sourceComponent: shelf.formed
     }
 
     // Grid: every card at once, wrapped.
@@ -206,7 +226,7 @@ Column {
         x: Theme.gutter
         width: parent.width - 2 * Theme.gutter
         sourceComponent: Flow {
-        spacing: 18
+        spacing: shelf.gap
         Repeater {
             model: shelf.shownItems
             delegate: CoverCard {
@@ -242,23 +262,23 @@ Column {
 
     Item {
         width: parent.width
-        visible: !shelf.grid || shelf.loading || shelf.error.length > 0
-        height: shelf.cardWidth * shelf.coverRatio + shelf.captionRoom
+        visible: shelf.plain || shelf.loading || shelf.error.length > 0
+        height: shelf.chart ? shelf.chartHeight : shelf.special && shelf.formHeight > 0 ? shelf.formHeight : shelf.cardWidth * shelf.coverRatio + shelf.captionRoom
 
         ListView {
             id: list
             maximumFlickVelocity: Motion.flickVelocity
             Glide { flick: list }
             anchors.fill: parent
-            visible: !shelf.grid && !shelf.loading && shelf.error.length === 0
+            visible: shelf.plain && !shelf.loading && shelf.error.length === 0
             orientation: ListView.Horizontal
             leftMargin: Theme.gutter
             rightMargin: Theme.gutter
-            spacing: 18
+            spacing: shelf.gap
             clip: true
             // Effective visibility also changes when a tab fades out. Keep
             // the hot row intact so returning to Home needs no delegate churn.
-            readonly property var cards: !shelf.grid && (Theme.touch && shelf.pageView ? shelf.rowVisited : shelf.visible || shelf.warm)
+            readonly property var cards: shelf.plain && (Theme.touch && shelf.pageView ? shelf.rowVisited : shelf.visible || shelf.warm)
                 ? shelf.shownItems : []
             // ListView resets its offset when a JS array is replaced. Anchor
             // refreshes to the first visible card, even if new titles arrived.
@@ -272,6 +292,12 @@ Column {
                 else delete Router.rowPlaces[key]
             }
             onCardsChanged: {
+                if (shelf.fromStart) {
+                    shelf.fromStart = false
+                    savedAnchor = null
+                    model = cards
+                    return
+                }
                 if (shelf.placeKey && !savedAnchor && !model?.length && cards.length && Router.rowPlaces[shelf.placeKey]) {
                     savedAnchor = Router.rowPlaces[shelf.placeKey]
                     delete Router.rowPlaces[shelf.placeKey]
@@ -349,7 +375,7 @@ Column {
                     x: list.spacing
                     width: shelf.cardWidth
                     height: shelf.cardWidth * shelf.coverRatio
-                    radius: Theme.radiusMd
+                    radius: Theme.radiusCover
                     color: moreArea.containsMouse || moreCard.activeFocus ? Theme.surface3 : Theme.surface2
                     border.color: moreArea.containsMouse ? Theme.borderStrong : Theme.border
                     activeFocusOnTab: true
@@ -408,56 +434,53 @@ Column {
             }
         }
 
-        // Desktop: the row fades out at an edge with more to scroll to (not over
-        // a background picture, which has no single colour to fade into).
         Loader {
-            active: list.visible && !Theme.compact && !Theme.layered && !Theme.glass
+            active: !Theme.touch && list.visible
             anchors.fill: parent
-            sourceComponent: Item {
-        Rectangle {
-            anchors.left: parent.left
-            width: Theme.gutter + 24
-            height: parent.height
-            opacity: list.contentX > list.originX - list.leftMargin + 4 ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Motion.normal } }
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: Theme.bg }
-                GradientStop { position: 0.45; color: Theme.alpha(Theme.bg, 0.85) }
-                GradientStop { position: 1.0; color: Theme.alpha(Theme.bg, 0) }
-            }
-        }
-        Rectangle {
-            anchors.right: parent.right
-            width: Theme.gutter + 24
-            height: parent.height
-            opacity: list.contentWidth > list.width && list.contentX < list.originX + list.contentWidth - list.width + list.rightMargin - 4 ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Motion.normal } }
-            gradient: Gradient {
-                orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: Theme.alpha(Theme.bg, 0) }
-                GradientStop { position: 0.55; color: Theme.alpha(Theme.bg, 0.85) }
-                GradientStop { position: 1.0; color: Theme.bg }
-            }
-        }
-            }
+            sourceComponent: RowArrows { row: list; middle: shelf.cardWidth * shelf.coverRatio / 2; stride: shelf.cardWidth + shelf.gap }
         }
 
         Loader {
             active: shelf.loading
             x: Theme.gutter
-            sourceComponent: Row {
-            spacing: 18
-            Repeater {
-                model: shelf.visible && shelf.loading && shelf.nearPage
-                    ? Math.min(8, Math.ceil(shelf.width / (shelf.cardWidth + 18)) + 1) : 0
-                Column {
-                    spacing: 10
-                    Shimmer { width: shelf.cardWidth; height: shelf.cardWidth * shelf.coverRatio }
-                    Shimmer { width: shelf.cardWidth * 0.8; height: 12; radius: 6 }
-                    Shimmer { width: shelf.cardWidth * 0.5; height: 10; radius: 5 }
+            // (In the shape of what comes.)
+            sourceComponent: shelf.chart ? chartWait : rowWait
+            Component {
+                id: rowWait
+                Row {
+                    spacing: shelf.gap
+                    Repeater {
+                        model: shelf.visible && shelf.loading && shelf.nearPage
+                            ? Math.min(10, Math.ceil(shelf.width / (shelf.cardWidth + shelf.gap)) + 1) : 0
+                        Column {
+                            spacing: 9
+                            Shimmer { width: shelf.cardWidth; height: shelf.cardWidth * shelf.coverRatio; radius: Theme.radiusCover }
+                            Shimmer { width: shelf.cardWidth * 0.8; height: 12; radius: 6 }
+                            Shimmer { width: shelf.cardWidth * 0.5; height: 10; radius: 5 }
+                        }
+                    }
                 }
             }
+            Component {
+                id: chartWait
+                Row {
+                    spacing: 16
+                    Repeater {
+                        model: shelf.visible && shelf.loading && shelf.nearPage ? Math.ceil(shelf.width / 334) : 0
+                        Column {
+                            Repeater {
+                                model: 3
+                                Item {
+                                    width: 318
+                                    height: shelf.told ? 124 : 92
+                                    Shimmer { y: 6; width: shelf.told ? 74 : 56; height: shelf.told ? 108 : 80; radius: Theme.radiusMd }
+                                    Shimmer { x: shelf.told ? 120 : 102; y: parent.height / 2 - 16; width: 150; height: 13; radius: 6 }
+                                    Shimmer { x: shelf.told ? 120 : 102; y: parent.height / 2 + 5; width: 96; height: 11; radius: 5 }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -473,5 +496,6 @@ Column {
                 onRetry: shelf.retry()
             }
         }
+    }
     }
 }

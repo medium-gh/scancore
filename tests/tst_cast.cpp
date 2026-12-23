@@ -3,8 +3,13 @@
 // URLs, and HLS playlist offsets (Play on Roku cannot seek).
 #include "app/CastRoku.h"
 #include "app/CastProxy.h"
+#include "app/CastSound.h"
 
 #include <QHostAddress>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QUrlQuery>
 
@@ -169,6 +174,88 @@ private slots:
         QVERIFY(shared.path().endsWith(QLatin1String(".m3u8")));
         QVERIFY(!shared.host().isEmpty());
         QVERIFY(shared.host() != QLatin1String("0.0.0.0"));
+    }
+
+    // A speaker is told what a song is, whatever its server or name says.
+    void songsAreNamedByWhatTheyAre() {
+        const QByteArray mp4 = QByteArray("\0\0\0\x20", 4) + "ftypM4A ";
+        QCOMPARE(soundType(mp4, "application/octet-stream", QStringLiteral("/a.mp3")), QStringLiteral("audio/mp4"));
+        QCOMPARE(soundType("ID3\x04", "", QStringLiteral("/a")), QStringLiteral("audio/mpeg"));
+        QCOMPARE(soundType("\xff\xfb\x90", "", {}), QStringLiteral("audio/mpeg"));
+        QCOMPARE(soundType("\xff\xf1\x50", "", {}), QStringLiteral("audio/aac"));
+        QCOMPARE(soundType("fLaC", "text/plain", {}), QStringLiteral("audio/flac"));
+        QCOMPARE(soundType("OggS", "application/ogg", {}), QStringLiteral("audio/ogg"));
+        QCOMPARE(soundType("\x1a\x45\xdf\xa3", "video/webm", {}), QStringLiteral("audio/webm"));
+        QCOMPARE(soundType("RIFF\x10\x20\x30\x40WAVEfmt ", "", {}), QStringLiteral("audio/wav"));
+        QCOMPARE(soundType("#EXTM3U\n", "text/plain", {}), QStringLiteral("application/x-mpegURL"));
+        // Bytes that say nothing: the server's word, then the name.
+        QCOMPARE(soundType({}, "video/mp4; codecs=\"mp4a\"", {}), QStringLiteral("audio/mp4"));
+        QCOMPARE(soundType({}, "application/vnd.apple.mpegURL", {}), QStringLiteral("application/x-mpegURL"));
+        QCOMPARE(soundType({}, "application/octet-stream", QStringLiteral("/music/song.opus")), QStringLiteral("audio/ogg"));
+        QCOMPARE(soundType({}, "", QStringLiteral("/music/song.flac")), QStringLiteral("audio/flac"));
+        QCOMPARE(soundType({}, "", QStringLiteral("/music/song")), QStringLiteral("audio/mpeg"));
+    }
+
+    void partsOfASongAreNamed() {
+        QCOMPARE(soundSegments("#EXTM3U\n#EXT-X-MAP:URI=\"i.mp4\"\n#EXTINF:4,\na.m4s\n"), QStringLiteral("fmp4"));
+        QCOMPARE(soundSegments("#EXTM3U\n#EXTINF:4,\nhttps://x/a.mp3?token=1.ts\n"), QStringLiteral("mp3"));
+        QCOMPARE(soundSegments("#EXTM3U\r\n#EXTINF:4,\r\nseg0.aac\r\n"), QStringLiteral("aac"));
+        QCOMPARE(soundSegments("#EXTM3U\n#EXTINF:4,\nseg0.ts\n"), QStringLiteral("ts"));
+        QCOMPARE(soundSegments("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nlow.m3u8\n"), QString());
+    }
+
+    void buildsASongForRoku() {
+        const QHostAddress tv(QStringLiteral("192.168.1.20"));
+        roku::Song song{QStringLiteral("http://192.168.1.9:40000/c/t/f/song.mp3"), QStringLiteral("One & Two"), QStringLiteral("Ann"),
+                        QStringLiteral("https://x/c.jpg"), QStringLiteral("audio/mpeg")};
+        const auto first = roku::songOnRokuUrl(tv, roku::kEcpPort, song, true, roku::kPlayOnRokuId);
+        QCOMPARE(first.path(), QStringLiteral("/launch/") + roku::kPlayOnRokuId);
+        const QUrlQuery said(first);
+        QCOMPARE(said.queryItemValue(QStringLiteral("t")), QStringLiteral("a"));
+        QCOMPARE(said.queryItemValue(QStringLiteral("songFormat")), QStringLiteral("mp3"));
+        QCOMPARE(said.queryItemValue(QStringLiteral("songName"), QUrl::FullyDecoded), QStringLiteral("One & Two"));
+        QCOMPARE(said.queryItemValue(QStringLiteral("u"), QUrl::FullyDecoded), song.url);
+        // The next one goes to the player that is open; a cover on this
+        // device is left out.
+        song.type = QStringLiteral("audio/mp4");
+        song.cover = QStringLiteral("file:///c.jpg");
+        const auto next = roku::songOnRokuUrl(tv, roku::kEcpPort, song, false, roku::kPlayOnRokuId);
+        QCOMPARE(next.path(), QStringLiteral("/input/") + roku::kPlayOnRokuId);
+        QVERIFY(next.query().contains(QStringLiteral("songFormat=m4a")));
+        QVERIFY(!next.query().contains(QStringLiteral("albumArtUrl")));
+    }
+
+    // A song on this device is served under the name it was found to have,
+    // whole and in parts.
+    void aSongIsServedWithItsType() {
+        QTemporaryDir dir;
+        const auto path = dir.filePath(QStringLiteral("song.bin"));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(QByteArray(1000, 'a') + QByteArray(1000, 'b'));
+        file.close();
+        CastProxy proxy;
+        const auto url = proxy.share(QUrl::fromLocalFile(path), {}, QHostAddress(QHostAddress::LocalHost), 0, false, "audio/mp4");
+        QVERIFY(!url.isEmpty());
+        QNetworkAccessManager network;
+        const auto get = [&](const QByteArray &range) {
+            QNetworkRequest request{QUrl(url)};
+            if (!range.isEmpty())
+                request.setRawHeader("Range", range);
+            auto *reply = network.get(request);
+            QSignalSpy(reply, &QNetworkReply::finished).wait(5000);
+            reply->deleteLater();
+            return reply;
+        };
+        auto *whole = get({});
+        QCOMPARE(whole->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), 200);
+        QCOMPARE(whole->rawHeader("Content-Type"), QByteArray("audio/mp4"));
+        QCOMPARE(whole->readAll().size(), 2000);
+        auto *part = get("bytes=1000-1009");
+        QCOMPARE(part->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), 206);
+        QCOMPARE(part->readAll(), QByteArray(10, 'b'));
+        proxy.clear();
+        QCOMPARE(get({})->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), 404);
     }
 
     void picksPlayReceiverFromApps() {

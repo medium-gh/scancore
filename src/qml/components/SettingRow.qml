@@ -30,7 +30,7 @@ Item {
         ? holder.children[0] : null
 
     readonly property int pad: 16
-    readonly property int textX: pad + (iconName ? 32 + 14 : 0)
+    readonly property int textX: pad + (iconName ? 20 + 14 : 0)
     // Its control under the text on every screen (wide controls such as a
     // row of chips); any control that would squeeze the text into a narrow
     // column goes there too (a TV's settings pane is narrow as well), and on
@@ -43,7 +43,7 @@ Item {
     width: parent ? parent.width : 600
     implicitHeight: stacked
         ? 14 + texts.implicitHeight + 12 + holder.height + 16
-        : Math.max(texts.implicitHeight, holder.height, iconName ? 32 : 0) + 28
+        : Math.max(texts.implicitHeight, holder.height, 22) + 28
 
     // Inset divider between rows of the same group.
     Rectangle {
@@ -64,20 +64,14 @@ Item {
         visible: row.clickable && (row.activeFocus || press.containsMouse || press.pressed)
     }
 
-    Rectangle {
+    Icon {
         visible: row.iconName.length > 0
         x: row.pad
-        y: row.stacked ? 14 : (parent.height - height) / 2
-        width: 32
-        height: 32
-        radius: 9
-        color: Theme.alpha(row.iconTint, 0.14)
-        Icon {
-            anchors.centerIn: parent
-            name: row.iconName
-            size: 16
-            color: row.iconTint
-        }
+        // (Beside the title when the control is under it.)
+        y: Math.round(row.stacked ? 14 + 9 * Theme.textScale - 10 : (parent.height - height) / 2)
+        name: row.iconName
+        size: 20
+        color: row.iconTint
     }
 
     Column {

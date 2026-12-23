@@ -52,9 +52,9 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="3.7.0" date="2026-12-23">
+    <release version="4.0.0" date="2026-12-24">
       <description>
-        <p>A faster app with a new video player, redesigned TV pages, your own playlists and videos, library filters, undo and a steadier comic reader.</p>
+        <p>Every page redrawn, a new video player and page-by-page comic reader, friends, casting, two-step sign-in and a much faster app.</p>
       </description>
     </release>
     <release version="3.6.4" date="2026-12-21">

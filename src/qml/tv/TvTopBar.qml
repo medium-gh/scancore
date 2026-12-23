@@ -18,7 +18,7 @@ FocusScope {
         { key: "comics", label: qsTr("Comics"), icon: "book-open" },
         { key: "novels", label: qsTr("Novels"), icon: "book-text" },
         { key: "anime", label: qsTranslate("ShowsPage", "Shows"), icon: "tv" },
-        { key: "music", label: qsTr("Music"), icon: "volume-2" },
+        { key: "music", label: qsTr("Music"), icon: "music" },
         { key: "library", label: qsTr("Library"), icon: "library" }
     ].filter(t => Router.sectionShown(t.key))
     // Where the remote is on the bar: a tab, "search" or "profile".

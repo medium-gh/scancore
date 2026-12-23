@@ -47,7 +47,8 @@ QVariantMap related(const QString &videoId);
 // A song's lyrics: {found, lrc (synced, LRC text), plain, instrumental, source}.
 QVariantMap lyrics(const QVariantMap &song, double duration);
 // Where a song plays from: {url, headers}.
-QVariantMap stream(const QString &videoId);
+// `again`: a link that stopped working is not given twice.
+QVariantMap stream(const QString &videoId, bool again = false);
 
 // Parsers, public for the tests: one renderer as a song or an item, or
 // null; a section as a shelf (empty when it has nothing to show).

@@ -14,6 +14,9 @@ namespace sc {
 namespace keepAwake {
 
 void hold(const QString &holder, bool on);
+// The device itself only, its screen may go off: a speaker or TV fetches
+// what it plays from here (Cast). Android: a wake and a Wi-Fi lock.
+void holdDevice(bool on);
 
 } // namespace keepAwake
 } // namespace sc

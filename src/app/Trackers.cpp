@@ -230,6 +230,33 @@ void moveLinkEntries(const QString &pref, const QString &fromId, const QString &
     Database::setPref(pref, all);
 }
 
+// Services a series was taken off: {seriesId: {service: true}}.
+QVariantMap allOff() { return Database::pref(QStringLiteral("tracker.off")).toMap(); }
+
+void saveOff(const QString &seriesId, const QString &service, bool off) {
+    QMutexLocker lock(&g_linksMutex);
+    auto all = allOff();
+    auto entry = all.value(seriesId).toMap();
+    if (off == entry.contains(service))
+        return;
+    if (off)
+        entry.insert(service, true);
+    else
+        entry.remove(service);
+    if (entry.isEmpty())
+        all.remove(seriesId);
+    else
+        all.insert(seriesId, entry);
+    Database::setPref(QStringLiteral("tracker.off"), all);
+}
+
+bool told(const QString &seriesId, const QString &service) {
+    const auto what = Database::pref(QStringLiteral("setting.trackerUpdates")).toString();
+    if (what == QLatin1String("none") || allOff().value(seriesId).toMap().contains(service))
+        return false;
+    return what != QLatin1String("linked") || hasId(allLinks().value(seriesId).toMap().value(service).toMap().value("id"));
+}
+
 // Services that could not find a series by its titles, so the series page
 // can ask the reader to pick the entry: {seriesId: {service: when}}.
 QVariantMap allMisses() { return Database::pref(QStringLiteral("tracker.misses")).toMap(); }
@@ -632,7 +659,7 @@ Trackers::Trackers(QObject *parent) : QObject(parent) {
 }
 
 void Trackers::scrobble(const QString &seriesId, const QString &action, double percent, int episode) {
-    if (seriesId.isEmpty() || Database::pref(QStringLiteral("tracker.simkl")).toMap().isEmpty())
+    if (seriesId.isEmpty() || Database::pref(QStringLiteral("tracker.simkl")).toMap().isEmpty() || !told(seriesId, QStringLiteral("simkl")))
         return;
     runInBackground([seriesId, action, percent, episode] { tracking::simklScrobble(seriesId, action, percent, episode); });
 }
@@ -1117,7 +1144,7 @@ Task *Trackers::search(const QString &service, const QString &media, const QStri
 QVariantMap Trackers::links(const QString &seriesId) const {
     auto entry = allLinks().value(seriesId).toMap();
     // Anime are on AniList already, by their id.
-    if (!entry.contains(QStringLiteral("anilist")) && seriesId.startsWith(QLatin1String("anime:anilist:")))
+    if (!entry.contains(QStringLiteral("anilist")) && seriesId.startsWith(QLatin1String("anime:anilist:")) && told(seriesId, QStringLiteral("anilist")))
         entry.insert(QStringLiteral("anilist"), QVariantMap{{"id", seriesId.section(QLatin1Char(':'), 2).toInt()}, {"auto", true}});
     return entry;
 }
@@ -1132,10 +1159,12 @@ QStringList Trackers::misses(const QString &seriesId) const {
     const auto entry = allMisses().value(seriesId).toMap();
     const auto services = links(seriesId);
     for (auto it = entry.begin(); it != entry.end(); ++it)
-        if (!services.contains(it.key()))
+        if (!services.contains(it.key()) && told(seriesId, it.key()))
             out.append(it.key());
     return out;
 }
+
+bool Trackers::tracks(const QString &seriesId, const QString &service) const { return told(seriesId, service); }
 
 QString Trackers::lookupTitle(const QString &seriesId, const QString &title) const {
     const auto extra = seriesExtra(seriesId);
@@ -1146,12 +1175,15 @@ QString Trackers::lookupTitle(const QString &seriesId, const QString &title) con
 void Trackers::link(const QString &seriesId, const QString &service, const QVariant &remoteId, const QString &title) {
     saveLink(seriesId, service, App::plain(remoteId), title);
     saveMiss(seriesId, service, false);
+    saveOff(seriesId, service, false);
     emit changed();
     unitFinished(seriesId);
 }
 
 void Trackers::unlink(const QString &seriesId, const QString &service) {
     saveLink(seriesId, service, QVariant(), {});
+    // (Or the next chapter would find it by its title again.)
+    saveOff(seriesId, service, true);
     emit changed();
 }
 
@@ -1186,6 +1218,7 @@ void Trackers::moveLinks(const QString &fromId, const QString &toId, bool keepOl
     QMutexLocker lock(&g_linksMutex);
     moveLinkEntries(QStringLiteral("tracker.links"), fromId, toId, keepOld);
     moveLinkEntries(QStringLiteral("tracker.misses"), fromId, toId, keepOld);
+    moveLinkEntries(QStringLiteral("tracker.off"), fromId, toId, keepOld);
 }
 
 namespace {
@@ -1232,21 +1265,24 @@ void Trackers::unitFinished(const QString &seriesId) {
         const auto kind = tracking::mediaOf(seriesId, media);
         if (kind == media) {
             try {
-                updateAniList(seriesId, media, title, progress);
+                if (told(seriesId, QStringLiteral("anilist")))
+                    updateAniList(seriesId, media, title, progress);
             } catch (const Error &e) {
                 if (e.status() == 401)
                     signedOut(QStringLiteral("anilist"), QStringLiteral("AniList"));
                 qWarning().noquote() << "AniList:" << e.message();
             }
             try {
-                updateMal(seriesId, media, title, progress);
+                if (told(seriesId, QStringLiteral("mal")))
+                    updateMal(seriesId, media, title, progress);
             } catch (const Error &e) {
                 if (e.status() == 401)
                     signedOut(QStringLiteral("mal"), QStringLiteral("MyAnimeList"));
                 qWarning().noquote() << "MyAnimeList:" << e.message();
             }
             try {
-                updateComick(seriesId, media, title, progress);
+                if (told(seriesId, QStringLiteral("comick")))
+                    updateComick(seriesId, media, title, progress);
             } catch (const Error &e) {
                 if (e.status() == 401)
                     signedOut(QStringLiteral("comick"), QStringLiteral("Comick"));
@@ -1255,7 +1291,8 @@ void Trackers::unitFinished(const QString &seriesId) {
         }
         for (const auto &other : tracking::allServices()) {
             try {
-                update(other, seriesId, kind, title, progress);
+                if (told(seriesId, other.key))
+                    update(other, seriesId, kind, title, progress);
             } catch (const Error &e) {
                 if (e.status() == 401 && !other.own)
                     signedOut(other.key, other.label);

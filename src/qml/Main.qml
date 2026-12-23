@@ -36,6 +36,8 @@ ApplicationWindow {
     // KDE), which would tint the app with the system's colours. The custom
     // theme may add a picture here.
     background: WindowBackdrop {
+        id: windowPicture
+        Component.onCompleted: GlassScene.picture = windowPicture
         playing: !window.immersiveOpen && window.visibility !== Window.Minimized && window.visibility !== Window.Hidden
     }
     palette {
@@ -59,14 +61,14 @@ ApplicationWindow {
     }
 
     readonly property bool immersiveOpen: immersive.depth > 0
-    // On a TV the player comes in with this page's picture and logo: the
-    // page stays under it until it has.
+    // This page stays under the reader or player until that is all there
+    // (on a TV it comes in with this page's picture and logo).
     property bool underPlayer: false
-    onImmersiveOpenChanged: { if (App.tv && immersiveOpen) coverSoon.restart(); else { coverSoon.stop(); underPlayer = immersiveOpen } }
+    onImmersiveOpenChanged: { if (immersiveOpen && !Motion.reduced) coverSoon.restart(); else { coverSoon.stop(); underPlayer = immersiveOpen } }
     Timer { id: coverSoon; interval: 1500; onTriggered: window.underPlayer = window.immersiveOpen }
     Connections {
         target: immersive
-        function onArrivingChanged() { if (App.tv && !immersive.arriving && window.immersiveOpen) { coverSoon.stop(); window.underPlayer = true } }
+        function onArrivingChanged() { if (!immersive.arriving && window.immersiveOpen) { coverSoon.stop(); window.underPlayer = true } }
     }
     // Keep retained tabs at their last size while the Android player rotates.
     // The immersive stack still follows the real window and cutout insets.
@@ -78,7 +80,7 @@ ApplicationWindow {
 
     // Settings → Interface: how navigation sits on wide windows. Phones
     // always use the bottom tabs; the Retro mode has its app bar everywhere.
-    readonly property string navStyle: Theme.retro ? "retro" : Theme.compact ? "tabs" : Theme.glass ? "floating"
+    readonly property string navStyle: Theme.retro ? "retro" : Theme.compact ? "tabs"
         : ["sidebar", "floating", "rail", "dock"].indexOf(App.settings.navStyle) >= 0 ? App.settings.navStyle : "sidebar"
     readonly property string navSide: navStyle === "dock" ? (App.settings.dockSide === "top" ? "top" : "bottom")
         : App.settings.navSide === "right" ? "right" : "left"
@@ -104,7 +106,8 @@ ApplicationWindow {
     readonly property bool darkBars: {
         const page = immersive.currentItem
         if (immersive.depth > 0 && page) return page.systemBarsDark !== undefined ? page.systemBarsDark === true : true
-        return Theme.dark
+        // (A page whose picture is under them says so.)
+        return Theme.dark || shell.stackFor(Router.section)?.currentItem?.topDark === true
     }
     onDarkBarsChanged: App.setBarIcons(darkBars)
 
@@ -263,6 +266,10 @@ ApplicationWindow {
             if (lower.startsWith("scancore://series/")) {
                 const row = Library.seriesRow(decodeURIComponent(String(target).slice("scancore://series/".length)))
                 if (row && row.id) Router.openSeries(row, null)
+                return
+            }
+            if (/^scancore:\/\/friends\/?$/.test(lower)) {
+                Router.openFriends()
                 return
             }
             if (/^scancore:\/\/updates\/?$/.test(lower)) {
@@ -475,6 +482,15 @@ ApplicationWindow {
             const stack = stackFor(section)
             return stack ? stack.depth : 1
         }
+        // The page in front (readers and the player are over these), and
+        // whether what it goes on with (its `carriesOn`) is in the bar.
+        readonly property Item front: {
+            App.dependOn(section, visited)
+            return stackFor(section)?.currentItem ?? null
+        }
+        readonly property bool barCarries: tabBar.visible
+        // What the song playing takes from the foot of the pages.
+        readonly property real playerRoom: miniPlayer.visible ? miniPlayer.height + 10 : 0
         // After the first page is up, the others are built over several
         // frames instead of in one go, so a first visit (and the press that
         // led there) never freezes the window; slow phones gain most.
@@ -490,7 +506,7 @@ ApplicationWindow {
 
         function goSection(name) {
             if (hero && hero.active) hero.finish()
-            seriesActions.dismiss()
+            dismissMenus()
             // Not a page: the notification area opens over the current one.
             if (name === "notifications") {
                 notificationsPanel.open()
@@ -521,7 +537,7 @@ ApplicationWindow {
         }
 
         function push(path, props, fromCover, coverSource, growFrom) {
-            seriesActions.dismiss()
+            dismissMenus()
             if (immersive.depth > 0) immersive.clear()
             if (window.tvUi) { if (window.tvShell) window.tvShell.push(path, props); return }
             const stack = stackFor(section)
@@ -549,6 +565,8 @@ ApplicationWindow {
         // The cards whose covers flew into the pages open now: Back flies them
         // home again when they are still on screen.
         readonly property bool flying: hero.active
+        // How far a page can go up under a phone's status bar.
+        readonly property real topInset: content.overTop
         property var flights: []
         property var pendingFlight: null
         function flyBack(stack) {
@@ -633,7 +651,7 @@ ApplicationWindow {
         property var keyReader: null
 
         function openImmersive(path, props) {
-            seriesActions.dismiss()
+            dismissMenus()
             const player = path === "pages/WatchPage.qml" && window.tvShell ? window.tvShell.playerComponent : null
             immersive.push(player && player.status === Component.Ready ? player : Qt.resolvedUrl(path), props)
             if (App.profiling) App.profilePlace(path)
@@ -650,7 +668,7 @@ ApplicationWindow {
                 return true
             }
             if (hero.active) hero.finish()
-            if (seriesActions.dismiss()) return true
+            if (dismissMenus()) return true
             if (tabBar.item?.searching) { tabBar.item.closeSearch(); return true }
             if (tabBar.item?.playerOpen) { tabBar.item.closePlayer(); return true }
             if (immersive.depth > 0) {
@@ -666,6 +684,8 @@ ApplicationWindow {
             }
             const stack = stackFor(section)
             if (stack?.currentItem?.searchBack?.()) return true
+            // What the page has open first (picking, finding in its list).
+            if (stack?.currentItem?.stepBack?.()) return true
             if (section === "music" && stack?.currentItem?.musicBack?.()) return true
             if (stack && stack.depth > 1) {
                 const landing = flyBack(stack)
@@ -682,13 +702,24 @@ ApplicationWindow {
             return false
         }
 
-        // Android's back swipe: the page under the finger moves with it when
-        // Back would leave it. Anything Back closes first (a menu, the search,
-        // a reader's own steps) only hears of it when it is let go.
+        // A back swipe (Android's own, iPhone's from BackEdge): the page under
+        // the finger moves with it when Back would leave it. Anything Back
+        // closes first (a menu, the search, a reader's own steps) only hears
+        // of it when it is let go.
         property var peeked: null
         // (The overlay itself can count as visible with nothing in it.)
         function popupOpen() {
             return Array.from(window.Overlay.overlay?.children || []).some(c => c.visible && c.opacity > 0 && c.width > 0 && c.children.length > 0)
+        }
+        // A page of its own that no tab leads to (Settings, History).
+        readonly property bool offTabs: section !== "home" && tabBar.visible && tabBar.item?.currentIndex === -1
+        // Whether Back leads anywhere from here (iPhone's edge swipe asks).
+        function backLeads() {
+            if (window.tvUi) return false
+            if (immersive.depth > 0) return immersive.currentItem?.keepsEdge !== true
+            if (onboarding.item || tabBar.item?.searching || tabBar.item?.playerOpen || (failedSection && previousSection)) return true
+            const stack = stackFor(section)
+            return (stack?.depth ?? 1) > 1 || stack?.currentItem?.holdsBack === true || offTabs || (Theme.retro && section !== "home")
         }
         function backSwiped(state, progress, fromRight) {
             if (state === 0) {
@@ -696,7 +727,7 @@ ApplicationWindow {
                 const stack = stackFor(section)
                 if (immersive.depth > 0 || window.tvUi || onboarding.item || tabBar.item?.searching || tabBar.item?.playerOpen
                     || popupOpen() || failedSection || !stack?.canPeek
-                    || stack.currentItem.searchBack || stack.currentItem.musicBack) return
+                    || stack.currentItem.searchBack || stack.currentItem.musicBack || stack.currentItem.holdsBack === true) return
                 if (hero.active) hero.finish()
                 if (stack.peekStart(fromRight)) peeked = stack
             } else if (peeked && state === 1) {
@@ -730,7 +761,9 @@ ApplicationWindow {
             // player: its panel, then full screen).
             const page = immersive.currentItem
             if (immersive.depth > 0 && page && typeof page.handleBack === "function" && page.handleBack()) return
-            if (back() || App.platform !== "android") return
+            if (back()) return
+            if (App.platform === "ios" && offTabs) { goSection("home"); return }
+            if (App.platform !== "android") return
             if (window.tvUi) { App.moveToBackground(); return }
             // A TV (as its own apps do): Back first takes the focus to the
             // sidebar's current section, and leaves only from there (Back
@@ -784,6 +817,15 @@ ApplicationWindow {
         }
 
         function seriesMenu(item, anchor, x, y) { seriesActions.show(item, anchor, x, y) }
+        function listMenu(ids, media, anchor, x, y, more, done) { listActions.show(ids, media, anchor, x, y, more, done) }
+        function dismissMenus() {
+            const lists = listActions.dismiss()
+            return seriesActions.dismiss() || lists
+        }
+
+        function showPeople(kind, readers) { socialSheets.get()?.people(kind, readers) }
+        function recommend(item) { socialSheets.get()?.recommend(item) }
+        function readFrom(item) { socialSheets.get()?.readFrom(item) }
 
         // `bar`: the search bar it was opened from (Glass extends it into
         // the palette); none for Ctrl+K.
@@ -862,6 +904,7 @@ ApplicationWindow {
         // (rendered only while one is open).
         Loader {
         anchors.fill: parent
+        anchors.topMargin: -glassStage.overTop
         visible: false
         active: Theme.glass
         sourceComponent: MultiEffect {
@@ -884,6 +927,11 @@ ApplicationWindow {
         Item {
             id: glassStage
             anchors.fill: parent
+            // Phones: up under the status bar as well, for the pages whose
+            // picture goes there (PageStack.reaching).
+            // (Qt starts the window's content under it: contentItem.y.)
+            readonly property real overTop: window.contentItem.y + shellView.y
+            anchors.topMargin: -overTop
             visible: !window.tvUi
             // Under the bars (the sidebar comes earlier in this scope).
             z: -1
@@ -910,12 +958,14 @@ ApplicationWindow {
                 readonly property real leftEdge: window.sidebarShown && window.navSide === "left" ? sidebar.x + sidebar.width : 0
                 readonly property real rightEdge: window.sidebarShown && window.navSide === "right" ? sidebar.x : glassStage.width
                 readonly property real topEdge: dock.visible && window.navSide === "top" ? dock.y + dock.height + 6 : 0
-                readonly property real bottomEdge: (retroBar.visible ? retroBar.y : tabBar.visible ? glassStage.height
-                    : dock.visible && window.navSide === "bottom" ? dock.y - 6 : glassStage.height) - readAloudBar.height
+                readonly property real bottomEdge: (retroBar.visible ? retroBar.y : tabBar.visible ? shellView.height
+                    : dock.visible && window.navSide === "bottom" ? dock.y - 6 : shellView.height) - readAloudBar.height
+                // How much of it is under the status bar.
+                readonly property real overTop: topEdge > 0 ? 0 : glassStage.overTop
                 x: leftEdge
-                y: topEdge
+                y: topEdge + glassStage.overTop - overTop
                 width: Math.max(0, rightEdge - leftEdge)
-                height: Math.max(0, bottomEdge - topEdge)
+                height: Math.max(0, bottomEdge - topEdge + overTop)
                 clip: true
 
                 Repeater {
@@ -962,6 +1012,7 @@ ApplicationWindow {
                         onSelectedChanged: if (selected) Qt.callLater(checkPage)
                         onStatusChanged: if (selected) Qt.callLater(checkPage)
                         anchors.fill: parent
+                        anchors.topMargin: content.overTop
                         // Avoid constructing Home, running feeds and decoding covers
                         // behind the first-run wizard. Replaying it keeps the current stack.
                         active: !window.tvUi && (App.settings.onboarded === true || !onboarding.active)
@@ -1031,6 +1082,7 @@ ApplicationWindow {
                 Loader {
                     id: outline
                     anchors.fill: parent
+                    anchors.topMargin: content.overTop
                     readonly property bool wanted: shell.settled && !shell.failedSection && shell.visited[shell.displayedSection] === true
                                                    && shell.drawn[shell.displayedSection] !== true
                     active: wanted || opacity > 0
@@ -1048,6 +1100,7 @@ ApplicationWindow {
                 }
                 StateView {
                     anchors.fill: parent
+                    anchors.topMargin: content.overTop
                     error: shell.failedSection ? qsTr("This section couldn’t open.") : ""
                     onRetry: shell.goSection(shell.failedSection)
                 }
@@ -1073,7 +1126,7 @@ ApplicationWindow {
     Shadow {
         parent: shellView
         target: dock
-        visible: dock.visible
+        visible: dock.visible && !Theme.glass
         lift: 0.8
         z: 2
     }
@@ -1107,7 +1160,7 @@ ApplicationWindow {
         // into shellView too, and anchors to them could be resolved first.
         x: window.sidebarShown && window.navSide === "left" ? sidebar.x + sidebar.width : 0
         width: (parent ? parent.width : 0) - (window.sidebarShown ? sidebar.width + window.navInset : 0)
-        y: (parent ? parent.height : 0) - height - (retroBar.visible ? retroBar.height : tabBar.visible || glassTabBar.visible ? GlassScene.clearance
+        y: (parent ? parent.height : 0) - height - (retroBar.visible ? retroBar.height : tabBar.visible ? GlassScene.clearance
             : dock.visible && window.navSide === "bottom" ? dock.height + 20 : 0)
     }
 
@@ -1139,7 +1192,7 @@ ApplicationWindow {
         property bool created: false
         onLoaded: created = true
         active: requested || created
-        readonly property bool requested: !window.tvUi && Theme.compact && !Theme.retro && !Theme.glass
+        readonly property bool requested: !window.tvUi && Theme.compact && !Theme.retro
         visible: requested
         z: 3
         anchors.fill: parent
@@ -1149,29 +1202,11 @@ ApplicationWindow {
         }
     }
 
-    // Glass on phones: the liquid tab bar, floating over the page (which
-    // runs on under it, GlassScene.clearance).
-    Loader {
-        id: glassTabBar
-        parent: shellView
-        active: !window.tvUi && Theme.compact && !Theme.retro && Theme.glass
-        visible: active
-        z: 3
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        height: 200
-        sourceComponent: GlassTabBar {
-            current: shell.section
-            onNavigate: (name) => shell.goSection(name)
-            onOpenPalette: (from) => commandPalette.openFrom(from || null)
-        }
-    }
-    // The room the phone's bar takes, whichever look draws it.
+    // The room the phone's bar takes.
     Binding {
         target: GlassScene
         property: "clearance"
-        value: tabBar.visible ? (tabBar.item?.clearance ?? 0) : glassTabBar.visible ? (glassTabBar.item?.clearance ?? 0) : 0
+        value: tabBar.visible ? (tabBar.item?.clearance ?? 0) : 0
     }
 
     // Readers and the player cover the whole window.
@@ -1187,6 +1222,15 @@ ApplicationWindow {
         visible: page !== null && page.color !== undefined && opacity > 0
         color: page && page.color !== undefined ? page.color : "transparent"
         opacity: page ? page.opacity : 0
+    }
+    // iPhones and iPads: Back is a swipe from the left edge, over everything
+    // but menus and sheets.
+    Loader {
+        parent: window.contentItem.parent
+        z: 9000
+        active: App.platform === "ios"
+        anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+        sourceComponent: BackEdge { over: shell }
     }
     ImmersiveStack {
         id: immersive
@@ -1315,7 +1359,7 @@ ApplicationWindow {
         sourceComponent: MiniPlayer {}
         parent: shellView
         z: 4
-        active: MusicQueue.active && !glassTabBar.visible && !tabBar.visible
+        active: MusicQueue.active && !tabBar.visible
         visible: active && immersive.depth === 0
         width: Math.min(parent.width - 24, 560)
         anchors.horizontalCenter: parent.horizontalCenter
@@ -1332,7 +1376,7 @@ ApplicationWindow {
         visible: App.settings.incognito === true
         anchors.horizontalCenter: parent.horizontalCenter
         // Above the phone's tabs or a bottom dock, clear of page headers.
-        y: (miniPlayer.visible ? miniPlayer.y - 8 : parent.height - 12 - (retroBar.visible ? retroBar.barHeight : tabBar.visible || glassTabBar.visible ? GlassScene.clearance
+        y: (miniPlayer.visible ? miniPlayer.y - 8 : parent.height - 12 - (retroBar.visible ? retroBar.barHeight : tabBar.visible ? GlassScene.clearance
             : dock.visible && dock.side !== "top" ? parent.height - dock.y : 0)) - height
         height: 28
         width: badgeRow.implicitWidth + 22
@@ -1536,6 +1580,16 @@ ApplicationWindow {
         function show(entry, anchor, x, y) { get()?.show(entry, anchor, x, y) }
     }
     DeferredPanel {
+        id: listActions
+        panel: Component { ListMenu {} }
+        function dismiss() { return instance?.dismiss() ?? false }
+        function show(ids, media, anchor, x, y, more, done) { get()?.show(ids, media, anchor, x, y, more, done) }
+    }
+    DeferredPanel {
+        id: socialSheets
+        panel: Component { SocialSheets {} }
+    }
+    DeferredPanel {
         id: playlistPicker
         panel: Component { PlaylistPicker {} }
     }
@@ -1547,7 +1601,10 @@ ApplicationWindow {
     Timer {
         id: notifyHook
         interval: App.startAction.notify ? (App.startAction.notify.delay || 0) : 0
-        onTriggered: Notifications.add("app", App.startAction.notify.title || "Test", App.startAction.notify.body || "", true)
+        onTriggered: {
+            const n = App.startAction.notify
+            Notifications.add(n.series ? "chapters" : "app", n.title || "Test", n.body || "", true, n.series ? { seriesId: n.series } : {}, n.units || [])
+        }
     }
 
     // Android 13 and later: ask once, after the welcome, to allow
@@ -1585,8 +1642,11 @@ ApplicationWindow {
     Toasts {
         id: toasts
         z: 40
+        // Above the song playing where that reaches this corner.
+        readonly property real song: miniPlayer.visible && miniPlayer.item && shellView.x + miniPlayer.x + miniPlayer.width > width - toastWidth - margin - 8
+            ? shellView.height - miniPlayer.y - 8 : 0
         // Above the phone's tab bar, not over it.
-        bottomInset: (tabBar.visible || glassTabBar.visible ? GlassScene.clearance : retroBar.visible ? retroBar.barHeight : 0) + readAloudBar.height + (incognitoBadge.visible ? incognitoBadge.height + 12 : 0)
+        bottomInset: Math.max(song, tabBar.visible ? GlassScene.clearance : retroBar.visible ? retroBar.barHeight : 0) + readAloudBar.height + (incognitoBadge.visible ? incognitoBadge.height + 12 : 0)
     }
 
     // Development hook: SCANCORE_START {"screenshot": "/path.png", "delay": ms}

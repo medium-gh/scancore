@@ -289,7 +289,9 @@ QJsonObject anilistData(const QString &query) {
 
 // The episodes coming for anime you follow: saved, or watched in the last
 // month. Three hours in the cache.
-QVariantList animeComing(qint64 from, qint64 to) {
+// `kept`: only what is known without asking, however old; whether any of it
+// is to be asked again goes to `old`.
+QVariantList animeComing(qint64 from, qint64 to, bool kept = false, bool *old = nullptr) {
     QList<int> ids;
     for (const auto &value : Database::query(QStringLiteral(
              "SELECT series_id AS id FROM library WHERE series_id LIKE 'anime:anilist:%' UNION "
@@ -306,10 +308,17 @@ QVariantList animeComing(qint64 from, qint64 to) {
         else
             missing.append(id);
     }
+    if (kept) {
+        *old = !missing.isEmpty();
+        for (const int id : std::as_const(missing))
+            if (auto cached = Database::cacheGet(QStringLiteral("radar:anime:%1").arg(id), true))
+                media.insert(id, QJsonDocument::fromJson(*cached).object());
+        missing.clear();
+    }
     for (int at = 0; at < missing.size(); at += 25) {
         QStringList parts;
         for (int i = at; i < std::min(at + 25, int(missing.size())); ++i)
-            parts.append(QStringLiteral("a%1: Media(id: %1) { id title { romaji english } coverImage { large } "
+            parts.append(QStringLiteral("a%1: Media(id: %1) { id title { romaji english } coverImage { extraLarge large } "
                                         "airingSchedule(notYetAired: true, perPage: 8) { nodes { airingAt episode } } }")
                              .arg(missing[i]));
         const auto data = anilistData(QStringLiteral("query { %1 }").arg(parts.join(QLatin1Char(' '))));
@@ -328,7 +337,7 @@ QVariantList animeComing(qint64 from, qint64 to) {
             const auto at = qint64(n.value("airingAt").toDouble());
             if (at < from || at >= to)
                 continue;
-            out.append(QVariantMap{{"media", "anime"}, {"title", title}, {"cover", m.value("coverImage").toObject().value("large").toString()},
+            out.append(QVariantMap{{"media", "anime"}, {"title", title}, {"cover", m.value("coverImage").toObject().value("extraLarge").toString(m.value("coverImage").toObject().value("large").toString())},
                                    {"at", at}, {"unit", n.value("episode").toInt()}, {"anilistId", it.key()},
                                    {"seriesId", QStringLiteral("anime:anilist:%1").arg(it.key())}, {"guess", false}});
         }
@@ -395,33 +404,44 @@ Task *Upkeep::radar(int days) {
         const qint64 now = Database::now();
         const auto start = QDateTime(QDate::currentDate(), QTime(0, 0)).toSecsSinceEpoch();
         const qint64 end = start + std::clamp(days, 1, 31) * kDay;
-        auto items = chaptersComing(start, end);
+        const auto byDay = [](QVariantList items) {
+            std::sort(items.begin(), items.end(), [](const QVariant &a, const QVariant &b) {
+                return a.toMap().value("at").toLongLong() < b.toMap().value("at").toLongLong();
+            });
+            QVariantList out;
+            QString current;
+            QVariantList bucket;
+            for (const auto &value : std::as_const(items)) {
+                const auto day = QDateTime::fromSecsSinceEpoch(value.toMap().value("at").toLongLong()).date().toString(Qt::ISODate);
+                if (day != current && !bucket.isEmpty()) {
+                    out.append(QVariantMap{{"day", current}, {"items", bucket}});
+                    bucket.clear();
+                }
+                current = day;
+                bucket.append(value);
+            }
+            if (!bucket.isEmpty())
+                out.append(QVariantMap{{"day", current}, {"items", bucket}});
+            return out;
+        };
+        const auto chapters = chaptersComing(start, end);
+        const auto from = std::max(start, now - 6 * 3600);
+        // What was known last time first, so nothing waits for AniList.
+        bool old = false;
+        const auto known = byDay(chapters + animeComing(from, end, true, &old));
+        if (!old)
+            return known;
+        if (!known.isEmpty())
+            Task::report(known);
         try {
-            items.append(animeComing(std::max(start, now - 6 * 3600), end));
+            return byDay(chapters + animeComing(from, end));
         } catch (const Error &e) {
             // Comics and novels are known here; anime need AniList.
-            if (items.isEmpty())
+            if (known.isEmpty())
                 throw;
             qWarning().noquote() << "Radar:" << e.message();
         }
-        std::sort(items.begin(), items.end(), [](const QVariant &a, const QVariant &b) {
-            return a.toMap().value("at").toLongLong() < b.toMap().value("at").toLongLong();
-        });
-        QVariantList out;
-        QString current;
-        QVariantList bucket;
-        for (const auto &value : items) {
-            const auto day = QDateTime::fromSecsSinceEpoch(value.toMap().value("at").toLongLong()).date().toString(Qt::ISODate);
-            if (day != current && !bucket.isEmpty()) {
-                out.append(QVariantMap{{"day", current}, {"items", bucket}});
-                bucket.clear();
-            }
-            current = day;
-            bucket.append(value);
-        }
-        if (!bucket.isEmpty())
-            out.append(QVariantMap{{"day", current}, {"items", bucket}});
-        return out;
+        return known;
     });
 }
 

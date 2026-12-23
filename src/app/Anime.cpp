@@ -13,6 +13,7 @@
 #include "core/Profiles.h"
 #include "core/Html.h"
 #include "core/ImageCache.h"
+#include "core/KeptAnswers.h"
 #include "core/Parallel.h"
 #include "core/StreamRelay.h"
 #include "core/Text.h"
@@ -20,9 +21,11 @@
 #include "extensions/Host.h"
 #include "sources/Manifest.h"
 #include "sources/addons/Addon.h"
+#include "sources/anime/EpisodeFacts.h"
 #include "sources/anime/Kitsu.h"
 #include "sources/anime/Playback.h"
 #include "sources/anime/Registry.h"
+#include "sources/catalogue/Tmdb.h"
 #include "sources/local/LocalVideos.h"
 
 #include <QCryptographicHash>
@@ -43,6 +46,7 @@
 #include <QSet>
 #include <QRegularExpression>
 #include <QSettings>
+#include <QThread>
 #include <QTimeZone>
 #include <QHostAddress>
 #include <QUrlQuery>
@@ -52,10 +56,15 @@
 #include <shlwapi.h>
 #endif
 
+#ifndef SCANCORE_TMDB_API_KEY
+#define SCANCORE_TMDB_API_KEY ""
+#endif
+
 namespace sc {
 
 namespace {
 
+const QString kTmdb = QStringLiteral(SCANCORE_TMDB_API_KEY);
 const QUrl kAniList(QStringLiteral("https://graphql.anilist.co/"));
 
 const char *kCardFields = R"(
@@ -93,18 +102,25 @@ void anilistFailed() { g_anilistDownUntil = QDateTime::currentSecsSinceEpoch() +
 
 QJsonObject graphql(const QString &query, const QJsonObject &variables, const QString &cacheKey, qint64 ttl) {
     if (!cacheKey.isEmpty())
+        if (auto cached = keptAnswer(cacheKey))
+            return QJsonDocument::fromJson(*cached).object();
+    std::optional<OneAtATime> turn;
+    if (!cacheKey.isEmpty()) {
+        turn.emplace(cacheKey);
         if (auto cached = Database::cacheGet(cacheKey))
             return QJsonDocument::fromJson(*cached).object();
+    }
     if (QDateTime::currentSecsSinceEpoch() < g_anilistDownUntil) {
         if (!cacheKey.isEmpty())
             if (auto stale = Database::cacheGet(cacheKey, true))
                 return QJsonDocument::fromJson(*stale).object();
         throw Error(QStringLiteral("AniList is not answering right now. Try again later."), 503);
     }
+    Http::expectPictures(QStringLiteral("s4.anilist.co"));
     Response response;
     try {
         response = Http::postJson(kAniList, QJsonDocument(QJsonObject{{"query", query}, {"variables", variables}}).toJson(),
-                                  {{"Accept", "application/json"}});
+                                  {{"Accept", "application/json"}}, true);
     } catch (const Error &e) {
         if (e.status() != 499)
             anilistFailed();
@@ -285,6 +301,53 @@ QJsonObject mediaObject(int id) {
             return media;
         },
         [id] { return anime::kitsu::media(id); });
+}
+
+// ani.zip's page of an anime: its ids elsewhere, and its episodes' names and
+// pictures. A page does not wait long for it: a long show's then comes in the
+// background and is there the next time.
+QJsonObject aniZip(int anilistId) {
+    const auto cacheKey = QStringLiteral("anizip:%1").arg(anilistId);
+    if (const auto cached = keptAnswer(cacheKey))
+        return QJsonDocument::fromJson(*cached).object();
+    const OneAtATime turn(cacheKey);
+    if (const auto cached = Database::cacheGet(cacheKey))
+        return QJsonDocument::fromJson(*cached).object();
+    static QMutex lock;
+    static QHash<int, qint64> slowUntil;
+    const auto now = QDateTime::currentSecsSinceEpoch();
+    const bool slow = [&] { QMutexLocker held(&lock); return slowUntil.value(anilistId) > now; }();
+    const auto ask = [anilistId, cacheKey](int timeoutMs) -> std::optional<QJsonObject> {
+        const auto response = Http::get(QUrl(QStringLiteral("https://api.ani.zip/mappings?anilist_id=%1").arg(anilistId)), {}, timeoutMs);
+        if (response.status == 404)
+            Database::cachePut(cacheKey, "{}", 3600);
+        if (!response.ok())
+            return std::nullopt;
+        Database::cachePut(cacheKey, response.body, 12 * 3600);
+        return QJsonDocument::fromJson(response.body).object();
+    };
+    if (!slow) {
+        try {
+            if (const auto zip = ask(6000))
+                return *zip;
+        } catch (const Error &e) {
+            if (e.status() == 499)
+                throw;
+            {
+                QMutexLocker held(&lock);
+                slowUntil.insert(anilistId, now + 90);
+            }
+            runInBackground([ask] {
+                try {
+                    ask(60000);
+                } catch (const Error &) {
+                }
+            });
+        }
+    }
+    if (const auto stale = Database::cacheGet(cacheKey, true))
+        return QJsonDocument::fromJson(*stale).object();
+    return {};
 }
 
 QPair<QString, QString> currentSeason() {
@@ -588,6 +651,7 @@ Task *Anime::home() {
                 mal(QStringLiteral("/anime/season/%1/%2").arg(year, season.toLower()), {{"sort", "anime_num_list_users"}},
                     QStringLiteral("season")),
                 mal(QStringLiteral("/anime/ranking"), {{"ranking_type", "all"}}, QStringLiteral("top")),
+                mal(QStringLiteral("/anime/ranking"), {{"ranking_type", "movie"}}, QStringLiteral("movies")),
                 // The spotlight wants banners, which MyAnimeList has not:
                 // AniList's, else Kitsu's.
                 [] {
@@ -607,7 +671,7 @@ Task *Anime::home() {
                 throw Error(results.first().error);
             auto value = [&](int i) { return results[i].ok() ? *results[i].value : QVariant(QVariantList()); };
             return QVariantMap{{"trending", value(0)}, {"popular", value(1)}, {"season", value(2)}, {"top", value(3)},
-                               {"spotlight", value(4)},
+                               {"movies", value(4)}, {"spotlight", value(5)},
                                {"seasonName", QStringLiteral("%1 %2").arg(season.left(1) + season.mid(1).toLower(), year)},
                                {"catalog", QStringLiteral("mal")}};
         });
@@ -642,12 +706,14 @@ Task *Anime::home() {
                  QStringLiteral(", season: $season, seasonYear: $seasonYear"),
                  {{"season", season}, {"seasonYear", year.toInt()}}, QStringLiteral("season")),
             list(QStringLiteral("SCORE_DESC"), {}, {}, {}, QStringLiteral("top")),
+            list(QStringLiteral("TRENDING_DESC,POPULARITY_DESC"), QStringLiteral(", $format: MediaFormat"), QStringLiteral(", format: $format"),
+                 {{"format", "MOVIE"}}, QStringLiteral("movies")),
         };
         const auto results = parallel(jobs);
         if (std::none_of(results.begin(), results.end(), [](auto &r) { return r.ok(); }))
             throw Error(results.first().error);
         auto value = [&](int i) { return results[i].ok() ? *results[i].value : QVariant(QVariantList()); };
-        return QVariantMap{{"trending", value(0)}, {"popular", value(1)}, {"season", value(2)}, {"top", value(3)},
+        return QVariantMap{{"trending", value(0)}, {"popular", value(1)}, {"season", value(2)}, {"top", value(3)}, {"movies", value(4)},
                            {"seasonName", QStringLiteral("%1 %2").arg(season.left(1) + season.mid(1).toLower(), year)},
                            {"catalog", QStringLiteral("anilist")}};
     });
@@ -735,7 +801,7 @@ Task *Anime::search(const QVariantMap &filters) {
 }
 
 Task *Anime::media(int anilistId) {
-    return Task::run([anilistId]() -> QVariant {
+    const auto work = [anilistId]() -> QVariant {
         const auto m = mediaObject(anilistId);
         auto map = card(m);
         map.insert("description", plainDescription(m.value("description").toString()));
@@ -775,63 +841,237 @@ Task *Anime::media(int anilistId) {
         }
         map.insert("relations", relations);
         return map;
-    });
+    };
+    return Task::run([work] { return keptFirst(work); });
 }
 
-Task *Anime::episodes(int anilistId) {
-    return Task::run([anilistId]() -> QVariant {
-        const auto m = mediaObject(anilistId);
-        QHash<int, QVariantMap> known;
-        const auto cacheKey = QStringLiteral("anizip:%1").arg(anilistId);
-        QJsonObject zip;
-        if (auto cached = Database::cacheGet(cacheKey))
-            zip = QJsonDocument::fromJson(*cached).object();
-        else {
+namespace {
+QString fillersKey(const QString &seriesId) { return QStringLiteral("anime-fillers:") + seriesId; }
+
+// The numbers of a show's fillers, by which Home knows what comes next.
+void keepFillers(const QString &seriesId, const QVariantList &episodes) {
+    QJsonArray fillers;
+    int last = 0;
+    for (const auto &value : episodes) {
+        const auto episode = value.toMap();
+        const int number = episode.value(QStringLiteral("number")).toInt();
+        last = std::max(last, number);
+        if (episode.value(QStringLiteral("filler")).toBool())
+            fillers.append(number);
+    }
+    if (!seriesId.isEmpty() && !fillers.isEmpty())
+        Database::cachePut(fillersKey(seriesId), QJsonDocument(QJsonObject{{"fillers", fillers}, {"last", last}}).toJson(QJsonDocument::Compact), 180 * 86400);
+}
+
+// Which of an anime's episodes are fillers or recaps, as MyAnimeList marks
+// them: a hundred on a page, each kept (one that is full for two months).
+struct Marks {
+    QHash<int, QString> marks;
+    QList<int> due; // pages to ask for
+};
+
+QString marksKey(int malId, int page) { return QStringLiteral("mal:marks:%1:%2").arg(malId).arg(page); }
+
+Marks keptMarks(const QJsonObject &m) {
+    Marks out;
+    const int mal = m.value("idMal").toInt(), count = releasedCount(m);
+    // (One season has none worth asking for.)
+    if (mal <= 0 || count < 14)
+        return out;
+    for (int page = 0; page < std::min(30, (count + 99) / 100); ++page) {
+        const auto key = marksKey(mal, page);
+        auto kept = Database::cacheGet(key);
+        if (!kept) {
+            out.due.append(page);
+            kept = Database::cacheGet(key, true);
+        }
+        if (!kept)
+            continue;
+        const auto marks = QJsonDocument::fromJson(*kept).object();
+        for (auto it = marks.begin(); it != marks.end(); ++it)
+            out.marks.insert(it.key().toInt(), it.value().toString());
+    }
+    return out;
+}
+
+// Asks for those due, one after another (asked for several at once the site
+// stops answering), the one with episode `at` first: MyAnimeList itself, else
+// Jikan, which reads it for others. `came` is called when the first is in,
+// and after the last.
+void askMarks(const QJsonObject &m, int at, const std::function<void()> &came) {
+    static QMutex one;
+    static std::atomic<qint64> quietUntil{0};
+    QMutexLocker locker(&one);
+    const int mal = m.value("idMal").toInt();
+    const bool finished = m.value("status").toString() == QLatin1String("FINISHED");
+    auto due = keptMarks(m).due;
+    if (const auto first = due.indexOf(std::max(0, at - 1) / 100); first > 0)
+        due.move(first, 0);
+    const auto page = [&](int page) -> bool {
+        anime::EpisodeMarks found;
+        bool answered = false;
+        const auto ask = [&](const QString &url, const std::function<anime::EpisodeMarks(const QByteArray &)> &read) {
             try {
-                const auto response =
-                    Http::get(QUrl(QStringLiteral("https://api.ani.zip/mappings?anilist_id=%1").arg(anilistId)), {}, 10000);
-                if (response.ok()) {
-                    zip = QJsonDocument::fromJson(response.body).object();
-                    Database::cachePut(cacheKey, response.body, 12 * 3600);
-                }
-            } catch (const Error &) {
-                if (auto stale = Database::cacheGet(cacheKey, true))
-                    zip = QJsonDocument::fromJson(*stale).object();
+                const auto response = Http::get(QUrl(url), {}, 12000);
+                answered = answered || response.ok() || response.status == 404;
+                if (response.ok())
+                    found = read(response.body);
+            } catch (const Error &e) {
+                if (e.status() == 499)
+                    throw;
             }
+        };
+        ask(QStringLiteral("https://myanimelist.net/anime/%1/_/episode?offset=%2").arg(mal).arg(page * 100), anime::marksOnPage);
+        if (!found.rows)
+            ask(QStringLiteral("https://api.jikan.moe/v4/anime/%1/episodes?page=%2").arg(mal).arg(page + 1),
+                [](const QByteArray &body) { return anime::marksInAnswer(QJsonDocument::fromJson(body).object()); });
+        if (!found.rows && !answered)
+            return false;
+        QJsonObject marks;
+        for (auto it = found.marks.cbegin(); it != found.marks.cend(); ++it)
+            marks.insert(QString::number(it.key()), it.value());
+        Database::cachePut(marksKey(mal, page), QJsonDocument(marks).toJson(QJsonDocument::Compact),
+                           (!found.rows ? 1 : found.rows >= 100 || finished ? 60 : 4) * 86400);
+        return true;
+    };
+    int done = 0;
+    for (const int n : std::as_const(due)) {
+        if (CancelScope::cancelled() || QDateTime::currentSecsSinceEpoch() < quietUntil)
+            break;
+        if (!page(n)) {
+            quietUntil = QDateTime::currentSecsSinceEpoch() + 1800;
+            break;
         }
-        const auto today = QDateTime::currentDateTimeUtc();
-        int highest = 0;
-        const auto eps = zip.value("episodes").toObject();
-        static const QRegularExpression digits(QStringLiteral("^\\d+$"));
-        for (auto it = eps.begin(); it != eps.end(); ++it) {
-            if (!digits.match(it.key()).hasMatch())
-                continue;
-            const auto e = it.value().toObject();
-            const auto air = e.value("airDate").toString(e.value("airdate").toString());
-            if (!air.isEmpty() && QDateTime::fromString(air, Qt::ISODate) > today)
-                continue;
-            const int number = it.key().toInt();
-            const auto titles = e.value("title").toObject();
-            auto name = titles.value("en").toString();
-            if (name.isEmpty())
-                name = titles.value("x-jat").toString();
-            known.insert(number, QVariantMap{{"title", name},
-                                             {"image", e.value("image").toString()},
-                                             {"overview", e.value("overview").toString(e.value("summary").toString())},
-                                             {"airDate", air},
-                                             {"runtime", e.value("runtime").toInt(e.value("length").toInt())}});
-            highest = std::max(highest, number);
+        if (++done == 1)
+            came();
+    }
+    if (done > 1)
+        came();
+}
+
+// AniList says how many there are; ani.zip names them and has their pictures.
+// Before it has answered (`naming`) a page can list them all the same.
+QVariantList episodeRows(const QJsonObject &m, const QJsonObject &zip, bool naming = false) {
+    QHash<int, QVariantMap> known;
+    const auto today = QDateTime::currentDateTimeUtc();
+    int highest = 0;
+    const auto eps = zip.value("episodes").toObject();
+    static const QRegularExpression digits(QStringLiteral("^\\d+$"));
+    for (auto it = eps.begin(); it != eps.end(); ++it) {
+        if (!digits.match(it.key()).hasMatch())
+            continue;
+        const auto e = it.value().toObject();
+        const auto air = e.value("airDate").toString(e.value("airdate").toString());
+        if (!air.isEmpty() && QDateTime::fromString(air, Qt::ISODate) > today)
+            continue;
+        const int number = it.key().toInt();
+        const auto titles = e.value("title").toObject();
+        auto name = titles.value("en").toString();
+        if (name.isEmpty())
+            name = titles.value("x-jat").toString();
+        // (AniDB writes an apostrophe so.)
+        name.replace(QLatin1Char('`'), QChar(0x2019));
+        known.insert(number, QVariantMap{{"title", name},
+                                         {"image", e.value("image").toString()},
+                                         {"overview", e.value("overview").toString(e.value("summary").toString())},
+                                         {"airDate", air},
+                                         {"absolute", e.value("absoluteEpisodeNumber").toInt()},
+                                         {"tvSeason", e.value("seasonNumber").toInt()},
+                                         {"inSeason", e.value("episodeNumber").toInt()},
+                                         {"runtime", e.value("runtime").toInt(e.value("length").toInt())}});
+        highest = std::max(highest, number);
+    }
+    const int count = std::min(5000, std::max(releasedCount(m), highest));
+    const auto marks = keptMarks(m).marks;
+    QVariantList out;
+    for (int n = 1; n <= count; ++n) {
+        auto row = known.value(n);
+        if (row.value("title").toString().isEmpty())
+            row.insert("title", QStringLiteral("Episode %1").arg(n));
+        if (naming)
+            row.insert("naming", true);
+        if (const auto mark = marks.constFind(n); mark != marks.constEnd())
+            row.insert(*mark, true);
+        row.insert("number", n);
+        row.insert("key", QString::number(n));
+        out.append(row);
+    }
+    return out;
+}
+} // namespace
+
+Task *Anime::episodes(int anilistId) {
+    const auto work = [anilistId]() -> QVariant {
+        if (AsKept::now())
+            return episodeRows(mediaObject(anilistId), aniZip(anilistId));
+        // Both at once.
+        auto asked = QtConcurrent::run(&fanoutPool(), [anilistId, cancel = CancelScope::current()]() -> QJsonObject {
+            CancelScope scope(cancel);
+            try {
+                return aniZip(anilistId);
+            } catch (const Error &) {
+                return {};
+            }
+        });
+        const auto m = mediaObject(anilistId);
+        // (With last time's names on the page they are not taken away.)
+        if (!asked.isFinished() && !Database::cacheGet(QStringLiteral("anizip:%1").arg(anilistId), true))
+            Task::report(episodeRows(m, {}, true));
+        return episodeRows(m, asked.result());
+    };
+    return Task::run([work] { return keptFirst(work); },
+                     [anilistId](const QVariant &rows) {
+                         keepFillers(QStringLiteral("anime:anilist:%1").arg(anilistId), rows.toList());
+                         const auto m = mediaObject(anilistId);
+                         askMarks(m, Library::instance()->lastProgress(QStringLiteral("anime:anilist:%1").arg(anilistId)).value("unitKey").toInt(),
+                                  [&] {
+                                      const auto rows = episodeRows(m, aniZip(anilistId));
+                                      keepFillers(QStringLiteral("anime:anilist:%1").arg(anilistId), rows);
+                                      Task::amend(rows);
+                                  });
+                     });
+}
+
+Task *Anime::stills(const QVariantList &rows) {
+    struct Wanted {
+        QString id;
+        int anilist;
+        int episode;
+    };
+    QList<Wanted> wanted;
+    for (const auto &value : rows) {
+        const auto row = value.toMap();
+        const Wanted w{row.value("id").toString(), row.value("anilistId").toInt(), row.value("episode").toInt()};
+        if (!w.id.isEmpty() && w.anilist > 0 && w.episode > 0 && wanted.size() < 24)
+            wanted.append(w);
+    }
+    return Task::run([wanted]() -> QVariant {
+        const auto pictureIn = [](const QJsonObject &zip, int episode) {
+            return zip.value("episodes").toObject().value(QString::number(episode)).toObject().value("image").toString();
+        };
+        QVariantMap out;
+        QList<Wanted> rest;
+        for (const auto &w : wanted) {
+            const auto key = QStringLiteral("anizip:%1").arg(w.anilist);
+            const auto fresh = Database::cacheGet(key);
+            const auto kept = fresh ? fresh : Database::cacheGet(key, true);
+            const auto picture = kept ? pictureIn(QJsonDocument::fromJson(*kept).object(), w.episode) : QString();
+            // (An older answer may not have the newest episode yet.)
+            if (fresh || !picture.isEmpty())
+                out.insert(w.id, picture);
+            else
+                rest.append(w);
         }
-        const int count = std::min(5000, std::max(releasedCount(m), highest));
-        QVariantList out;
-        for (int n = 1; n <= count; ++n) {
-            auto row = known.value(n);
-            if (row.value("title").toString().isEmpty())
-                row.insert("title", QStringLiteral("Episode %1").arg(n));
-            row.insert("number", n);
-            row.insert("key", QString::number(n));
-            out.append(row);
-        }
+        if (rest.isEmpty())
+            return out;
+        if (!out.isEmpty())
+            Task::report(out);
+        QList<std::function<QString()>> jobs;
+        for (const auto &w : std::as_const(rest))
+            jobs.append([w, pictureIn] { return pictureIn(aniZip(w.anilist), w.episode); });
+        const auto found = parallel(jobs);
+        for (qsizetype i = 0; i < rest.size(); ++i)
+            out.insert(rest[i].id, found[i].ok() ? *found[i].value : QString());
         return out;
     });
 }
@@ -1065,6 +1305,255 @@ QVariantList episodeUnits(const QJsonArray &episodes) {
 
 QString providerKey(int anilistId) { return QStringLiteral("anime.provider:%1").arg(anilistId); }
 
+// ------------------------------------------- what a source's show is elsewhere
+
+// Kept with the show: {anilistId, title}, {tmdbId, season, title}, {none, at}
+// when it was looked for in vain, or {own} for the source's own list; `by`
+// "you" when it was chosen, "link" as long as a tracker or its ids say so.
+// With a wide picture of it (`banner`), for a source that has none.
+QString matchKey(const QString &seriesId) { return QStringLiteral("show.match:") + seriesId; }
+
+// How often one was chosen: what was looked up before that is not kept over it.
+QMutex g_matching;
+int g_chosen = 0;
+
+int matchesChosen() {
+    QMutexLocker locker(&g_matching);
+    return g_chosen;
+}
+
+void keepMatch(const QString &seriesId, const QVariantMap &match, int chosen) {
+    QMutexLocker locker(&g_matching);
+    if (chosen == g_chosen && Database::pref(matchKey(seriesId)).toMap() != match)
+        Database::setPref(matchKey(seriesId), match);
+}
+
+// Whether its episodes are to be known from elsewhere at all: as chosen for
+// the show, else for all of them (Settings → Shows). A server knows its own.
+bool wantsNames(const QString &seriesId, bool server) {
+    const auto saved = Database::pref(matchKey(seriesId)).toMap();
+    if (saved.value("by").toString() == QLatin1String("you"))
+        return !saved.value("own").toBool();
+    return !server && Database::pref(QStringLiteral("setting.sourceEpisodeNames")).toString() != QLatin1String("source");
+}
+
+int anilistOfMal(int malId) {
+    if (malId <= 0)
+        return 0;
+    const auto data = graphql(QStringLiteral("query ($id: Int) { Media(idMal: $id, type: ANIME) { id } }"), {{"id", malId}},
+                              QStringLiteral("anilist:idmal:%1").arg(malId), 30 * 86400);
+    return data.value("Media").toObject().value("id").toInt();
+}
+
+// AniList's titles of that name.
+QJsonArray titlesNamed(const QString &title) {
+    const auto name = anime::plainShowTitle(title);
+    const auto data = graphql(
+        QStringLiteral("query ($q: String) { Page(perPage: 12) { media(search: $q, type: ANIME, sort: SEARCH_MATCH) { id idMal title { romaji english "
+                       "native userPreferred } synonyms format status(version: 2) episodes seasonYear startDate { year } popularity "
+                       "nextAiringEpisode { episode } } } }"),
+        {{"q", name}}, QStringLiteral("anilist:named:") + titleKey(name), 7 * 86400);
+    return data.value("Page").toObject().value("media").toArray();
+}
+
+// Which title it is: the one chosen, a tracker's, by its own ids, or by name.
+QVariantMap matchFor(const QVariantMap &series, const QVariantList &units, bool byName) {
+    const int chosen = matchesChosen();
+    const auto seriesId = series.value("id").toString();
+    const auto saved = Database::pref(matchKey(seriesId)).toMap();
+    const bool linked = saved.value("by").toString() == QLatin1String("link");
+    if (!linked && (saved.value("by").toString() == QLatin1String("you") || saved.value("anilistId").toInt() > 0 || saved.value("tmdbId").toInt() > 0))
+        return saved;
+    const auto known = [&](int id) {
+        return linked && saved.value("anilistId").toInt() == id
+            ? saved : QVariantMap{{"anilistId", id}, {"title", series.value("title")}, {"by", QStringLiteral("link")}};
+    };
+    const auto links = Database::pref(QStringLiteral("tracker.links")).toMap().value(seriesId).toMap();
+    if (const int id = links.value("anilist").toMap().value("id").toInt(); id > 0)
+        return known(id);
+    const auto ids = series.value("externalIds").toMap();
+    if (const int id = ids.value("anilist").toInt(); id > 0)
+        return known(id);
+    if (const int id = anilistOfMal(links.value("mal").toMap().value("id").toInt() ? links.value("mal").toMap().value("id").toInt() : ids.value("mal").toInt()); id > 0)
+        return known(id);
+    if (const int id = ids.value("tmdb").toInt(); id > 0 && !kTmdb.isEmpty())
+        return {{"tmdbId", id}, {"season", series.value("season")}, {"title", series.value("title")}};
+    if (!byName || (saved.value("none").toBool() && Database::now() - saved.value("at").toLongLong() < 3 * 86400))
+        return {};
+    const auto title = series.value("title").toString(), other = series.value("catalogTitle").toString();
+    const QStringList names = other.isEmpty() || other == title ? QStringList{title} : QStringList{title, other};
+    const int last = std::max<int>(units.size() == 1 ? 1 : 0, anime::numbersOf(units).last), year = series.value("year").toInt();
+    QVariantMap found;
+    for (const auto &name : names)
+        if (const auto m = anime::sameShow(titlesNamed(name), names, last, year); !m.isEmpty()) {
+            found = {{"anilistId", m.value("id").toInt()}, {"title", ::sc::title(m)}};
+            break;
+        }
+    // Not an anime: a show of that name.
+    if (found.isEmpty() && !kTmdb.isEmpty() && last > 1) {
+        const auto wanted = anime::showTitle(title);
+        const auto plain = catalogue::tmdb::titleWithoutSeason(anime::plainShowTitle(title));
+        for (const auto &value : catalogue::tmdb::search(kTmdb, QStringLiteral("tv"), plain, 1).value("results").toList()) {
+            const auto show = value.toMap();
+            const int began = show.value("year").toInt();
+            if ((year && began && began > year + 1) || (wanted.year && began && std::abs(began - wanted.year) > 1))
+                continue;
+            const auto same = [&](const char *key) { return anime::showTitle(show.value(QLatin1String(key)).toString()).loose == wanted.loose; };
+            if (!same("title") && !same("originalTitle"))
+                continue;
+            found = {{"tmdbId", show.value("tmdbId")}, {"season", wanted.season}, {"title", show.value("title")},
+                     {"banner", show.value("backdrop").toString().replace(QLatin1String("/w780/"), QLatin1String("/w1280/"))}};
+            break;
+        }
+    }
+    if (AsKept::now())
+        return found;
+    keepMatch(seriesId, found.isEmpty() ? QVariantMap{{"none", true}, {"at", Database::now()}} : found, chosen);
+    return found;
+}
+
+// The one after it, for a source that goes on counting in one list.
+int sequelOf(const QJsonObject &m) {
+    int other = 0;
+    for (const auto &value : m.value("relations").toObject().value("edges").toArray()) {
+        const auto edge = value.toObject(), node = edge.value("node").toObject();
+        if (edge.value("relationType").toString() != QLatin1String("SEQUEL") || node.value("type").toString() != QLatin1String("ANIME"))
+            continue;
+        const auto format = node.value("format").toString();
+        if (format == QLatin1String("TV"))
+            return node.value("id").toInt();
+        if (!other && (format == QLatin1String("ONA") || format == QLatin1String("TV_SHORT")))
+            other = node.value("id").toInt();
+    }
+    return other;
+}
+
+// An anime's episodes, by the numbers the source gives them. `used`: the
+// titles they are of.
+QHash<QString, QVariantMap> knownOnAniList(int anilistId, const QVariantList &units, const QString &title, QList<int> *used) {
+    QHash<QString, QVariantMap> known;
+    const auto range = anime::numbersOf(units);
+    const auto named = anime::showTitle(title);
+    // Each season counted from 1, by the television's seasons.
+    const auto seasons = anime::seasonsOf(units);
+    const int lastSeason = seasons.isEmpty() ? 0 : *std::max_element(seasons.begin(), seasons.end());
+    const bool several = seasons.size() > 1 || (lastSeason > 1 && named.season == 1);
+    int id = anilistId, before = 0;
+    for (int step = 0; id > 0 && step < 14; ++step) {
+        QJsonObject m;
+        QVariantList rows;
+        try {
+            m = mediaObject(id);
+            rows = episodeRows(m, aniZip(id));
+        } catch (const Error &) {
+            if (!step)
+                throw;
+            break;
+        }
+        used->append(id);
+        const int count = rows.size();
+        const bool airing = m.value("status").toString() == QLatin1String("RELEASING");
+        if (several) {
+            int season = 0;
+            for (const auto &value : std::as_const(rows)) {
+                auto row = value.toMap();
+                row.insert("anilistId", id);
+                const int in = row.value("tvSeason").toInt(), n = row.value("inSeason").toInt();
+                season = in > 0 ? in : step + 1;
+                if (const auto spot = QStringLiteral("%1:%2").arg(season).arg(in > 0 && n > 0 ? n : row.value("number").toInt()); !known.contains(spot))
+                    known.insert(spot, row);
+            }
+            if (airing || season > lastSeason)
+                break;
+            id = sequelOf(m);
+            continue;
+        }
+        // Counted on from the seasons before it: this one's 13 is its first.
+        const bool on = !step && count > 0 && range.first > count;
+        const bool absolute = on && std::any_of(rows.cbegin(), rows.cend(), [&](const QVariant &row) { return row.toMap().value("absolute").toInt() == range.first; });
+        for (const auto &value : std::as_const(rows)) {
+            auto row = value.toMap();
+            const int number = absolute ? row.value("absolute").toInt() : (on ? range.first - 1 : before) + row.value("number").toInt();
+            row.insert("anilistId", id);
+            if (number > 0)
+                known.insert(QString::number(number), row);
+        }
+        before += count;
+        if (on || airing || before >= range.last || named.season > 1 || named.part > 0)
+            break;
+        id = sequelOf(m);
+    }
+    return known;
+}
+
+QHash<QString, QVariantMap> knownOnTmdb(int tmdbId, int season, const QVariantList &units, const QString &title) {
+    QHash<QString, QVariantMap> known;
+    const auto seasons = anime::seasonsOf(units);
+    if (season <= 0)
+        season = seasons.size() == 1 ? *seasons.begin() : anime::showTitle(title).season;
+    const auto add = [&](int number, int before, bool several) {
+        const auto episodes = catalogue::tmdb::season(kTmdb, tmdbId, number).value("episodes").toList();
+        for (const auto &value : episodes) {
+            const auto e = value.toMap();
+            const int n = e.value("number").toInt();
+            known.insert(several ? QStringLiteral("%1:%2").arg(number).arg(n) : QString::number(before + n),
+                         {{"title", e.value("title")}, {"image", e.value("still")}, {"overview", e.value("overview")},
+                          {"airDate", e.value("airDate")}, {"runtime", e.value("runtime")}, {"number", n}});
+        }
+        return int(episodes.size());
+    };
+    if (seasons.size() > 1) {
+        for (const int number : seasons)
+            if (seasons.size() <= 40)
+                try {
+                    add(number, 0, true);
+                } catch (const Error &e) {
+                    if (e.status() == 499)
+                        throw;
+                }
+        return known;
+    }
+    int before = add(std::max(1, season), 0, false);
+    // One list for all of them.
+    if (season <= 1)
+        for (int number = 2, last = anime::numbersOf(units).last; before < last && number < 40; ++number)
+            try {
+                before += add(number, before, false);
+            } catch (const Error &e) {
+                if (e.status() == 499)
+                    throw;
+                break;
+            }
+    return known;
+}
+
+// A source's page with what is known of its episodes, and of which titles
+// they are (`used`). Asks for what is not kept (under AsKept nobody is
+// asked). The page as it came when nothing is known.
+QVariantMap knownPage(QVariantMap page, bool byName, QList<int> *used = nullptr) {
+    const int chosen = matchesChosen();
+    auto series = page.value("series").toMap();
+    const auto units = page.value("episodes").toList();
+    auto match = matchFor(series, units, byName);
+    if (match.isEmpty() || match.value("own").toBool())
+        return page;
+    QList<int> titles;
+    const auto title = series.value("title").toString();
+    const int anilistId = match.value("anilistId").toInt();
+    const auto known = anilistId > 0 ? knownOnAniList(anilistId, units, title, &titles)
+                                     : knownOnTmdb(match.value("tmdbId").toInt(), match.value("season").toInt(), units, title);
+    if (used)
+        *used = titles;
+    if (anilistId > 0 && !match.contains("banner"))
+        match.insert("banner", mediaObject(anilistId).value("bannerImage").toString());
+    if (!AsKept::now())
+        keepMatch(series.value("id").toString(), match, chosen);
+    series.insert("match", match);
+    page.insert("series", series);
+    page.insert("episodes", anime::dressed(units, known));
+    return page;
+}
+
 } // namespace
 
 // An AniList anime's ids elsewhere, from ani.zip's mappings (cached as
@@ -1073,22 +1562,7 @@ QString providerKey(int anilistId) { return QStringLiteral("anime.provider:%1").
 QJsonObject Anime::idsOf(int anilistId) {
     if (anilistId <= 0)
         return {};
-    const auto cacheKey = QStringLiteral("anizip:%1").arg(anilistId);
-    QJsonObject zip;
-    if (auto cached = Database::cacheGet(cacheKey))
-        zip = QJsonDocument::fromJson(*cached).object();
-    else {
-        try {
-            const auto response = Http::get(QUrl(QStringLiteral("https://api.ani.zip/mappings?anilist_id=%1").arg(anilistId)), {}, 10000);
-            if (response.ok()) {
-                zip = QJsonDocument::fromJson(response.body).object();
-                Database::cachePut(cacheKey, response.body, 12 * 3600);
-            }
-        } catch (const Error &) {
-            if (auto stale = Database::cacheGet(cacheKey, true))
-                zip = QJsonDocument::fromJson(*stale).object();
-        }
-    }
+    const auto zip = aniZip(anilistId);
     const auto m = zip.value("mappings").toObject();
     QJsonObject ids{{"anilist", anilistId}};
     const auto number = [&](const char *key) {
@@ -1118,6 +1592,13 @@ QJsonObject Anime::idsOf(int anilistId) {
         ids.insert("tvdbSeason", first.value("seasonNumber").toInt());
     if (const int count = zip.value("episodeCount").toInt(); count > 0)
         ids.insert("episodes", count);
+    for (const auto &picture : zip.value("images").toArray()) {
+        const auto kind = picture.toObject().value("coverType").toString();
+        if (kind == QLatin1String("Clearlogo"))
+            ids.insert("logo", picture.toObject().value("url").toString());
+        else if (kind == QLatin1String("Fanart"))
+            ids.insert("fanart", picture.toObject().value("url").toString());
+    }
     return ids;
 }
 
@@ -1288,11 +1769,50 @@ Task *Anime::sourceRelated(const QString &url, const QVariantMap &summary) {
 }
 
 Task *Anime::sourceAnime(const QString &url, const QVariantMap &summary) {
-    return Task::run([url, summary]() -> QVariant {
+    // The page as the source has it, for what comes after it is shown.
+    struct Kept {
+        QVariantMap page;
+        QString key;
+        bool wanted = false;
+        bool byName = false;
+        bool naming = false;
+    };
+    auto own = std::make_shared<Kept>();
+    return Task::run([url, summary, own]() -> QVariant {
         const auto wrapped = ext::unwrapUrl(url);
         auto source = requireSource(wrapped ? wrapped->key : QString());
         const bool seasons = summary.value("seasons").toBool();
         const auto title = summary.value("title").toString();
+        // As it was last time, while the source is asked again.
+        const auto pageKey = own->key = QStringLiteral("anime-page:%1%2").arg(url, seasons ? QStringLiteral(":seasons") : QString());
+        const auto seriesId = Library::idFor(QStringLiteral("anime"), source->key(), url);
+        // (Files on this device are nobody else's business by their names.)
+        own->wanted = wantsNames(seriesId, source->isServer());
+        own->byName = own->wanted && !source->nsfw() && source->key() != local::kVideosKey;
+        // (For a show not looked up yet, while the source answers.)
+        QFuture<void> ahead;
+        if (own->byName && !seasons && Database::pref(matchKey(seriesId)).toMap().isEmpty())
+            ahead = QtConcurrent::run(&fanoutPool(), [title, cancel = CancelScope::current()] {
+                CancelScope scope(cancel);
+                try {
+                    if (const auto m = anime::sameShow(titlesNamed(title), {title}); !m.isEmpty()) {
+                        const int id = m.value("id").toInt();
+                        parallel(QList<std::function<QVariant()>>{[id]() -> QVariant { return mediaObject(id).value("id").toVariant(); },
+                                                                  [id]() -> QVariant { return aniZip(id).size(); }});
+                    }
+                } catch (const Error &) {
+                }
+            });
+        if (const auto before = Database::cacheGet(pageKey, true)) {
+            auto page = QJsonDocument::fromJson(*before).toVariant().toMap();
+            auto series = page.value("series").toMap();
+            static const QSet<QString> itsOwn{"title", "cover", "description", "genres", "status", "extra"};
+            for (auto it = summary.begin(); it != summary.end(); ++it)
+                if (!itsOwn.contains(it.key()) || !series.contains(it.key()))
+                    series.insert(it.key(), it.value());
+            page.insert("series", series);
+            Task::report(page);
+        }
         // Details and episodes (or seasons) at once.
         QList<std::function<QVariant()>> jobs{
             [source, url, title, seasons]() -> QVariant { return source->details(url, title, seasons).toVariantMap(); },
@@ -1347,8 +1867,112 @@ Task *Anime::sourceAnime(const QString &url, const QVariantMap &summary) {
             }
         }
         series.insert("extra", extra);
-        return QVariantMap{{"series", series}, {"episodes", units}, {"seasons", seasonList}};
+        own->page = {{"series", series}, {"episodes", units}, {"seasons", seasonList}};
+        auto page = own->page;
+        if (!units.isEmpty() && own->wanted) {
+            // What is kept of it, at once; the first time it is given a
+            // moment, as names that are quick to come do with the list.
+            QElapsedTimer since;
+            for (since.start(); ahead.isValid() && !ahead.isFinished() && since.elapsed() < 200;)
+                QThread::msleep(8);
+            try {
+                AsKept kept;
+                page = knownPage(own->page, own->byName);
+            } catch (const Error &) {
+                // Its names are on their way: those of the source say no
+                // more than the number.
+                own->naming = own->byName;
+            }
+        }
+        if (own->naming) {
+            auto rows = units;
+            for (auto &value : rows) {
+                auto row = value.toMap();
+                if (anime::plainEpisodeName(row.value("title").toString()))
+                    row.insert("naming", true);
+                value = row;
+            }
+            page.insert("episodes", rows);
+        } else if (!units.isEmpty() || !seasonList.isEmpty())
+            Database::cachePut(pageKey, QJsonDocument::fromVariant(page).toJson(QJsonDocument::Compact), 14 * 86400);
+        return page;
+    }, [own](const QVariant &shown) {
+        if (own->page.value("episodes").toList().isEmpty() || !own->wanted)
+            return;
+        auto page = shown.toMap();
+        const auto put = [&](const QVariantMap &now) {
+            if (now == page)
+                return;
+            page = now;
+            Task::amend(page);
+        };
+        const auto keep = [&] {
+            Database::cachePut(own->key, QJsonDocument::fromVariant(page).toJson(QJsonDocument::Compact), 14 * 86400);
+            keepFillers(page.value("series").toMap().value("id").toString(), page.value("episodes").toList());
+        };
+        QList<int> titles;
+        auto asked = QtConcurrent::run(&fanoutPool(), [own, cancel = CancelScope::current()]() -> std::optional<std::pair<QVariantMap, QList<int>>> {
+            CancelScope scope(cancel);
+            try {
+                QList<int> titles;
+                const auto page = knownPage(own->page, own->byName, &titles);
+                return std::pair(page, titles);
+            } catch (const Error &) {
+                return {};
+            }
+        });
+        // Names that take long are not waited for: the source's own list
+        // stands until they come.
+        QElapsedTimer since;
+        for (since.start(); own->naming && !asked.isFinished() && since.elapsed() < 3000;)
+            QThread::msleep(10);
+        if (own->naming && !asked.isFinished())
+            put(own->page);
+        const auto answer = asked.result();
+        if (CancelScope::cancelled())
+            return;
+        put(answer ? answer->first : own->naming ? own->page : page);
+        keep();
+        if (!answer)
+            return;
+        // Then which are fillers, from where it is being watched.
+        const auto last = Library::instance()->lastProgress(page.value("series").toMap().value("id").toString()).value("unitKey").toString();
+        for (const int id : answer->second) {
+            int at = 0;
+            for (const auto &value : page.value("episodes").toList())
+                if (const auto unit = value.toMap(); unit.value("key").toString() == last && unit.value("anilistId").toInt() == id)
+                    at = unit.value("entryNumber").toInt();
+            askMarks(mediaObject(id), at, [&] { put(knownPage(own->page, own->byName)); });
+        }
+        if (!CancelScope::cancelled())
+            keep();
     });
+}
+
+QVariantMap Anime::matchOf(const QString &seriesId) const { return Database::pref(matchKey(seriesId)).toMap(); }
+
+int Anime::episodeAfter(const QString &seriesId, int number) const {
+    int next = number + 1;
+    if (!Database::pref(QStringLiteral("setting.skipFiller")).toBool()
+        && !Library::instance()->seriesSettings(seriesId).value(QStringLiteral("noFiller")).toBool())
+        return next;
+    const auto kept = Database::cacheGet(fillersKey(seriesId), true);
+    if (!kept)
+        return next;
+    const auto known = QJsonDocument::fromJson(*kept).object();
+    const auto fillers = known.value(QLatin1String("fillers")).toArray();
+    while (fillers.contains(next))
+        ++next;
+    return next <= known.value(QLatin1String("last")).toInt() ? next : number + 1;
+}
+
+void Anime::setMatch(const QString &seriesId, const QVariantMap &match) {
+    auto chosen = match;
+    if (!chosen.isEmpty())
+        chosen.insert("by", QStringLiteral("you"));
+    QMutexLocker locker(&g_matching);
+    ++g_chosen;
+    Database::setPref(matchKey(seriesId), chosen.isEmpty() ? QVariant() : QVariant(chosen));
 }
 
 Task *Anime::watchFrom(const QVariantMap &media, const QStringList &only) {

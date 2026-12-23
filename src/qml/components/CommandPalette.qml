@@ -86,7 +86,7 @@ Popup {
         // shown) are found here.
         if (Theme.compact) {
             pages.splice(5, 0, ["notifications", qsTranslate("TabBar", "Notifications"), "bell"])
-            if (Router.sectionShown("music")) pages.splice(1, 0, ["music", qsTranslate("TabBar", "Music"), "volume-2"])
+            if (Router.sectionShown("music")) pages.splice(1, 0, ["music", qsTranslate("TabBar", "Music"), "music"])
         }
         for (const [key, label, icon] of pages)
             if (!lower || label.toLowerCase().includes(lower))

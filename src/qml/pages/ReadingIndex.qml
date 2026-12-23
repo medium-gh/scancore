@@ -105,6 +105,7 @@ Item {
         ScrollBar.vertical: ScScrollBar {}
         StateView {
             width: parent.width
+            within: indexList
             task: page.rows.length ? null : page.task
             empty: !page.rows.length && !(page.task && (page.task.loading || !page.task.ok))
             emptyTitle: page.origin && !page.query ? qsTr("Link another edition") : page.query ? qsTr("Nothing matches") : page.notes ? qsTr("No notes yet") : qsTr("Nothing here yet")

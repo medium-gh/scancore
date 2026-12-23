@@ -179,4 +179,14 @@ QList<QPair<int, int>> sentenceSpans(const QString &text) {
     return out;
 }
 
+QString sizeText(qint64 bytes) {
+    double value = double(std::max<qint64>(0, bytes));
+    int unit = 0;
+    for (; value >= 1024 && unit < 6; ++unit)
+        value /= 1024;
+    // A decimal where it says something: 3.4 MB, 12.6 GB, but 28 MB and 1 GB.
+    const bool whole = unit < 2 || (unit == 2 && value >= 10) || value >= 100 || qRound(value * 10) % 10 == 0;
+    return QLocale().formattedDataSize(std::max<qint64>(0, bytes), whole ? 0 : 1, QLocale::DataSizeTraditionalFormat);
+}
+
 } // namespace sc

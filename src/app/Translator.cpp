@@ -702,6 +702,28 @@ Task *Translator::page(const QString &url, const QString &referer, const QString
     });
 }
 
+Task *Translator::read(const QString &url, const QString &referer, const QString &from) {
+    const auto reader = readerEngine();
+    return Task::run([url, referer, from, reader]() -> QVariant {
+        if (reader.isEmpty())
+            throw Error(OnDevice::instance()->available()
+                            ? tr("To read a page's text on a computer, download a language in Settings → Reading → Translate on this computer, "
+                                 "or add a Google Cloud key there.")
+                            : tr("To read a page's text on a computer, add a Google Cloud key in Settings → Reading → Translate."));
+        const auto found = recognize(url, referer, reader, from);
+        QVariantList blocks;
+        if (found.width > 0 && found.height > 0)
+            for (const auto &b : found.blocks)
+                blocks.append(QVariantMap{{"x", b.box.x() / found.width},
+                                          {"y", b.box.y() / found.height},
+                                          {"w", b.box.width() / found.width},
+                                          {"h", b.box.height() / found.height},
+                                          {"text", b.text},
+                                          {"vertical", b.vertical}});
+        return QVariantMap{{"width", found.width}, {"height", found.height}, {"blocks", blocks}};
+    });
+}
+
 Task *Translator::texts(const QStringList &texts, const QString &from) { return Translator::texts(texts, from, {}); }
 
 Task *Translator::texts(const QStringList &texts, const QString &from, const QVariantMap &hint) {

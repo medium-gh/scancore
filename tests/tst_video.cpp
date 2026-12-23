@@ -1,6 +1,7 @@
 // Saving anime episodes for offline playback: HLS variants, separate audio,
 // keys, init sections and byte ranges, against a fixture server; and the
 // relay the player streams through (core/StreamRelay.h).
+#include "core/Database.h"
 #include "core/Http.h"
 #include "core/ImageCache.h"
 #include "core/StreamRelay.h"
@@ -24,6 +25,9 @@
 #include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QThreadPool>
+#include <QTimer>
+#include <QtConcurrent>
 
 #include <memory>
 #include <tuple>
@@ -38,6 +42,9 @@ public:
         QByteArray type, body;
     };
     QHash<QByteArray, File> files;
+    // How many of each are left hanging before one is answered: with nothing
+    // at all, or partway through (and the ones cut off there).
+    QHash<QByteArray, int> hangs, halts, cuts;
     QByteArray lastPath;
     QHash<QByteArray, QByteArray> lastHeaders;
     int connections = 0;
@@ -66,6 +73,9 @@ public:
 private:
     void answer(QTcpSocket *socket, const QList<QByteArray> &lines) {
         lastPath = lines.value(0).split(' ').value(1);
+        // (Never answered.)
+        if (lastPath == "/silent")
+            return;
         lastHeaders.clear();
         for (const auto &line : lines.mid(1))
             lastHeaders.insert(line.left(line.indexOf(':')).trimmed().toLower(), line.mid(line.indexOf(':') + 1).trimmed());
@@ -74,7 +84,20 @@ private:
             socket->write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n");
             return;
         }
+        if (hangs.value(it.key()) > 0) {
+            --hangs[it.key()];
+            return;
+        }
         auto body = it->body;
+        const bool halt = halts.value(it.key()) > 0, cut = cuts.value(it.key()) > 0;
+        if (halt || cut) {
+            --(halt ? halts : cuts)[it.key()];
+            socket->write("HTTP/1.1 200 OK\r\nContent-Type: " + it->type + "\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" +
+                          body.left(body.size() / 3));
+            if (cut)
+                socket->disconnectFromHost();
+            return;
+        }
         QByteArray status = "200 OK", extra = "Accept-Ranges: bytes\r\n";
         if (const auto range = lastHeaders.value("range"); range.startsWith("bytes=")) {
             const auto span = range.mid(6).split('-');
@@ -292,6 +315,94 @@ private slots:
 
     // Images read from the cache count as used, so trimming drops the ones
     // nobody looked at first.
+    // One connection for a site, whichever worker asks.
+    void workersShareConnections() {
+        Fixture server;
+        server.files.insert("/a", {"text/plain", "hello"});
+        const QUrl base(QStringLiteral("http://127.0.0.1:%1/").arg(server.port()));
+        const auto ask = [&](const char *path, int timeoutMs = 5000, CancelFlag cancel = {}) {
+            QThreadPool workers;
+            auto future = QtConcurrent::run(&workers, [=] {
+                CancelScope scope(cancel);
+                try {
+                    return Http::get(base.resolved(QUrl(QString::fromLatin1(path))), {}, timeoutMs).body;
+                } catch (const Error &e) {
+                    return QByteArray::number(e.status());
+                }
+            });
+            while (!future.isFinished())
+                QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+            return future.result();
+        };
+        for (int i = 0; i < 6; ++i)
+            QCOMPARE(ask("a"), QByteArray("hello"));
+        QCOMPARE(server.connections, 1);
+        // Leaving, or no answer, does not hold up the next.
+        const auto cancel = std::make_shared<std::atomic_bool>(false);
+        QTimer::singleShot(100, this, [cancel] { cancel->store(true); });
+        QElapsedTimer clock;
+        clock.start();
+        QCOMPARE(ask("silent", 5000, cancel), QByteArray("499"));
+        QVERIFY(clock.elapsed() < 1500);
+        QCOMPARE(ask("silent", 300), QByteArray("504"));
+        QCOMPARE(ask("a"), QByteArray("hello"));
+        // Many at once.
+        QThreadPool workers;
+        workers.setMaxThreadCount(12);
+        QList<QFuture<QByteArray>> all;
+        for (int i = 0; i < 40; ++i)
+            all.append(QtConcurrent::run(&workers, [=] { return Http::get(base.resolved(QUrl("a"))).body; }));
+        for (auto &one : all) {
+            while (!one.isFinished())
+                QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+            QCOMPARE(one.result(), QByteArray("hello"));
+        }
+    }
+
+    // A picture whose connection stands still is asked for again over
+    // another, and what came of a part of one is never taken for it.
+    void stuckPicturesAreAskedAgain() {
+        // (Whether a picture is on SCANCORE's own site is a setting.)
+        Database::open(m_dir.filePath(QStringLiteral("pictures.db")));
+        Fixture server;
+        const QByteArray whole(200000, 'p');
+        for (const auto *path : {"/fine", "/hangs", "/halts", "/cut", "/never"})
+            server.files.insert(path, {"image/png", whole});
+        server.hangs.insert("/hangs", 1);
+        server.halts.insert("/halts", 1);
+        server.cuts.insert("/cut", 1);
+        server.halts.insert("/never", 100);
+        const QUrl base(QStringLiteral("http://127.0.0.1:%1/").arg(server.port()));
+        const auto ask = [&](const char *path, int timeoutMs = 20000) {
+            QThreadPool workers;
+            auto future = QtConcurrent::run(&workers, [=] {
+                Request request;
+                request.url = base.resolved(QUrl(QString::fromLatin1(path)));
+                request.lane = Lane::Images;
+                request.timeoutMs = timeoutMs;
+                try {
+                    return Http::send(request).body;
+                } catch (const Error &e) {
+                    return QByteArray::number(e.status());
+                }
+            });
+            while (!future.isFinished())
+                QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+            return future.result();
+        };
+        QCOMPARE(ask("fine"), whole);
+        QElapsedTimer clock;
+        clock.start();
+        QCOMPARE(ask("hangs"), whole);
+        QVERIFY2(clock.elapsed() < 2500, qPrintable(QString::number(clock.elapsed())));
+        clock.start();
+        QCOMPARE(ask("halts"), whole);
+        QVERIFY2(clock.elapsed() < 2500, qPrintable(QString::number(clock.elapsed())));
+        QCOMPARE(ask("cut"), whole);
+        QCOMPARE(ask("never", 1500), QByteArray("504"));
+        QCOMPARE(ask("fine"), whole);
+    }
+
     void imageCacheKeepsWhatWasRead() {
         ImageCache::init(m_dir.filePath(QStringLiteral("images")), 1024 * 1024 * 1024);
         const auto read = QStringLiteral("https://video.test/p/1.image?read");

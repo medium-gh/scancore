@@ -552,6 +552,20 @@ void Account::setUser(const QVariantMap &user) {
 }
 
 namespace {
+// What the forms tell apart, as statuses of their own. (A wrong password or
+// code is a 401 on the site, which elsewhere says the session has ended.)
+int siteStatus(int status, const QString &code) {
+    // The site began asking for an emailed code at sign-up after the form
+    // read its rules: the form sends one (AuthForm).
+    if (code == QLatin1String("EMAIL_CODE_REQUIRED"))
+        return 428;
+    if (code == QLatin1String("TWO_STEP_WRONG") || code == QLatin1String("WRONG_PASSWORD"))
+        return 422;
+    if (code == QLatin1String("TWO_STEP_EXPIRED"))
+        return 410;
+    return status;
+}
+
 // POSTs to one of the site's /api/auth routes (no session needed); throws
 // the site's own message when it refuses.
 QJsonObject postAuth(const QString &path, const QJsonObject &body) {
@@ -559,20 +573,20 @@ QJsonObject postAuth(const QString &path, const QJsonObject &body) {
                                          {{"Accept", "application/json"}});
     const auto json = QJsonDocument::fromJson(response.body).object();
     if (!response.ok()) {
+        const auto problemCode = json.value("problem").toObject().value("code").toString();
+        // The password was right, and a code is asked for next.
+        if (problemCode == QLatin1String("TWO_STEP_REQUIRED") && !json.value("twoStep").toObject().value("id").toString().isEmpty())
+            return {{QStringLiteral("twoStep"), json.value("twoStep")}};
         auto message = json.value("error").toString();
         if (message.isEmpty())
             message = json.value("problem").toObject().value("message").toString();
         // CHALLENGE_REQUIRED: the site is flooded and checks browsers; its
         // message points to Sign in with browser, which still works.
-        const auto problemCode = json.value("problem").toObject().value("code").toString();
         if (response.status == 429 && (message.isEmpty() || problemCode != QLatin1String("CHALLENGE_REQUIRED")))
             message = QStringLiteral("Too many attempts. Wait a few minutes and try again.");
-        // The site began asking for an emailed code at sign-up after the
-        // form read its rules: 428, so the form sends one (AuthForm).
-        const bool codeNeeded = json.value("problem").toObject().value("code").toString() == QLatin1String("EMAIL_CODE_REQUIRED");
         throw Error(message.isEmpty() ? QStringLiteral("%1 responded with HTTP %2.").arg(siteName()).arg(response.status)
                                       : message,
-                    codeNeeded ? 428 : response.status);
+                    siteStatus(response.status, problemCode));
     }
     return json;
 }
@@ -584,7 +598,11 @@ Task *Account::authenticate(const QString &path, const QJsonObject &body) {
         CookieJar::shared().save();
         return json.toVariantMap();
     });
-    connect(task, &Task::finished, this, [this](const QVariant &result) { adopt(result.toMap()); });
+    connect(task, &Task::finished, this, [this](const QVariant &result) {
+        const auto answer = result.toMap();
+        if (!answer.contains(QStringLiteral("twoStep")))
+            adopt(answer);
+    });
     return task;
 }
 
@@ -610,6 +628,15 @@ void Account::adopt(const QVariantMap &result) {
 
 Task *Account::signIn(const QString &email, const QString &password) {
     return authenticate(QStringLiteral("/api/auth/login"), {{"email", email.trimmed()}, {"password", password}});
+}
+
+Task *Account::finishSignIn(const QString &challenge, const QString &code) {
+    return authenticate(QStringLiteral("/api/auth/login/code"), {{"challenge", challenge}, {"code", code}});
+}
+
+Task *Account::resendSignInCode(const QString &challenge) {
+    const QJsonObject body{{"challenge", challenge}, {"resend", true}};
+    return Task::run([body]() -> QVariant { return postAuth(QStringLiteral("/api/auth/login/code"), body).toVariantMap(); });
 }
 
 Task *Account::signUp(const QString &email, const QString &username, const QString &password, const QString &accessCode,
@@ -729,6 +756,7 @@ Task *Account::signupOptions() {
         // Continue with Google, through the browser.
         const auto signIn = capabilities.value("signIn").toObject();
         options.insert(QStringLiteral("google"), signIn.value("google").toBool() && signIn.value("appBrowser").toBool());
+        options.insert(QStringLiteral("twoStep"), signIn.value("twoStep").toBool());
         return options;
     });
 }
@@ -795,19 +823,44 @@ QVariantMap Account::call(const QByteArray &method, const QString &path, const Q
     const auto response = Http::send(request);
     // "No content" (an unfollow, say) is an answer too, not unreadable data.
     const auto json = response.body.trimmed().isEmpty() ? QJsonObject() : response.json().object();
+    refuse(response, json);
+    return json.toVariantMap();
+}
+
+// Why the site said no, in words.
+void Account::refuse(const Response &response, const QJsonObject &json) {
     if (!response.ok()) {
+        const int status = siteStatus(response.status, json.value("problem").toObject().value("code").toString());
         auto message = json.value("error").toString();
         if (message.isEmpty())
             message = json.value("problem").toObject().value("message").toString();
-        if (response.status == 401)
+        if (status == 401)
             message = QStringLiteral("Your %1 session ended. Sign in again.").arg(siteName());
         if (response.status == 429)
             message = QStringLiteral("Too many attempts. Wait a few minutes and try again.");
         throw Error(message.isEmpty() ? QStringLiteral("%1 responded with HTTP %2.").arg(siteName()).arg(response.status)
                                       : message,
-                    response.status);
+                    status);
     }
-    return json.toVariantMap();
+}
+
+Task *Account::saveSynced(const QUrl &file) {
+    return Task::run([file]() -> QVariant {
+        const auto path = file.scheme() == "content" ? file.toString() : file.toLocalFile();
+        if (path.isEmpty())
+            throw Error(tr("Choose a file to save to."));
+        Request request;
+        request.url = QUrl(siteUrl() + QStringLiteral("/api/app/devices/export"));
+        request.headers = {{"Accept", "application/json"}};
+        request.timeoutMs = 120000;
+        request.maxBytes = 256 * 1024 * 1024;
+        const auto response = Http::send(request);
+        refuse(response, response.ok() ? QJsonObject() : response.json().object());
+        QFile out(path);
+        if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate) || out.write(response.body) != response.body.size() || !out.flush())
+            throw Error(tr("Could not save the file: %1").arg(out.errorString()));
+        return response.body.size();
+    });
 }
 
 Task *Account::request(const QString &method, const QString &path, const QVariantMap &body) {

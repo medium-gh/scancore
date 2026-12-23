@@ -2,9 +2,9 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Scancore
 
-// Saved comics, novels and anime, each on its own: categories (reading,
-// planned, on hold, completed, dropped), favourites, three views (grid,
-// compact grid, list) and update checks.
+// Saved comics, novels, shows and songs, each on its own under its name at the
+// top: its lists (reading, planned, on hold, completed, dropped, the user's
+// own), what is new, favourites, and three views (grid, compact grid, list).
 Item {
     id: page
     property string filter: ""
@@ -27,7 +27,7 @@ Item {
     // A list hidden or removed (on another device too) shows All.
     readonly property string category: {
         const c = App.settings.libraryCategory || "all"
-        return c === "all" || c === "favourites" || categories.some(x => x.value === c) ? c : "all"
+        return c === "all" || c === "new" || c === "favourites" || categories.some(x => x.value === c) ? c : "all"
     }
     readonly property string view: App.settings.libraryView || "grid"
     readonly property string coverKey: "libraryCoverSize_" + media
@@ -43,6 +43,8 @@ Item {
 
     readonly property string sort: App.settings.librarySort || "updates"
     readonly property var categories: Router.libraryCategories(media)
+    // The app's own lists show once something is on them (or while open).
+    readonly property var lists: categories.filter(c => c.custom || counts[c.value] > 0 || c.value === category)
 
     // The last result, kept while a refresh runs.
     property var all: []
@@ -178,7 +180,7 @@ Item {
         && (unreadFilter === "" || ((e.unread || 0) > 0) === (unreadFilter === "only")))
     // Lists kept out of All: their series show only under their own chip.
     readonly property var outOfAll: Array.from(App.settings.libraryOutOfAll || [])
-    function inAll(e) { return outOfAll.indexOf(e.category || "reading") < 0 }
+    function inAll(e) { return !Router.onAny(e, outOfAll) }
     function setOutOfAll(id, out) {
         const next = outOfAll.filter(x => x !== id)
         if (out) next.push(id)
@@ -186,18 +188,19 @@ Item {
     }
     // How many series each chip holds.
     readonly property var counts: {
-        const c = { all: 0, favourites: 0 }
+        const c = { all: 0, favourites: 0, new: 0 }
         for (const e of inMedia) {
-            const k = e.category || "reading"
             if (inAll(e)) c.all += 1
-            c[k] = (c[k] || 0) + 1
+            if (e.newUnits > 0) c.new += 1
+            const on = [e.category || "reading"].concat(e.lists ? e.lists.split(",") : [])
+            for (const k of on) if (k) c[k] = (c[k] || 0) + 1
             if (e.favourite) c.favourites += 1
         }
         return c
     }
     readonly property var entries: {
         const f = filter.trim().toLowerCase()
-        const out = inMedia.filter(e => ((category === "all" && inAll(e)) || (category === "favourites" ? !!e.favourite : (e.category || "reading") === category))
+        const out = inMedia.filter(e => ((category === "all" && inAll(e)) || (category === "favourites" ? !!e.favourite : category === "new" ? e.newUnits > 0 : Router.onList(e, category)))
                                         && (!f || (e.title || "").toLowerCase().includes(f) || (sifted && sifted.media === media && sifted.text === find && sifted.named[e.id])))
         // "updates" keeps the stored order: new chapters first, then recent.
         if (sort === "recent") out.sort((a, b) => (b.progressAt || 0) - (a.progressAt || 0))
@@ -206,7 +209,14 @@ Item {
         else if (sort === "unread") out.sort((a, b) => (b.unread || 0) - (a.unread || 0) || (b.progressAt || 0) - (a.progressAt || 0))
         return out
     }
-    readonly property var listOrder: ["all", "favourites"].concat(categories.map(c => c.value))
+    // Shows' logos, there before their pages are.
+    Timer {
+        interval: 600
+        running: page.visible && page.media === "anime" && page.entries.length > 0
+        onTriggered: Shows.keepLogos(page.entries.slice(0, 24).map(e => VideoPrefs.logoOf(e)).filter(Boolean))
+    }
+    readonly property bool hasNew: counts.new > 0 || category === "new"
+    readonly property var listOrder: ["all"].concat(hasNew ? ["new"] : [], ["favourites"], lists.map(c => c.value))
     function stepCategory(step) {
         const next = listOrder[listOrder.indexOf(category) + step]
         if (next !== undefined) pick("libraryCategory", next)
@@ -222,13 +232,13 @@ Item {
         // Out of a saved view: its filters go with it.
         slide.turn(Math.sign(to - from), () => { if (leaves) clearFilters(); App.setSetting(key, value) })
     }
-    readonly property string categoryLabel: category === "favourites" ? qsTr("Favourites")
+    readonly property string categoryLabel: category === "favourites" ? qsTr("Favourites") : category === "new" ? qsTr("New")
         : (categories.find(c => c.value === category) || { label: "" }).label
 
     readonly property bool checking: checkTask ? checkTask.loading : false
     readonly property var mediaOptions: [{ value: "comic", label: qsTr("Comics"), icon: "book-open" },
         { value: "novel", label: qsTr("Novels"), icon: "book-text" }, { value: "anime", label: qsTranslate("ShowsPage", "Shows"), icon: "tv" }]
-        .concat(Router.sectionShown("music") ? [{ value: "music", label: qsTr("Music"), icon: "volume-2" }] : [])
+        .concat(Router.sectionShown("music") ? [{ value: "music", label: qsTr("Music"), icon: "music" }] : [])
     // Songs saved from Music: files and plugins' songs.
     readonly property bool songs: media === "music"
     readonly property var savedSongs: {
@@ -248,7 +258,7 @@ Item {
     readonly property var viewOptions: [{ value: "grid", icon: "layout-grid", label: qsTr("Grid") },
         { value: "compact", icon: "grid-2x2", label: qsTr("Compact grid") }, { value: "list", icon: "list", label: qsTr("List") }]
 
-    function search(text) { filter = text }
+    function search(text) { head.field.text = text }
     function toggleSelecting() { if (selecting) endSelection(); else selecting = true }
     function toggle(it) {
         const s = Object.assign({}, selection)
@@ -275,20 +285,65 @@ Item {
         if (list.length === 0) { Router.toast(qsTr("Files on this device stay where they are."), "info"); return }
         migrate.start(list)
     }
+    // How far a series is read or watched: the number it is at, and of how
+    // many (0: not known).
+    function reached(it) {
+        const at = Math.floor(Number(it.unitNumber) || 0), last = Math.floor(Number(it.lastUnit) || 0)
+        // (An unread one just opened is not one more read.)
+        return { at: !it.unitKey ? 0 : it.completed || Number(it.percent) > 0.5 ? at : Math.max(0, at - 1), of: Math.max(last, Number(it.episodes) || 0) }
+    }
+    function share(it) {
+        if (!it.unitKey) return -1
+        const r = reached(it)
+        if (VideoPrefs.isFilm(it) || r.of <= 0) return it.completed ? 1 : Number(it.percent) || 0
+        return Math.max(0.02, Math.min(1, (it.completed ? r.at : Math.max(0, Math.floor(Number(it.unitNumber) || 0) - 1 + (Number(it.percent) || 0))) / r.of))
+    }
     function subtitle(it) {
-        if (it.media === "comic" && it.availableUnits > 0 && !String(it.sourceUrl || "").startsWith("file:"))
-            return qsTr("↓ %1 / %2 chapters").arg(it.downloaded || 0).arg(it.availableUnits)
-        return it.unitTitle
-            ? (it.media === "anime" ? VideoPrefs.unitLine(it) : it.unitTitle)
-            : (it.media === "anime" ? qsTranslate("ShowsPage", "Shows") : it.media === "novel" ? qsTr("Novel") : qsTr("Comic"))
+        const saved = it.downloaded > 0 ? "↓ " + it.downloaded : ""
+        const word = it.category === "paused" ? qsTr("On hold") : it.category === "dropped" ? qsTr("Dropped") : ""
+        let line = ""
+        if (!it.unitKey) line = it.category === "completed" ? qsTr("Finished") : word || qsTr("Not started")
+        else if (VideoPrefs.isFilm(it)) line = it.completed ? qsTr("Watched") : VideoPrefs.unitLine(it)
+        else {
+            const r = reached(it)
+            line = r.of > 0 && r.at >= r.of ? (it.category === "completed" ? qsTr("Finished") : qsTr("Up to date"))
+                : r.of > 0 && it.unitNumber ? qsTr("%1 of %2").arg(r.at).arg(r.of) : Router.unitShort(it)
+        }
+        return [line, saved].filter(Boolean).join(" · ")
     }
 
     // Library changes come every couple of seconds while reading (progress):
     // a page out of sight (another section, under a reader or the player)
     // only notes them and reloads once it shows again.
     property bool libraryStale: false
-    // Too narrow for buttons with words in the header.
-    readonly property bool tight: Theme.compact || width < 1000
+    // A phone: how covers look is in the sheet with the filters.
+    readonly property bool tight: Theme.compact
+    // Things that want a look, until the user has seen them.
+    readonly property bool caring: Upkeep.attention > Number(App.settings.libraryCareHiddenAt || 0)
+    // What is behind ⋯.
+    function more() {
+        const waiting = Library.unreadUpdates
+        const items = [
+            songs || selecting ? undefined : { text: qsTr("Select"), icon: "list-checks", run: () => toggleSelecting() },
+            { text: qsTr("Updates"), icon: waiting > 0 ? "bell-dot" : "bell", detail: waiting > 0 ? String(waiting) : "", run: () => Router.openUpdates() },
+            // Seen without reading them: the badges go, nothing is marked read.
+            waiting > 0 ? { text: qsTr("Clear updates"), icon: "check-check", run: () => Library.markAllSeen() } : undefined,
+            { text: checking ? qsTr("Checking…") : qsTr("Check for updates"), icon: "refresh-cw", enabled: !checking, run: () => checkTask = Library.checkUpdates() },
+            { text: qsTr("Upcoming", "release radar"), icon: "calendar", run: () => Router.openUpcoming() }]
+        if (!songs) {
+            items.push(null, { text: qsTr("Notes"), icon: "file-text", run: () => Router.shell.push("pages/ReadingIndex.qml", {}) },
+                { text: qsTr("Library health"), icon: "activity", detail: caring ? String(Upkeep.attention) : "",
+                  run: () => { App.setSetting("libraryCareHiddenAt", Upkeep.attention); Router.openLibraryCare() } })
+            if (skipped.length > 0)
+                items.push({ text: qsTr("%1 skipped").arg(skipped.length), icon: "list", run: () => Router.shell.push("pages/ReadingIndex.qml", { skipped: skipped }) })
+        }
+        return items.filter(i => i !== undefined)
+    }
+    function looks() {
+        return viewOptions.map(o => ({ text: o.label, icon: o.icon, checked: o.value === view, run: () => pick("libraryView", o.value) }))
+            .concat(view === "list" ? [] : [null], view === "list" ? [] : coverOptions.map(o => ({
+                text: o.label, checked: o.value === coverSize, run: () => App.setSetting(coverKey, o.value) })))
+    }
     onVisibleChanged: if (visible && libraryStale) { libraryStale = false; refresh.restart() }
     Connections {
         target: Library
@@ -348,8 +403,7 @@ Item {
         id: listRemove
         property var list: null
         heading: list ? qsTr("Remove the list %1?").arg(list.label) : ""
-        message: qsTr("Its series move to %1; nothing is removed from your library.")
-            .arg((page.categories.find(c => c.value === "reading") || { label: qsTr("Reading") }).label)
+        message: qsTr("Its series stay in your library.")
         confirmText: qsTr("Remove")
         destructive: true
         onConfirmed: Library.removeCategory(list.value)
@@ -358,14 +412,14 @@ Item {
     // Built-in lists keep their meaning (trackers, sync and backups use
     // them), so they are hidden rather than removed.
     function listMenu(chip, x, y, list) {
-        const at = page.categories.findIndex(c => c.value === list.value)
+        const at = page.lists.findIndex(c => c.value === list.value)
         menu.openAt(chip, x, y, [
             { text: qsTr("Rename"), icon: "pencil", run: () => listName.ask(list.value, list.label) },
             list.renamed ? { text: qsTr("Use the name %1").arg(list.defaultLabel), icon: "rotate-ccw",
                              run: () => Library.renameCategory(list.value, "") } : undefined,
-            { text: qsTr("Move left"), icon: "chevron-left", enabled: at > 0, run: () => Library.moveCategory(list.value, -1, true) },
-            { text: qsTr("Move right"), icon: "chevron-right", enabled: at < page.categories.length - 1,
-              run: () => Library.moveCategory(list.value, 1, true) },
+            { text: qsTr("Move left"), icon: "chevron-left", enabled: at > 0, run: () => page.moveList(list.value, page.lists[at - 1].value) },
+            { text: qsTr("Move right"), icon: "chevron-right", enabled: at < page.lists.length - 1,
+              run: () => page.moveList(list.value, page.lists[at + 1].value) },
             null,
             page.outOfAll.indexOf(list.value) >= 0
                 ? { text: qsTr("Show in All"), icon: "eye", run: () => page.setOutOfAll(list.value, false) }
@@ -373,6 +427,11 @@ Item {
             { text: qsTr("Hide list"), icon: "eye-off", run: () => page.hideList(list) },
             list.custom ? { text: qsTr("Remove list"), icon: "trash", danger: true, run: () => { listRemove.list = list; listRemove.open() } }
                         : undefined].filter(i => i !== undefined))
+    }
+    // Past the next one showing, and any empty ones between.
+    function moveList(value, past) {
+        const order = categories.map(c => c.value)
+        Library.moveCategory(value, order.indexOf(past) - order.indexOf(value), true)
     }
     function hideList(list) {
         Library.setCategoryHidden(list.value, true)
@@ -390,31 +449,7 @@ Item {
         endSelection()
     }
 
-    component FilterButton: IconButton {
-        filled: true
-        active: page.filterCount > 0
-        Accessible.name: tip
-        onClicked: filterSheet.get().open()
-        Rectangle {
-            visible: page.filterCount > 0
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: -2
-            width: Math.max(18, howMany.implicitWidth + 8)
-            height: 18
-            radius: 9
-            color: Theme.accent
-            Text {
-                id: howMany
-                anchors.centerIn: parent
-                text: page.filterCount
-                color: Theme.accentInk
-                font.family: Theme.fontSans
-                font.pixelSize: 11
-                font.weight: Font.Bold
-            }
-        }
-    }
+    ActionMenu { id: lookMenu; roomy: true }
 
     SmoothFlickable {
         id: flick
@@ -449,69 +484,35 @@ Item {
         Column {
             id: column
             width: parent.width
-            spacing: Theme.compact ? 14 : 20
 
-            PageHeader {
-                keepBeside: page.tight
+            Item { width: 1; height: Theme.compact ? 8 : 20 }
+            TabHead {
+                id: head
                 title: qsTr("Library")
-                note: page.all.length + (Library.unreadUpdates > 0 ? " · " + qsTr("%1 new").arg(Library.unreadUpdates) : "")
-                ScButton {
-                    visible: !page.tight && !page.songs
-                    text: page.selecting ? qsTr("Done") : qsTr("Select")
-                    iconName: page.selecting ? "x" : "list-checks"
-                    variant: "ghost"
-                    onClicked: page.toggleSelecting()
-                }
-                ScButton {
-                    visible: !page.tight
-                    text: qsTr("Updates")
-                    iconName: Library.unreadUpdates > 0 ? "bell-dot" : "bell"
-                    variant: "ghost"
-                    onClicked: Router.openUpdates()
-                }
-                ScButton {
-                    visible: !page.tight
-                    text: qsTr("Upcoming", "release radar")
-                    iconName: "calendar"
-                    variant: "ghost"
-                    onClicked: Router.openUpcoming()
-                }
-                ScButton {
-                    visible: !page.tight
-                    text: page.checking ? qsTr("Checking…") : qsTr("Check for updates")
-                    iconName: "refresh-cw"
-                    loading: page.checking
-                    onClicked: page.checkTask = Library.checkUpdates()
-                }
-                // Narrow: as icons, so the title keeps its row.
-                IconButton {
-                    visible: page.tight && page.selecting
-                    diameter: 40
+                words: page.mediaOptions
+                word: page.media
+                onWordPicked: (value) => page.pick("libraryMedia", value)
+                moreFor: page.more
+                moreCount: Library.unreadUpdates > 0 || page.caring ? -1 : 0
+                searches: true
+                searchOpen: page.filter.length > 0
+                hint: page.songs ? qsTr("Filter songs") : qsTr("Filter")
+                fieldWidth: 260
+                Component.onCompleted: field.text = page.filter
+                RoundButton {
+                    visible: page.selecting
                     iconName: "x"
                     active: true
                     tip: qsTr("Done")
                     Accessible.name: tip
                     onClicked: page.endSelection()
                 }
-                IconButton {
-                    visible: page.tight && !page.selecting
-                    diameter: 40
-                    filled: true
-                    iconName: Library.unreadUpdates > 0 ? "bell-dot" : "bell"
-                    tip: qsTr("Updates")
-                    Accessible.name: tip
-                    onClicked: Router.openUpdates()
-                }
-                IconButton {
+                RoundButton {
                     id: checkButton
-                    visible: page.tight
-                    diameter: 40
-                    filled: true
+                    visible: page.checking
                     iconName: "refresh-cw"
-                    enabled: !page.checking
-                    tip: page.checking ? qsTr("Checking…") : qsTr("Check for updates")
+                    tip: qsTr("Checking…")
                     Accessible.name: tip
-                    onClicked: page.checkTask = Library.checkUpdates()
                     RotationAnimator on rotation {
                         running: page.checking && !Motion.reduced
                         loops: Animation.Infinite
@@ -519,87 +520,34 @@ Item {
                         onRunningChanged: if (!running) checkButton.rotation = 0
                     }
                 }
-                // What is opened now and then: no row of its own.
-                IconButton {
-                    id: moreButton
-                    diameter: page.tight ? 40 : 38
-                    filled: page.tight
-                    iconName: "ellipsis"
-                    tip: qsTr("More")
+                RoundButton {
+                    visible: !page.songs && !page.tight
+                    iconName: "sliders-horizontal"
+                    count: page.filterCount
+                    tip: qsTr("Sort and filter")
                     Accessible.name: tip
-                    onClicked: {
-                        const items = []
-                        if (page.tight && !page.songs && !page.selecting)
-                            items.push({ text: qsTr("Select"), icon: "list-checks", run: () => page.toggleSelecting() })
-                        if (page.tight) items.push({ text: qsTr("Upcoming", "release radar"), icon: "calendar", run: () => Router.openUpcoming() })
-                        // Seen without reading them: the badges go, nothing
-                        // is marked read.
-                        if (Library.unreadUpdates > 0)
-                            items.push({ text: qsTr("Clear updates"), icon: "check-check", run: () => Library.markAllSeen() })
-                        if (!page.songs) {
-                            items.push({ text: qsTr("Notes"), icon: "file-text", run: () => Router.shell.push("pages/ReadingIndex.qml", {}) })
-                            items.push({ text: qsTr("Library health"), icon: "activity", run: () => Router.openLibraryCare() })
-                            if (page.skipped.length > 0)
-                                items.push({ text: qsTr("%1 skipped").arg(page.skipped.length), icon: "list",
-                                             run: () => Router.shell.push("pages/ReadingIndex.qml", { skipped: page.skipped }) })
-                        }
-                        if (items.length) moreMenu.openAt(moreButton, moreButton.width - moreMenu.implicitWidth, moreButton.height + 6, items)
-                    }
+                    onClicked: filterSheet.get().open()
+                }
+                RoundButton {
+                    id: lookButton
+                    visible: !page.songs && !page.tight
+                    iconName: (page.viewOptions.find(o => o.value === page.view) || page.viewOptions[0]).icon
+                    tip: qsTr("How covers look")
+                    Accessible.name: tip
+                    togglesPopup: lookMenu
+                    onClicked: if (!popupWasUp) lookMenu.openAt(lookButton, width - lookMenu.implicitWidth, height + 6, page.looks())
                 }
             }
-            ActionMenu { id: moreMenu }
-
-            // Dismissed source warnings stay away until there are more of them.
-            Rectangle {
-                id: careBanner
-                visible: Upkeep.attention > Number(App.settings.libraryCareHiddenAt || 0)
-                x: Theme.gutter
-                width: parent.width - 2 * Theme.gutter
-                height: visible ? careRow.height + 20 : 0
-                radius: Theme.radiusLg
-                color: Theme.surface
-                border.width: 1
-                border.color: Theme.border
-                Item {
-                    id: careRow
-                    x: 14
-                    y: 10
-                    width: parent.width - 28
-                    height: Math.max(careText.implicitHeight, reviewButton.height)
-                    Icon { id: careIcon; anchors.verticalCenter: parent.verticalCenter; name: "activity"; size: 18; color: Theme.warning }
-                    Text {
-                        id: careText
-                        anchors.left: careIcon.right
-                        anchors.leftMargin: 12
-                        anchors.right: reviewButton.left
-                        anchors.rightMargin: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: Upkeep.attention === 1 ? qsTr("1 thing needs a look.")
-                            : qsTr("%1 things need a look.").arg(Upkeep.attention)
-                        color: Theme.textMuted
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textSm
-                        wrapMode: Text.Wrap
-                    }
-                    ScButton {
-                        id: reviewButton
-                        anchors.right: hideCare.left
-                        anchors.rightMargin: 4
-                        anchors.verticalCenter: parent.verticalCenter
-                        compact: true
-                        text: qsTr("Review")
-                        onClicked: Router.openLibraryCare()
-                    }
-                    IconButton {
-                        id: hideCare
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        iconName: "x"
-                        tip: qsTr("Hide until there is something new")
-                        onClicked: App.setSetting("libraryCareHiddenAt", Upkeep.attention)
-                    }
-                }
+            Connections {
+                target: head.field
+                function onTextChanged() { page.filter = head.field.text }
             }
+            // (Something else than typing changed it.)
+            Connections {
+                target: page
+                function onFilterChanged() { if (head.field.text !== page.filter) head.field.text = page.filter }
+            }
+            Item { width: 1; height: Theme.compact ? 12 : 18 }
 
             // Retro: the media as pivot headers (swiping the page sideways
             // turns them too).
@@ -613,105 +561,25 @@ Item {
                 value: page.media
                 onPicked: (v) => page.pick("libraryMedia", v)
             }
-
-            Segmented {
-                visible: Theme.compact && !Theme.retro
-                x: Theme.gutter
-                width: parent.width - 2 * Theme.gutter
-                fill: true
-                // Four (with Music) only fit a phone as words.
-                options: page.mediaOptions.length > 3 ? page.mediaOptions.map(o => ({ value: o.value, label: o.label })) : page.mediaOptions
-                value: page.media
-                onPicked: (v) => page.pick("libraryMedia", v)
-            }
-
-            // Narrow: the search with order, view and filters behind one
-            // button (and what is shown, where a tablet has room for it).
-            Row {
-                visible: page.tight
-                x: Theme.gutter
-                width: parent.width - 2 * Theme.gutter
-                spacing: 8
-                Segmented {
-                    id: mediaBeside
-                    visible: !Theme.compact && !Theme.retro
-                    anchors.verticalCenter: parent.verticalCenter
-                    options: page.mediaOptions
-                    value: page.media
-                    onPicked: (v) => page.pick("libraryMedia", v)
-                }
-                SearchField {
-                    width: parent.width - (page.songs ? 0 : 40 + parent.spacing) - (mediaBeside.visible ? mediaBeside.width + parent.spacing : 0)
-                    placeholderText: page.songs ? qsTr("Filter songs") : qsTr("Filter library")
-                    text: page.filter
-                    onTextChanged: page.filter = text
-                }
-                FilterButton {
-                    visible: !page.songs
-                    anchors.verticalCenter: parent.verticalCenter
-                    diameter: 40
-                    iconName: "sliders-horizontal"
-                    tip: qsTr("Sort and filter")
-                }
-            }
-
-            Flow {
-                visible: !page.tight
-                x: Theme.gutter
-                width: parent.width - 2 * Theme.gutter
-                spacing: 12
-                Segmented {
-                    visible: !Theme.retro
-                    options: page.mediaOptions
-                    value: page.media
-                    onPicked: (v) => page.pick("libraryMedia", v)
-                }
-                SearchField {
-                    id: wideFilter
-                    // What the others leave: one row where they fit one.
-                    width: {
-                        let left = parent.width
-                        for (const other of parent.children)
-                            if (other !== wideFilter && other.visible && other.width > 0) left -= Math.ceil(other.width) + parent.spacing
-                        return left >= 150 ? Math.min(240, left) : 240
-                    }
-                    placeholderText: qsTr("Filter library")
-                    text: page.filter
-                    onTextChanged: page.filter = text
-                }
-                Select {
-                    visible: !page.songs
-                    implicitWidth: 196
-                    model: page.sortOptions
-                    value: page.sort
-                    onPicked: (v) => page.pick("librarySort", v)
-                }
-                Segmented {
-                    visible: !page.songs
-                    options: page.viewOptions.map(o => ({ value: o.value, icon: o.icon, tip: o.label }))
-                    value: page.view
-                    onPicked: (v) => page.pick("libraryView", v)
-                }
-                IconButton {
-                    id: sizeButton
-                    visible: !page.songs && page.view !== "list"
-                    diameter: 36
-                    filled: true
-                    iconName: "image"
-                    tip: qsTr("Cover size")
-                    togglesPopup: menu
-                    onClicked: if (!popupWasUp) menu.openAt(sizeButton, 0, height + 6, page.coverOptions.map(o => ({
-                        text: o.label, checked: o.value === page.coverSize, run: () => App.setSetting(page.coverKey, o.value) })))
-                }
-                FilterButton { visible: !page.songs; diameter: 36; iconName: "funnel"; tip: qsTr("Filters") }
-            }
+            Item { width: 1; height: 14; visible: mediaPivot.visible }
 
             ChipRow {
                 visible: !page.songs
+                RoundButton {
+                    visible: page.tight
+                    diameter: 40
+                    iconSize: 18
+                    iconName: "sliders-horizontal"
+                    count: page.filterCount
+                    tip: qsTr("Sort and filter")
+                    Accessible.name: tip
+                    onClicked: filterSheet.get().open()
+                }
                 Repeater {
                     model: page.savedView ? [] : page.filterChips
                     Chip {
                         required property var modelData
+                        roomy: true
                         text: modelData.label
                         excluded: modelData.not
                         trailingIcon: "x"
@@ -722,26 +590,36 @@ Item {
                     visible: !page.savedView && page.filterChips.length > 0
                     width: 1
                     height: 20
-                    y: 6
+                    y: 10
                     color: Theme.border
                 }
                 Chip {
+                    roomy: true
                     text: qsTr("All")
                     detail: String(page.counts.all || 0)
                     selected: page.category === "all" && !page.savedView
                     onClicked: page.pick("libraryCategory", "all")
                 }
                 Chip {
+                    roomy: true
+                    visible: page.hasNew
+                    text: qsTr("New")
+                    detail: String(page.counts.new || 0)
+                    selected: page.category === "new" && !page.savedView
+                    onClicked: page.pick("libraryCategory", "new")
+                }
+                Chip {
+                    roomy: true
                     text: qsTr("Favourites")
-                    iconName: "heart"
                     detail: String(page.counts.favourites || 0)
                     selected: page.category === "favourites" && !page.savedView
                     onClicked: page.pick("libraryCategory", "favourites")
                 }
                 Repeater {
-                    model: page.categories
+                    model: page.lists
                     Chip {
                         id: listChip
+                        roomy: true
                         required property var modelData
                         text: modelData.label
                         iconName: page.outOfAll.indexOf(modelData.value) >= 0 ? "eye-off" : ""
@@ -762,6 +640,7 @@ Item {
                     model: page.views
                     Chip {
                         id: viewChip
+                        roomy: true
                         required property var modelData
                         text: modelData.name
                         iconName: "funnel"
@@ -777,15 +656,19 @@ Item {
                     }
                 }
                 Chip {
-                    text: qsTr("New list")
+                    roomy: true
                     iconName: "plus"
+                    Accessible.name: qsTr("New list")
                     onClicked: listName.ask("", "")
                 }
             }
 
+            Item { width: 1; height: Theme.compact ? 18 : 22; visible: !page.songs }
+
             // What to do with the series picked.
             Flow {
                 visible: page.selecting
+                bottomPadding: 16
                 x: Theme.gutter
                 width: parent.width - 2 * Theme.gutter
                 spacing: 8
@@ -812,19 +695,13 @@ Item {
                     enabled: page.selectedCount > 0
                     onClicked: page.moveSelected()
                 }
-                Select {
-                    implicitWidth: 170
+                ScButton {
+                    id: toLists
+                    compact: true
+                    iconName: "list-checks"
+                    text: qsTr("Lists")
                     enabled: page.selectedCount > 0
-                    model: [{ value: "", label: qsTr("Move to list…") }].concat(page.categories)
-                    value: ""
-                    onPicked: (v) => {
-                        currentIndex = 0
-                        if (!v) return
-                        const ids = Object.keys(page.selection)
-                        Router.undoable(ids, false, qsTr("Moved to %1").arg(page.categories.find(c => c.value === v).label),
-                                        () => ids.forEach(id => Library.setCategory(id, v)))
-                        page.endSelection()
-                    }
+                    onClicked: Router.listMenu(Object.keys(page.selection), page.media, toLists, 0, height + 6, null, () => page.endSelection())
                 }
                 ScButton {
                     compact: true
@@ -887,6 +764,8 @@ Item {
                 }
                 StateView {
                     width: parent.width
+                    within: flick
+                    end: 60
                     visible: page.savedSongs.length === 0
                     empty: true
                     emptyTitle: page.filter ? qsTr("Nothing matches") : qsTr("No songs saved yet")
@@ -898,11 +777,15 @@ Item {
                 visible: page.view !== "list" && !page.songs
                 items: page.view !== "list" && !page.songs ? page.entries : []
                 titlesInside: page.view === "compact"
+                titleLines: 1
+                showStatus: false
+                spacing: Theme.compact ? 12 : 15
+                rowGap: page.view === "compact" ? spacing : 18
                 twoColumns: Theme.compact && page.coverSize === "extraLarge"
                 minCardWidth: page.view === "compact" ? Math.round((Theme.compact ? 84 : 120) * page.coverScale)
-                                                      : Math.round((Theme.compact ? 104 : 150) * page.coverScale)
+                                                      : Math.round((Theme.compact ? 104 : 126) * page.coverScale)
                 badgeFor: (it) => it.newUnits > 0 ? "+" + it.newUnits : ""
-                progressFor: (it) => it.unitKey ? (it.completed ? 1 : (it.percent || 0)) : -1
+                progressFor: (it) => page.share(it)
                 subtitleFor: (it) => page.subtitle(it)
                 markedFor: { const s = page.selection; return (it) => !!s[it.id] }
                 onOpened: (it, cover) => page.selecting ? page.toggle(it) : Router.openSeries(it, cover)
@@ -911,7 +794,7 @@ Item {
                 visible: page.view === "list" && !page.songs
                 items: page.view === "list" && !page.songs ? page.entries : []
                 badgeFor: (it) => it.newUnits > 0 ? "+" + it.newUnits : ""
-                progressFor: (it) => it.unitKey ? (it.completed ? 1 : (it.percent || 0)) : -1
+                progressFor: (it) => page.share(it)
                 subtitleFor: (it) => [page.subtitle(it), it.sourceLabel || ""].filter(s => s).join(" · ")
                 markedFor: { const s = page.selection; return (it) => !!s[it.id] }
                 onOpened: (it, cover) => page.selecting ? page.toggle(it) : Router.openSeries(it, cover)
@@ -920,6 +803,8 @@ Item {
             StateView {
                 visible: !page.songs
                 width: parent.width
+                within: flick
+                end: 60
                 task: page.all.length === 0 ? page.task : null
                 empty: page.task && page.task.ok && !page.unsifted && page.entries.length === 0
                 emptyTitle: page.filter || page.filterCount > 0 ? qsTr("Nothing matches")
@@ -927,7 +812,7 @@ Item {
                     : page.category === "all" ? qsTr("Nothing saved here yet")
                     : qsTr("Nothing in %1").arg(page.categoryLabel)
                 emptyText: page.filter || page.filterCount > 0 || page.all.length === 0 || page.category === "all" ? ""
-                    : page.category === "favourites" ? qsTr("Tap the heart on a saved series to keep it here.")
+                    : page.category === "new" ? "" : page.category === "favourites" ? qsTr("Tap the heart on a saved series to keep it here.")
                     : qsTr("Choose a category on a saved series' page to move it here.")
                 emptyIcon: page.category === "favourites" ? "heart" : "library"
                 onRetry: page.task = Library.entries("", true)

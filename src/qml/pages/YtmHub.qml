@@ -329,7 +329,8 @@ YtmFeed {
                 readonly property bool libraryEmpty: hub.tab === "library" && hub.shelf !== "playlists" && hub.librarySongs.length === 0 && hub.libraryItems.length === 0
                 visible: libraryEmpty || (!!job && (job.loading ? (hub.tab !== "home" || !hub.home) : !job.ok))
                 width: parent.width
-                implicitHeight: 220
+                within: list
+                end: parent.bottomPadding
                 loading: !!job && job.loading
                 error: job && !job.loading && !job.ok ? job.error : ""
                 empty: libraryEmpty

@@ -35,7 +35,7 @@ struct Item {
     QString cover;
     // A SCANCORE list, or "custom:<name>" for one of the backup's own.
     QString category = QStringLiteral("reading");
-    // The other lists it was in (one list per series here).
+    // The other lists it was in.
     QStringList otherCategories;
     QString sourceName; // Mihon's name for its source
     QString url;        // Mihon's address on that source (often a path)

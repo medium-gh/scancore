@@ -27,7 +27,7 @@ FocusScope {
     }
     readonly property real remaining: duration > 0 && playedAt < duration
                                      ? (duration - playedAt) / Math.max(0.1, mpv.speed || 1) : 0
-    readonly property bool paused: !!mpv && mpv.paused
+    readonly property bool paused: !!mpv && (mpv.paused || mpv.ended)
     readonly property bool waiting: !mpv || !mpv.loaded || mpv.buffering
 
     // --------------------------------------------------------------- shown
@@ -53,7 +53,7 @@ FocusScope {
     }
     // Playing at last (or again): the controls go a few seconds on, with no
     // key pressed (they stayed over the picture until one was).
-    readonly property bool playing: !!mpv && mpv.loaded && !mpv.paused
+    readonly property bool playing: !!mpv && mpv.loaded && !mpv.paused && !mpv.ended
     onPlayingChanged: if (playing && awake) idle.restart()
     onShownChanged: {
         if (shown) { reveal.restart(); return }
@@ -126,8 +126,7 @@ FocusScope {
     function seekBy(s) { if (np) np.seekBy(s); wake() }
     function togglePause() {
         if (!np || !mpv) return
-        if (mpv.ended) np.seek(0)
-        else np.togglePause()
+        np.togglePause()
         putAway = false
         wake()
     }
@@ -205,7 +204,7 @@ FocusScope {
     function openSettings() {
         if (!np || !np.settingsSections) return
         const sections = np.settingsSections().filter(s => s.choices && s.choices.length)
-        const order = ["audio", "subtitles", "quality", "speed", "chapters", "fit", "sharpen"]
+        const order = ["audio", "subtitles", "quality", "speed", "chapters", "fit", "turn", "sharpen"]
         const place = (s) => order.includes(s.key) ? order.indexOf(s.key) : order.length
         sections.sort((a, b) => place(a) - place(b))
         const tracks = sections.some(s => s.key === "audio" || s.key === "subtitles")
@@ -261,8 +260,9 @@ FocusScope {
         return watch.episodes.map((e, i) => {
             const p = progress[e.key] || {}
             const started = !p.completed && (p.percent || 0) > 0.02
-            return { title: e.title && !String(e.title).startsWith("Episode") ? e.title : qsTr("Episode %1").arg(e.number),
-                     sub: i === watch.index ? qsTr("Playing") : "", ep: "EP " + (e.number || ""), unitShort: "E" + (e.number || ""),
+            const n = watch.numberOf(e)
+            return { title: Router.episodeName(e) || qsTr("Episode %1").arg(n), filler: !!e.filler,
+                     sub: i === watch.index ? qsTr("Playing") : "", ep: n.startsWith("S") ? n : "EP " + n, unitShort: n.startsWith("S") ? n : "E" + n,
                      wide: e.image || "", poster: cover, watched: !!p.completed, progress: started ? p.percent : -1 }
         })
     }
@@ -368,7 +368,8 @@ FocusScope {
                     topPadding: corner.ready ? 0 : 4
                     // An own file's name says its season and number already.
                     readonly property bool numbered: /^S\d+ E\d+/.test(name)
-                    text: (corner.rest ? corner.rest + " · " : "") + (numbered ? name : "E" + (e.episode ?? e.number ?? "") + (name ? " · " + name : ""))
+                    readonly property string said: chrome.watch ? chrome.watch.numberOf(e) : ""
+                    text: (corner.rest ? corner.rest + " · " : "") + (numbered ? name : (said.startsWith("S") ? said : "E" + said) + (name ? " · " + name : ""))
                     color: "#d4d4d8"
                     font.family: Tv.sans
                     font.pixelSize: 22

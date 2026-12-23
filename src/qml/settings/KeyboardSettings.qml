@@ -5,7 +5,6 @@ import Scancore
 SettingsPane {
     id: pane
     title: qsTr("Keyboard")
-    subtitle: qsTr("Shortcuts for the app, readers and player")
     iconName: "keyboard"
 
     // The key profile the readers' rows show and change ("" = everyday).

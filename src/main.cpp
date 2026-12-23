@@ -6,6 +6,7 @@
 #endif
 #include "app/Profiler.h"
 #include "app/Customize.h"
+#include "app/DesktopNotices.h"
 #include "app/Downloads.h"
 #include "app/Extensions.h"
 #include "app/Images.h"
@@ -112,7 +113,10 @@ using namespace sc;
 namespace {
 
 void loadFonts() {
-    for (const auto *font : {":/fonts/DMSans.ttf", ":/fonts/DMSans-Italic.ttf", ":/fonts/SpaceGrotesk.ttf"})
+    // (Space Grotesk is a file for each weight: out of one file for all of them
+    // Windows drew whichever weight it had met first.)
+    for (const auto *font : {":/fonts/DMSans.ttf", ":/fonts/DMSans-Italic.ttf", ":/fonts/SpaceGrotesk-Regular.ttf",
+                             ":/fonts/SpaceGrotesk-SemiBold.ttf", ":/fonts/SpaceGrotesk-Bold.ttf"})
         QFontDatabase::addApplicationFont(QString::fromLatin1(font));
 #ifndef Q_OS_ANDROID
     App::bundledFont(QStringLiteral("Literata"));
@@ -729,6 +733,21 @@ int main(int argc, char *argv[]) {
             volatile int *nowhere = nullptr;
             *nowhere = 1;
         });
+    // Development hook, for a test profile: SCANCORE_SLOW_SITES="graphql.anilist.co=6000 api.ani.zip=down"
+    // has a site wait that many milliseconds before each answer, or never answer.
+    if (const auto sites = qEnvironmentVariable("SCANCORE_SLOW_SITES"); !sites.isEmpty() && !testId.isNull()) {
+        QHash<QString, int> waits;
+        for (const auto &site : sites.split(QLatin1Char(' '), Qt::SkipEmptyParts))
+            waits.insert(site.section(QLatin1Char('='), 0, 0), site.endsWith(QLatin1String("=down")) ? -1 : site.section(QLatin1Char('='), 1).toInt());
+        sc::Http::setTestHandler([waits](const sc::Request &request) -> std::optional<sc::Response> {
+            const int wait = waits.value(request.url.host());
+            for (int waited = 0; waited < wait && !sc::CancelScope::cancelled(); waited += 50)
+                QThread::msleep(50);
+            if (wait >= 0)
+                return std::nullopt;
+            throw sc::Error(QStringLiteral("%1 did not answer").arg(request.url.host()), 503);
+        });
+    }
     Application::setWindowIcon(QIcon(QStringLiteral(":/branding/scancore.svg")));
 #ifndef SCANCORE_PHONE
     QApplication::setQuitOnLastWindowClosed(false);
@@ -871,14 +890,23 @@ int main(int argc, char *argv[]) {
     QObject::connect(engine.rootObjects().first(), &QObject::destroyed, &app, &Application::quit);
 
 #ifndef SCANCORE_PHONE
-    QObject::connect(&instance, &SingleInstance::activated, appState, [appState](const QStringList &arguments) {
+    // A button on a notification is done where the window is, or is not.
+    const auto open = [appState](const QStringList &arguments) {
+        QStringList links = arguments;
+        links.removeIf([](const QString &link) { return Notifications::pressed(link); });
+        if (links.isEmpty() && !arguments.isEmpty())
+            return;
         emit appState->activateRequested();
-        for (const auto &argument : arguments)
-            emit appState->openRequested(argument);
-    });
+        for (const auto &link : std::as_const(links))
+            emit appState->openRequested(link);
+    };
+    QObject::connect(&instance, &SingleInstance::activated, appState, open);
+    desktopnotices::start([open](const QString &link) { open(link.isEmpty() ? QStringList() : QStringList(link)); });
+    platform::setNotifier(&desktopnotices::show);
     QTimer::singleShot(0, appState, [appState, openArguments] {
         for (const auto &argument : openArguments)
-            emit appState->openRequested(argument);
+            if (!Notifications::pressed(argument))
+                emit appState->openRequested(argument);
     });
 #elif defined(Q_OS_ANDROID)
     // SCANCORE keeps running once it leaves the screen
@@ -971,6 +999,7 @@ int main(int argc, char *argv[]) {
         CancelScope::cancelAll();
         Extensions::instance()->stopHost();
         workLeft = !Task::finishAll(3000);
+        workLeft |= !Database::finish(200);
         closeConnections();
         CookieJar::shared().save();
     });
@@ -982,7 +1011,7 @@ int main(int argc, char *argv[]) {
     sc::crashlog::setExitCode(code);
     // Work still running (a site that never answers) would meet the
     // database and Qt torn down under it: end here, everything is saved.
-    if (workLeft && !Task::waitAll(0)) {
+    if (workLeft && !(Task::waitAll(0) && Database::finish(0))) {
         qWarning("Quitting with work still running");
         std::fflush(nullptr);
         std::_Exit(code);

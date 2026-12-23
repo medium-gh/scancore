@@ -27,6 +27,7 @@ add_library(scancore_core STATIC
     core/UpdateRules.cpp
     core/ThemeLook.cpp
     core/Backups.cpp
+    core/SyncExport.cpp
     extensions/AnimeSource.cpp
     extensions/Apk.cpp
     extensions/ExtensionSource.cpp
@@ -41,6 +42,7 @@ add_library(scancore_core STATIC
     plugins/PluginSource.cpp
     plugins/Runtime.cpp
     sources/Manifest.cpp
+    sources/anime/EpisodeFacts.cpp
     sources/anime/Kitsu.cpp
     sources/anime/Playback.cpp
     sources/anime/Registry.cpp
@@ -165,7 +167,7 @@ else()
     list(REMOVE_ITEM SCANCORE_QML qml/components/NativeWebView.qml)
     set(SCANCORE_NATIVE_BROWSER_SOURCES)
 endif()
-set_source_files_properties(qml/theme/Theme.qml qml/theme/Motion.qml qml/glass/GlassScene.qml qml/retro/Retro.qml qml/Router.qml qml/ReadingTools.qml qml/Keymap.qml qml/PageLayout.qml qml/VideoPrefs.qml qml/PlayerLook.qml qml/Keyboard.qml qml/PlayerPage.qml qml/MusicQueue.qml qml/tv/Tv.qml
+set_source_files_properties(qml/theme/Theme.qml qml/theme/Motion.qml qml/glass/GlassScene.qml qml/retro/Retro.qml qml/Router.qml qml/ReadingTools.qml qml/Keymap.qml qml/PageLayout.qml qml/VideoPrefs.qml qml/PlayerLook.qml qml/Keyboard.qml qml/PlayerPage.qml qml/MusicQueue.qml qml/Social.qml qml/tv/Tv.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 if(NOT SCANCORE_QML_CACHE)
@@ -194,6 +196,7 @@ qt_add_qml_module(scancore
         app/Announcements.cpp app/Announcements.h
         app/SiteNotifications.cpp app/SiteNotifications.h
         app/Notifications.cpp app/Notifications.h
+        app/DesktopNotices.cpp app/DesktopNotices.h
         app/Music.cpp app/Music.h
         app/YtMusic.cpp app/YtMusic.h
         app/Playlists.cpp app/Playlists.h
@@ -219,7 +222,8 @@ qt_add_qml_module(scancore
         app/Cast.cpp app/Cast.h
         app/CastRoku.cpp app/CastRoku.h
         app/CrashLog.cpp app/CrashLog.h
-        app/CastProxy.cpp app/CastProxy.h
+        app/CastProxy.cpp app/CastProxy.h app/CastSound.h
+        app/SoundFocus.cpp app/SoundFocus.h
         app/Lock.cpp app/Lock.h
         app/MpvPlayer.cpp app/MpvPlayer.h
         app/Piper.cpp app/Piper.h
@@ -272,7 +276,9 @@ qt_add_resources(scancore assets
     FILES
         ${PROJECT_SOURCE_DIR}/resources/fonts/DMSans.ttf
         ${PROJECT_SOURCE_DIR}/resources/fonts/DMSans-Italic.ttf
-        ${PROJECT_SOURCE_DIR}/resources/fonts/SpaceGrotesk.ttf
+        ${PROJECT_SOURCE_DIR}/resources/fonts/SpaceGrotesk-Regular.ttf
+        ${PROJECT_SOURCE_DIR}/resources/fonts/SpaceGrotesk-SemiBold.ttf
+        ${PROJECT_SOURCE_DIR}/resources/fonts/SpaceGrotesk-Bold.ttf
         ${PROJECT_SOURCE_DIR}/resources/fonts/Literata.ttf
         ${PROJECT_SOURCE_DIR}/resources/fonts/Literata-Italic.ttf
         ${PROJECT_SOURCE_DIR}/resources/fonts/Selawik.ttf
@@ -285,6 +291,8 @@ qt_add_resources(scancore assets
         ${PROJECT_SOURCE_DIR}/resources/branding/shadow.png
         ${PROJECT_SOURCE_DIR}/resources/branding/music-covers.jpg
         ${PROJECT_SOURCE_DIR}/resources/shaders/cover.frag.qsb
+        ${PROJECT_SOURCE_DIR}/resources/shaders/ring.frag.qsb
+        ${PROJECT_SOURCE_DIR}/resources/shaders/sweep.frag.qsb
         ${PROJECT_SOURCE_DIR}/resources/shaders/title.frag.qsb
         ${PROJECT_SOURCE_DIR}/resources/shaders/panel.vert.qsb
         ${PROJECT_SOURCE_DIR}/resources/shaders/panel.frag.qsb

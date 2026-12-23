@@ -7,6 +7,8 @@ Slider {
     implicitWidth: 200
     implicitHeight: 26
     hoverEnabled: true
+    property color fill: Theme.accent
+    property color track: Theme.surface3
 
     background: Rectangle {
         x: control.leftPadding
@@ -14,13 +16,13 @@ Slider {
         width: control.availableWidth
         height: control.hovered || control.pressed ? 6 : 4
         radius: height / 2
-        color: Theme.surface3
+        color: control.track
         Behavior on height { NumberAnimation { duration: Motion.fast } }
         Rectangle {
             width: control.visualPosition * parent.width
             height: parent.height
             radius: height / 2
-            color: Theme.accent
+            color: control.fill
         }
     }
     handle: Rectangle {
@@ -29,7 +31,7 @@ Slider {
         width: control.pressed ? 18 : 16
         height: width
         radius: width / 2
-        color: Theme.dark ? "#ffffff" : Theme.surface
+        color: "#ffffff"
         border.width: 1
         border.color: Theme.borderStrong
         Behavior on width { NumberAnimation { duration: Motion.fast } }

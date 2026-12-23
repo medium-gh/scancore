@@ -60,10 +60,7 @@ Item {
     Timer { id: refreshLater; interval: 120; onTriggered: root.refresh() }
     onPaneChanged: refreshLater.restart()
 
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.glass ? Theme.alpha(Theme.base, 0.7) : Theme.alpha(Theme.base, 0.97)
-    }
+    BarGround { anchors.fill: parent }
 
     Flickable {
         id: strip

@@ -54,4 +54,7 @@ QString contentLanguage();
 // Follows Unicode's sentence rules, so 。！？ end sentences too.
 QList<QPair<int, int>> sentenceSpans(const QString &text);
 
+// A size as people write it: "3.4 MB", "28 MB", "1.2 GB", "512 bytes".
+QString sizeText(qint64 bytes);
+
 } // namespace sc

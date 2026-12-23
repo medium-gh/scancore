@@ -11,6 +11,7 @@ Column {
     property string media: "comic"
     property var series: ({})
     property var chapters: []
+    property bool headed: true
 
     readonly property var marks: { App.dependOn(Library.revision); return seriesId ? Library.pageMarks(seriesId) : [] }
 
@@ -46,6 +47,7 @@ Column {
     }
 
     Text {
+        visible: notes.headed
         text: qsTr("Your notes")
         color: Theme.text
         font.family: Theme.fontDisplay

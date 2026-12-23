@@ -2,7 +2,9 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Scancore
 
-// Comic search across every source, plus the latest chapters when idle.
+// Comics: what is being read, picks for the reader and the catalogue's lists;
+// and the search, through the catalogue, across every source or in the ones
+// picked. The word beside the title says where all of it comes from.
 Item {
     id: page
     property string query: ""
@@ -147,18 +149,18 @@ Item {
     // For the shell letting this tab go (Main.qml).
     readonly property bool inUse: editing || query.length > 0 || browsingSource || mode === "local"
     readonly property Flickable scroller: flick
-    PageArranger { id: topLayout; page: "comics-top"; column: column; editing: page.editing; defaults: ["search", "sources"] }
     PageArranger {
         id: idleLayout
         page: "comics"
         column: idle
         editing: page.editing
-        // Comick's shelves in the order readers look for them: what is hot
-        // now, what is still coming out, the best of all time, what is new,
-        // by kind, then what can be read to the end. A catalogue without
-        // some (AniList, MyAnimeList) shows the ones it has.
-        defaults: ["recent", "continue", "foryou", "trending", "ongoing", "newfollow", "popular", "top", "newest",
-                   "manhwa", "manga", "manhua", "season", "finished", "completed", "latest"]
+        // Those that are one thing seen several ways stand in one place: what
+        // is read most, the kinds, what changed. A catalogue without some of
+        // them (AniList, MyAnimeList) shows the ones it has.
+        defaults: ["recent", "continue", "foryou", "trending", "popular", "top", "newfollow", "manhwa", "manga", "manhua",
+                   "updated", "newest", "ongoing", "completed", "finished", "season", "genres", "latest"]
+        groups: [["trending", "popular", "top", "newfollow"], ["manhwa", "manga", "manhua"],
+                 ["updated", "newest", "ongoing", "completed", "finished", "season"]]
     }
     Component.onCompleted: {
         // Before 3.0 one site was picked with comicSource: now Selected.
@@ -191,9 +193,72 @@ Item {
         })
     }
 
+    property alias field: head.field
     function search(text) {
         field.text = text
         run(text)
+    }
+
+    // ------------------------------------------------ where it comes from
+    readonly property string placeName: mode === "catalogue" ? catalogName(catalogueKey) : mode === "local" ? qsTr("This device")
+        : mode === "global" ? qsTr("Every source") : picks.length === 1 ? pickedRows[0].label : qsTr("My sources")
+    function catalogName(key) { return key === "anilist" ? "AniList" : key === "mal" ? "MyAnimeList" : qsTr("Comick") }
+    function chooseCatalogue(key) {
+        if (catalogueKey !== key) App.setSetting("catalogComic", key)
+        choose("catalogue")
+    }
+    function places() {
+        const catalogue = (key) => ({ text: catalogName(key), icon: "library", checked: mode === "catalogue" && catalogueKey === key, run: () => chooseCatalogue(key) })
+        return [catalogue("comick"), catalogue("anilist")].concat(Trackers.malAvailable ? [catalogue("mal")] : []).concat([
+            null,
+            { text: qsTr("Every source"), icon: "globe", checked: mode === "global", run: () => choose("global") },
+            // Chosen again: which ones they are.
+            { text: qsTr("My sources"), icon: "list-checks", detail: picks.length ? String(picks.length) : "", checked: mode === "picked",
+              run: () => mode === "picked" ? pickSheet.start(pickable, picks) : choose("picked") },
+            { text: qsTr("This device"), icon: "folder-open", checked: mode === "local", run: () => choose("local") },
+            null,
+            { text: qsTr("Extensions"), icon: "puzzle", detail: updatesText(Extensions.updateCount), run: () => Router.openExtensions() }
+        ])
+    }
+    function updatesText(n) { return n > 1 ? qsTr("%1 updates").arg(n) : n === 1 ? qsTr("1 update") : "" }
+    function more() {
+        return [{ text: editing ? qsTr("Done editing") : qsTr("Edit page"), icon: "sliders-horizontal", run: () => { editing = !editing } }]
+            .concat(pins.rows((list) => head.openMore(list)))
+    }
+    SavedQueries {
+        id: pins
+        storeKey: "pinnedComicQueries"
+        query: page.field.text
+        filtered: page.filtering || page.siteFiltering
+        scopeKey: !page.source || page.siteFiltersTask?.loading ? "" :
+            JSON.stringify([page.mode, page.source, App.settings.catalogComic, page.siteFilterDefaults])
+        scopeLabel: page.mode === "catalogue" ? page.catalogLabel : page.mode === "picked"
+            ? page.pickedRows.map(r => r.label || r.key).join(", ") : page.mode
+        filters: ({ catalog: page.catalogFilters, site: page.siteFilterStates })
+        onChosen: item => {
+            if (page.comick) App.setSetting("comickFilters", item.filters.catalog)
+            page.siteFilterStates = item.filters.site
+            page.field.text = item.query
+            page.run(item.query, true)
+        }
+    }
+
+    // A genre picked on the page: a filter of the catalogue's search, till
+    // Back (or Clear) lets go of it.
+    property bool byGenre: false
+    readonly property var genres: [["action", qsTr("Action")], ["romance", qsTr("Romance")], ["fantasy", qsTr("Fantasy")], ["comedy", qsTr("Comedy")],
+        ["drama", qsTr("Drama")], ["martial-arts", qsTr("Martial arts")], ["mystery", qsTr("Mystery")], ["sports", qsTr("Sports")],
+        ["slice-of-life", qsTr("Slice of life")], ["horror", qsTr("Horror")], ["isekai", qsTr("Isekai")], ["psychological", qsTr("Psychological")]]
+    function openGenre(slug) {
+        byGenre = true
+        App.setSetting("comickFilters", { genres: { [slug]: 1 } })
+        run("")
+    }
+    function clearFilters() {
+        byGenre = false
+        if (!comick) { clearSiteFilters(); return }
+        App.setSetting("comickFilters", ({}))
+        run(field.text)
     }
 
     Component.onDestruction: {
@@ -302,7 +367,16 @@ Item {
         if (s && s.canBrowse) Router.openSource(key, page.query ? "search" : "", page.query)
     }
 
-    function searchBack() { return tabs.back() }
+    // Back leaves a result's tab, then what was searched for.
+    readonly property bool holdsBack: tabs.current > 0 || query.length > 0 || byGenre
+    function searchBack() {
+        if (tabs.back()) return true
+        if (!holdsBack) return false
+        field.text = ""
+        if (byGenre) clearFilters()
+        else if (query.length > 0) run("")
+        return true
+    }
     function openResultTab(result, select) { tabs.open(result, select) }
     SearchTabs {
         id: tabs
@@ -322,168 +396,76 @@ Item {
         Column {
             id: column
             width: parent.width
-            spacing: Math.round(Theme.sectionGap * 0.72)
+            topPadding: Theme.compact ? 8 : 20
 
-            PageHeader {
+            TabHead {
+                id: head
                 title: qsTr("Comics")
+                place: page.placeName
+                placesFor: page.places
+                placeDot: Extensions.updateCount > 0
                 note: page.browsingLocal && page.found && page.found.comics.length > 0 ? page.found.comics.length : ""
-                // Beside the title on phones too, with Extensions as an icon
-                // there: a row of their own under it took too much room.
-                keepBeside: true
-                IconButton {
-                    iconName: "layout-dashboard"
-                    tip: qsTr("Edit page")
-                    active: page.editing
-                    onClicked: page.editing = !page.editing
-                }
-                IconButton {
-                    visible: Theme.compact
-                    iconName: "puzzle"
-                    tip: qsTr("Extensions")
-                    onClicked: Router.openExtensions()
-                    // A dot when updates wait.
-                    Rectangle {
-                        visible: Extensions.updateCount > 0
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.margins: 4
-                        width: 8
-                        height: 8
-                        radius: 4
-                        color: Theme.accent
-                    }
-                }
-                ScButton {
-                    visible: !Theme.compact
-                    text: qsTr("Extensions")
-                    iconName: "puzzle"
-                    onClicked: Router.openExtensions()
-                    // A dot when updates wait.
-                    Rectangle {
-                        visible: Extensions.updateCount > 0
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.margins: 4
-                        width: 8
-                        height: 8
-                        radius: 4
-                        color: Theme.accent
-                    }
+                moreFor: page.more
+                searches: true
+                searchOpen: page.query.length > 0
+                recentKey: "recentComicSearches"
+                hint: page.mode === "catalogue" ? qsTr("Search %1").arg(page.catalogLabel)
+                    : page.mode === "local" ? qsTr("Search this device")
+                    : page.mode === "picked" ? qsTr("Search your selected sources") : qsTr("Search every source")
+                onSubmitted: (text) => page.run(text)
+                onCleared: if (page.query.length > 0) page.run("")
+                // Comick's filters: genres, tags and much more; with a site
+                // picked, that site's own (an extension's).
+                RoundButton {
+                    id: filterButton
+                    visible: page.comick || (page.sitePicked && page.siteFilterDefaults.length > 0)
+                    iconName: "sliders-horizontal"
+                    tip: qsTr("Search filters")
+                    count: page.comick ? page.filterCount : page.siteFilterCount
+                    onClicked: page.comick ? filterSheet.start(page.catalogFilters) : siteSheet.start(page.siteFilterDefaults, page.siteFilterStates)
                 }
             }
-
-            PageSection {
-                arranger: topLayout
-                key: "search"
-                label: qsTr("Search bar")
-                Column {
+            // What the filters do now, and a way out.
+            Item {
+                readonly property int count: page.comick ? page.filterCount : page.siteFilterCount
+                width: parent.width
+                height: visible ? 12 + chips.height : 0
+                visible: count > 0
+                Row {
+                    id: chips
                     x: Theme.gutter
-                    width: Math.min(parent.width - 2 * Theme.gutter, 760)
-                    spacing: 8
-                    Row {
-                        width: parent.width
-                        spacing: 8
-                        SearchField {
-                            id: field
-                            width: parent.width - (pins.visible ? pins.width + parent.spacing : 0) - (filterButton.visible ? filterButton.width + parent.spacing : 0)
-                            large: true
-                            placeholderText: page.mode === "catalogue" ? qsTr("Search %1").arg(page.catalogLabel)
-                                : page.mode === "local" ? qsTr("Search this device")
-                                : page.mode === "picked" ? qsTr("Search your selected sources") : qsTr("Search every source")
-                            onSubmitted: (text) => page.run(text)
-                            onTextChanged: if (text.length === 0 && page.query.length > 0) page.run("")
-                        }
-                        // Comick's filters: genres, tags and much more; with
-                        // a site picked, that site's own (an extension's).
-                        SavedQueries {
-                            id: pins
-                            anchors.verticalCenter: parent.verticalCenter
-                            storeKey: "pinnedComicQueries"
-                            query: field.text
-                            filtered: page.filtering || page.siteFiltering
-                            scopeKey: !page.source || page.siteFiltersTask?.loading ? "" :
-                                JSON.stringify([page.mode, page.source, App.settings.catalogComic, page.siteFilterDefaults])
-                            scopeLabel: page.mode === "catalogue" ? page.catalogLabel : page.mode === "picked"
-                                ? page.pickedRows.map(r => r.label || r.key).join(", ") : page.mode
-                            filters: ({ catalog: page.catalogFilters, site: page.siteFilterStates })
-                            onChosen: item => {
-                                if (page.comick) App.setSetting("comickFilters", item.filters.catalog)
-                                page.siteFilterStates = item.filters.site
-                                field.text = item.query
-                                page.run(item.query, true)
-                            }
-                        }
-                        IconButton {
-                            id: filterButton
-                            visible: page.comick || (page.sitePicked && page.siteFilterDefaults.length > 0)
-                            anchors.verticalCenter: field.verticalCenter
-                            diameter: Math.max(40, field.height)
-                            iconName: "funnel"
-                            tip: qsTr("Search filters")
-                            active: page.comick ? page.filtering : page.siteFiltering
-                            onClicked: page.comick ? filterSheet.start(page.catalogFilters) : siteSheet.start(page.siteFilterDefaults, page.siteFilterStates)
-                            Rectangle {
-                                visible: page.comick ? page.filtering : page.siteFiltering
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                anchors.margins: 2
-                                width: Math.max(18, countText.implicitWidth + 8)
-                                height: 18
-                                radius: 9
-                                color: Theme.accent
-                                Text {
-                                    id: countText
-                                    anchors.centerIn: parent
-                                    text: page.comick ? page.filterCount : page.siteFilterCount
-                                    color: Theme.accentInk
-                                    font.family: Theme.fontSans
-                                    font.pixelSize: 11
-                                    font.weight: Font.Bold
-                                }
-                            }
-                        }
+                    y: 12
+                    spacing: 6
+                    Chip {
+                        readonly property string only: page.byGenre ? (page.genres.find(g => page.catalogFilters.genres?.[g[0]] === 1) || ["", ""])[1] : ""
+                        text: only || (chips.parent.count === 1 ? qsTr("1 filter on") : qsTr("%1 filters on").arg(chips.parent.count))
+                        iconName: "sliders-horizontal"
+                        onClicked: filterButton.clicked()
                     }
-                    // What the filters do now, and a way out.
-                    Row {
-                        readonly property int count: page.comick ? page.filterCount : page.siteFilterCount
-                        visible: count > 0
-                        spacing: 6
-                        Chip {
-                            text: parent.count === 1 ? qsTr("1 filter on") : qsTr("%1 filters on").arg(parent.count)
-                            iconName: "funnel"
-                            onClicked: filterButton.clicked()
-                        }
-                        Chip {
-                            text: qsTr("Clear")
-                            iconName: "funnel-x"
-                            onClicked: {
-                                if (!page.comick) {
-                                    page.clearSiteFilters()
-                                    return
-                                }
-                                App.setSetting("comickFilters", ({}))
-                                page.run(field.text)
-                            }
-                        }
+                    Chip {
+                        text: qsTr("Clear")
+                        iconName: "x"
+                        onClicked: page.clearFilters()
                     }
                 }
             }
-
-            PageSection {
-                arranger: topLayout
-                key: "sources"
-                label: qsTr("Where to search")
+            // The sources picked, each a way to its own page.
+            Item {
+                width: parent.width
+                height: visible ? 12 + scope.height : 0
+                visible: page.mode === "picked"
                 SearchScope {
-                    catalogLabel: page.catalogueOn ? page.catalogLabel : ""
+                    id: scope
+                    y: 12
+                    choice: false
                     mode: page.mode
-                    offersLocal: true
                     picked: page.pickedRows
                     providers: page.providerMap
-                    onChose: (m) => page.choose(m)
                     onEditPicks: pickSheet.start(page.pickable, page.picks)
                     onOpenSource: (key) => page.openSource(key)
                 }
             }
+            Item { width: 1; height: page.searching ? 16 : Theme.compact ? 12 : 18 }
 
             // ---------------------------------------------------- results
             Column {
@@ -589,6 +571,8 @@ Item {
 
                 StateView {
                     width: parent.width
+                    within: page.found && page.found.comics.length > 0 ? null : flick
+                    end: 60 + (everySource.visible ? everySource.height + parent.spacing : 0)
                     task: page.browsingSource ? page.browseTask : page.searchTask
                     empty: (page.browsingSource ? page.browseTask && page.browseTask.ok : page.searchTask && page.searchTask.ok) && !!page.found && page.found.comics.length === 0
                     emptyTitle: page.browsingLocal ? qsTr("No comics on this device yet") : qsTr("No comics found")
@@ -608,6 +592,7 @@ Item {
                 }
                 // Not in the catalogue: the same words on every source, a tap away.
                 ScButton {
+                    id: everySource
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: page.catalogResults && page.query.length > 0
                     compact: true
@@ -622,7 +607,7 @@ Item {
                 id: idle
                 visible: !page.searching
                 width: parent.width
-                spacing: Theme.sectionGap
+                spacing: 0
 
                 PageSection {
                     arranger: idleLayout
@@ -640,11 +625,21 @@ Item {
                     key: "continue"
                     label: qsTr("Continue reading")
                     Shelf {
+                        id: going
                         title: qsTr("Continue reading")
                         items: page.history
-                        subtitleFor: (it) => Router.unitDetail(it)
-                        progressFor: (it) => it.completed ? 1 : (it.percent || 0)
+                        subtitleFor: (it) => special ? Router.handLine(it) : Router.unitDetail(it)
+                        progressFor: (it) => special ? Router.handShare(it) : it.completed ? 1 : (it.percent || 0)
                         onOpened: (it, cover) => Router.resume(it)
+                        form: "tiles"
+                        formWord: qsTr("Tiles")
+                        formBare: true
+                        formed: PickTiles {
+                            items: going.shownItems
+                            lineFor: going.subtitleFor
+                            shareFor: going.progressFor
+                            onOpened: (it, cover) => going.opened(it, cover)
+                        }
                     }
                 }
                 PageSection {
@@ -652,23 +647,27 @@ Item {
                     key: "foryou"
                     label: qsTr("For you")
                     shown: page.useCatalog && page.forYou.length > 0
-                    Shelf {
-                        title: qsTr("For you")
-                        items: page.forYou
-                        subtitleFor: (it) => it.because ? qsTr("Like %1").arg(it.because) : ""
+                    ForYouShelf {
+                        picks: page.forYou
                         onOpened: (it, cover) => readFrom.get().start(it)
                     }
                 }
 
                 // While the catalogue loads (or fails), one shelf shows that.
-                Shelf {
+                Item {
                     width: parent.width
-                    visible: page.useCatalog && !page.feeds.shelves.length
-                    title: qsTr("Trending this week")
-                    items: []
-                    loading: page.feedsTask ? page.feedsTask.loading : false
-                    error: !loading && page.feedsTask ? page.feedsTask.error || qsTr("No titles returned by %1.").arg(page.catalogLabel) : ""
-                    onRetry: page.retryFeeds++
+                    height: visible ? Theme.sectionGap + waiting.height : 0
+                    visible: page.useCatalog && !page.feeds.shelves.length && !page.editing
+                    Shelf {
+                        id: waiting
+                        y: Theme.sectionGap
+                        title: Router.shelfWord("trending")
+                        look: PageLayout.look("comics", "trending")
+                        items: []
+                        loading: page.feedsTask ? page.feedsTask.loading : false
+                        error: !loading && page.feedsTask ? page.feedsTask.error || qsTr("No titles returned by %1.").arg(page.catalogLabel) : ""
+                        onRetry: page.retryFeeds++
+                    }
                 }
                 Repeater {
                     model: page.feeds.shelves
@@ -679,16 +678,48 @@ Item {
                         arranger: idleLayout
                         key: modelData.key
                         label: Router.shelfTitle(modelData.key)
+                        word: Router.shelfWord(modelData.key)
                         Shelf {
                             width: parent.width
                             title: Router.shelfTitle(feed.modelData.key)
                             items: feed.modelData.items
-                            subtitleFor: (it) => [it.type, it.lastChapter ? qsTr("Ch. ") + it.lastChapter : ""].filter(s => s).join(" · ")
+                            subtitleFor: (it) => chart ? Router.factsLine(it) : feed.modelData.key === "updated" ? Router.updatedLine(it)
+                                : [it.type, it.lastChapter ? qsTr("Ch. ") + it.lastChapter : ""].filter(s => s).join(" · ")
                             onOpened: (it, cover) => readFrom.get().start(it)
                             // The whole list, page after page.
                             actionText: feed.modelData.more ? qsTr("See all") : ""
-                            moreTile: feed.modelData.more === true
+                            moreTile: feed.modelData.more === true && !run
                             onAction: Router.openCatalogList("comic", feed.modelData.key, feed.modelData.periods)
+                        }
+                    }
+                }
+
+                PageSection {
+                    arranger: idleLayout
+                    key: "genres"
+                    label: qsTr("Genres")
+                    shown: page.useCatalog
+                    Column {
+                        width: parent.width
+                        spacing: 4
+                        ShelfHead {
+                            title: qsTr("Genres")
+                            more: qsTr("Search filters")
+                            onAction: filterSheet.start(page.catalogFilters)
+                        }
+                        Flow {
+                            x: Theme.gutter
+                            width: parent.width - 2 * Theme.gutter
+                            spacing: 8
+                            Repeater {
+                                model: page.genres
+                                Chip {
+                                    required property var modelData
+                                    roomy: true
+                                    text: modelData[1]
+                                    onClicked: page.openGenre(modelData[0])
+                                }
+                            }
                         }
                     }
                 }
@@ -703,6 +734,7 @@ Item {
                         active: page.sourceMode && !page.searching
                     }
                 }
+                EditPill { visible: Theme.compact && !page.editing; onClicked: page.editing = true }
             }
         }
     }
@@ -710,7 +742,7 @@ Item {
     BackToTop { flick: flick; visible: flick.visible && shown }
     EditPageBar {
         editing: page.editing
-        arrangers: [topLayout, idleLayout]
+        arrangers: [idleLayout]
         onDone: page.editing = false
     }
 }

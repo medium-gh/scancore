@@ -9,6 +9,8 @@
 #include <QStringList>
 #include <QUrl>
 
+#include <utility>
+
 namespace sc {
 
 QObject *CookieJar::owner() {
@@ -64,10 +66,14 @@ bool CookieJar::isProtected(const QUrl &url) {
     const auto host = url.host().toLower();
     if (host.isEmpty())
         return false;
-    std::lock_guard lock(g_protectedMutex);
+    std::unique_lock lock(g_protectedMutex);
     if (!g_protectedRead) {
-        g_protected = readProtected();
-        g_protectedRead = true;
+        // (Not under the lock: every connection asks here.)
+        lock.unlock();
+        const auto hosts = readProtected();
+        lock.lock();
+        if (!std::exchange(g_protectedRead, true))
+            g_protected = hosts;
     }
     for (const auto &own : std::as_const(g_protected))
         if (host == own || host.endsWith(QLatin1Char('.') + own))

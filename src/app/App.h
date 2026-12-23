@@ -132,6 +132,9 @@ public:
     Q_INVOKABLE QString icon(const QString &name, const QString &color) const;
     Q_INVOKABLE bool openBrowser(const QString &url) const;
     Q_INVOKABLE void openUrl(const QString &url) const;
+    // Hands an account's key (otpauth://) to an authenticator app; false
+    // when there is none.
+    Q_INVOKABLE bool openAuthenticator(const QString &uri) const;
     // Before an embedded browser view loads anything (see WebBridge.h).
     Q_INVOKABLE void prepareWeb() const;
     // Android: send the app to the background, as Back on the first screen
@@ -172,7 +175,8 @@ public:
     Q_INVOKABLE void prepareWebPlayer() const;
     // Back: the player's own menu closes first (true if one was open).
     Q_INVOKABLE bool closeWebPlayerMenu() const;
-    Q_INVOKABLE void setOrientation(const QString &mode) const;
+    // False when nothing turns this screen (a computer; iOS before 16).
+    Q_INVOKABLE bool setOrientation(const QString &mode) const;
     // The player's swipes on phones (see platform::brightness).
     Q_INVOKABLE double screenBrightness() const;
     Q_INVOKABLE void setScreenBrightness(double level) const;
@@ -193,6 +197,10 @@ public:
     // With SCANCORE_PROFILE: frame times from start to stop (Profiler).
     Q_INVOKABLE void startFrameTimes() const;
     Q_INVOKABLE QVariantMap stopFrameTimes() const;
+    // While a list is being picked from: everything up to the one clicked.
+    Q_INVOKABLE bool shiftHeld() const;
+    // The system knows of no way out (false where it does not say).
+    Q_INVOKABLE bool offline() const;
     Q_INVOKABLE void openFolder(const QString &path) const;
     // A file dialog's address as a path to show or store.
     Q_INVOKABLE QString localPath(const QUrl &url) const { return url.isLocalFile() ? url.toLocalFile() : url.toString(QUrl::FullyEncoded); }

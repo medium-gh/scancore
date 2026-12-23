@@ -59,6 +59,9 @@ public:
     // the pages before], after: [urls of the pages after]}.
     Q_INVOKABLE sc::Task *page(const QString &url, const QString &referer, const QString &from);
     Q_INVOKABLE sc::Task *page(const QString &url, const QString &referer, const QString &from, const QVariantMap &hint);
+    // The text on the page at `url`, as it is written there: {width, height,
+    // blocks: [{x, y, w, h (0 to 1 of the page), text, vertical}]}.
+    Q_INVOKABLE sc::Task *read(const QString &url, const QString &referer, const QString &from);
     // Texts translated, in order: [string].
     // `hint`: {work, chapter, scope}.
     Q_INVOKABLE sc::Task *texts(const QStringList &texts, const QString &from);

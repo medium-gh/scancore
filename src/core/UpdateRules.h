@@ -26,8 +26,13 @@ struct Entry {
     int knownUnits = 0;
     int readUnits = 0;
     bool started = false;
+    // The user's own lists it is on besides.
+    QStringList lists;
 };
 
+// On a list that is checked: any of its lists, but a series set aside
+// (planned, on hold, completed, dropped) follows that one alone.
+bool listed(const Entry &entry, const Rules &rules);
 bool shouldCheck(const Entry &entry, const Rules &rules);
 
 // A site's publication status saying the series is over ("Completed",

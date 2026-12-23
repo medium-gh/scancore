@@ -15,10 +15,12 @@ StackView {
     }
     onBusyChanged: if (!busy) settle()
     onCurrentItemChanged: {
+        // (One that was still coming is covered, or gone: not this one's.)
+        if (depth !== 1) { waiting = false; come.stop() }
         if (!busy) settle()
-        // The first page comes with no transition. A TV's fades in over the
-        // page it was opened from.
-        if (App.tv && depth === 1 && !busy && currentItem) {
+        // StackView gives the first page no transition: it fades in over the
+        // page it was opened from by itself.
+        if (depth === 1 && !busy && currentItem && !Motion.reduced) {
             come.stop()
             currentItem.opacity = 0.01
             waited = 0
@@ -30,17 +32,23 @@ StackView {
     property bool waiting: false
     property int waited: 0
     readonly property bool arriving: waiting || come.running
+    // Nothing on the screen, or gone before it was up.
+    onDepthChanged: if (depth === 0) { waiting = false; come.stop() }
     FrameAnimation {
         running: stack.waiting
         onTriggered: {
-            if (++stack.waited < 3 || (elapsedTime < 0.6 && stack.currentItem?.unready === true)) return
+            if (++stack.waited < (App.tv ? 3 : 2) || (elapsedTime < 0.6 && stack.currentItem?.unready === true)) return
             stack.waiting = false
             if (stack.currentItem) come.restart()
         }
     }
     // As one picture: faded each on its own, the parts under others showed.
     Binding { target: stack.currentItem; property: "layer.enabled"; value: true; when: come.running; restoreMode: Binding.RestoreValue }
-    NumberAnimation { id: come; target: stack.currentItem; property: "opacity"; from: 0; to: 1; duration: Motion.slow; easing.type: Easing.OutCubic }
+    ParallelAnimation {
+        id: come
+        NumberAnimation { target: stack.currentItem; property: "opacity"; from: 0; to: 1; duration: App.tv ? Motion.slow : Motion.normal; easing.type: Easing.OutCubic }
+        NumberAnimation { target: stack.currentItem; property: "scale"; from: App.tv ? 1 : 1.025; to: 1; duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
+    }
 
     // NumberAnimations, not Animators: the first reader pushed onto the
     // empty stack gets the starting opacity without the animation

@@ -56,6 +56,12 @@ bool looksLikeHls(const QUrl &url, bool demuxerHint = false);
 // is already running. Newer Roku OS needs launch.
 QUrl playOnRokuUrl(const QHostAddress &host, int port, const QString &mediaUrl, const QString &title, const QString &format,
                    bool launch = true, const QString &appId = kPlayOnRokuId, const QString &subsUrl = {});
+// A song, in the same two channels.
+struct Song {
+    QString url, title, artist, cover;
+    QString type; // its MIME type
+};
+QUrl songOnRokuUrl(const QHostAddress &host, int port, const Song &song, bool launch, const QString &appId);
 QUrl ecpUrl(const QHostAddress &host, int port, const QString &pathAndQuery);
 // The IPv4 this device would use to reach `device`: a connected UDP socket,
 // then a Wi-Fi/LAN interface. Never loopback, cellular (rmnet) or VPN.

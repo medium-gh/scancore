@@ -14,7 +14,7 @@ Item {
     readonly property bool byStudio: studio !== "" || studioId > 0
     property string q: initialFilters.q || ""
     property var genres: initialFilters.genres || []
-    property string format: ""
+    property string format: initialFilters.format || ""
     property string status: ""
     property string sort: byStudio ? "POPULARITY_DESC" : ""
     property int yearFrom: 0
@@ -158,7 +158,6 @@ Item {
 
             PageHeader {
                 title: page.byStudio ? page.studio : page.list && !page.q.trim() && page.initialFilters.title ? page.initialFilters.title : qsTr("Browse shows")
-                subtitle: page.byStudio ? qsTr("Shows by this studio") : ""
                 showBack: true
             }
 
@@ -292,6 +291,8 @@ Item {
             // No anime source to search yet: where to get one.
             StateView {
                 width: parent.width
+                within: flick
+                end: 60
                 empty: page.useSources && page.sources.length === 0
                 emptyTitle: qsTr("No show sources yet")
                 actionText: qsTr("Extensions")
@@ -301,7 +302,8 @@ Item {
             StateView {
                 visible: page.useSources && !!page.sourceTask && !page.sourceTask.loading && !page.sourceTask.ok
                 width: parent.width
-                height: visible ? 300 : 0
+                within: flick
+                end: 60
                 task: page.useSources ? page.sourceTask : null
                 onRetry: page.run(true)
             }
@@ -323,7 +325,8 @@ Item {
 
             StateView {
                 width: parent.width
-                height: visible ? (page.results.length ? 90 : 300) : 0
+                within: page.results.length ? null : flick
+                end: 60
                 task: page.useSources ? null : page.task
                 compact: page.results.length > 0
                 empty: page.task && page.task.ok && page.results.length === 0

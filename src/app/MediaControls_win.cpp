@@ -36,6 +36,7 @@ using winrt::Windows::Storage::Streams::RandomAccessStreamReference;
 struct Smtc {
     SystemMediaTransportControls controls{nullptr};
     winrt::event_token buttons, seek;
+    QStringList shown; // the song's title, artist, album and cover
 };
 
 winrt::hstring text(const QString &s) { return winrt::hstring(s.toStdWString()); }
@@ -109,6 +110,7 @@ void showSystemControls(void *&state, const NowPlaying &now, bool trackChanged, 
     try {
         auto controls = smtc->controls;
         if (!now.active) {
+            smtc->shown.clear();
             controls.PlaybackStatus(MediaPlaybackStatus::Closed);
             controls.DisplayUpdater().ClearAll();
             controls.DisplayUpdater().Update();
@@ -117,7 +119,10 @@ void showSystemControls(void *&state, const NowPlaying &now, bool trackChanged, 
         }
         controls.IsEnabled(true);
         controls.PlaybackStatus(now.playing ? MediaPlaybackStatus::Playing : MediaPlaybackStatus::Paused);
-        if (trackChanged) {
+        // Its length comes a moment after it starts: that alone does not draw
+        // the song and its cover again.
+        if (const QStringList song{now.title, now.artist, now.album, now.cover}; song != smtc->shown) {
+            smtc->shown = song;
             auto display = controls.DisplayUpdater();
             display.ClearAll();
             display.Type(MediaPlaybackType::Music);

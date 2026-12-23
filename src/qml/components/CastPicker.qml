@@ -4,8 +4,7 @@ import Scancore
 
 // The TVs, Chromecasts and Rokus on this network, to cast an episode to.
 // Looks for them while open; picking one emits picked(device). Discovery
-// can be blocked on some Wi-Fi, so a Roku can also be added
-// by IP address.
+// can be blocked on some Wi-Fi, so one can also be added by its address.
 Dialog {
     id: dialog
     enter: Motion.popIn
@@ -104,7 +103,7 @@ Dialog {
             }
             Text {
                 width: parent.width
-                text: qsTr("Roku IP address")
+                text: qsTr("IP address")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textXs

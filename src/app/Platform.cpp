@@ -59,6 +59,7 @@ namespace {
 std::function<void(const QString &)> g_siteCheckDone;
 std::function<void()> g_webPlayerPrepared;
 std::function<void(bool)> g_volumeKey;
+std::function<void(int)> g_soundTaken;
 
 #ifdef Q_OS_ANDROID
 constexpr auto kBrowserCheckClass = "com/mediumdev/scancore/BrowserCheck";
@@ -70,6 +71,7 @@ constexpr auto kVolumeKeysClass = "com/mediumdev/scancore/VolumeKeys";
 constexpr auto kImagesClass = "com/mediumdev/scancore/Images";
 constexpr auto kExternalPlayerClass = "com/mediumdev/scancore/ExternalPlayer";
 constexpr auto kMulticastClass = "com/mediumdev/scancore/Multicast";
+constexpr auto kSoundClass = "com/mediumdev/scancore/Sound";
 constexpr auto kShareClass = "com/mediumdev/scancore/Share";
 constexpr auto kLibraryCheckClass = "com/mediumdev/scancore/LibraryCheckJob";
 
@@ -115,6 +117,16 @@ jboolean jniLibraryCheck(JNIEnv *, jclass) {
         },
         Qt::QueuedConnection);
     return true;
+}
+
+void jniSoundTaken(JNIEnv *, jclass, jint what) {
+    QMetaObject::invokeMethod(
+        QCoreApplication::instance(),
+        [what] {
+            if (g_soundTaken)
+                g_soundTaken(what);
+        },
+        Qt::QueuedConnection);
 }
 
 void jniVolumeKey(JNIEnv *, jclass, jboolean down) {
@@ -566,6 +578,25 @@ void holdMulticast(bool on) {
 #endif
 }
 
+void wantSound(bool on) {
+#ifdef Q_OS_ANDROID
+    static const bool registered = [] {
+        const JNINativeMethod methods[] = {
+            {"nativeTaken", "(I)V", reinterpret_cast<void *>(jniSoundTaken)},
+        };
+        QJniEnvironment env;
+        return env.registerNativeMethods(kSoundClass, methods, 1);
+    }();
+    if (registered)
+        QJniObject::callStaticMethod<void>(kSoundClass, "want", "(Landroid/content/Context;Z)V",
+                                           QNativeInterface::QAndroidApplication::context().object(), jboolean(on));
+#else
+    Q_UNUSED(on)
+#endif
+}
+
+void setSoundTaken(std::function<void(int)> taken) { g_soundTaken = std::move(taken); }
+
 bool androidPackageInstalled(const QString &packageName) {
 #ifdef Q_OS_ANDROID
     return QJniObject::callStaticMethod<jboolean>(
@@ -612,6 +643,8 @@ bool openExternalPlayer(const QString &url, const QString &title, const QStringL
 #endif
 }
 
+static std::function<bool(const Notice &)> g_notifier;
+
 bool notify(const Notice &notice) {
 #ifdef Q_OS_ANDROID
     QJsonArray buttons;
@@ -625,10 +658,11 @@ bool notify(const Notice &notice) {
                                        QJniObject::fromString(QString::fromUtf8(QJsonDocument(all).toJson(QJsonDocument::Compact))).object<jstring>());
     return true;
 #else
-    Q_UNUSED(notice)
-    return false;
+    return g_notifier && g_notifier(notice);
 #endif
 }
+
+void setNotifier(std::function<bool(const Notice &)> shown) { g_notifier = std::move(shown); }
 
 void setNoticeTapped(std::function<void()> tapped) {
 #ifdef Q_OS_ANDROID
@@ -687,13 +721,35 @@ bool closeWebPlayerMenu() {
 #endif
 }
 
-void setOrientation(const QString &mode) {
-#ifdef Q_OS_ANDROID
+bool setOrientation(const QString &mode) {
+#if defined(Q_OS_ANDROID)
     QJniObject::callStaticMethod<void>(kScreenClass, "orient", "(Landroid/app/Activity;Ljava/lang/String;)V",
                                        QNativeInterface::QAndroidApplication::context().object(),
                                        QJniObject::fromString(mode).object<jstring>());
+    return true;
+#elif defined(Q_OS_IOS)
+    // iOS 16 and later turn the window's scene when asked.
+    const auto call = reinterpret_cast<id (*)(id, SEL)>(objc_msgSend);
+    const auto type = reinterpret_cast<id>(objc_getClass("UIWindowSceneGeometryPreferencesIOS"));
+    const auto application = reinterpret_cast<id>(objc_getClass("UIApplication"));
+    if (!type || !application)
+        return false;
+    const auto scenes = call(call(application, sel_registerName("sharedApplication")), sel_registerName("connectedScenes"));
+    const auto scene = scenes ? call(scenes, sel_registerName("anyObject")) : nullptr;
+    if (!scene)
+        return false;
+    // UIInterfaceOrientationMask: on its side either way, upright, or any
+    // but upside down.
+    const unsigned long mask = mode == QLatin1String("landscape") ? 24 : mode == QLatin1String("portrait") ? 2 : 26;
+    const auto wish = reinterpret_cast<id (*)(id, SEL, unsigned long)>(objc_msgSend)(
+        call(type, sel_registerName("alloc")), sel_registerName("initWithInterfaceOrientations:"), mask);
+    reinterpret_cast<void (*)(id, SEL, id, id)>(objc_msgSend)(scene, sel_registerName("requestGeometryUpdateWithPreferences:errorHandler:"), wish,
+                                                              nullptr);
+    call(wish, sel_registerName("release"));
+    return true;
 #else
     Q_UNUSED(mode)
+    return false;
 #endif
 }
 

@@ -457,18 +457,29 @@ Rectangle {
         }
         const shown = pageView.shown
         if (shown.length > 1) {
-            const q = secondImage.mapFromItem(item, x, y)
-            if (q.x >= 0 && q.x <= secondImage.width) return pageRef(index, shown[1], secondImage)
+            const second = pageView.secondImage, q = second.mapFromItem(item, x, y)
+            if (q.x >= 0 && q.x <= second.width) return pageRef(index, shown[1], second)
         }
-        return pageRef(index, shown[0], pageImage)
+        return pageRef(index, shown[0], pageView.pageImage)
     }
-    function pageInView() { return mode === "paged" ? pageRef(index, pageView.shown[0]) : pageRef(index, currentPanel) }
+    function pageInView() {
+        if (mode === "paged") return pageRef(index, pageView.shown[0], pageView.pageImage)
+        return pageUnder(strip, strip.width / 2, strip.height * 0.35) || pageRef(index, currentPanel)
+    }
+    // Its picture is here to work on, with a pointer or a finger (so not from
+    // a TV's remote).
+    function pageReady(page) { return !!page.item && page.item.status === PanelImage.Ready && !page.item.hidden && !App.tv }
     function pageMenu(anchor, x, y, page) {
         if (!page) return
         magnifying = false
         const list = [{ text: qsTr("Copy image"), icon: "copy", run: () => pageDo("copy", page) },
                       { text: qsTr("Save image…"), icon: "download", run: () => pageDo("save", page) }]
         if (App.platform === "android") list.push({ text: qsTr("Share…"), icon: "share-2", run: () => pageDo("share", page) })
+        if (pageReady(page)) {
+            // The text pressed is picked at once.
+            const at = anchor === strip || anchor === pageView ? page.item.mapFromItem(anchor, x, y) : null
+            list.push({ text: qsTr("Text on this page"), icon: "type", run: () => reader.showText(page, at) })
+        }
         const unit = chapters[page.chapter] || {}
         if (series.id && unit.key) {
             const marked = Library.hasPageMark(series.id, unit.key, page.number - 1)
@@ -477,11 +488,56 @@ Rectangle {
             list.push({ text: qsTr("Use as cover"), icon: "image", run: () => pageDo("cover", page) })
         }
         // An ad or a group's banner: gone from every chapter (PageFilter).
-        if (page.item && page.item.status === PanelImage.Ready && !page.item.hidden) {
+        if (pageReady(page)) {
             list.push({ text: qsTr("Hide this picture everywhere"), icon: "eye-off", run: () => reader.hidePage(page) })
             list.push({ text: qsTr("Erase part of it…"), icon: "eraser", run: () => eraser.open(page) })
         }
         pageActions.openAt(anchor, x, y, list)
+    }
+    function showText(page, at) {
+        magnifying = false
+        autoScrolling = false
+        controlsShown = false
+        pageText.context = translateContext((stripChapters[page.chapter] || { panels: panels }).panels, page.number - 1, page.chapter)
+        pageText.open(at ? { item: page.item, x: at.x, y: at.y } : null)
+    }
+    // The pages on screen, and whether one of them is still loading.
+    function pagesSeen() {
+        const pages = []
+        let waiting = false
+        const add = (ref) => {
+            if (!ref || !ref.item || ref.item.hidden) return
+            if (ref.item.status === PanelImage.Ready) pages.push(ref)
+            else if (ref.item.status === PanelImage.Loading) waiting = true
+        }
+        if (mode === "paged") {
+            pageView.shown.forEach((p, k) => add(pageRef(index, p, k ? pageView.secondImage : pageView.pageImage)))
+        } else {
+            for (let i = 0; i < stripModel.count; i++) {
+                const row = strip.itemAtIndex(i)
+                if (row && !row.line && row.onScreen()) add(pageRef(row.chapter, row.panel, row.pageImage))
+            }
+        }
+        return { pages: pages, waiting: waiting }
+    }
+    readonly property bool readingText: pageText.opened
+    // Pages turned sideways, and a page looked at up close, have the left
+    // edge to themselves while nothing else is up (iPhone's back swipe).
+    readonly property bool keepsEdge: !controlsShown && !readingText && (mode === "paged" || stripZoomed)
+    // Back: what is open over the page first.
+    function handleBack() {
+        if (pageText.opened) pageText.close()
+        else if (eraser.page) eraser.close()
+        else return false
+        return true
+    }
+    PageText {
+        id: pageText
+        from: reader.translateFrom
+        insetTop: reader.insetTop
+        insetBottom: reader.insetBottom
+        here: reader.pagesSeen
+        onClosed: reader.forceActiveFocus()
     }
     // A page bookmark: the series page's Notes lists them and opens the
     // chapter at that page.
@@ -563,7 +619,7 @@ Rectangle {
             page = ref
             area = ref.item.mapToItem(eraser, 0, 0, ref.item.width, ref.item.height)
         }
-        function close() { page = null; boxes = []; draft = null }
+        function close() { page = null; boxes = []; draft = null; reader.forceActiveFocus() }
         function clampPoint(x, y) {
             const top = Math.max(area.y, 0), bottom = Math.min(area.y + area.height, height)
             return Qt.point(Math.max(area.x, Math.min(area.x + area.width, x)), Math.max(top, Math.min(bottom, y)))
@@ -739,6 +795,8 @@ Rectangle {
         strip.contentY = strip.originY
         pageView.resetZoom()
         pageView.page = 0
+        // (Its first page is not a place read to.)
+        saveRest.stop()
         showControls()
         Presence.show("comic", series.title || "", chapters[i].title || "")
     }
@@ -813,10 +871,22 @@ Rectangle {
 
     property real lastSaved: 0
     property string aheadChecked: ""
+    ReadingPace { id: pace }
+    // Where a scroll came to rest (saved on the way at most every 1.5 s).
+    Timer { id: saveRest; interval: 1600; onTriggered: if (!reader.judging) reader.saveProgress(false) }
+    onStripPartialChanged: saveRest.restart()
+    // Left for another app: the system may close this one without a word.
+    Connections {
+        target: Qt.application
+        function onStateChanged() { if (Qt.application.state !== Qt.ApplicationActive) reader.saveProgress(true) }
+    }
     function saveProgress(force) {
         if (!series.id || !unit.key || panels.length === 0) return
+        // (On its way back to its place, it is not where reading stopped.)
+        if (restoring) { if (!force) saveRest.restart(); return }
         const now = Date.now()
-        if (!force && now - lastSaved < 1500) return
+        if (!force && now - lastSaved < 1500) { saveRest.restart(); return }
+        saveRest.stop()
         lastSaved = now
         // Read only once its end was reached (markFinished): a chapter of a
         // few tall images is otherwise "read" on its last image's first
@@ -827,7 +897,10 @@ Rectangle {
             aheadChecked = unit.key
             ReadingTools.ahead(series, chapters, index)
         }
-        const at = strip ? { type: reader.mode, panel: currentPanel, offset: stripPartial } : { type: reader.mode, panel: currentPanel }
+        pace.moved(unit.key, percent)
+        const at = { type: reader.mode, panel: currentPanel, panels: panels.length }
+        if (strip) at.offset = stripPartial
+        if (pace.whole > 0) at.pace = pace.whole
         if (force || finished) Library.recordProgress(series, unit, at, percent, finished)
         else Library.keepPlace(series, unit, at, percent)
     }
@@ -986,7 +1059,7 @@ Rectangle {
     // while the reader has focus (not in its chapter list, say).
     Keys.onPressed: (event) => {
         if (Router.shell && Router.shell.readerKey(event, reader, () => reader.showControls())) event.accepted = true
-        else if (event.key === Qt.Key_Escape) exit()
+        else if (event.key === Qt.Key_Escape) { if (!handleBack()) exit() }
         else if (Keymap.matches("reader.down", event, keyProfile)) scrollBy(height * 0.18)
         else if (Keymap.matches("reader.up", event, keyProfile)) scrollBy(-height * 0.18)
         else if (Keymap.matches("reader.pageDown", event, keyProfile)) scrollBy(height * 0.85)
@@ -1074,6 +1147,9 @@ Rectangle {
             property size crop: Qt.size(1, 1)
             property real radius: width / 2
             property real zoom: 1
+            property vector4d square: Qt.vector4d(0, 0, 0, 0)
+            property real eye: 0.5
+            property real melt: 0
             fragmentShader: "qrc:/shaders/cover.frag.qsb"
         }
     }
@@ -1126,6 +1202,7 @@ Rectangle {
             reader.resumeRow = -1
         }
         onContentYChanged: {
+            pageText.moved()
             const i = indexAt(width / 2, contentY + height * 0.35)
             const row = i >= 0 ? stripModel.get(i) : null
             if (row && row.panel >= 0) {
@@ -1158,6 +1235,7 @@ Rectangle {
         // touches before anything behind it.
         TapHandler {
             onSingleTapped: (point) => {
+                if (pageText.opened) { pageText.tap(point.scenePosition.x, point.scenePosition.y); return }
                 let run = null
                 if (reader.stripTaps) {
                     const p = reader.mapFromItem(null, point.scenePosition.x, point.scenePosition.y)
@@ -1180,6 +1258,7 @@ Rectangle {
                 }
             }
             onLongPressed: {
+                if (pageText.opened) { pageText.tap(point.scenePosition.x, point.scenePosition.y); return }
                 const p = reader.plainPoint(strip, point.scenePosition.x, point.scenePosition.y)
                 if (reader.longPressZoom && !reader.stripZoomed) reader.startMagnifier(strip, p.x, p.y)
                 else reader.pageMenu(strip, p.x, p.y, reader.pageUnder(strip, p.x, p.y))
@@ -1340,6 +1419,7 @@ Rectangle {
             }
             TranslationLayer {
                 anchors.fill: image
+                visible: translating && !pageText.opened
                 translating: reader.translating
                 url: panelItem.line ? "" : panelItem.modelData.url || ""
                 referer: panelItem.source ? panelItem.source.referer : reader.referer
@@ -1442,6 +1522,8 @@ Rectangle {
 
     // ------------------------------------------------------------ paged
 
+    // The page in view, the next one ready beside it and the one before: a
+    // turn slides them along, with the finger or by itself.
     Item {
         id: pageView
         transform: Scale {
@@ -1452,6 +1534,9 @@ Rectangle {
             Behavior on xScale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
         }
         anchors.fill: parent
+        // (Beside another reader, or a cutout, the pages next to this one
+        // would show there.)
+        clip: reader.width < (reader.Window.window?.width ?? 0) - 1
         visible: reader.mode === "paged"
         // The first page of the pages shown.
         property int page: 0
@@ -1472,10 +1557,14 @@ Rectangle {
             const next = Object.assign({}, widePages)
             next[i] = wide
             widePages = next
+            readyAhead.restart()
         }
         Connections {
             target: reader
-            function onPanelsChanged() { pageView.widePages = {} }
+            function onPanelsChanged() {
+                pageView.widePages = {}
+                pageView.startOver()
+            }
         }
         function isWide(i) {
             if (widePages[i] !== undefined) return widePages[i]
@@ -1506,12 +1595,177 @@ Rectangle {
         readonly property int view: viewOf(page)
         readonly property var shown: views[view] || [page]
         // A wide page split in two: which half is showing (0 the first in
-        // reading order), and which side of the image that is.
+        // reading order).
         property int part: 0
-        readonly property bool split: reader.splitWide && !twoUp && shown.length === 1 && isWide(shown[0])
-        readonly property string half: split ? ((part === 0) !== rtl ? "left" : "right") : ""
+        function splits(v) { return reader.splitWide && !twoUp && !!views[v] && views[v].length === 1 && isWide(views[v][0]) }
+        readonly property bool split: splits(view)
         // Turning to one or two pages keeps the same first page in view.
         onTwoUpChanged: page = views[viewOf(page)][0]
+
+        // ---- the three leaves, and where they are
+        ComicLeaf { id: leafA; comic: reader; pager: pageView; place: 0; Component.onCompleted: page = pageView.page }
+        ComicLeaf { id: leafB; comic: reader; pager: pageView }
+        ComicLeaf { id: leafC; comic: reader; pager: pageView }
+        readonly property var leaves: [leafA, leafB, leafC]
+        property ComicLeaf front: leafA
+        readonly property PanelImage pageImage: front.first
+        readonly property PanelImage secondImage: front.second
+        readonly property Item zoomLayer: front.zoomLayer
+        readonly property bool frontReady: front.ready
+        onFrontReadyChanged: { comeIn(); readyAhead.restart() }
+        // From one page to the next, and which way they go (-1: right to left).
+        readonly property real stride: width + 16
+        readonly property int onward: rtl ? -1 : 1
+        // How far the page in view is from its place: 0 at rest.
+        property real slide: 0
+        // On a wide window a page has far to slide: turned by a key or a tap
+        // it comes in over the last one instead, as a page jumped to does.
+        readonly property bool roomy: width > 900
+        property bool turning: false
+        property bool swiping: false
+
+        // What lies a step on: null at the chapter's ends.
+        function beside(step) {
+            if (split && (step > 0 ? part === 0 : part === 1)) return { page: page, part: step > 0 ? 1 : 0 }
+            const v = view + step
+            if (v < 0 || v >= views.length) return null
+            return { page: views[v][0], part: step < 0 && splits(v) ? 1 : 0 }
+        }
+        // The leaf for it: the one that has it, else the one farthest off.
+        function leafFor(to) {
+            const has = leaves.find(l => l !== front && l.page === to.page && (l.part === to.part || !l.split))
+            if (has) return has
+            const free = leaves.filter(l => l !== front).sort((a, b) => Math.abs(b.place) - Math.abs(a.place))[0]
+            free.fit()
+            free.page = to.page
+            free.part = to.part
+            return free
+        }
+        function put(leaf, place) { if (leaf && leaf !== front) leaf.place = place }
+        function drop(leaf) {
+            leaf.place = leaf.nowhere
+            leaf.page = -1
+            leaf.fit()
+        }
+        // Another chapter's pages.
+        function startOver() {
+            calm()
+            slideAnim.stop()
+            slide = 0
+            for (const l of leaves) if (l !== front) drop(l)
+            front.page = page
+            front.part = part
+        }
+
+        // ---- a page coming in over the one before it
+        property ComicLeaf under: null
+        property int underGoes: 0
+        property bool due: false
+        Timer { id: overWait; interval: 400; onTriggered: pageView.comeIn(true) }
+        // Once its picture is there, or has been waited for.
+        function comeIn(waited) {
+            if (!due || !(front.ready || waited)) return
+            due = false
+            overWait.stop()
+            overAnim.restart()
+        }
+        function comeOver(old, step) {
+            slide = 0
+            under = old
+            underGoes = step ? -step : old.nowhere
+            old.place = 0
+            front.opacity = 0
+            front.nudge = step && !Motion.reduced ? 36 * step * onward : 0
+            due = true
+            overWait.restart()
+            comeIn()
+        }
+        ParallelAnimation {
+            id: overAnim
+            NumberAnimation { target: pageView.front; property: "opacity"; to: 1; duration: Motion.ms(170); easing.type: Easing.OutQuad }
+            NumberAnimation { target: pageView.front; property: "nudge"; to: 0; duration: Motion.ms(260); easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
+            SequentialAnimation {
+                PauseAnimation { duration: Motion.ms(110) }
+                NumberAnimation { target: pageView.under; property: "opacity"; to: 0; duration: Motion.ms(130) }
+            }
+            onFinished: { pageView.calm(); pageView.rest() }
+        }
+        // Ends it where it was going.
+        function calm() {
+            overAnim.stop()
+            overWait.stop()
+            due = false
+            front.opacity = 1
+            front.nudge = 0
+            if (!under) return
+            under.opacity = 1
+            if (under !== front) under.place = underGoes
+            under = null
+        }
+
+        // ---- a page sliding in
+        NumberAnimation { id: slideAnim; target: pageView; property: "slide"; to: 0; easing.type: Easing.OutCubic; onFinished: pageView.rest() }
+        // `speed` (pixels a second): a flick's, which it goes on with.
+        function settle(speed) {
+            const far = Math.abs(slide)
+            if (far < 0.5 || Theme.eink) { slideAnim.stop(); slide = 0; rest(); return }
+            const time = Motion.ms(300) * Math.sqrt(Math.min(1, far / stride))
+            slideAnim.duration = Math.max(110, speed ? Math.min(time, 3000 * far / Math.abs(speed)) : time)
+            slideAnim.restart()
+        }
+        function rest() {
+            for (const l of leaves) if (l !== front) l.fit()
+            readyAhead.restart()
+        }
+        // The next page the way it is read, made ready; the one before kept.
+        Timer { id: readyAhead; interval: 90; onTriggered: pageView.prepare() }
+        function prepare() {
+            if (reader.mode !== "paged" || !reader.panels.length || !front.ready || slideAnim.running || under || swipe.active || slide !== 0) return
+            const way = direction < 0 ? -1 : 1, next = beside(way), back = beside(-way)
+            const has = (l, to) => !!to && l.page === to.page && (l.part === to.part || !l.split)
+            const kept = leaves.find(l => l !== front && has(l, back)) || null
+            for (const l of leaves) if (l !== front && l !== kept && !has(l, next)) drop(l)
+            put(kept, -way)
+            if (next && reader.preloadProfile !== "low") put(leafFor(next), way)
+        }
+
+        // ---- with the finger
+        property real heldAt: 0
+        property real lead: NaN
+        function hold() {
+            slideAnim.stop()
+            calm()
+            heldAt = slide
+            lead = NaN
+        }
+        function stepOf(at) { return (at < 0) === !rtl ? 1 : -1 }
+        // The next panel of the page in view comes first (panel by panel).
+        function panelsLeft(step) {
+            return guiding && guidedPanels.length > 1 && panelAt + step >= 0 && panelAt + step < guidedPanels.length
+        }
+        function dragTo(dx) {
+            if (Theme.eink) return
+            // (Less the few pixels it took to tell it was a swipe.)
+            if (isNaN(lead)) lead = dx
+            const at = heldAt + dx - lead, step = stepOf(at)
+            const to = at === 0 || panelsLeft(step) ? null : beside(step)
+            if (to) put(leafFor(to), step)
+            // Nothing there: it gives a little.
+            slide = to ? at : at * 0.3
+        }
+        // A quick flick turns the page however short it is (as Android's
+        // pagers do); a slow drag needs to go further.
+        function letGo(dx, speed, lifted) {
+            const at = heldAt + dx
+            const flung = Math.abs(speed) > 400 && Math.abs(dx) > 12 && (speed < 0) === (dx < 0)
+            const back = Math.abs(speed) > 250 && (speed < 0) !== (dx < 0)
+            if (lifted && !back && at !== 0 && (flung || Math.abs(at) > Math.min(110, width * 0.2))) {
+                swiping = true
+                turn(stepOf(flung ? dx : at), speed)
+                swiping = false
+            }
+            if (!slideAnim.running) settle(0)
+        }
 
         // ---- panel by panel: the page's panels (PanelImage.panels, once it
         // has loaded), the one in view, and whether the zoom is on it (a
@@ -1522,6 +1776,7 @@ Rectangle {
         // Where a page comes in: its first panel, or its last going back.
         property bool enterAtEnd: false
         property string guidedFor: ""
+        readonly property string guideKey: pageImage.source + "|" + front.half
         function focusPanel(animated) {
             const r = guidedPanels[panelAt]
             if (!r) return
@@ -1529,11 +1784,11 @@ Rectangle {
             const ph = r.height * pageImage.height
             const px = pageImage.x + r.x * pageImage.width
             const py = pageImage.y + r.y * pageImage.height
-            const z = Math.max(1, Math.min(6, Math.min(pageHolder.width / pw, pageHolder.height / ph) * 0.96))
+            const z = Math.max(1, Math.min(6, Math.min(width / pw, height / ph) * 0.96))
             zoomAnim.stop()
             zoomAnim.toScale = z
-            zoomAnim.toX = pageHolder.width / 2 - (px + pw / 2) * z
-            zoomAnim.toY = pageHolder.height / 2 - (py + ph / 2) * z
+            zoomAnim.toX = width / 2 - (px + pw / 2) * z
+            zoomAnim.toY = height / 2 - (py + ph / 2) * z
             guiding = true
             if (animated && !Motion.reduced) {
                 zoomAnim.restart()
@@ -1544,9 +1799,8 @@ Rectangle {
             }
         }
         onGuidedPanelsChanged: {
-            const key = pageImage.source + "|" + half
-            if (guidedPanels.length < 2 || guidedFor === key) return
-            guidedFor = key
+            if (guidedPanels.length < 2 || guidedFor === guideKey) return
+            guidedFor = guideKey
             panelAt = enterAtEnd ? guidedPanels.length - 1 : 0
             focusPanel(false)
         }
@@ -1561,68 +1815,105 @@ Rectangle {
         onWidthChanged: if (guiding) Qt.callLater(focusPanel, false)
         onHeightChanged: if (guiding) Qt.callLater(focusPanel, false)
 
-        function turn(step) {
+        function turn(step, speed) {
             // (Panels for the page in view only, not the one before it.)
-            if (guidedPanels.length > 1 && guidedFor === pageImage.source + "|" + half) {
+            if (guidedPanels.length > 1 && guidedFor === guideKey) {
                 // Zoomed by hand, or the whole page: back to the panel first.
                 if (!guiding) {
                     focusPanel(true)
                     return
                 }
-                const nextPanel = panelAt + step
-                if (nextPanel >= 0 && nextPanel < guidedPanels.length) {
+                if (panelsLeft(step)) {
                     direction = step
-                    panelAt = nextPanel
+                    panelAt += step
                     focusPanel(true)
                     return
                 }
             }
             enterAtEnd = step < 0
-            if (split && (step > 0 ? part === 0 : part === 1)) {
-                direction = step
-                part = step > 0 ? 1 : 0
-                if (reader.guided) resetZoom()
-                pageSwap.restart()
-                return
-            }
-            const next = view + step
-            if (next < 0) {
-                if (reader.hasPrev) reader.load(reader.index - 1, true)
-                return
-            }
-            if (next >= views.length) {
+            const to = beside(step)
+            if (!to) {
+                if (step < 0) {
+                    if (reader.hasPrev) reader.load(reader.index - 1, true)
+                    return
+                }
                 reader.markFinished()
                 if (reader.hasNext) reader.load(reader.index + 1)
                 return
             }
+            calm()
+            const old = front, next = leafFor(to), other = to.page !== page
+            for (const l of leaves) if (l !== next && l.place !== l.nowhere) l.place -= step
+            next.place = 0
+            next.fit()
             direction = step
-            page = views[next][0]
-            // Back onto a split page: its second half first.
-            if (step < 0 && split) part = 1
+            guiding = false
+            zoomAnim.stop()
+            turning = true
+            front = next
+            guidedFor = guidedFor === guideKey ? "" : guidedFor
+            page = to.page
+            part = to.part
+            turning = false
+            if (Motion.reduced || (roomy && !swiping)) {
+                slideAnim.stop()
+                comeOver(old, step)
+            } else {
+                // (Nothing has moved yet: the page left is where it was.)
+                slide += step * stride * onward
+                settle(speed || 0)
+            }
+            pageText.turned()
+        }
+        // Set from elsewhere (the progress bar, a bookmark, the first page):
+        // it comes in over the one in view, once it is there.
+        function jump() {
+            calm()
+            slideAnim.stop()
+            slide = 0
+            guiding = false
+            zoomAnim.stop()
+            const old = front
+            if (!old.ready || !reader.panels.length || !visible) {
+                old.fit()
+                old.page = page
+                old.part = part
+                return
+            }
+            const next = leafFor({ page: page, part: part })
+            for (const l of leaves) if (l !== next && l !== old) drop(l)
+            next.place = 0
+            next.fit()
+            direction = page < old.page ? -1 : 1
+            front = next
+            comeOver(old, 0)
+            pageText.turned()
         }
         onPageChanged: {
-            part = 0
-            resetZoom()
+            if (!turning) {
+                part = 0
+                jump()
+            }
             // From `page` itself: `view` and `shown` may not have caught up
             // when this runs.
             const v = viewOf(page)
             const pagesShown = views[v] || [page]
             reader.currentPanel = pagesShown[pagesShown.length - 1]
             if (v === views.length - 1 && !reader.restoring) reader.markFinished()
-            pageSwap.restart()
         }
+        onPartChanged: if (!turning) front.part = part
 
         // ---- zoom: pinch, double-click the middle, or Ctrl + wheel
         readonly property bool zoomed: zoomLayer.scale > 1.01
         function clampPan() {
             // Pinched past the fit: smaller in the middle.
             if (zoomLayer.scale < 1) {
-                zoomLayer.x = pageHolder.width * (1 - zoomLayer.scale) / 2
-                zoomLayer.y = pageHolder.height * (1 - zoomLayer.scale) / 2
+                zoomLayer.x = width * (1 - zoomLayer.scale) / 2
+                zoomLayer.y = height * (1 - zoomLayer.scale) / 2
                 return
             }
-            zoomLayer.x = Math.min(0, Math.max(pageHolder.width * (1 - zoomLayer.scale), zoomLayer.x))
-            zoomLayer.y = Math.min(0, Math.max(pageHolder.height * (1 - zoomLayer.scale), zoomLayer.y))
+            zoomLayer.x = Math.min(0, Math.max(width * (1 - zoomLayer.scale), zoomLayer.x))
+            zoomLayer.y = Math.min(0, Math.max(height * (1 - zoomLayer.scale), zoomLayer.y))
         }
         // `under`: a pinch, which may go past the fit (see reader.rubber).
         function zoomAt(px, py, target, under) {
@@ -1637,17 +1928,15 @@ Rectangle {
         function resetZoom() {
             guiding = false
             zoomAnim.stop()
-            zoomLayer.scale = 1
-            zoomLayer.x = 0
-            zoomLayer.y = 0
+            front.fit()
         }
         function toggleZoom(px, py) {
             guiding = false
             const z = zoomed ? 1 : 2
             const k = z / zoomLayer.scale
             zoomAnim.toScale = z
-            zoomAnim.toX = z === 1 ? 0 : Math.min(0, Math.max(pageHolder.width * (1 - z), px - (px - zoomLayer.x) * k))
-            zoomAnim.toY = z === 1 ? 0 : Math.min(0, Math.max(pageHolder.height * (1 - z), py - (py - zoomLayer.y) * k))
+            zoomAnim.toX = z === 1 ? 0 : Math.min(0, Math.max(width * (1 - z), px - (px - zoomLayer.x) * k))
+            zoomAnim.toY = z === 1 ? 0 : Math.min(0, Math.max(height * (1 - z), py - (py - zoomLayer.y) * k))
             zoomAnim.restart()
         }
         ParallelAnimation {
@@ -1655,164 +1944,13 @@ Rectangle {
             property real toScale: 1
             property real toX: 0
             property real toY: 0
-            NumberAnimation { target: zoomLayer; property: "scale"; to: zoomAnim.toScale; duration: reader.zoomDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard }
-            NumberAnimation { target: zoomLayer; property: "x"; to: zoomAnim.toX; duration: reader.zoomDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard }
-            NumberAnimation { target: zoomLayer; property: "y"; to: zoomAnim.toY; duration: reader.zoomDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard }
+            NumberAnimation { target: pageView.zoomLayer; property: "scale"; to: zoomAnim.toScale; duration: reader.zoomDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard }
+            NumberAnimation { target: pageView.zoomLayer; property: "x"; to: zoomAnim.toX; duration: reader.zoomDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard }
+            NumberAnimation { target: pageView.zoomLayer; property: "y"; to: zoomAnim.toY; duration: reader.zoomDuration; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard }
         }
 
-        Item {
-            id: pageHolder
-            width: parent.width
-            height: parent.height
-            Item {
-                id: zoomLayer
-                width: pageHolder.width
-                height: pageHolder.height
-                transformOrigin: Item.TopLeft
-                // One page centred, or two meeting in the middle (in reading
-                // order: right to left puts the first on the right).
-                Item {
-                    id: pages
-                    anchors.fill: parent
-                    readonly property bool two: pageView.shown.length > 1
-                    readonly property real slot: two ? width / 2 : width
-                    readonly property real total: pageImage.width + (two ? secondImage.width : 0)
-                    PanelImage {
-                        id: pageImage
-                        // Decoded for the width it is fitted to, again
-                        // sharper for a zoom.
-                        fitIn: Qt.size(pages.slot, pages.height)
-                        zoom: zoomLayer.scale
-                        readonly property real ratio: sourceWidth > 0 ? sourceHeight / sourceWidth : 1.45
-                        width: Math.min(pages.slot, pages.height / ratio)
-                        height: width * ratio
-                        x: !pages.two ? (pages.width - width) / 2
-                            : pageView.rtl ? pages.width / 2 : pages.width / 2 - width
-                        y: (pages.height - height) / 2
-                        source: reader.mode === "paged" && reader.panels.length > 0 ? reader.panels[Math.min(pageView.shown[0], reader.panels.length - 1)].url : ""
-                        referer: reader.referer
-                        cropBorders: reader.crop
-                        filter: reader.imageFilter
-                        sharpen: reader.sharpen
-                        half: pageView.half
-                        panelOrder: reader.guided ? reader.direction : ""
-                        maxDecodeWidth: 2400
-                        // A half is half the page's width.
-                        onLoaded: pageView.noteShape(pageView.shown[0], half ? sourceWidth * 2 : sourceWidth, sourceHeight)
-                        // Hidden (PageFilter) unless asked to show it here.
-                        property bool revealed: false
-                        onSourceChanged: revealed = false
-                        opacity: hidden && !revealed ? 0 : 1
-                    }
-                    HiddenPicture {
-                        x: pageImage.x + (pageImage.width - width) / 2
-                        y: pageImage.y + (pageImage.height - height) / 2
-                        visible: pageImage.hidden && !pageImage.revealed
-                        onShow: pageImage.revealed = true
-                    }
-                    // Translated over (not with borders cropped, whose
-                    // edges the translation does not know).
-                    TranslationLayer {
-                        x: pageImage.x
-                        y: pageImage.y
-                        width: pageImage.width
-                        height: pageImage.height
-                        translating: reader.translating && !reader.crop
-                        url: pageImage.source
-                        referer: reader.referer
-                        from: reader.translateFrom
-                        half: pageImage.half
-                        context: reader.translateContext(reader.panels, pageView.shown[0], reader.index)
-                    }
-                    PanelImage {
-                        id: secondImage
-                        // Decoded for the width it is fitted to, again
-                        // sharper for a zoom.
-                        fitIn: Qt.size(pages.slot, pages.height)
-                        zoom: zoomLayer.scale
-                        readonly property real ratio: sourceWidth > 0 ? sourceHeight / sourceWidth : 1.45
-                        visible: pages.two
-                        width: Math.min(pages.slot, pages.height / ratio)
-                        height: width * ratio
-                        x: pageView.rtl ? pages.width / 2 - width : pages.width / 2
-                        y: (pages.height - height) / 2
-                        source: pages.two && reader.mode === "paged" ? reader.panels[pageView.shown[1]].url : ""
-                        referer: reader.referer
-                        cropBorders: reader.crop
-                        filter: reader.imageFilter
-                        sharpen: reader.sharpen
-                        maxDecodeWidth: 2400
-                        onLoaded: pageView.noteShape(pageView.shown[1], sourceWidth, sourceHeight)
-                        property bool revealed: false
-                        onSourceChanged: revealed = false
-                        opacity: hidden && !revealed ? 0 : 1
-                    }
-                    HiddenPicture {
-                        x: secondImage.x + (secondImage.width - width) / 2
-                        y: secondImage.y + (secondImage.height - height) / 2
-                        visible: pages.two && secondImage.hidden && !secondImage.revealed
-                        onShow: secondImage.revealed = true
-                    }
-                    TranslationLayer {
-                        visible: pages.two && translating
-                        x: secondImage.x
-                        y: secondImage.y
-                        width: secondImage.width
-                        height: secondImage.height
-                        translating: reader.translating && !reader.crop && pages.two
-                        url: secondImage.source
-                        referer: reader.referer
-                        from: reader.translateFrom
-                        context: reader.translateContext(reader.panels, pageView.shown[1], reader.index)
-                    }
-                }
-            }
-            // Panel by panel: the rest of the page, darkened around the panel
-            // in view (following the zoom as it moves).
-            Item {
-                id: panelShade
-                anchors.fill: parent
-                visible: pageView.guiding && box !== null
-                readonly property var box: pageView.guidedPanels[pageView.panelAt] || null
-                readonly property real edgeL: box ? zoomLayer.x + (pageImage.x + box.x * pageImage.width) * zoomLayer.scale : 0
-                readonly property real edgeT: box ? zoomLayer.y + (pageImage.y + box.y * pageImage.height) * zoomLayer.scale : 0
-                readonly property real edgeR: box ? edgeL + box.width * pageImage.width * zoomLayer.scale : width
-                readonly property real edgeB: box ? edgeT + box.height * pageImage.height * zoomLayer.scale : height
-                readonly property color shade: Qt.rgba(0, 0, 0, 0.84)
-                Rectangle { color: panelShade.shade; width: parent.width; height: Math.max(0, panelShade.edgeT) }
-                Rectangle { color: panelShade.shade; y: panelShade.edgeB; width: parent.width; height: Math.max(0, parent.height - panelShade.edgeB) }
-                Rectangle { color: panelShade.shade; y: panelShade.edgeT; height: panelShade.edgeB - panelShade.edgeT; width: Math.max(0, panelShade.edgeL) }
-                Rectangle { color: panelShade.shade; x: panelShade.edgeR; y: panelShade.edgeT; height: panelShade.edgeB - panelShade.edgeT; width: Math.max(0, parent.width - panelShade.edgeR) }
-            }
-            Spinner {
-                anchors.centerIn: parent
-                visible: pageImage.status === PanelImage.Loading || secondImage.status === PanelImage.Loading
-                color: "#7a7a80"
-            }
-            Column {
-                anchors.centerIn: parent
-                spacing: 10
-                visible: pageImage.status === PanelImage.Error || secondImage.status === PanelImage.Error
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: reader.pageFailure(pageView.shown[pageImage.status === PanelImage.Error ? 0 : pageView.shown.length - 1] + 1,
-                                             pageImage.status === PanelImage.Error ? pageImage.errorString : secondImage.errorString)
-                    color: "#a0a0a8"
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textSm
-                }
-                ScButton {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: qsTr("Retry")
-                    compact: true
-                    onClicked: {
-                        if (pageImage.status === PanelImage.Error) pageImage.reload()
-                        if (secondImage.status === PanelImage.Error) secondImage.reload()
-                    }
-                }
-            }
-        }
-        // Preload the next pages and the one before.
+        // The pages further ahead, fetched and measured only (the leaves
+        // decode their own).
         Repeater {
             model: {
                 if (reader.mode !== "paged") return []
@@ -1826,7 +1964,6 @@ Rectangle {
                 visible: false
                 width: 1
                 height: 1
-                // Fetched and measured only: the page shown decodes its own.
                 preload: true
                 source: modelData >= 0 && modelData < reader.panels.length ? reader.panels[modelData].url : ""
                 referer: reader.referer
@@ -1837,12 +1974,8 @@ Rectangle {
                 onLoaded: pageView.noteShape(modelData, sourceWidth, sourceHeight)
             }
         }
-        ParallelAnimation {
-            id: pageSwap
-            NumberAnimation { target: pageHolder; property: "opacity"; from: 0.35; to: 1; duration: Motion.normal; easing.type: Easing.OutCubic }
-            NumberAnimation { target: pageHolder; property: "x"; from: 26 * pageView.direction * (pageView.rtl ? -1 : 1); to: 0; duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
-        }
 
+        // Under the pages, whose own buttons (Retry, Show) come first.
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton
@@ -1855,6 +1988,11 @@ Rectangle {
             }
             onClicked: (mouse) => {
                 if (mouse.wasHeld) return
+                if (pageText.opened) {
+                    const p = mapToItem(null, mouse.x, mouse.y)
+                    pageText.tap(p.x, p.y)
+                    return
+                }
                 const action = pageView.zoomed && !pageView.guiding ? "menu" : reader.tapZone(mouse.x, mouse.y, width, height)
                 if (zoomsAt(mouse.x, mouse.y)) reader.afterDoubleTap(() => reader.act(action))
                 else reader.act(action)
@@ -1862,9 +2000,13 @@ Rectangle {
             onDoubleClicked: (mouse) => {
                 reader.cancelTap()
                 if (zoomsAt(mouse.x, mouse.y)) pageView.toggleZoom(mouse.x, mouse.y)
+                else twice = !pageText.opened
             }
+            // Two taps in a row at the side turn two pages (this comes as the
+            // second goes down, which may yet be a swipe).
+            property bool twice: false
             onPressAndHold: (mouse) => {
-                if (swipe.active || pinch.active) return
+                if (swipe.active || pinch.active || pageText.opened) return
                 if (!reader.longPressZoom) reader.pageMenu(pageView, mouse.x, mouse.y, reader.pageUnder(pageView, mouse.x, mouse.y))
                 else if (!pageView.zoomed) reader.startMagnifier(pageView, mouse.x, mouse.y)
             }
@@ -1880,14 +2022,22 @@ Rectangle {
                 const p = reader.plainPoint(pageView, at.x, at.y)
                 reader.moveMagnifier(p.x, p.y)
             }
-            onReleased: reader.magnifying = false
-            onCanceled: reader.magnifying = false
+            onReleased: (mouse) => {
+                reader.magnifying = false
+                if (!twice) return
+                twice = false
+                if (!mouse.wasHeld) reader.act(reader.tapZone(mouse.x, mouse.y, width, height))
+            }
+            onCanceled: {
+                reader.magnifying = false
+                twice = false
+            }
             onWheel: (wheel) => {
                 if (wheel.modifiers & Qt.ControlModifier) {
-                    pageView.zoomAt(wheel.x, wheel.y, zoomLayer.scale * (wheel.angleDelta.y > 0 ? 1.2 : 1 / 1.2))
+                    pageView.zoomAt(wheel.x, wheel.y, pageView.zoomLayer.scale * (wheel.angleDelta.y > 0 ? 1.2 : 1 / 1.2))
                 } else if (pageView.zoomed && !pageView.guiding) {
-                    zoomLayer.x += wheel.angleDelta.x / 120 * 90
-                    zoomLayer.y += wheel.angleDelta.y / 120 * 90
+                    pageView.zoomLayer.x += wheel.angleDelta.x / 120 * 90
+                    pageView.zoomLayer.y += wheel.angleDelta.y / 120 * 90
                     pageView.clampPan()
                 } else {
                     pageView.turn(wheel.angleDelta.y < 0 ? 1 : -1)
@@ -1901,8 +2051,8 @@ Rectangle {
                 onActiveChanged: {
                     if (active) {
                         zoomAnim.stop()
-                        startScale = reader.unrubber(zoomLayer.scale)
-                    } else if (zoomLayer.scale < reader.fitSnap && zoomLayer.scale !== 1) {
+                        startScale = reader.unrubber(pageView.zoomLayer.scale)
+                    } else if (pageView.zoomLayer.scale < reader.fitSnap && pageView.zoomLayer.scale !== 1) {
                         // Past the fit, or just short of it: eased onto it.
                         zoomAnim.toScale = 1
                         zoomAnim.toX = 0
@@ -1919,45 +2069,52 @@ Rectangle {
                 target: null
                 enabled: pageView.zoomed && !pageView.guiding
                 property point start
-                onActiveChanged: if (active) start = Qt.point(zoomLayer.x, zoomLayer.y)
-                onTranslationChanged: if (active) {
-                    zoomLayer.x = start.x + translation.x
-                    zoomLayer.y = start.y + translation.y
+                onActiveChanged: if (active) start = Qt.point(pageView.zoomLayer.x, pageView.zoomLayer.y)
+                onActiveTranslationChanged: if (active) {
+                    pageView.zoomLayer.x = start.x + activeTranslation.x
+                    pageView.zoomLayer.y = start.y + activeTranslation.y
                     pageView.clampPan()
                 }
             }
 
-            // Swipe (or drag) sideways to turn the page; the page follows
-            // and springs back from a short swipe. Inside the MouseArea, so it
+            // Swipe (or drag) sideways to turn the page: it goes with the
+            // finger, the next one beside it. Inside the MouseArea, so it
             // sees the press before the MouseArea takes it.
             DragHandler {
                 id: swipe
                 target: null
                 enabled: (!pageView.zoomed || pageView.guiding) && !pinch.active && !reader.magnifying
                 yAxis.enabled: false
-                // A quick flick turns the page however short it is (as
-                // Android's pagers do); a slow drag needs to go further.
-                property real flingX: 0
-                onTranslationChanged: if (active) {
-                    pageHolder.x = translation.x * 0.7
-                    flingX = centroid.velocity.x
+                // (Its distance reads 0 once the finger is up.)
+                property real went: 0
+                property real speed: 0
+                property double startedAt: 0
+                property double movedAt: 0
+                property bool lifted: false
+                onActiveTranslationChanged: if (active) {
+                    went = activeTranslation.x
+                    movedAt = Date.now()
+                    // (Over a short flick the measured speed lags behind.)
+                    const time = movedAt - startedAt, mean = time > 0 && time < 200 ? went * 1000 / (time + 20) : 0
+                    speed = Math.abs(mean) > Math.abs(centroid.velocity.x) ? mean : centroid.velocity.x
+                    pageView.dragTo(went)
                 }
                 onActiveChanged: {
                     if (active) {
-                        pageSwap.stop()
-                        flingX = 0
-                        return
+                        went = 0
+                        speed = 0
+                        lifted = false
+                        startedAt = Date.now()
+                        pageView.hold()
+                    } else {
+                        Qt.callLater(done)
                     }
-                    const dx = translation.x
-                    const flung = Math.abs(flingX) > 500 && Math.abs(dx) > 16 && (flingX < 0) === (dx < 0)
-                    if (flung || Math.abs(dx) > Math.min(90, pageView.width * 0.12)) {
-                        const forward = dx < 0 ? !pageView.rtl : pageView.rtl
-                        pageView.turn(forward ? 1 : -1)
-                    }
-                    if (!pageSwap.running) springBack.start()
                 }
+                // A second finger (a pinch) ends it too, and turns nothing.
+                onGrabChanged: (change, point) => lifted = point.state === EventPoint.Released
+                // (A finger that rested has no speed.)
+                function done() { pageView.letGo(went, Date.now() - movedAt > 90 ? 0 : speed, lifted) }
             }
-            NumberAnimation { id: springBack; target: pageHolder; property: "x"; to: 0; duration: Motion.normal; easing.type: Easing.OutCubic }
         }
     }
 
@@ -2075,8 +2232,6 @@ Rectangle {
         readonly property var mode: App.settings.readerProgressBar
         readonly property bool shown: mode !== false && reader.panels.length > 0
                                       && (mode !== "controls" && !fullScreen.fullScreen || reader.controlsShown)
-                                      // Glass: with the controls up it is on their card.
-                                      && !(Theme.glass && reader.controlsShown)
         readonly property int thickness: Number(App.settings.readerProgressWidth) || 3
         opacity: shown ? 1 : 0
         visible: opacity > 0
@@ -2127,11 +2282,10 @@ Rectangle {
         }
     }
 
-    // Phones and tablets, and Glass: the reader's main buttons on a card
-    // along the bottom, by the thumb. In Glass with the page slider (as the
-    // draft).
+    // Phones and tablets: the reader's main buttons on a card along the
+    // bottom, by the thumb.
     readonly property bool touchBars: Theme.touch && !App.tv
-    readonly property bool docked: Theme.glass || touchBars
+    readonly property bool docked: touchBars
     ReaderDock {
         id: dock
         z: 60
@@ -2139,11 +2293,7 @@ Rectangle {
         backdrop: glassPages.item
         insetBottom: reader.insetBottom
         // Clear of a page bar along the bottom edge.
-        gap: Theme.glass ? 24 : 12 + (rail.shown && (App.settings.readerProgressEdge || "left") === "bottom" ? 28 : 0)
-        // The page bar is the reader's progress bar (Settings → Reading):
-        // without it, only the buttons.
-        readonly property bool barShown: Theme.glass && App.settings.readerProgressBar !== false && reader.panels.length > 0
-        above: barShown ? 42 : 0
+        gap: 12 + (rail.shown && (App.settings.readerProgressEdge || "left") === "bottom" ? 28 : 0)
         onTouched: reader.showControls()
 
         IconButton {
@@ -2165,9 +2315,7 @@ Rectangle {
             tip: (reader.mode === "strip" ? qsTr("Switch to pages") : qsTr("Switch to vertical strip")) + reader.keyHint("reader.mode")
             onClicked: reader.setMode(reader.mode === "strip" ? "paged" : "strip")
         }
-        // (Glass has it at the top.)
         IconButton {
-            visible: !Theme.glass
             diameter: dock.button
             iconName: reader.autoScrolling ? "pause" : "play"; iconSize: 20
             iconColor: reader.autoScrolling ? Theme.accent : "white"
@@ -2186,34 +2334,6 @@ Rectangle {
             enabled: reader.hasNext
             tip: qsTr("Next chapter") + reader.keyHint("reader.next")
             onClicked: reader.load(reader.index + 1)
-        }
-
-        // The page bar: the reader's own progress bar, as Settings → Reading
-        // sets it (look, size, colours, strength, reaction marks), along the
-        // card. The floating look is a line here (the card floats already).
-        over: ReaderProgress {
-            visible: dock.barShown
-            x: 18
-            y: 18
-            width: dock.width - 36
-            height: 24
-            count: reader.panels.length
-            current: reader.currentPanel
-            finished: reader.finished
-            look: (App.settings.readerProgressLook || "segments") === "floating" ? "line" : (App.settings.readerProgressLook || "segments")
-            marks: reactions.marks
-            markColor: Theme.accent
-            edge: "bottom"
-            reversed: reader.direction === "rtl"
-            thickness: Math.max(3, rail.thickness)
-            unread: App.settings.readerRailUnread || "#e4e4e7"
-            read: App.settings.readerRailRead || "#8b8b94"
-            currentColor: App.settings.readerRailCurrent || "#000000"
-            strength: App.settings.readerProgressOpacity !== undefined ? Number(App.settings.readerProgressOpacity) : 0.85
-            onPicked: (i) => {
-                if (i !== reader.currentPanel) reader.jumpTo(i)
-                reader.showControls()
-            }
         }
     }
 
@@ -2280,20 +2400,23 @@ Rectangle {
             acceptedButtons: Qt.LeftButton
         }
 
-        // Glass: a back orb, a capsule round the title and one round the
-        // buttons, floating over the page (as the draft), not a shade.
+        // Glass: a capsule round Back and the title and one round the
+        // buttons, floating over the page, not a shade.
         GlassSurface {
             visible: Theme.glass && !!glassPages.item
             anchors.fill: parent
             backdrop: glassPages.item
-            // Three pieces, apart (the draft's), not one flowing surface.
+            // Pieces, apart, not one flowing surface.
             merge: 0
+            // Dark, as this reader's controls are; over a white page too.
+            tintColor: "#151517"
+            tint: 0.42
             readonly property real hgt: 48
             readonly property real cy: topBar.pad + reader.insetTop + topBar.button / 2
             shapes: [
-                { x: 18 + topBar.button / 2 - hgt / 2, y: cy - hgt / 2, w: hgt, h: hgt, r: hgt / 2 },
-                { x: titleBeside.visible ? 18 + titleBeside.x - 14 : 0, y: cy - hgt / 2,
-                  w: titleBeside.visible ? Math.max(1, titleBeside.width + 28) : 0, h: hgt, r: hgt / 2 },
+                { x: 18 + topBar.button / 2 - hgt / 2, y: cy - hgt / 2, h: hgt, r: hgt / 2,
+                  w: titleBeside.visible ? titleBeside.x + titleBeside.width + 18 - topBar.button / 2 + hgt / 2 : hgt },
+                { x: 4, y: titleUnder.y + titleUnder.height / 2 - hgt / 2, w: titleUnder.visible ? titleUnder.width + 32 : 0, h: hgt, r: hgt / 2 },
                 { x: rightInk.x + topActions.x - 7, y: cy - hgt / 2, w: topActions.width > 0 ? topActions.width + 14 : 0, h: hgt, r: hgt / 2 }
             ]
         }
@@ -2312,13 +2435,17 @@ Rectangle {
         // (dark over a light page, light over a dark one); otherwise plain.
         GlassInk {
             id: leftInk
-            width: rightInk.x
+            tint: 0.42
+            tintColor: "#151517"
+            // No wider than its capsule: only what is behind that counts.
+            width: topBar.twoRows ? titleUnder.x + titleUnder.width + 14 : closeRow.x + closeRow.width + 18
             height: parent.height
             backdrop: glassPages.item
             Row {
+                id: closeRow
                 x: 18
                 y: topBar.pad + reader.insetTop
-                spacing: Theme.glass ? 28 : 12
+                spacing: 12
                 IconButton {
                     diameter: Math.max(34, topBar.button)
                     iconName: "arrow-left"
@@ -2330,14 +2457,16 @@ Rectangle {
                     id: titleBeside
                     visible: !topBar.twoRows
                     anchors.verticalCenter: parent.verticalCenter
-                    maxWidth: reader.width - 100 - topActions.width
+                    // (Glass: clear of the buttons' own capsule.)
+                    maxWidth: reader.width - (Theme.glass ? 122 : 100) - topActions.width
                 }
             }
             // Phones: the buttons take the first row, the title the second.
             TitleLines {
+                id: titleUnder
                 visible: topBar.twoRows
                 x: 18
-                y: topBar.pad + reader.insetTop + topBar.button + 6
+                y: topBar.pad + reader.insetTop + topBar.button + (Theme.glass ? 14 : 6)
                 maxWidth: reader.width - 36
             }
         }
@@ -2345,7 +2474,9 @@ Rectangle {
             id: rightInk
             x: parent.width - width
             width: topActions.width + 36
-            height: parent.height
+            height: topBar.pad + reader.insetTop + topBar.button + 10
+            tint: 0.42
+            tintColor: "#151517"
             backdrop: glassPages.item
             Row {
                 id: topActions
@@ -2362,7 +2493,7 @@ Rectangle {
                 readonly property bool canReact: reactions.available && online
                 readonly property bool canHandOff: Live.devices.length > 0 && !!reader.series.id && !App.settings.incognito
                 readonly property int spares: (canReact ? 1 : 0) + (online ? 1 : 0) + (canHandOff ? 1 : 0) + 1
-                readonly property int core: (Theme.glass ? 2 : Theme.touch ? 6 : 7) + (translateTo.visible ? 1 : 0) + (newWindow.visible ? 1 : 0) + (splitButton.visible ? 1 : 0)
+                readonly property int core: (Theme.touch ? 6 : 7) + (translateTo.visible ? 1 : 0) + (newWindow.visible ? 1 : 0) + (splitButton.visible ? 1 : 0)
                 readonly property real room: reader.width - 36 - 34 - 12
                 // (Phones and tablets: always, and the main ones on the card.)
                 readonly property bool crowded: reader.touchBars || (core + spares + (Theme.touch ? 1 : 0)) * (button + spacing) > room
@@ -2412,7 +2543,7 @@ Rectangle {
                 }
                 IconButton {
                     diameter: topActions.button
-                    visible: !reader.docked || Theme.glass
+                    visible: !reader.docked
                     iconName: reader.autoScrolling ? "pause" : "play"
                     iconColor: reader.autoScrolling ? Theme.accent : "white"
                     tip: (reader.autoScrolling ? qsTr("Pause auto-scroll") : qsTr("Auto-scroll")) + reader.keyHint("reader.auto")
@@ -2498,7 +2629,7 @@ Rectangle {
                 // side by side in the corner were tapped by mistake).
                 IconButton {
                     diameter: topActions.button
-                    visible: !Theme.glass && !Theme.touch
+                    visible: !Theme.touch
                     iconName: "sliders-horizontal"
                     iconColor: "white"
                     tip: qsTr("Reader settings")
@@ -2530,6 +2661,7 @@ Rectangle {
                         if (Theme.touch && !reader.docked)
                             list.push({ text: qsTr("Reader settings"), icon: "sliders-horizontal", run: () => settingsPopup.open() })
                         if (page) list.push({ text: qsTr("This page…"), icon: "image", run: () => reader.pageMenu(moreActions, moreActions.width, moreActions.height, page) })
+                        if (Theme.touch && page && reader.pageReady(page)) list.push({ text: qsTr("Text on this page"), icon: "type", run: () => reader.showText(page) })
                         if (topActions.crowded) {
                         if (!reader.docked)
                             list.push({ text: reader.mode === "strip" ? qsTr("Switch to pages") : qsTr("Switch to vertical strip"),

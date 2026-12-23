@@ -48,7 +48,7 @@ const QHash<QString, QStringList> &choices() {
 }
 
 const QStringList kColours{"readerRailUnread", "readerRailRead", "readerRailCurrent", "novelCustomBg", "novelCustomText"};
-const QStringList kPages{"home", "comics", "comics-top", "novels", "novels-top", "anime"};
+const QStringList kPages{"home", "comics", "comics-top", "novels", "novels-top", "anime", "shows", "shows-tv", "shows-movie"};
 const QStringList kModes{"system", "light", "dark", "black", "custom"};
 
 QJsonObject sanitizeSettings(const QJsonObject &in) {

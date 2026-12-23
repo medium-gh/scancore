@@ -6,7 +6,6 @@ import Scancore
 SettingsPane {
     id: pane
     title: qsTr("Theme")
-    subtitle: qsTr("Colours, background and transparency")
     iconName: "palette"
 
     readonly property bool custom: Theme.custom

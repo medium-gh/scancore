@@ -17,6 +17,8 @@ QtObject {
     // The wallpaper alone (a layer): glass inside a page shows it, since
     // that glass is part of the backdrop above and cannot show itself.
     property Item wallpaper: null
+    // The custom theme's picture, behind everything in the main window.
+    property Item picture: null
     // The backdrop well blurred (a layer), for menus, sheets and dialogs:
     // their glass is frosted so lines of text on it stay easy to read. Made
     // only while one is open (frostUsers counts them).

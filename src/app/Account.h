@@ -10,6 +10,8 @@
 
 namespace sc {
 
+struct Response;
+
 // Optional link to a scancore.onl account. Signing in stores the site's
 // session cookie in the app's cookie jar; the password is never saved.
 // Sync brings the website library and comic reading history into the local
@@ -54,7 +56,14 @@ public:
     // Returns what is wrong with the address, or nothing.
     Q_INVOKABLE QString setSite(const QString &address);
 
+    // An account with two-step sign-in is not in yet: the task finishes with
+    // {twoStep: {id, method: "app"|"email", to, sent}}, and finishSignIn()
+    // sends its `id` with the code. The task fails with status 422 for a
+    // wrong code and 410 once the sign-in has to start again.
     Q_INVOKABLE sc::Task *signIn(const QString &email, const QString &password);
+    Q_INVOKABLE sc::Task *finishSignIn(const QString &challenge, const QString &code);
+    // Emails the code again: {to, wait}.
+    Q_INVOKABLE sc::Task *resendSignInCode(const QString &challenge);
     // Creates an account on the site and signs in. `accessCode` is sent when
     // the site asks for one (signupOptions().accessCode).
     Q_INVOKABLE sc::Task *signUp(const QString &email, const QString &username, const QString &password,
@@ -78,14 +87,18 @@ public:
     // Sets the new password and signs the account out everywhere.
     Q_INVOKABLE sc::Task *completePasswordReset(const QString &token, const QString &password);
     // Who may create an account on the current site: {open, accessCode,
-    // codeLength, help, recovery, emailCode, google}. scancore.onl may need an access code; a SCANCORE
+    // codeLength, help, recovery, emailCode, google, twoStep}. scancore.onl may need an access code; a SCANCORE
     // sync server answers open or closed.
     Q_INVOKABLE sc::Task *signupOptions();
     // A JSON request to the account's site with its session (comments and
     // reviews). Resolves to the response body; fails with the site's message.
     Q_INVOKABLE sc::Task *request(const QString &method, const QString &path, const QVariantMap &body = {});
+    // Everything this account's devices synced, saved as one file (Settings →
+    // Backups takes it back in).
+    Q_INVOKABLE sc::Task *saveSynced(const QUrl &file);
     // The same, blocking (on a worker thread); throws Error.
     static QVariantMap call(const QByteArray &method, const QString &path, const QVariantMap &body = {});
+    static void refuse(const Response &response, const QJsonObject &json);
     Q_INVOKABLE bool animatedImage(const QUrl &url) const;
     // An address as a picture a phone reads (a TV has no browser to open).
     Q_INVOKABLE QString qr(const QString &address) const;
@@ -107,6 +120,8 @@ public:
 
 signals:
     void changed();
+    // A friend asked, answered or sent something (SiteNotifications).
+    void friendsMoved();
 
 private:
     // Private so QML uses create(): Qt builds its own instance of a

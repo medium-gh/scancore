@@ -3,10 +3,15 @@
 #include "App.h"
 #include "CastProxy.h"
 #include "CastRoku.h"
+#include "CastSound.h"
+#include "KeepAwake.h"
+#include "MediaControls.h"
 #include "Platform.h"
 #include "core/Http.h"
 #include "core/StreamRelay.h"
 
+#include <QElapsedTimer>
+#include <QFile>
 #include <QHostInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -110,52 +115,113 @@ public:
         connect(&m_poll, &QTimer::timeout, this, [this] { poll(); });
     }
 
-    void load(const QString &url, const QString &type, const QString &title, const QString &, double startAt, const QVariantList &) override {
-        m_startAt = startAt;
-        const auto mime = type.contains(QLatin1String("mpegurl")) ? QStringLiteral("application/vnd.apple.mpegurl") : type;
-        const auto metadata =
-            QStringLiteral("<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" "
-                           "xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\"><item id=\"0\" parentID=\"-1\" restricted=\"1\">"
-                           "<dc:title>%1</dc:title><upnp:class>object.item.videoItem</upnp:class>"
-                           "<res protocolInfo=\"http-get:*:%2:*\">%3</res></item></DIDL-Lite>")
-                .arg(escapeXml(title), mime, escapeXml(url));
+    void load(const CastMedia &media) override {
+        m_media = media;
+        m_startAt = media.startAt;
+        m_played = m_stopped = false;
+        m_at = m_length = 0;
+        m_misses = 0;
+        m_poll.stop();
+        const int turn = ++m_turn;
         Cast::instance()->sessionState(QStringLiteral("connecting"));
-        soap(QStringLiteral("SetAVTransportURI"),
-             QStringLiteral("<CurrentURI>%1</CurrentURI><CurrentURIMetaData>%2</CurrentURIMetaData>").arg(escapeXml(url), escapeXml(metadata)),
-             [this](bool ok, const QString &) {
-                 if (!ok)
-                     return Cast::instance()->sessionState(QStringLiteral("error"), QStringLiteral("The TV did not take the video."));
-                 soap(QStringLiteral("Play"), QStringLiteral("<Speed>1</Speed>"), [this](bool, const QString &) { m_poll.start(); });
-             });
+        const auto begin = [this, turn] {
+            soap(QStringLiteral("SetAVTransportURI"),
+                 QStringLiteral("<CurrentURI>") + escapeXml(m_media.url) + QStringLiteral("</CurrentURI><CurrentURIMetaData>") +
+                     escapeXml(metadata(m_media)) + QStringLiteral("</CurrentURIMetaData>"),
+                 [this, turn](int status, const QString &) {
+                     if (turn != m_turn)
+                         return;
+                     if (status != 200)
+                         return Cast::instance()->sessionState(QStringLiteral("error"),
+                                                               m_media.music ? QStringLiteral("%1 did not take the song.").arg(m_device.name)
+                                                                             : QStringLiteral("The TV did not take the video."),
+                                                               status == 0);
+                     m_loaded = true;
+                     soap(QStringLiteral("Play"), QStringLiteral("<Speed>1</Speed>"), [this, turn](int, const QString &) {
+                         if (turn == m_turn)
+                             m_poll.start();
+                     });
+                 });
+        };
+        // One that is playing takes the next only once it has stopped.
+        if (m_loaded)
+            soap(QStringLiteral("Stop"), {}, [this, turn, begin](int, const QString &) {
+                if (turn == m_turn)
+                    begin();
+            });
+        else
+            begin();
+        askVolume();
     }
     void pause() override { soap(QStringLiteral("Pause"), {}, {}); }
-    void resume() override { soap(QStringLiteral("Play"), QStringLiteral("<Speed>1</Speed>"), {}); }
+    void resume() override {
+        if (m_stopped) {
+            auto again = m_media;
+            again.startAt = m_at;
+            return load(again);
+        }
+        soap(QStringLiteral("Play"), QStringLiteral("<Speed>1</Speed>"), {});
+    }
     void seek(double seconds) override {
+        if (m_stopped) {
+            m_at = seconds;
+            return;
+        }
         soap(QStringLiteral("Seek"), QStringLiteral("<Unit>REL_TIME</Unit><Target>%1</Target>").arg(formatTime(seconds)), {});
     }
     void stop() override {
+        ++m_turn;
         m_poll.stop();
         soap(QStringLiteral("Stop"), {}, {});
     }
+    void setVolume(double level) override {
+        if (m_device.rendering.isEmpty())
+            return;
+        m_volumeSet.start();
+        call(m_device.rendering, QStringLiteral("RenderingControl"), QStringLiteral("SetVolume"),
+             QStringLiteral("<Channel>Master</Channel><DesiredVolume>%1</DesiredVolume>").arg(qRound(level)), {});
+    }
 
 private:
-    void soap(const QString &action, const QString &arguments, std::function<void(bool, const QString &)> done) {
+    static QString metadata(const CastMedia &media) {
+        const auto tag = [](const QString &name, const QString &value) {
+            return value.isEmpty() ? QString() : QLatin1Char('<') + name + QLatin1Char('>') + escapeXml(value) + QStringLiteral("</") + name + QLatin1Char('>');
+        };
+        const auto mime = media.type.contains(QLatin1String("mpegurl"), Qt::CaseInsensitive) ? QStringLiteral("application/vnd.apple.mpegurl") : media.type;
+        auto out = QStringLiteral("<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" "
+                                  "xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\"><item id=\"0\" parentID=\"-1\" restricted=\"1\">") +
+                   tag(QStringLiteral("dc:title"), media.title);
+        if (media.music)
+            out += tag(QStringLiteral("dc:creator"), media.artist) + tag(QStringLiteral("upnp:artist"), media.artist) +
+                   tag(QStringLiteral("upnp:album"), media.album) + tag(QStringLiteral("upnp:albumArtURI"), media.cover);
+        return out + QStringLiteral("<upnp:class>object.item.") +
+               (media.music ? QStringLiteral("audioItem.musicTrack") : QStringLiteral("videoItem")) +
+               QStringLiteral("</upnp:class><res protocolInfo=\"http-get:*:") + mime + QStringLiteral(":*\">") + escapeXml(media.url) +
+               QStringLiteral("</res></item></DIDL-Lite>");
+    }
+
+    // `done` gets the answer's status, 0 for none.
+    void call(const QUrl &control, const QString &service, const QString &action, const QString &arguments,
+              std::function<void(int, const QString &)> done) {
         const auto body = QStringLiteral("<?xml version=\"1.0\" encoding=\"utf-8\"?>"
                                          "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" "
                                          "s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body>"
-                                         "<u:%1 xmlns:u=\"urn:schemas-upnp-org:service:AVTransport:1\"><InstanceID>0</InstanceID>%2</u:%1>"
+                                         "<u:%1 xmlns:u=\"urn:schemas-upnp-org:service:%3:1\"><InstanceID>0</InstanceID>%2</u:%1>"
                                          "</s:Body></s:Envelope>")
-                              .arg(action, arguments);
-        QNetworkRequest request(m_device.control);
+                              .arg(action, arguments, service);
+        QNetworkRequest request(control);
         request.setHeader(QNetworkRequest::ContentTypeHeader, QByteArrayLiteral("text/xml; charset=\"utf-8\""));
-        request.setRawHeader("SOAPACTION", ("\"urn:schemas-upnp-org:service:AVTransport:1#" + action + "\"").toUtf8());
+        request.setRawHeader("SOAPACTION", ("\"urn:schemas-upnp-org:service:" + service + ":1#" + action + "\"").toUtf8());
         request.setTransferTimeout(8000);
         auto *reply = m_network->post(request, body.toUtf8());
         connect(reply, &QNetworkReply::finished, this, [reply, done] {
             reply->deleteLater();
             if (done)
-                done(reply->error() == QNetworkReply::NoError, QString::fromUtf8(reply->readAll()));
+                done(reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), QString::fromUtf8(reply->readAll()));
         });
+    }
+    void soap(const QString &action, const QString &arguments, std::function<void(int, const QString &)> done) {
+        call(m_device.control, QStringLiteral("AVTransport"), action, arguments, std::move(done));
     }
 
     static QString field(const QString &xml, const QString &name) {
@@ -166,10 +232,35 @@ private:
         return xml.mid(from, xml.indexOf(QLatin1Char('<'), from) - from);
     }
 
+    // Also turned with its own remote: asked now and then.
+    void askVolume() {
+        if (m_device.rendering.isEmpty())
+            return;
+        call(m_device.rendering, QStringLiteral("RenderingControl"), QStringLiteral("GetVolume"), QStringLiteral("<Channel>Master</Channel>"),
+             [this](int status, const QString &xml) {
+                 bool ok = false;
+                 const auto level = field(xml, QStringLiteral("CurrentVolume")).toDouble(&ok);
+                 if (status == 200 && ok && (!m_volumeSet.isValid() || m_volumeSet.elapsed() > 2000))
+                     Cast::instance()->sessionVolume(level);
+             });
+    }
+
     void poll() {
-        soap(QStringLiteral("GetTransportInfo"), {}, [this](bool ok, const QString &xml) {
-            if (!ok)
+        if (++m_polls % 10 == 0)
+            askVolume();
+        soap(QStringLiteral("GetTransportInfo"), {}, [this, turn = m_turn](int status, const QString &xml) {
+            if (turn != m_turn || !m_poll.isActive())
                 return;
+            if (status != 200) {
+                // Switched off, or gone from the network.
+                if (++m_misses >= 8) {
+                    m_poll.stop();
+                    m_stopped = true;
+                    Cast::instance()->sessionState(QStringLiteral("error"), QStringLiteral("%1 stopped answering.").arg(m_device.name), true);
+                }
+                return;
+            }
+            m_misses = 0;
             const auto state = field(xml, QStringLiteral("CurrentTransportState"));
             if (state == QLatin1String("PLAYING")) {
                 // The start position, once the TV plays (many ignore a seek before).
@@ -184,23 +275,37 @@ private:
                 Cast::instance()->sessionState(QStringLiteral("buffering"));
             } else if ((state == QLatin1String("STOPPED") || state == QLatin1String("NO_MEDIA_PRESENT")) && m_played) {
                 m_poll.stop();
-                Cast::instance()->sessionState(QStringLiteral("ended"));
+                m_played = false;
+                // Well before its end: stopped there with its own remote. It
+                // waits, and goes on from the same moment.
+                m_stopped = m_at > 0 && m_length > 0 && m_at < m_length - 8;
+                Cast::instance()->sessionState(m_stopped ? QStringLiteral("paused") : QStringLiteral("ended"));
             }
         });
-        soap(QStringLiteral("GetPositionInfo"), {}, [](bool ok, const QString &xml) {
-            if (!ok)
+        soap(QStringLiteral("GetPositionInfo"), {}, [this, turn = m_turn](int status, const QString &xml) {
+            if (status != 200 || turn != m_turn || !m_poll.isActive())
                 return;
             const auto position = parseTime(field(xml, QStringLiteral("RelTime")));
             const auto duration = parseTime(field(xml, QStringLiteral("TrackDuration")));
-            if (position >= 0)
-                Cast::instance()->sessionPosition(position, std::max(0.0, duration));
+            if (position < 0)
+                return;
+            m_at = position;
+            if (duration > 0)
+                m_length = duration;
+            Cast::instance()->sessionPosition(position, std::max(0.0, duration));
         });
     }
 
     QNetworkAccessManager *m_network;
     QTimer m_poll;
+    CastMedia m_media;
+    QElapsedTimer m_volumeSet;
     double m_startAt = 0;
+    double m_at = 0, m_length = 0;
+    int m_turn = 0, m_misses = 0, m_polls = 0;
+    bool m_loaded = false;
     bool m_played = false;
+    bool m_stopped = false;
 };
 
 // ------------------------------------------------------------------ Chromecast
@@ -212,17 +317,17 @@ public:
     explicit ChromecastSession(const Cast::Device &device) : CastSession(device) {
         m_socket.setPeerVerifyMode(QSslSocket::VerifyNone);
         connect(&m_socket, &QSslSocket::encrypted, this, [this] {
-            send(QStringLiteral("receiver-0"), kConnection, {{"type", "CONNECT"}});
-            send(QStringLiteral("receiver-0"), kReceiver, {{"type", "LAUNCH"}, {"appId", kDefaultReceiver}, {"requestId", ++m_request}});
-            m_heartbeat.start();
+            launch();
         });
         connect(&m_socket, &QSslSocket::readyRead, this, [this] { read(); });
-        connect(&m_socket, &QSslSocket::errorOccurred, this, [this] {
-            if (!m_stopping)
-                Cast::instance()->sessionState(QStringLiteral("error"), QStringLiteral("Lost the connection to the Chromecast."));
-        });
+        connect(&m_socket, &QSslSocket::errorOccurred, this, [this] { left(QStringLiteral("Lost the connection to the Chromecast.")); });
         m_heartbeat.setInterval(5000);
         connect(&m_heartbeat, &QTimer::timeout, this, [this] {
+            // Out of the network it says nothing, not even goodbye.
+            if (m_heard.isValid() && m_heard.elapsed() > 20000) {
+                m_socket.abort();
+                return left(QStringLiteral("Lost the connection to the Chromecast."));
+            }
             send(QStringLiteral("receiver-0"), kHeartbeat, {{"type", "PING"}});
             if (!m_transport.isEmpty() && m_mediaSession)
                 send(m_transport, kMedia, {{"type", "GET_STATUS"}, {"requestId", ++m_request}, {"mediaSessionId", m_mediaSession}});
@@ -234,15 +339,25 @@ public:
         });
     }
 
-    void load(const QString &url, const QString &type, const QString &title, const QString &cover, double startAt,
-              const QVariantList &subtitles) override {
-        QJsonObject metadata{{"metadataType", 0}, {"title", title}};
-        if (!cover.isEmpty())
-            metadata.insert(QStringLiteral("images"), QJsonArray{QJsonObject{{"url", cover}}});
-        QJsonObject media{{"contentId", url}, {"contentType", type}, {"streamType", "BUFFERED"}, {"metadata", metadata}};
+    bool usable() const override { return m_socket.isEncrypted() && !m_transport.isEmpty(); }
+
+    void load(const CastMedia &what) override {
+        m_media = what;
+        // A song's name, artist and album have their own places on it.
+        QJsonObject metadata{{"metadataType", what.music ? 3 : 0}, {"title", what.title}};
+        if (what.music) {
+            metadata.insert(QStringLiteral("artist"), what.artist);
+            if (!what.album.isEmpty())
+                metadata.insert(QStringLiteral("albumName"), what.album);
+        }
+        if (!what.cover.isEmpty())
+            metadata.insert(QStringLiteral("images"), QJsonArray{QJsonObject{{"url", what.cover}}});
+        QJsonObject media{{"contentId", what.url}, {"contentType", what.type}, {"streamType", "BUFFERED"}, {"metadata", metadata}};
+        if (!what.segments.isEmpty())
+            media.insert(QStringLiteral("hlsSegmentFormat"), what.segments);
         QJsonArray tracks, active;
-        for (int i = 0; i < subtitles.size(); ++i) {
-            const auto track = subtitles[i].toMap();
+        for (int i = 0; i < what.subtitles.size(); ++i) {
+            const auto track = what.subtitles[i].toMap();
             tracks.append(QJsonObject{{"trackId", i + 1},
                                       {"type", "TEXT"},
                                       {"subtype", "SUBTITLES"},
@@ -254,24 +369,49 @@ public:
             media.insert(QStringLiteral("tracks"), tracks);
             active.append(1);
         }
-        m_load = QJsonObject{{"type", "LOAD"}, {"media", media}, {"autoplay", true}, {"currentTime", startAt}};
+        m_load = QJsonObject{{"type", "LOAD"}, {"media", media}, {"autoplay", true}, {"currentTime", what.startAt}};
         if (!active.isEmpty())
             m_load.insert(QStringLiteral("activeTrackIds"), active);
-        m_position = startAt;
+        m_position = what.startAt;
+        m_duration = 0;
+        m_playing = m_stopped = false;
+        m_tick.stop();
+        // What it still says of the one before is not about this one.
+        m_before = m_mediaSession;
         Cast::instance()->sessionState(QStringLiteral("connecting"));
-        m_socket.connectToHostEncrypted(m_device.host.toString(), quint16(m_device.port));
+        if (usable())
+            return sendLoad();
+        m_transport.clear();
+        if (m_socket.isEncrypted())
+            launch();
+        else if (m_socket.state() == QAbstractSocket::UnconnectedState)
+            m_socket.connectToHostEncrypted(m_device.host.toString(), quint16(m_device.port));
     }
     void pause() override { media({{"type", "PAUSE"}}); }
-    void resume() override { media({{"type", "PLAY"}}); }
+    void resume() override {
+        if (m_stopped) {
+            auto again = m_media;
+            again.startAt = m_position;
+            return load(again);
+        }
+        media({{"type", "PLAY"}});
+    }
     void seek(double seconds) override {
         m_position = seconds;
         media({{"type", "SEEK"}, {"currentTime", seconds}});
+    }
+    void setVolume(double level) override {
+        send(QStringLiteral("receiver-0"), kReceiver,
+             {{"type", "SET_VOLUME"}, {"volume", QJsonObject{{"level", std::clamp(level / 100, 0.0, 1.0)}}}, {"requestId", ++m_request}});
     }
     void stop() override {
         m_stopping = true;
         media({{"type", "STOP"}});
         if (!m_transport.isEmpty())
             send(m_transport, kConnection, {{"type", "CLOSE"}});
+        // Its player goes too, so the TV is back to what it showed.
+        if (!m_app.isEmpty())
+            send(QStringLiteral("receiver-0"), kReceiver, {{"type", "STOP"}, {"sessionId", m_app}, {"requestId", ++m_request}});
         m_socket.flush();
         m_socket.disconnectFromHost();
     }
@@ -304,9 +444,13 @@ public:
         return out + body;
     }
 
-    // The namespace and payload of a CastMessage.
-    static std::pair<QString, QByteArray> parse(const QByteArray &body) {
-        QString ns;
+    // A CastMessage, taken apart.
+    struct Message {
+        QString from, ns;
+        QByteArray payload;
+    };
+    static Message parse(const QByteArray &body) {
+        QString from, ns;
         QByteArray payload;
         int i = 0;
         const auto varint = [&]() {
@@ -328,7 +472,9 @@ public:
                 const auto length = int(varint());
                 const auto value = body.mid(i, length);
                 i += length;
-                if (field == 4)
+                if (field == 2)
+                    from = QString::fromUtf8(value);
+                else if (field == 4)
                     ns = QString::fromUtf8(value);
                 else if (field == 6)
                     payload = value;
@@ -336,7 +482,7 @@ public:
                 break;
             }
         }
-        return {ns, payload};
+        return {from, ns, payload};
     }
 
 private:
@@ -367,41 +513,85 @@ private:
             }
             if (m_buffer.size() < 4 + qsizetype(length))
                 return;
-            const auto [ns, payload] = parse(m_buffer.mid(4, length));
+            const auto said = parse(m_buffer.mid(4, length));
             m_buffer.remove(0, 4 + length);
-            handle(ns, QJsonDocument::fromJson(payload).object());
+            handle(said.ns, said.from, QJsonDocument::fromJson(said.payload).object());
         }
     }
 
-    void handle(const QString &ns, const QJsonObject &message) {
+    void launch() {
+        m_launching = true;
+        send(QStringLiteral("receiver-0"), kConnection, {{"type", "CONNECT"}});
+        send(QStringLiteral("receiver-0"), kReceiver, {{"type", "LAUNCH"}, {"appId", kDefaultReceiver}, {"requestId", ++m_request}});
+        m_heartbeat.start();
+    }
+    void sendLoad() {
+        auto load = m_load;
+        m_loadRequest = ++m_request;
+        load.insert(QStringLiteral("requestId"), m_loadRequest);
+        send(m_transport, kMedia, load);
+    }
+
+    // The connection or its player went, not by our doing.
+    void left(const QString &why) {
+        if (m_stopping || (m_transport.isEmpty() && m_stopped))
+            return;
+        m_heartbeat.stop();
+        m_tick.stop();
+        m_playing = false;
+        m_stopped = true;
+        m_transport.clear();
+        m_app.clear();
+        m_mediaSession = 0;
+        m_heard.invalidate();
+        Cast::instance()->sessionState(QStringLiteral("error"), why, true);
+    }
+
+    void handle(const QString &ns, const QString &from, const QJsonObject &message) {
         const auto type = message.value("type").toString();
+        m_heard.start();
         if (ns == kHeartbeat && type == QLatin1String("PING")) {
             send(QStringLiteral("receiver-0"), kHeartbeat, {{"type", "PONG"}});
+        } else if (ns == kConnection && type == QLatin1String("CLOSE") && !m_transport.isEmpty() && from == m_transport) {
+            left(QStringLiteral("Something else plays on %1 now.").arg(m_device.name));
         } else if (ns == kReceiver && type == QLatin1String("RECEIVER_STATUS")) {
-            for (const auto &value : message.value("status").toObject().value("applications").toArray()) {
+            const auto status = message.value("status").toObject();
+            const auto level = status.value("volume").toObject().value("level");
+            if (level.isDouble())
+                Cast::instance()->sessionVolume(level.toDouble() * 100);
+            for (const auto &value : status.value("applications").toArray()) {
                 const auto app = value.toObject();
-                if (app.value("appId").toString() != kDefaultReceiver || !m_transport.isEmpty())
+                // The player we asked for, not one another phone opened.
+                if (app.value("appId").toString() != kDefaultReceiver || !m_launching)
                     continue;
+                m_launching = false;
                 m_transport = app.value("transportId").toString();
+                m_app = app.value("sessionId").toString();
                 send(m_transport, kConnection, {{"type", "CONNECT"}});
-                auto load = m_load;
-                load.insert(QStringLiteral("requestId"), ++m_request);
-                send(m_transport, kMedia, load);
+                sendLoad();
             }
         } else if (ns == kReceiver && type == QLatin1String("LAUNCH_ERROR")) {
-            Cast::instance()->sessionState(QStringLiteral("error"), QStringLiteral("The Chromecast could not start its player."));
+            Cast::instance()->sessionState(QStringLiteral("error"), QStringLiteral("The Chromecast could not start its player."), true);
         } else if (ns == kMedia && (type == QLatin1String("LOAD_FAILED") || type == QLatin1String("LOAD_CANCELLED"))) {
-            Cast::instance()->sessionState(QStringLiteral("error"), QStringLiteral("The Chromecast could not play this video."));
+            // The one before it, put aside for this one.
+            if (type == QLatin1String("LOAD_CANCELLED") && message.value("requestId").toInt() != m_loadRequest)
+                return;
+            refused();
         } else if (ns == kMedia && type == QLatin1String("MEDIA_STATUS")) {
             for (const auto &value : message.value("status").toArray()) {
                 const auto status = value.toObject();
-                m_mediaSession = status.value("mediaSessionId").toInt(m_mediaSession);
+                const auto player = status.value("playerState").toString();
+                const auto why = status.value("idleReason").toString();
+                const int session = status.value("mediaSessionId").toInt(m_mediaSession);
+                if ((m_before && session == m_before && message.value("requestId").toInt() != m_loadRequest) || (player == QLatin1String("IDLE") && why == QLatin1String("INTERRUPTED")))
+                    continue;
+                m_before = 0;
+                m_mediaSession = session;
                 const auto duration = status.value("media").toObject().value("duration").toDouble(-1);
                 if (duration > 0)
                     m_duration = duration;
-                if (status.contains("currentTime"))
+                if (status.contains("currentTime") && !(player == QLatin1String("IDLE") && why == QLatin1String("CANCELLED")))
                     m_position = status.value("currentTime").toDouble();
-                const auto player = status.value("playerState").toString();
                 m_playing = player == QLatin1String("PLAYING");
                 m_playing ? m_tick.start() : m_tick.stop();
                 if (player == QLatin1String("PLAYING"))
@@ -411,29 +601,45 @@ private:
                 else if (player == QLatin1String("BUFFERING") || player == QLatin1String("LOADING"))
                     Cast::instance()->sessionState(QStringLiteral("buffering"));
                 else if (player == QLatin1String("IDLE")) {
-                    const auto why = status.value("idleReason").toString();
-                    if (why == QLatin1String("FINISHED"))
+                    if (why == QLatin1String("FINISHED")) {
                         Cast::instance()->sessionState(QStringLiteral("ended"));
-                    else if (why == QLatin1String("ERROR"))
-                        Cast::instance()->sessionState(QStringLiteral("error"), QStringLiteral("The Chromecast could not play this video."));
+                    } else if (why == QLatin1String("ERROR")) {
+                        refused();
+                    } else if (why == QLatin1String("CANCELLED")) {
+                        // Stopped by its own remote or voice: it waits there,
+                        // and goes on from the same moment.
+                        m_stopped = true;
+                        m_mediaSession = 0;
+                        Cast::instance()->sessionState(QStringLiteral("paused"));
+                    }
                 }
-                Cast::instance()->sessionPosition(m_position, m_duration);
+                Cast::instance()->sessionPosition(m_position, m_duration, true);
             }
         }
     }
+    void refused() {
+        Cast::instance()->sessionState(QStringLiteral("error"), m_media.music ? QStringLiteral("%1 could not play this song.").arg(m_device.name)
+                                                                              : QStringLiteral("The Chromecast could not play this video."));
+    }
 
+    CastMedia m_media;
     QSslSocket m_socket;
     QByteArray m_buffer;
     QTimer m_heartbeat;
     QTimer m_tick;
+    QElapsedTimer m_heard;
     QJsonObject m_load;
-    QString m_transport;
+    QString m_transport, m_app;
     int m_mediaSession = 0;
+    int m_before = 0;
     int m_request = 0;
+    int m_loadRequest = 0;
     double m_position = 0;
     double m_duration = 0;
+    bool m_launching = false;
     bool m_playing = false;
     bool m_stopping = false;
+    bool m_stopped = false;
 };
 
 // ------------------------------------------------------------------ Roku
@@ -454,22 +660,26 @@ public:
         });
     }
 
-    void load(const QString &url, const QString &type, const QString &title, const QString &, double startAt,
-              const QVariantList &subtitles) override {
-        m_url = url;
-        m_title = title;
-        m_startAt = startAt;
-        m_position = startAt;
+    void load(const CastMedia &media) override {
+        m_media = media;
+        const auto &url = media.url;
+        m_startAt = media.startAt;
+        m_position = media.startAt;
+        m_duration = 0;
+        m_misses = 0;
+        m_poll.stop();
+        m_tick.stop();
+        const int turn = ++m_turn;
         m_played = false;
         m_playing = false;
-        QTimer::singleShot(30000, this, [this] {
-            if (!m_played && !m_stopping && m_poll.isActive()) {
+        QTimer::singleShot(30000, this, [this, turn] {
+            if (turn == m_turn && !m_played && !m_stopping && m_poll.isActive()) {
                 m_poll.stop();
                 Cast::instance()->sessionState(QStringLiteral("error"), QStringLiteral("The Roku did not start playback."));
             }
         });
         m_subs.clear();
-        for (const auto &value : subtitles) {
+        for (const auto &value : media.subtitles) {
             const auto track = value.toMap().value(QStringLiteral("url")).toString();
             const auto path = QUrl(track).path().toLower();
             if (path.endsWith(QLatin1String(".srt")) || path.endsWith(QLatin1String(".ttml")) || path.endsWith(QLatin1String(".dfxp"))) {
@@ -478,13 +688,13 @@ public:
             }
         }
         Cast::instance()->sessionState(QStringLiteral("connecting"));
-        const bool hls = type.contains(QLatin1String("mpegurl")) || roku::looksLikeHls(QUrl(url));
+        const bool hls = media.type.contains(QLatin1String("mpegurl"), Qt::CaseInsensitive) || (!media.music && roku::looksLikeHls(QUrl(url)));
         m_format = roku::videoFormat(hls, QUrl(url));
         QNetworkRequest apps(roku::ecpUrl(m_device.host, m_device.port, QStringLiteral("/query/apps")));
         apps.setTransferTimeout(5000);
         auto *reply = m_network->get(apps);
-        connect(reply, &QNetworkReply::finished, this, [this, reply] {
-            if (m_stopping) return;
+        connect(reply, &QNetworkReply::finished, this, [this, reply, turn] {
+            if (m_stopping || turn != m_turn) return;
             reply->deleteLater();
             const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
             const auto body = reply->readAll();
@@ -507,7 +717,7 @@ public:
                 return;
             } else if (status == 0 && reply->error() != QNetworkReply::NoError) {
                 Cast::instance()->sessionState(QStringLiteral("error"),
-                                               QStringLiteral("Could not read the Roku's app list: %1").arg(reply->errorString()));
+                                               QStringLiteral("Could not read the Roku's app list: %1").arg(reply->errorString()), true);
                 return;
             }
             // If the list was blocked (403) or empty, still try the known receivers.
@@ -518,8 +728,8 @@ public:
             QNetworkRequest active(roku::ecpUrl(m_device.host, m_device.port, QStringLiteral("/query/active-app")));
             active.setTransferTimeout(5000);
             auto *activeReply = m_network->get(active);
-            connect(activeReply, &QNetworkReply::finished, this, [this, activeReply] {
-                if (m_stopping) return;
+            connect(activeReply, &QNetworkReply::finished, this, [this, activeReply, turn] {
+                if (m_stopping || turn != m_turn) return;
                 activeReply->deleteLater();
                 const int activeStatus = activeReply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
                 m_activeApp = roku::ecpSuccess(activeStatus) ? roku::parseActiveAppId(activeReply->readAll()) : QString();
@@ -527,8 +737,10 @@ public:
             });
         });
     }
-    void pause() override { key(QStringLiteral("Play")); }
-    void resume() override { key(QStringLiteral("Play")); }
+    // One key does both: only when it is not so already.
+    void pause() override { if (m_playing || !m_played) key(QStringLiteral("Play")); }
+    void resume() override { if (!m_playing) key(QStringLiteral("Play")); }
+    void stepVolume(int direction) override { key(direction > 0 ? QStringLiteral("VolumeUp") : QStringLiteral("VolumeDown")); }
     void seek(double seconds) override {
         // HLS: Cast::seek re-shares with a playlist offset and calls load.
         // MP4: skip with the remote's Fwd / InstantReplay keys.
@@ -549,6 +761,12 @@ public:
     }
 
 private:
+    QUrl address(bool launch, const QString &appId) const {
+        if (m_media.music)
+            return roku::songOnRokuUrl(m_device.host, m_device.port, {m_media.url, m_media.title, m_media.artist, m_media.cover, m_media.type}, launch, appId);
+        return roku::playOnRokuUrl(m_device.host, m_device.port, m_media.url, m_media.title, m_format, launch, appId, m_subs);
+    }
+
     void started() {
         Cast::instance()->sessionState(QStringLiteral("buffering"));
         m_poll.start();
@@ -581,7 +799,7 @@ private:
     void sendInput(const QString &appId, const QUrl &launch, int launchStatus, const QByteArray &launchBody) {
         if (appId != roku::kPlayOnRokuId && appId != m_activeApp)
             return launchNext();
-        const auto input = roku::playOnRokuUrl(m_device.host, m_device.port, m_url, m_title, m_format, false, appId, m_subs);
+        const auto input = address(false, appId);
         post(input, [this, appId, launch, input, launchStatus, launchBody](bool ok, int status, const QByteArray &body) {
             if (ok || roku::ecpSuccess(status))
                 return started();
@@ -608,7 +826,7 @@ private:
             return;
         }
         const auto appId = m_receivers.takeFirst();
-        const auto launch = roku::playOnRokuUrl(m_device.host, m_device.port, m_url, m_title, m_format, true, appId, m_subs);
+        const auto launch = address(true, appId);
         // Media Assistant already running can take /input; still try /launch first
         // so a cold start works, then fall back to bare /input (never /input/<id>).
         post(launch, [this, appId, launch](bool ok, int status, const QByteArray &body) {
@@ -663,7 +881,8 @@ private:
                 return;
             if (player.value(QStringLiteral("error")).toBool()) {
                 m_poll.stop();
-                Cast::instance()->sessionState(QStringLiteral("error"), QStringLiteral("The Roku could not play this video."));
+                Cast::instance()->sessionState(QStringLiteral("error"), m_media.music ? QStringLiteral("%1 could not play this song.").arg(m_device.name)
+                                                                                      : QStringLiteral("The Roku could not play this video."));
                 return;
             }
             const auto state = player.value(QStringLiteral("state")).toString();
@@ -704,8 +923,8 @@ private:
     QNetworkAccessManager *m_network;
     QTimer m_poll;
     QTimer m_tick;
-    QString m_url;
-    QString m_title;
+    CastMedia m_media;
+    int m_turn = 0;
     QString m_format;
     QString m_subs;
     QString m_activeApp;
@@ -740,6 +959,37 @@ Cast::Cast(QObject *parent) : QObject(parent), m_network(appManager(this)), m_pr
     });
     m_searchPulse.setInterval(1500);
     connect(&m_searchPulse, &QTimer::timeout, this, &Cast::sendSsdpSearches);
+    m_slow.setSingleShot(true);
+    m_slow.setInterval(20000);
+    connect(&m_slow, &QTimer::timeout, this, [this] {
+        const bool unreached = m_state == QLatin1String("connecting");
+        sessionState(QStringLiteral("error"), unreached ? QStringLiteral("%1 did not answer.").arg(deviceName())
+                                                        : QStringLiteral("%1 could not play this song.").arg(deviceName()), unreached);
+    });
+    m_volumeSend.setSingleShot(true);
+    m_volumeSend.setInterval(200);
+    connect(&m_volumeSend, &QTimer::timeout, this, [this] {
+        if (!m_session || std::abs(m_volumeSent - m_volume) < 0.5)
+            return;
+        m_session->setVolume(m_volumeSent = m_volume);
+        m_volumeSend.start();
+    });
+    m_letGo.setSingleShot(true);
+    m_letGo.setInterval(5000);
+    connect(&m_letGo, &QTimer::timeout, this, [] { keepAwake::holdDevice(false); });
+    connect(this, &Cast::stateChanged, this, &Cast::tellSystem);
+    // The lock screen, media keys and the phone's volume buttons.
+    auto *controls = MediaControls::instance();
+    const auto ours = [this] { return active() && !m_music; };
+    connect(controls, &MediaControls::playRequested, this, [this, ours] { if (ours()) resume(); });
+    connect(controls, &MediaControls::pauseRequested, this, [this, ours] { if (ours()) pause(); });
+    connect(controls, &MediaControls::toggleRequested, this, [this, ours] {
+        if (ours())
+            m_state == QLatin1String("paused") ? resume() : pause();
+    });
+    connect(controls, &MediaControls::seekRequested, this, [this, ours](double seconds) { if (ours()) seek(seconds); });
+    connect(controls, &MediaControls::volumeRequested, this, [this](double level) { if (active()) setVolume(level); });
+    connect(controls, &MediaControls::volumeStepped, this, [this](int direction) { if (active()) stepVolume(direction); });
 }
 
 Cast::~Cast() = default;
@@ -752,8 +1002,21 @@ Cast *Cast::instance() {
 QVariantList Cast::devices() const {
     QVariantList out;
     for (const auto &device : m_devices)
-        out.append(QVariantMap{{"id", device.id}, {"name", device.name}, {"kind", device.kind}});
+        if (device.screen)
+            out.append(QVariantMap{{"id", device.id}, {"name", device.name}, {"kind", device.kind}});
     return out;
+}
+
+QVariantList Cast::speakers() const {
+    QVariantList out;
+    for (const auto &device : m_devices)
+        out.append(QVariantMap{{"id", device.id}, {"name", device.name}, {"kind", device.kind}, {"screen", device.screen}});
+    return out;
+}
+
+const Cast::Device *Cast::known(const QString &id) const {
+    const auto it = std::find_if(m_devices.begin(), m_devices.end(), [&](const Device &d) { return d.id == id; });
+    return it == m_devices.end() ? nullptr : &*it;
 }
 
 bool Cast::active() const { return m_session != nullptr; }
@@ -859,18 +1122,14 @@ void Cast::describeRoku(const QUrl &location, bool manual) {
         reply->deleteLater();
         m_described.remove(location.toString());
         if (reply->error() != QNetworkReply::NoError) {
-            if (manual) {
-                m_probeError = QStringLiteral("No Roku answered at %1. Check the IP, Wi-Fi, and that the TV is on.").arg(location.host());
-                emit devicesChanged();
-            }
+            if (manual)
+                describeChromecast(location.host());
             return;
         }
         const auto info = roku::parseDeviceInfo(reply->readAll());
         if (info.isEmpty()) {
-            if (manual) {
-                m_probeError = QStringLiteral("%1 did not look like a Roku TV.").arg(location.host());
-                emit devicesChanged();
-            }
+            if (manual)
+                describeChromecast(location.host());
             return;
         }
         if (manual) {
@@ -890,6 +1149,35 @@ void Cast::describeRoku(const QUrl &location, bool manual) {
     });
 }
 
+void Cast::describeChromecast(const QString &host) {
+    QNetworkRequest request(QUrl(QStringLiteral("http://%1:8008/setup/eureka_info?params=name,device_info").arg(host)));
+    request.setTransferTimeout(5000);
+    auto *reply = m_network->get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, host] {
+        reply->deleteLater();
+        const auto info = QJsonDocument::fromJson(reply->readAll()).object();
+        const auto name = info.value(QLatin1String("name")).toString();
+        if (reply->error() != QNetworkReply::NoError || name.isEmpty()) {
+            m_probeError = QStringLiteral("No speaker or TV answered at %1.").arg(host);
+            emit devicesChanged();
+            return;
+        }
+        m_probeError.clear();
+        const auto about = info.value(QLatin1String("device_info")).toObject();
+        const auto screen = about.value(QLatin1String("capabilities")).toObject().value(QLatin1String("display_supported"));
+        Device device;
+        // As the network's own announcement names it.
+        const auto id = about.value(QLatin1String("ssdp_udn")).toString().remove(QLatin1Char('-'));
+        device.id = QStringLiteral("cast:") + (id.isEmpty() ? host : id);
+        device.name = name;
+        device.kind = QStringLiteral("chromecast");
+        device.host = QHostAddress(host);
+        device.port = 8009;
+        device.screen = screen.toBool(true);
+        found(device);
+    });
+}
+
 void Cast::describe(const QUrl &location) {
     if (!location.isValid() || m_described.contains(location.toString()))
         return;
@@ -904,7 +1192,7 @@ void Cast::describe(const QUrl &location) {
             return;
         QXmlStreamReader xml(reply->readAll());
         QString name, serviceType, control, base, udn;
-        QUrl transport;
+        QUrl transport, rendering, connections;
         while (!xml.atEnd()) {
             xml.readNext();
             if (!xml.isStartElement())
@@ -920,8 +1208,13 @@ void Cast::describe(const QUrl &location) {
                 serviceType = xml.readElementText();
             else if (tag == QLatin1String("controlURL")) {
                 control = xml.readElementText();
+                const auto address = QUrl(base.isEmpty() ? location : QUrl(base)).resolved(QUrl(control));
                 if (serviceType.contains(QLatin1String("AVTransport")) && transport.isEmpty())
-                    transport = QUrl(base.isEmpty() ? location : QUrl(base)).resolved(QUrl(control));
+                    transport = address;
+                else if (serviceType.contains(QLatin1String("RenderingControl")) && rendering.isEmpty())
+                    rendering = address;
+                else if (serviceType.contains(QLatin1String("ConnectionManager")) && connections.isEmpty())
+                    connections = address;
             }
         }
         if (transport.isEmpty())
@@ -933,7 +1226,27 @@ void Cast::describe(const QUrl &location) {
         device.host = QHostAddress(location.host());
         device.description = location;
         device.control = transport;
+        device.rendering = rendering;
         found(device);
+        if (connections.isEmpty())
+            return;
+        // What it takes: one that names no video is a speaker.
+        QNetworkRequest ask(connections);
+        ask.setHeader(QNetworkRequest::ContentTypeHeader, QByteArrayLiteral("text/xml; charset=\"utf-8\""));
+        ask.setRawHeader("SOAPACTION", "\"urn:schemas-upnp-org:service:ConnectionManager:1#GetProtocolInfo\"");
+        ask.setTransferTimeout(5000);
+        auto *answer = m_network->post(ask, QByteArrayLiteral(
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" "
+            "s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body>"
+            "<u:GetProtocolInfo xmlns:u=\"urn:schemas-upnp-org:service:ConnectionManager:1\"/></s:Body></s:Envelope>"));
+        connect(answer, &QNetworkReply::finished, this, [this, answer, device]() mutable {
+            answer->deleteLater();
+            const auto takes = answer->readAll();
+            if (answer->error() != QNetworkReply::NoError || !takes.contains(":audio/") || takes.contains(":video/"))
+                return;
+            device.screen = false;
+            found(device);
+        });
     });
 }
 
@@ -995,6 +1308,10 @@ void Cast::readMdns() {
             device.kind = QStringLiteral("chromecast");
             device.host = addresses.value(it.value().first, datagram.senderAddress());
             device.port = it.value().second;
+            // What it can do, as bits: the first is a picture.
+            bool said = false;
+            const int abilities = values.value(QStringLiteral("ca")).toInt(&said);
+            device.screen = !said || (abilities & 1);
             found(device);
         }
     }
@@ -1024,7 +1341,13 @@ void Cast::addDevice(const QString &kind, const QString &name, const QString &ad
         device.description = roku::ecpUrl(device.host, device.port, QStringLiteral("/"));
         return found(device);
     }
-    found({QStringLiteral("cast:") + address, name, QStringLiteral("chromecast"), QHostAddress(address), port, {}, {}});
+    Device device;
+    device.id = QStringLiteral("cast:") + address;
+    device.name = name;
+    device.kind = QStringLiteral("chromecast");
+    device.host = QHostAddress(address);
+    device.port = port;
+    found(device);
 }
 
 void Cast::addByAddress(const QString &address) { probeAddress(address.trimmed()); }
@@ -1044,17 +1367,16 @@ void Cast::probeAddress(const QString &address) {
 }
 
 void Cast::play(const QString &deviceId, const QVariantMap &video, const QString &title, const QString &cover, double startAt) {
-    const auto it = std::find_if(m_devices.begin(), m_devices.end(), [&](const Device &d) { return d.id == deviceId; });
-    if (it == m_devices.end()) {
-        m_state = QStringLiteral("error");
-        m_error = QStringLiteral("That TV is no longer on the list. Look again, or enter its IP address.");
-        emit stateChanged();
-        return;
-    }
+    const auto *it = known(deviceId);
+    if (!it)
+        return fail(QStringLiteral("That TV is no longer on the list. Look again, or enter its IP address."));
+    ++m_turn;
+    m_slow.stop();
     if (m_session && m_session->device().id != deviceId)
         m_session->stop();
     m_session.reset();
     m_proxy->clear();
+    m_music = false;
     m_playId = deviceId;
     m_playVideo = video;
     m_playTitle = title;
@@ -1083,12 +1405,8 @@ void Cast::play(const QString &deviceId, const QVariantMap &video, const QString
     m_playHls = hls;
     const auto url = m_proxy->share(from, forProxy, it->host, it->kind == QLatin1String("roku") ? startAt : 0, hls);
     m_error.clear();
-    if (url.isEmpty()) {
-        m_state = QStringLiteral("error");
-        m_error = QStringLiteral("SCANCORE could not share the video on this network.");
-        emit stateChanged();
-        return;
-    }
+    if (url.isEmpty())
+        return fail(QStringLiteral("SCANCORE could not share the video on this network."));
     QVariantList subtitles;
     const auto tracks = video.value(QStringLiteral("subtitles")).toList();
     const auto choice = video.value(QStringLiteral("subtitleChoice")).toString().toLower();
@@ -1133,18 +1451,162 @@ void Cast::play(const QString &deviceId, const QVariantMap &video, const QString
         if (it->kind == QLatin1String("roku") && i == picked && !shared.isEmpty())
             m_subtitlesSent = true;
     }
-    if (it->kind == QLatin1String("dlna"))
-        m_session = std::make_unique<DlnaSession>(*it, m_network);
-    else if (it->kind == QLatin1String("roku"))
-        m_session = std::make_unique<RokuSession>(*it, m_network);
-    else
-        m_session = std::make_unique<ChromecastSession>(*it);
-    m_position = startAt;
+    CastMedia media;
+    media.url = url;
+    media.type = hls ? QStringLiteral("application/x-mpegURL") : QStringLiteral("video/mp4");
+    media.title = title;
+    media.cover = cover;
+    media.startAt = startAt;
+    media.subtitles = subtitles;
+    start(*it, media);
+}
+
+void Cast::start(const Device &device, const CastMedia &media) {
+    if (!m_session) {
+        if (device.kind == QLatin1String("dlna"))
+            m_session = std::make_unique<DlnaSession>(device, m_network);
+        else if (device.kind == QLatin1String("roku"))
+            m_session = std::make_unique<RokuSession>(device, m_network);
+        else
+            m_session = std::make_unique<ChromecastSession>(device);
+    }
+    m_position = media.startAt;
     m_duration = 0;
+    m_exact = false;
+    m_lost = false;
+    m_error.clear();
     m_state = QStringLiteral("connecting");
+    if (media.music)
+        m_slow.start();
     emit stateChanged();
     emit positionChanged();
-    m_session->load(url, hls ? QStringLiteral("application/x-mpegURL") : QStringLiteral("video/mp4"), title, cover, startAt, subtitles);
+    m_session->load(media);
+}
+
+void Cast::fail(const QString &error, bool lost) {
+    m_slow.stop();
+    m_state = QStringLiteral("error");
+    m_error = error;
+    m_lost = lost;
+    emit stateChanged();
+}
+
+void Cast::playSong(const QString &deviceId, const CastSong &song, double startAt) {
+    const auto *found = known(deviceId);
+    m_music = true;
+    if (!found)
+        return fail(QStringLiteral("It is no longer on the list."), true);
+    const auto device = *found;
+    // The one that plays there already goes on with the next song.
+    if (m_session && (m_session->device().id != deviceId || !m_playVideo.isEmpty()))
+        endSession();
+    m_playVideo.clear();
+    m_playId = deviceId;
+    m_playTitle = song.title;
+    m_playCover = song.cover;
+    m_subtitlesSent = false;
+    m_state = QStringLiteral("connecting");
+    m_error.clear();
+    m_position = startAt;
+    m_duration = 0;
+    m_slow.start();
+    emit stateChanged();
+    emit positionChanged();
+
+    const int turn = ++m_turn;
+    const QUrl source(song.url);
+    Headers headers;
+    for (auto h = song.headers.begin(); h != song.headers.end(); ++h)
+        headers.append({h.key().toUtf8(), h.value().toString().toUtf8()});
+    // Devices go by what a file is called, and many songs' addresses do not
+    // say: its first bytes do.
+    const auto go = [this, turn, device, song, source, headers, startAt](const QByteArray &head, const QByteArray &said) {
+        if (turn != m_turn)
+            return;
+        CastMedia media;
+        media.music = true;
+        media.type = soundType(head, said, source.path());
+        const bool hls = media.type.contains(QLatin1String("mpegurl"), Qt::CaseInsensitive);
+        if (hls)
+            media.segments = soundSegments(head);
+        m_proxy->clear();
+        media.url = m_proxy->share(source, headers, device.host, 0, hls, hls ? QByteArray() : media.type.toLatin1());
+        if (media.url.isEmpty())
+            return fail(QStringLiteral("SCANCORE could not share the song on this network."));
+        media.title = song.title;
+        media.artist = song.artist;
+        media.album = song.album;
+        const QUrl cover(song.cover);
+        media.cover = cover.isLocalFile() ? m_proxy->share(cover, {}, device.host) : song.cover;
+        media.startAt = startAt;
+        start(device, media);
+    };
+    if (source.isLocalFile() || source.scheme() == QLatin1String("content")) {
+        QFile file(source.isLocalFile() ? source.toLocalFile() : song.url);
+        if (!file.open(QIODevice::ReadOnly))
+            return fail(QStringLiteral("The song's file is gone."));
+        return go(file.read(64), {});
+    }
+    // A link that says it itself (YouTube's) needs no asking.
+    const auto mime = QUrlQuery(source).queryItemValue(QStringLiteral("mime"), QUrl::FullyDecoded);
+    if (mime.startsWith(QLatin1String("audio/")))
+        return go({}, mime.toLatin1());
+    QNetworkRequest request(source);
+    request.setHeader(QNetworkRequest::UserAgentHeader, Http::userAgent());
+    for (const auto &[name, value] : headers)
+        request.setRawHeader(name, value);
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    if (!source.path().endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive))
+        request.setRawHeader("Range", "bytes=0-1023");
+    request.setTransferTimeout(8000);
+    auto *reply = m_network->get(request);
+    auto done = std::make_shared<bool>(false);
+    const auto enough = [reply, done, go](bool all) {
+        const bool list = reply->peek(7) == "#EXTM3U";
+        // A playlist whole (a long song's is some 50 KB), anything else by
+        // its first bytes.
+        if (*done || (!all && reply->bytesAvailable() < (list ? 256 * 1024 : 64)))
+            return;
+        *done = true;
+        const auto head = reply->read(list ? 256 * 1024 : 64);
+        const auto said = reply->header(QNetworkRequest::ContentTypeHeader).toByteArray();
+        reply->abort();
+        go(head, said);
+    };
+    connect(reply, &QNetworkReply::readyRead, this, [enough] { enough(false); });
+    connect(reply, &QNetworkReply::finished, this, [enough] { enough(true); });
+}
+
+void Cast::setVolume(double level) {
+    if (!m_session || m_volume < 0)
+        return;
+    level = std::clamp(level, 0.0, 100.0);
+    if (qFuzzyCompare(level + 1, m_volume + 1))
+        return;
+    m_volume = level;
+    if (!m_volumeSend.isActive()) {
+        m_session->setVolume(m_volumeSent = level);
+        m_volumeSend.start();
+    }
+    emit volumeChanged();
+    MediaControls::instance()->setAway(m_volume);
+}
+
+void Cast::stepVolume(int direction) {
+    if (!m_session)
+        return;
+    if (m_volume < 0)
+        return m_session->stepVolume(direction);
+    setVolume(m_volume + direction * 5);
+}
+
+void Cast::sessionVolume(double level) {
+    // What it was before a slider moved it.
+    if (!m_session || m_volumeSend.isActive() || std::abs(level - m_volume) < 0.5)
+        return;
+    m_volume = level;
+    emit volumeChanged();
+    MediaControls::instance()->setAway(m_volume);
 }
 
 void Cast::pause() {
@@ -1175,7 +1637,9 @@ void Cast::seek(double seconds) {
     emit positionChanged();
 }
 
-void Cast::stop() {
+void Cast::endSession() {
+    m_volume = -1;
+    m_slow.stop();
     if (!m_session)
         return;
     m_session->stop();
@@ -1183,28 +1647,79 @@ void Cast::stop() {
     auto *session = m_session.release();
     QTimer::singleShot(2000, session, [session] { delete session; });
     m_proxy->clear();
+}
+
+void Cast::stop() {
+    ++m_turn;
+    if (!m_session && m_state.isEmpty())
+        return;
+    endSession();
     m_playVideo.clear();
     m_playId.clear();
     m_subtitlesSent = false;
+    m_music = false;
     m_state.clear();
+    m_error.clear();
     emit stateChanged();
+    emit volumeChanged();
 }
 
-void Cast::sessionState(const QString &state, const QString &error) {
+void Cast::sessionState(const QString &state, const QString &error, bool lost) {
+    if (state == QLatin1String("playing") || state == QLatin1String("paused") || state == QLatin1String("ended") ||
+        state == QLatin1String("error"))
+        m_slow.stop();
     if (!m_session || (state == m_state && error == m_error))
         return;
     m_state = state;
     m_error = error;
+    m_lost = lost;
     emit stateChanged();
 }
 
-void Cast::sessionPosition(double position, double duration) {
+void Cast::sessionPosition(double position, double duration, bool exact) {
     if (!m_session)
         return;
+    const bool known = m_duration > 0;
     m_position = position;
+    m_exact = exact;
     if (duration > 0)
         m_duration = duration;
     emit positionChanged();
+    if (known != (m_duration > 0))
+        tellSystem();
+}
+
+void Cast::tellSystem() {
+    // Its phone or computer sends it what it plays: awake for as long.
+    const bool busy = active() && (m_state == QLatin1String("connecting") || m_state == QLatin1String("buffering") ||
+                                   m_state == QLatin1String("playing"));
+    if (busy) {
+        m_letGo.stop();
+        keepAwake::holdDevice(true);
+    } else if (!m_letGo.isActive()) {
+        m_letGo.start();
+    }
+    auto *controls = MediaControls::instance();
+    controls->setAway(active() ? std::max(-1.0, m_volume) : -2);
+    // A song's own are AudioPlayer's.
+    if (m_music)
+        return;
+    if (!active()) {
+        if (controls->current().kind == QLatin1String("video"))
+            controls->show(NowPlaying{});
+        return;
+    }
+    NowPlaying now;
+    now.active = true;
+    now.playing = busy;
+    now.kind = QStringLiteral("video");
+    now.title = m_playTitle;
+    now.artist = deviceName();
+    now.cover = m_playCover;
+    now.duration = m_duration;
+    now.position = m_position;
+    now.seekable = m_duration > 0;
+    controls->show(now);
 }
 
 } // namespace sc

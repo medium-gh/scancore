@@ -11,6 +11,12 @@ Item {
     property int minCardWidth: Math.round((Theme.compact ? 104 : 150) * Theme.coverScale)
     property int spacing: Theme.compact ? 12 : 20
     property real coverRatio: 1.5
+    // Between one row and the next.
+    property int rowGap: spacing
+    // How many lines a title may take under its cover; whether shows say how
+    // far they are watched on it.
+    property int titleLines: 2
+    property bool showStatus: true
     // Titles over the covers (a compact grid), not under them.
     property bool titlesInside: false
     property var subtitleFor: (item) => ""
@@ -49,13 +55,13 @@ Item {
     readonly property real cardWidth: (width - (columns - 1) * spacing) / columns
     // Cover, gap, two title lines and the subtitle (CoverCard's layout).
     readonly property real cardHeight: titlesInside ? Math.ceil(cardWidth * coverRatio)
-                                                    : Math.ceil(cardWidth * coverRatio + 10 + titleMetrics.height * 2.2 + 2 + subtitleMetrics.height)
-    readonly property real rowStride: cardHeight + spacing
+                                                    : Math.ceil(cardWidth * coverRatio + 10 + titleMetrics.height * (titleLines > 1 ? 1.1 * titleLines : 1) + 2 + subtitleMetrics.height)
+    readonly property real rowStride: cardHeight + rowGap
     readonly property int rows: Math.ceil(items.length / columns)
 
     width: parent ? parent.width - 2 * Theme.gutter : 800
     x: Theme.gutter
-    height: rows > 0 ? rows * rowStride - spacing : 0
+    height: rows > 0 ? rows * rowStride - rowGap : 0
 
     FontMetrics { id: titleMetrics; font.family: Theme.fontSans; font.pixelSize: Theme.textMd; font.weight: Font.DemiBold }
     FontMetrics { id: subtitleMetrics; font.family: Theme.fontSans; font.pixelSize: Theme.textSm }
@@ -105,6 +111,8 @@ Item {
             animateIn: !grid.settled
             coverRatio: grid.coverRatio
             titleInside: grid.titlesInside
+            titleLines: grid.titleLines
+            showStatus: grid.showStatus
             subtitle: card.entry ? grid.subtitleFor(card.entry) : ""
             badge: card.entry ? grid.badgeFor(card.entry) : ""
             progress: card.entry ? grid.progressFor(card.entry) : -1

@@ -185,14 +185,33 @@ Item {
         width: bar.horizontal ? track.width : reach
         height: bar.horizontal ? reach : track.height
         cursorShape: Qt.PointingHandCursor
+        // A finger that goes sideways off an upright bar is turning the page
+        // (or going back): the bar lets go of it, and jumps nowhere.
+        property bool settled: false
+        property bool aside: false
+        property point from
+        preventStealing: !aside
         // Preview without loading intermediate pages or writing history.
-        preventStealing: true
         function pick(pos) {
             const along = bar.horizontal ? (bar.reversed ? track.width - pos : pos) : pos
             bar.preview = Math.max(0, Math.min(bar.count - 1, Math.floor(along / Math.max(1, bar.length) * bar.count)))
         }
-        onPressed: (mouse) => pick(bar.horizontal ? mouse.x : mouse.y)
-        onPositionChanged: (mouse) => { if (pressed && bar.preview >= 0) pick(bar.horizontal ? mouse.x : mouse.y) }
+        onPressed: (mouse) => {
+            settled = bar.horizontal || mouse.source === Qt.MouseEventNotSynthesized
+            aside = false
+            from = Qt.point(mouse.x, mouse.y)
+            pick(bar.horizontal ? mouse.x : mouse.y)
+        }
+        onPositionChanged: (mouse) => {
+            if (!pressed || bar.preview < 0) return
+            if (!settled) {
+                const dx = Math.abs(mouse.x - from.x), dy = Math.abs(mouse.y - from.y)
+                if (Math.max(dx, dy) < 5) return
+                settled = true
+                if (dx > dy) { aside = true; bar.preview = -1; return }
+            }
+            pick(bar.horizontal ? mouse.x : mouse.y)
+        }
         onCanceled: bar.preview = -1
         onReleased: (mouse) => {
             if (bar.preview < 0) return

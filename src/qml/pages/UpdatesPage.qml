@@ -16,7 +16,7 @@ Item {
 
     // The rows change only when something was found (or a filter is picked):
     // read marks and downloads come through `marks`, so the list stays put.
-    property var days: []
+    property var found: []
     property var marks: ({})
     property string digest: ""
     Connections {
@@ -29,19 +29,12 @@ Item {
             }
             page.marks = marks
             const now = keys.join("\n")
-            if (now !== page.digest || !page.days.length) { page.days = result; page.digest = now }
+            if (now !== page.digest || !page.found.length) { page.found = result; page.digest = now }
         }
     }
-    readonly property var rows: {
-        const out = []
-        for (const d of days) {
-            const series = d.series.filter(s => !media || s.media === media)
-            if (series.length) out.push({ day: d.day })
-            for (const s of series) out.push({ day: d.day, series: s })
-        }
-        return out
-    }
-    readonly property var medias: ["comic", "novel", "anime"].filter(m => days.some(d => d.series.some(s => s.media === m)))
+    readonly property var days: found.map(d => ({ label: dayLabel(d.day), items: d.series.filter(s => !media || s.media === media).map(s => ({ day: d.day, series: s })) }))
+        .filter(d => d.items.length > 0)
+    readonly property var medias: ["comic", "novel", "anime"].filter(m => found.some(d => d.series.some(s => s.media === m)))
 
     property bool libraryStale: false
     onVisibleChanged: if (visible && libraryStale) { libraryStale = false; refresh.restart() }
@@ -76,6 +69,14 @@ Item {
         if (series.media === "anime") return unit.title || qsTr("Episode %1").arg(unit.number)
         return unit.title || qsTr("Chapter %1").arg(unit.number)
     }
+    // "Chapters 28 to 31", or how many where they do not follow each other.
+    function unitsTitle(series) {
+        const n = series.units.map(u => Number(u.number)).sort((a, b) => a - b), anime = series.media === "anime"
+        const runs = n.every((v, i) => v > 0 && v % 1 === 0 && (!i || v === n[i - 1] + 1)), last = n[n.length - 1]
+        if (!runs) return (anime ? qsTr("%1 new episodes") : qsTr("%1 new chapters")).arg(n.length)
+        return n.length === 2 ? (anime ? qsTr("Episodes %1 and %2") : qsTr("Chapters %1 and %2")).arg(n[0]).arg(last)
+            : (anime ? qsTr("Episodes %1 to %2") : qsTr("Chapters %1 to %2")).arg(n[0]).arg(last)
+    }
     function canDownload(series) { return series.media !== "anime" && !String(series.sourceUrl || "").startsWith("file:") && series.source !== "wtr-lab" }
     function download(series, units) {
         Downloads.enqueue(series, units)
@@ -86,9 +87,11 @@ Item {
     // The same, swiped on a touch screen.
     component Swiped: SwipeActions {
         property Doings about
+        inset: 0
+        enabled: Theme.touch
         rightIcon: !about ? "" : about.read ? "eye-off" : "eye"
         leftIcon: about && page.canDownload(about.series) && about.wanted.length > 0 && about.under.length === 0 ? "download" : ""
-        onRightDone: Router.markUnits(about.series, about.units, !about.read)
+        onRightDone: about.turnRead()
         onLeftDone: page.download(about.series, about.wanted)
     }
     // What can be done with a chapter, or with all of a series' new ones.
@@ -96,281 +99,189 @@ Item {
         id: doings
         property var series: ({})
         property var units: []
-        property bool shown: true
+        property bool over: false
         readonly property bool read: units.length > 0 && units.every(u => (page.marks[series.id + "\n" + u.key] || u).read)
         readonly property var wanted: units.filter(u => !(page.marks[series.id + "\n" + u.key] || u).downloaded)
         readonly property var states: { App.dependOn(Downloads.revision); return page.canDownload(series) ? Downloads.states(series.id) : ({}) }
         readonly property var under: units.map(u => states[u.key]).filter(d => d && d.status !== "done")
-        spacing: 2
-        opacity: shown || under.length > 0 ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Motion.fast } }
+        readonly property string readText: series.media === "anime" ? (read ? qsTr("Mark unwatched") : qsTr("Mark watched")) : read ? qsTr("Mark unread") : qsTr("Mark read")
+        function turnRead() { Router.markUnits(series, units, !read) }
+        function rows() {
+            return [{ text: readText, icon: read ? "eye-off" : "eye", run: () => turnRead() },
+                    page.canDownload(series) && wanted.length && !under.length ? { text: qsTr("Download"), icon: "download", run: () => page.download(series, wanted) } : undefined].filter(Boolean)
+        }
+        IconButton {
+            visible: doings.over && !Theme.touch
+            iconSize: 18
+            iconName: doings.read ? "eye-off" : "eye"
+            tip: doings.readText
+            onClicked: doings.turnRead()
+        }
         Item {
             visible: doings.under.some(d => d.status === "running")
-            width: 34
-            height: 34
-            Spinner { anchors.centerIn: parent; size: 16 }
+            width: 40
+            height: 40
+            Spinner { anchors.centerIn: parent; size: 17 }
         }
         IconButton {
             readonly property bool failed: doings.under.some(d => d.status === "failed")
             readonly property bool waiting: doings.under.some(d => d.status === "queued")
+            readonly property bool kept: doings.wanted.length === 0
             visible: page.canDownload(doings.series) && !doings.under.some(d => d.status === "running")
-            iconSize: 16
-            iconName: doings.wanted.length === 0 ? "check" : failed ? "triangle-alert" : waiting ? "clock" : "download"
-            iconColor: doings.wanted.length === 0 ? Theme.success : failed ? Theme.danger : Theme.textMuted
-            tip: doings.wanted.length === 0 ? qsTr("Downloaded") : qsTr("Download")
-            enabled: doings.wanted.length > 0 && !waiting
+            iconSize: 19
+            iconName: kept ? "check" : failed ? "triangle-alert" : waiting ? "clock" : "download"
+            iconColor: kept ? Theme.text : failed ? Theme.danger : Theme.textMuted
+            tip: kept ? qsTr("Downloaded") : qsTr("Download")
+            enabled: !kept && !waiting
             onClicked: page.download(doings.series, doings.wanted)
         }
-        IconButton {
-            iconSize: 16
-            iconName: doings.read ? "eye-off" : "eye"
-            tip: doings.series.media === "anime" ? (doings.read ? qsTr("Mark unwatched") : qsTr("Mark watched"))
-                                                 : (doings.read ? qsTr("Mark unread") : qsTr("Mark read"))
-            onClicked: Router.markUnits(doings.series, doings.units, !doings.read)
-        }
     }
+    ActionMenu { id: menu }
 
-    ListView {
+    Arrive { id: comes }
+    DayList {
         id: list
-        maximumFlickVelocity: Motion.flickVelocity
-        flickDeceleration: Motion.flickDeceleration
-        WheelScroll {}
-        anchors.fill: parent
-        model: page.rows
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        bottomMargin: 40 + GlassScene.clearance
-        Component.onCompleted: GlassScene.track(list)
-        ScrollBar.vertical: ScScrollBar {}
-        // As in History: at the very top until the reader scrolls.
-        property bool touched: false
-        onMovementStarted: touched = true
-        onModelChanged: if (!touched) Qt.callLater(() => { if (!list.touched) list.positionViewAtBeginning() })
-
+        days: page.days
+        arrive: comes
         header: Column {
             width: list.width
-            spacing: 14
-            onHeightChanged: if (!list.touched) Qt.callLater(() => { if (!list.touched) list.positionViewAtBeginning() })
-            PageHeader {
+            topPadding: Theme.compact ? 0 : 20
+            TabHead {
                 title: qsTr("Updates")
                 showBack: true
-                keepBeside: Theme.compact
-                IconButton {
+                RoundButton {
                     visible: Library.unreadUpdates > 0
                     iconName: "check-check"
                     tip: qsTr("Clear updates")
-                    Accessible.name: tip
                     onClicked: Library.markAllSeen()
                 }
-                IconButton {
+                RoundButton {
                     id: checkButton
                     iconName: "refresh-cw"
                     enabled: !page.checking
                     tip: page.checking ? qsTr("Checking…") : qsTr("Check for updates")
-                    Accessible.name: tip
                     onClicked: page.checkTask = Library.checkUpdates()
-                    RotationAnimator on rotation {
+                    RotationAnimator {
+                        target: checkButton.contentItem
                         running: page.checking && !Motion.reduced
                         loops: Animation.Infinite
                         from: 0; to: 360; duration: 900
-                        onRunningChanged: if (!running) checkButton.rotation = 0
+                        onRunningChanged: if (!running) checkButton.contentItem.rotation = 0
                     }
                 }
             }
-            Segmented {
+            Item { width: 1; height: 6 }
+            PageWords {
                 visible: page.medias.length > 1
-                x: Theme.gutter
-                width: Theme.compact ? parent.width - 2 * Theme.gutter : implicitWidth
-                fill: Theme.compact
+                arrive: comes
                 options: [{ value: "", label: qsTr("All") }, { value: "comic", label: qsTr("Comics") }, { value: "novel", label: qsTr("Novels") },
                           { value: "anime", label: qsTranslate("ShowsPage", "Shows") }].filter(o => !o.value || page.medias.indexOf(o.value) >= 0)
                 value: page.media
-                onPicked: (v) => page.media = v
+                onPicked: value => page.media = value
             }
+            Item { width: 1; height: Theme.compact ? 10 : 12 }
             StateView {
                 width: list.width
-                height: visible ? 300 : 0
-                task: page.days.length === 0 ? page.task : null
-                empty: page.task && page.task.ok && page.rows.length === 0
+                within: list
+                task: page.found.length === 0 ? page.task : null
+                empty: page.task && page.task.ok && page.days.length === 0
                 emptyTitle: qsTr("Nothing new yet")
                 emptyIcon: "bell"
                 onRetry: page.task = Library.found()
             }
         }
+        cell: Column {
+            id: block
+            readonly property var series: parent?.entry?.series ?? ({ units: [] })
+            readonly property string key: (parent?.entry?.day ?? "") + series.id
+            readonly property bool several: series.units.length > 1
+            readonly property bool open: several && page.opened[key] === true
+            // Its chapters are built once opened out, then kept.
+            property bool built: false
+            onOpenChanged: if (open) built = true
+            Component.onCompleted: if (open) built = true
 
-        delegate: Loader {
-            required property var modelData
-            width: list.width
-            sourceComponent: modelData.series ? seriesRow : dayRow
-        }
-
-        Component {
-            id: dayRow
             Item {
-                height: 40
-                Text {
-                    x: Theme.gutter
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 8
-                    text: parent.parent ? page.dayLabel(parent.parent.modelData.day) : ""
-                    color: Theme.text
-                    font.family: Theme.fontDisplay
-                    font.pixelSize: Theme.textLg
-                    font.weight: Font.DemiBold
+                width: block.width
+                height: line.height
+                Swiped { id: itemSwipe; about: doings }
+                DayLine {
+                    id: line
+                    width: parent.width
+                    transform: Translate { x: itemSwipe.offset }
+                    item: block.series
+                    count: block.series.units.length
+                    spent: doings.read
+                    detail: block.several ? page.unitsTitle(block.series) : page.unitTitle(block.series, block.series.units[0] || ({}))
+                    menuFor: (item, anchor, x, y) => menu.openAt(anchor, x, y, doings.rows().concat([null,
+                        { text: qsTr("Details"), icon: "info", run: () => Router.openSeries(block.series, line.coverItem) },
+                        { text: qsTr("More"), icon: "ellipsis", run: () => Qt.callLater(Router.seriesMenu, block.series, line, x, y) }]))
+                    onOpened: block.several ? page.toggle(block.key) : page.open(block.series, block.series.units[0])
+                    // The cover opens the series.
+                    MouseArea {
+                        parent: line.coverItem
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Router.openSeries(block.series, line.coverItem)
+                        onPressAndHold: (mouse) => line.options(mouse.x, mouse.y)
+                    }
+                    Doings { id: doings; series: block.series; units: block.series.units; over: line.hovered }
                 }
             }
-        }
-
-        Component {
-            id: seriesRow
-            Column {
-                id: block
-                readonly property var series: parent ? parent.modelData.series : ({ units: [] })
-                readonly property string key: parent ? parent.modelData.day + series.id : ""
-                readonly property bool several: series.units.length > 1
-                readonly property bool open: several && page.opened[key] === true
-                // Its chapters are built once opened out, then kept.
-                property bool built: false
-                onOpenChanged: if (open) built = true
-                Component.onCompleted: if (open) built = true
-
-                AbstractButton {
-                    id: item
-                    width: block.width
-                    height: 76
-                    hoverEnabled: true
-                    onClicked: block.several ? page.toggle(block.key) : page.open(block.series, block.series.units[0])
-                    onPressAndHold: Router.seriesMenu(block.series, item, item.width / 2, item.height / 2)
-                    TapHandler {
-                        acceptedButtons: Qt.RightButton
-                        // Mice only: touch taps ignore acceptedButtons (a tap would open it).
-                        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                        onTapped: (point) => Router.seriesMenu(block.series, item, point.position.x, point.position.y)
-                    }
-                    Swiped { id: itemSwipe; enabled: Theme.touch; about: doings }
-                    background: Rectangle {
-                        transform: Translate { x: itemSwipe.offset }
-                        x: Theme.gutter - 12
-                        width: item.width - 2 * Theme.gutter + 24
-                        radius: Theme.radiusLg
-                        color: item.hovered ? Theme.surface2 : "transparent"
-                        Behavior on color { ColorAnimation { duration: Motion.fast } }
-                    }
-                    contentItem: Item {
-                        transform: Translate { x: itemSwipe.offset }
-                        Cover {
-                            id: cover
-                            x: Theme.gutter
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 42
-                            height: 60
-                            radius: 7
-                            source: block.series.cover || ""
-                            title: block.series.title || ""
-                            // The cover opens the series.
-                            TapHandler { onTapped: Router.openSeries(block.series, cover) }
-                        }
-                        Column {
-                            anchors.left: cover.right
-                            anchors.leftMargin: 16
-                            anchors.right: doings.left
-                            anchors.rightMargin: 12
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 4
-                            Text {
-                                width: parent.width
-                                text: block.series.title || ""
-                                color: doings.read ? Theme.textFaint : Theme.text
-                                font.family: Theme.fontSans
-                                font.pixelSize: Theme.textMd
-                                font.weight: Font.DemiBold
-                                elide: Text.ElideRight
+            Item {
+                width: block.width
+                height: block.open ? units.height : 0
+                visible: height > 0
+                clip: true
+                Behavior on height { enabled: !list.moving; NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
+                Column {
+                    id: units
+                    width: parent.width
+                    Repeater {
+                        model: block.built ? block.series.units : []
+                        AbstractButton {
+                            id: unit
+                            required property var modelData
+                            width: units.width
+                            height: Math.round(48 * Math.max(1, Theme.textScale))
+                            hoverEnabled: !Theme.touch
+                            focusPolicy: Qt.TabFocus
+                            Accessible.name: page.unitTitle(block.series, modelData)
+                            onClicked: page.open(block.series, modelData)
+                            onPressAndHold: menu.openAt(unit, pressX, pressY, unitDoings.rows())
+                            Swiped { id: unitSwipe; about: unitDoings }
+                            background: Rectangle {
+                                transform: Translate { x: unitSwipe.offset }
+                                anchors.fill: parent
+                                anchors.leftMargin: 44
+                                anchors.rightMargin: -10
+                                radius: Theme.radiusMd
+                                color: unit.hovered || unit.pressed ? Theme.surface2 : "transparent"
+                                border.width: unit.visualFocus ? 2 : 0
+                                border.color: Theme.accent
+                                Behavior on color { ColorAnimation { duration: Motion.fast } }
                             }
-                            Row {
-                                width: parent.width
-                                spacing: 6
+                            contentItem: Item {
+                                transform: Translate { x: unitSwipe.offset }
                                 Text {
-                                    width: Math.min(implicitWidth, parent.width - (more.visible ? 20 : 0))
-                                    text: !block.several ? page.unitTitle(block.series, block.series.units[0] || ({}))
-                                        : block.series.media === "anime" ? qsTr("%1 new episodes").arg(block.series.units.length)
-                                        : qsTr("%1 new chapters").arg(block.series.units.length)
-                                    color: doings.read ? Theme.textFaint : Theme.textMuted
+                                    x: 56
+                                    width: unitDoings.x - x - 12
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: page.unitTitle(block.series, unit.modelData)
+                                    textFormat: Text.PlainText
+                                    color: unitDoings.read ? Theme.textFaint : Theme.text
                                     font.family: Theme.fontSans
-                                    font.pixelSize: Theme.textSm
+                                    font.pixelSize: Theme.textMd
                                     elide: Text.ElideRight
                                 }
-                                Icon {
-                                    id: more
-                                    visible: block.several
+                                Doings {
+                                    id: unitDoings
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: -12
                                     anchors.verticalCenter: parent.verticalCenter
-                                    name: "chevron-down"
-                                    size: 14
-                                    color: Theme.textMuted
-                                    rotation: block.open ? 180 : 0
-                                    Behavior on rotation { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
-                                }
-                            }
-                        }
-                        Doings {
-                            id: doings
-                            anchors.right: parent.right
-                            anchors.rightMargin: Theme.gutter - 6
-                            anchors.verticalCenter: parent.verticalCenter
-                            series: block.series
-                            units: block.series.units
-                            shown: item.hovered || Theme.touch
-                        }
-                    }
-                }
-
-                Item {
-                    width: block.width
-                    height: block.open ? units.height : 0
-                    visible: height > 0
-                    clip: true
-                    Behavior on height { enabled: !list.moving; NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
-                    Column {
-                        id: units
-                        width: parent.width
-                        Repeater {
-                            model: block.built ? block.series.units : []
-                            AbstractButton {
-                                id: line
-                                required property var modelData
-                                width: units.width
-                                height: 48
-                                hoverEnabled: true
-                                onClicked: page.open(block.series, modelData)
-                                Swiped { id: lineSwipe; enabled: Theme.touch; about: lineDoings }
-                                background: Rectangle {
-                                    transform: Translate { x: lineSwipe.offset }
-                                    x: Theme.gutter + 46
-                                    width: line.width - x - Theme.gutter + 12
-                                    radius: Theme.radiusMd
-                                    color: line.hovered ? Theme.surface2 : "transparent"
-                                    Behavior on color { ColorAnimation { duration: Motion.fast } }
-                                }
-                                contentItem: Item {
-                                    transform: Translate { x: lineSwipe.offset }
-                                    Text {
-                                        x: Theme.gutter + 58
-                                        width: lineDoings.x - x - 12
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: page.unitTitle(block.series, line.modelData)
-                                        color: lineDoings.read ? Theme.textFaint : Theme.text
-                                        font.family: Theme.fontSans
-                                        font.pixelSize: Theme.textMd
-                                        elide: Text.ElideRight
-                                    }
-                                    Doings {
-                                        id: lineDoings
-                                        anchors.right: parent.right
-                                        anchors.rightMargin: Theme.gutter - 6
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        series: block.series
-                                        units: [line.modelData]
-                                        shown: line.hovered || Theme.touch
-                                    }
+                                    series: block.series
+                                    units: [unit.modelData]
+                                    over: unit.hovered
                                 }
                             }
                         }

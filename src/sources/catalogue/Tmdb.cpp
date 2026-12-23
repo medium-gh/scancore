@@ -2,6 +2,8 @@
 
 #include "core/Database.h"
 #include "core/Http.h"
+#include "core/KeptAnswers.h"
+#include "core/Parallel.h"
 
 #include <QDate>
 #include <QJsonArray>
@@ -50,14 +52,15 @@ QJsonObject get(const QString &apiKey, const QString &path, const QList<QPair<QS
     for (const auto &[k, v] : params)
         query.addQueryItem(k, v);
     const auto cacheKey = QStringLiteral("tmdb:%1?%2").arg(path, query.toString(QUrl::FullyEncoded));
-    if (auto cached = Database::cacheGet(cacheKey))
+    if (auto cached = keptAnswer(cacheKey))
         return QJsonDocument::fromJson(*cached).object();
     query.addQueryItem(QStringLiteral("api_key"), apiKey);
     QUrl url(kBase + path);
     url.setQuery(query);
+    Http::expectPictures(QStringLiteral("image.tmdb.org"));
     Response response;
     try {
-        response = Http::get(url, {{"Accept", "application/json"}}, 15000);
+        response = Http::get(url, {{"Accept", "application/json"}}, 15000, true);
     } catch (const Error &) {
         if (auto stale = Database::cacheGet(cacheKey, true))
             return QJsonDocument::fromJson(*stale).object();
@@ -129,6 +132,9 @@ QVariantMap searchOf(const QJsonObject &page, const QString &kind) {
 
 QVariantMap detailsOf(const QJsonObject &o, const QString &kind) {
     auto out = titleOf(o, kind);
+    // Across its own page.
+    out.insert("coverLarge", image(o.value("poster_path"), "w780"));
+    out.insert("banner", image(o.value("backdrop_path"), "w1280"));
     QStringList genres;
     for (const auto &g : o.value("genres").toArray())
         genres.append(g.toObject().value("name").toString());
@@ -237,22 +243,23 @@ QVariantMap detailsOf(const QJsonObject &o, const QString &kind) {
     return out;
 }
 
+// Films and series by turns.
+static QVariantMap byTurns(const QVariantMap &films, const QVariantMap &series) {
+    const auto a = films.value("results").toList(), b = series.value("results").toList();
+    QVariantList mixed;
+    for (qsizetype i = 0; i < std::max(a.size(), b.size()); ++i) {
+        if (i < b.size())
+            mixed.append(b[i]);
+        if (i < a.size())
+            mixed.append(a[i]);
+    }
+    return {{"results", mixed}, {"hasNextPage", films.value("hasNextPage").toBool() || series.value("hasNextPage").toBool()}};
+}
+
 // A kids' profile's lists: TMDB's discover kept to family titles.
 static QVariantMap familyList(const QString &apiKey, const QString &kind, const QString &list, int page) {
-    if (kind == QLatin1String("all")) {
-        // Films and series by turns.
-        const auto films = familyList(apiKey, QStringLiteral("movie"), list, page);
-        const auto series = familyList(apiKey, QStringLiteral("tv"), list, page);
-        const auto a = films.value("results").toList(), b = series.value("results").toList();
-        QVariantList mixed;
-        for (qsizetype i = 0; i < std::max(a.size(), b.size()); ++i) {
-            if (i < b.size())
-                mixed.append(b[i]);
-            if (i < a.size())
-                mixed.append(a[i]);
-        }
-        return {{"results", mixed}, {"hasNextPage", films.value("hasNextPage").toBool() || series.value("hasNextPage").toBool()}};
-    }
+    if (kind == QLatin1String("all"))
+        return byTurns(familyList(apiKey, QStringLiteral("movie"), list, page), familyList(apiKey, QStringLiteral("tv"), list, page));
     if (!validKind(kind))
         throw Error(QStringLiteral("Unknown kind of title."), 400);
     const bool tv = kind == QLatin1String("tv");
@@ -309,6 +316,13 @@ QVariantMap list(const QString &apiKey, const QString &kind, const QString &list
         return familyList(apiKey, kind, list, page);
     if (list == QLatin1String("trending"))
         return search(apiKey, kind, QString(), page);
+    if (kind == QLatin1String("all") && (list == QLatin1String("popular") || list == QLatin1String("top"))) {
+        const auto of = [&](const char *each) { return [apiKey, list, page, each] { return tmdb::list(apiKey, QString::fromLatin1(each), list, page); }; };
+        const auto both = parallel<QVariantMap>({of("movie"), of("tv")});
+        if (!both[0].ok() && !both[1].ok())
+            throw Error(both[0].error, both[0].status);
+        return byTurns(both[0].ok() ? *both[0].value : QVariantMap(), both[1].ok() ? *both[1].value : QVariantMap());
+    }
     if (!validKind(kind))
         throw Error(QStringLiteral("Unknown kind of title."), 400);
     const bool tv = kind == QLatin1String("tv");
@@ -408,13 +422,28 @@ QVariantMap logosOf(const QJsonObject &o, const QString &language) {
             l.path.replace(l.path.size() - 3, 3, QStringLiteral("png"));
         urls.append(image(l.path, drawing || l.width > 1600 ? "w500" : "original"));
     }
-    return {{"name", o.value("name").toString(o.value("title").toString())}, {"logos", urls}};
+    // An upright picture with no name on it (the logo stands on it).
+    QString tall;
+    double liked = -1;
+    for (const auto &value : o.value("images").toObject().value("posters").toArray()) {
+        const auto p = value.toObject();
+        if (!p.value("iso_639_1").toString().isEmpty() || p.value("width").toInt() < 700)
+            continue;
+        // (One vote says little.)
+        const double votes = p.value("vote_count").toDouble(), vote = p.value("vote_average").toDouble() * votes / (votes + 3);
+        if (vote > liked) {
+            liked = vote;
+            tall = image(p.value("file_path"), "w780");
+        }
+    }
+    return {{"name", o.value("name").toString(o.value("title").toString())}, {"logos", urls},
+            {"wide", image(o.value("backdrop_path"), "w1280")}, {"tall", tall}};
 }
 
 QVariantMap logos(const QString &apiKey, const QString &kind, int tmdbId, const QString &language) {
     if (!validKind(kind) || tmdbId <= 0)
         throw Error(QStringLiteral("Title not found."), 404);
-    const auto languages = language.isEmpty() || language == QLatin1String("en") ? QStringLiteral("en") : language + QStringLiteral(",en");
+    const auto languages = language.isEmpty() || language == QLatin1String("en") ? QStringLiteral("en,null") : language + QStringLiteral(",en,null");
     return logosOf(get(apiKey, QStringLiteral("/%1/%2").arg(kind).arg(tmdbId),
                        {{"append_to_response", "images"}, {"include_image_language", languages}}, 24 * 3600), language);
 }

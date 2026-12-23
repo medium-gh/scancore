@@ -14,7 +14,15 @@ Item {
     property real titleSize: 13
     property int titleMargin: 12
     property int radius: Theme.radiusMd
+    // Corners left square (1): top left, top right, bottom right, bottom left.
+    property vector4d square: Qt.vector4d(0, 0, 0, 0)
     property real zoom: 1
+    // Which part stays when it is cut to its place's shape: 0 its top, 1 its
+    // foot.
+    property real eye: 0.5
+    // It comes out of what is behind it from the left: all there after this
+    // share of its width.
+    property real melt: 0
     property color tint: Theme.surface2
     property bool retryOnError: false
     // A backdrop: the picture blurred (App.softImage), nothing in its place
@@ -71,6 +79,10 @@ Item {
         id: placeholder
         anchors.fill: parent
         radius: root.radius
+        topLeftRadius: root.radius * (1 - root.square.x)
+        topRightRadius: root.radius * (1 - root.square.y)
+        bottomRightRadius: root.radius * (1 - root.square.z)
+        bottomLeftRadius: root.radius * (1 - root.square.w)
         color: root.tint
         visible: !root.ready && !root.soft
         // The title and the sweep are built only while they show: a list
@@ -129,17 +141,20 @@ Item {
         id: effect
         anchors.fill: parent
         visible: root.ready && width > 0 && height > 0
-        readonly property real imageAspect: source.implicitHeight > 0 ? source.implicitWidth / source.implicitHeight : 1
+        readonly property real imageAspect: source && source.implicitHeight > 0 ? source.implicitWidth / source.implicitHeight : 1
         readonly property real itemAspect: height > 0 ? width / height : 1
         property variant source: root.borrowed ? root.borrowedImage : image
         property size size: Qt.size(width, height)
         property size crop: imageAspect > itemAspect ? Qt.size(itemAspect / imageAspect, 1) : Qt.size(1, imageAspect / itemAspect)
         property real radius: Math.min(root.radius, width / 2, height / 2)
         property real zoom: root.zoom
+        property vector4d square: root.square
+        property real eye: root.eye
+        property real melt: root.melt
         fragmentShader: "qrc:/shaders/cover.frag.qsb"
         opacity: root.ready ? 1 : 0
         scale: root.ready ? 1 : 1.03
-        Behavior on opacity { enabled: !root.borrowed; NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } }
-        Behavior on scale { enabled: !root.borrowed; NumberAnimation { duration: Motion.page; easing.type: Easing.OutCubic } }
+        Behavior on opacity { enabled: !root.borrowed; NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
+        Behavior on scale { enabled: !root.borrowed; NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } }
     }
 }

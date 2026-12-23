@@ -5,9 +5,11 @@
 #include <QJniObject>
 #endif
 
+#include "Cast.h"
 #include "MediaControls.h"
 #include "core/Http.h"
 #include "MpvPlayer.h"
+#include "SoundFocus.h"
 
 #include <QCoreApplication>
 #include <QList>
@@ -17,6 +19,7 @@
 #include <algorithm>
 #include <clocale>
 #include <cmath>
+#include <numbers>
 #include <utility>
 
 #ifdef SCANCORE_HAVE_MPV
@@ -33,12 +36,16 @@ struct AudioCore {
             mpv_terminate_destroy(mpv);
     }
 #endif
+    // How much of the volume it plays at, while one song fades into another.
+    double part = 1;
+    // Its song is open: it can start at once.
+    bool open = false;
 };
 
 namespace {
 
 constexpr uint64_t kLineUp = 100; // the reply to lineUp()
-enum Property : uint64_t { TimePos = 1, Duration, Pause, PausedForCache, IdleActive, Volume, Mute };
+enum Property : uint64_t { TimePos = 1, Duration, Pause, PausedForCache, IdleActive };
 
 #ifdef SCANCORE_HAVE_MPV
 void command(mpv_handle *mpv, const QStringList &args) {
@@ -81,13 +88,56 @@ Fetch fetchOf(const QVariantMap &headers) {
 
 } // namespace
 
-AudioPlayer::AudioPlayer(QObject *parent) : QObject(parent), m_core(std::make_shared<AudioCore>()) {
+AudioPlayer::AudioPlayer(QObject *parent) : QObject(parent) {
+    m_core = makeCore();
+    m_fadeStep.setInterval(40);
+    connect(&m_fadeStep, &QTimer::timeout, this, &AudioPlayer::fadeOn);
+
+    // The speaker or TV, when songs play on one. It says where it is about
+    // once a second: counted on in between.
+    m_count.setInterval(250);
+    connect(&m_count, &QTimer::timeout, this, &AudioPlayer::countOn);
+    m_settle.setSingleShot(true);
+    m_settle.setInterval(2500);
+    connect(&m_settle, &QTimer::timeout, this, &AudioPlayer::deviceState);
+    connect(Cast::instance(), &Cast::stateChanged, this, &AudioPlayer::deviceState);
+    connect(Cast::instance(), &Cast::positionChanged, this, &AudioPlayer::devicePosition);
+
+    // The system's buttons, while a song is ours to answer for.
+    auto *controls = MediaControls::instance();
+    const auto ours = [this, controls] {
+        return !m_title.isEmpty() && controls->current().kind == QLatin1String("music");
+    };
+    connect(controls, &MediaControls::playRequested, this, [this, ours] { if (ours()) play(); });
+    connect(controls, &MediaControls::pauseRequested, this, [this, ours] { if (ours()) pause(); });
+    connect(controls, &MediaControls::toggleRequested, this, [this, ours] { if (ours()) toggle(); });
+    connect(controls, &MediaControls::nextRequested, this, [this, ours] { if (ours()) emit nextRequested(); });
+    connect(controls, &MediaControls::previousRequested, this, [this, ours] { if (ours()) emit previousRequested(); });
+    connect(controls, &MediaControls::stopRequested, this, [this, ours] {
+        if (!ours())
+            return;
+        leaveDevice(false);
+        stop();
+        showControls({}, {}, {});
+    });
+    connect(controls, &MediaControls::seekRequested, this, [this, ours](double seconds) { if (ours()) seek(seconds); });
+    // Playing or paused, the length once known and seeks show on the
+    // controls (they move the time on by themselves in between).
+    connect(this, &AudioPlayer::pausedChanged, this, &AudioPlayer::updateControls);
+    connect(this, &AudioPlayer::durationChanged, this, &AudioPlayer::updateControls);
+    connect(this, &AudioPlayer::loadingChanged, this, &AudioPlayer::updateControls);
+    for (const auto signal : {&AudioPlayer::pausedChanged, &AudioPlayer::sourceChanged, &AudioPlayer::deviceChanged})
+        connect(this, signal, this, &AudioPlayer::tellFocus);
+}
+
+std::shared_ptr<AudioCore> AudioPlayer::makeCore() {
+    auto core = std::make_shared<AudioCore>();
 #ifdef SCANCORE_HAVE_MPV
     std::setlocale(LC_NUMERIC, "C");
     MpvPlayer::prepareAndroid();
     auto *mpv = mpv_create();
     if (!mpv)
-        return;
+        return core;
     const auto option = [mpv](const char *name, const char *value) { mpv_set_option_string(mpv, name, value); };
     option("vo", "null");
     option("vid", "no");
@@ -99,22 +149,26 @@ AudioPlayer::AudioPlayer(QObject *parent) : QObject(parent), m_core(std::make_sh
     option("audio-client-name", "SCANCORE");
     option("gapless-audio", "weak");
     option("replaygain-clip", "no");
+    option("replaygain", m_even ? "track" : "no");
     option("cache", "yes");
     option("demuxer-max-bytes", "32MiB");
     option("network-timeout", "30");
+    // Tests: more options as "name=value;name=value".
+    for (const auto &pair : qEnvironmentVariable("SCANCORE_AUDIO_OPTIONS").split(QLatin1Char(';'), Qt::SkipEmptyParts))
+        option(pair.section(QLatin1Char('='), 0, 0).toUtf8().constData(), pair.section(QLatin1Char('='), 1).toUtf8().constData());
     if (mpv_initialize(mpv) < 0) {
         mpv_terminate_destroy(mpv);
-        return;
+        return core;
     }
-    m_core->mpv = mpv;
+    core->mpv = mpv;
     mpv_request_log_messages(mpv, "warn");
     mpv_observe_property(mpv, TimePos, "time-pos", MPV_FORMAT_DOUBLE);
     mpv_observe_property(mpv, Duration, "duration", MPV_FORMAT_DOUBLE);
     mpv_observe_property(mpv, Pause, "pause", MPV_FORMAT_FLAG);
     mpv_observe_property(mpv, PausedForCache, "paused-for-cache", MPV_FORMAT_FLAG);
     mpv_observe_property(mpv, IdleActive, "idle-active", MPV_FORMAT_FLAG);
-    mpv_observe_property(mpv, Volume, "volume", MPV_FORMAT_DOUBLE);
-    mpv_observe_property(mpv, Mute, "mute", MPV_FORMAT_FLAG);
+    setFlag(mpv, "mute", m_muted);
+    applyVolume(*core);
     // mpv's thread says there are events; they are read on this one.
     mpv_set_wakeup_callback(
         mpv,
@@ -123,21 +177,7 @@ AudioPlayer::AudioPlayer(QObject *parent) : QObject(parent), m_core(std::make_sh
         },
         this);
 #endif
-    // The system's buttons, while a song is ours to answer for.
-    auto *controls = MediaControls::instance();
-    const auto ours = [this] { return !m_source.isEmpty() && !m_title.isEmpty(); };
-    connect(controls, &MediaControls::playRequested, this, [this, ours] { if (ours()) play(); });
-    connect(controls, &MediaControls::pauseRequested, this, [this, ours] { if (ours()) pause(); });
-    connect(controls, &MediaControls::toggleRequested, this, [this, ours] { if (ours()) toggle(); });
-    connect(controls, &MediaControls::nextRequested, this, [this, ours] { if (ours()) emit nextRequested(); });
-    connect(controls, &MediaControls::previousRequested, this, [this, ours] { if (ours()) emit previousRequested(); });
-    connect(controls, &MediaControls::stopRequested, this, [this, ours] { if (ours()) { stop(); showControls({}, {}, {}); } });
-    connect(controls, &MediaControls::seekRequested, this, [this, ours](double seconds) { if (ours()) seek(seconds); });
-    // Playing or paused, the length once known and seeks show on the
-    // controls (they move the time on by themselves in between).
-    connect(this, &AudioPlayer::pausedChanged, this, &AudioPlayer::updateControls);
-    connect(this, &AudioPlayer::durationChanged, this, &AudioPlayer::updateControls);
-    connect(this, &AudioPlayer::loadingChanged, this, &AudioPlayer::updateControls);
+    return core;
 }
 
 void AudioPlayer::showControls(const QString &title, const QString &subtitle, const QString &cover, const QString &album) {
@@ -149,6 +189,9 @@ void AudioPlayer::showControls(const QString &title, const QString &subtitle, co
 }
 
 void AudioPlayer::updateControls() {
+    // An episode on a TV has them now.
+    if (Cast::instance()->active() && !Cast::instance()->music())
+        return;
     NowPlaying now;
     now.active = !m_title.isEmpty();
     now.playing = playing() || m_loading;
@@ -163,10 +206,16 @@ void AudioPlayer::updateControls() {
     MediaControls::instance()->show(now);
 }
 
+void AudioPlayer::tellFocus() {
+    SoundFocus::instance()->set(this, SoundFocus::Song, m_device.isEmpty() && (!m_source.isEmpty() || m_loading) && !m_paused,
+                                [this] { pause(); }, [this] { play(); });
+}
+
 AudioPlayer::~AudioPlayer() {
 #ifdef SCANCORE_HAVE_MPV
-    if (m_core->mpv)
-        mpv_set_wakeup_callback(m_core->mpv, nullptr, nullptr);
+    for (const auto &core : {m_core, m_other})
+        if (core && core->mpv)
+            mpv_set_wakeup_callback(core->mpv, nullptr, nullptr);
 #endif
 }
 
@@ -199,58 +248,104 @@ QString AudioPlayer::playable(const QString &url) {
     return url;
 }
 
-void AudioPlayer::load(const QString &url, double start, const QVariantMap &headers, double gain) {
-#ifdef SCANCORE_HAVE_MPV
-    if (!m_core->mpv)
-        return setError(QStringLiteral("Songs cannot play here."));
-    m_source = url;
-    m_headers = headers;
-    m_gain = gain;
-    m_next.clear();
+void AudioPlayer::begin(const Song &song, double start, bool paused) {
+    m_song = song;
+    m_next = {};
     m_wentOn = false;
     m_ended = false;
-    m_position = 0;
+    m_heard = false;
+    m_stale = false;
+    m_pauseWanted = false;
+    m_paused = paused;
+    m_position = start;
+    m_cutAt = -1;
+    m_reported = start;
     m_duration = 0;
     m_loading = true;
+    m_source = song.url;
     setError({});
     emit sourceChanged();
     emit positionChanged();
     emit durationChanged();
     emit loadingChanged();
-    setFlag(m_core->mpv, "pause", false);
-    // Each song with its own headers; the last one's go back to defaults.
-    const auto fetch = fetchOf(headers);
-    mpv_set_property_string(m_core->mpv, "user-agent", fetch.agent.constData());
-    mpv_set_property_string(m_core->mpv, "referrer", fetch.referer.constData());
-    mpv_set_property_string(m_core->mpv, "http-header-fields", fetch.fields.constData());
-    setGain(gain);
-    QStringList args{QStringLiteral("loadfile"), playable(url), QStringLiteral("replace")};
-    if (start > 0) {
-        args << QStringLiteral("-1") << QStringLiteral("start=%1").arg(start);
+    emit pausedChanged();
+}
+
+void AudioPlayer::load(const QString &url, double start, const QVariantMap &headers, double gain, const QString &plain) {
+    // Paused while its address was still asked for: it waits.
+    play({url, plain, headers, gain}, start, m_loading && m_source.isEmpty() && m_paused);
+}
+
+void AudioPlayer::play(const Song &song, double start, bool paused) {
+    if (!m_device.isEmpty()) {
+        begin(song, start, paused);
+        m_pauseWanted = paused;
+        sendToDevice(start);
+        return;
     }
-    command(m_core->mpv, args);
-#else
-    Q_UNUSED(url)
-    Q_UNUSED(start)
-    Q_UNUSED(gain)
+#ifdef SCANCORE_HAVE_MPV
+    if (!m_core->mpv)
+        return setError(QStringLiteral("Songs cannot play here."));
+    quietOther();
+    begin(song, start, paused);
+    open(*m_core, song, start, paused);
 #endif
 }
 
-void AudioPlayer::lineUp(const QString &url, const QVariantMap &headers, double gain) {
+void AudioPlayer::open(AudioCore &core, const Song &song, double start, bool paused) {
 #ifdef SCANCORE_HAVE_MPV
-    if (!m_core->mpv || m_source.isEmpty() || (url.isEmpty() && m_next.isEmpty()))
+    core.open = false;
+    setFlag(core.mpv, "pause", paused);
+    // Each song with its own headers; the last one's go back to defaults.
+    const auto fetch = fetchOf(song.headers);
+    mpv_set_property_string(core.mpv, "user-agent", fetch.agent.constData());
+    mpv_set_property_string(core.mpv, "referrer", fetch.referer.constData());
+    mpv_set_property_string(core.mpv, "http-header-fields", fetch.fields.constData());
+    double gain = song.gain;
+    mpv_set_property_async(core.mpv, 0, "volume-gain", MPV_FORMAT_DOUBLE, &gain);
+    QStringList args{QStringLiteral("loadfile"), playable(song.url), QStringLiteral("replace")};
+    if (start > 0) {
+        args << QStringLiteral("-1") << QStringLiteral("start=%1").arg(start);
+    }
+    command(core.mpv, args);
+#else
+    Q_UNUSED(core)
+    Q_UNUSED(song)
+    Q_UNUSED(start)
+    Q_UNUSED(paused)
+#endif
+}
+
+void AudioPlayer::lineUp(const QString &url, const QVariantMap &headers, double gain, const QString &plain) {
+#ifdef SCANCORE_HAVE_MPV
+    // A speaker or TV is given it when its turn comes.
+    if (!m_device.isEmpty() || !m_core->mpv || m_source.isEmpty() || (url.isEmpty() && m_next.url.isEmpty()))
         return;
     // All but the one playing.
     command(m_core->mpv, {QStringLiteral("playlist-clear")});
-    m_next = url;
-    m_nextHeaders = headers;
-    m_nextGain = gain;
+    if (m_nextApart)
+        quietOther();
+    m_next = {url, plain, headers, gain};
     if (url.isEmpty())
         return;
+    // To fade in, it waits in the other mpv, open and quiet.
+    if (m_fade > 0) {
+        if (m_fadeStep.isActive())
+            quietOther();
+        if (!m_other)
+            m_other = makeCore();
+        if (m_other->mpv) {
+            m_nextApart = true;
+            m_other->part = 0;
+            applyVolume(*m_other);
+            open(*m_other, m_next, 0, true);
+            return;
+        }
+    }
     // mpv opens the next one ahead with the headers of the one playing, so
     // only when they are the same.
     const auto fetch = fetchOf(headers);
-    setFlag(m_core->mpv, "prefetch-playlist", fetch == fetchOf(m_headers));
+    setFlag(m_core->mpv, "prefetch-playlist", fetch == fetchOf(m_song.headers));
     // Its options are its own, given as a map: no quoting of headers.
     const auto address = playable(url).toUtf8();
     const auto level = QByteArray::number(gain, 'f', 2);
@@ -281,91 +376,254 @@ void AudioPlayer::lineUp(const QString &url, const QVariantMap &headers, double 
     Q_UNUSED(url)
     Q_UNUSED(headers)
     Q_UNUSED(gain)
+    Q_UNUSED(plain)
 #endif
 }
 
-void AudioPlayer::setGain(double gain) {
-#ifdef SCANCORE_HAVE_MPV
-    if (!m_core->mpv)
+// ------------------------------------------------------------------ fading
+
+void AudioPlayer::setFade(double seconds) {
+    seconds = std::clamp(seconds, 0.0, 12.0);
+    if (qFuzzyCompare(seconds + 1, m_fade + 1))
         return;
-    m_gain = gain;
-    mpv_set_property_async(m_core->mpv, 0, "volume-gain", MPV_FORMAT_DOUBLE, &gain);
+    m_fade = seconds;
+    emit fadeChanged();
+#ifdef SCANCORE_HAVE_MPV
+    if (m_fade > 0 || !m_other)
+        return;
+    // Not needed any more. The song opened ahead is asked for at the end.
+    if (m_nextApart)
+        m_next = {};
+    quietOther();
+    auto core = std::exchange(m_other, nullptr);
+    if (core->mpv)
+        mpv_set_wakeup_callback(core->mpv, nullptr, nullptr);
+    // Closing mpv waits for its threads: not on the interface's thread.
+    runInBackground([core = std::move(core)]() mutable { core.reset(); });
+#endif
+}
+
+// mpv's volume is the cube root of how loud it is.
+void AudioPlayer::applyVolume(AudioCore &core) {
+#ifdef SCANCORE_HAVE_MPV
+    if (!core.mpv)
+        return;
+    double level = m_volume * std::cbrt(core.part);
+    mpv_set_property_async(core.mpv, 0, "volume", MPV_FORMAT_DOUBLE, &level);
 #else
-    Q_UNUSED(gain)
+    Q_UNUSED(core)
+#endif
+}
+
+void AudioPlayer::crossOver(double seconds) {
+#ifdef SCANCORE_HAVE_MPV
+    std::swap(m_core, m_other);
+    m_nextApart = false;
+    m_song = std::exchange(m_next, {});
+    m_source = m_song.url;
+    m_position = 0;
+    m_cutAt = -1;
+    m_reported = -1;
+    m_duration = 0;
+    m_ended = false;
+    m_heard = false;
+    m_loading = !m_core->open;
+    m_fadeLength = seconds;
+    m_fadeDone = 0;
+    m_core->part = seconds > 0 ? 0 : 1;
+    applyVolume(*m_core);
+    setFlag(m_core->mpv, "pause", false);
+    mpv_get_property_async(m_core->mpv, Duration, "duration", MPV_FORMAT_DOUBLE);
+    if (seconds > 0) {
+        m_fadeClock.start();
+        m_fadeStep.start();
+    } else {
+        quietOther();
+    }
+    emit sourceChanged();
+    emit positionChanged();
+    emit durationChanged();
+    emit loadingChanged();
+    emit advanced();
+#else
+    Q_UNUSED(seconds)
+#endif
+}
+
+void AudioPlayer::fadeOn() {
+    // Paused, both wait.
+    const double passed = m_fadeClock.restart() / 1000.0;
+    if (m_paused || !m_other)
+        return;
+    m_fadeDone += passed;
+    const double t = m_fadeLength > 0 ? std::min(1.0, m_fadeDone / m_fadeLength) : 1;
+    // Equally loud all the way through.
+    m_core->part = std::sin(t * std::numbers::pi / 2);
+    m_other->part = std::cos(t * std::numbers::pi / 2);
+    applyVolume(*m_core);
+    applyVolume(*m_other);
+    if (t >= 1)
+        quietOther();
+}
+
+void AudioPlayer::quietOther() {
+    m_fadeStep.stop();
+    m_nextApart = false;
+#ifdef SCANCORE_HAVE_MPV
+    if (m_other && m_other->mpv) {
+        command(m_other->mpv, {QStringLiteral("stop")});
+        m_other->open = false;
+    }
+    if (m_core->part < 1) {
+        m_core->part = 1;
+        applyVolume(*m_core);
+    }
+#endif
+}
+
+// ------------------------------------------------------------ the controls
+
+void AudioPlayer::setGain(double gain) {
+    m_song.gain = gain;
+#ifdef SCANCORE_HAVE_MPV
+    if (m_core->mpv)
+        mpv_set_property_async(m_core->mpv, 0, "volume-gain", MPV_FORMAT_DOUBLE, &gain);
 #endif
 }
 
 void AudioPlayer::setEven(bool even) {
+    m_even = even;
 #ifdef SCANCORE_HAVE_MPV
-    if (m_core->mpv)
-        mpv_set_property_string(m_core->mpv, "replaygain", even ? "track" : "no");
-#else
-    Q_UNUSED(even)
+    for (const auto &core : {m_core, m_other})
+        if (core && core->mpv)
+            mpv_set_property_string(core->mpv, "replaygain", even ? "track" : "no");
 #endif
 }
 
 void AudioPlayer::play() {
+    if (m_source.isEmpty()) {
+        if (!m_loading)
+            return emit wanted();
+        m_paused = false;
+        return emit pausedChanged();
+    }
+    // At the end: from the start again. After a failure, and for a speaker
+    // that went away meanwhile: opened again, from the same moment.
+    if (m_ended || m_stale)
+        return play(m_song, m_ended ? 0 : m_position, false);
+    if (!m_device.isEmpty()) {
+        m_pauseWanted = false;
+        if (m_paused && !m_loading)
+            hereNow(false);
+        return Cast::instance()->resume();
+    }
 #ifdef SCANCORE_HAVE_MPV
-    if (!m_core->mpv || m_source.isEmpty())
+    if (!m_core->mpv)
         return;
-    // At the end: from the start again.
-    if (m_ended)
-        return load(m_source, 0, m_headers, m_gain);
     setFlag(m_core->mpv, "pause", false);
+    if (m_fadeStep.isActive())
+        setFlag(m_other->mpv, "pause", false);
 #endif
 }
 
 void AudioPlayer::pause() {
+    if (m_source.isEmpty()) {
+        if (m_paused)
+            return;
+        m_paused = true;
+        return emit pausedChanged();
+    }
+    if (!m_device.isEmpty()) {
+        if (m_ended)
+            return;
+        // Before it plays there is nothing to pause: as soon as it does.
+        m_pauseWanted = m_loading;
+        if (!m_paused)
+            hereNow(true);
+        return Cast::instance()->pause();
+    }
 #ifdef SCANCORE_HAVE_MPV
-    if (m_core->mpv)
-        setFlag(m_core->mpv, "pause", true);
+    if (!m_core->mpv)
+        return;
+    setFlag(m_core->mpv, "pause", true);
+    if (m_fadeStep.isActive())
+        setFlag(m_other->mpv, "pause", true);
 #endif
 }
 
 void AudioPlayer::toggle() { m_paused ? play() : pause(); }
 
 void AudioPlayer::seek(double seconds) {
-#ifdef SCANCORE_HAVE_MPV
-    if (!m_core->mpv || m_source.isEmpty())
+    if (m_source.isEmpty())
         return;
     m_position = std::max(0.0, seconds);
     m_reported = m_position;
     emit positionChanged();
+    if (!m_device.isEmpty()) {
+        m_base = m_position;
+        m_since.start();
+        m_moved.start();
+        if (!m_ended && !m_stale)
+            Cast::instance()->seek(m_position);
+        updateControls();
+        return;
+    }
+#ifdef SCANCORE_HAVE_MPV
+    if (!m_core->mpv)
+        return;
+    if (m_fadeStep.isActive())
+        quietOther();
     command(m_core->mpv, {QStringLiteral("seek"), QString::number(m_position), QStringLiteral("absolute")});
-    updateControls();
 #endif
+    updateControls();
 }
 
-void AudioPlayer::stop() {
+void AudioPlayer::stop(bool more) {
+    if (!m_device.isEmpty()) {
+        ++m_sent;
+        m_count.stop();
+        if (!m_source.isEmpty() && !m_paused)
+            Cast::instance()->pause();
+    }
 #ifdef SCANCORE_HAVE_MPV
+    quietOther();
     if (m_core->mpv)
         command(m_core->mpv, {QStringLiteral("stop")});
 #endif
     m_source.clear();
-    m_next.clear();
-    m_loading = false;
+    m_song = {};
+    m_next = {};
+    m_ended = false;
+    m_stale = false;
+    m_loading = more;
+    if (!more)
+        m_paused = true;
     emit sourceChanged();
     emit loadingChanged();
+    emit pausedChanged();
 }
 
 void AudioPlayer::setVolume(double volume) {
-#ifdef SCANCORE_HAVE_MPV
-    if (!m_core->mpv)
+    volume = std::clamp(volume, 0.0, 100.0);
+    if (qFuzzyCompare(volume + 1, m_volume + 1))
         return;
-    double v = std::clamp(volume, 0.0, 100.0);
-    mpv_set_property_async(m_core->mpv, 0, "volume", MPV_FORMAT_DOUBLE, &v);
-#else
-    Q_UNUSED(volume)
-#endif
+    m_volume = volume;
+    for (const auto &core : {m_core, m_other})
+        if (core)
+            applyVolume(*core);
+    emit volumeChanged();
 }
 
 void AudioPlayer::setMuted(bool muted) {
+    if (muted == m_muted)
+        return;
+    m_muted = muted;
 #ifdef SCANCORE_HAVE_MPV
-    if (m_core->mpv)
-        setFlag(m_core->mpv, "mute", muted);
-#else
-    Q_UNUSED(muted)
+    for (const auto &core : {m_core, m_other})
+        if (core && core->mpv)
+            setFlag(core->mpv, "mute", muted);
 #endif
+    emit volumeChanged();
 }
 
 void AudioPlayer::setError(const QString &error) {
@@ -375,31 +633,258 @@ void AudioPlayer::setError(const QString &error) {
     emit errorChanged();
 }
 
+// ------------------------------------------------------- a speaker or a TV
+
+void AudioPlayer::playOn(const QString &device, const QString &name) {
+    if (device == m_device)
+        return;
+    if (device.isEmpty())
+        return leaveDevice(true);
+#ifdef SCANCORE_HAVE_MPV
+    if (m_device.isEmpty()) {
+        quietOther();
+        if (m_core->mpv)
+            command(m_core->mpv, {QStringLiteral("stop")});
+    }
+#endif
+    m_device = device;
+    m_deviceName = name;
+    m_handed = false;
+    emit deviceChanged();
+    if (!m_source.isEmpty())
+        play(m_song, m_ended ? 0 : m_position, false);
+}
+
+void AudioPlayer::leaveDevice(bool goOn) {
+    if (m_device.isEmpty())
+        return;
+    const bool played = !m_paused || (m_loading && !m_pauseWanted);
+    const double at = m_ended ? 0 : m_position;
+    m_device.clear();
+    m_deviceName.clear();
+    m_handed = false;
+    m_count.stop();
+    m_settle.stop();
+    ++m_sent;
+    if (Cast::instance()->music())
+        Cast::instance()->stop();
+    emit deviceChanged();
+    if (!m_source.isEmpty())
+        play(m_song, at, !(goOn && played));
+}
+
+void AudioPlayer::sendToDevice(double start) {
+    m_base = start;
+    m_since.invalidate();
+    // From the middle: it may first say it is at the start.
+    start > 1 ? m_moved.start() : m_moved.invalidate();
+    m_settle.stop();
+    // Its name and cover are told right after (showControls).
+    QTimer::singleShot(0, this, [this, start, turn = ++m_sent] {
+        if (turn != m_sent || m_device.isEmpty() || m_source.isEmpty())
+            return;
+        m_handed = true;
+        Cast::instance()->playSong(m_device, {m_song.plain.isEmpty() ? m_song.url : m_song.plain, m_song.headers, m_title, m_subtitle, m_album, m_cover},
+                                   start);
+    });
+}
+
+// As if it did at once what it was asked; what it says of before is not
+// listened to for a moment.
+void AudioPlayer::hereNow(bool paused) {
+    m_base = m_position;
+    m_since.start();
+    m_paused = paused;
+    m_settle.start();
+    paused ? m_count.stop() : m_count.start();
+    emit pausedChanged();
+}
+
+void AudioPlayer::deviceState() {
+    auto *cast = Cast::instance();
+    if (m_device.isEmpty()) {
+        // An episode had the system's controls: the song's again.
+        if (!cast->active() && !m_title.isEmpty())
+            updateControls();
+        return;
+    }
+    // An episode plays there now, or it was ended from elsewhere.
+    if (!cast->music() && m_handed)
+        return leaveDevice(false);
+    if (m_source.isEmpty())
+        return;
+    const auto state = cast->state();
+    const bool wasQuiet = m_paused && !m_loading;
+    if (state == QLatin1String("playing")) {
+        if (m_settle.isActive() && m_paused && !m_loading)
+            return;
+        m_ended = false;
+        m_loading = false;
+        m_base = m_position;
+        m_since.start();
+        if (m_pauseWanted) {
+            m_pauseWanted = false;
+            m_paused = true;
+            m_settle.start();
+            cast->pause();
+        } else {
+            m_paused = false;
+            m_count.start();
+        }
+    } else if (state == QLatin1String("paused")) {
+        if (m_settle.isActive() && !m_paused && !m_loading)
+            return;
+        m_loading = false;
+        m_paused = true;
+        m_count.stop();
+    } else if (state == QLatin1String("connecting") || state == QLatin1String("buffering")) {
+        m_loading = true;
+        m_count.stop();
+        m_base = m_position;
+    } else if (state == QLatin1String("ended")) {
+        m_loading = false;
+        m_paused = true;
+        m_ended = true;
+        m_count.stop();
+        emit loadingChanged();
+        emit pausedChanged();
+        emit finished();
+        return;
+    } else if (state == QLatin1String("error")) {
+        m_loading = false;
+        m_paused = true;
+        m_stale = true;
+        m_count.stop();
+        emit loadingChanged();
+        emit pausedChanged();
+        const auto name = m_deviceName;
+        if (!cast->lost())
+            return emit deviceRefused(name);
+        // Nobody was listening: it is found again when they do.
+        if (wasQuiet)
+            return;
+        leaveDevice(false);
+        return emit deviceLost(name);
+    }
+    emit loadingChanged();
+    emit pausedChanged();
+}
+
+void AudioPlayer::devicePosition() {
+    auto *cast = Cast::instance();
+    if (m_device.isEmpty() || m_source.isEmpty() || !cast->music() || m_loading)
+        return;
+    if (cast->duration() > 0 && !qFuzzyCompare(cast->duration(), m_duration)) {
+        m_duration = cast->duration();
+        emit durationChanged();
+    }
+    const double said = cast->position();
+    const double here = m_base + (m_paused || !m_since.isValid() ? 0 : m_since.elapsed() / 1000.0);
+    // It has not got to where it was sent yet.
+    if (m_moved.isValid() && m_moved.elapsed() < 3000 && std::abs(said - here) > 1.2)
+        return;
+    // Whole seconds only: it is somewhere within that one.
+    const double there = cast->exact() ? said : std::clamp(here, said, said + 1);
+    if (cast->exact() || there != here) {
+        m_base = there;
+        m_since.start();
+    }
+    countOn();
+}
+
+void AudioPlayer::countOn() {
+    double at = m_base + (m_paused || !m_since.isValid() ? 0 : m_since.elapsed() / 1000.0);
+    if (m_duration > 0)
+        at = std::min(at, m_duration);
+    if (std::abs(at - m_position) < 0.05)
+        return;
+    m_position = at;
+    emit positionChanged();
+}
+
+// ------------------------------------------------------------- mpv's events
+
+void AudioPlayer::ranOut() {
+#ifdef SCANCORE_HAVE_MPV
+    // Well before its end: a connection that was cut ends a song as if it
+    // were over. Once more from there; one that stops at the same place
+    // again is only shorter than it says.
+    if (m_song.url.startsWith(QLatin1String("http")) && m_heard && m_duration > 0 && m_position < m_duration - 8 &&
+        (m_cutAt < 0 || std::abs(m_cutAt - m_position) > 8)) {
+        const double at = m_position;
+        play(m_song, at, m_paused);
+        m_cutAt = at;
+        return;
+    }
+    // mpv is on to the one lined up.
+    if (!m_next.url.isEmpty() && !m_nextApart) {
+        m_song = std::exchange(m_next, {});
+        m_source = m_song.url;
+        m_position = 0;
+        m_cutAt = -1;
+        m_reported = -1;
+        m_duration = 0;
+        m_loading = true;
+        m_heard = false;
+        m_wentOn = true;
+        emit sourceChanged();
+        emit positionChanged();
+        emit durationChanged();
+        emit loadingChanged();
+        emit advanced();
+        return;
+    }
+    // The next was not open in time to fade in.
+    if (m_nextApart)
+        return crossOver(0);
+    const bool heard = m_heard;
+    m_ended = true;
+    m_paused = true;
+    m_loading = false;
+    emit loadingChanged();
+    emit pausedChanged();
+    // One with no sound in it is not a song that played.
+    heard ? emit finished() : emit failed(false);
+#endif
+}
+
 void AudioPlayer::drainEvents() {
 #ifdef SCANCORE_HAVE_MPV
-    auto *mpv = m_core->mpv;
-    if (!mpv)
-        return;
+    for (const auto &core : {m_core, m_other})
+        if (core && core->mpv)
+            drain(core);
+#endif
+}
+
+void AudioPlayer::drain(const std::shared_ptr<AudioCore> &core) {
+#ifdef SCANCORE_HAVE_MPV
+    auto *mpv = core->mpv;
     while (true) {
         auto *event = mpv_wait_event(mpv, 0);
         if (event->event_id == MPV_EVENT_NONE)
             break;
+        // Only the one playing here says how it goes.
+        const bool current = core == m_core && m_device.isEmpty();
         switch (event->event_id) {
         case MPV_EVENT_FILE_LOADED:
+            core->open = true;
             // One as long as the last changes nothing to tell of: asked.
-            mpv_get_property_async(mpv, Duration, "duration", MPV_FORMAT_DOUBLE);
+            if (current)
+                mpv_get_property_async(mpv, Duration, "duration", MPV_FORMAT_DOUBLE);
             break;
         case MPV_EVENT_GET_PROPERTY_REPLY:
             if (event->error < 0)
                 break;
             [[fallthrough]];
         case MPV_EVENT_PROPERTY_CHANGE: {
+            if (!current)
+                break;
             const auto *p = static_cast<mpv_event_property *>(event->data);
             const bool has = p->format != MPV_FORMAT_NONE && p->data;
             const double number = has && p->format == MPV_FORMAT_DOUBLE ? *static_cast<double *>(p->data) : 0.0;
             const bool flag = has && p->format == MPV_FORMAT_FLAG && *static_cast<int *>(p->data) != 0;
             switch (event->reply_userdata) {
-            case TimePos:
+            case TimePos: {
                 if (!has || m_source.isEmpty())
                     break;
                 m_position = number;
@@ -409,24 +894,36 @@ void AudioPlayer::drainEvents() {
                     emit positionChanged();
                 }
                 m_wentOn = false;
+                m_heard = true;
                 if (m_loading) {
                     m_loading = false;
                     emit loadingChanged();
                     emit pausedChanged();
                 }
+                // Near its end, with the next one open: they fade. A short
+                // song is not faded away.
+                const double left = m_duration - m_position;
+                if (m_nextApart && m_duration > 0 && !m_paused && m_other->open && left <= std::min(m_fade, m_duration / 4))
+                    crossOver(std::max(0.3, left));
                 break;
+            }
             case Duration:
+                // (None as the file closes: the song still has its length.)
+                if (!has)
+                    break;
                 m_duration = number;
                 emit durationChanged();
                 break;
             case Pause:
+                if (m_ended || m_stale || m_paused == flag)
+                    break;
                 m_paused = flag;
                 emit pausedChanged();
                 break;
             case PausedForCache:
                 // Waiting for the network mid-song; the start is the
                 // first position (TimePos) that arrives.
-                if (!m_source.isEmpty() && m_position > 0 && flag != m_loading) {
+                if (!m_source.isEmpty() && m_heard && flag != m_loading) {
                     m_loading = flag;
                     emit loadingChanged();
                     emit pausedChanged();
@@ -435,59 +932,45 @@ void AudioPlayer::drainEvents() {
             case IdleActive:
                 // Nothing came of the one lined up: the usual way.
                 if (flag && m_wentOn) {
-                    load(m_source, 0, m_headers, m_gain);
+                    play(m_song, 0, false);
                     break;
                 }
-                // Idle after a file that ran out: the end of the song.
-                if (flag && !m_source.isEmpty() && !m_loading && m_duration > 0 && !m_ended) {
-                    m_ended = true;
-                    m_paused = true;
-                    emit pausedChanged();
-                    emit finished();
-                }
-                break;
-            case Volume:
-                m_volume = number;
-                emit volumeChanged();
-                break;
-            case Mute:
-                m_muted = flag;
-                emit volumeChanged();
                 break;
             }
             break;
         }
         case MPV_EVENT_END_FILE: {
             const auto *end = static_cast<mpv_event_end_file *>(event->data);
+            if (!current) {
+                // The one opened ahead does not open: asked for again when
+                // its turn comes.
+                if (core == m_other && m_nextApart && end->reason == MPV_END_FILE_REASON_ERROR) {
+                    m_nextApart = false;
+                    m_next = {};
+                }
+                break;
+            }
             if (end->reason == MPV_END_FILE_REASON_ERROR) {
                 m_loading = false;
-                emit loadingChanged();
-                setError(QStringLiteral("This song could not be played (%1).").arg(QString::fromUtf8(mpv_error_string(end->error))));
+                m_paused = true;
+                m_stale = true;
                 // One lined up would start by itself: the queue says what
                 // comes after a song that failed.
-                if (!m_next.isEmpty())
+                if (!m_next.url.isEmpty())
                     lineUp({});
-            } else if (end->reason == MPV_END_FILE_REASON_EOF && !m_next.isEmpty()) {
-                m_source = std::exchange(m_next, {});
-                m_headers = m_nextHeaders;
-                m_gain = m_nextGain;
-                m_position = 0;
-                m_reported = -1;
-                m_duration = 0;
-                m_loading = true;
-                m_wentOn = true;
-                emit sourceChanged();
-                emit positionChanged();
-                emit durationChanged();
                 emit loadingChanged();
-                emit advanced();
+                emit pausedChanged();
+                setError(QStringLiteral("This song could not be played (%1).").arg(QString::fromUtf8(mpv_error_string(end->error))));
+                emit failed(m_heard);
+            } else if (end->reason == MPV_END_FILE_REASON_EOF && !m_source.isEmpty() && !m_ended) {
+                ranOut();
             }
             break;
         }
         case MPV_EVENT_COMMAND_REPLY:
             // An mpv that will not take it: the queue loads it at the end.
-            if (event->reply_userdata == kLineUp && event->error < 0)
-                m_next.clear();
+            if (current && event->reply_userdata == kLineUp && event->error < 0 && !m_nextApart)
+                m_next = {};
             break;
         case MPV_EVENT_LOG_MESSAGE: {
             const auto *log = static_cast<mpv_event_log_message *>(event->data);
@@ -497,6 +980,8 @@ void AudioPlayer::drainEvents() {
         default: break;
         }
     }
+#else
+    Q_UNUSED(core)
 #endif
 }
 

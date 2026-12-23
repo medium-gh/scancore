@@ -10,8 +10,8 @@ Item {
     property real chrome: 1
     // Clear of a phone's round corners in full screen.
     readonly property bool desk: !watch.phone
-    readonly property bool small: watch.phone && !watch.landscape
-    readonly property real edge: watch.immersed ? 22 : desk ? 14 : 4
+    readonly property bool small: watch.upright
+    readonly property real edge: watch.immersed && watch.landscape ? 22 : desk ? 14 : 4
     readonly property bool hovered: hover.hovered
     height: small ? 48 : desk ? 68 : 64
 
@@ -62,7 +62,7 @@ Item {
                 visible: text.length > 0
                 text: {
                     const w = top.watch
-                    const parts = w.film ? [] : [w.media.title || "", w.episodeName ? qsTr("Episode ") + (w.episode.episode ?? w.episode.number ?? "") : ""]
+                    const parts = w.film ? [] : [w.media.title || "", w.episodeName ? w.episodeTag : ""]
                     if (w.offline) parts.push(qsTr("Downloaded"))
                     if (App.settings.incognito === true) parts.push(qsTr("Incognito"))
                     return parts.filter(Boolean).join("  ·  ")
@@ -81,17 +81,15 @@ Item {
             spacing: top.desk ? 4 : 2
             readonly property int size: top.desk ? 38 : 44
             // Where it plays from: a computer has the room to say.
-            PlayerChip {
-                visible: top.desk && text.length > 0
+            PlayerPill {
+                watch: top.watch
+                visible: top.desk && top.width > 620
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(implicitWidth, Math.max(120, top.width * 0.26))
-                more: true
-                text: (top.watch.streams.find(s => top.watch.isCurrent(s)) || { quality: "" }).quality || top.watch.provider.sourceLabel || ""
-                onClicked: top.watch.openPanel(top.watch.streams.length > 1 ? "server" : top.watch.sourceChips.length > 1 ? "source" : "")
+                width: Math.min(implicitWidth, Math.max(120, top.width * 0.3))
             }
             Item { visible: top.desk; width: 6; height: 1 }
             PlayerButton {
-                visible: top.desk && !top.watch.offline && !!top.watch.provider.source && Anime.nativePlayerAvailable
+                visible: top.desk && top.watch.canDownload
                 diameter: actions.size
                 iconName: !top.watch.downloadJob ? "download" : top.watch.downloadJob.status === "done" ? "check" : "loader-circle"
                 enabled: !top.watch.downloadJob && top.watch.currentUrl.length > 0
@@ -99,7 +97,7 @@ Item {
                 onClicked: top.watch.downloadEpisode()
             }
             PlayerButton {
-                visible: !!top.watch.media.anilistId && (top.desk || Party.active)
+                visible: top.watch.talks && (top.desk || Party.active)
                 diameter: actions.size
                 iconName: "users"
                 iconColor: Party.active ? PlayerLook.accent : PlayerLook.text
@@ -118,7 +116,7 @@ Item {
                 }
             }
             PlayerButton {
-                visible: !!top.watch.media.anilistId && !top.small
+                visible: top.watch.talks && !top.small
                 diameter: actions.size
                 iconName: "message-circle"
                 tip: qsTr("Comments")

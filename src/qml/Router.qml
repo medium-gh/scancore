@@ -46,6 +46,93 @@ QtObject {
         if (!title || !unit.toLowerCase().startsWith(title.toLowerCase())) return unit
         return unit.slice(title.length).replace(/^[\s:·\-–—|]+/, "").trim()
     }
+    // The same in as few words as it can be: "Episode 8", "Chapter 57".
+    function unitShort(entry) {
+        if (!entry) return ""
+        const detail = unitDetail(entry), number = Number(entry.unitNumber)
+        if (entry.media === "anime")
+            return VideoPrefs.isFilm(entry) ? "" : entry.unitNumber ? qsTr("Episode %1").arg(entry.unitNumber) : detail
+        if (!entry.unitNumber || isNaN(number)) return detail
+        return /^issue\b/i.test(detail) ? qsTr("Issue %1").arg(number) : qsTr("Chapter %1").arg(number)
+    }
+    // Watched to its end: the next episode is what goes on.
+    function nextUp(entry) { return !!entry && entry.media === "anime" && entry.completed === true && Number(entry.unitNumber) > 0 && !VideoPrefs.isFilm(entry) }
+    // The line of a title in hand ("Episode 9", a film's time left), and how
+    // far along that is (0..1; below 0: not begun).
+    function handLine(entry) {
+        return nextUp(entry) ? qsTr("Episode %1").arg(Math.floor(Number(entry.unitNumber)) + 1) : unitShort(entry) || leftOf(entry) || (VideoPrefs.isFilm(entry) ? VideoPrefs.unitLine(entry) : "")
+    }
+    function handShare(entry) { return !entry || nextUp(entry) ? -1 : entry.completed ? 1 : Number(entry.percent) > 0 ? Math.min(1, Number(entry.percent)) : -1 }
+    // What a catalogue says of a title, in one line: its kind, how far it
+    // is, how it is rated.
+    function factsLine(it) {
+        const rate = Number(it.rating) || 0
+        return [it.type || it.format, it.lastChapter ? qsTr("Ch. %1").arg(it.lastChapter) : "",
+                rate > 0 ? "★ " + (rate > 10 ? Math.round(rate) + "%" : rate.toFixed(1)) : ""].filter(Boolean).join(" · ")
+    }
+    // A novel's: who wrote it first.
+    function authorLine(it) {
+        const rate = Number(it.rating) || 0
+        return [it.author || it.type || it.format, rate > 0 ? "★ " + (rate > 10 ? Math.round(rate) + "%" : rate.toFixed(1)) : ""].filter(Boolean).join(" · ")
+    }
+    // One whose newest chapter just came out: "Ch. 432 · 2 h ago".
+    function updatedLine(it) {
+        return [it.lastChapter ? qsTr("Ch. %1").arg(it.lastChapter) : it.type, it.updatedAt > 0 ? App.relativeTime(it.updatedAt) : ""].filter(Boolean).join(" · ")
+    }
+    // How a title begins, without its markup, cut near `most` letters.
+    function plainWords(text, most) {
+        const plain = String(text || "").slice(0, most * 3).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+            .replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/[*_~#>]{1,3}/g, "").replace(/\s+/g, " ").trim()
+        return plain.length > most ? plain.slice(0, most) + "…" : plain
+    }
+    // What is left of it: in minutes where they can be told (a video, a
+    // chapter by how fast it was being read), else in pages, else how far
+    // along it is. "": not begun, or done.
+    function leftOf(entry) {
+        if (!entry || entry.completed) return ""
+        const at = entry.position || {}, part = Math.max(0, Math.min(1, Number(entry.percent) || 0))
+        const minutes = at.type === "video" ? (at.duration > 0 ? (at.duration - (at.seconds || 0)) / 60 : 0)
+            : at.pace > 0 ? at.pace * (1 - part) / 60 : at.words > 0 ? at.words * (1 - part) / 230 : 0
+        if (minutes > 0) {
+            const whole = Math.max(1, Math.round(minutes)), hours = Math.floor(whole / 60)
+            return hours > 0 ? qsTr("%1 h %2 min left").arg(hours).arg(whole % 60) : qsTr("%1 min left").arg(whole)
+        }
+        const pages = at.type !== "strip" && at.panels > 1 ? at.panels - Math.max(0, at.panel || 0) - 1 : 0
+        if (pages > 0) return pages === 1 ? qsTr("1 page left") : qsTr("%1 pages left").arg(pages)
+        return part > 0 && part < 1 ? Math.round(part * 100) + "%" : ""
+    }
+    // What came out of a title (Library.fresh), told by its numbers:
+    // "Chapters 431 and 432", "Episodes 3 to 9", "Chapter 290".
+    function freshLine(row) {
+        const show = row.media === "anime", count = Number(row.count) || 1
+        const numbers = Array.from(row.units || []).map(u => Number(u.number)).filter(n => !isNaN(n) && n > 0).sort((a, b) => a - b)
+        const all = numbers.filter((n, i) => numbers.indexOf(n) === i)
+        if (count === 1 || all.length === 1 && row.units.length === count)
+            return all.length ? (show ? qsTr("Episode %1") : qsTr("Chapter %1")).arg(all[all.length - 1]) : row.latestTitle || (show ? qsTr("1 new episode") : qsTr("1 new chapter"))
+        if (all.length === 2 && count === 2)
+            return (show ? qsTr("Episodes %1 and %2") : qsTr("Chapters %1 and %2")).arg(all[0]).arg(all[1])
+        if (all.length === count && all[all.length - 1] - all[0] <= count * 1.5)
+            return (show ? qsTr("Episodes %1 to %2") : qsTr("Chapters %1 to %2")).arg(all[0]).arg(all[all.length - 1])
+        return (show ? qsTr("%1 new episodes") : qsTr("%1 new chapters")).arg(count)
+    }
+    // When something comes out: "in 40 min", "in 3 h"; "now"; "2 h ago".
+    function untilText(at, now) {
+        const minutes = Math.round((at - now) / 60)
+        if (minutes > 0) return minutes < 60 ? qsTr("in %1 min").arg(minutes) : qsTr("in %1 h").arg(Math.round(minutes / 60))
+        return minutes > -5 ? qsTr("now") : App.relativeTime(at)
+    }
+    // Where a cover may be asked for from: a library's or a history's entry
+    // carries no referer, its source gives it (sites that refuse covers
+    // without one, and extensions, which fetch covers themselves).
+    function refererOf(item) {
+        if (!item) return ""
+        if (item.referer) return item.referer
+        if (!item.sourceUrl) return ""
+        return item.media === "comic" ? Comics.imageReferer(item.sourceUrl) : item.media === "novel" ? Novels.imageReferer(item.sourceUrl)
+            : item.media === "anime" ? Anime.imageReferer(item.source || "") : ""
+    }
+    // The word chosen in a heading of several (PageArranger), by page.
+    property var wordPlaces: ({})
     // A show seen to the end (its card's Watched): moved to Completed, the
     // last episode (or the film) watched, or every episode marked, in any order.
     function seenToEnd(item, watch) {
@@ -58,7 +145,6 @@ QtObject {
     }
     onShowAnimeStatusChanged: if (statusRefresh) statusRefresh.restart()
 
-    property int friendRequests: 0
     property string section: "home"
 
     function go(name) { if (shell) shell.goSection(name) }
@@ -164,8 +250,36 @@ QtObject {
         const match = /^\/(u|lists)\/([a-z0-9_]+)\/?(?:[?#].*)?$/i.exec(path)
         if (!match) return false
         if (match[1] === "u") openProfile(match[2])
-        else push("pages/FriendsPage.qml", { listCodeToOpen: match[2] })
+        else openSharedList(match[2])
         return true
+    }
+    // ------------------------------------------------ friends
+    function openFriends() { push("pages/FriendsPage.qml", {}) }
+    function openSharedList(code) { push("pages/SharedListPage.qml", { code: String(code) }) }
+    // People in a sheet (PeopleSheet): "find", "sent", "readers"…
+    function showPeople(kind, readers) { if (shell) shell.showPeople(kind, readers) }
+    // A title sent to friends, with a word.
+    readonly property bool recommends: Social.signedIn && Social.sends && !App.tv
+    function recommend(item) { if (shell) shell.recommend(item) }
+    function recommendEntry(item) { return { visible: recommends && !!item.title, icon: "send", text: qsTr("Recommend"), run: () => recommend(item) } }
+    // The friends who read or watch a title, as a row about it.
+    function friendsRow(media, titles) {
+        if (Social.sends && Social.friends.length > 0 && titles[0]) Qt.callLater(Social.lookUp, media, titles)
+        const list = Social.readersOf(media, titles[0])
+        return { visible: list.length > 0, icon: "users", label: qsTr("Friends"), value: Social.readersText(list),
+                 run: () => list.length === 1 ? openProfile(list[0].user.username) : showPeople("readers", list) }
+    }
+    // A title of another app or person, looked for on the sources here.
+    function readFrom(item) { if (shell) shell.readFrom(item) }
+    // A section's own search, for a title.
+    function searchFor(section, title) {
+        go(section)
+        Qt.callLater(() => {
+            const stack = shell ? shell.stackFor(section) : null
+            if (stack && stack.depth > 1) stack.pop(null)
+            const first = stack ? stack.get(0) : null
+            if (first && first.search) first.search(title)
+        })
     }
     // Settings, at one category.
     function openSettings(category) {
@@ -202,7 +316,7 @@ QtObject {
     // The built-in lists, then the user's own (custom: true).
     // The library's lists in the user's order: [{value, label, custom,
     // hidden, renamed, media}]. Hidden ones only with includeHidden (Settings) or
-    // when `keep` is one of them (the list a series is on). With a media,
+    // when `keep` has them (the lists a series is on). With a media,
     // only the lists of that part of the library: a list made there, or one
     // of every part (older ones: where they hold something, else everywhere).
     // Without one (Settings), every list.
@@ -218,12 +332,13 @@ QtObject {
         const own = {}
         const ownMedia = {}
         const customs = Array.from(Library.customCategories())
+        const keeps = Array.from(keep || [])
         for (const c of customs) { own[c.id] = c.name; ownMedia[c.id] = c.media || "" }
         // What the older lists hold, only when there are some to place.
         let held = ({})
         if (media && customs.some(c => !c.media)) { App.dependOn(Library.revision); held = Library.listMedia() }
         const belongs = (id) => {
-            if (!media || id === keep) return true
+            if (!media || keeps.indexOf(id) >= 0) return true
             if (ownMedia[id]) return ownMedia[id] === media
             const holds = Array.from(held[id] || [])
             return holds.length === 0 || holds.indexOf(media) >= 0
@@ -233,13 +348,22 @@ QtObject {
             const isBuiltin = builtin[id] !== undefined
             if (!isBuiltin && (own[id] === undefined || !belongs(id))) continue
             const isHidden = hidden.indexOf(id) >= 0
-            if (isHidden && !includeHidden && id !== keep) continue
+            if (isHidden && !includeHidden && keeps.indexOf(id) < 0) continue
             out.push({ value: id, label: isBuiltin ? (names[id] || builtin[id]) : own[id], custom: !isBuiltin,
                        hidden: isHidden, renamed: isBuiltin && !!names[id], defaultLabel: isBuiltin ? builtin[id] : "",
                        media: isBuiltin ? "" : ownMedia[id] })
         }
         return out
     }
+    // Whether a row of the library (Library.entries) is on a list, and on one
+    // of several.
+    function onList(e, id) { return (e.category || "reading") === id || (!!e.lists && e.lists.indexOf("," + id + ",") >= 0) }
+    function onAny(e, lists) {
+        for (const id of lists) if (onList(e, id)) return true
+        return false
+    }
+    // The lists of these series, to tick (ListMenu).
+    function listMenu(ids, media, anchor, x, y, more, done) { if (shell) shell.listMenu(ids, media, anchor, x, y, more, done) }
     // One source's own popular, latest and filtered lists.
     // With words, it opens on its search for them.
     function openSource(key, listing, query, mediaKind) {
@@ -270,6 +394,50 @@ QtObject {
     function forget(series) {
         undoable([series.id], true, qsTr("%1 left your history").arg(series.title || ""), () => Library.forget(series.id))
     }
+    // An episode's own name, without the number many sources write before it
+    // ("Episode 5 - The Slayer", "E05: The Slayer"); "" when a number is all
+    // it has.
+    // Its number, within its season where a source counts them by season.
+    function episodeNumber(ep) { return ep.episode ?? ep.number ?? "" }
+    function episodeName(ep) {
+        const title = String(ep.title || "").trim()
+        const rest = title.replace(/^(?:s(?:eason)?\s*\d+\s*[-–—:.,]?\s*)?(?:episode|epi|ep|e|#)\s*\.?\s*\d+(?:\.\d+)?\s*(?:[-–—:.|)]\s*|$)/i, "").trim()
+        if (rest !== title) return rest
+        // "5. The Slayer", when 5 is its number.
+        const own = /^(\d+(?:\.\d+)?)\s*[-–—:.|)]\s+(.+)$/.exec(title)
+        const its = (n) => Number(n) === Number(ep.number) || Number(n) === Number(ep.episode)
+        if (own && its(own[1])) return own[2]
+        return title && its(title) ? "" : title
+    }
+
+    // A chapter's number and name, told apart: "Vol. 3 Ch. 12: The Lake" is
+    // { at: "12", number: "12", name: "The Lake", volume: "3" }, "Chapter 12"
+    // { at: "12", number: "", name: "Chapter 12" }. What reads as neither
+    // stays as it is, all of it the name. (title: the series', which some
+    // repeat before it.)
+    function chapterName(unit, title) {
+        let text = String(unit.title || "").trim()
+        const of = String(title || "").trim()
+        if (of && text.toLowerCase().startsWith(of.toLowerCase()) && /^[\s:·\-–—|,([]/.test(text.slice(of.length)))
+            text = text.slice(of.length).replace(/^[\s:·\-–—|,]+/, "").trim() || text
+        const own = unit.number === undefined || unit.number === null ? "" : String(unit.number)
+        if (!text) return { at: own, number: "", name: own ? qsTr("Chapter %1").arg(own) : "", volume: "" }
+        const m = /^(?:(?:volume|vol|v)\.?\s*(\d+(?:\.\d+)?)\s*[,:;|\-–—]?\s*)?(?:(chapter|chap|ch|c|episode|ep|#)\.?\s*(\d+(?:\.\d+)?)(?![\d.]*\d)|(\d+(?:\.\d+)?)(?=\s*(?:[.:|\-–—]\s|$)))\s*(?:[:.|\-–—]+\s*)?(.*)$/i.exec(text)
+        if (!m) return { at: "", number: "", name: text, volume: "" }
+        const at = m[3] || m[4], rest = m[5].trim(), volume = m[1] || ""
+        // Another number than its own, or a number after it: not one to trust.
+        if ((own && Number(own) !== Number(at)) || /^\d[\d.\s]*$/.test(rest)) return { at: "", number: "", name: text, volume: "" }
+        if (rest) return { at: at, number: at, name: rest.replace(/^[(\[]([^()\[\]]+)[)\]]$/, "$1"), volume: volume }
+        return { at: at, number: "", name: /^e/i.test(m[2] || "") ? text : qsTr("Chapter %1").arg(at), volume: volume }
+    }
+
+    // The trackers a series is linked on, by name.
+    function trackedOn(id) {
+        App.dependOn(Trackers.services)
+        App.dependOn(Library.revision)
+        const links = id ? Trackers.links(id) : ({})
+        return Trackers.services.filter(s => s.connected && links[s.key]).map(s => s.label).join(", ")
+    }
     // A saved series' menu entry: whether its new chapters notify. They show
     // in Updates all the same.
     function muteEntry(id) {
@@ -294,6 +462,13 @@ QtObject {
         return m ? Number(m[1]) : 0
     }
 
+    // A show from the TV catalogue on the source picked for it, at the
+    // episode asked for (0: its page).
+    function openShowFrom(item, episode, season) {
+        if (!shell) return
+        if (!(episode > 0)) return openSeries(item)
+        shell.push("pages/AnimeDetails.qml", { sourceUrl: item.sourceUrl, summary: item, wantedEpisode: episode, wantedSeason: season || 0 })
+    }
     // item: a search/library map with id, media, sourceUrl, title, cover.
     function openSeries(item, fromCover) {
         if (!shell || !item) return
@@ -431,8 +606,9 @@ QtObject {
     // Which one these songs go into; none: a new one.
     function addToPlaylist(songs) { if (shell) shell.playlists.get()?.show(songs) }
     function renamePlaylist(p) { if (shell) shell.playlists.get()?.rename(p) }
-    function openWatch(media, episodes, index) {
-        if (shell) shell.openImmersive("pages/WatchPage.qml", { media: media, episodes: episodes, index: index })
+    // opener: the page they are listed on, whose list the player follows.
+    function openWatch(media, episodes, index, opener = null) {
+        if (shell) shell.openImmersive("pages/WatchPage.qml", { media: media, episodes: episodes, index: index, opener: opener })
     }
 
     // AniList's sign-in inside SCANCORE (see AniListSignIn.qml).
@@ -484,8 +660,15 @@ QtObject {
     function openLibraryCare() {
         if (shell) shell.push("pages/LibraryCare.qml", {})
     }
+    // The Library at one of its media ("comic", "novel", "anime", "music"),
+    // showing everything in it.
+    function openLibrary(media) {
+        App.setSetting("libraryMedia", media)
+        App.setSetting("libraryCategory", "all")
+        go("library")
+    }
     function openAnimeSchedule() {
-        if (shell) shell.push("pages/AnimeSchedule.qml", {})
+        if (shell) shell.push("pages/Upcoming.qml", { everything: true })
     }
 
     // For pages that refresh a list in the background: the old list when
@@ -530,6 +713,25 @@ QtObject {
         }
         return key
     }
+    // Its word among others in a heading (PageArranger's groups).
+    function shelfWord(key) {
+        switch (key) {
+        case "trending": return qsTr("Trending")
+        case "popular": return qsTr("Popular")
+        case "newfollow": return qsTr("New")
+        case "manhwa": return qsTr("Manhwa")
+        case "manga": return qsTr("Manga")
+        case "manhua": return qsTr("Manhua")
+        case "updated": return qsTr("Updated")
+        case "newest": return qsTr("Added")
+        case "ongoing": return qsTr("Ongoing")
+        case "completed": return qsTr("Just finished")
+        case "finished": return qsTr("Finished")
+        case "season": return qsTr("On screen")
+        case "lightnovels": return qsTr("Light novels")
+        }
+        return shelfTitle(key)
+    }
     // The same list on its own page, where a list by period can be any of them.
     function listTitle(key) {
         switch (key) {
@@ -560,7 +762,7 @@ QtObject {
         "motionSpeed", "textScale", "readerProgressWidth", "readerRailUnread", "readerRailRead", "readerRailCurrent",
         "readerProgressLook", "readerProgressEdge", "readerProgressOpacity",
         "novelTheme", "novelCustomBg", "novelCustomText"]
-    readonly property var arrangedPages: ["home", "comics", "comics-top", "novels", "novels-top", "anime"]
+    readonly property var arrangedPages: ["home", "comics", "comics-top", "novels", "novels-top", "anime", "shows", "shows-tv", "shows-movie"]
     // What the ones with no stored value look like, so a file resets them too.
     readonly property var lookDefaults: ({ uiMode: "standard", navStyle: "sidebar", navSide: "left", dockSide: "bottom", pageSpacing: "default",
         roundness: "default", barRoundness: "auto", coverSize: "default", motionSpeed: "default", textScale: 1 })
@@ -633,5 +835,16 @@ QtObject {
     function resume(entry, unit) {
         if (!shell || !entry) return
         shell.resume(entry, unit)
+    }
+    // A novel read aloud from where it was left, with no page of it open.
+    // One whose chapters aren't known here is opened instead.
+    function listen(entry) {
+        const chapters = entry && entry.id ? Array.from(Library.storedUnits(entry.id)) : []
+        let at = chapters.findIndex(c => c.key === entry.unitKey)
+        if (at < 0) { resume(entry); return }
+        if (entry.completed && at + 1 < chapters.length) at++
+        const last = Library.lastProgress(entry.id)
+        const block = last && last.unitKey === chapters[at].key && last.position ? (last.position.block || -1) : -1
+        ReadAloud.start(Object.assign({}, entry, { media: "novel" }), chapters, at, [], block)
     }
 }

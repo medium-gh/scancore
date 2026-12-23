@@ -81,7 +81,7 @@ QString detailOf(const QVariantMap &entry) {
 
 } // namespace
 
-QString HomeWidget::picture(const QString &url, const QString &source, const QString &path, const QSize &size) {
+QString HomeWidget::picture(const QString &url, const QString &source, const QString &path, const QSize &size, bool crop) {
     if (url.isEmpty())
         return {};
     QByteArray bytes;
@@ -102,6 +102,8 @@ QString HomeWidget::picture(const QString &url, const QString &source, const QSt
     if (bytes.isEmpty() || !image.loadFromData(bytes))
         return {};
     image = image.scaled(size, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+    if (crop)
+        image = image.copy((image.width() - size.width()) / 2, (image.height() - size.height()) / 4, size.width(), size.height());
     return image.save(path, "JPG", 85) ? path : QString();
 }
 

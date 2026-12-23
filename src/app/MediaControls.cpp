@@ -198,8 +198,23 @@ void MediaControls::command(const QString &word) {
             const double seconds = word.mid(5).toDouble(&ok);
             if (ok && std::isfinite(seconds))
                 emit seekRequested(seconds);
+        } else if (word == QLatin1String("volume:up") || word == QLatin1String("volume:down")) {
+            emit volumeStepped(word.endsWith(QLatin1String("up")) ? 1 : -1);
+        } else if (word.startsWith(QLatin1String("volume:"))) {
+            bool ok = false;
+            const double level = word.mid(7).toDouble(&ok);
+            if (ok)
+                emit volumeRequested(level);
         }
     });
+}
+
+void MediaControls::setAway(double volume) {
+#ifdef Q_OS_ANDROID
+    QJniObject::callStaticMethod<void>(kServiceClass, "volume", "(I)V", jint(std::lround(volume)));
+#else
+    Q_UNUSED(volume)
+#endif
 }
 
 double MediaControls::positionNow() const {
@@ -245,7 +260,7 @@ void MediaControls::platformShow(const NowPlaying &now, bool trackChanged, bool 
         QNativeInterface::QAndroidApplication::context().object(), jboolean(now.active), jboolean(now.playing),
         QJniObject::fromString(now.title).object<jstring>(), QJniObject::fromString(now.artist).object<jstring>(),
         QJniObject::fromString(now.album).object<jstring>(), QJniObject::fromString(now.cover).object<jstring>(),
-        QJniObject::fromString(music ? tr("Music") : tr("Reading aloud")).object<jstring>(),
+        QJniObject::fromString(music ? tr("Music") : now.kind == QLatin1String("video") ? tr("Playing on a TV") : tr("Reading aloud")).object<jstring>(),
         jlong(now.duration * 1000), jlong(now.position * 1000), jboolean(now.seekable), jboolean(music));
 #elif defined(SCANCORE_HAVE_DBUS)
     auto bus = QDBusConnection::sessionBus();

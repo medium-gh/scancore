@@ -79,54 +79,58 @@ Item {
     property string lastSite: Account.site
     Component.onCompleted: load()
 
-    function siteName() { return String(Account.site || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "") }
-    function avatar(url) { return !url ? "" : url.startsWith("/") ? Account.site + url : url }
 
-    LazyPanel { id: readFrom; ReadFromDialog {} }
     function openTitle(it) {
         const media = it.mediaType === "ANIME" ? "anime" : it.mediaType === "NOVEL" ? "novel" : "comic"
         if (media === "anime") {
             if (it.anilistId) Router.openSeries({ media: "anime", anilistId: it.anilistId, title: it.title, cover: it.cover || "" })
-            else page.searchFor("anime", it.title)
+            else Router.searchFor("anime", it.title)
         } else if (media === "novel" && it.novelUrl) {
             Router.openSeries({ media: "novel", sourceUrl: it.novelUrl, title: it.title, cover: it.cover || "" })
         } else {
-            readFrom.get().start({ media: media, catalog: it.comickHid ? "comick" : "", catalogId: it.comickHid || "", hid: it.comickHid || "",
-                             title: it.title, titles: [it.title], cover: it.cover || "" })
+            Router.readFrom({ media: media, catalog: it.comickHid ? "comick" : "", catalogId: it.comickHid || "", hid: it.comickHid || "", title: it.title, titles: [it.title], cover: it.cover || "" })
         }
     }
-    function searchFor(section, title) {
-        Router.go(section)
-        Qt.callLater(() => {
-            const stack = Router.shell ? Router.shell.stackFor(section) : null
-            if (stack && stack.depth > 1) stack.pop(null)
-            const first = stack ? stack.get(0) : null
-            if (first && first.search) first.search(title)
-        })
+
+    component Ranked: Column {
+        id: rank
+        property string title
+        property var list: []
+        property bool watched: false
+        visible: page.state === "ready" && list.length > 0
+        width: parent.width
+        spacing: 6
+        ShelfHead { title: rank.title }
+        RankedRow {
+            width: parent.width
+            // (As the rest of the app names them.)
+            items: rank.list.map(it => Object.assign({ media: it.mediaType === "ANIME" ? "anime" : it.mediaType === "NOVEL" ? "novel" : "comic", sourceUrl: it.novelUrl || "" }, it))
+            lineFor: (it) => rank.watched ? (it.people === 1 ? qsTr("1 watching") : qsTr("%1 watching").arg(it.people)) : it.people === 1 ? qsTr("1 reading") : qsTr("%1 reading").arg(it.people)
+            onOpened: (it) => page.openTitle(it)
+        }
     }
 
     SmoothFlickable {
         id: flick
         anchors.fill: parent
-        contentHeight: column.height + 48
+        contentHeight: column.height + 40
 
         Column {
             id: column
+            y: Theme.compact ? 0 : 20
             width: parent.width
-            spacing: 26
+            spacing: 14
 
-            PageHeader {
-                keepBeside: true
+            TabHead {
                 title: qsTr("Latest")
-                subtitle: qsTr("What people on %1 read and watch this week").arg(page.siteName())
                 // The feed closed: this brings it back.
-                IconButton {
+                RoundButton {
                     visible: !page.feedShown && page.state === "ready" && page.activity.length > 0
                     iconName: "message-circle"
                     tip: qsTr("Show comments and reviews")
                     onClicked: App.setSetting("latestFeed", true)
                 }
-                IconButton {
+                RoundButton {
                     iconName: "refresh-cw"
                     tip: qsTr("Refresh")
                     enabled: page.state !== "loading"
@@ -136,6 +140,8 @@ Item {
 
             StateView {
                 width: parent.width
+                within: flick
+                end: 40
                 loading: page.state === "loading"
                 error: page.state === "error" ? page.problem : ""
                 empty: page.state === "unavailable"
@@ -161,28 +167,10 @@ Item {
                 Column {
                     id: trends
                     width: content.wide && feed.visible ? parent.width - content.feedWidth - Theme.gutter : parent.width
-                    spacing: 26
-                    Shelf {
-                        visible: page.state === "ready" && items.length > 0
-                        title: qsTr("Trending comics")
-                        items: page.trending.comics || []
-                        subtitleFor: (it) => it.people === 1 ? qsTr("1 reading") : qsTr("%1 reading").arg(it.people)
-                        onOpened: (it) => page.openTitle(it)
-                    }
-                    Shelf {
-                        visible: page.state === "ready" && items.length > 0
-                        title: qsTr("Trending shows")
-                        items: page.trending.anime || []
-                        subtitleFor: (it) => it.people === 1 ? qsTr("1 watching") : qsTr("%1 watching").arg(it.people)
-                        onOpened: (it) => page.openTitle(it)
-                    }
-                    Shelf {
-                        visible: page.state === "ready" && items.length > 0
-                        title: qsTr("Trending novels")
-                        items: page.trending.novels || []
-                        subtitleFor: (it) => it.people === 1 ? qsTr("1 reading") : qsTr("%1 reading").arg(it.people)
-                        onOpened: (it) => page.openTitle(it)
-                    }
+                    spacing: 24
+                    Ranked { title: qsTr("Comics this week"); list: page.trending.comics || [] }
+                    Ranked { title: qsTr("Shows this week"); list: page.trending.anime || []; watched: true }
+                    Ranked { title: qsTr("Novels this week"); list: page.trending.novels || [] }
                 }
 
                 Column {
@@ -228,9 +216,9 @@ Item {
                             Accessible.name: modelData.user.username + ": " + modelData.series.title
                             background: Rectangle {
                                 radius: Theme.radiusLg
-                                color: entry.pressed ? Theme.surface2 : Theme.surface
-                                border.width: 1
-                                border.color: entry.hovered ? Theme.borderStrong : Theme.border
+                                color: Theme.glass ? "transparent" : entry.pressed || entry.hovered ? Theme.surface2 : Theme.surface
+                                GlassCard { radius: parent.radius; hovered: entry.hovered }
+                                Behavior on color { ColorAnimation { duration: Motion.fast } }
                             }
                             contentItem: Item {
                                 Cover {
@@ -252,29 +240,14 @@ Item {
                                     Row {
                                         width: parent.width
                                         spacing: 8
-                                        Rectangle {
+                                        ProfileAvatar {
                                             id: face
                                             width: 22
                                             height: 22
-                                            radius: 11
-                                            color: Theme.accent
                                             anchors.verticalCenter: parent.verticalCenter
-                                            Text {
-                                                anchors.centerIn: parent
-                                                visible: !photo.visible
-                                                text: String(entry.modelData.user.username || "?").slice(0, 1).toUpperCase()
-                                                color: Theme.accentInk
-                                                font.family: Theme.fontSans
-                                                font.pixelSize: 11
-                                                font.weight: Font.Bold
-                                            }
-                                            Cover {
-                                                id: photo
-                                                anchors.fill: parent
-                                                radius: 11
-                                                source: page.avatar(entry.modelData.user.avatarUrl)
-                                                visible: source.length > 0 && ready
-                                            }
+                                            url: entry.modelData.user.avatarUrl || ""
+                                            name: entry.modelData.user.username || ""
+                                            TapHandler { onTapped: Router.openProfile(entry.modelData.user.username) }
                                         }
                                         Text {
                                             anchors.verticalCenter: parent.verticalCenter
