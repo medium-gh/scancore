@@ -2,47 +2,83 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Scancore
 
-// The player's one settings panel (Quality, Audio, Subtitles, Speed, Fit,
-// Server, Episodes and the player's actions), in the player's own dark look
-// and inside its bounds: a sheet from the bottom on phones, a panel above
-// the controls on desktop. A row with choices opens them in place; Back or
-// a tap outside closes it.
-//   sections: [{key, icon, label, value, choices: [{label, detail, selected, pick}]}]
+// The player's one panel: its settings, the subtitles, the episodes. Up from
+// the bottom on a phone held upright, in from the right on its side, and a
+// card over the bar on a computer. A row with choices opens them in place;
+// Back or a tap outside closes it.
+//   sections: [{key, icon, label, value, under, look, keep,
+//               choices: [{label, detail, selected, closes, pick}]}]
+//             under: shown at the end of that section, not in the main list;
+//             look: "chips" a few short choices side by side, "switch" off
+//             and on (its two choices), else a list;
+//             keep: a choice leaves it open, to go on from there
 //   actions:  [{icon, label, run, enabled}]
 Item {
     id: panel
     property var sections: []
     property var actions: []
-    property bool sheet: App.mobile
+    property string form: "sheet"   // or "side", "card"
+    // The section "episodes": the list itself.
+    property var episodes: []
+    property int episodeIndex: 0
+    property Component episodeRow: null
     // The section whose choices show ("" for the main list).
     property string page: ""
-    readonly property bool opened: visible
+    // Where it was opened at: Back closes it there.
+    property string entry: ""
+    // A choice was made and the panel stays: its sections again, please.
+    signal stale()
+    readonly property var nested: page === "" ? [] : sections.filter(s => s.under === page)
+    property bool opened: false
     readonly property var current: sections.find(s => s.key === page) || null
+    readonly property bool listing: page === "episodes" && episodeRow !== null
+    // 0 away, 1 in place.
+    property real slide: opened ? 1 : 0
+    Behavior on slide { NumberAnimation { duration: panel.opened ? Motion.slow : Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: panel.opened ? Motion.decelerate : Motion.standard } }
 
     anchors.fill: parent
-    visible: false
+    visible: slide > 0.001
     z: 20
 
     function open(section) {
-        page = section || ""
-        visible = true
+        // (One without that section, say a film's episodes: the main list.)
+        entry = section && sections.some(s => s.key === section) ? section : ""
+        page = entry
+        opened = true
         box.forceActiveFocus()
     }
-    function close() { visible = false; page = "" }
+    function close() { opened = false }
+    onVisibleChanged: if (!visible) page = entry = ""
+    function up() {
+        if (page === entry) close()
+        else turnTo((current && current.under) || "", -1)
+    }
     // Back: out of a section first, then closed. True when it did something.
     function back() {
-        if (!visible) return false
-        if (page !== "") page = ""
-        else close()
+        if (!opened) return false
+        up()
         return true
+    }
+    // Another page: it comes from the side it lies on.
+    function turnTo(key, way) {
+        page = key
+        turn.way = way
+        turn.restart()
+    }
+    ParallelAnimation {
+        id: turn
+        property int way: 1
+        NumberAnimation { target: body; property: "x"; from: 28 * turn.way; to: 0; duration: Motion.normal; easing.type: Easing.OutCubic }
+        NumberAnimation { target: body; property: "opacity"; from: 0; to: 1; duration: Motion.normal }
     }
 
     // Outside the panel: a tap closes it, and nothing reaches the video.
     MouseArea {
         anchors.fill: parent
+        enabled: panel.opened
         onClicked: panel.close()
         onWheel: (wheel) => wheel.accepted = true
-        Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, panel.sheet ? 0.45 : 0.15) }
+        Rectangle { anchors.fill: parent; color: "black"; opacity: panel.slide * (panel.form === "sheet" ? 0.5 : panel.form === "side" ? 0.3 : 0) }
     }
 
     Rectangle {
@@ -50,160 +86,289 @@ Item {
         focus: true
         Keys.onEscapePressed: panel.back()
         Keys.onBackPressed: (event) => event.accepted = panel.back()
-        readonly property real maxHeight: panel.sheet ? Math.min(panel.height - 24, Math.max(240, panel.height * (panel.height > panel.width ? 0.75 : 0.9)))
-                                                      : panel.height - 96
-        width: panel.sheet ? Math.min(panel.width, 560) : Math.min(320, panel.width - 24)
-        height: Math.min(maxHeight, header.height + (panel.current ? choiceList.contentHeight : mainColumn.implicitHeight) + 12)
-        x: panel.sheet ? (panel.width - width) / 2 : panel.width - width - 16
-        y: panel.sheet ? panel.height - height : panel.height - height - 84
-        radius: Theme.radiusLg
-        color: "#141416"
+        readonly property bool side: panel.form === "side"
+        readonly property bool sheet: panel.form === "sheet"
+        // Past the screen's edge by its own corners, so only those inside
+        // are round.
+        readonly property real beyond: panel.form === "card" ? 0 : radius
+        readonly property real tallest: side ? panel.height : sheet ? Math.round(panel.height * 0.76) : panel.height - 88 - 84
+        readonly property real wanted: head.height + (panel.listing ? tallest : panel.page === "" ? mainColumn.implicitHeight : choices.contentHeight) + 12
+        width: (side ? Math.min(400, Math.max(320, panel.width * 0.44)) : sheet ? Math.min(panel.width, 560) : 372) + (side ? beyond : 0)
+        height: (side ? panel.height : Math.min(tallest, wanted)) + (sheet ? beyond : 0)
+        Behavior on height { enabled: panel.slide > 0.99; NumberAnimation { duration: Motion.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+        x: side ? panel.width - (width - beyond) * panel.slide : sheet ? (panel.width - width) / 2 : panel.width - width - 16
+        y: side ? 0 : sheet ? panel.height - (height - beyond) * panel.slide : panel.height - height - 88 + 14 * (1 - panel.slide)
+        opacity: panel.form === "card" ? panel.slide : 1
+        radius: PlayerLook.radius + 4
+        // (Over the page's text nothing may show through.)
+        color: panel.form === "card" ? PlayerLook.ink : "#121214"
         border.width: 1
-        border.color: "#2a2a30"
-        // A sheet's lower corners sit on the screen's edge.
-        Rectangle {
-            visible: panel.sheet
-            anchors.bottom: parent.bottom
-            width: parent.width
-            height: parent.radius
-            color: parent.color
-        }
+        border.color: PlayerLook.line
+        clip: panel.form === "card"
         // Taps inside stay inside.
         MouseArea { anchors.fill: parent; onWheel: (wheel) => wheel.accepted = true }
 
         Item {
-            id: header
-            width: parent.width
-            height: 48
+            id: head
+            width: box.width - (box.side ? box.beyond : 0)
+            height: box.sheet ? 56 : 52
             Rectangle {
-                visible: panel.sheet && !panel.current
+                visible: box.sheet
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 8
-                width: 36
+                y: 7
+                width: 34
                 height: 4
                 radius: 2
-                color: "#3f3f46"
+                color: PlayerLook.held
             }
-            IconButton {
+            PlayerButton {
                 id: backButton
-                visible: panel.current !== null
-                x: 6
-                anchors.verticalCenter: parent.verticalCenter
+                visible: panel.page !== panel.entry
+                x: 8
+                anchors.verticalCenter: title.verticalCenter
                 iconName: "arrow-left"
-                iconColor: "white"
                 tip: qsTr("Back")
-                onClicked: panel.page = ""
+                onClicked: panel.up()
             }
             Text {
+                id: title
                 anchors.left: backButton.visible ? backButton.right : parent.left
-                anchors.leftMargin: backButton.visible ? 4 : 18
-                anchors.right: closeButton.left
+                anchors.leftMargin: backButton.visible ? 4 : 20
+                anchors.right: nowText.left
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: panel.sheet && !panel.current ? 4 : 0
+                anchors.verticalCenterOffset: box.sheet ? 5 : 2
                 text: panel.current ? panel.current.label : qsTr("Settings")
-                color: "white"
+                color: PlayerLook.text
                 font.family: Theme.fontSans
-                font.pixelSize: Theme.textMd
+                font.pixelSize: Theme.textMd + 1
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
-            IconButton {
+            // How far a timing or a size has come.
+            Text {
+                id: nowText
+                anchors.right: closeButton.left
+                anchors.rightMargin: 8
+                anchors.verticalCenter: title.verticalCenter
+                text: panel.current && panel.current.keep ? panel.current.value : ""
+                color: PlayerLook.dim
+                font.family: Theme.fontSans
+                font.pixelSize: Theme.textSm
+                font.features: { "tnum": 1 }
+            }
+            PlayerButton {
                 id: closeButton
                 anchors.right: parent.right
-                anchors.rightMargin: 6
-                anchors.verticalCenter: parent.verticalCenter
+                anchors.rightMargin: 8
+                anchors.verticalCenter: title.verticalCenter
                 iconName: "x"
-                iconColor: "#a1a1aa"
+                iconColor: PlayerLook.dim
                 tip: qsTr("Close")
                 onClicked: panel.close()
             }
         }
 
-        // The main list: one row per setting, then the actions.
-        Flickable {
-            id: mainFlick
-            maximumFlickVelocity: Motion.flickVelocity
-            flickDeceleration: Motion.flickDeceleration
-            visible: !panel.current
-            anchors.top: header.bottom
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 6
-            width: parent.width
-            contentHeight: mainColumn.implicitHeight
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScScrollBar {}
-            Column {
-                id: mainColumn
-                width: parent.width
-                Repeater {
-                    model: panel.sections
-                    PanelRow {
-                        required property var modelData
-                        iconName: modelData.icon
-                        label: modelData.label
-                        value: modelData.value || ""
-                        chevron: true
-                        onClicked: panel.page = modelData.key
+        Item {
+            id: body
+            anchors.top: head.bottom
+            width: head.width
+            height: box.height - head.height - (box.sheet ? box.beyond : 0) - (box.side ? 0 : 6)
+
+            // The main list: one row per setting, then what to do.
+            Flickable {
+                id: mainFlick
+                maximumFlickVelocity: Motion.flickVelocity
+                flickDeceleration: Motion.flickDeceleration
+                visible: panel.page === ""
+                anchors.fill: parent
+                contentHeight: mainColumn.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.vertical: ScScrollBar {}
+                Column {
+                    id: mainColumn
+                    width: parent.width
+                    bottomPadding: 6
+                    Repeater {
+                        model: panel.sections.filter(s => !s.under)
+                        PanelRow {
+                            required property var modelData
+                            iconName: modelData.icon
+                            label: modelData.label
+                            value: modelData.value || ""
+                            chevron: true
+                            onClicked: panel.turnTo(modelData.key, 1)
+                        }
                     }
-                }
-                Rectangle {
-                    visible: panel.sections.length > 0 && panel.actions.length > 0
-                    x: 16
-                    width: parent.width - 32
-                    height: 1
-                    color: "#26262b"
-                }
-                Repeater {
-                    model: panel.actions
-                    PanelRow {
-                        required property var modelData
-                        iconName: modelData.icon
-                        label: modelData.label
-                        enabled: modelData.enabled !== false
-                        onClicked: {
-                            panel.close()
-                            modelData.run()
+                    Item { width: 1; height: panel.sections.length > 0 && panel.actions.length > 0 ? 10 : 0 }
+                    Grid {
+                        id: tiles
+                        x: 12
+                        width: parent.width - 24
+                        columns: 4
+                        spacing: 6
+                        Repeater {
+                            model: panel.actions
+                            AbstractButton {
+                                id: tile
+                                required property var modelData
+                                width: (tiles.width - (tiles.columns - 1) * tiles.spacing) / tiles.columns
+                                height: 72
+                                hoverEnabled: true
+                                focusPolicy: Qt.TabFocus
+                                enabled: modelData.enabled !== false
+                                opacity: enabled ? 1 : 0.4
+                                Accessible.name: modelData.label
+                                background: Rectangle {
+                                    radius: Theme.radiusMd
+                                    color: tile.pressed ? PlayerLook.held : tile.hovered && !App.mobile ? PlayerLook.wash : Qt.rgba(1, 1, 1, 0.05)
+                                    border.width: tile.visualFocus ? 2 : 0
+                                    border.color: PlayerLook.text
+                                }
+                                contentItem: Item {
+                                    Icon {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        y: 11
+                                        name: tile.modelData.icon
+                                        size: 19
+                                        color: PlayerLook.text
+                                    }
+                                    Text {
+                                        x: 3
+                                        y: 35
+                                        width: parent.width - 6
+                                        height: 32
+                                        text: tile.modelData.label
+                                        color: PlayerLook.dim
+                                        font.family: Theme.fontSans
+                                        font.pixelSize: Theme.textXs
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                        wrapMode: Text.Wrap
+                                        maximumLineCount: 2
+                                        elide: Text.ElideRight
+                                    }
+                                }
+                                onClicked: {
+                                    panel.close()
+                                    modelData.run()
+                                }
+                            }
                         }
                     }
                 }
             }
-        }
 
-        // One setting's choices (a list: servers and episodes can be many).
-        ListView {
-            id: choiceList
-            maximumFlickVelocity: Motion.flickVelocity
-            flickDeceleration: Motion.flickDeceleration
-            visible: panel.current !== null
-            anchors.top: header.bottom
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 6
-            width: parent.width
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScScrollBar {}
-            model: panel.current ? panel.current.choices : []
-            onModelChanged: {
+            // One setting: its choices, then what belongs to it.
+            Flickable {
+                id: choices
+                maximumFlickVelocity: Motion.flickVelocity
+                flickDeceleration: Motion.flickDeceleration
+                visible: panel.page !== "" && !panel.listing
+                anchors.fill: parent
+                contentHeight: choiceColumn.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.vertical: ScScrollBar {}
+                readonly property bool chips: !!panel.current && panel.current.look === "chips"
                 // The chosen one in view.
-                const list = Array.from(model || [])
-                const at = list.findIndex(c => c.selected)
-                if (at > 3) Qt.callLater(() => choiceList.positionViewAtIndex(at, ListView.Center))
-            }
-            delegate: PanelRow {
-                required property var modelData
-                width: choiceList.width
-                label: modelData.label
-                value: modelData.detail || ""
-                chosen: modelData.selected === true
-                choice: true
-                onClicked: {
-                    modelData.pick()
-                    // Choices that act at once close the panel; a list one
-                    // goes back to the main list.
-                    if (panel.current && panel.current.stay) panel.page = ""
-                    else panel.close()
+                readonly property string shows: panel.page
+                onShowsChanged: {
+                    contentY = 0
+                    const at = panel.current && !chips ? panel.current.choices.findIndex(c => c.selected) : -1
+                    if (at > 4) Qt.callLater(() => contentY = Math.max(0, Math.min(contentHeight - height, at * 46 - height / 2)))
                 }
+                Column {
+                    id: choiceColumn
+                    width: parent.width
+                    bottomPadding: 8
+                    Repeater {
+                        model: panel.current && !choices.chips && !panel.listing ? panel.current.choices : []
+                        PanelRow {
+                            required property var modelData
+                            label: modelData.label
+                            value: modelData.detail || ""
+                            chosen: modelData.selected === true
+                            choice: true
+                            onClicked: panel.choose(panel.current, modelData)
+                        }
+                    }
+                    Options { visible: choices.chips; of: choices.chips ? panel.current : null }
+                    Item { visible: panel.nested.length > 0; width: 1; height: 8 }
+                    Rectangle { visible: panel.nested.length > 0; x: 20; width: parent.width - 40; height: 1; color: PlayerLook.line }
+                    Item { visible: panel.nested.length > 0; width: 1; height: 6 }
+                    Repeater {
+                        model: panel.nested
+                        Column {
+                            id: part
+                            required property var modelData
+                            readonly property string look: modelData.look || ""
+                            width: choiceColumn.width
+                            bottomPadding: look === "chips" ? 10 : 0
+                            PanelRow {
+                                iconName: part.modelData.icon
+                                label: part.modelData.label
+                                value: part.look === "switch" ? "" : part.modelData.value || ""
+                                chevron: part.look === ""
+                                turnsOn: part.look === "switch"
+                                on: turnsOn && part.modelData.choices[1].selected === true
+                                enabled: part.look !== "chips"
+                                opacity: 1
+                                onClicked: {
+                                    if (turnsOn) panel.choose(part.modelData, part.modelData.choices[on ? 0 : 1])
+                                    else panel.turnTo(part.modelData.key, 1)
+                                }
+                            }
+                            Options { visible: part.look === "chips"; of: visible ? part.modelData : null }
+                        }
+                    }
+                }
+            }
+
+            // The episodes, as they are listed under the picture.
+            Loader {
+                anchors.fill: parent
+                active: panel.listing
+                sourceComponent: ListView {
+                    id: list
+                    maximumFlickVelocity: Motion.flickVelocity
+                    flickDeceleration: Motion.flickDeceleration
+                    WheelScroll {}
+                    leftMargin: 8
+                    rightMargin: 8
+                    bottomMargin: 10
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    model: panel.episodes
+                    delegate: panel.episodeRow
+                    ScrollBar.vertical: ScScrollBar {}
+                    Component.onCompleted: positionViewAtIndex(panel.episodeIndex, ListView.Center)
+                }
+            }
+        }
+    }
+
+    function choose(section, choice) {
+        const keep = section && (section.keep || section.look === "switch") && !choice.closes
+        choice.pick()
+        if (keep) stale()
+        else close()
+    }
+
+    // A few short choices, side by side.
+    component Options: Flow {
+        id: options
+        property var of: null
+        x: 20
+        width: parent.width - 36
+        spacing: 6
+        Repeater {
+            model: options.of ? options.of.choices : []
+            PlayerChip {
+                required property var modelData
+                text: modelData.label
+                selected: modelData.selected === true
+                onClicked: panel.choose(options.of, modelData)
             }
         }
     }
@@ -217,62 +382,84 @@ Item {
         // One of a list: a check when it is the one chosen.
         property bool choice: false
         property bool chosen: false
+        property bool turnsOn: false
+        property bool on: false
         width: parent ? parent.width : 300
-        height: 48
+        height: 46
         hoverEnabled: true
-        opacity: enabled ? 1 : 0.4
+        focusPolicy: Qt.TabFocus
         background: Rectangle {
-            x: 6
-            width: row.width - 12
+            x: 8
+            width: row.width - 16
             height: row.height
             radius: Theme.radiusMd
-            color: row.pressed ? "#26262b" : row.hovered ? "#1e1e22" : "transparent"
+            color: row.pressed ? PlayerLook.held : row.hovered && row.enabled && !App.mobile ? PlayerLook.wash : "transparent"
+            border.width: row.visualFocus ? 2 : 0
+            border.color: PlayerLook.text
         }
         contentItem: Item {
             Icon {
                 id: rowIcon
-                visible: row.iconName.length > 0 || row.choice
-                x: 18
+                x: 20
                 anchors.verticalCenter: parent.verticalCenter
                 name: row.choice ? "check" : row.iconName
                 size: 18
-                color: "white"
-                opacity: row.choice && !row.chosen ? 0 : 1
+                color: PlayerLook.text
+                visible: !row.choice || row.chosen
             }
             Text {
-                anchors.left: rowIcon.visible ? rowIcon.right : parent.left
-                anchors.leftMargin: rowIcon.visible ? 14 : 18
-                anchors.right: valueText.left
-                anchors.rightMargin: 8
+                x: 52
+                width: parent.width - x - 20 - (row.value ? valueText.width + 10 : 0) - (row.chevron || row.turnsOn ? 40 : 0)
                 anchors.verticalCenter: parent.verticalCenter
                 text: row.label
-                color: "white"
+                color: row.choice && !row.chosen ? Qt.rgba(1, 1, 1, 0.82) : PlayerLook.text
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm + 1
+                font.weight: row.chosen ? Font.DemiBold : Font.Medium
                 elide: Text.ElideRight
             }
             Text {
                 id: valueText
-                anchors.right: chevronIcon.visible ? chevronIcon.left : parent.right
-                anchors.rightMargin: chevronIcon.visible ? 6 : 18
+                anchors.right: parent.right
+                anchors.rightMargin: row.chevron ? 40 : 20
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(implicitWidth, row.width * 0.45)
                 text: row.value
-                color: "#a1a1aa"
+                color: PlayerLook.dim
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm
+                font.features: { "tnum": 1 }
                 elide: Text.ElideRight
                 horizontalAlignment: Text.AlignRight
             }
             Icon {
-                id: chevronIcon
                 visible: row.chevron
                 anchors.right: parent.right
-                anchors.rightMargin: 14
+                anchors.rightMargin: 18
                 anchors.verticalCenter: parent.verticalCenter
                 name: "chevron-right"
                 size: 16
-                color: "#71717a"
+                color: PlayerLook.faint
+            }
+            Rectangle {
+                visible: row.turnsOn
+                anchors.right: parent.right
+                anchors.rightMargin: 20
+                anchors.verticalCenter: parent.verticalCenter
+                width: 40
+                height: 24
+                radius: PlayerLook.pill(24)
+                color: row.on ? PlayerLook.text : PlayerLook.held
+                Behavior on color { ColorAnimation { duration: Motion.normal } }
+                Rectangle {
+                    y: 3
+                    x: row.on ? 19 : 3
+                    width: 18
+                    height: 18
+                    radius: PlayerLook.pill(18)
+                    color: row.on ? "#0b0b0c" : PlayerLook.text
+                    Behavior on x { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
+                }
             }
         }
     }

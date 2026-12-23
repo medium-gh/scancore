@@ -25,7 +25,8 @@ Item {
                                                 : ((entry.extra && entry.extra.banner) || entry.cover || "")
 
     width: parent ? parent.width : 400
-    implicitHeight: Theme.compact ? 470 : 430
+    // (Without art, only what is on it.)
+    implicitHeight: !art ? 310 : Theme.compact ? 470 : 430
 
     // ---------------------------------------------------------------- the art
     // A layer: the glass on it shows it.
@@ -336,6 +337,7 @@ Item {
             url: String(Account.user.avatar || "")
             name: Account.user.username || Account.user.email || ""
             frame: Account.user.frame || ""
+            animate: false
             tint: Qt.rgba(1, 1, 1, 0.22)
         }
         MouseArea {

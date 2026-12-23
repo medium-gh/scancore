@@ -13,6 +13,17 @@ Item {
     readonly property var current: items.length ? items[Math.min(index, items.length - 1)] : null
     readonly property bool phone: Theme.compact
     onItemsChanged: index = 0
+    // The next one's logo, ready for its turn.
+    property Task logoTask: null
+    Timer {
+        interval: 1500
+        running: spot.visible && spot.items.length > 1 && spot.index >= 0
+        onTriggered: {
+            const next = spot.items[(spot.index + 1) % spot.items.length].logo
+            const known = next ? Shows.knownLogo(next) : ({ none: true })
+            spot.logoTask = known.url || known.none ? null : Shows.logo(next)
+        }
+    }
 
     width: parent ? parent.width : 800
     height: items.length || loading ? card.height + (phone ? dots.height + 14 : 0) : 0
@@ -70,7 +81,7 @@ Item {
                 source: spot.phone ? (modelData.tall || modelData.wide || "") : (modelData.wide || modelData.tall || "")
                 opacity: index === spot.index ? 1 : 0
                 visible: opacity > 0
-                Behavior on opacity { NumberAnimation { duration: 700; easing.type: Easing.InOutQuad } }
+                Behavior on opacity { NumberAnimation { duration: Motion.ms(700); easing.type: Easing.InOutQuad } }
             }
         }
         // Darkens toward the text so it reads on any picture.
@@ -125,7 +136,23 @@ Item {
                 font.capitalization: Font.AllUppercase
                 font.letterSpacing: 1.4
             }
+            Item {
+                width: parent.width
+                height: art.ready ? art.height + 4 : name.height
+            TitleLogo {
+                id: art
+                of: spot.current?.logo || null
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 4
+                x: spot.phone ? (parent.width - width) / 2 : 0
+                mostWidth: spot.phone ? parent.width * 0.82 : 460
+                mostHeight: spot.phone ? 120 : 150
+                area: spot.phone ? 27000 : 46000
+            }
             Text {
+                id: name
+                anchors.bottom: parent.bottom
+                opacity: art.titleShown
                 width: parent.width
                 horizontalAlignment: spot.phone ? Text.AlignHCenter : Text.AlignLeft
                 text: spot.current?.title || ""
@@ -139,10 +166,11 @@ Item {
                 elide: Text.ElideRight
                 lineHeight: 0.95
             }
+            }
             Text {
                 width: parent.width
                 horizontalAlignment: spot.phone ? Text.AlignHCenter : Text.AlignLeft
-                text: spot.current?.meta || ""
+                text: [art.rest, spot.current?.meta || ""].filter(Boolean).join("  ·  ")
                 visible: text.length > 0
                 color: Qt.rgba(1, 1, 1, 0.78)
                 font.family: Theme.fontSans

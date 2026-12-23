@@ -59,6 +59,15 @@ ApplicationWindow {
     }
 
     readonly property bool immersiveOpen: immersive.depth > 0
+    // On a TV the player comes in with this page's picture and logo: the
+    // page stays under it until it has.
+    property bool underPlayer: false
+    onImmersiveOpenChanged: { if (App.tv && immersiveOpen) coverSoon.restart(); else { coverSoon.stop(); underPlayer = immersiveOpen } }
+    Timer { id: coverSoon; interval: 1500; onTriggered: window.underPlayer = window.immersiveOpen }
+    Connections {
+        target: immersive
+        function onArrivingChanged() { if (App.tv && !immersive.arriving && window.immersiveOpen) { coverSoon.stop(); window.underPlayer = true } }
+    }
     // Keep retained tabs at their last size while the Android player rotates.
     // The immersive stack still follows the real window and cutout insets.
     readonly property bool holdShellLayout: immersiveOpen && immersive.currentItem?.holdShellLayout === true
@@ -122,7 +131,11 @@ ApplicationWindow {
     }
     // Measured once whatever moves for the keyboard (dialogs) has moved.
     Timer { id: keyboardMeasure; interval: 80; onTriggered: window.keyboardLift = window.measureKeyboardLift() }
-    Connections { target: App; function onKeyboardChanged() { keyboardMeasure.restart() } }
+    Connections {
+        target: App
+        function onKeyboardChanged() { keyboardMeasure.restart() }
+        function onBackSwiped(state, progress, fromRight) { shell.backSwiped(state, progress, fromRight) }
+    }
     onActiveFocusItemChanged: keyboardMeasure.restart()
 
     Component.onCompleted: {
@@ -143,8 +156,12 @@ ApplicationWindow {
         }
         if (start.screenshot) screenshotTimer.start()
         // The page chosen in Settings → Interface → Start.
+        const kept = (phoneOs || start.place) && !App.tv && !start.open && !start.push && !Lock.enabled && App.settings.onboarded === true ? App.keptPlace() : {}
         const first = start.section || App.settings.startSection
-        if (first && first !== "home") shell.goSection(first)
+        if (kept.section) shell.goBackTo(kept)
+        else if (first && first !== "home") shell.goSection(first)
+        // A non-page action (such as Notifications) still needs a page underneath.
+        if (shell.section === "home") shell.visited = { home: true }
         if (start.siteCheck) Qt.callLater(() => Router.openSiteCheck(start.siteCheck))
         if (start.toasts) for (const t of start.toasts) shell.toast(t.message, t.kind)
         // {"notify": {title, body, delay}}: one in the notification area and
@@ -154,8 +171,8 @@ ApplicationWindow {
         if (start.palette) Qt.callLater(() => commandPalette.open())
         // {"retroBar": "open" | "more"}: the Retro app bar opened, or its
         // button held.
-        if (start.retroBar === "open") retroBar.expanded = true
-        if (start.retroBar === "more") retroBar.moreOpen = true
+        if (start.retroBar === "open" && retroBar.item) retroBar.item.expanded = true
+        if (start.retroBar === "more" && retroBar.item) retroBar.item.moreOpen = true
         if (start.shortcuts) Qt.callLater(() => shortcutsSheet.open())
         if (start.push) Qt.callLater(() => shell.push(start.push.path, start.push.props || {}))
         // {"probe": url}: a test object over the window, made here so it
@@ -169,6 +186,12 @@ ApplicationWindow {
             if (start.autoResume) shell.resume(start.open)
             else Router.openSeries(start.open, null)
         })
+    }
+
+    Connections {
+        target: Qt.application
+        enabled: (window.phoneOs || !!App.startAction.place) && !App.tv
+        function onStateChanged() { if (Qt.application.state !== Qt.ApplicationActive && App.settings.onboarded === true) shell.keepPlace() }
     }
 
     Connections {
@@ -236,10 +259,20 @@ ApplicationWindow {
                 shell.resumeSeries(decodeURIComponent(String(target).slice("scancore://continue/".length)))
                 return
             }
+            // A notification: the series with new chapters, or all of them.
+            if (lower.startsWith("scancore://series/")) {
+                const row = Library.seriesRow(decodeURIComponent(String(target).slice("scancore://series/".length)))
+                if (row && row.id) Router.openSeries(row, null)
+                return
+            }
+            if (/^scancore:\/\/updates\/?$/.test(lower)) {
+                Router.openUpdates()
+                return
+            }
             if (lower.endsWith(".sct")) {
                 window.pendingTheme = target
                 themeConfirm.open()
-            } else if (/\.(cbz|zip|cbr|rar|cb7|7z|cbt|pdf|epub|fb2|mobi|azw|azw3|prc)$/.test(lower)) {
+            } else if (/\.(cbz|zip|cbr|rar|cb7|7z|cbt|pdf|epub|fb2|mobi|azw|azw3|prc)$/.test(lower) || Router.videoFile.test(lower)) {
                 Router.openFile(target)
             } else if (lower.startsWith("scancore://setup")) {
                 // A shared setup: its repositories and extensions.
@@ -263,7 +296,7 @@ ApplicationWindow {
         target: Extensions
         function onSetupOfferChanged() {
             if (window.tvUi) {
-                tvSetup.schedule()
+                tvSetup.item?.schedule()
                 return
             }
             const offer = Extensions.setupOffer()
@@ -303,10 +336,139 @@ ApplicationWindow {
     QtObject {
         id: shell
         property string section: "home"
-        // Keep the last page on screen while a first visit loads asynchronously.
+        // The section on screen: the one asked for, at once. Until its page is
+        // built and has been drawn a first time, its outline stands in.
         property string displayedSection: "home"
+        property string previousSection: ""
+        // Sections whose page is ready to be shown.
+        property var drawn: ({})
+        function setDrawn(key) { const d = Object.assign({}, drawn); d[key] = true; drawn = d }
+        // Phones: a section left for a while is let go (its page, covers and
+        // all) and made again when it is next opened, where it was. A page
+        // says when it may: `inUse` false (nothing searched, picked or
+        // edited), with `scroller` and the properties it `keeps`. Pages that
+        // say nothing, and sections with a page opened over theirs, stay.
+        property var letGo: ({})
+        function release(loader) {
+            const stack = loader.item
+            const page = stack && stack.depth === 1 && !stack.busy ? stack.currentItem : null
+            if (!page || page.inUse !== false) return
+            const view = page.scroller || null
+            letGo[loader.key] = { y: view ? view.contentY - view.originY : 0, props: page.gather ? [["inner", page.gather()]] : Array.from(page.keeps || []).map(name => [name, page[name]]) }
+            const v = Object.assign({}, visited)
+            delete v[loader.key]
+            visited = v
+            App.tidySoon()
+        }
+        // Phones: what is open, kept as SCANCORE leaves the screen, and
+        // opened again when the system closed it there (App.keptPlace):
+        // the section, the pages over it, how far down each was, and the
+        // reader or player (an episode comes back paused).
+        property var trail: []
+        property var backTo: null
+        // Only plain values can be kept (no pages, no functions).
+        function plain(value, deep) {
+            if (typeof value === "function") return false
+            if (value === null || value === undefined || typeof value !== "object") return true
+            return deep < 7 && Object.keys(value).every(k => plain(value[k], deep + 1))
+        }
+        function keepPlace() {
+            const stack = stackFor(section), first = stack && stack.depth ? stack.get(0) : null
+            const down = page => page && page.scroller ? Math.round(page.scroller.contentY - page.scroller.originY) : 0
+            const keeps = !first ? [] : first.gather ? [["inner", first.gather()]] : Array.from(first.keeps || []).map(name => [name, first[name]])
+            const pages = []
+            for (let i = 1; stack && i < stack.depth; ++i) {
+                const page = stack.get(i, StackView.DontLoad), way = trail.find(t => t.page === page)
+                if (!way) break
+                const props = Object.assign({}, way.props)
+                delete props.autoResume
+                delete props.startKey
+                delete props.autoWatch
+                pages.push({ path: way.path, props: props, y: down(page) })
+            }
+            const open = immersive.depth > 0 ? immersive.currentItem : null, top = pages[pages.length - 1]
+            const reading = open && (open.series || open.media) ? (open.series && open.series.id ? open.series : null) : null
+            App.keepPlace({ section: section, y: down(first), keeps: plain(keeps, 0) ? keeps : [], pages: pages,
+                            reading: reading && plain(reading, 0) ? { over: !!top && /Details\.qml$/.test(top.path), entry: reading } : null })
+        }
+        function goBackTo(kept) {
+            if (stackFor(kept.section) === undefined && kept.section !== "home") return
+            letGo[kept.section] = { y: Number(kept.y) || 0, props: Array.from(kept.keeps || []) }
+            if (kept.section !== section) goSection(kept.section)
+            else visited = { [section]: true }
+            Qt.callLater(() => {
+                const stack = stackFor(section), pages = Array.from(kept.pages || []), reading = kept.reading
+                if (!stack || !stack.depth) return
+                pages.forEach((p, i) => {
+                    const props = Object.assign({}, p.props)
+                    if (reading && reading.over && i === pages.length - 1) {
+                        props[/ShowDetails/.test(p.path) ? "autoWatch" : "autoResume"] = true
+                        holdNext(reading.entry)
+                    }
+                    const page = stack.push(Qt.resolvedUrl(p.path), props, StackView.Immediate)
+                    trail = trail.concat([{ page: page, path: p.path, props: p.props }])
+                    if (p.y > 0 && i === pages.length - 1) backTo = { page: page, y: p.y }
+                })
+                if (reading && !reading.over) { holdNext(reading.entry); resume(reading.entry) }
+            })
+        }
+        function holdNext(entry) { if (entry.media === "anime") Router.holdPlayback = true }
+        // Down to where it was, once the page has that much on it.
+        property FrameAnimation backDown: FrameAnimation {
+            running: shell.backTo !== null
+            onTriggered: {
+                const to = shell.backTo, view = to.page ? to.page.scroller : null
+                if (!view || elapsedTime > 4 || view.moving) { shell.backTo = null; return }
+                if (view.contentHeight < to.y + view.height) return
+                view.contentY = view.originY + to.y
+                shell.backTo = null
+            }
+        }
+        // What it was let go with, given back as soon as it is made again.
+        // Returns how far down it was.
+        function giveBack(loader) {
+            const kept = letGo[loader.key]
+            if (!kept) return 0
+            delete letGo[loader.key]
+            const page = loader.item.currentItem
+            for (const [name, value] of kept.props) page[name] = value
+            return kept.y
+        }
+        // Phones: the sections stand side by side and slide with the tab
+        // bar's pill, both at full strength. Fading one out before the next
+        // dipped the screen to black, which flashed in the dark themes.
+        // Wide windows change at once.
+        property real turnAt: 1
+        property int turnWay: 0
+        property real turnFrom: 0
+        readonly property real leavingX: turnFrom + (-turnWay * content.width - turnFrom) * turnAt
+        readonly property real arrivingX: turnWay === 0 ? 0 : leavingX + turnWay * content.width
+        property NumberAnimation turning: NumberAnimation {
+            target: shell
+            property: "turnAt"
+            from: 0
+            to: 1
+            duration: Motion.turn
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Motion.emphasized
+        }
+        function turnTo(name) {
+            const order = sectionRepeater.model
+            // Another tab before the last turn ended: on from where it is.
+            const at = turning.running ? arrivingX : 0
+            turning.stop()
+            const slides = Theme.compact && !Motion.reduced && content.width > 0
+            turnWay = slides ? (order.indexOf(name) > order.indexOf(displayedSection) ? 1 : -1) : 0
+            turnFrom = at
+            previousSection = displayedSection
+            displayedSection = name
+            turnAt = slides ? 0 : 1
+            if (slides) turning.start()
+        }
+
         property string failedSection: ""
-        property var visited: ({ home: true })
+        // Wait for the actual start route before instantiating a section.
+        property var visited: ({})
         // Pages over the current section's first one (Retro's back button).
         readonly property int depth: {
             App.dependOn(section, visited)
@@ -321,12 +483,13 @@ ApplicationWindow {
         function stackFor(name) {
             for (let i = 0; i < sectionRepeater.count; ++i) {
                 const loader = sectionRepeater.itemAt(i)
-                if (loader && loader.key === name) return loader.item
+                if (loader && loader.key === name) return loader.item?.initialLoading ? null : loader.item
             }
             return null
         }
 
         function goSection(name) {
+            if (hero && hero.active) hero.finish()
             seriesActions.dismiss()
             // Not a page: the notification area opens over the current one.
             if (name === "notifications") {
@@ -352,6 +515,7 @@ ApplicationWindow {
             visited = v
             section = name
             failedSection = ""
+            if (displayedSection !== name) turnTo(name)
             if (App.profiling) App.profilePlace(name)
             Router.section = name
         }
@@ -363,10 +527,46 @@ ApplicationWindow {
             const stack = stackFor(section)
             if (!stack) return
             if (fromCover && coverSource) hero.launch(fromCover, coverSource)
+            else if (hero.active) hero.finish()
+            flights = flights.filter(f => f.page)
+            pendingFlight = fromCover && coverSource ? { page: null, card: fromCover, source: String(coverSource), cover: null } : null
             // From a control (a Settings category): the page grows out of it.
             if (growFrom && stack.pushFrom) stack.pushFrom(growFrom, Qt.resolvedUrl(path), props)
             else stack.push(Qt.resolvedUrl(path), props)
+            if (window.phoneOs || App.startAction.place) {
+                const open = []
+                for (let i = 1; i < stack.depth; ++i) open.push(stack.get(i, StackView.DontLoad))
+                trail = trail.filter(t => t.page && open.indexOf(t.page) >= 0)
+                if (plain(props || {}, 0)) trail = trail.concat([{ page: stack.currentItem, path: path, props: props || {} }])
+            }
+            if (pendingFlight && stack.currentItem) {
+                pendingFlight.page = stack.currentItem
+                flights = flights.concat([pendingFlight])
+            }
+            pendingFlight = null
             if (App.profiling) App.profilePlace(path)
+        }
+        // The cards whose covers flew into the pages open now: Back flies them
+        // home again when they are still on screen.
+        readonly property bool flying: hero.active
+        property var flights: []
+        property var pendingFlight: null
+        function flyBack(stack) {
+            const page = stack.currentItem
+            const flight = flights.find(f => f.page === page)
+            if (!flight) return () => {}
+            flights = flights.filter(f => f !== flight)
+            const cover = hero.goingTo(flight.cover)
+            if (!cover || Motion.reduced || Theme.retro) return () => {}
+            hero.launch(cover, flight.source)
+            hero.backwards = true
+            // Once the page behind is the one shown: a card scrolled away, or
+            // one that shows another series by now, is not where it goes.
+            return () => {
+                const card = flight.card && String(flight.card.source) === flight.source ? hero.goingTo(flight.card) : null
+                if (card) hero.land(card)
+                else hero.finish()
+            }
         }
 
         // A TV's remote, for controls that take the D-pad's keys themselves
@@ -442,9 +642,17 @@ ApplicationWindow {
         // Closes the reader or player, or pops the current page. Returns
         // false when there is nothing to go back to.
         function back() {
+            if (peeked?.peeking) {
+                const stack = peeked, landing = flyBack(stack)
+                peeked = null
+                stack.peekEnd(true)
+                landing()
+                return true
+            }
+            if (hero.active) hero.finish()
             if (seriesActions.dismiss()) return true
-            if (tabBar.searching) { tabBar.closeSearch(); return true }
-            if (tabBar.playerOpen) { tabBar.closePlayer(); return true }
+            if (tabBar.item?.searching) { tabBar.item.closeSearch(); return true }
+            if (tabBar.item?.playerOpen) { tabBar.item.closePlayer(); return true }
             if (immersive.depth > 0) {
                 // pop() never removes a stack's last item, and a reader is
                 // always alone in this one.
@@ -452,15 +660,18 @@ ApplicationWindow {
                 return true
             }
             if (window.tvUi) return window.tvShell ? window.tvShell.back() : false
-            if (failedSection && displayedSection !== failedSection) {
-                goSection(displayedSection)
+            if (failedSection && previousSection && previousSection !== failedSection) {
+                goSection(previousSection)
                 return true
             }
             const stack = stackFor(section)
             if (stack?.currentItem?.searchBack?.()) return true
             if (section === "music" && stack?.currentItem?.musicBack?.()) return true
             if (stack && stack.depth > 1) {
-                stack.pop()
+                const landing = flyBack(stack)
+                if (stack.goBack) stack.goBack()
+                else stack.pop()
+                landing()
                 return true
             }
             // Retro: every section leads back to the hub.
@@ -471,12 +682,38 @@ ApplicationWindow {
             return false
         }
 
+        // Android's back swipe: the page under the finger moves with it when
+        // Back would leave it. Anything Back closes first (a menu, the search,
+        // a reader's own steps) only hears of it when it is let go.
+        property var peeked: null
+        // (The overlay itself can count as visible with nothing in it.)
+        function popupOpen() {
+            return Array.from(window.Overlay.overlay?.children || []).some(c => c.visible && c.opacity > 0 && c.width > 0 && c.children.length > 0)
+        }
+        function backSwiped(state, progress, fromRight) {
+            if (state === 0) {
+                peeked = null
+                const stack = stackFor(section)
+                if (immersive.depth > 0 || window.tvUi || onboarding.item || tabBar.item?.searching || tabBar.item?.playerOpen
+                    || popupOpen() || failedSection || !stack?.canPeek
+                    || stack.currentItem.searchBack || stack.currentItem.musicBack) return
+                if (hero.active) hero.finish()
+                if (stack.peekStart(fromRight)) peeked = stack
+            } else if (peeked && state === 1) {
+                peeked.peekAt = progress
+            } else if (peeked && state === 2) {
+                peeked.peekEnd(false)
+                peeked = null
+            }
+            // (Let go: the Back key follows, and back() below ends it.)
+        }
+
         // Back from the system (Android Back, Alt+Left): go back, and on
         // Android then return to Home and finally send the app to the
         // background, as Back does on an app's first screen. Android does not
         // close an app's last window.
         function systemBack() {
-            if (tvSetup.visible) { tvSetup.dismiss(); return }
+            if (tvSetup.item?.visible) { tvSetup.item.dismiss(); return }
             if (spatialFocus.typing) { remoteKeys.active = false; return }
             // The welcome: its previous step. On its first step, Back closes
             // it when Settings showed it again, or, on the first run, sends
@@ -507,11 +744,17 @@ ApplicationWindow {
             else App.moveToBackground()
         }
 
+        readonly property var playlists: playlistPicker
         function addRepository(link) { repositorySheet.start(link) }
-        function openExtensionSetup(offer, from) { setupSheet.start(offer, from) }
+        function openExtensionSetup(offer, from) { if (window.tvUi) tvSetup.item.review(offer); else setupSheet.start(offer, from) }
         function toast(message, kind, action) { toasts.show(message, kind, action) }
 
-        function land(target) { hero.land(target) }
+        function land(target) {
+            const page = stackFor(section)?.currentItem
+            const flight = flights.find(f => f.page === page)
+            if (flight) flight.cover = target
+            if (!hero.backwards) hero.land(target)
+        }
 
         // A series by its id where it was left (the widget): the entry
         // from Continue, else its page.
@@ -526,12 +769,13 @@ ApplicationWindow {
                 if (row && row.sourceUrl) Router.openSeries(row, null)
             })
         }
-        function resume(entry) {
-            const props = { url: entry.sourceUrl, summary: entry, autoResume: true }
+        // `unit`: that chapter or episode (its key) rather than the place kept.
+        function resume(entry, unit) {
+            const start = { summary: entry, autoResume: true, startKey: unit || "" }, props = Object.assign({ url: entry.sourceUrl }, start)
             if (entry.media === "anime" && Router.extensionAnime(entry.source)) {
-                push("pages/AnimeDetails.qml", { sourceUrl: entry.sourceUrl, summary: entry, autoResume: true })
+                push("pages/AnimeDetails.qml", Object.assign({ sourceUrl: entry.sourceUrl }, start))
             } else if (entry.media === "anime") {
-                push("pages/AnimeDetails.qml", { anilistId: Router.anilistIdOf(entry), summary: entry, autoResume: true })
+                push("pages/AnimeDetails.qml", Object.assign({ anilistId: Router.anilistIdOf(entry) }, start))
             } else if (entry.media === "novel") {
                 push("pages/NovelDetails.qml", props)
             } else {
@@ -573,8 +817,8 @@ ApplicationWindow {
         height: window.heldLayout?.height ?? shellBounds.height
         focus: true
         enabled: !window.immersiveOpen
-        opacity: window.immersiveOpen ? 0 : 1
-        scale: window.immersiveOpen ? 0.985 : 1
+        opacity: window.underPlayer ? 0 : 1
+        scale: window.immersiveOpen && !App.tv ? 0.985 : 1
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Motion.normal } }
         Behavior on scale { NumberAnimation { duration: Motion.slow; easing.type: Easing.OutCubic } }
@@ -595,26 +839,33 @@ ApplicationWindow {
             visible: sidebar.visible && sidebar.floating && !Theme.glass
             lift: 0.5
         }
-        Sidebar {
+        Loader {
             id: sidebar
-            visible: window.sidebarShown
-            style: window.navStyle
-            side: window.navSide
-            width: visible ? implicitWidth : 0
-            x: side === "right" ? parent.width - width - window.navInset : window.navInset
+            active: window.sidebarShown
+            visible: active
+            readonly property bool floating: window.navStyle === "floating"
+            readonly property Item currentButton: item?.currentButton ?? null
+            x: window.navSide === "right" ? parent.width - width - window.navInset : window.navInset
             y: window.navInset
             height: parent.height - 2 * window.navInset
-            current: shell.section
-            onNavigate: (name) => shell.goSection(name)
-            onOpenPalette: (from) => commandPalette.openFrom(from || null)
+            sourceComponent: Sidebar {
+                style: window.navStyle
+                side: window.navSide
+                narrow: window.width < 1000
+                current: shell.section
+                onNavigate: (name) => shell.goSection(name)
+                onOpenPalette: (from) => commandPalette.openFrom(from || null)
+            }
         }
 
         // Glass: the stage below, well blurred, for menus, sheets and dialogs
         // (rendered only while one is open).
-        MultiEffect {
+        Loader {
+        anchors.fill: parent
+        visible: false
+        active: Theme.glass
+        sourceComponent: MultiEffect {
             id: glassFrost
-            anchors.fill: parent
-            visible: false
             source: Theme.glass && GlassScene.frostUsers > 0 ? glassStage : null
             layer.enabled: Theme.glass && GlassScene.frostUsers > 0
             layer.textureSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio / 2), Math.ceil(height * Screen.devicePixelRatio / 2))
@@ -624,6 +875,7 @@ ApplicationWindow {
             blurMax: 48
             blurMultiplier: 0.8
             Component.onCompleted: GlassScene.frosted = glassFrost
+        }
         }
 
         // The pages over their background. In the Glass mode this stage is
@@ -677,23 +929,72 @@ ApplicationWindow {
                         readonly property bool current: shell.displayedSection === key
                         // PageStack loads its first page separately. The loader
                         // itself can succeed even if the initial push failed.
-                        readonly property bool readyToShow: selected && status === Loader.Ready && !!item?.currentItem
-                        onReadyToShowChanged: if (readyToShow) shell.displayedSection = key
+                        readonly property bool built: status === Loader.Ready && !!item?.currentItem
+                        readonly property bool drawn: shell.drawn[key] === true
+                        // Its first frames lay everything out and load its pictures:
+                        // drawn almost clear, so the fade in is not lost to them.
+                        FrameAnimation {
+                            running: sectionLoader.current && sectionLoader.built && !sectionLoader.drawn
+                            onTriggered: {
+                                const view = sectionLoader.item.currentItem.scroller
+                                if (sectionLoader.returnTo > 0 && view) {
+                                    // Back where it was, once there is that much of it.
+                                    if (view.contentHeight < sectionLoader.returnTo + view.height && elapsedTime < 0.7) return
+                                    if (view.touched !== undefined) view.touched = true
+                                    view.contentY = view.originY + Math.min(sectionLoader.returnTo, Math.max(0, view.contentHeight - view.height))
+                                    sectionLoader.returnTo = 0
+                                    return
+                                }
+                                if (!shell.settled || Motion.reduced || currentFrame >= 3) shell.setDrawn(sectionLoader.key)
+                            }
+                        }
+                        property real returnTo: 0
+                        onBuiltChanged: {
+                            if (!built) return
+                            returnTo = shell.giveBack(sectionLoader)
+                            if (current && !shell.settled) shell.setDrawn(key)
+                        }
+                        onActiveChanged: if (!active && drawn) { const d = Object.assign({}, shell.drawn); delete d[key]; shell.drawn = d }
                         function checkPage() {
-                            if (selected && (status === Loader.Error || (status === Loader.Ready && !item?.currentItem)))
+                            if (selected && (status === Loader.Error || (status === Loader.Ready && !item?.initialLoading && !item?.currentItem)))
                                 shell.failedSection = key
                         }
                         onSelectedChanged: if (selected) Qt.callLater(checkPage)
                         onStatusChanged: if (selected) Qt.callLater(checkPage)
                         anchors.fill: parent
-                        active: !window.tvUi && shell.visited[key] === true && shell.failedSection !== key
+                        // Avoid constructing Home, running feeds and decoding covers
+                        // behind the first-run wizard. Replaying it keeps the current stack.
+                        active: !window.tvUi && (App.settings.onboarded === true || !onboarding.active)
+                            && shell.visited[key] === true && shell.failedSection !== key
+                        // The tab before this one stays, and any left for less than
+                        // three minutes: people go back and forth, and making a
+                        // page again takes longer than showing it.
+                        // (Development hook: SCANCORE_START {"letGoAfter": ms}.)
+                        Timer {
+                            interval: App.startAction.letGoAfter || 180000
+                            repeat: true
+                            running: (window.phoneOs || App.startAction.letGoAfter > 0) && !sectionLoader.selected && !sectionLoader.current
+                                     && sectionLoader.key !== shell.previousSection && sectionLoader.status === Loader.Ready
+                            onTriggered: shell.release(sectionLoader)
+                        }
+                        // Off the screen, only the tab in front stays.
+                        Connections {
+                            target: Qt.application
+                            enabled: window.phoneOs && !sectionLoader.selected && sectionLoader.status === Loader.Ready
+                            function onStateChanged() { if (Qt.application.state !== Qt.ApplicationActive) shell.release(sectionLoader) }
+                        }
                         asynchronous: shell.settled
-                        enabled: selected && current
-                        visible: opacity > 0.001 && !shell.failedSection
-                        opacity: current ? 1 : 0
+                        enabled: selected && current && drawn
+                        readonly property bool leaving: !current && shell.turnAt < 1 && key === shell.previousSection
+                        visible: (current || leaving) && opacity > 0.001 && !shell.failedSection
+                        opacity: drawn ? 1 : current && built ? 0.004 : 0
                         z: current ? 1 : 0
-                        transform: Translate { y: sectionLoader.current ? 0 : 14; Behavior on y { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate } } }
-                        Behavior on opacity { NumberAnimation { duration: sectionLoader.current ? Motion.slow : Motion.fast; easing.type: Easing.OutCubic } }
+                        transform: Translate { x: sectionLoader.current ? shell.arrivingX : sectionLoader.leaving ? shell.leavingX : 0 }
+                        // Only the first time, over its outline.
+                        Behavior on opacity {
+                            enabled: sectionLoader.drawn
+                            NumberAnimation { duration: Motion.arrive; easing.type: Easing.OutCubic }
+                        }
 
                         // Retro: Home is the hub.
                         sourceComponent: sectionLoader.key === "home" && Theme.retro ? retroHome : sectionStack
@@ -704,6 +1005,8 @@ ApplicationWindow {
                         Component {
                             id: sectionStack
                             PageStack {
+                                deferInitial: window.phoneOs && shell.settled
+                                onInitialLoadingChanged: if (!initialLoading) Qt.callLater(sectionLoader.checkPage)
                                 initial: {
                                     switch (sectionLoader.key) {
                                     case "home": return "pages/HomePage.qml"
@@ -724,6 +1027,24 @@ ApplicationWindow {
                             }
                         }
                     }
+                }
+                Loader {
+                    id: outline
+                    anchors.fill: parent
+                    readonly property bool wanted: shell.settled && !shell.failedSection && shell.visited[shell.displayedSection] === true
+                                                   && shell.drawn[shell.displayedSection] !== true
+                    active: wanted || opacity > 0
+                    opacity: wanted ? 1 : 0
+                    // There at once (it slides in as the page); out under it.
+                    Behavior on opacity { enabled: !outline.wanted; NumberAnimation { duration: Motion.arrive } }
+                    transform: Translate { x: shell.arrivingX }
+                    sourceComponent: SectionOutline { section: shell.displayedSection }
+                }
+                // Small pieces while the tab slides in, larger ones after it.
+                PageBuilder {
+                    active: outline.wanted
+                    place: shell.displayedSection
+                    slice: shell.turning.running ? 3 : 8
                 }
                 StateView {
                     anchors.fill: parent
@@ -756,25 +1077,30 @@ ApplicationWindow {
         lift: 0.8
         z: 2
     }
-    Dock {
+    Loader {
         id: dock
         parent: shellView
-        visible: window.navStyle === "dock"
-        side: window.navSide
+        active: !window.tvUi && window.navStyle === "dock"
+        visible: active
+        readonly property string side: window.navSide
         z: 3
         anchors.horizontalCenter: parent.horizontalCenter
         y: side === "top" ? 12 : parent.height - height - 12
-        width: Math.min(implicitWidth, parent.width - 24)
-        height: implicitHeight
-        current: shell.section
-        onNavigate: (name) => shell.goSection(name)
-        onOpenPalette: (from) => commandPalette.openFrom(from || null)
+        width: Math.min(item?.implicitWidth ?? 0, parent.width - 24)
+        sourceComponent: Dock {
+            side: window.navSide
+            current: shell.section
+            onNavigate: (name) => shell.goSection(name)
+            onOpenPalette: () => commandPalette.open()
+        }
     }
 
     // Reading aloud with the reader closed: the mini player, above the
     // navigation along the bottom.
-    ReadAloudBar {
+    Loader {
         id: readAloudBar
+        active: ReadAloud.active
+        sourceComponent: ReadAloudBar {}
         parent: shellView
         z: 3
         // Plain positions, not anchors: the bars it sits on are reparented
@@ -786,53 +1112,66 @@ ApplicationWindow {
     }
 
     // Retro: the app bar along the bottom, on every device.
-    RetroBar {
+    Loader {
         id: retroBar
         parent: shellView
-        visible: Theme.retro
+        active: !window.tvUi && Theme.retro
+        visible: active
         z: 3
-        height: visible ? implicitHeight : 0
+        readonly property real barHeight: item?.barHeight ?? 0
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        section: shell.section
-        canGoBack: shell.section !== "home" || shell.depth > 1
-        onBack: shell.back()
+        sourceComponent: RetroBar {
+            section: shell.section
+            canGoBack: shell.section !== "home" || shell.depth > 1
+            onBack: shell.back()
+        }
     }
 
     // Phone layout: the floating tab bar instead of the sidebar, over the
     // page (which runs on under it, GlassScene.clearance). It covers the window for
     // its search panel and the music player; only its pieces take touches.
-    TabBar {
+    Loader {
         id: tabBar
         parent: shellView
-        visible: Theme.compact && !Theme.retro && !Theme.glass
+        // Preserve the search field and player when a rotation changes layout.
+        property bool created: false
+        onLoaded: created = true
+        active: requested || created
+        readonly property bool requested: !window.tvUi && Theme.compact && !Theme.retro && !Theme.glass
+        visible: requested
         z: 3
         anchors.fill: parent
-        current: shell.section
-        onNavigate: (name) => shell.goSection(name)
+        sourceComponent: TabBar {
+            current: shell.section
+            onNavigate: (name) => shell.goSection(name)
+        }
     }
 
     // Glass on phones: the liquid tab bar, floating over the page (which
     // runs on under it, GlassScene.clearance).
-    GlassTabBar {
+    Loader {
         id: glassTabBar
         parent: shellView
-        visible: Theme.compact && !Theme.retro && Theme.glass
+        active: !window.tvUi && Theme.compact && !Theme.retro && Theme.glass
+        visible: active
         z: 3
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: 200
-        current: shell.section
-        onNavigate: (name) => shell.goSection(name)
-        onOpenPalette: (from) => commandPalette.openFrom(from || null)
+        sourceComponent: GlassTabBar {
+            current: shell.section
+            onNavigate: (name) => shell.goSection(name)
+            onOpenPalette: (from) => commandPalette.openFrom(from || null)
+        }
     }
     // The room the phone's bar takes, whichever look draws it.
     Binding {
         target: GlassScene
         property: "clearance"
-        value: tabBar.visible ? tabBar.clearance : glassTabBar.visible ? glassTabBar.clearance : 0
+        value: tabBar.visible ? (tabBar.item?.clearance ?? 0) : glassTabBar.visible ? (glassTabBar.item?.clearance ?? 0) : 0
     }
 
     // Readers and the player cover the whole window.
@@ -948,6 +1287,14 @@ ApplicationWindow {
         anchors.fill: parent
         z: 20
     }
+    LogoLayer {
+        // Over the player and readers too (they are the root's own).
+        parent: window.contentItem.parent
+        anchors.fill: parent
+        z: 11
+        still: !!shell.peeked && shell.peeked.peeking === true
+        Component.onCompleted: Router.logos = this
+    }
 
     // First-run welcome; Settings can open it again.
     Loader {
@@ -963,11 +1310,13 @@ ApplicationWindow {
     // The song playing, over the pages (not over a reader or the player),
     // above a bottom dock; the incognito badge sits above it. Phones carry
     // it on their floating bar instead.
-    MiniPlayer {
+    Loader {
         id: miniPlayer
+        sourceComponent: MiniPlayer {}
         parent: shellView
         z: 4
-        visible: MusicQueue.active && immersive.depth === 0 && !glassTabBar.visible && !tabBar.visible
+        active: MusicQueue.active && !glassTabBar.visible && !tabBar.visible
+        visible: active && immersive.depth === 0
         width: Math.min(parent.width - 24, 560)
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height - height - 10 - (retroBar.visible ? retroBar.barHeight
@@ -1072,11 +1421,10 @@ ApplicationWindow {
         onTriggered: if (!spatialFocus.current || !spatialFocus.isStop(spatialFocus.current)) spatialFocus.focusStart() || spatialFocus.move("down")
     }
 
-    // Built in the background once the first page has settled (it is not
-    // needed to start), or at once if asked for before.
+    // Build the palette on first use, then retain its search state.
     Loader {
         id: commandPalette
-        active: shell.settled
+        active: !window.phoneOs && !window.tvUi && shell.settled && !onboarding.active
         asynchronous: true
         sourceComponent: CommandPalette { z: 30 }
         function ready() {
@@ -1092,27 +1440,37 @@ ApplicationWindow {
     ProfilePicker {}
     LockScreen {}
 
-    ShortcutsSheet {
+    // Popups need an Item parent for Overlay.overlay and keyboard focus.
+    component DeferredPanel: QtObject {
+        required property Component panel
+        property var instance: null
+        function get() {
+            if (!instance) instance = panel.createObject(window.contentItem)
+            return instance
+        }
+        function open() { get()?.open() }
+    }
+    DeferredPanel {
         id: shortcutsSheet
-        z: 30
+        panel: Component { ShortcutsSheet { z: 30 } }
     }
 
     UpdateBanner {
         z: 35
     }
 
-    // Drop a theme or an exported book on the window.
+    // Drop a theme, a book, a comic or a video on the window.
     DropArea {
         anchors.fill: parent
         z: 60
         function accepts(url) {
-            return /^file:.*\.(sct|epub)$/i.test(String(url))
+            return /^file:.*\.(sct|epub|fb2|mobi|azw3?|prc|pdf|cbz|cbr|cb7|cbt)$/i.test(String(url)) || Router.videoFile.test(String(url))
         }
         onEntered: (drag) => drag.accepted = drag.hasUrls && drag.urls.some(u => accepts(u))
         onDropped: (drop) => {
             const url = drop.urls.find(u => accepts(u))
             if (!url) return
-            if (/\.epub$/i.test(String(url))) {
+            if (!/\.sct$/i.test(String(url))) {
                 Router.openFile(url)
                 return
             }
@@ -1120,13 +1478,17 @@ ApplicationWindow {
             themeConfirm.open()
         }
     }
-    ConfirmDialog {
+    DeferredPanel {
         id: themeConfirm
-        heading: qsTr("Use this theme?")
-        message: decodeURIComponent(String(window.pendingTheme).replace(/^.*\//, ""))
-            + qsTr(" replaces your custom theme and switches SCANCORE to it.")
-        confirmText: qsTr("Use theme")
-        onConfirmed: window.importTheme(window.pendingTheme)
+        panel: Component {
+            ConfirmDialog {
+                heading: qsTr("Use this theme?")
+                message: decodeURIComponent(String(window.pendingTheme).replace(/^.*\//, ""))
+                    + qsTr(" replaces your custom theme and switches SCANCORE to it.")
+                confirmText: qsTr("Use theme")
+                onConfirmed: window.importTheme(window.pendingTheme)
+            }
+        }
     }
     // Signed in to an account while another account's library is still on
     // this device: nothing of it syncs until the reader picks.
@@ -1146,18 +1508,41 @@ ApplicationWindow {
         running: !Account.localOnly && Account.otherData !== "" && !otherDataAsk.visible
         onTriggered: otherDataAsk.open()
     }
-    AddRepositoryDialog { id: repositorySheet }
-    ExtensionSetupDialog { id: setupSheet }
-    TvExtensionSetup {
-        id: tvSetup
-        service: Extensions
-        available: window.tvUi && !!window.tvShell && window.tvShell.phase === "app"
-                   && !window.immersiveOpen && !spatialFocus.openPopup && Profiles.maturity !== 2
-                   && !Sync.syncing && !Account.syncing && Extensions.installing.length === 0
-                   && (Account.signedIn || Sync.kind !== "") && Qt.application.state === Qt.ApplicationActive
+    DeferredPanel {
+        id: repositorySheet
+        panel: Component { AddRepositoryDialog {} }
+        function start(link) { get()?.start(link) }
     }
-    SeriesMenu { id: seriesActions }
-    NotificationsPanel { id: notificationsPanel }
+    DeferredPanel {
+        id: setupSheet
+        panel: Component { ExtensionSetupDialog {} }
+        function start(offer, from) { get()?.start(offer, from) }
+    }
+    Loader {
+        id: tvSetup
+        active: window.tvUi
+        sourceComponent: TvExtensionSetup {
+            service: Extensions
+            available: window.tvUi && !!window.tvShell && window.tvShell.phase === "app"
+                       && !window.immersiveOpen && !spatialFocus.openPopup && Profiles.maturity !== 2
+                       && !Sync.syncing && !Account.syncing && Extensions.installing.length === 0
+                       && (Account.signedIn || Sync.kind !== "") && Qt.application.state === Qt.ApplicationActive
+        }
+    }
+    DeferredPanel {
+        id: seriesActions
+        panel: Component { SeriesMenu {} }
+        function dismiss() { return instance?.dismiss() ?? false }
+        function show(entry, anchor, x, y) { get()?.show(entry, anchor, x, y) }
+    }
+    DeferredPanel {
+        id: playlistPicker
+        panel: Component { PlaylistPicker {} }
+    }
+    DeferredPanel {
+        id: notificationsPanel
+        panel: Component { NotificationsPanel {} }
+    }
     Timer { interval: 1500; running: true; onTriggered: shell.settled = true }
     Timer {
         id: notifyHook
@@ -1177,12 +1562,12 @@ ApplicationWindow {
     }
 
     // Android: once, after the welcome, ask to be let off battery
-    // optimisation, which stops update checks, downloads and reading aloud
-    // soon after the app leaves the screen. Settings → Library has it later.
+    // optimisation, which stops update checks and reading aloud soon after
+    // the app leaves the screen. Never over a page being read or a video. Settings → Library has it later.
     ConfirmDialog {
         id: batteryAsk
         heading: qsTr("Let SCANCORE run in the background?")
-        message: qsTr("Otherwise Android stops library checks, downloads and reading aloud soon after you leave.")
+        message: qsTr("Otherwise Android may stop library checks and reading aloud soon after you leave.")
         confirmText: qsTr("Allow")
         onConfirmed: App.askBatteryUnrestricted()
     }
@@ -1190,7 +1575,7 @@ ApplicationWindow {
         interval: 2500
         // Not on TV: the desktop dialog would sit over the TV shell.
         running: App.platform === "android" && !window.tvUi && App.batteryRestricted && App.settings.onboarded === true
-            && App.settings.batteryAsked !== true && !onboarding.active
+            && App.settings.batteryAsked !== true && !onboarding.active && !window.immersiveOpen
             && App.settings.notificationsAsked === true && Qt.application.state === Qt.ApplicationActive
         onTriggered: {
             App.setSetting("batteryAsked", true)

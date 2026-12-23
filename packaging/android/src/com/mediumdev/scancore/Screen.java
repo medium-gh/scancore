@@ -7,6 +7,7 @@ import android.media.AudioManager;
 import android.provider.Settings;
 import android.os.Build;
 import android.view.Display;
+import android.view.HapticFeedbackConstants;
 import android.view.OrientationEventListener;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -24,6 +25,13 @@ public final class Screen {
 
     private static OrientationEventListener release;
 
+    // Under the finger, where a swipe takes hold. Android keeps it still for
+    // those who turned touch vibration off.
+    public static void tick(final Activity activity) {
+        activity.runOnUiThread(() -> activity.getWindow().getDecorView().performHapticFeedback(
+            Build.VERSION.SDK_INT >= 34 ? HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE : HapticFeedbackConstants.CLOCK_TICK));
+    }
+
     // The screen stays on while a video plays (src/app/KeepAwake.cpp).
     public static void keepOn(final Activity activity, final boolean on) {
         activity.runOnUiThread(() -> {
@@ -38,12 +46,15 @@ public final class Screen {
     // unless they ask; scrolling then looks laggy next to other apps (#22).
     public static void fastestRefresh(final Activity activity, final boolean on) {
         if (Build.VERSION.SDK_INT < 23) return;
+        fastest = on;
         activity.runOnUiThread(() -> {
             Window window = activity.getWindow();
             Display display = Build.VERSION.SDK_INT >= 30 ? activity.getDisplay() : activity.getWindowManager().getDefaultDisplay();
             if (window == null || display == null) return;
             int id = 0;
-            if (on) {
+            Display.Mode match = matching(display, video);
+            if (match != null) id = match.getModeId();
+            else if (on) {
                 Display.Mode current = display.getMode();
                 Display.Mode best = current;
                 for (Display.Mode mode : display.getSupportedModes())
@@ -72,14 +83,52 @@ public final class Screen {
             // Android 11 and later also go by what each surface asks for:
             // ColorOS and others hold a SurfaceView (Qt's) at 60 Hz unless it
             // votes for more, whatever the window prefers.
-            rate = on ? display.getMode().getRefreshRate() : 0f;
+            boolean ask = on || match != null;
+            rate = ask ? display.getMode().getRefreshRate() : 0f;
             for (Display.Mode mode : display.getSupportedModes())
-                if (on && mode.getModeId() == id) rate = mode.getRefreshRate();
+                if (ask && mode.getModeId() == id) rate = mode.getRefreshRate();
             voteOnSurfaces(window.getDecorView());
         });
     }
 
     private static float rate = 0f;
+    private static boolean fastest = false;
+    private static float video = 0f;
+
+    // A TV at the video's own rate (24 frames a second on 60 Hz show some of
+    // them longer than others); 0 puts it back. Whether the TV changes for
+    // it: its picture is gone for a moment then.
+    public static boolean matchVideo(final Activity activity, final float fps) {
+        if (Build.VERSION.SDK_INT < 23 || fps == video) return false;
+        Display display = Build.VERSION.SDK_INT >= 30 ? activity.getDisplay() : activity.getWindowManager().getDefaultDisplay();
+        if (display == null) return false;
+        video = fps;
+        Display.Mode mode = matching(display, fps);
+        boolean changes = mode != null && mode.getModeId() != display.getMode().getModeId();
+        fastestRefresh(activity, fastest);
+        return changes;
+    }
+
+    // The mode of the same size whose rate shows each frame equally long:
+    // the fastest of those that fit exactly (23.976 on 23.976 or 119.88), or
+    // the closest within a frame every several seconds (23.976 on 24).
+    private static Display.Mode matching(Display display, float fps) {
+        if (fps < 10f || fps > 125f) return null;
+        Display.Mode current = display.getMode(), best = null;
+        double bestOff = 0.003;
+        for (Display.Mode mode : display.getSupportedModes()) {
+            if (mode.getPhysicalWidth() != current.getPhysicalWidth() || mode.getPhysicalHeight() != current.getPhysicalHeight()) continue;
+            double times = Math.rint(mode.getRefreshRate() / fps);
+            if (times < 1) continue;
+            double off = Math.abs(mode.getRefreshRate() / (times * fps) - 1);
+            if (off < 0.0004) off = 0;
+            if (off < bestOff || (best != null && off == bestOff && mode.getRefreshRate() > best.getRefreshRate())) {
+                best = mode;
+                bestOff = off;
+            }
+        }
+        return best;
+    }
 
     private static void vote(SurfaceHolder holder) {
         if (Build.VERSION.SDK_INT < 30 || holder == null || holder.getSurface() == null || !holder.getSurface().isValid()) return;
@@ -188,10 +237,24 @@ public final class Screen {
 
     // Readers on full screen (as Mihon's): the status and navigation bars
     // hidden while the reader's own controls are, a swipe from the edge
-    // shows them for a moment; shown again with the controls.
+    // shows them for a moment; shown again with the controls. Qt puts them
+    // back whenever its window gets the focus (back from another app, a
+    // system dialog), so they are hidden again then.
+    private static boolean barsHidden;
+    private static View barsWatched;
+
     public static void systemBars(final Activity activity, final boolean show) {
         activity.runOnUiThread(() -> {
-            View decor = activity.getWindow().getDecorView();
+            final View decor = activity.getWindow().getDecorView();
+            barsHidden = !show;
+            if (barsHidden && barsWatched != decor) {
+                barsWatched = decor;
+                decor.getViewTreeObserver().addOnWindowFocusChangeListener(focused -> {
+                    // After Qt's turn; once more for a slow phone.
+                    if (focused && barsHidden) for (int wait : new int[]{60, 400})
+                        decor.postDelayed(() -> { if (barsHidden) systemBars(activity, false); }, wait);
+                });
+            }
             if (Build.VERSION.SDK_INT >= 30) {
                 WindowInsetsController c = decor.getWindowInsetsController();
                 if (c == null) return;

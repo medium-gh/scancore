@@ -1,6 +1,7 @@
 #include "Activity.h"
 
 #include "App.h"
+#include "Library.h"
 
 #include "core/Database.h"
 #include "core/Task.h"
@@ -24,12 +25,20 @@ namespace sc {
 
 namespace {
 
+// An unset string is stored as NULL, which is not "none" to a query.
+QString kept(const QString &text) { return text.isNull() ? QStringLiteral("") : text; }
+
 constexpr qint64 kTickMs = 10000;
 // Without input for this long the time stops counting: someone reading
 // pauses longer between scrolls than someone browsing.
 constexpr qint64 kIdleBrowsingMs = 2 * 60000;
 constexpr qint64 kIdleReadingMs = 5 * 60000;
 constexpr qint64 kPlayingMs = 30000;
+// Away from a series this long, coming back to it is another sitting.
+constexpr qint64 kSittingGap = 30 * 60;
+constexpr int kPlaySeconds = 30;
+// A sync carries this many of the year's songs, those heard longest.
+constexpr int kSongsSynced = 1000;
 // Chapters finished before activity was kept, worked out once from the
 // reading history. Every device arrives at the same rows, so sync keeps the
 // larger count rather than adding them up.
@@ -37,6 +46,12 @@ const QString kHistoryDevice = QStringLiteral("history");
 const QStringList kMedia{QStringLiteral("comic"), QStringLiteral("novel"), QStringLiteral("anime")};
 
 QString today() { return QDate::currentDate().toString(Qt::ISODate); }
+
+// What a sync carries starts here: this year, and last year's until Wrapped
+// has been looked at.
+QDate yearShared() { return QDate(QDate::currentDate().addDays(-45).year(), 1, 1); }
+
+bool ofDeviceOnly(const QString &seriesId) { return seriesId.contains(QLatin1String(":local:")); }
 
 struct Day {
     qint64 seconds[4] = {0, 0, 0, 0}; // comic, novel, anime, app
@@ -199,7 +214,7 @@ void Activity::setMedia(const QString &media, const QString &seriesId) {
 
 void Activity::playing() { m_lastPlaying = QDateTime::currentMSecsSinceEpoch(); }
 
-void Activity::listened(const QVariantMap &song, int seconds) {
+void Activity::listened(const QVariantMap &song, int seconds, double position) {
     if (seconds <= 0 || seconds > 600)
         return;
     const auto title = song.value(QStringLiteral("title")).toString().trimmed();
@@ -211,13 +226,25 @@ void Activity::listened(const QVariantMap &song, int seconds) {
         key = title.toLower() + QLatin1Char('|') + artist.toLower();
     const auto cover = song.value(QStringLiteral("cover")).toString();
     const auto day = today();
+    const auto device = deviceId();
+    // Another song, or this one from the start again.
+    if (key != m_song || (position >= 0 && m_songCounted && position < seconds)) {
+        m_song = key;
+        m_songSeconds = 0;
+        m_songCounted = false;
+    }
+    m_songSeconds += seconds;
+    const int plays = !m_songCounted && m_songSeconds >= kPlaySeconds ? 1 : 0;
+    if (plays)
+        m_songCounted = true;
     // Off the interface's thread: a write every few seconds while music plays.
-    runInBackground([day, key, title, artist, cover, seconds] {
+    runInBackground([day, device, key, title, artist, cover, seconds, plays] {
         try {
-            Database::exec(QStringLiteral("INSERT INTO music_plays(day, song, title, artist, cover, seconds) VALUES(?, ?, ?, ?, ?, ?) "
-                                          "ON CONFLICT(day, song) DO UPDATE SET seconds = seconds + excluded.seconds, "
+            Database::exec(QStringLiteral("INSERT INTO music_plays(day, device, song, title, artist, cover, seconds, plays) "
+                                          "VALUES(?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(day, device, song) DO UPDATE SET "
+                                          "seconds = seconds + excluded.seconds, plays = plays + excluded.plays, "
                                           "title = excluded.title, artist = excluded.artist, cover = excluded.cover"),
-                           {day, key, title, artist, cover, seconds});
+                           {day, device, key, kept(title), kept(artist), kept(cover), seconds, plays});
         } catch (const Error &) {
         }
     });
@@ -242,14 +269,64 @@ void Activity::tick() {
         counts = now - m_lastInput < kIdleBrowsingMs;
     if (counts) {
         m_pending[m_media.isEmpty() ? QStringLiteral("app") : m_media] += elapsed;
-        if (!m_series.isEmpty())
+        if (!m_series.isEmpty()) {
             m_seriesPending[m_series] += elapsed;
+            sit(m_series, elapsed, 0);
+        }
     }
     if (++m_ticks % 6 == 0)
         flush();
 }
 
+void Activity::sit(const QString &seriesId, qint64 ms, int units) {
+    const auto when = QDateTime::currentDateTime();
+    const qint64 now = when.toSecsSinceEpoch();
+    if (seriesId != m_sitting.series || now - m_sitting.lastAt > kSittingGap) {
+        saveSitting();
+        m_sitting = {};
+        m_sitting.series = seriesId;
+        m_sitting.startedAt = now - ms / 1000;
+        m_sitting.offset = when.offsetFromUtc() / 60;
+        try {
+            // Closed in the middle and opened again: the same one goes on.
+            const auto last = Database::one(QStringLiteral("SELECT series_id, started_at, ended_at, seconds, units, utc_offset FROM sittings "
+                                                           "WHERE device = ? ORDER BY started_at DESC LIMIT 1"),
+                                            {deviceId()});
+            if (last.value(QStringLiteral("series_id")).toString() == seriesId
+                && now - last.value(QStringLiteral("ended_at")).toLongLong() <= kSittingGap) {
+                m_sitting.startedAt = last.value(QStringLiteral("started_at")).toLongLong();
+                m_sitting.ms = last.value(QStringLiteral("seconds")).toLongLong() * 1000;
+                m_sitting.units = last.value(QStringLiteral("units")).toInt();
+                m_sitting.offset = last.value(QStringLiteral("utc_offset")).toInt();
+            } else if (last.value(QStringLiteral("started_at")).toLongLong() >= m_sitting.startedAt) {
+                m_sitting.startedAt = last.value(QStringLiteral("started_at")).toLongLong() + 1;
+            }
+        } catch (const Error &) {
+        }
+    }
+    m_sitting.lastAt = now;
+    m_sitting.ms += ms;
+    m_sitting.units += units;
+    m_sitting.changed = true;
+}
+
+void Activity::saveSitting() {
+    // A page opened and left again is no sitting.
+    if (!m_sitting.changed || (m_sitting.units == 0 && m_sitting.ms < kTickMs))
+        return;
+    try {
+        Database::exec(QStringLiteral("INSERT INTO sittings(device, started_at, series_id, ended_at, seconds, units, utc_offset) "
+                                      "VALUES(?, ?, ?, ?, ?, ?, ?) ON CONFLICT(device, started_at) DO UPDATE SET "
+                                      "ended_at = excluded.ended_at, seconds = excluded.seconds, units = excluded.units"),
+                       {deviceId(), m_sitting.startedAt, m_sitting.series, m_sitting.lastAt, m_sitting.ms / 1000, m_sitting.units,
+                        m_sitting.offset});
+        m_sitting.changed = false;
+    } catch (const Error &) {
+    }
+}
+
 void Activity::flush() {
+    saveSitting();
     const auto device = deviceId();
     const auto day = today();
     bool wrote = false;
@@ -329,19 +406,58 @@ void Activity::notify() {
     emit changed();
 }
 
-void Activity::unitFinished(const QString &media) {
+void Activity::listMoved(const QString &seriesId, const QString &from, const QString &to) {
+    if (seriesId.isEmpty() || from == to)
+        return;
+    Database::exec(QStringLiteral("INSERT INTO list_moves(series_id, at, from_list, to_list, device) VALUES(?, ?, ?, ?, ?) "
+                                  "ON CONFLICT(series_id, at) DO UPDATE SET to_list = excluded.to_list"),
+                   {seriesId, Database::now(), kept(from), kept(to), deviceId()});
+}
+
+void Activity::clear(const QString &scope, qint64 at) {
+    const bool all = scope == QLatin1String("*");
+    const bool kind = !all && scope.endsWith(QLatin1String(":*"));
+    const auto where = all ? QStringLiteral("1") : kind ? QStringLiteral("series_id LIKE ? || ':%'") : QStringLiteral("series_id = ?");
+    QVariantList args;
+    if (!all)
+        args.append(kind ? scope.chopped(2) : scope);
+    args.append(at);
+    Database::query(QStringLiteral("DELETE FROM sittings WHERE %1 AND started_at <= ?").arg(where), args);
+    Database::query(QStringLiteral("DELETE FROM list_moves WHERE %1 AND at <= ?").arg(where), args);
+    if (all)
+        Database::query(QStringLiteral("DELETE FROM music_plays WHERE day <= ?"),
+                        {QDateTime::fromSecsSinceEpoch(at).date().toString(Qt::ISODate)});
+    // The one going on would write itself back.
+    QMetaObject::invokeMethod(instance(), [scope, all, kind, at] {
+        auto &sitting = instance()->m_sitting;
+        if (sitting.startedAt <= at && (all || (kind ? sitting.series.startsWith(scope.chopped(1)) : sitting.series == scope)))
+            sitting = {};
+    });
+}
+
+void Activity::unitFinished(const QString &seriesId) {
+    const auto media = seriesId.section(QLatin1Char(':'), 0, 0);
     if (!kMedia.contains(media))
         return;
     Database::exec(QStringLiteral("INSERT INTO activity(day, device, media, units) VALUES(?, ?, ?, 1) "
                                   "ON CONFLICT(day, device, media) DO UPDATE SET units = units + 1"),
                    {today(), deviceId(), media});
-    QMetaObject::invokeMethod(instance(), [] { instance()->notify(); });
+    QMetaObject::invokeMethod(instance(), [seriesId] {
+        instance()->sit(seriesId, 0, 1);
+        instance()->saveSitting();
+        instance()->notify();
+    });
 }
 
 void Activity::backfill() {
     // When time began to be counted per series (seriesTime).
     if (!Database::pref(QStringLiteral("seriesTime.since")).isValid())
         Database::setPref(QStringLiteral("seriesTime.since"), Database::now());
+    // Songs from before they were kept per device are this one's.
+    try {
+        Database::exec(QStringLiteral("UPDATE OR IGNORE music_plays SET device = ? WHERE device = ''"), {deviceId()});
+    } catch (const Error &) {
+    }
     if (Database::pref(QStringLiteral("activity.backfilled")).toBool())
         return;
     runInBackground([] {
@@ -375,8 +491,95 @@ QJsonArray Activity::rowsForSync() {
     return rows;
 }
 
-void Activity::mergeRows(const QString &device, const QJsonArray &rows) {
-    if (device.isEmpty() || device == deviceId() || device == kHistoryDevice)
+QJsonObject Activity::yearForSync() {
+    const auto device = deviceId();
+    const auto from = yearShared();
+    const qint64 since = QDateTime(from, QTime(0, 0)).toSecsSinceEpoch();
+    QJsonArray sittings;
+    for (const auto &value : Database::query(QStringLiteral("SELECT series_id, started_at, ended_at, seconds, units, utc_offset FROM sittings "
+                                                            "WHERE device = ? AND started_at >= ? ORDER BY started_at"),
+                                             {device, since})) {
+        const auto row = value.toMap();
+        const auto id = row.value("series_id").toString();
+        if (!ofDeviceOnly(id))
+            sittings.append(QJsonArray{id, row.value("started_at").toLongLong(), row.value("ended_at").toLongLong(),
+                                       row.value("seconds").toLongLong(), row.value("units").toInt(), row.value("utc_offset").toInt()});
+    }
+    QJsonArray moves;
+    for (const auto &value : Database::query(QStringLiteral("SELECT series_id, at, from_list, to_list FROM list_moves "
+                                                            "WHERE device = ? AND at >= ? ORDER BY at"),
+                                             {device, since})) {
+        const auto row = value.toMap();
+        const auto id = row.value("series_id").toString();
+        if (!ofDeviceOnly(id))
+            moves.append(QJsonArray{id, row.value("at").toLongLong(), row.value("from_list").toString(), row.value("to_list").toString()});
+    }
+    // Each song once, its days by its place in the list.
+    const auto day = from.toString(Qt::ISODate);
+    QJsonArray songs;
+    QHash<QString, int> places;
+    for (const auto &value : Database::query(QStringLiteral("SELECT song, MAX(title) AS title, MAX(artist) AS artist, MAX(cover) AS cover FROM music_plays "
+                                                            "WHERE device = ? AND day >= ? GROUP BY song ORDER BY SUM(seconds) DESC LIMIT ?"),
+                                             {device, day, kSongsSynced})) {
+        const auto row = value.toMap();
+        places.insert(row.value("song").toString(), int(songs.size()));
+        songs.append(QJsonArray{row.value("song").toString(), row.value("title").toString(), row.value("artist").toString(), row.value("cover").toString()});
+    }
+    QJsonArray plays;
+    for (const auto &value : Database::query(QStringLiteral("SELECT day, song, seconds, plays FROM music_plays WHERE device = ? AND day >= ? ORDER BY day, song"),
+                                             {device, day})) {
+        const auto row = value.toMap();
+        if (const int place = places.value(row.value("song").toString(), -1); place >= 0)
+            plays.append(QJsonArray{row.value("day").toString(), place, row.value("seconds").toLongLong(), row.value("plays").toInt()});
+    }
+    return {{"sittings", sittings}, {"lists", moves}, {"songs", songs}, {"plays", plays}};
+}
+
+void Activity::mergeYear(const QString &device, const QJsonObject &year) {
+    if (device.isEmpty() || year.isEmpty())
+        return;
+    // Not what was cleared here since.
+    const auto cleared = Library::historyCleared();
+    // This device's own, back after signing out: what it has now stands.
+    const auto insert = device == deviceId() ? QStringLiteral("INSERT OR IGNORE INTO ") : QStringLiteral("INSERT OR REPLACE INTO ");
+    Database::transaction([&] {
+        for (const auto &value : year.value("sittings").toArray()) {
+            const auto row = value.toArray();
+            const auto id = row.at(0).toString();
+            const qint64 from = row.at(1).toInteger();
+            const qint64 to = row.at(2).toInteger();
+            if (!kMedia.contains(id.section(QLatin1Char(':'), 0, 0)) || from <= 0 || to < from || from <= Library::clearedAt(id, cleared))
+                continue;
+            Database::query(insert + QStringLiteral("sittings(device, started_at, series_id, ended_at, seconds, units, utc_offset) VALUES(?, ?, ?, ?, ?, ?, ?)"),
+                            {device, from, id, to, std::max<qint64>(0, row.at(3).toInteger()), std::max(0, row.at(4).toInt()), row.at(5).toInt()});
+        }
+        for (const auto &value : year.value("lists").toArray()) {
+            const auto row = value.toArray();
+            const auto id = row.at(0).toString();
+            const qint64 at = row.at(1).toInteger();
+            if (id.isEmpty() || at <= 0 || at <= Library::clearedAt(id, cleared))
+                continue;
+            Database::query(insert + QStringLiteral("list_moves(series_id, at, from_list, to_list, device) VALUES(?, ?, ?, ?, ?)"),
+                            {id, at, kept(row.at(2).toString()), kept(row.at(3).toString()), device});
+        }
+        const auto songs = year.value("songs").toArray();
+        const qint64 all = cleared.value(QStringLiteral("*"), -1);
+        const auto gone = all > 0 ? QDateTime::fromSecsSinceEpoch(all).date().toString(Qt::ISODate) : QString();
+        for (const auto &value : year.value("plays").toArray()) {
+            const auto row = value.toArray();
+            const auto day = row.at(0).toString();
+            const auto song = songs.at(row.at(1).toInt(-1)).toArray();
+            if (day.size() != 10 || song.at(0).toString().isEmpty() || day <= gone)
+                continue;
+            Database::query(insert + QStringLiteral("music_plays(day, device, song, title, artist, cover, seconds, plays) VALUES(?, ?, ?, ?, ?, ?, ?, ?)"),
+                            {day, device, song.at(0).toString(), kept(song.at(1).toString()), kept(song.at(2).toString()), kept(song.at(3).toString()),
+                             std::max<qint64>(0, row.at(2).toInteger()), std::max(0, row.at(3).toInt())});
+        }
+    });
+}
+
+void Activity::mergeRows(const QString &device, const QJsonArray &rows, bool own) {
+    if (device.isEmpty() || (device == deviceId() && !own) || device == kHistoryDevice)
         return;
     Database::transaction([&] {
         for (const auto &value : rows) {
@@ -389,6 +592,12 @@ void Activity::mergeRows(const QString &device, const QJsonArray &rows) {
                 Database::query(QStringLiteral("INSERT INTO activity(day, device, media, units) VALUES(?, ?, ?, ?) "
                                                "ON CONFLICT(day, device, media) DO UPDATE SET units = MAX(units, excluded.units)"),
                                 {day, kHistoryDevice, media, row.at(4).toInteger()});
+            else if (own)
+                // Back after signing out, which took it off this device.
+                Database::query(QStringLiteral("INSERT INTO activity(day, device, media, seconds, units) VALUES(?, ?, ?, ?, ?) "
+                                               "ON CONFLICT(day, device, media) DO UPDATE SET seconds = MAX(seconds, excluded.seconds), "
+                                               "units = MAX(units, excluded.units)"),
+                                {day, device, media, row.at(3).toInteger(), row.at(4).toInteger()});
             else
                 Database::query(QStringLiteral("INSERT OR REPLACE INTO activity(day, device, media, seconds, units) "
                                                "VALUES(?, ?, ?, ?, ?)"),
@@ -533,7 +742,7 @@ Task *Activity::year(int year) {
         // Music: time listened, the songs and the artist played most.
         const auto songs = Database::query(QStringLiteral(R"(
             SELECT song, MAX(title) AS title, MAX(artist) AS artist, MAX(cover) AS cover, SUM(seconds) AS seconds,
-                   COUNT(*) AS days
+                   COUNT(DISTINCT day) AS days
             FROM music_plays WHERE day LIKE ? GROUP BY song ORDER BY seconds DESC
         )"),
                                            {QStringLiteral("%1-%").arg(year)});

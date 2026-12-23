@@ -9,7 +9,17 @@ QtObject {
     property var settings: ({comicSource: "all", catalogComic: "comick", theme: "dark", reducedMotion: true})
     signal siteChecked(string url)
     function setSetting(key, value) { const copy = Object.assign({}, settings); copy[key] = value; settings = copy }
+    function bundledFont(family) { return family }
     function dependOn() {}
     function icon(name) { return "" }
     function relativeTime(value) { return "" }
+    // The phone's own brightness and volume (PlayerGestures), 0 to 1.
+    property int ticks: 0
+    property real brightness: 0.5
+    property real loudness: 0.5
+    function tick() { ticks++ }
+    function screenBrightness() { return brightness }
+    function setScreenBrightness(level) { brightness = level }
+    function mediaVolume() { return loudness }
+    function setMediaVolume(level) { loudness = level }
 }

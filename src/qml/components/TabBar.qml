@@ -268,13 +268,32 @@ Item {
         closeSearch()
         bar.navigate(key)
     }
-    // Typed: a search in each media section (the one open first), then the
-    // recent searches that match. Empty: the recent searches, to fill in.
+    // The library's and the history's titles that match.
+    property var found: []
+    property var findTask: null
+    onQueryChanged: {
+        if (query.trim()) look.restart()
+        else { look.stop(); found = [] }
+    }
+    Timer { id: look; interval: 60; onTriggered: bar.findTask = Library.find(bar.query, 3) }
+    Connections {
+        target: bar.findTask
+        function onFinished(result) { if (bar.query.trim()) bar.found = Array.from(result) }
+    }
+    // As many rows as fit between the top and the keyboard.
+    readonly property int rowRoom: Math.max(3, Math.floor((baseY - barH - gap - lift - SafeArea.margins.top - 110) / 44))
+    // Typed: what is yours by that title, a search in each media section (the
+    // one open first), then the recent searches that match. Empty: the recent
+    // searches, to fill in.
     readonly property var rows: {
         const q = query.trim()
         const lower = q.toLowerCase()
         const out = []
         if (q) {
+            for (const e of found)
+                out.push({ cover: e.cover || "", icon: e.media === "anime" ? "tv" : e.media === "novel" ? "book-text" : "book-open", label: e.title,
+                           detail: !e.unitKey ? "" : e.media === "anime" ? VideoPrefs.unitLine(e) : Router.unitDetail(e),
+                           run: () => { bar.closeSearch(); Router.openSeries(e, null) } })
             const media = [
                 { key: "comics", label: qsTr("Search comics for “%1”").arg(q) },
                 { key: "novels", label: qsTr("Search novels for “%1”").arg(q) },
@@ -286,7 +305,7 @@ Item {
         for (const r of recent)
             if (r.toLowerCase() !== lower && (!lower || r.toLowerCase().includes(lower)))
                 out.push({ icon: "history", label: r, fill: true, run: () => { field.text = r; field.cursorPosition = r.length } })
-        return out.slice(0, q ? 4 : 3)
+        return out.slice(0, q ? Math.min(6, rowRoom) : 3)
     }
     // Every page that has no tab.
     readonly property var chips: {
@@ -425,11 +444,30 @@ Item {
                             name: row.modelData.icon
                             size: 18
                             color: Theme.textMuted
+                            visible: !row.modelData.cover
+                        }
+                        Loader {
+                            x: 2
+                            anchors.verticalCenter: parent.verticalCenter
+                            active: !!row.modelData.cover
+                            sourceComponent: Cover { width: 26; height: 36; radius: 5; source: row.modelData.cover }
+                        }
+                        Text {
+                            id: rowDetail
+                            anchors.right: parent.right
+                            anchors.rightMargin: 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(implicitWidth, 110)
+                            text: row.modelData.detail || ""
+                            color: Theme.textFaint
+                            font.family: Theme.fontSans
+                            font.pixelSize: 12
+                            elide: Text.ElideRight
                         }
                         Text {
                             anchors.left: rowIcon.right
                             anchors.leftMargin: 12
-                            anchors.right: fillIcon.left
+                            anchors.right: rowDetail.text ? rowDetail.left : fillIcon.left
                             anchors.rightMargin: 8
                             anchors.verticalCenter: parent.verticalCenter
                             text: row.modelData.label
@@ -561,318 +599,331 @@ Item {
         enabled: away.target === 0
 
         // ------------------------------------------------------------ player
-        Shadow { target: player; visible: player.visible; z: player.z; lift: 0.6; opacity: strength * 0.8 * player.opacity }
-        Rectangle {
-            id: player
-            visible: accShow.value > 0.01
-            // Over the bar while it opens out into the sheet.
-            z: height > bar.barH + 1 ? 2 : 0
-            opacity: Math.min(1, accShow.value)
-            x: accX.value
-            y: accY.value + (1 - accShow.value) * 12
-            width: accW.value
-            height: accH2.value
-            transform: Scale {
-                origin.x: player.width / 2
-                origin.y: player.height / 2
-                xScale: 0.92 + 0.08 * Math.min(1, accShow.value)
-                yScale: xScale
-            }
-            radius: corner
-            property real corner: bar.playerOpen ? Math.min(48, 34 * bar.roundness) : bar.round(bar.docked ? bar.barH : bar.accH)
-            Behavior on corner { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(420); easing.type: Easing.InOutQuad } }
-            color: Theme.layered ? bar.fill : Theme.surface
-            border.width: 1
-            border.color: Theme.borderStrong
-            clip: true
-            readonly property var song: MusicQueue.current
-            readonly property string title: song ? song.title || "" : ""
-            readonly property string subtitle: song ? MusicQueue.artistsOf(song) || song.anime || song.album || "" : ""
-            // The small player's face fades as the sheet opens; its second
-            // line and Next as it docks.
-            property real miniO: bar.playerOpen ? 0 : 1
-            Behavior on miniO { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(200) } }
-            property real subO: bar.docked ? 0 : 1
-            Behavior on subO { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(200) } }
-            property real sheetO: bar.sheetIn ? 1 : 0
-            Behavior on sheetO { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(260) } }
-            Accessible.role: Accessible.Button
-            Accessible.name: title ? qsTr("Now playing: %1").arg(title) : ""
+        // Keep the springs outside the optional subtree. Start with the
+        // first track, and keep the player through its closing animation.
+        Loader {
+            anchors.fill: parent
+            active: bar.music || accShow.value > 0.01 || bar.playerOpen
+            z: accH2.value > bar.barH + 1 ? 2 : 0
+            sourceComponent: Item {
+                Shadow { target: player; visible: player.visible; z: player.z; lift: 0.6; opacity: strength * 0.8 * player.opacity }
+                Rectangle {
+                    id: player
+                    visible: accShow.value > 0.01
+                    // Over the bar while it opens out into the sheet.
+                    z: height > bar.barH + 1 ? 2 : 0
+                    opacity: Math.min(1, accShow.value)
+                    x: accX.value
+                    y: accY.value + (1 - accShow.value) * 12
+                    width: accW.value
+                    height: accH2.value
+                    transform: Scale {
+                        origin.x: player.width / 2
+                        origin.y: player.height / 2
+                        xScale: 0.92 + 0.08 * Math.min(1, accShow.value)
+                        yScale: xScale
+                    }
+                    radius: corner
+                    property real corner: bar.playerOpen ? Math.min(48, 34 * bar.roundness) : bar.round(bar.docked ? bar.barH : bar.accH)
+                    Behavior on corner { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(420); easing.type: Easing.InOutQuad } }
+                    color: Theme.layered ? bar.fill : Theme.surface
+                    border.width: 1
+                    border.color: Theme.borderStrong
+                    clip: true
+                    readonly property var song: MusicQueue.current
+                    readonly property string title: song ? song.title || "" : ""
+                    readonly property string subtitle: song ? MusicQueue.artistsOf(song) || song.anime || song.album || "" : ""
+                    // The small player's face fades as the sheet opens; its second
+                    // line and Next as it docks.
+                    property real miniO: bar.playerOpen ? 0 : 1
+                    Behavior on miniO { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(200) } }
+                    property real subO: bar.docked ? 0 : 1
+                    Behavior on subO { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(200) } }
+                    property real sheetO: bar.sheetIn ? 1 : 0
+                    Behavior on sheetO { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(260) } }
+                    Accessible.role: Accessible.Button
+                    Accessible.name: title ? qsTr("Now playing: %1").arg(title) : ""
 
-            TapHandler { enabled: !bar.playerOpen; onTapped: bar.openPlayer() }
-            // Up opens the sheet; down closes it.
-            DragHandler {
-                target: null
-                xAxis.enabled: false
-                onActiveChanged: {
-                    if (active) return
-                    if (!bar.playerOpen && translation.y < -40) bar.openPlayer()
-                    else if (bar.playerOpen && translation.y > 60) bar.closePlayer()
-                }
-            }
-
-            Cover {
-                id: art
-                x: coverX.value
-                y: coverY.value
-                width: coverS.value
-                height: width
-                // 12 at rest, round when docked, 22 on the sheet (default corners).
-                property real cornerBase: bar.playerOpen ? 22 : bar.docked ? 20 : 12
-                Behavior on cornerBase { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(420); easing.type: Easing.InOutQuad } }
-                radius: Math.min(width / 2, cornerBase * bar.roundness)
-                source: player.song ? player.song.cover || "" : ""
-                title: player.song ? player.song.anime || player.song.album || player.song.title || "" : ""
-            }
-
-            // ---- the small player
-            Item {
-                width: player.width
-                height: Math.min(player.height, 64)
-                opacity: player.miniO
-                visible: opacity > 0.01
-                enabled: !bar.playerOpen
-                Column {
-                    x: textL.value
-                    width: Math.max(0, player.width - textL.value - textR.value)
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 2
-                    Row {
-                        width: parent.width
-                        spacing: 8
-                        Text {
-                            id: miniTitle
-                            width: Math.min(implicitWidth, parent.width - (eq.visible ? eq.width + 8 : 0))
-                            text: player.title
-                            color: Theme.text
-                            font.family: Theme.fontSans
-                            font.pixelSize: 14
-                            font.weight: Font.DemiBold
-                            elide: Text.ElideRight
+                    TapHandler { enabled: !bar.playerOpen; onTapped: bar.openPlayer() }
+                    // Up opens the sheet; down closes it.
+                    DragHandler {
+                        target: null
+                        xAxis.enabled: false
+                        onActiveChanged: {
+                            if (active) return
+                            if (!bar.playerOpen && translation.y < -40) bar.openPlayer()
+                            else if (bar.playerOpen && translation.y > 60) bar.closePlayer()
                         }
-                        // Docked: three bars that dance while it plays.
-                        Row {
-                            id: eq
-                            visible: bar.docked
-                            anchors.verticalCenter: miniTitle.verticalCenter
+                    }
+
+                    Cover {
+                        id: art
+                        x: coverX.value
+                        y: coverY.value
+                        width: coverS.value
+                        height: width
+                        // 12 at rest, round when docked, 22 on the sheet (default corners).
+                        property real cornerBase: bar.playerOpen ? 22 : bar.docked ? 20 : 12
+                        Behavior on cornerBase { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(420); easing.type: Easing.InOutQuad } }
+                        radius: Math.min(width / 2, cornerBase * bar.roundness)
+                        source: player.song ? player.song.cover || "" : ""
+                        title: player.song ? player.song.anime || player.song.album || player.song.title || "" : ""
+                    }
+
+                    // ---- the small player
+                    Item {
+                        width: player.width
+                        height: Math.min(player.height, 64)
+                        opacity: player.miniO
+                        visible: opacity > 0.01
+                        enabled: !bar.playerOpen
+                        Column {
+                            x: textL.value
+                            width: Math.max(0, player.width - textL.value - textR.value)
+                            anchors.verticalCenter: parent.verticalCenter
                             spacing: 2
-                            Repeater {
-                                model: [{ ms: 900, lead: 0 }, { ms: 700, lead: 300 }, { ms: 1100, lead: 500 }]
-                                delegate: Rectangle {
-                                    id: eqBar
-                                    required property var modelData
-                                    width: 3
-                                    height: 12
-                                    radius: Math.min(1.5, 2 * bar.roundness)
-                                    color: Theme.accent
-                                    property real t: 0
-                                    NumberAnimation on t {
-                                        from: 0; to: 1
-                                        duration: eqBar.modelData.ms
-                                        loops: Animation.Infinite
-                                        running: eq.visible && !Motion.reduced
-                                        paused: running && !AudioPlayer.playing
-                                    }
-                                    transform: Scale {
-                                        origin.y: 12
-                                        yScale: 0.3 + 0.7 * (0.5 - 0.5 * Math.cos(2 * Math.PI * (eqBar.t + eqBar.modelData.lead / eqBar.modelData.ms)))
+                            Row {
+                                width: parent.width
+                                spacing: 8
+                                Text {
+                                    id: miniTitle
+                                    width: Math.min(implicitWidth, parent.width - (eq.visible ? eq.width + 8 : 0))
+                                    text: player.title
+                                    color: Theme.text
+                                    font.family: Theme.fontSans
+                                    font.pixelSize: 14
+                                    font.weight: Font.DemiBold
+                                    elide: Text.ElideRight
+                                }
+                                // Docked: three bars that dance while it plays.
+                                Row {
+                                    id: eq
+                                    visible: bar.docked
+                                    anchors.verticalCenter: miniTitle.verticalCenter
+                                    spacing: 2
+                                    Repeater {
+                                        model: [{ ms: 900, lead: 0 }, { ms: 700, lead: 300 }, { ms: 1100, lead: 500 }]
+                                        delegate: Rectangle {
+                                            id: eqBar
+                                            required property var modelData
+                                            width: 3
+                                            height: 12
+                                            radius: Math.min(1.5, 2 * bar.roundness)
+                                            color: Theme.accent
+                                            property real t: 0
+                                            NumberAnimation on t {
+                                                from: 0; to: 1
+                                                duration: eqBar.modelData.ms
+                                                loops: Animation.Infinite
+                                                running: eq.visible && !Motion.reduced
+                                                paused: running && !AudioPlayer.playing
+                                            }
+                                            transform: Scale {
+                                                origin.y: 12
+                                                yScale: 0.3 + 0.7 * (0.5 - 0.5 * Math.cos(2 * Math.PI * (eqBar.t + eqBar.modelData.lead / eqBar.modelData.ms)))
+                                            }
+                                        }
                                     }
                                 }
                             }
+                            Text {
+                                width: parent.width
+                                opacity: player.subO
+                                text: player.subtitle
+                                color: Theme.textMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: 12
+                                elide: Text.ElideRight
+                            }
                         }
-                    }
-                    Text {
-                        width: parent.width
-                        opacity: player.subO
-                        text: player.subtitle
-                        color: Theme.textMuted
-                        font.family: Theme.fontSans
-                        font.pixelSize: 12
-                        elide: Text.ElideRight
-                    }
-                }
-                Row {
-                    anchors.right: parent.right
-                    anchors.rightMargin: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    IconButton {
-                        iconName: MusicQueue.busy ? "loader-circle" : AudioPlayer.paused ? "play" : "pause"
-                        iconSize: 22
-                        iconColor: Theme.text
-                        diameter: 44
-                        tip: AudioPlayer.paused ? qsTr("Play") : qsTr("Pause")
-                        onClicked: AudioPlayer.toggle()
-                    }
-                    // Next folds away as it docks.
-                    IconButton {
-                        visible: width > 1
-                        width: nextW.value
-                        opacity: player.subO * (enabled ? 1 : 0.35)
-                        iconName: "skip-forward"
-                        iconSize: 20
-                        iconColor: Theme.text
-                        diameter: 44
-                        enabled: MusicQueue.hasNext
-                        tip: qsTr("Next")
-                        onClicked: MusicQueue.next()
-                    }
-                }
-            }
-
-            // ---- the sheet
-            Item {
-                width: player.width
-                height: bar.sheetH
-                opacity: player.sheetO
-                visible: opacity > 0.01
-                enabled: bar.playerOpen
-                transform: Translate { y: sheetY.value }
-
-                // The grab handle: a tap (or pulling down) closes it.
-                AbstractButton {
-                    x: (parent.width - width) / 2
-                    width: 64
-                    height: 36
-                    Accessible.name: qsTr("Close player")
-                    onClicked: bar.closePlayer()
-                    background: null
-                    contentItem: Item {
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: 36
-                            height: 5
-                            radius: 2.5
-                            color: Theme.alpha(Theme.text, 0.25)
-                        }
-                    }
-                }
-                IconButton {
-                    x: 10
-                    y: 6
-                    iconName: "square"
-                    iconSize: 16
-                    tip: qsTr("Stop")
-                    onClicked: { bar.closePlayer(); MusicQueue.clear() }
-                }
-                IconButton {
-                    x: parent.width - width - 10
-                    y: 6
-                    iconName: "maximize"
-                    iconSize: 16
-                    tip: qsTr("Open Now Playing")
-                    onClicked: { bar.closePlayer(); Router.openNowPlaying() }
-                }
-                Column {
-                    x: 24
-                    y: 278
-                    width: parent.width - 48
-                    spacing: 2
-                    Text {
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        text: player.title
-                        color: Theme.text
-                        font.family: Theme.fontDisplay
-                        font.pixelSize: 22
-                        font.weight: Font.DemiBold
-                        elide: Text.ElideRight
-                    }
-                    Text {
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        text: player.subtitle
-                        color: Theme.textMuted
-                        font.family: Theme.fontSans
-                        font.pixelSize: 14
-                        elide: Text.ElideRight
-                    }
-                }
-                Item {
-                    id: seekBar
-                    x: 32
-                    y: 342
-                    width: parent.width - 64
-                    height: 24
-                    readonly property real done: AudioPlayer.duration > 0 ? Math.min(1, AudioPlayer.position / AudioPlayer.duration) : 0
-                    Rectangle {
-                        width: parent.width
-                        height: 4
-                        radius: Math.min(2, 2 * bar.roundness)
-                        color: Theme.alpha(Theme.text, 0.12)
-                        Rectangle {
-                            width: parent.width * seekBar.done
-                            height: 4
-                            radius: parent.radius
-                            color: Theme.accent
-                        }
-                    }
-                    Text {
-                        y: 10
-                        text: bar.clock(AudioPlayer.position)
-                        color: Theme.textMuted
-                        font.family: Theme.fontSans
-                        font.pixelSize: 11
-                    }
-                    Text {
-                        y: 10
-                        anchors.right: parent.right
-                        text: AudioPlayer.duration > 0 ? bar.clock(AudioPlayer.duration) : ""
-                        color: Theme.textMuted
-                        font.family: Theme.fontSans
-                        font.pixelSize: 11
-                    }
-                    MouseArea {
-                        y: -12
-                        width: parent.width
-                        height: 28
-                        enabled: AudioPlayer.duration > 0
-                        preventStealing: true
-                        function seekAt(x) { AudioPlayer.seek(Math.max(0, Math.min(1, x / width)) * AudioPlayer.duration) }
-                        onPressed: (m) => seekAt(m.x)
-                        onPositionChanged: (m) => seekAt(m.x)
-                    }
-                }
-                Row {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: 374
-                    spacing: 28
-                    IconButton {
-                        anchors.verticalCenter: parent.verticalCenter
-                        iconName: "skip-back"
-                        iconSize: 24
-                        iconColor: Theme.text
-                        diameter: 48
-                        enabled: MusicQueue.hasPrevious
-                        tip: qsTr("Previous")
-                        onClicked: MusicQueue.previous()
-                    }
-                    AbstractButton {
-                        id: bigPlay
-                        width: 64
-                        height: 64
-                        Accessible.name: AudioPlayer.paused ? qsTr("Play") : qsTr("Pause")
-                        onClicked: AudioPlayer.toggle()
-                        background: Rectangle { radius: bar.round(64); color: Theme.accent }
-                        contentItem: Item {
-                            Icon {
-                                anchors.centerIn: parent
-                                scale: bigPlay.pressed ? 0.86 : 1
-                                Behavior on scale { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(160); easing.type: Easing.OutBack } }
-                                name: MusicQueue.busy ? "loader-circle" : AudioPlayer.paused ? "play" : "pause"
-                                size: 26
-                                color: Theme.accentInk
+                        Row {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            IconButton {
+                                iconName: MusicQueue.busy ? "loader-circle" : AudioPlayer.paused ? "play" : "pause"
+                                iconSize: 22
+                                iconColor: Theme.text
+                                diameter: 44
+                                tip: AudioPlayer.paused ? qsTr("Play") : qsTr("Pause")
+                                onClicked: AudioPlayer.toggle()
+                            }
+                            // Next folds away as it docks.
+                            IconButton {
+                                visible: width > 1
+                                width: nextW.value
+                                opacity: player.subO * (enabled ? 1 : 0.35)
+                                iconName: "skip-forward"
+                                iconSize: 20
+                                iconColor: Theme.text
+                                diameter: 44
+                                enabled: MusicQueue.hasNext
+                                tip: qsTr("Next")
+                                onClicked: MusicQueue.next()
                             }
                         }
                     }
-                    IconButton {
-                        anchors.verticalCenter: parent.verticalCenter
-                        iconName: "skip-forward"
-                        iconSize: 24
-                        iconColor: Theme.text
-                        diameter: 48
-                        enabled: MusicQueue.hasNext
-                        tip: qsTr("Next")
-                        onClicked: MusicQueue.next()
+
+                    // ---- the sheet
+                    Item {
+                        width: player.width
+                        height: bar.sheetH
+                        opacity: player.sheetO
+                        visible: opacity > 0.01
+                        enabled: bar.playerOpen
+                        transform: Translate { y: sheetY.value }
+
+                        // The grab handle: a tap (or pulling down) closes it.
+                        AbstractButton {
+                            x: (parent.width - width) / 2
+                            width: 64
+                            height: 36
+                            Accessible.name: qsTr("Close player")
+                            onClicked: bar.closePlayer()
+                            background: null
+                            contentItem: Item {
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: 36
+                                    height: 5
+                                    radius: 2.5
+                                    color: Theme.alpha(Theme.text, 0.25)
+                                }
+                            }
+                        }
+                        IconButton {
+                            x: 10
+                            y: 6
+                            iconName: "square"
+                            iconSize: 16
+                            tip: qsTr("Stop")
+                            onClicked: { bar.closePlayer(); MusicQueue.clear() }
+                        }
+                        IconButton {
+                            x: parent.width - width - 10
+                            y: 6
+                            iconName: "maximize"
+                            iconSize: 16
+                            tip: qsTr("Open Now Playing")
+                            onClicked: { bar.closePlayer(); Router.openNowPlaying() }
+                        }
+                        Column {
+                            x: 24
+                            y: 278
+                            width: parent.width - 48
+                            spacing: 2
+                            Text {
+                                width: parent.width
+                                horizontalAlignment: Text.AlignHCenter
+                                text: player.title
+                                color: Theme.text
+                                font.family: Theme.fontDisplay
+                                font.pixelSize: 22
+                                font.weight: Font.DemiBold
+                                elide: Text.ElideRight
+                            }
+                            Text {
+                                width: parent.width
+                                horizontalAlignment: Text.AlignHCenter
+                                text: player.subtitle
+                                color: Theme.textMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: 14
+                                elide: Text.ElideRight
+                            }
+                        }
+                        Item {
+                            id: seekBar
+                            x: 32
+                            y: 342
+                            width: parent.width - 64
+                            height: 24
+                            // Where the finger is: the song goes there when it lifts.
+                            property real held: -1
+                            readonly property real done: held >= 0 ? held : AudioPlayer.duration > 0 ? Math.min(1, AudioPlayer.position / AudioPlayer.duration) : 0
+                            Rectangle {
+                                width: parent.width
+                                height: 4
+                                radius: Math.min(2, 2 * bar.roundness)
+                                color: Theme.alpha(Theme.text, 0.12)
+                                Rectangle {
+                                    width: parent.width * seekBar.done
+                                    height: 4
+                                    radius: parent.radius
+                                    color: Theme.accent
+                                }
+                            }
+                            Text {
+                                y: 10
+                                text: bar.clock(seekBar.held >= 0 ? seekBar.held * AudioPlayer.duration : AudioPlayer.position)
+                                color: seekBar.held >= 0 ? Theme.text : Theme.textMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: 11
+                            }
+                            Text {
+                                y: 10
+                                anchors.right: parent.right
+                                text: AudioPlayer.duration > 0 ? bar.clock(AudioPlayer.duration) : ""
+                                color: Theme.textMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: 11
+                            }
+                            MouseArea {
+                                y: -20
+                                width: parent.width
+                                height: 44
+                                enabled: AudioPlayer.duration > 0
+                                preventStealing: true
+                                function at(x) { return Math.max(0, Math.min(1, x / width)) }
+                                onPressed: (m) => seekBar.held = at(m.x)
+                                onPositionChanged: (m) => { if (pressed) seekBar.held = at(m.x) }
+                                onReleased: { if (seekBar.held >= 0) AudioPlayer.seek(seekBar.held * AudioPlayer.duration); seekBar.held = -1 }
+                                onCanceled: seekBar.held = -1
+                            }
+                        }
+                        Row {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: 374
+                            spacing: 28
+                            IconButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                iconName: "skip-back"
+                                iconSize: 24
+                                iconColor: Theme.text
+                                diameter: 48
+                                enabled: MusicQueue.hasPrevious
+                                tip: qsTr("Previous")
+                                onClicked: MusicQueue.previous()
+                            }
+                            AbstractButton {
+                                id: bigPlay
+                                width: 64
+                                height: 64
+                                Accessible.name: AudioPlayer.paused ? qsTr("Play") : qsTr("Pause")
+                                onClicked: AudioPlayer.toggle()
+                                background: Rectangle { radius: bar.round(64); color: Theme.accent }
+                                contentItem: Item {
+                                    Icon {
+                                        anchors.centerIn: parent
+                                        scale: bigPlay.pressed ? 0.86 : 1
+                                        Behavior on scale { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(160); easing.type: Easing.OutBack } }
+                                        name: MusicQueue.busy ? "loader-circle" : AudioPlayer.paused ? "play" : "pause"
+                                        size: 26
+                                        color: Theme.accentInk
+                                    }
+                                }
+                            }
+                            IconButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                iconName: "skip-forward"
+                                iconSize: 24
+                                iconColor: Theme.text
+                                diameter: 48
+                                enabled: MusicQueue.hasNext
+                                tip: qsTr("Next")
+                                onClicked: MusicQueue.next()
+                            }
+                        }
                     }
                 }
             }
@@ -890,6 +941,26 @@ Item {
                 Scale { origin.x: bar.width / 2; origin.y: bar.baseY; xScale: 1 - 0.05 * barHide.value; yScale: xScale },
                 Translate { y: 16 * barHide.value }
             ]
+
+            // The rim round the buttons and the strip under the bar are the
+            // bar's too: a tap there opened the cover lying behind it.
+            MouseArea {
+                x: capsule.x
+                y: capsule.y
+                width: capsule.width
+                height: bar.height - y
+                onClicked: (mouse) => {
+                    const at = tabRow.childAt(Math.max(1, Math.min(tabRow.width - 1, mouse.x - tabRow.x)), tabRow.height / 2)
+                    if (at) at.click()
+                }
+            }
+            MouseArea {
+                x: box.x
+                y: box.y
+                width: box.width
+                height: bar.height - y
+                onClicked: if (!bar.searching) bar.openSearch()
+            }
 
             // ------------------------------------------------------------ capsule
             Shadow { target: capsule; lift: 0.6 }
@@ -918,6 +989,7 @@ Item {
                 }
 
                 Row {
+                    id: tabRow
                     x: bar.pad
                     y: bar.pad
                     height: bar.barH - 2 * bar.pad

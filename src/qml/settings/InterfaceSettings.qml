@@ -92,7 +92,6 @@ SettingsPane {
         SettingRow {
             iconName: "globe"
             title: qsTr("Language")
-            description: qsTr("Titles and chapter names stay as the sites write them.")
             Select {
                 model: [{ value: "system", label: qsTr("System") }].concat(Customize.languages)
                 value: Customize.language
@@ -129,11 +128,11 @@ SettingsPane {
             Rectangle { x: 3; y: 3; width: (parent.width - 6) / 4; height: parent.height - 6; radius: height / 2; color: "#50ffffff" }
         }
         // Standard: a sidebar and covers.
-        Rectangle { visible: !look.retro && !look.glass; width: 40; height: parent.height; color: Theme.surface3 }
+        Rectangle { visible: !look.retro && !look.glass; width: Math.min(40, parent.width * 0.3); height: parent.height; color: Theme.surface3 }
         Row {
             visible: !look.retro && !look.glass
-            x: 52; y: 22; spacing: 5
-            Repeater { model: 3; Rectangle { width: 18; height: 26; radius: 3; color: Theme.borderStrong } }
+            x: Math.min(40, parent.width * 0.3) + 10; y: 22; spacing: 5
+            Repeater { model: look.width < 120 ? 2 : 3; Rectangle { width: 18; height: 26; radius: 3; color: Theme.borderStrong } }
         }
         // Retro: the big thin title, a header and tiles in the accent.
         Text {
@@ -141,8 +140,8 @@ SettingsPane {
             x: 6; y: -8
             text: "scancore"
             color: Theme.tile
-            font.family: "Selawik"
-            font.pixelSize: 30
+            font.family: App.bundledFont("Selawik")
+            font.pixelSize: Math.min(30, look.width * 0.23)
             font.weight: Font.Light
         }
         Grid {
@@ -164,14 +163,12 @@ SettingsPane {
             bottomPadding: 12
             spacing: 12
             Repeater {
-                model: [{ value: "standard", label: qsTr("Classic"), detail: qsTr("Pages and navigation") },
-                        { value: "retro", label: qsTr("Retro"), detail: qsTr("Tiles and panoramas") },
-                        { value: "glass", label: qsTr("Glass"), detail: qsTr("Liquid glass over your art") }]
+                model: [{ value: "standard", label: qsTr("Classic") }, { value: "retro", label: qsTr("Retro") }, { value: "glass", label: qsTr("Glass") }]
                 ChoiceTile {
                     required property var modelData
-                    width: pane.tileWidth
+                    // Three in a row, on phones too.
+                    width: Math.min(168, Math.floor((parent.width - 2 * parent.spacing) / 3))
                     label: modelData.label
-                    detail: modelData.detail
                     selected: (Theme.retro ? "retro" : Theme.glass ? "glass" : "standard") === modelData.value
                     onClicked: App.setSetting("uiMode", modelData.value)
                     LookPreview { retro: modelData.value === "retro"; glass: modelData.value === "glass" }
@@ -324,6 +321,15 @@ SettingsPane {
                 onPicked: (v) => App.setSetting("musicMode", v)
             }
         }
+        SettingRow {
+            visible: App.settings.musicSection === true
+            iconName: "volume-2"
+            title: qsTr("Even volume")
+            Toggle {
+                checked: App.settings.musicEvenVolume !== false
+                onToggled: App.setSetting("musicEvenVolume", checked)
+            }
+        }
     }
 
     SettingsGroup {
@@ -388,7 +394,7 @@ SettingsPane {
             title: qsTr("Font")
             Select {
                 // The app's own, then every font on this device.
-                readonly property var own: ["DM Sans", "Space Grotesk", "Literata", "Selawik"]
+                readonly property var own: ["DM Sans", "Space Grotesk", App.bundledFont("Literata"), App.bundledFont("Selawik")]
                 model: [{ value: "", label: qsTr("Default") }]
                     .concat(own.map(f => ({ value: f, label: f, font: f })))
                     .concat(Qt.fontFamilies().filter(f => own.indexOf(f) < 0 && !f.startsWith(".") && !f.startsWith("@"))

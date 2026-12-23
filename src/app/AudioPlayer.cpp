@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <clocale>
 #include <cmath>
+#include <utility>
 
 #ifdef SCANCORE_HAVE_MPV
 #include <mpv/client.h>
@@ -36,6 +37,7 @@ struct AudioCore {
 
 namespace {
 
+constexpr uint64_t kLineUp = 100; // the reply to lineUp()
 enum Property : uint64_t { TimePos = 1, Duration, Pause, PausedForCache, IdleActive, Volume, Mute };
 
 #ifdef SCANCORE_HAVE_MPV
@@ -53,6 +55,27 @@ void command(mpv_handle *mpv, const QStringList &args) {
 void setFlag(mpv_handle *mpv, const char *name, bool on) {
     int value = on ? 1 : 0;
     mpv_set_property_async(mpv, 0, name, MPV_FORMAT_FLAG, &value);
+}
+
+// A song's headers as mpv's options.
+struct Fetch {
+    QByteArray agent, referer, fields;
+    bool operator==(const Fetch &) const = default;
+};
+Fetch fetchOf(const QVariantMap &headers) {
+    Fetch out{Http::userAgent(), {}, {}};
+    QStringList fields;
+    for (auto it = headers.begin(); it != headers.end(); ++it) {
+        const auto name = it.key().toLower();
+        if (name == QLatin1String("user-agent"))
+            out.agent = it.value().toString().toUtf8();
+        else if (name == QLatin1String("referer"))
+            out.referer = it.value().toString().toUtf8();
+        else
+            fields.append(it.key() + QStringLiteral(": ") + it.value().toString());
+    }
+    out.fields = fields.join(QLatin1Char(',')).toUtf8();
+    return out;
 }
 #endif
 
@@ -75,6 +98,7 @@ AudioPlayer::AudioPlayer(QObject *parent) : QObject(parent), m_core(std::make_sh
     option("idle", "yes");
     option("audio-client-name", "SCANCORE");
     option("gapless-audio", "weak");
+    option("replaygain-clip", "no");
     option("cache", "yes");
     option("demuxer-max-bytes", "32MiB");
     option("network-timeout", "30");
@@ -175,12 +199,15 @@ QString AudioPlayer::playable(const QString &url) {
     return url;
 }
 
-void AudioPlayer::load(const QString &url, double start, const QVariantMap &headers) {
+void AudioPlayer::load(const QString &url, double start, const QVariantMap &headers, double gain) {
 #ifdef SCANCORE_HAVE_MPV
     if (!m_core->mpv)
         return setError(QStringLiteral("Songs cannot play here."));
     m_source = url;
     m_headers = headers;
+    m_gain = gain;
+    m_next.clear();
+    m_wentOn = false;
     m_ended = false;
     m_position = 0;
     m_duration = 0;
@@ -192,21 +219,11 @@ void AudioPlayer::load(const QString &url, double start, const QVariantMap &head
     emit loadingChanged();
     setFlag(m_core->mpv, "pause", false);
     // Each song with its own headers; the last one's go back to defaults.
-    QString agent = QString::fromUtf8(Http::userAgent());
-    QString referer;
-    QStringList fields;
-    for (auto it = headers.begin(); it != headers.end(); ++it) {
-        const auto name = it.key().toLower();
-        if (name == QLatin1String("user-agent"))
-            agent = it.value().toString();
-        else if (name == QLatin1String("referer"))
-            referer = it.value().toString();
-        else
-            fields.append(it.key() + QStringLiteral(": ") + it.value().toString());
-    }
-    mpv_set_property_string(m_core->mpv, "user-agent", agent.toUtf8().constData());
-    mpv_set_property_string(m_core->mpv, "referrer", referer.toUtf8().constData());
-    mpv_set_property_string(m_core->mpv, "http-header-fields", fields.join(QLatin1Char(',')).toUtf8().constData());
+    const auto fetch = fetchOf(headers);
+    mpv_set_property_string(m_core->mpv, "user-agent", fetch.agent.constData());
+    mpv_set_property_string(m_core->mpv, "referrer", fetch.referer.constData());
+    mpv_set_property_string(m_core->mpv, "http-header-fields", fetch.fields.constData());
+    setGain(gain);
     QStringList args{QStringLiteral("loadfile"), playable(url), QStringLiteral("replace")};
     if (start > 0) {
         args << QStringLiteral("-1") << QStringLiteral("start=%1").arg(start);
@@ -215,6 +232,75 @@ void AudioPlayer::load(const QString &url, double start, const QVariantMap &head
 #else
     Q_UNUSED(url)
     Q_UNUSED(start)
+    Q_UNUSED(gain)
+#endif
+}
+
+void AudioPlayer::lineUp(const QString &url, const QVariantMap &headers, double gain) {
+#ifdef SCANCORE_HAVE_MPV
+    if (!m_core->mpv || m_source.isEmpty() || (url.isEmpty() && m_next.isEmpty()))
+        return;
+    // All but the one playing.
+    command(m_core->mpv, {QStringLiteral("playlist-clear")});
+    m_next = url;
+    m_nextHeaders = headers;
+    m_nextGain = gain;
+    if (url.isEmpty())
+        return;
+    // mpv opens the next one ahead with the headers of the one playing, so
+    // only when they are the same.
+    const auto fetch = fetchOf(headers);
+    setFlag(m_core->mpv, "prefetch-playlist", fetch == fetchOf(m_headers));
+    // Its options are its own, given as a map: no quoting of headers.
+    const auto address = playable(url).toUtf8();
+    const auto level = QByteArray::number(gain, 'f', 2);
+    const char *names[] = {"user-agent", "referrer", "http-header-fields", "volume-gain"};
+    const char *values[] = {fetch.agent.constData(), fetch.referer.constData(), fetch.fields.constData(), level.constData()};
+    mpv_node options[4];
+    for (int i = 0; i < 4; ++i) {
+        options[i].format = MPV_FORMAT_STRING;
+        options[i].u.string = const_cast<char *>(values[i]);
+    }
+    mpv_node_list map{4, options, const_cast<char **>(names)};
+    mpv_node args[5];
+    const char *words[] = {"loadfile", address.constData(), "append"};
+    for (int i = 0; i < 3; ++i) {
+        args[i].format = MPV_FORMAT_STRING;
+        args[i].u.string = const_cast<char *>(words[i]);
+    }
+    args[3].format = MPV_FORMAT_INT64;
+    args[3].u.int64 = -1;
+    args[4].format = MPV_FORMAT_NODE_MAP;
+    args[4].u.list = &map;
+    mpv_node_list list{5, args, nullptr};
+    mpv_node node;
+    node.format = MPV_FORMAT_NODE_ARRAY;
+    node.u.list = &list;
+    mpv_command_node_async(m_core->mpv, kLineUp, &node);
+#else
+    Q_UNUSED(url)
+    Q_UNUSED(headers)
+    Q_UNUSED(gain)
+#endif
+}
+
+void AudioPlayer::setGain(double gain) {
+#ifdef SCANCORE_HAVE_MPV
+    if (!m_core->mpv)
+        return;
+    m_gain = gain;
+    mpv_set_property_async(m_core->mpv, 0, "volume-gain", MPV_FORMAT_DOUBLE, &gain);
+#else
+    Q_UNUSED(gain)
+#endif
+}
+
+void AudioPlayer::setEven(bool even) {
+#ifdef SCANCORE_HAVE_MPV
+    if (m_core->mpv)
+        mpv_set_property_string(m_core->mpv, "replaygain", even ? "track" : "no");
+#else
+    Q_UNUSED(even)
 #endif
 }
 
@@ -224,7 +310,7 @@ void AudioPlayer::play() {
         return;
     // At the end: from the start again.
     if (m_ended)
-        return load(m_source, 0, m_headers);
+        return load(m_source, 0, m_headers, m_gain);
     setFlag(m_core->mpv, "pause", false);
 #endif
 }
@@ -256,6 +342,7 @@ void AudioPlayer::stop() {
         command(m_core->mpv, {QStringLiteral("stop")});
 #endif
     m_source.clear();
+    m_next.clear();
     m_loading = false;
     emit sourceChanged();
     emit loadingChanged();
@@ -298,6 +385,14 @@ void AudioPlayer::drainEvents() {
         if (event->event_id == MPV_EVENT_NONE)
             break;
         switch (event->event_id) {
+        case MPV_EVENT_FILE_LOADED:
+            // One as long as the last changes nothing to tell of: asked.
+            mpv_get_property_async(mpv, Duration, "duration", MPV_FORMAT_DOUBLE);
+            break;
+        case MPV_EVENT_GET_PROPERTY_REPLY:
+            if (event->error < 0)
+                break;
+            [[fallthrough]];
         case MPV_EVENT_PROPERTY_CHANGE: {
             const auto *p = static_cast<mpv_event_property *>(event->data);
             const bool has = p->format != MPV_FORMAT_NONE && p->data;
@@ -313,6 +408,7 @@ void AudioPlayer::drainEvents() {
                     m_reported = m_position;
                     emit positionChanged();
                 }
+                m_wentOn = false;
                 if (m_loading) {
                     m_loading = false;
                     emit loadingChanged();
@@ -337,6 +433,11 @@ void AudioPlayer::drainEvents() {
                 }
                 break;
             case IdleActive:
+                // Nothing came of the one lined up: the usual way.
+                if (flag && m_wentOn) {
+                    load(m_source, 0, m_headers, m_gain);
+                    break;
+                }
                 // Idle after a file that ran out: the end of the song.
                 if (flag && !m_source.isEmpty() && !m_loading && m_duration > 0 && !m_ended) {
                     m_ended = true;
@@ -362,9 +463,32 @@ void AudioPlayer::drainEvents() {
                 m_loading = false;
                 emit loadingChanged();
                 setError(QStringLiteral("This song could not be played (%1).").arg(QString::fromUtf8(mpv_error_string(end->error))));
+                // One lined up would start by itself: the queue says what
+                // comes after a song that failed.
+                if (!m_next.isEmpty())
+                    lineUp({});
+            } else if (end->reason == MPV_END_FILE_REASON_EOF && !m_next.isEmpty()) {
+                m_source = std::exchange(m_next, {});
+                m_headers = m_nextHeaders;
+                m_gain = m_nextGain;
+                m_position = 0;
+                m_reported = -1;
+                m_duration = 0;
+                m_loading = true;
+                m_wentOn = true;
+                emit sourceChanged();
+                emit positionChanged();
+                emit durationChanged();
+                emit loadingChanged();
+                emit advanced();
             }
             break;
         }
+        case MPV_EVENT_COMMAND_REPLY:
+            // An mpv that will not take it: the queue loads it at the end.
+            if (event->reply_userdata == kLineUp && event->error < 0)
+                m_next.clear();
+            break;
         case MPV_EVENT_LOG_MESSAGE: {
             const auto *log = static_cast<mpv_event_log_message *>(event->data);
             qWarning("mpv audio [%s] %s", log->prefix, QByteArray(log->text).trimmed().constData());

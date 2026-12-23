@@ -7,8 +7,20 @@ Switch {
     id: control
     implicitWidth: 44
     implicitHeight: 26
+    containmentMask: Theme.touch ? TouchArea.around(width, height) : null
     padding: 0
     hoverEnabled: true
+    Accessible.name: text || parent?.settingLabel || ""
+    Accessible.description: parent?.settingHint || ""
+    background: Rectangle {
+        anchors.fill: parent
+        anchors.margins: -4
+        visible: control.visualFocus
+        color: "transparent"
+        border.width: 2
+        border.color: Theme.accent
+        radius: Theme.retro ? 0 : 18
+    }
 
     indicator: Rectangle {
         width: 44

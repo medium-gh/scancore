@@ -6,6 +6,7 @@
 #endif
 #include "app/Profiler.h"
 #include "app/Customize.h"
+#include "app/Downloads.h"
 #include "app/Extensions.h"
 #include "app/Images.h"
 #include "app/Platform.h"
@@ -14,6 +15,7 @@
 #include "app/CrashLog.h"
 #include "app/HomeWidget.h"
 #include "app/Library.h"
+#include "app/Notifications.h"
 #include "app/SingleInstance.h"
 #include "app/Sync.h"
 #include "app/Updater.h"
@@ -74,6 +76,7 @@
 #include <QFontDatabase>
 #include <QIcon>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QOpenGLContext>
 #include <QPointer>
 #include <QSurfaceFormat>
@@ -109,12 +112,12 @@ using namespace sc;
 namespace {
 
 void loadFonts() {
-    for (const auto *font : {":/fonts/DMSans.ttf", ":/fonts/DMSans-Italic.ttf", ":/fonts/SpaceGrotesk.ttf",
-                             ":/fonts/Literata.ttf", ":/fonts/Literata-Italic.ttf",
-                             // Retro mode (Settings → Interface → Look).
-                             ":/fonts/Selawik.ttf", ":/fonts/Selawik-Light.ttf", ":/fonts/Selawik-Semilight.ttf",
-                             ":/fonts/Selawik-Semibold.ttf", ":/fonts/Selawik-Bold.ttf"})
+    for (const auto *font : {":/fonts/DMSans.ttf", ":/fonts/DMSans-Italic.ttf", ":/fonts/SpaceGrotesk.ttf"})
         QFontDatabase::addApplicationFont(QString::fromLatin1(font));
+#ifndef Q_OS_ANDROID
+    App::bundledFont(QStringLiteral("Literata"));
+    App::bundledFont(QStringLiteral("Selawik"));
+#endif
     QFont font(QStringLiteral("DM Sans"));
     font.setPixelSize(14);
     font.setHintingPreference(QFont::PreferNoHinting);
@@ -428,11 +431,64 @@ void watchExtensions() {
 }
 
 #ifdef Q_OS_ANDROID
+// Downloads what is queued, then ends the process; with no window. Nothing
+// left, or nothing may be downloaded now, for a few seconds.
+void downloadQueue(QObject *app) {
+    auto *downloads = Downloads::instance();
+    auto *idle = new QTimer(app);
+    idle->setInterval(6000);
+    idle->setSingleShot(true);
+    const auto look = [downloads, idle] {
+        if (downloads->pending() > 0 && !downloads->paused() && !downloads->waiting())
+            idle->stop();
+        else if (!idle->isActive())
+            idle->start();
+    };
+    QObject::connect(downloads, &Downloads::changed, idle, look);
+    QObject::connect(downloads, &Downloads::policyChanged, idle, look);
+    QObject::connect(idle, &QTimer::timeout, app, [] { QCoreApplication::quit(); });
+    look();
+}
+
+// Android's downloads after SCANCORE was swiped away (DownloadRunner.java).
+int runDownloads(int &argc, char **argv) {
+    // A binder, so the transfer sees this process end (it waits for that).
+    QAndroidService app(argc, argv, [](const QAndroidIntent &) { return new QAndroidBinder; });
+    QCoreApplication::setOrganizationName(QStringLiteral("Medium Dev"));
+    QCoreApplication::setOrganizationDomain(QStringLiteral("mediumdev.com"));
+    QCoreApplication::setApplicationName(QStringLiteral("SCANCORE"));
+    QCoreApplication::setApplicationVersion(QStringLiteral(SCANCORE_VERSION));
+    App::setWindowless(true);
+    try {
+        openStorage();
+        Extensions::instance()->startHost();
+    } catch (const Error &e) {
+        qCritical().noquote() << "Downloads:" << e.message();
+        return 1;
+    }
+    // A library check that went on with the queue: one is enough.
+    if (Database::pref(QStringLiteral("downloads.inCheck")).toBool()) {
+        platform::takeOverDownloads(true);
+        Database::setPref(QStringLiteral("downloads.inCheck"), QVariant());
+    }
+    // Tapped on a notification: before anything else, and while this runs.
+    Notifications::carryOut();
+    auto *tapped = new QTimer(&app);
+    QObject::connect(tapped, &QTimer::timeout, &app, &Notifications::carryOut);
+    tapped->start(3000);
+    downloadQueue(&app);
+    const int code = app.exec();
+    CancelScope::cancelAll();
+    Extensions::instance()->stopHost();
+    CookieJar::shared().save();
+    return code;
+}
+
 // Android's library check while SCANCORE is closed (LibraryCheckJob.java
 // starts LibraryCheckService, which runs main with --library-check in a
 // process of its own): storage, extensions and the check, no interface. New
-// chapters are noted and notified as when SCANCORE checks; downloads they
-// start wait for SCANCORE to run.
+// chapters are noted and notified as when SCANCORE checks; the downloads they
+// start get what is left of the job's time, the rest waits for SCANCORE.
 int checkLibrary(int &argc, char **argv) {
     // A binder, so the job sees this process end (it waits for that).
     QAndroidService app(argc, argv, [](const QAndroidIntent &) { return new QAndroidBinder; });
@@ -454,20 +510,27 @@ int checkLibrary(int &argc, char **argv) {
         CancelScope::cancelAll();
         QCoreApplication::quit();
     });
+    Notifications::carryOut();
     auto *task = Library::instance()->checkUpdates(true);
-    QObject::connect(task, &Task::changed, &app, [task] {
+    QObject::connect(task, &Task::changed, &app, [task, &app] {
         if (task->loading())
             return;
         qInfo().noquote() << "Library check:" << (task->ok() ? QJsonDocument::fromVariant(task->result()).toJson(QJsonDocument::Compact)
                                                              : task->error().toUtf8());
         // Notifications are kept from the pool, then shown from here.
-        QTimer::singleShot(0, [] {
-            Task::waitAll(5000);
+        QTimer::singleShot(0, &app, [&app] {
+            Task::waitAll(20000);
             QCoreApplication::processEvents();
-            QCoreApplication::quit();
+            if (Database::scalar(QStringLiteral("SELECT 1 FROM downloads WHERE status = 'queued' LIMIT 1")).isNull()) {
+                QCoreApplication::quit();
+                return;
+            }
+            Database::setPref(QStringLiteral("downloads.inCheck"), true);
+            downloadQueue(&app);
         });
     });
     const int code = app.exec();
+    CancelScope::cancelAll();
     Extensions::instance()->stopHost();
     CookieJar::shared().save();
     return code;
@@ -538,10 +601,21 @@ int main(int argc, char *argv[]) {
     } endProcess;
 #endif
     g_startClock.start();
+#if defined(Q_OS_ANDROID) && defined(SCANCORE_TEST_HOOKS)
+    // The test copy only: files/env.json sets environment variables, to try
+    // memory settings without a new build.
+    if (QFile env(QStringLiteral("/data/data/com.mediumdev.scancore.test/files/env.json")); env.open(QIODevice::ReadOnly)) {
+        const auto values = QJsonDocument::fromJson(env.readAll()).object();
+        for (auto it = values.begin(); it != values.end(); ++it)
+            qputenv(it.key().toUtf8().constData(), it->toString().toUtf8());
+    }
+#endif
 #if defined(Q_OS_ANDROID)
     for (int i = 1; i < argc; ++i)
         if (qstrcmp(argv[i], "--library-check") == 0)
             return g_exitCode = checkLibrary(argc, argv);
+        else if (qstrcmp(argv[i], "--downloads") == 0)
+            return g_exitCode = runDownloads(argc, argv);
 #endif
     // Where Qt hashes through OpenSSL 3 (Arch's own Qt, for one), every hash
     // loads OpenSSL's default provider and unloads it when done; the last
@@ -554,6 +628,11 @@ int main(int argc, char *argv[]) {
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     keepAppImageQtOwn();
 #endif
+    // Without a graphics card (Qt's software renderer) the page is drawn on
+    // the interface thread: on one of its own, Qt crashes when a shape (a
+    // spinner that is done) goes while it is being drawn.
+    if (qgetenv("QT_QUICK_BACKEND") == "software" && !qEnvironmentVariableIsSet("QSG_RENDER_LOOP"))
+        qputenv("QSG_RENDER_LOOP", "basic");
 #ifdef SCANCORE_HAVE_WEBENGINE
 #ifdef Q_OS_LINUX
     // Chromium's GPU compositor shares textures with Qt Quick through GBM;
@@ -699,19 +778,13 @@ int main(int argc, char *argv[]) {
     Sync::instance();
     HomeWidget::instance()->start();
     auto *appState = App::instance();
+    platform::setNoticeTapped(&Notifications::carryOut);
+    QTimer::singleShot(0, appState, &Notifications::carryOut);
     Customize::applyLanguage();
     QQmlApplicationEngine engine;
     engine.addImageProvider(QStringLiteral("remote"), new RemoteImageProvider);
     engine.addImageProvider(QStringLiteral("icon"), new IconProvider);
     engine.addImageProvider(QStringLiteral("colorwheel"), new ColorWheelProvider);
-    // Settings saved by Settings pages that App does not list among its
-    // defaults (text and cover size, animation speed, start page and others)
-    // are restored as they were stored.
-    for (const auto &row : Database::query(QStringLiteral("SELECT key FROM prefs WHERE key LIKE 'setting.%'"))) {
-        const auto key = row.toMap().value(QStringLiteral("key")).toString().mid(8);
-        if (!key.isEmpty() && !appState->settings().contains(key))
-            appState->setSetting(key, Database::pref(QStringLiteral("setting.") + key));
-    }
     // 2.12.0 called the Retro look "Metro": its settings, the mode and its
     // accents move to their new names once.
     for (const auto &key : appState->settings().keys()) {
@@ -746,6 +819,11 @@ int main(int argc, char *argv[]) {
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); },
                      Qt::QueuedConnection);
     startStep("before the interface");
+#ifdef SCANCORE_TEST_HOOKS
+    if (qEnvironmentVariableIsSet("LAB_BLANK"))
+        engine.loadData("import QtQuick\nimport QtQuick.Window\nWindow { visible: true; color: '#0c0c0d' }");
+    else
+#endif
     engine.loadFromModule("Scancore", "Main");
     if (engine.rootObjects().isEmpty())
         return 1;
@@ -772,6 +850,13 @@ int main(int argc, char *argv[]) {
             window->setVisible(true);
         }
 #endif
+        // Development hook: SCANCORE_START {"losesGraphics": true} drops every
+        // picture on the graphics chip when the window hides, as a phone short
+        // of memory can.
+        if (appState->startAction().value(QStringLiteral("losesGraphics")).toBool()) {
+            window->setPersistentSceneGraph(false);
+            window->setPersistentGraphics(false);
+        }
         Profiler::instance()->attach(window);
         QObject::connect(appState, &App::activateRequested, window, [window] {
             if (window->visibility() == QWindow::Hidden || window->visibility() == QWindow::Minimized)
@@ -815,11 +900,24 @@ int main(int argc, char *argv[]) {
     app.installEventFilter(surfaces);
     QObject::connect(&app, &QGuiApplication::applicationStateChanged, surfaces,
                      [surfaces, started = QGuiApplication::applicationState() == Qt::ApplicationActive](Qt::ApplicationState state) mutable {
+        // A link opened while SCANCORE is in front pauses and resumes it at
+        // once, and the resume can be told from within the pause: heard in
+        // the wrong order, the windows were hidden with nothing left to show
+        // them again (a frozen page).
+        if (state != QGuiApplication::applicationState())
+            return;
         ++surfaces->generation;
         qDebug() << "Android application" << state << "generation" << surfaces->generation;
         static QList<std::pair<QPointer<QQuickWindow>, QWindow::Visibility>> away;
         if (state == Qt::ApplicationActive)
             started = true;
+        // An episode's small window is SCANCORE's own, shown while Android
+        // counts it as paused; off the screen altogether it is closed.
+        auto *self = App::instance();
+        if (state == Qt::ApplicationInactive && self->pipReady())
+            return;
+        if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden)
+            self->pipOver();
         if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden || (state == Qt::ApplicationInactive && started)) {
             const auto windows = QGuiApplication::topLevelWindows();
             for (QWindow *window : windows) {
@@ -873,6 +971,7 @@ int main(int argc, char *argv[]) {
         CancelScope::cancelAll();
         Extensions::instance()->stopHost();
         workLeft = !Task::finishAll(3000);
+        closeConnections();
         CookieJar::shared().save();
     });
     const int code = app.exec();

@@ -45,6 +45,14 @@ class MpvPlayer : public QQuickFramebufferObject {
     // name, else the same language, whatever order the source lists them in.
     // Empty: the system's language, else English, else the first.
     Q_PROPERTY(QString subtitleChoice READ subtitleChoice WRITE setSubtitleChoice NOTIFY subtitleChoiceChanged)
+    // The viewer's own subtitle file (subtitleFile()), shown before the
+    // source's; "" for none.
+    Q_PROPERTY(QString ownSubtitle READ ownSubtitle WRITE setOwnSubtitle NOTIFY ownSubtitleChanged)
+    // A second language shown with the first, at the top of the picture, by
+    // name or code like subtitleChoice; "" for none. Kept for the next file.
+    Q_PROPERTY(QString secondSubtitle READ secondSubtitle WRITE setSecondSubtitle NOTIFY secondSubtitleChanged)
+    // How far down the second line starts, in % of the height.
+    Q_PROPERTY(int secondPosition READ secondPosition WRITE setSecondPosition NOTIFY secondPositionChanged)
 
     Q_PROPERTY(double position READ position NOTIFY positionChanged)
     Q_PROPERTY(double duration READ duration NOTIFY durationChanged)
@@ -63,12 +71,16 @@ class MpvPlayer : public QQuickFramebufferObject {
     Q_PROPERTY(int subtitlePosition READ subtitlePosition WRITE setSubtitlePosition NOTIFY subtitlePositionChanged)
     // How subtitles and the picture look (Settings → Anime): {subtitleScale,
     // subtitleOutline, subtitleColor, subtitleBox, sharpen: off|fast|hq,
-    // fit: fit|crop|stretch|original}.
+    // fit: fit|crop|stretch|original, evenVolume: quiet parts louder}.
     // Subtitles with their own styling (ASS) keep it, apart from the size.
     Q_PROPERTY(QVariantMap look READ look WRITE setLook NOTIFY lookChanged)
-    // [{id, type: video|audio|sub, title, lang, selected, external,
-    // height (video), bitrate (an HLS variant's)}]
+    // [{id, type: video|audio|sub, title, lang, selected, second (the second
+    // subtitles), external, height (video), bitrate (an HLS variant's)}]
     Q_PROPERTY(QVariantList tracks READ tracks NOTIFY tracksChanged)
+    // The file's own chapters: [{title, start}], start in seconds.
+    Q_PROPERTY(QVariantList chapters READ chapters NOTIFY chaptersChanged)
+    // The picture's width over its height; 0 before there is one.
+    Q_PROPERTY(double pictureAspect READ aspect NOTIFY aspectChanged)
     // The hardware decoder in use ("vaapi", "d3d11va", …), empty when the
     // video is decoded in software.
     Q_PROPERTY(QString hwdec READ hwdec NOTIFY hwdecChanged)
@@ -108,6 +120,14 @@ public:
     void setAudioLanguages(const QString &languages);
     QString subtitleChoice() const { return m_subtitleChoice; }
     void setSubtitleChoice(const QString &choice);
+    QString ownSubtitle() const { return m_ownSubtitle; }
+    void setOwnSubtitle(const QString &file);
+    QString secondSubtitle() const { return m_secondSubtitle; }
+    void setSecondSubtitle(const QString &choice);
+    int secondPosition() const { return m_secondPosition; }
+    void setSecondPosition(int position);
+    // A chosen subtitle file as a path mpv can read; "" when it cannot be.
+    Q_INVOKABLE QString subtitleFile(const QUrl &url) const;
 
     double position() const { return m_position; }
     double duration() const { return m_duration; }
@@ -135,6 +155,14 @@ public:
     Q_INVOKABLE void seek(double seconds);
     Q_INVOKABLE void seekBy(double seconds);
     Q_INVOKABLE void togglePause();
+    Q_INVOKABLE double aspect() const { return m_aspect; }
+    QVariantList chapters() const { return m_chapters; }
+    // The picture at `scale` times how it fits, moved by so many of its own
+    // widths and heights.
+    Q_INVOKABLE void setZoom(double scale, double panX, double panY);
+    Q_INVOKABLE void setAudioDelay(int milliseconds);
+    // One picture on or back; pauses.
+    Q_INVOKABLE void frameStep(bool forward);
     Q_INVOKABLE void adjustSubtitleDelay(int milliseconds);
     // mpv's sub-speed: cue times multiplied (a 25 against 23.976 fps file).
     Q_INVOKABLE void setSubtitleSpeed(double speed);
@@ -142,8 +170,8 @@ public:
     // here (SubtitleSync.h): {delayMs, speed, confidence}. Downloaded
     // subtitle files only.
     Q_INVOKABLE sc::Task *syncSubtitles();
-    // Picks a track of a type ("audio", "sub", "video"); id 0 turns
-    // subtitles off.
+    // Picks a track of a type ("audio", "sub", "second", "video"); id 0
+    // turns subtitles off.
     Q_INVOKABLE void setTrack(const QString &type, int id);
     Q_INVOKABLE void stop();
 
@@ -161,6 +189,9 @@ signals:
     void preferredHeightChanged();
     void audioLanguagesChanged();
     void subtitleChoiceChanged();
+    void ownSubtitleChanged();
+    void secondSubtitleChanged();
+    void secondPositionChanged();
     void positionChanged();
     void durationChanged();
     void bufferedChanged();
@@ -174,6 +205,8 @@ signals:
     void subtitlePositionChanged();
     void lookChanged();
     void tracksChanged();
+    void chaptersChanged();
+    void aspectChanged();
     void hwdecChanged();
     void errorChanged();
     // The video ran to its end.
@@ -199,6 +232,8 @@ private:
     void pickVariant();
     // The file's own subtitle tracks for subtitleChoice, once they are known.
     void pickSubtitle();
+    void pickSecondSubtitle();
+    void addOwnSubtitle();
     // Which of a video's subtitle files fits subtitleChoice (-1: off).
     int subtitleIndex() const;
 
@@ -215,6 +250,10 @@ private:
     bool m_variantPending = false;
     QString m_subtitleChoice;
     bool m_subtitlePending = false;
+    QString m_ownSubtitle;
+    QString m_secondSubtitle;
+    bool m_secondPending = false;
+    int m_secondPosition = 0;
     double m_position = 0;
     double m_reportedPosition = -1;
     double m_duration = 0;
@@ -239,6 +278,15 @@ private:
     int m_subtitlePosition = 100;
     QVariantMap m_look;
     QVariantList m_tracks;
+    QVariantList m_chapters;
+    double m_aspect = 0;
+    bool m_evenVolume = false;
+    // A TV changing its rate for this video (tvMatchRefresh): held still
+    // until its picture is back.
+    void matchScreen(double framesPerSecond);
+    bool m_heldForScreen = false;
+    bool m_passthrough = false;
+    bool m_matchedScreen = false;
     QString m_hwdec;
     QString m_error;
     bool m_loadQueued = false;

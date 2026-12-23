@@ -9,6 +9,7 @@
 #include "core/SubtitleSync.h"
 #include "core/Task.h"
 #include "extensions/Host.h"
+#include "sources/local/Local.h"
 
 #include <QColor>
 #include <QDateTime>
@@ -25,9 +26,11 @@
 #include <QStandardPaths>
 #include <QMutex>
 #include <QOpenGLContext>
+#include <QOpenGLExtraFunctions>
 #include <QOpenGLFramebufferObject>
 #include <QQuickOpenGLUtils>
 #include <QSet>
+#include <QTimer>
 #include <QUrl>
 #include <QtGui/qguiapplication_platform.h>
 
@@ -36,6 +39,7 @@
 #include <clocale>
 #include <cmath>
 #include <tuple>
+#include <utility>
 
 #ifdef SCANCORE_HAVE_MPV
 #include <mpv/client.h>
@@ -49,6 +53,7 @@
 #include <QStandardPaths>
 #include <QtCore/qcoreapplication_platform.h>
 extern "C" {
+#include <GLES3/gl3.h>
 #include <libavcodec/jni.h>
 }
 #endif
@@ -112,6 +117,9 @@ enum Property : quint64 {
     TrackList,
     CacheDuration,
     Hwdec,
+    ChapterList,
+    Aspect,
+    FrameRate,
 };
 
 QVariant toVariant(const mpv_node &node) {
@@ -162,6 +170,8 @@ void setString(mpv_handle *mpv, const char *name, const QString &value) {
     const char *data = utf8.constData();
     mpv_set_property_async(mpv, 0, name, MPV_FORMAT_STRING, &data);
 }
+
+void setNumber(mpv_handle *mpv, const char *name, double value) { mpv_set_property_async(mpv, 0, name, MPV_FORMAT_DOUBLE, &value); }
 
 void setStrings(mpv_handle *mpv, const char *name, const QStringList &values) {
     QList<QByteArray> utf8;
@@ -219,6 +229,60 @@ QString androidSetup() {
         return path;
     }();
     return dir;
+}
+
+// Paused, and at the end, mpv shows its own copy of the picture, kept in a
+// deeper format than the app draws in, by having OpenGL convert it. Some
+// drivers refuse (Android's emulator is one) and the picture went black.
+// Tried once, on two small textures, with the context current.
+bool convertsPictures() {
+    static const bool converts = [] {
+        auto *context = QOpenGLContext::currentContext();
+        if (!context || context->format().majorVersion() < 3)
+            return true;
+        auto *gl = context->extraFunctions();
+        GLint read = 0, draw = 0, texture = 0;
+        gl->glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &read);
+        gl->glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+        gl->glGetIntegerv(GL_TEXTURE_BINDING_2D, &texture);
+        // (A lost context answers with an error for ever.)
+        const auto clear = [gl] { for (int i = 0; i < 16 && gl->glGetError() != GL_NO_ERROR; ++i) {} };
+        clear();
+        bool works = true;
+        struct Kind { GLenum internal, type; };
+        for (const auto deep : {Kind{GL_RGBA16F, GL_FLOAT}, Kind{GL_RGBA16F, GL_HALF_FLOAT},
+                                Kind{GL_RGB10_A2, GL_UNSIGNED_INT_2_10_10_10_REV}}) {
+            const Kind kinds[]{deep, {GL_RGBA8, GL_UNSIGNED_BYTE}};
+            const GLenum targets[]{GL_READ_FRAMEBUFFER, GL_DRAW_FRAMEBUFFER};
+            GLuint textures[2], buffers[2];
+            gl->glGenTextures(2, textures);
+            gl->glGenFramebuffers(2, buffers);
+            bool complete = true;
+            for (int i = 0; i < 2; ++i) {
+                gl->glBindTexture(GL_TEXTURE_2D, textures[i]);
+                gl->glTexImage2D(GL_TEXTURE_2D, 0, GLint(kinds[i].internal), 4, 4, 0, GL_RGBA, kinds[i].type, nullptr);
+                gl->glBindFramebuffer(targets[i], buffers[i]);
+                gl->glFramebufferTexture2D(targets[i], GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, textures[i], 0);
+                complete = complete && gl->glCheckFramebufferStatus(targets[i]) == GL_FRAMEBUFFER_COMPLETE;
+            }
+            // (A format the device cannot draw to is one mpv passes over.)
+            if (complete) {
+                clear();
+                gl->glBlitFramebuffer(0, 0, 4, 4, 0, 0, 4, 4, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+                works = works && gl->glGetError() == GL_NO_ERROR;
+            }
+            gl->glBindFramebuffer(GL_READ_FRAMEBUFFER, GLuint(read));
+            gl->glBindFramebuffer(GL_DRAW_FRAMEBUFFER, GLuint(draw));
+            gl->glDeleteFramebuffers(2, buffers);
+            gl->glDeleteTextures(2, textures);
+        }
+        gl->glBindTexture(GL_TEXTURE_2D, GLuint(texture));
+        clear();
+        if (!works)
+            qInfo("This OpenGL driver does not convert pictures: mpv keeps its own in 8 bits");
+        return works;
+    }();
+    return converts;
 }
 #endif
 
@@ -288,6 +352,10 @@ private:
     }
 
     void init() {
+#ifdef Q_OS_ANDROID
+        if (!convertsPictures())
+            setString(m_core->mpv, "fbo-format", QStringLiteral("rgba8"));
+#endif
         mpv_opengl_init_params gl{procAddress, nullptr};
         QList<mpv_render_param> params{{MPV_RENDER_PARAM_API_TYPE, const_cast<char *>(MPV_RENDER_API_TYPE_OPENGL)},
                                        {MPV_RENDER_PARAM_OPENGL_INIT_PARAMS, &gl}};
@@ -429,6 +497,8 @@ MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_co
     option("config", "no");
 #endif
     option("load-scripts", "no");
+    // Subtitles beside a file come with the video's own list (LocalVideos).
+    option("sub-auto", "no");
     option("ytdl", "no");
     option("osc", "no");
     option("input-default-bindings", "no");
@@ -478,6 +548,10 @@ MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_co
     mpv_observe_property(mpv, TrackList, "track-list", MPV_FORMAT_NODE);
     mpv_observe_property(mpv, CacheDuration, "demuxer-cache-duration", MPV_FORMAT_DOUBLE);
     mpv_observe_property(mpv, Hwdec, "hwdec-current", MPV_FORMAT_STRING);
+    mpv_observe_property(mpv, ChapterList, "chapter-list", MPV_FORMAT_NODE);
+    mpv_observe_property(mpv, Aspect, "video-params/aspect", MPV_FORMAT_DOUBLE);
+    if (m_tv)
+        mpv_observe_property(mpv, FrameRate, "container-fps", MPV_FORMAT_DOUBLE);
     mpv_set_wakeup_callback(
         mpv, [](void *core) { static_cast<MpvCore *>(core)->post(&MpvPlayer::drainEvents); }, m_core.get());
 #endif
@@ -485,6 +559,10 @@ MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_co
 
 MpvPlayer::~MpvPlayer() {
     markTvStartup(false);
+#ifdef Q_OS_ANDROID
+    if (m_matchedScreen)
+        platform::matchVideo(0);
+#endif
     if (m_holdsHost)
         ext::holdHost(false);
     {
@@ -579,6 +657,28 @@ void MpvPlayer::rendererReady() {
         load();
 }
 
+// A file in a folder chosen on Android has an address only its provider
+// knows; mpv reads it through a descriptor, which it closes when done.
+static bool isDocument(const QString &address) {
+#ifdef Q_OS_ANDROID
+    return address.startsWith(QLatin1String("content://"));
+#else
+    Q_UNUSED(address)
+    return false;
+#endif
+}
+static QString opened(const QString &address) {
+#ifdef Q_OS_ANDROID
+    if (isDocument(address)) {
+        const int fd = QJniObject::callStaticMethod<jint>("com/mediumdev/scancore/Folders", "open", "(Landroid/content/Context;Ljava/lang/String;)I",
+                                                          QNativeInterface::QAndroidApplication::context().object(),
+                                                          QJniObject::fromString(address).object<jstring>());
+        return fd < 0 ? QString() : QStringLiteral("fdclose://%1").arg(fd);
+    }
+#endif
+    return address;
+}
+
 void MpvPlayer::load() {
     m_loadQueued = false;
     // mpv opens its video output with the file, which needs the render
@@ -601,6 +701,7 @@ void MpvPlayer::load() {
     m_tracks.clear();
     m_variantPending = true;
     m_subtitlePending = true;
+    m_secondPending = true;
     emit positionChanged();
     emit durationChanged();
     emit bufferedChanged();
@@ -624,7 +725,7 @@ void MpvPlayer::load() {
         command(mpv, {QStringLiteral("stop")});
         return;
     }
-    if (url.scheme() != QLatin1String("https") && url.scheme() != QLatin1String("http") && !url.isLocalFile()) {
+    if (url.scheme() != QLatin1String("https") && url.scheme() != QLatin1String("http") && !url.isLocalFile() && !isDocument(m_source)) {
         setError(QStringLiteral("This video's address cannot be played."));
         return;
     }
@@ -651,12 +752,12 @@ void MpvPlayer::load() {
     // no demuxer named "auto", and asking for it fails every file.
     static const QList<QPair<const char *, const char *>> defaults{
         {"demuxer", ""}, {"demuxer-lavf-format", ""}, {"demuxer-lavf-o", ""}, {"stream-lavf-o", ""}, {"aid", "auto"}, {"sid", "auto"},
-        {"vid", "auto"}, {"sub-delay", "0"}, {"audio-delay", "0"}, {"sub-speed", "1"}};
+        {"vid", "auto"}, {"secondary-sid", "no"}, {"sub-delay", "0"}, {"audio-delay", "0"}, {"sub-speed", "1"}};
     for (const auto &[name, value] : defaults)
         if (!m_options.contains(QLatin1String(name)))
             setString(mpv, name, QString::fromLatin1(value));
     // Subtitles turned off stay off, the file's own tracks too.
-    if (m_subtitleChoice == QLatin1String("off") && !m_options.contains(QLatin1String("sid")))
+    if (m_subtitleChoice == QLatin1String("off") && m_ownSubtitle.isEmpty() && !m_options.contains(QLatin1String("sid")))
         setString(mpv, "sid", QStringLiteral("no"));
     for (auto it = m_options.begin(); it != m_options.end(); ++it) {
         if (allowedOptions().contains(it.key()))
@@ -688,7 +789,11 @@ void MpvPlayer::load() {
             headers.append({it.key().toUtf8(), it.value().toString().toUtf8()});
         addresses = video::StreamRelay::playbackUrls(addresses, headers);
     }
-    const auto target = addresses.takeFirst();
+    const auto target = opened(addresses.takeFirst());
+    if (target.isEmpty()) {
+        setError(QStringLiteral("The video could not be opened."));
+        return;
+    }
     m_audioTargets = addresses;
     if (command(mpv, {QStringLiteral("loadfile"), target, QStringLiteral("replace")}, m_loadRequest) < 0)
         setError(QStringLiteral("The video could not be opened."));
@@ -701,13 +806,14 @@ void MpvPlayer::fileLoaded() {
         return;
 
     auto *mpv = m_core->mpv;
-    const int shown = m_options.contains(QLatin1String("sid")) ? 0 : subtitleIndex();
+    const int shown = !m_ownSubtitle.isEmpty() ? -1 : m_options.contains(QLatin1String("sid")) ? 0 : subtitleIndex();
     for (int i = 0; i < m_subtitles.size(); ++i) {
         const auto t = m_subtitles[i].toMap();
         const auto lang = t.value("lang").toString();
-        command(mpv, {QStringLiteral("sub-add"), t.value("url").toString(), i == shown ? QStringLiteral("select") : QStringLiteral("auto"),
+        command(mpv, {QStringLiteral("sub-add"), opened(t.value("url").toString()), i == shown ? QStringLiteral("select") : QStringLiteral("auto"),
                       lang, lang});
     }
+    addOwnSubtitle();
     for (qsizetype i = 0; i < std::min(m_audio.size(), m_audioTargets.size()); ++i) {
         const auto t = m_audio[i].toMap();
         const auto lang = t.value("lang").toString();
@@ -838,6 +944,8 @@ void MpvPlayer::drainEvents() {
                 emit durationChanged();
                 break;
             case Pause:
+                if (m_heldForScreen && flag())
+                    break;
                 m_paused = flag();
                 emit pausedChanged();
                 break;
@@ -875,7 +983,8 @@ void MpvPlayer::drainEvents() {
                                                   {"type", m.value("type")},
                                                   {"title", m.value("title")},
                                                   {"lang", m.value("lang")},
-                                                  {"selected", m.value("selected")},
+                                                  {"selected", m.value("selected").toBool() && m.value("main-selection").toInt() != 1},
+                                                  {"second", m.value("selected").toBool() && m.value("main-selection").toInt() == 1},
                                                   {"external", m.value("external")},
                                                   {"file", m.value("external-filename")},
                                                   {"height", m.value("demux-h")},
@@ -885,8 +994,35 @@ void MpvPlayer::drainEvents() {
                 emit tracksChanged();
                 pickVariant();
                 pickSubtitle();
+                pickSecondSubtitle();
                 break;
             }
+            case ChapterList: {
+                QVariantList chapters;
+                if (has && p->format == MPV_FORMAT_NODE)
+                    for (const auto &c : toVariant(*static_cast<mpv_node *>(p->data)).toList()) {
+                        const auto m = c.toMap();
+                        const auto title = m.value("title").toString().trimmed();
+                        chapters.append(QVariantMap{{"title", title.isEmpty() ? tr("Chapter %1").arg(chapters.size() + 1) : title},
+                                                    {"start", m.value("time").toDouble()}});
+                    }
+                if (chapters != m_chapters) {
+                    m_chapters = chapters;
+                    emit chaptersChanged();
+                }
+                break;
+            }
+            case Aspect:
+                // (Gone between two videos: the last one's until the next.)
+                if (has && number() > 0 && !qFuzzyCompare(number(), m_aspect)) {
+                    m_aspect = number();
+                    emit aspectChanged();
+                }
+                break;
+            case FrameRate:
+                if (has)
+                    matchScreen(number());
+                break;
             case CacheDuration:
                 m_buffered = number();
                 emit bufferedChanged();
@@ -980,8 +1116,28 @@ void MpvPlayer::drainEvents() {
 #endif
 }
 
+void MpvPlayer::matchScreen(double framesPerSecond) {
+#if defined(SCANCORE_HAVE_MPV) && defined(Q_OS_ANDROID)
+    if (!m_look.value(QStringLiteral("matchScreen")).toBool())
+        return;
+    m_matchedScreen = true;
+    if (!platform::matchVideo(framesPerSecond) || m_paused || m_heldForScreen)
+        return;
+    m_heldForScreen = true;
+    int hold = 1;
+    mpv_set_property_async(m_core->mpv, 0, "pause", MPV_FORMAT_FLAG, &hold);
+    QTimer::singleShot(2000, this, [this] {
+        if (std::exchange(m_heldForScreen, false))
+            setPaused(false);
+    });
+#else
+    Q_UNUSED(framesPerSecond)
+#endif
+}
+
 void MpvPlayer::setPaused(bool paused) {
 #ifdef SCANCORE_HAVE_MPV
+    m_heldForScreen = false;
     if (m_core->mpv) {
         int flag = paused;
         mpv_set_property_async(m_core->mpv, 0, "pause", MPV_FORMAT_FLAG, &flag);
@@ -1274,6 +1430,18 @@ void MpvPlayer::setLook(const QVariantMap &look) {
     setString(mpv, "keepaspect", fit == QLatin1String("stretch") ? QStringLiteral("no") : QStringLiteral("yes"));
     setString(mpv, "panscan", fit == QLatin1String("crop") ? QStringLiteral("1.0") : QStringLiteral("0.0"));
     setString(mpv, "video-unscaled", fit == QLatin1String("original") ? QStringLiteral("yes") : QStringLiteral("no"));
+    // Only when it changes: the sound stops for a moment as filters go in.
+    const bool even = look.value(QStringLiteral("evenVolume")).toBool();
+    if (even != m_evenVolume) {
+        m_evenVolume = even;
+        setString(mpv, "af", even ? QStringLiteral("lavfi=[dynaudnorm=f=250:g=15:p=0.9:m=6]") : QString());
+    }
+    // The sound as the file has it, for a receiver to decode.
+    const bool asIs = look.value(QStringLiteral("passthrough")).toBool();
+    if (asIs != m_passthrough) {
+        m_passthrough = asIs;
+        setString(mpv, "audio-spdif", asIs ? QStringLiteral("ac3,eac3,dts,dts-hd,truehd") : QString());
+    }
     applySharpen();
 #endif
 }
@@ -1312,11 +1480,47 @@ void MpvPlayer::seekBy(double seconds) {
 
 void MpvPlayer::togglePause() { setPaused(!m_paused); }
 
-void MpvPlayer::setTrack(const QString &type, int id) {
+void MpvPlayer::setZoom(double scale, double panX, double panY) {
 #ifdef SCANCORE_HAVE_MPV
-    const char *name = type == QLatin1String("audio") ? "aid" : type == QLatin1String("video") ? "vid" : "sid";
     if (!m_core->mpv)
         return;
+    setNumber(m_core->mpv, "video-zoom", std::log2(std::clamp(scale, 1.0, 8.0)));
+    setNumber(m_core->mpv, "video-pan-x", std::clamp(panX, -1.0, 1.0));
+    setNumber(m_core->mpv, "video-pan-y", std::clamp(panY, -1.0, 1.0));
+#else
+    Q_UNUSED(scale)
+    Q_UNUSED(panX)
+    Q_UNUSED(panY)
+#endif
+}
+
+void MpvPlayer::setAudioDelay(int milliseconds) {
+#ifdef SCANCORE_HAVE_MPV
+    if (m_core->mpv)
+        setNumber(m_core->mpv, "audio-delay",
+                  m_options.value(QStringLiteral("audio-delay")).toDouble() + std::clamp(milliseconds, -10000, 10000) / 1000.0);
+#else
+    Q_UNUSED(milliseconds)
+#endif
+}
+
+void MpvPlayer::frameStep(bool forward) {
+#ifdef SCANCORE_HAVE_MPV
+    if (m_core->mpv && m_loaded)
+        command(m_core->mpv, {forward ? QStringLiteral("frame-step") : QStringLiteral("frame-back-step")});
+#else
+    Q_UNUSED(forward)
+#endif
+}
+
+void MpvPlayer::setTrack(const QString &type, int id) {
+#ifdef SCANCORE_HAVE_MPV
+    const char *name = type == QLatin1String("audio") ? "aid" : type == QLatin1String("video") ? "vid"
+                       : type == QLatin1String("second") ? "secondary-sid" : "sid";
+    if (!m_core->mpv)
+        return;
+    if (type == QLatin1String("second"))
+        m_secondPending = false;
     if (type == QLatin1String("audio")) {
         m_audioOff = id <= 0;
         m_allowAudioFallback = false;
@@ -1459,7 +1663,7 @@ int MpvPlayer::subtitleIndex() const {
 void MpvPlayer::pickSubtitle() {
 #ifdef SCANCORE_HAVE_MPV
     // Subtitle files of the source's own are picked as they are added.
-    if (!m_subtitlePending || !m_subtitles.isEmpty() || m_options.contains(QLatin1String("sid")) || !m_core->mpv) {
+    if (!m_subtitlePending || !m_subtitles.isEmpty() || !m_ownSubtitle.isEmpty() || m_options.contains(QLatin1String("sid")) || !m_core->mpv) {
         m_subtitlePending = false;
         return;
     }
@@ -1489,6 +1693,100 @@ void MpvPlayer::pickSubtitle() {
         setString(m_core->mpv, "sid", QString::number(best));
         return;
     }
+#endif
+}
+
+// The second language, once the first is known: never the first's own.
+void MpvPlayer::pickSecondSubtitle() {
+#ifdef SCANCORE_HAVE_MPV
+    if (!m_secondPending || !m_core->mpv)
+        return;
+    if (m_secondSubtitle.isEmpty()) {
+        m_secondPending = false;
+        return;
+    }
+    const auto fits = [&](const QVariantMap &t) {
+        return std::max(subtitleFit(m_secondSubtitle, t.value("title").toString()), subtitleFit(m_secondSubtitle, t.value("lang").toString()));
+    };
+    int best = 0, bestFit = 0;
+    bool first = false;
+    for (const auto &value : std::as_const(m_tracks)) {
+        const auto t = value.toMap();
+        if (t.value("type") != QLatin1String("sub"))
+            continue;
+        const int fit = fits(t);
+        if (t.value("selected").toBool()) {
+            first = true;
+            if (fit >= 2)
+                return;
+        } else if (fit > bestFit) {
+            best = t.value("id").toInt();
+            bestFit = fit;
+        }
+    }
+    if (best > 0 && first)
+        setTrack(QStringLiteral("second"), best);
+#endif
+}
+
+void MpvPlayer::addOwnSubtitle() {
+#ifdef SCANCORE_HAVE_MPV
+    if (m_ownSubtitle.isEmpty() || !m_core->mpv)
+        return;
+    const auto name = QFileInfo(m_ownSubtitle).completeBaseName();
+    command(m_core->mpv, {QStringLiteral("sub-add"), m_ownSubtitle, QStringLiteral("select"), name});
+#endif
+}
+
+void MpvPlayer::setOwnSubtitle(const QString &file) {
+    if (file == m_ownSubtitle)
+        return;
+    m_ownSubtitle = file;
+    emit ownSubtitleChanged();
+    if (m_loaded)
+        addOwnSubtitle();
+}
+
+void MpvPlayer::setSecondSubtitle(const QString &choice) {
+    if (choice == m_secondSubtitle)
+        return;
+    m_secondSubtitle = choice;
+    emit secondSubtitleChanged();
+}
+
+void MpvPlayer::setSecondPosition(int position) {
+    position = std::clamp(position, 0, 100);
+    if (position == m_secondPosition)
+        return;
+    m_secondPosition = position;
+    emit secondPositionChanged();
+#ifdef SCANCORE_HAVE_MPV
+    if (m_core->mpv) {
+        qint64 value = position;
+        mpv_set_property_async(m_core->mpv, 0, "secondary-sub-pos", MPV_FORMAT_INT64, &value);
+    }
+#endif
+}
+
+QString MpvPlayer::subtitleFile(const QUrl &url) const {
+    if (url.isLocalFile())
+        return url.toLocalFile();
+#ifdef Q_OS_ANDROID
+    // An address only its provider knows: a copy with the file's own name,
+    // as the kind of subtitles and the list go by it.
+    QFile given(url.toString(QUrl::FullyEncoded));
+    if (!given.open(QIODevice::ReadOnly) || given.size() > 20 * 1024 * 1024)
+        return {};
+    const auto dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/subtitles");
+    QDir().mkpath(dir);
+    auto name = local::nameOf(given.fileName());
+    name.remove(QRegularExpression(QStringLiteral(R"([/\\:*?"<>|])")));
+    QFile copy(dir + QLatin1Char('/') + (name.isEmpty() ? QStringLiteral("subtitles.srt") : name));
+    if (!copy.open(QIODevice::WriteOnly) || copy.write(given.readAll()) <= 0)
+        return {};
+    return copy.fileName();
+#else
+    return {};
 #endif
 }
 

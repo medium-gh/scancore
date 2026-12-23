@@ -116,7 +116,9 @@ public final class WebPlayer {
     // for half a minute in case the web view still turns up.
     private static void attempt(final Activity activity, final int tries) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
-        if (prepareIn(activity, activity.getWindow().getDecorView()) > 0) {
+        int prepared = prepareIn(activity, activity.getWindow().getDecorView());
+        for (WebView web : WebPane.views(activity)) prepared += prepareIn(activity, web);
+        if (prepared > 0) {
             if (tries <= 50) nativePrepared();
             return;
         }
@@ -284,7 +286,8 @@ public final class WebPlayer {
             };
             cover.setBackgroundColor(Color.BLACK);
             cover.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            decor().addView(cover, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            if (!WebPane.cover(web, cover))
+                decor().addView(cover, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             view.setFocusable(true);
             view.setFocusableInTouchMode(true);
             view.requestFocus();
@@ -298,7 +301,7 @@ public final class WebPlayer {
         public void onHideCustomView() {
             if (cover == null) return;
             web.removeOnAttachStateChangeListener(closed);
-            decor().removeView(cover);
+            if (!WebPane.uncover(cover)) decor().removeView(cover);
             cover.removeAllViews();
             cover = null;
             callback = null;

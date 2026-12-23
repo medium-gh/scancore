@@ -136,8 +136,14 @@ int main(int argc, char **argv) {
                 continue;
             ++listed;
             if (!step(QStringLiteral("book"), [&] {
-                    const auto book = plugins::Runtime::call(plugin, QStringLiteral("parseNovel"), {novels[0].toObject().value("path")}).toObject();
+                    const auto novelPath = novels[0].toObject().value("path");
+                    const auto book = plugins::Runtime::call(plugin, QStringLiteral("parseNovel"), {novelPath}).toObject();
                     chapters = book.value("chapters").toArray();
+                    if (chapters.isEmpty() && book.value("totalPages").toInt() > 0 &&
+                        plugins::Runtime::info(plugin).value("hasParsePage").toBool()) {
+                        chapters = plugins::Runtime::call(plugin, QStringLiteral("parsePage"), {novelPath, QStringLiteral("1")})
+                                       .toObject().value("chapters").toArray();
+                    }
                     if (chapters.isEmpty())
                         throw Error(QStringLiteral("no chapters"));
                     return QStringLiteral("%1 chapters").arg(chapters.size());

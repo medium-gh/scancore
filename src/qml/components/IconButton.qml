@@ -31,6 +31,7 @@ AbstractButton {
 
     implicitWidth: diameter
     implicitHeight: diameter
+    containmentMask: Theme.touch ? TouchArea.around(width, height) : null
     hoverEnabled: true
     focusPolicy: Qt.TabFocus
     opacity: enabled ? 1 : 0.35

@@ -245,9 +245,12 @@
         this.url = r.url;
         this.redirected = !!r.redirected;
         this.headers = new Headers(r.headers);
-        this._body = r.body;
         this._bytes = r.bytes;
+        this._encoding = r.encoding || "utf-8";
     }
+    Object.defineProperty(Response.prototype, "_body", {
+        get: function () { return __native.decode(this._bytes, this._encoding); }
+    });
     Response.prototype.text = function () { return Promise.resolve(this._body); };
     Response.prototype.json = function () {
         var body = this._body;

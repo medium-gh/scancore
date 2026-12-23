@@ -55,10 +55,10 @@ Column {
         SequentialAnimation {
             id: shakeAnimation
             loops: 1
-            NumberAnimation { target: nudge; property: "x"; to: -12; duration: 50 }
-            NumberAnimation { target: nudge; property: "x"; to: 12; duration: 70 }
-            NumberAnimation { target: nudge; property: "x"; to: -8; duration: 60 }
-            NumberAnimation { target: nudge; property: "x"; to: 0; duration: 50 }
+            NumberAnimation { target: nudge; property: "x"; to: -12; duration: Motion.ms(50) }
+            NumberAnimation { target: nudge; property: "x"; to: 12; duration: Motion.ms(70) }
+            NumberAnimation { target: nudge; property: "x"; to: -8; duration: Motion.ms(60) }
+            NumberAnimation { target: nudge; property: "x"; to: 0; duration: Motion.ms(50) }
         }
     }
 

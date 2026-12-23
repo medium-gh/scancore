@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Scancore
 
 // The last thing read or watched, large, on Home: its cover over a blurred
@@ -37,51 +36,14 @@ Item {
         radius: Theme.radiusXl
         color: Theme.surface
 
-        // Blurred cover across the card.
-        Image {
-            id: backdrop
+        // The cover, blurred, across the card.
+        Cover {
             anchors.fill: parent
-            source: card.entry.cover ? App.image(card.entry.cover, card.anime ? Anime.imageReferer(card.entry.source || "") : "") : ""
-            sourceSize.width: 240
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            visible: false
-        }
-        // The card's rounded shape, for the backdrop.
-        Rectangle {
-            id: shape
-            anchors.fill: parent
+            soft: true
             radius: panel.radius
-            visible: false
-            layer.enabled: true
-        }
-        // Blurred within the card's own bounds: by default the blur adds
-        // padding around the item, which spilled a glow outside the card and
-        // stretched the rounded mask over the larger area.
-        Item {
-            id: blurred
-            anchors.fill: parent
-            visible: false
-            layer.enabled: true
-            MultiEffect {
-                anchors.fill: parent
-                source: backdrop
-                autoPaddingEnabled: false
-                blurEnabled: true
-                blur: 1
-                blurMax: 48
-                saturation: 0.2
-            }
-        }
-        MultiEffect {
-            anchors.fill: parent
-            source: blurred
-            maskEnabled: true
-            maskSource: shape
-            maskThresholdMin: 0.5
-            maskSpreadAtMin: 1.0
-            opacity: backdrop.status === Image.Ready ? (Theme.dark ? 0.5 : 0.35) : 0
-            Behavior on opacity { NumberAnimation { duration: 700 } }
+            source: card.entry.cover || ""
+            referer: card.anime ? Anime.imageReferer(card.entry.source || "") : ""
+            opacity: Theme.dark ? 0.5 : 0.35
         }
         Rectangle {
             anchors.fill: parent
@@ -137,7 +99,7 @@ Item {
             Text {
                 width: parent.width
                 visible: text.length > 0
-                text: card.unitLine + (card.entry.progressAt ? "  ·  " + App.relativeTime(card.entry.progressAt) : "")
+                text: [card.unitLine, card.entry.progressAt ? App.relativeTime(card.entry.progressAt) : ""].filter(Boolean).join("  ·  ")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
                 font.pixelSize: Theme.textSm

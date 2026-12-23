@@ -6,6 +6,7 @@ import Scancore
 // stretch or shrink with the animation speed setting, so every animation in
 // the app respects both by using these.
 QtObject {
+    id: motion
     // E-ink screens redraw slowly and ghost: no motion there either.
     readonly property bool reduced: App.settings.reducedMotion === true || App.settings.eink === true
     // Settings → Interface → Animation speed: a duration multiplier.
@@ -19,6 +20,13 @@ QtObject {
     readonly property int slow: ms(380)
     readonly property int page: ms(420)
     readonly property int hero: ms(520)
+    // One page taking over from another: the old one is gone before the new
+    // one shows, so neither is ever seen through the other.
+    readonly property int leave: ms(80)
+    readonly property int arriveDelay: ms(60)
+    readonly property int arrive: ms(220)
+    // From one tab to the next, side by side.
+    readonly property int turn: ms(300)
 
     // Cubic bezier control points for Easing.BezierSpline.
     readonly property var standard: [0.2, 0, 0, 1, 1, 1]
@@ -54,5 +62,20 @@ QtObject {
 
     function stagger(index) {
         return ms(Math.min(index, 16) * 24)
+    }
+
+    // How a dialog, a sheet or a panel comes and goes: the same everywhere
+    // (some used to appear and vanish in one frame).
+    readonly property Transition popIn: Transition {
+        ParallelAnimation {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: motion.normal; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "scale"; from: 0.95; to: 1; duration: motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: motion.spring }
+        }
+    }
+    readonly property Transition popOut: Transition {
+        ParallelAnimation {
+            NumberAnimation { property: "opacity"; to: 0; duration: motion.fast }
+            NumberAnimation { property: "scale"; to: 0.97; duration: motion.fast }
+        }
     }
 }

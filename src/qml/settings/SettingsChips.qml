@@ -11,11 +11,12 @@ Item {
     property Flickable flick: null
     // How far below the flickable's top the sections land.
     property real landing: height + 8
-    property bool wrap: false
+    // How far in the first chip starts.
+    property real inset: 0
     property var groups: []
     property int current: 0
 
-    implicitHeight: groups.length > 1 ? (wrap ? flow.implicitHeight + 24 : 60) : 0
+    implicitHeight: groups.length > 1 ? 60 : 0
     visible: groups.length > 1
 
     function refresh() {
@@ -66,19 +67,20 @@ Item {
 
     Flickable {
         id: strip
-        visible: !root.wrap
         anchors.fill: parent
-        contentWidth: row.width + 2 * Theme.gutter
+        contentWidth: row.width + root.inset + (onward.visible ? onward.width : root.inset)
         flickableDirection: Flickable.HorizontalFlick
         boundsBehavior: Flickable.StopAtBounds
         clip: true
+        NumberAnimation { id: slide; target: strip; property: "contentX"; duration: Motion.normal; easing.type: Easing.OutCubic }
+        function slideTo(x) { slide.to = Math.max(0, Math.min(x, contentWidth - width)); slide.restart() }
         Row {
             id: row
-            x: Theme.compact ? Theme.gutter : 0
+            x: root.inset
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
             Repeater {
-                model: root.wrap ? [] : root.groups
+                model: root.groups
                 Chip {
                     id: chip
                     required property var modelData
@@ -87,32 +89,30 @@ Item {
                     text: modelData.title
                     selected: root.current === index
                     onClicked: root.scrollTo(index)
-                    onSelectedChanged: if (selected && strip.visible) {
+                    onSelectedChanged: if (selected) {
                         const x = chip.x + row.x
                         if (x < strip.contentX || x + width > strip.contentX + strip.width)
-                            strip.contentX = Math.max(0, Math.min(x - 24, strip.contentWidth - strip.width))
+                            strip.slideTo(x - 24)
                     }
                 }
             }
         }
     }
 
-    Flow {
-        id: flow
-        visible: root.wrap
-        y: 12
-        width: parent.width
-        spacing: 8
-        Repeater {
-            model: root.wrap ? root.groups : []
-            Chip {
-                required property var modelData
-                required property int index
-                height: 34
-                text: modelData.title
-                selected: root.current === index
-                onClicked: root.scrollTo(index)
-            }
+    // A mouse cannot swipe the row: this shows the rest of it.
+    Rectangle {
+        id: onward
+        visible: !Theme.touch && row.width + root.inset > root.width
+        anchors.right: parent.right
+        width: 44
+        height: parent.height
+        color: Theme.base
+        readonly property bool atEnd: strip.contentX >= strip.contentWidth - strip.width - 2
+        IconButton {
+            anchors.centerIn: parent
+            iconName: onward.atEnd ? "chevron-left" : "chevron-right"
+            tip: qsTr("More")
+            onClicked: strip.slideTo(onward.atEnd ? 0 : strip.contentX + strip.width * 0.7)
         }
     }
 }

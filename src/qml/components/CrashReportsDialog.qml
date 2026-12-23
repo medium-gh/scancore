@@ -7,6 +7,8 @@ import Scancore
 // Copy, share (Android), or start a GitHub issue with it filled in.
 Dialog {
     id: dialog
+    enter: Motion.popIn
+    exit: Motion.popOut
     // The report shown ("" for the list), and whether this opened after a crash.
     property string file: ""
     property bool afterCrash: false

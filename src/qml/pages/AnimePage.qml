@@ -27,6 +27,10 @@ Item {
 
     // Edit page: arrange the sections (PageLayout).
     property bool editing: false
+    // For the shell letting this tab go (Main.qml).
+    readonly property bool inUse: editing
+    readonly property Flickable scroller: flick
+    readonly property var keeps: ["spot"]
     PageArranger {
         id: layout
         page: "anime"
@@ -38,30 +42,54 @@ Item {
     readonly property bool toolsOnSpotlight: !editing && (PageLayout.revision, PageLayout.order("anime", layout.declared)
         .filter(k => !PageLayout.isHidden("anime", k))[0] === "spotlight")
 
-    // Browse, Schedule, Extensions, Edit page and search (phones get a
-    // search button instead).
+    // Browse, Schedule, Extensions, Edit page and search. Phones: the title
+    // with the same as icons on one row, as on Comics and Novels (search
+    // opens the browse page, so it stands for both).
     component AnimeTools: Item {
         width: parent ? parent.width : 800
-        height: Math.max(80, buttons.y + buttons.height + 8)
+        height: Theme.compact ? phoneTools.height : Math.max(80, buttons.y + buttons.height + 8)
+        PageHeader {
+            id: phoneTools
+            visible: Theme.compact
+            title: qsTranslate("ShowsPage", "Shows")
+            keepBeside: true
+            IconButton { diameter: 40; filled: true; iconName: "search"; tip: qsTr("Search shows"); onClicked: Router.openAnimeBrowse({}) }
+            IconButton { diameter: 40; filled: true; iconName: "calendar"; tip: qsTr("Schedule"); onClicked: Router.openAnimeSchedule() }
+            IconButton { diameter: 40; filled: true; iconName: "puzzle"; tip: qsTr("Extensions"); onClicked: Router.openExtensions() }
+            IconButton {
+                id: phoneMore
+                diameter: 40
+                filled: true
+                iconName: "ellipsis"
+                active: page.editing
+                tip: qsTr("More")
+                onClicked: {
+                    const items = []
+                    if (Account.signedIn)
+                        items.push({ text: Party.active ? qsTr("Party %1").arg(Party.code) : qsTr("Watch party"), icon: "users", run: () => partyPanel.open() })
+                    items.push({ text: page.editing ? qsTr("Done editing") : qsTr("Edit page"), icon: "layout-dashboard", run: () => page.editing = !page.editing })
+                    phoneMenu.openAt(phoneMore, phoneMore.width - phoneMenu.implicitWidth, phoneMore.height + 6, items)
+                }
+            }
+        }
+        ActionMenu { id: phoneMenu }
         SearchField {
             visible: !Theme.compact
             anchors.right: parent.right
             anchors.rightMargin: Theme.gutter
             y: 24
-            width: 300
+            width: Math.max(170, Math.min(300, parent.width - 2 * Theme.gutter - buttons.width - 24))
             placeholderText: qsTr("Search shows")
             onSubmitted: (text) => Router.openAnimeBrowse({ q: text })
         }
-        // Wraps on phones rather than running off the screen.
-        Flow {
+        Row {
             id: buttons
+            visible: !Theme.compact
             x: Theme.gutter
             y: 24
-            width: parent.width - 2 * Theme.gutter - (Theme.compact ? 0 : 330)
             spacing: 8
             ScButton { text: qsTr("Browse"); iconName: "compass"; compact: true; onClicked: Router.openAnimeBrowse({}) }
             ScButton { text: qsTr("Schedule"); iconName: "calendar"; compact: true; onClicked: Router.openAnimeSchedule() }
-            ScButton { visible: Theme.compact; text: qsTr("Search"); iconName: "search"; compact: true; onClicked: Router.openAnimeBrowse({}) }
             ScButton { text: qsTr("Extensions"); iconName: "puzzle"; compact: true; onClicked: Router.openExtensions() }
             ScButton {
                 visible: Account.signedIn
@@ -100,6 +128,20 @@ Item {
     // Slide timing: the active dot fills as it runs; hovering the spotlight
     // pauses it.
     property real slideProgress: 0
+    // In sight: scrolled past, it neither turns nor zooms (nor draws).
+    readonly property real heroTop: { App.dependOn(column.height); return hero.mapToItem(column, 0, 0).y }
+    readonly property bool heroSeen: visible && flick.contentY < heroTop + hero.height && flick.contentY + flick.height > heroTop
+    // The next one's logo, ready for its turn.
+    property Task logoTask: null
+    Timer {
+        interval: 1500
+        running: page.heroSeen && page.spotlight.length > 1 && page.spot >= 0
+        onTriggered: {
+            const next = VideoPrefs.logoOf(page.spotlight[(page.spot + 1) % page.spotlight.length])
+            const known = next ? Shows.knownLogo(next) : ({ none: true })
+            page.logoTask = known.url || known.none ? null : Shows.logo(next)
+        }
+    }
     function showSlide(i) {
         const n = spotlight.length
         if (n === 0) return
@@ -113,7 +155,7 @@ Item {
         from: 0
         to: 1
         duration: 7000
-        running: page.spotlight.length > 1 && page.visible && !Motion.reduced
+        running: page.spotlight.length > 1 && page.heroSeen && !Motion.reduced
         paused: running && (heroHover.hovered || swipe.active)
         onFinished: page.showSlide(page.spot + 1)
     }
@@ -246,16 +288,18 @@ Item {
                                 anchors.fill: parent
                                 opacity: current ? 1 : 0
                                 visible: opacity > 0
-                                Behavior on opacity { NumberAnimation { duration: 900; easing.type: Easing.InOutQuad } }
+                                Behavior on opacity { NumberAnimation { duration: Motion.ms(900); easing.type: Easing.InOutQuad } }
                                 Image {
                                     id: banner
                                     anchors.fill: parent
-                                    source: App.image(slide.modelData.banner)
+                                    // This one and the next; the others once it is their turn.
+                                    readonly property bool wanted: slide.current || slide.visible || slide.index === (page.spot + 1) % page.spotlight.length
+                                    source: wanted ? App.image(slide.modelData.banner) : ""
                                     fillMode: Image.PreserveAspectCrop
                                     asynchronous: true
                                     sourceSize.width: 1920
-                                    scale: slide.current ? 1.08 : 1.0
-                                    Behavior on scale { NumberAnimation { duration: 8000; easing.type: Easing.Linear } }
+                                    scale: slide.current && page.heroSeen ? 1.08 : 1.0
+                                    Behavior on scale { enabled: page.heroSeen; NumberAnimation { duration: 8000; easing.type: Easing.Linear } }
                                 }
                             }
                         }
@@ -272,8 +316,13 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         visible: !Theme.glass
+                        // Phones: up out of the page's colour, or the status
+                        // bar cuts it off in a line.
                         gradient: Gradient {
-                            GradientStop { position: 0.55; color: "transparent" }
+                            GradientStop { position: 0.0; color: Theme.compact ? Theme.bg : "transparent" }
+                            GradientStop { position: 0.07; color: Theme.alpha(Theme.bg, Theme.compact ? 0.45 : 0) }
+                            GradientStop { position: 0.16; color: Theme.alpha(Theme.bg, 0) }
+                            GradientStop { position: 0.55; color: Theme.alpha(Theme.bg, 0) }
                             GradientStop { position: 1.0; color: Theme.bg }
                         }
                     }
@@ -307,21 +356,41 @@ Item {
                         font.capitalization: Font.AllUppercase
                         font.letterSpacing: 1.6
                     }
+                    Item {
+                        width: parent.width
+                        height: art.ready ? art.height + 2 : name.height
+                    TitleLogo {
+                        id: art
+                        of: heroText.media ? VideoPrefs.logoOf(heroText.media) : null
+                        here: page.heroSeen
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 2
+                        overLight: !Theme.dark
+                        mostWidth: Math.min(parent.width, 460)
+                        mostHeight: Theme.compact ? 110 : 150
+                        area: Theme.compact ? 24000 : 46000
+                    }
                     Text {
+                        id: name
+                        anchors.bottom: parent.bottom
+                        opacity: art.titleShown
                         width: parent.width
                         text: heroText.media ? heroText.media.title : ""
                         color: Theme.text
                         font.family: Theme.fontDisplay
-                        font.pixelSize: 44
+                        font.pixelSize: Theme.compact ? Math.round(30 * Theme.textScale) : 44
                         font.weight: Font.Bold
-                        font.letterSpacing: -1
+                        font.letterSpacing: Theme.compact ? -0.5 : -1
                         wrapMode: Text.Wrap
-                        maximumLineCount: 2
+                        maximumLineCount: Theme.compact ? 3 : 2
                         elide: Text.ElideRight
                         lineHeight: 1.0
                     }
+                    }
                     Text {
-                        text: heroText.media ? [heroText.media.format, heroText.media.year, heroText.media.episodes ? heroText.media.episodes + qsTr(" episodes") : "", heroText.media.score ? heroText.media.score + "%" : "", (heroText.media.genres || []).slice(0, 3).join(", ")].filter(Boolean).join("  ·  ") : ""
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: heroText.media ? [art.rest, heroText.media.format, heroText.media.year, heroText.media.episodes ? heroText.media.episodes + qsTr(" episodes") : "", heroText.media.score ? heroText.media.score + "%" : "", (heroText.media.genres || []).slice(0, 3).join(", ")].filter(Boolean).join("  ·  ") : ""
                         color: Theme.textMuted
                         font.family: Theme.fontSans
                         font.pixelSize: Theme.textMd
@@ -338,7 +407,7 @@ Item {
                             text: heroText.media && Library.revision >= 0 && Library.isSaved(heroText.media.id) ? qsTr("In library") : qsTr("Add to library")
                             iconName: "bookmark"
                             onClicked: {
-                                if (Library.isSaved(heroText.media.id)) Library.remove(heroText.media.id)
+                                if (Library.isSaved(heroText.media.id)) Router.unsave(heroText.media)
                                 else Library.save(Anime.seriesFor(heroText.media))
                             }
                         }
@@ -425,7 +494,7 @@ Item {
                             model: animeSourceChips.all ? page.sources : page.sources.slice(0, 24)
                             Chip {
                                 required property var modelData
-                                text: modelData.label + (modelData.language && modelData.language !== "en" ? " · " + modelData.language.toUpperCase() : "")
+                                text: modelData.label + (["", "en", "*", "all"].includes(modelData.language || "") ? "" : " · " + modelData.language.toUpperCase())
                                 onClicked: Router.openSource(modelData.key)
                             }
                         }

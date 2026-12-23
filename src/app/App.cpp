@@ -29,7 +29,9 @@
 #include "core/Task.h"
 #include "core/Text.h"
 #include "sources/Manifest.h"
+#include "sources/anime/Registry.h"
 #include "sources/comics/Registry.h"
+#include "sources/local/Local.h"
 #include "sources/local/LocalSources.h"
 #include "sources/novels/Registry.h"
 
@@ -72,6 +74,7 @@
 #include <QKeyEvent>
 #include <QThreadPool>
 #include <QQmlExpression>
+#include <QQmlPropertyMap>
 #include <QQmlContext>
 #include <memory>
 #ifdef Q_OS_WIN
@@ -100,7 +103,8 @@ const QVariantMap kDefaults{
     // turns (einkFlash), novels paged by taps.
     {"eink", false},
     {"einkFlash", true},
-    {"readerMode", "strip"},
+    // "strip", "paged", or "auto": as each comic is drawn (ComicReader).
+    {"readerMode", "auto"},
     {"readerWidth", 820},
     {"readerWidthPercent", 0},
     {"animeCardStatus", true},
@@ -170,6 +174,7 @@ const QVariantMap kDefaults{
     {"playerSwipes", true},
     {"playerHoldSeek", false},
     {"playerDoubleTapSeek", true},
+    {"playerPip", true},
     {"playerHoldSpeed", true},
     {"autoSkip", false},
     {"autoSkipEndings", false},
@@ -180,6 +185,8 @@ const QVariantMap kDefaults{
     // The subtitles picked last in the player, by name ("English [CC]"),
     // or "off"; "" for the system's language (MpvPlayer.subtitleChoice).
     {"subtitleChoice", ""},
+    // The language of the second subtitles; "" for none.
+    {"subtitleSecond", ""},
     {"libraryCheckHours", 2},
     // Which saved series the check looks at, and when it runs by itself.
     {"updateLists", QVariantList{"reading", "planned", "paused", "completed"}},
@@ -194,6 +201,8 @@ const QVariantMap kDefaults{
     {"autoDownloadLists", QVariantList{}},
     // A downloaded chapter is deleted once read.
     {"deleteAfterRead", false},
+    // What the shows whose next episodes stay downloaded may take together.
+    {"keptEpisodesGB", 5},
     // Comic reader: colour filter, wide pages, taps and volume keys (the
     // reader's own settings may keep them per series).
     {"readerBrightness", 1},
@@ -218,6 +227,7 @@ const QVariantMap kDefaults{
     {"showNsfwSources", false},
     {"chapterThumbnails", false},
     {"localFolders", QVariantList()},
+    {"videoFolders", QVariantList()},
     {"comicDownloadFolder", QString()},
     {"animeDownloadFolder", QString()},
     {"comicDownloadFormat", QStringLiteral("cbz")},
@@ -253,6 +263,11 @@ const QVariantMap kDefaults{
     // Library filters: "" (off), "only" or "not".
     {"libraryDownloaded", ""},
     {"libraryUnread", ""},
+    // The rest of them, {media: rules} (Library.sift and "langs").
+    {"libraryFilters", QVariantMap()},
+    // Filters kept under a name, as chips beside the lists: [{id, name,
+    // media, category, downloaded, unread, rules}].
+    {"libraryViews", QVariantList()},
     // The list a series goes on when it is added to the library.
     {"newSeriesList", "reading"},
     {"comickCatalog", true},
@@ -324,11 +339,9 @@ static void runStartScript(QObject *owner, const QVariantList &script) {
                 continue;
             poll->stop();
             poll->deleteLater();
-            auto connection = std::make_shared<QMetaObject::Connection>();
-            *connection = QObject::connect(quick, &QQuickWindow::frameSwapped, owner, [owner, script, connection] {
-                QObject::disconnect(*connection);
-                runStartSteps(owner, script);
-            }, Qt::QueuedConnection);
+            // (Frames come quicker than the queue is read: once, not each.)
+            QObject::connect(quick, &QQuickWindow::frameSwapped, owner, [owner, script] { runStartSteps(owner, script); },
+                             Qt::ConnectionType(Qt::QueuedConnection | Qt::SingleShotConnection));
             return;
         }
     });
@@ -341,7 +354,7 @@ static void runStartSteps(QObject *owner, const QVariantList &script) {
         {"Back", Qt::Key_Back}, {"Backspace", Qt::Key_Backspace}, {"Space", Qt::Key_Space}};
     for (const auto &stepValue : script) {
         const auto step = stepValue.toMap();
-        QTimer::singleShot(step.value(QStringLiteral("at")).toInt(), owner, [step] {
+        QTimer::singleShot(step.value(QStringLiteral("at")).toInt(), Qt::PreciseTimer, owner, [step] {
             QQuickWindow *window = nullptr;
             for (auto *w : QGuiApplication::topLevelWindows())
                 if (auto *quick = qobject_cast<QQuickWindow *>(w); quick && quick->isVisible())
@@ -390,11 +403,14 @@ App::App(QObject *parent) : QObject(parent) {
     // Qt's surface can come a moment after the window: ask again for it.
     if (!g_windowless)
         QTimer::singleShot(2500, this, [this] { platform::setFastestRefresh(m_settings.value(QStringLiteral("highRefresh"), true).toBool()); });
+    // Everything stored, in one read: the defaults' own and those that
+    // Settings pages add (text and cover size, the start page and others).
     m_settings = kDefaults;
-    for (auto it = kDefaults.begin(); it != kDefaults.end(); ++it)
-        m_settings.insert(it.key(), Database::pref(QStringLiteral("setting.") + it.key(), it.value()));
+    const auto stored = Database::prefs(QStringLiteral("setting."));
+    for (auto it = stored.begin(); it != stored.end(); ++it)
+        m_settings.insert(it.key(), it.value());
     // Before 2.0 the only catalogue was Comick's, switched by comickCatalog.
-    if (!Database::pref(QStringLiteral("setting.catalogComic")).isValid() && m_settings.value("comickCatalog") == false)
+    if (!stored.contains(QStringLiteral("catalogComic")) && m_settings.value("comickCatalog") == false)
         m_settings.insert(QStringLiteral("catalogComic"), QStringLiteral("none"));
     // A profile kept from adult titles never sees adult sources, whatever
     // was set before; a kids' one sees family films and series alone.
@@ -402,6 +418,9 @@ App::App(QObject *parent) : QObject(parent) {
         m_settings.insert(QStringLiteral("showNsfwSources"), false);
         Database::setPref(QStringLiteral("setting.showNsfwSources"), false);
     }
+    auto *live = new QQmlPropertyMap(this);
+    live->insert(QVariantHash(m_settings.begin(), m_settings.end()));
+    m_live = live;
     catalogue::tmdb::setFamilyOnly(Profiles::instance()->maturity() == profiles::Kids);
     profiles::setAskByDefault(platform::isTv());
     // The network's kind (metered, cellular) for "only on Wi-Fi" checks.
@@ -445,6 +464,17 @@ App::App(QObject *parent) : QObject(parent) {
     });
     platform::setWebPlayerPrepared([this] { emit webPlayerPrepared(); });
     platform::setVolumeKeyPressed([this](bool down) { emit volumeKey(down); });
+    if (!g_windowless)
+        platform::setPipHeard(
+            [this](bool on) {
+                m_pipReady = m_pipReady && on;
+                if (m_pip == on)
+                    return;
+                m_pip = on;
+                emit pipChanged();
+            },
+            [this](int seconds) { emit pipPressed(seconds); });
+    platform::setBackSwiped([this](int state, double progress, bool fromRight) { emit backSwiped(state, progress, fromRight); });
     // The keyboard's state, queued so nothing runs inside the system's
     // keyboard callback (see keyboardVisible).
     if (!g_windowless)
@@ -658,6 +688,28 @@ bool App::nativeBrowser() const {
 #endif
 }
 
+// Local resources are registered synchronously on the UI thread. A reader,
+// theme change or font picker can therefore use the family on its first frame.
+QString App::bundledFont(const QString &family) {
+    if (family == QLatin1String("Literata")) {
+        static const bool registered = [] {
+            QFontDatabase::addApplicationFont(QStringLiteral(":/fonts/Literata.ttf"));
+            QFontDatabase::addApplicationFont(QStringLiteral(":/fonts/Literata-Italic.ttf"));
+            return true;
+        }();
+        Q_UNUSED(registered)
+    } else if (family == QLatin1String("Selawik")) {
+        static const bool registered = [] {
+            for (const auto *file : {":/fonts/Selawik.ttf", ":/fonts/Selawik-Light.ttf", ":/fonts/Selawik-Semilight.ttf",
+                                     ":/fonts/Selawik-Semibold.ttf", ":/fonts/Selawik-Bold.ttf"})
+                QFontDatabase::addApplicationFont(QString::fromLatin1(file));
+            return true;
+        }();
+        Q_UNUSED(registered)
+    }
+    return family;
+}
+
 QString App::monoFont() const { return QFontDatabase::systemFont(QFontDatabase::FixedFont).family(); }
 
 QString App::dataFolder() const { return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation); }
@@ -674,7 +726,7 @@ bool App::webEngine() const {
 void App::prepareWeb() const { installWebBridge(); }
 
 QVariantMap App::startAction() const {
-#if defined(Q_OS_ANDROID) && defined(QT_DEBUG)
+#if defined(Q_OS_ANDROID) && (defined(QT_DEBUG) || defined(SCANCORE_TEST_HOOKS))
     // Android debug builds have no environment to pass: the same JSON in
     // files/start.json (adb shell run-as …), read once and removed.
     static const auto fromFile = [] {
@@ -740,11 +792,21 @@ static bool keptFromProfile(const QString &key, const QVariant &value) {
     return key == QLatin1String("showNsfwSources") && value.toBool() && Profiles::instance()->restricted();
 }
 
+void App::keepSetting(const QString &key, const QVariant &value) {
+    const bool fresh = !m_settings.contains(key);
+    m_settings.insert(key, value);
+    if (!m_live)
+        return;
+    static_cast<QQmlPropertyMap *>(m_live)->insert(key, value);
+    if (fresh)
+        emit settingKeysChanged();
+}
+
 void App::setSetting(const QString &key, const QVariant &input) {
     const auto value = plain(input);
     if (m_settings.value(key) == value || keptFromProfile(key, value))
         return;
-    m_settings.insert(key, value);
+    keepSetting(key, value);
     Database::setPref(QStringLiteral("setting.") + key, value);
     if (key == QLatin1String("hiddenSources") || key == QLatin1String("englishOnlySources"))
         Extensions::instance()->notifyExtensionsChanged();
@@ -766,11 +828,16 @@ void App::setSetting(const QString &key, const QVariant &input) {
         platform::setFastestRefresh(value.toBool());
     if (key == QLatin1String("localFolders") && m_running)
         Downloads::instance()->relinkMihon();
+    if (key == QLatin1String("videoFolders")) {
+        anime::Registry::rebuild();
+        emit manifestChanged();
+    }
     if (key == QLatin1String("imageCacheMB")) {
         ImageCache::setBudget(std::max<qint64>(128, value.toLongLong()) * 1024 * 1024);
         // A smaller limit takes effect now, not at the next start.
         runInBackground([] { ImageCache::trim(); });
     }
+    ++m_settingsRevision;
     emit settingsChanged();
 }
 
@@ -812,8 +879,52 @@ void App::rememberSetting(const QString &key, const QVariant &input) {
     const auto value = plain(input);
     if (m_settings.value(key) == value || keptFromProfile(key, value))
         return;
-    m_settings.insert(key, value);
+    keepSetting(key, value);
     Database::setPref(QStringLiteral("setting.") + key, value);
+}
+
+void App::keepPlace(const QVariantMap &place) {
+    auto kept = place;
+    kept.insert(QStringLiteral("at"), Database::now());
+    kept.insert(QStringLiteral("version"), QCoreApplication::applicationVersion());
+    Database::setPref(QStringLiteral("place"), kept);
+}
+
+QVariantMap App::keptPlace() {
+    const auto kept = Database::pref(QStringLiteral("place")).toMap();
+    if (kept.isEmpty())
+        return {};
+    Database::setPref(QStringLiteral("place"), QVariant());
+    // The system's own word that it closed SCANCORE behind other apps:
+    // Android hands back the saved state then, and only then. iOS says
+    // nothing, so only a short while counts there.
+    bool closed = startAction().value(QStringLiteral("restored")).toBool();
+    qint64 longest = 12 * 3600;
+#ifdef Q_OS_ANDROID
+    closed = closed || QJniObject::getStaticField<jboolean>("com/mediumdev/scancore/Launch", "restored");
+#elif defined(Q_OS_IOS)
+    closed = true;
+    longest = 3600;
+#endif
+    const auto age = Database::now() - kept.value(QStringLiteral("at")).toLongLong();
+    if (!closed || age < 0 || age > longest || kept.value(QStringLiteral("version")).toString() != QCoreApplication::applicationVersion()
+            || Database::pref(QStringLiteral("setting.incognito"), false).toBool())
+        return {};
+    return kept;
+}
+
+QString App::languageName(const QString &code) const {
+    const auto base = baseLanguage(code);
+    const auto language = QLocale::codeToLanguage(base, QLocale::AnyLanguageCode);
+    if (language == QLocale::AnyLanguage || language == QLocale::C)
+        return code;
+    const auto shorter = QLocale::languageToCode(language, QLocale::ISO639Part1);
+    if (const auto known = sc::languageName(shorter); !shorter.isEmpty() && known != shorter)
+        return known;
+    auto name = QLocale(language).nativeLanguageName();
+    if (name.isEmpty())
+        name = QLocale::languageToString(language);
+    return name.left(1).toUpper() + name.mid(1);
 }
 
 QString App::image(const QString &url, const QString &referer) const {
@@ -823,6 +934,13 @@ QString App::image(const QString &url, const QString &referer) const {
         url.startsWith(QLatin1String("image:")))
         return url;
     return RemoteImageProvider::encode(url, referer);
+}
+
+QString App::softImage(const QString &url, const QString &referer) const {
+    // Pictures of the app's own have no web address to be fetched by.
+    if (url.isEmpty() || url.startsWith(QLatin1String("qrc:")) || url.startsWith(QLatin1String("image:")))
+        return image(url, referer);
+    return RemoteImageProvider::encode(url, referer) + QStringLiteral("~soft");
 }
 
 Task *App::cachedAnimation(const QString &url) const {
@@ -976,13 +1094,60 @@ void App::setMediaVolume(double level) const { platform::setMediaVolume(level); 
 
 void App::copy(const QString &text) const { QGuiApplication::clipboard()->setText(text); }
 
-void App::notify(const QString &title, const QString &body) {
+void App::tick() const { platform::tick(); }
+
+bool App::pipAllowed() const { return platform::pipAllowed(); }
+
+void App::setPip(bool byItself, bool playing, double aspect, const QRectF &place, bool enter) {
+#ifdef Q_OS_ANDROID
+    const auto *screen = QGuiApplication::primaryScreen();
+    const double ratio = screen ? screen->devicePixelRatio() : 1;
+    platform::Pip pip;
+    pip.byItself = byItself;
+    pip.enter = enter;
+    pip.playing = playing;
+    pip.aspect = aspect > 0 ? aspect : 16.0 / 9;
+    pip.place = QRectF(place.topLeft() * ratio, place.size() * ratio).toRect();
+    m_pipReady = enter || (byItself && QNativeInterface::QAndroidApplication::sdkVersion() >= 31);
+    platform::setPip(pip);
+#else
+    Q_UNUSED(byItself)
+    Q_UNUSED(playing)
+    Q_UNUSED(aspect)
+    Q_UNUSED(place)
+    Q_UNUSED(enter)
+#endif
+}
+
+void App::pipOver() {
+    if (!m_pip)
+        return;
+    m_pip = false;
+    emit pipChanged();
+    emit pipClosed();
+}
+
+void App::notify(const QString &title, const QString &body, const QString &link) {
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
-    if (m_tray && QSystemTrayIcon::supportsMessages())
-        m_tray->showMessage(title, body, QSystemTrayIcon::Information, 6000);
+    if (!m_tray || !QSystemTrayIcon::supportsMessages())
+        return;
+    m_trayLink = link;
+    m_tray->showMessage(title, body, QSystemTrayIcon::Information, 6000);
 #else
     Q_UNUSED(title)
     Q_UNUSED(body)
+    Q_UNUSED(link)
+#endif
+}
+
+void App::setTrayIcon(QSystemTrayIcon *tray) {
+    m_tray = tray;
+#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
+    connect(tray, &QSystemTrayIcon::messageClicked, this, [this] {
+        emit activateRequested();
+        if (!m_trayLink.isEmpty())
+            emit openRequested(m_trayLink);
+    });
 #endif
 }
 
@@ -1184,6 +1349,10 @@ QVariantMap validateBackup(const QString &path) {
     return {{"entries", check.value(0)}, {"progress", check.value(1)}};
 }
 } // namespace
+
+QString App::fileName(const QUrl &url) const {
+    return url.isLocalFile() ? QFileInfo(url.toLocalFile()).fileName() : local::nameOf(url.toString(QUrl::FullyEncoded));
+}
 
 Task *App::prepareDocument(const QUrl &url) const {
     return Task::run([url]() -> QVariant {
@@ -1405,7 +1574,44 @@ void App::scheduleLibraryCheck() {
     m_libraryTimer.start(mobile() ? 30000 : 10000);
 }
 
+void App::tidySoon() {
+    if (g_windowless)
+        return;
+    if (!m_tidy) {
+        m_tidy = new QTimer(this);
+        m_tidy->setSingleShot(true);
+        m_tidy->setInterval(1500);
+        connect(m_tidy, &QTimer::timeout, this, &App::tidy);
+        // When something last moved, from the thread that draws.
+        for (QWindow *window : QGuiApplication::topLevelWindows())
+            if (auto *quick = qobject_cast<QQuickWindow *>(window))
+                connect(quick, &QQuickWindow::frameSwapped, this, [this] { m_lastFrame = QDateTime::currentMSecsSinceEpoch(); }, Qt::DirectConnection);
+    }
+    m_tidy->start();
+}
+
+void App::tidy() {
+    // Not under a finger or an animation: it would be felt.
+    if (QGuiApplication::applicationState() == Qt::ApplicationActive && QDateTime::currentMSecsSinceEpoch() - m_lastFrame < 1000) {
+        m_tidy->start();
+        return;
+    }
+    for (QWindow *window : QGuiApplication::topLevelWindows())
+        if (auto *quick = qobject_cast<QQuickWindow *>(window)) {
+            if (auto *engine = qmlEngine(quick))
+                engine->collectGarbage();
+            quick->releaseResources();
+        }
+    QThreadPool::globalInstance()->start([] { platform::returnMemory(); });
+}
+
 void App::startBackgroundWork() {
+    // What starting up needed, and what is over once SCANCORE leaves the screen.
+    QTimer::singleShot(5000, this, &App::tidySoon);
+    connect(qGuiApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+        if (state == Qt::ApplicationSuspended || state == Qt::ApplicationHidden)
+            tidySoon();
+    });
     auto *recovery = new QTimer(this);
     connect(recovery, &QTimer::timeout, this, &App::checkRecovery);
     recovery->start(3600000);
@@ -1494,6 +1700,20 @@ void App::removeCrashReport(const QString &file) { crashlog::remove(file); }
 QString App::diagnostics() const { return crashlog::diagnostics(); }
 QString App::sanitizeDiagnostics(const QString &text) const { return crashlog::sanitize(text); }
 bool App::shareText(const QString &text, const QString &subject) const { return platform::shareText(text, subject); }
+void App::lookUp(const QString &text) const {
+    // "word," and "“word" are asked as the word.
+    static const QRegularExpression edges(QStringLiteral("^[\\s\\p{P}]+|[\\s\\p{P}]+$"));
+    auto word = text.simplified();
+    if (!word.contains(QLatin1Char(' ')))
+        word.remove(edges);
+    if (word.isEmpty() || platform::lookUp(word))
+        return;
+    QUrl url(QStringLiteral("https://en.wiktionary.org/w/index.php"));
+    QUrlQuery query;
+    query.addQueryItem(QStringLiteral("search"), QString::fromUtf8(QUrl::toPercentEncoding(word.left(200))));
+    url.setQuery(query);
+    openUrl(url.toString(QUrl::FullyEncoded));
+}
 
 Task *App::pageFile(const QString &url, const QString &referer) const {
     return Task::run([url, referer]() -> QVariant {
@@ -1556,6 +1776,12 @@ bool App::saveFileTo(const QString &path, const QUrl &target) const {
         return false;
     const auto bytes = in.readAll();
     return out.write(bytes) == bytes.size();
+}
+
+bool App::savePicture(const QVariant &image, const QUrl &target) const {
+    QFile out(target.isLocalFile() ? target.toLocalFile() : target.toString());
+    const auto picture = image.value<QImage>().convertToFormat(QImage::Format_RGB32);
+    return !picture.isNull() && out.open(QIODevice::WriteOnly | QIODevice::Truncate) && picture.save(&out, "PNG");
 }
 
 bool App::shareFile(const QString &path, const QString &mime, const QString &subject) const {

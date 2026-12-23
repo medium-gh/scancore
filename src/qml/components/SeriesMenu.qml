@@ -24,9 +24,10 @@ Item {
             openTab ? { text: qsTr("Open in new tab"), icon: "plus", run: () => openTab(item, true) } : undefined,
             read ? { text: anime ? qsTr("Continue watching") : qsTr("Continue reading"), icon: "play", run: () => Router.resume(root.series) } : undefined,
             stored && !saved ? { text: qsTr("Add to library"), icon: "plus", run: () => root.save() } : undefined,
+            saved ? Router.muteEntry(row.id) : undefined,
             saved || read ? null : undefined,
             saved ? { text: qsTr("Remove from library"), icon: "library", run: () => root.unsave() } : undefined,
-            read ? { text: qsTr("Remove from history"), icon: "history", danger: true, run: () => forgetAsk.open() } : undefined,
+            read ? { text: qsTr("Remove from history"), icon: "history", danger: true, run: () => Router.forget(root.series) } : undefined,
             item.forYou ? { text: qsTr("Not interested"), icon: "eye-off", run: () => Comics.notInterested(item) } : undefined
         ].filter(i => i !== undefined))
     }
@@ -35,13 +36,7 @@ Item {
         Library.save(series)
         Router.toast(qsTr("%1 is in your library").arg(series.title || ""), "success")
     }
-    function unsave() {
-        const kept = series
-        const category = Library.category(kept.id) || "reading"
-        Library.remove(kept.id)
-        Router.toast(qsTr("%1 left your library").arg(kept.title || ""), "info",
-                     { label: qsTr("Undo"), run: () => Library.save(kept, category) })
-    }
+    function unsave() { Router.unsave(series) }
 
     function dismiss() {
         if (!menu.visible) return false
@@ -52,13 +47,5 @@ Item {
         id: menu
         modal: Theme.touch
         dim: false
-    }
-    ConfirmDialog {
-        id: forgetAsk
-        heading: qsTr("Remove %1 from your history?").arg(root.series.title || "")
-        message: qsTr("Your place in it is forgotten here and on your other synced devices. Your library and downloads are kept.")
-        confirmText: qsTr("Remove")
-        destructive: true
-        onConfirmed: Library.forget(root.series.id)
     }
 }

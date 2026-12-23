@@ -20,6 +20,13 @@ Item {
         required property var fetch
         property string requestKey: ""
         property bool allowed: true
+        property bool deferred: false
+        property bool requested: false
+        function approach() {
+            if (requested) return
+            requested = true
+            sync()
+        }
         readonly property bool active: allowed && page.sectionEnabled(sectionKey)
         onRequestKeyChanged: {
             if (task?.loading) task.cancel()
@@ -30,7 +37,7 @@ Item {
         property var task: null
         property var lastResult: null
         readonly property var result: task?.ok ? task.result : (task?.partial || lastResult)
-        readonly property bool waiting: !!task?.loading && !result
+        readonly property bool waiting: active && !result && (!task || task.loading)
         readonly property bool stale: !!result && (task?.status >= 400 || !!task?.error || result.stale === true)
         readonly property string failure: !result && task?.done ? task.error : ""
         function reload(force = true) {
@@ -44,7 +51,7 @@ Item {
                 if (task?.loading) task.cancel()
                 task = null
                 lastResult = null
-            } else if (!task) {
+            } else if (!task && (!deferred || requested || !Theme.touch)) {
                 reload(false)
             }
         }
@@ -62,6 +69,7 @@ Item {
     }
     HomeRequest {
         id: latest
+        deferred: true
         sectionKey: "comics"
         requestKey: (App.settings.catalogComic || "comick") + page.mature
         allowed: page.wantsCatalogue(sectionKey) && App.settings.catalogComic !== "none"
@@ -69,6 +77,7 @@ Item {
     }
     HomeRequest {
         id: trending
+        deferred: true
         sectionKey: "anime"
         requestKey: App.settings.catalogAnime || "anilist"
         allowed: page.wantsCatalogue(sectionKey) && requestKey !== "none"
@@ -76,6 +85,7 @@ Item {
     }
     HomeRequest {
         id: novels
+        deferred: true
         sectionKey: "novels"
         requestKey: (App.settings.catalogNovel || "anilist") + page.mature
         allowed: page.wantsCatalogue(sectionKey) && App.settings.catalogNovel !== "none"
@@ -83,9 +93,25 @@ Item {
     }
     HomeRequest {
         id: wtr
+        deferred: true
         sectionKey: "wtr"
         allowed: Router.sectionShown("novels")
         fetch: force => Novels.browse("wtr-lab", "popular", 1, "", [], force)
+    }
+    // The column needs one layout pass before the offsets are meaningful.
+    // Retain results once fetched. Explicit retries and pull-to-refresh still
+    // work for every enabled shelf, regardless of its scroll position.
+    component FeedShelf: Shelf {
+        required property var feedRequest
+        function consider() {
+            if (preload || page.editing) feedRequest.approach()
+        }
+        onPreloadChanged: if (preload) Qt.callLater(consider)
+        Component.onCompleted: Qt.callLater(consider)
+        Connections {
+            target: page
+            function onEditingChanged() { if (page.editing) feedRequest.approach() }
+        }
     }
     component Discovery: PageSection {
         id: discovery
@@ -101,7 +127,8 @@ Item {
             .concat(choices.map(s => ({value: s.key, label: Router.shelfTitle(s.key)})))
             .concat([{value: "library", label: qsTr("My library")}])
         shown: Router.sectionShown(key) && body.hasContent
-        Shelf {
+        FeedShelf {
+            feedRequest: discovery.request
             title: discovery.label
             subtitle: discovery.saved && discovery.localItems.length ? qsTr("My library")
                 : discovery.media === "anime" ? qsTr("Trending now")
@@ -116,7 +143,7 @@ Item {
             actionText: qsTr("Browse")
             onAction: Router.go(discovery.key)
             subtitleFor: (it) => [it.type || it.format || it.author, it.year].filter(Boolean).join(" · ")
-            onOpened: (it, cover) => it.catalog ? storyReadFrom.start(it) : Router.openSeries(it, cover)
+            onOpened: (it, cover) => it.catalog ? storyReadFrom.get().start(it) : Router.openSeries(it, cover)
         }
     }
     HomeRequest { id: recentDownloads; sectionKey: "recentDownloads"; fetch: () => Downloads.savedSeries(true) }
@@ -181,15 +208,18 @@ Item {
         }
     }
 
-    ReadFromDialog { id: storyReadFrom }
+    LazyPanel { id: storyReadFrom; ReadFromDialog {} }
     readonly property bool storyEnabled: sectionEnabled("story")
     onStoryEnabledChanged: if (storyEnabled) Story.refreshCards()
 
     // Edit page: arrange the sections (PageLayout).
     property bool editing: false
+    // For the shell letting this tab go (Main.qml).
+    readonly property bool inUse: editing
+    readonly property Flickable scroller: flick
     readonly property int greetingSpace: App.settings.homeSpacing === "compact" ? 12
         : App.settings.homeSpacing === "spacious" ? 44 : Theme.sectionGap
-    readonly property bool inlineEdit: Theme.compact && !Theme.glass && !editing
+    readonly property bool inlineEdit: !Theme.glass && !editing
         && sectionEnabled("greeting")
         && PageLayout.order("home", layout.declared)[0] === "greeting"
     PageArranger {
@@ -260,11 +290,16 @@ Item {
                 key: "greeting"
                 label: qsTr("Greeting")
                 // Glass: what was read last is the hero, where to pick up on it.
-                GlassHero {
-                    visible: Theme.glass && page.history.length > 0
-                    height: visible ? implicitHeight : 0
-                    entry: page.history.length ? page.history[0] : ({})
-                    onEditPage: page.editing = !page.editing
+                Loader {
+                    active: Theme.glass && page.history.length > 0
+                    visible: active
+                    width: parent.width
+                    // (A Loader emptied keeps its height: a gap after leaving Glass.)
+                    height: item ? item.implicitHeight : 0
+                    sourceComponent: GlassHero {
+                        entry: page.history.length ? page.history[0] : ({})
+                        onEditPage: page.editing = !page.editing
+                    }
                 }
                 Column {
                     visible: !(Theme.glass && page.history.length > 0)
@@ -272,13 +307,15 @@ Item {
                     spacing: 18
                     Item {
                         width: parent.width
-                        height: Theme.compact ? 70 : 110
+                        height: Theme.compact ? 70 : 84
                         IconButton {
                             id: inlineButton
                             visible: page.inlineEdit
                             anchors.right: parent.right
                             anchors.rightMargin: Theme.gutter - 6
-                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenter: Theme.compact ? parent.verticalCenter : undefined
+                            anchors.bottom: Theme.compact ? undefined : parent.bottom
+                            anchors.bottomMargin: 8
                             iconName: "layout-dashboard"
                             tip: qsTr("Edit page")
                             onClicked: page.editing = true
@@ -296,8 +333,10 @@ Item {
                             url: String(Account.user.avatar || "")
                             name: Account.user.username || Account.user.email || ""
                             frame: Account.user.frame || ""
+                            // (A moving frame kept Home drawing all the time.)
+                            animate: avatarHover.hovered
                             TapHandler { onTapped: Router.openSettings("account") }
-                            HoverHandler { cursorShape: Qt.PointingHandCursor }
+                            HoverHandler { id: avatarHover; cursorShape: Qt.PointingHandCursor }
                         }
                         Column {
                             id: heading
@@ -345,9 +384,9 @@ Item {
                         // Only when it fits beside the greeting (not on landscape phones).
                         Row {
                             id: quickLinks
-                            visible: !Theme.compact && heading.width + width + 3 * Theme.gutter <= parent.width
+                            visible: !Theme.compact && heading.width + width + 4 * Theme.gutter <= parent.width
                             anchors.right: parent.right
-                            anchors.rightMargin: Theme.gutter
+                            anchors.rightMargin: Theme.gutter + (inlineButton.visible ? 40 : 0)
                             anchors.bottom: parent.bottom
                             anchors.bottomMargin: 6
                             spacing: 10
@@ -500,7 +539,7 @@ Item {
                             entry: modelData
                             onOpen: (e) => {
                                 if (e.seriesId) Router.openSeries(Library.seriesRow(e.seriesId), null)
-                                else if (e.entry) storyReadFrom.start(e.entry)
+                                else if (e.entry) storyReadFrom.get().start(e.entry)
                             }
                         }
                     }
@@ -530,7 +569,8 @@ Item {
                 arranger: layout
                 key: "wtr"
                 label: "WTR-LAB"
-                Shelf {
+                FeedShelf {
+                    feedRequest: wtr
                     title: "WTR-LAB"
                     items: wtr.result?.items || []
                     loading: wtr.waiting
@@ -614,11 +654,13 @@ Item {
                     function reload() { listingRequest.reload() }
                     HomeRequest {
                         id: listingRequest
+                        deferred: true
                         sectionKey: extraSection.key
                         fetch: force => extraSection.modelData.tmdb ? Shows.search(extraSection.modelData.tmdb, "", 1)
                             : extraSection.service.browse(extraSection.modelData.source, extraSection.modelData.listing, 1, "", extraSection.modelData.filters || [], force)
                     }
-                    Shelf {
+                    FeedShelf {
+                        feedRequest: listingRequest
                         title: extraSection.modelData.label
                         items: listingRequest.result?.items || listingRequest.result?.results || []
                         loading: listingRequest.waiting
@@ -647,5 +689,5 @@ Item {
         onDone: page.editing = false
         onAdd: addSection.open()
     }
-    AddSectionSheet { id: addSection; arranger: layout }
+    LazyPanel { id: addSection; AddSectionSheet { arranger: layout } }
 }

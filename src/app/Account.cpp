@@ -6,6 +6,7 @@
 #include "Library.h"
 #include "LibraryUpload.h"
 #include "Live.h"
+#include "Playlists.h"
 #include "Sync.h"
 #include "core/Cookies.h"
 #include "core/Migration.h"
@@ -442,11 +443,15 @@ Account::Account(QObject *parent) : QObject(parent) {
     });
     m_soon.setSingleShot(true);
     connect(&m_soon, &QTimer::timeout, this, [this] {
+        // A change that can still be taken back waits.
+        if (const int left = Library::undoLeft(); left > 0)
+            return m_soon.start(left + 100);
         if (signedIn() && active() && !m_syncing)
             sync();
     });
     // Mirror saves, reads and watches shortly after they happen.
     connect(Library::instance(), &Library::changed, this, &Account::scheduleSync);
+    connect(Playlists::instance(), &Playlists::changed, this, &Account::scheduleSync);
     // A series removed here is removed from the website at the next sync,
     // rather than brought back by it.
     connect(Library::instance(), &Library::removed, this, [this](const QString &id) {
@@ -836,6 +841,8 @@ Task *Account::request(const QString &method, const QString &path, const QVarian
     return task;
 }
 
+QString Account::qr(const QString &address) const { return signInQr(address); }
+
 QVariantList Account::passwordChecks(const QString &password) const {
     const auto check = [](const QString &label, bool passed) { return QVariantMap{{"label", label}, {"passed", passed}}; };
     return {check(QStringLiteral("At least 8 characters"), password.size() >= 8 && password.size() <= 128),
@@ -921,10 +928,11 @@ void Account::clearAccountData() {
     Database::exec(QStringLiteral("DELETE FROM prefs WHERE key LIKE 'queue.limit.%' AND key NOT LIKE 'queue.limit.%:local:%'"));
     Database::transaction([] {
         // Files from the device's own folders never reach the account.
-        for (const auto *table : {"library", "library_removed", "progress", "bookmarks", "bookmarks_removed", "series_settings"})
+        for (const auto *table : {"library", "library_removed", "progress", "bookmarks", "bookmarks_removed", "series_settings", "sittings", "list_moves"})
             Database::query(QStringLiteral("DELETE FROM %1 WHERE series_id NOT LIKE '%:local:%'").arg(QLatin1String(table)));
         Database::query(QStringLiteral("DELETE FROM history_cleared WHERE scope NOT LIKE '%:local:%'"));
         Database::query(QStringLiteral("DELETE FROM activity"));
+        Database::query(QStringLiteral("DELETE FROM music_plays"));
         Database::query(QStringLiteral("DELETE FROM notifications WHERE kind = 'comments'"));
     });
     for (const auto *key : {"libraryCategories", "library.moved", "account.devicesSince", "account.devicesSeen", "account.devicesSeen.written",

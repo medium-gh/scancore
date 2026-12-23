@@ -138,7 +138,13 @@ android {
         }
     }
 
+    // The test copy can be looked into (memory maps, start scripts).
+    if (project.hasProperty('scancoreTestDebug')) buildTypes { release { debuggable true } }
+
     defaultConfig {
+        // A test copy that installs beside the real app and never touches its
+        // data: ORG_GRADLE_PROJECT_scancoreTestId=com.mediumdev.scancore.test
+        if (project.hasProperty('scancoreTestId')) applicationId project.property('scancoreTestId')
         resConfig "en"
         minSdkVersion qtMinSdkVersion
         targetSdkVersion qtTargetSdkVersion

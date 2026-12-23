@@ -50,7 +50,7 @@ bool foreground() {
 
 } // namespace
 
-Live::Live(QObject *parent) : QObject(parent), m_network(new QNetworkAccessManager(this)) {
+Live::Live(QObject *parent) : QObject(parent), m_network(appManager(this)) {
     m_retry.setSingleShot(true);
     connect(&m_retry, &QTimer::timeout, this, &Live::connectStream);
     m_send.setSingleShot(true);

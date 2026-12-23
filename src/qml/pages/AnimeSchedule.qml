@@ -55,7 +55,6 @@ Item {
 
             PageHeader {
                 title: qsTr("Schedule")
-                subtitle: qsTr("Episodes airing this week, in your time zone")
                 showBack: true
             }
 

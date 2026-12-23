@@ -46,6 +46,15 @@ QJsonValue PluginSource::call(const QString &method, const QJsonArray &args) {
         const auto message = e.message();
         if (e.status() != 499)
             ext::Manager::recordSourceResult(key(), message);
+        // Some plugins report a browser check only in the error text.
+        // Offer the installed source's origin, never a link from an error.
+        const auto lower = message.toLower();
+        if (e.verifyUrl().isEmpty() && lower.contains("webview") &&
+            (lower.contains("captcha") || lower.contains("(403)"))) {
+            const QUrl site(m_entry.baseUrl);
+            if (site.isValid() && site.scheme() == "https" && !site.host().isEmpty() && site.userInfo().isEmpty())
+                throw Error(message, e.status(), site.resolved(QUrl(QStringLiteral("/"))).toString());
+        }
         // The Royal Road plugin reports its browser check as a plain JS error.
         if (key() == QLatin1String("lnreader:royalroad") && e.verifyUrl().isEmpty() &&
             message.contains(QLatin1String("bot check could not be passed"), Qt::CaseInsensitive)) {
@@ -128,7 +137,7 @@ novels::Book PluginSource::book(const QString &url, QList<novels::ChapterRef> &c
     add(o.value("chapters").toArray());
     // Long books list their chapters in pages (parsePage).
     const int pages = o.value("totalPages").toInt();
-    if (pages > 1 && Runtime::info(m_plugin).value("hasParsePage").toBool()) {
+    if (pages >= (chapters.isEmpty() ? 1 : 2) && Runtime::info(m_plugin).value("hasParsePage").toBool()) {
         for (int page = chapters.isEmpty() ? 1 : 2; page <= std::min(pages, 200); ++page)
             add(call(QStringLiteral("parsePage"), {path, QString::number(page)}).toObject().value("chapters").toArray());
     }

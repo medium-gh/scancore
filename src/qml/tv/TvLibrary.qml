@@ -11,8 +11,18 @@ TvStage {
     property string section: "library"
 
     property string media: App.settings.tvLibraryMedia || "anime"
-    property string category: "all"
-    property string sort: "recent"
+    // The list and the order, kept between starts (the list for each kind).
+    readonly property string sort: App.settings.tvLibrarySort || "recent"
+    readonly property string category: {
+        const kept = (App.settings.tvLibraryLists || {})[media] || "all"
+        return kept === "all" || kept === "favourites" || Router.libraryCategories(media).some(c => c.value === kept) ? kept : "all"
+    }
+    function setCategory(value) {
+        const all = Object.assign({}, App.settings.tvLibraryLists || {})
+        all[media] = value
+        App.setSetting("tvLibraryLists", all)
+        grid.first()
+    }
     readonly property var kinds: [{ value: "comic", label: qsTr("Comics"), icon: "book-open" },
                                   { value: "novel", label: qsTr("Novels"), icon: "book-text" },
                                   { value: "anime", label: qsTranslate("ShowsPage", "Shows"), icon: "tv" }]
@@ -39,13 +49,16 @@ TvStage {
 
     readonly property var outOfAll: Array.from(App.settings.libraryOutOfAll || [])
     readonly property var inMedia: all.filter(e => e.media === media)
-    readonly property var categories: [{ value: "all", label: qsTr("All") }].concat(Router.libraryCategories(media))
+    readonly property var categories: [{ value: "all", label: qsTr("All") }]
+        .concat(inMedia.some(e => e.favourite) || category === "favourites" ? [{ value: "favourites", label: qsTr("Favourites") }] : [], Router.libraryCategories(media))
     function countOf(value) {
         return value === "all" ? inMedia.filter(e => outOfAll.indexOf(e.category || "reading") < 0).length
+             : value === "favourites" ? inMedia.filter(e => !!e.favourite).length
                                : inMedia.filter(e => (e.category || "reading") === value).length
     }
     readonly property var entries: {
-        const out = inMedia.filter(e => category === "all" ? outOfAll.indexOf(e.category || "reading") < 0 : (e.category || "reading") === category)
+        const out = inMedia.filter(e => category === "all" ? outOfAll.indexOf(e.category || "reading") < 0
+                                        : category === "favourites" ? !!e.favourite : (e.category || "reading") === category)
         if (sort === "recent") out.sort((a, b) => (b.progressAt || 0) - (a.progressAt || 0))
         else if (sort === "added") out.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0))
         else if (sort === "title") out.sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")))
@@ -57,7 +70,8 @@ TvStage {
         const unit = e.unitNumber ? (anime ? "E" : qsTr("Ch. ")) + e.unitNumber : ""
         const total = (e.extra || {}).episodes || e.knownUnits || 0
         return { key: e.id, title: e.title, poster: e.cover || "", referer: anime ? Anime.imageReferer(e.source) : "",
-                 badge: done ? qsTr("Done") : unit, badgeDone: done, fresh: e.unread || e.newUnits || 0,
+                 // (Where it was got to is under the title.)
+                 badge: done ? qsTr("Done") : "", badgeDone: done, fresh: e.unread || e.newUnits || 0,
                  progress: !done && total > 0 && e.unitNumber ? Math.min(1, Number(e.unitNumber) / total) : -1,
                  sub: done ? qsTr("Finished") : total > 0 && unit ? qsTr("%1 of %2").arg(unit).arg(total) : unit,
                  entry: e }
@@ -66,9 +80,9 @@ TvStage {
 
     // ------------------------------------------------------------ focus
     // "kinds", "sort", "lists" or "grid".
-    property string zone: "kinds"
+    property string zone: "grid"
     property int kindAt: Math.max(0, kinds.findIndex(k => k.value === media))
-    property int listAt: 0
+    property int listAt: Math.max(0, categories.findIndex(c => c.value === category))
     readonly property bool wantsBar: zone !== "grid" || grid.currentRow === 0
     readonly property bool ready: task.done
 
@@ -77,18 +91,23 @@ TvStage {
         case "kinds": kindStops.itemAt(kindAt).forceActiveFocus(); break
         case "sort": sortStop.forceActiveFocus(); break
         case "lists": (listStops.itemAt(listAt) || kindStops.itemAt(kindAt)).forceActiveFocus(); break
-        default: if (cards.length) grid.forceActiveFocus(); else { zone = "lists"; focusIn() }
+        default:
+            if (cards.length) grid.forceActiveFocus()
+            // Still loading: the page holds the focus until they are in.
+            else if (!task.done) library.forceActiveFocus()
+            else { zone = "lists"; focusIn() }
         }
     }
-    function toTop() { zone = "kinds"; grid.current = 0 }
+    onCardsChanged: if (zone === "grid" && library.activeFocus && !grid.activeFocus) Qt.callLater(() => { if (library.activeFocus) focusIn() })
+    // Down from the bar goes to the first title when there is one.
+    function toTop() { zone = "grid"; grid.first() }
     function shownAgain() { enter(0); Qt.callLater(focusIn) }
     function enterFromStart() { shownAgain() }
     function setMedia(value) {
         media = value
         App.setSetting("tvLibraryMedia", value)
-        category = "all"
-        listAt = 0
-        grid.current = 0
+        listAt = Math.max(0, categories.findIndex(c => c.value === category))
+        grid.first()
     }
 
     Keys.onPressed: (event) => {
@@ -157,9 +176,7 @@ TvStage {
                         Rectangle {
                             anchors.fill: parent
                             radius: 29
-                            color: kindStop.focused ? Tv.focus : kindStop.on ? Tv.surface : "transparent"
-                            border.width: kindStop.on && !kindStop.focused ? 1.5 : 0
-                            border.color: Tv.borderStrong
+                            color: kindStop.focused ? Tv.focus : kindStop.on ? Tv.chosen : "transparent"
                             Behavior on color { ColorAnimation { duration: Tv.quick } }
                         }
                         Row {
@@ -192,7 +209,7 @@ TvStage {
             onActiveFocusChanged: if (activeFocus) library.zone = "sort"
             onActivated: sortSheet.show({
                 kicker: qsTr("Library"), title: qsTr("Sort by"), options: library.sortOptions, selected: library.sort,
-                onPick: (v) => library.sort = v })
+                onPick: (v) => { App.setSetting("tvLibrarySort", v); grid.first() } })
             Rectangle {
                 anchors.fill: parent
                 radius: 32
@@ -235,37 +252,15 @@ TvStage {
             Repeater {
                 id: listStops
                 model: library.categories
-                TvControl {
+                TvPill {
                     id: listStop
                     required property var modelData
                     required property int index
-                    readonly property bool on: library.category === modelData.value
-                    width: Math.min(library.width - 240, listLabel.implicitWidth + 52)
-                    height: 56
+                    text: modelData.label
+                    count: String(library.countOf(modelData.value))
+                    on: library.category === modelData.value
                     onActiveFocusChanged: if (activeFocus) { library.zone = "lists"; library.listAt = index; parent.reveal(listStop) }
-                    onActivated: { library.category = modelData.value; grid.current = 0 }
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 28
-                        color: listStop.on ? Tv.text : "transparent"
-                        border.width: 1.5
-                        border.color: listStop.on ? Tv.text : Tv.border
-                        Behavior on color { ColorAnimation { duration: Tv.quick } }
-                        TvRing { on: listStop.focused; radius: 28 }
-                    }
-                    Text {
-                        id: listLabel
-                        width: Math.min(implicitWidth, parent.width - 52)
-                        elide: Text.ElideRight
-                        anchors.centerIn: parent
-                        textFormat: Text.StyledText
-                        text: listStop.modelData.label + "&nbsp;&nbsp;<font color='" + (listStop.on ? "#52525b" : "#6c6c75") + "'>" + library.countOf(listStop.modelData.value) + "</font>"
-                        color: listStop.on ? Tv.bg : Tv.text
-                        font.family: Tv.sans
-                        font.pixelSize: 22
-                        font.weight: Font.DemiBold
-                        font.variableAxes: ({ "wght": 600 })
-                    }
+                    onActivated: library.setCategory(modelData.value)
                 }
             }
         }
@@ -281,6 +276,8 @@ TvStage {
             onActiveFocusChanged: if (activeFocus) library.zone = "grid"
             onLeaving: (direction) => { library.zone = "lists"; library.focusIn() }
             onOpened: (item) => Router.openSeries(item.entry, null)
+            menus: true
+            onMenu: (item) => library.tv?.titleMenu(item)
         }
 
         Text {
@@ -288,12 +285,12 @@ TvStage {
             y: 420
             visible: library.task.done && library.cards.length === 0
             text: library.inMedia.length ? qsTr("Nothing in this list") : qsTr("Nothing saved here yet")
-            color: Tv.textFaint
+            color: Tv.textMuted
             font.family: Tv.sans
             font.pixelSize: 28
         }
     }
 
     TvSheet { id: sortSheet }
-    function back() { if (sortSheet.visible) { sortSheet.close(); return true } return false }
+    function back() { if (sortSheet.open) { sortSheet.close(); return true } return false }
 }

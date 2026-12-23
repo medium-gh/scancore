@@ -1,4 +1,5 @@
 find_package(Qt6 REQUIRED COMPONENTS Test)
+add_test(NAME icons COMMAND ${CMAKE_COMMAND} -DSOURCE_DIR=${PROJECT_SOURCE_DIR} -P ${CMAKE_CURRENT_SOURCE_DIR}/icons.cmake)
 # Real QML controls and page bindings with deterministic service boundaries.
 # Qt 6's own first: Linux distributions keep Qt 5's runner on the PATH (Arch:
 # /usr/bin), and it needs versioned imports.
@@ -22,6 +23,12 @@ endif()
 # and in the phone layout, must end up shown (2.12.1 and 2.12.3 left pages
 # hidden). Linux only: the other systems' builds need deploying to start.
 if(NOT ANDROID AND NOT IOS)
+    add_test(NAME screen_inventory COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:scancore> -DWORK=${CMAKE_CURRENT_BINARY_DIR}/screen-inventory -DLIMIT=60
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/app/screens.cmake)
+    add_test(NAME sync_recovery COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:scancore> -DWORK=${CMAKE_CURRENT_BINARY_DIR}/sync-recovery
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/app/sync.cmake)
     add_test(NAME reading_workflow COMMAND ${CMAKE_COMMAND}
         -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/ReadingWorkflow.qml
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/reading-workflow -DLIMIT=60
@@ -54,6 +61,10 @@ if(UNIX AND NOT APPLE AND NOT ANDROID)
     add_test(NAME library_covers COMMAND ${CMAKE_COMMAND}
         -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/LibraryCovers.qml
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/library-covers -DLOOK_AS=android -DSIZE=480,870 -DLIMIT=30
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/app/run.cmake)
+    add_test(NAME cover_flight COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/CoverFlight.qml
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/cover-flight -DLOOK_AS=android -DSIZE=390,810 -DLIMIT=30
         -P ${CMAKE_CURRENT_SOURCE_DIR}/app/run.cmake)
     add_test(NAME home_shelves COMMAND ${CMAKE_COMMAND}
         -DAPP=$<TARGET_FILE:scancore> -DPROBE=${CMAKE_CURRENT_SOURCE_DIR}/app/HomeShelves.qml
@@ -110,8 +121,11 @@ add_test(NAME catalogue COMMAND scancore_catalogue_tests)
 target_compile_definitions(scancore_catalogue_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 
 # The library on a scratch database: moving series between sources.
-qt_add_executable(scancore_library_tests tst_library.cpp)
-target_link_libraries(scancore_library_tests PRIVATE scancore_core Qt6::Test Qt6::CorePrivate)
+qt_add_executable(scancore_library_tests tst_library.cpp
+    ${PROJECT_SOURCE_DIR}/src/app/Playlists.cpp ${PROJECT_SOURCE_DIR}/src/app/Playlists.h
+    ${PROJECT_SOURCE_DIR}/src/core/Task.cpp ${PROJECT_SOURCE_DIR}/src/core/Task.h)
+target_include_directories(scancore_library_tests PRIVATE ${PROJECT_SOURCE_DIR}/src ${PROJECT_SOURCE_DIR}/src/app)
+target_link_libraries(scancore_library_tests PRIVATE scancore_core Qt6::Qml Qt6::Test Qt6::CorePrivate)
 target_compile_definitions(scancore_library_tests PRIVATE SCANCORE_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 add_test(NAME library COMMAND scancore_library_tests)
 

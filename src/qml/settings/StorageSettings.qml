@@ -148,6 +148,9 @@ SettingsPane {
                 + (!App.mobile ? " · " + Downloads.folder() : "")
             ScButton {
                 visible: !App.mobile
+                // (Hidden, it still took its room in the row.)
+                height: visible ? implicitHeight : 0
+                width: visible ? implicitWidth : 0
                 text: qsTr("Open folder")
                 iconName: "folder-open"
                 onClicked: App.openFolder(Downloads.folder())

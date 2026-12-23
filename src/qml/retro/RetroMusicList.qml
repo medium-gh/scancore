@@ -20,6 +20,10 @@ Item {
     }
     // Group local and saved music.
     readonly property var groups: {
+        if (kind === "playlists") {
+            App.dependOn(Playlists.revision)
+            return Playlists.all().map(p => ({ label: p.title, cover: p.cover, id: p.id, songs: { length: p.count } }))
+        }
         const map = {}
         const add = (key, song) => {
             if (!key) return
@@ -36,9 +40,9 @@ Item {
         if (album) list = list.filter(s => s.album === album)
         return list.slice().sort((a, b) => String(a.title).localeCompare(String(b.title)))
     }
-    readonly property bool grouped: kind === "artists" || kind === "albums"
+    readonly property bool grouped: kind === "artists" || kind === "albums" || kind === "playlists"
     readonly property string heading: artist || album
-        || (kind === "artists" ? qsTr("artists") : kind === "albums" ? qsTr("albums")
+        || (kind === "artists" ? qsTr("artists") : kind === "albums" ? qsTr("albums") : kind === "playlists" ? qsTr("playlists")
             : kind === "saved" ? qsTr("saved") : qsTr("songs"))
     readonly property bool loading: !!localTask && localTask.loading
 
@@ -58,6 +62,12 @@ Item {
                 subtitle: page.grouped ? page.groups.length + "" : page.songs.length + ""
                 showBack: true
                 ScButton {
+                    visible: page.kind === "playlists"
+                    text: qsTr("New")
+                    iconName: "plus"
+                    onClicked: Router.addToPlaylist([])
+                }
+                ScButton {
                     visible: !page.grouped && page.songs.length > 0
                     text: qsTr("Shuffle")
                     iconName: "shuffle"
@@ -71,7 +81,7 @@ Item {
                 visible: !page.loading && (page.grouped ? page.groups.length === 0 : page.songs.length === 0)
                 x: Theme.gutter
                 width: list.width - 2 * Theme.gutter
-                text: page.kind === "saved" ? qsTr("Songs you save show here.")
+                text: page.kind === "playlists" ? "" : page.kind === "saved" ? qsTr("Songs you save show here.")
                     : qsTr("Add your music folders on the full music page to see your music here.")
                 color: Theme.textMuted
                 font.family: Theme.fontSans
@@ -98,13 +108,13 @@ Item {
             width: list.width
             height: 64
             background: null
-            onClicked: Router.push("retro/RetroMusicList.qml", page.kind === "artists" ? { kind: "songs", artist: g.label }
+            onClicked: page.kind === "playlists" ? Router.openPlaylist({ id: g.id, title: g.label }) : Router.push("retro/RetroMusicList.qml", page.kind === "artists" ? { kind: "songs", artist: g.label }
                                    : { kind: "songs", album: g.label })
             contentItem: Row {
                 x: Theme.gutter
                 spacing: 14
                 Rectangle {
-                    visible: page.kind === "albums"
+                    visible: page.kind !== "artists"
                     width: 52
                     height: 52
                     anchors.verticalCenter: parent.verticalCenter

@@ -6,16 +6,19 @@
 
 #include <QBuffer>
 #include <QColor>
+#include <QColorSpace>
 #include <QCache>
 #include <QGuiApplication>
 #include <QFile>
 #include <QImageReader>
 #include <QMutex>
+#include <QSemaphore>
 #include <QPainter>
 #include <QQuickWindow>
 #include <QSGGeometryNode>
 #include <QSGMaterial>
 #include <QSGMaterialShader>
+#include <QSGRendererInterface>
 #include <QSGTexture>
 #include <QSvgRenderer>
 #include <QThreadPool>
@@ -26,6 +29,8 @@
 #include <cstring>
 #include <functional>
 #include <memory>
+#include <utility>
+#include <vector>
 
 #ifdef SCANCORE_HAVE_AVIF
 #include <avif/avif.h>
@@ -119,16 +124,42 @@ QSize decodedSize(const QSize &size, const QSize &requested, int maxWidth) {
     return target.width() < size.width() ? target : size;
 }
 
+// Keep both fetch pools parallel but share a working budget for decoding.
+// Some codecs materialize the full source before resizing. Admit an oversized
+// strip on its own so we never have to reduce its resolution or drop it.
+QSemaphoreReleaser reserveDecode(const QSize &size, const CancelFlag &cancel) {
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
+    if (cancel) {
+        constexpr int capacity = 32;
+        static auto *budget = new QSemaphore(capacity);
+        constexpr qint64 pixelsPerMiB = 1024 * 1024 / 4;
+        const qint64 pixels = qint64(size.width()) * size.height();
+        const int units = size.isEmpty() ? capacity : int(std::min<qint64>(capacity, 1 + (pixels - 1) / pixelsPerMiB));
+        while (!cancel->load()) {
+            if (budget->tryAcquire(units, 50))
+                return QSemaphoreReleaser(budget, units);
+        }
+    }
+#else
+    Q_UNUSED(size)
+    Q_UNUSED(cancel)
+#endif
+    return {};
+}
+
 // `full`: set to whether the image came out at its own size (no sharper
 // decode to be had). `widthFor`, when given, says the width to decode at
 // once the image's own size is known.
 QImage decode(const QByteArray &data, const QSize &requested, int maxWidth = 0, bool *full = nullptr,
-              const std::function<int(const QSize &)> &widthFor = {}) {
+              const std::function<int(const QSize &)> &widthFor = {}, const CancelFlag &cancel = {}) {
     QBuffer buffer;
     buffer.setData(data);
     buffer.open(QIODevice::ReadOnly);
     QImageReader reader(&buffer);
     reader.setAutoTransform(true);
+    const auto reservation = reserveDecode(cancel ? reader.size() : QSize(), cancel);
+    if (cancel && cancel->load())
+        return {};
     // A Qt image plugin for AVIF (KDE's, in the Flatpak) goes first.
     if (isAvif(data) && !reader.canRead()) {
         auto image = decodeAvif(data);
@@ -175,7 +206,106 @@ struct RemoteState {
     QMutex mutex;
     QQuickImageResponse *response = nullptr; // null once it is deleted
     QImage image;
+    std::function<QImage()> again;
     QString error;
+};
+
+// A backdrop: small, blurred until nothing in it can be made out, its colours
+// a little stronger. Stretched over a page it looks as a live blur does.
+constexpr int kSoftWidth = 96;
+QImage soften(const QImage &picture) {
+    if (picture.isNull())
+        return picture;
+    QImage image = picture.scaledToWidth(kSoftWidth, Qt::SmoothTransformation).convertToFormat(QImage::Format_RGB32);
+    const int w = image.width();
+    const int h = image.height();
+    constexpr int radius = 6;
+    // Three box blurs, each way: close to a Gaussian.
+    const auto blur = [&](int lines, int length, const auto &at) {
+        std::vector<QRgb> line(size_t(std::max(1, length)));
+        for (int l = 0; l < lines; ++l) {
+            int r = 0, g = 0, b = 0;
+            const auto pixel = [&](int i) { return at(l, std::clamp(i, 0, length - 1)); };
+            for (int i = -radius; i <= radius; ++i) {
+                const QRgb p = *pixel(i);
+                r += qRed(p), g += qGreen(p), b += qBlue(p);
+            }
+            for (int i = 0; i < length; ++i) {
+                constexpr int n = 2 * radius + 1;
+                line[size_t(i)] = qRgb(r / n, g / n, b / n);
+                const QRgb in = *pixel(i + radius + 1), out = *pixel(i - radius);
+                r += qRed(in) - qRed(out), g += qGreen(in) - qGreen(out), b += qBlue(in) - qBlue(out);
+            }
+            for (int i = 0; i < length; ++i)
+                *at(l, i) = line[size_t(i)];
+        }
+    };
+    auto *bits = reinterpret_cast<QRgb *>(image.bits());
+    const auto stride = image.bytesPerLine() / 4;
+    for (int pass = 0; pass < 3; ++pass) {
+        blur(h, w, [&](int y, int x) { return bits + y * stride + x; });
+        blur(w, h, [&](int x, int y) { return bits + y * stride + x; });
+    }
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) {
+            QRgb &p = bits[y * stride + x];
+            const int grey = qGray(p);
+            const auto strong = [grey](int v) { return std::clamp(grey + (v - grey) * 6 / 5, 0, 255); };
+            p = qRgb(strong(qRed(p)), strong(qGreen(p)), strong(qBlue(p)));
+        }
+    return image;
+}
+
+// A picture for the graphics chip that is not kept a second time: Qt's own
+// factory holds the decoded image for as long as the picture is used, a
+// third of a phone's memory for the app with covers on screen. Once uploaded
+// it is let go. Should the chip's memory be lost, it is decoded again from
+// the disk cache.
+class UploadOnce : public QQuickTextureFactory {
+public:
+    // `again` decodes it anew; none when it could not (nothing on disk).
+    UploadOnce(QImage image, std::function<QImage()> again, QQuickWindow::CreateTextureOptions options = {})
+        : m_size(image.size()), m_bytes(int(image.sizeInBytes())), m_options(options), m_again(std::move(again)) {
+        m_standIn.fill(Qt::transparent);
+        m_standIn.setColorSpace(image.colorSpace());
+        m_image = std::move(image);
+    }
+
+    QSGTexture *createTexture(QQuickWindow *window) const override {
+        QImage image;
+        {
+            QMutexLocker lock(&m_mutex);
+            image = m_image;
+        }
+        if (image.isNull() && m_again)
+            image = m_again();
+        auto *texture = window->createTextureFromImage(image.isNull() ? m_standIn : image, m_options);
+        if (m_again && window->rendererInterface()->graphicsApi() != QSGRendererInterface::Software) {
+            QMutexLocker lock(&m_mutex);
+            m_image = {};
+        }
+        return texture;
+    }
+    QSize textureSize() const override { return m_size; }
+    int textureByteCount() const override { return m_bytes; }
+    // Qt asks for this on the interface's thread each time a picture it
+    // still has is used again, only to learn its colour space: never decoded
+    // for that (a cover is 15 to 50 ms of a standstill).
+    QImage image() const override {
+        QMutexLocker lock(&m_mutex);
+        return m_image.isNull() ? m_standIn : m_image;
+    }
+
+private:
+    const QSize m_size;
+    const int m_bytes;
+    // Covers are never in an atlas: every one is drawn by a shader or an
+    // effect, which would copy it out again.
+    const QQuickWindow::CreateTextureOptions m_options;
+    mutable QMutex m_mutex;
+    mutable QImage m_image;
+    QImage m_standIn{1, 1, QImage::Format_ARGB32_Premultiplied};
+    const std::function<QImage()> m_again;
 };
 
 class RemoteResponse : public QQuickImageResponse {
@@ -191,7 +321,9 @@ public:
 
     QQuickTextureFactory *textureFactory() const override {
         QMutexLocker lock(&m_state->mutex);
-        return QQuickTextureFactory::textureFactoryForImage(m_state->image);
+        if (m_state->image.isNull())
+            return nullptr;
+        return new UploadOnce(std::exchange(m_state->image, {}), m_state->again);
     }
     QString errorString() const override {
         QMutexLocker lock(&m_state->mutex);
@@ -206,8 +338,9 @@ private:
 
 class RemoteJob : public QRunnable {
 public:
-    RemoteJob(QString url, QString referer, QSize size, std::shared_ptr<RemoteState> state, CancelFlag cancel)
-        : m_url(std::move(url)), m_referer(std::move(referer)), m_size(size), m_state(std::move(state)), m_cancel(std::move(cancel)) {}
+    RemoteJob(QString url, QString referer, QSize size, bool soft, std::shared_ptr<RemoteState> state, CancelFlag cancel)
+        : m_url(std::move(url)), m_referer(std::move(referer)), m_size(soft ? QSize(2 * kSoftWidth, 0) : size), m_soft(soft),
+          m_state(std::move(state)), m_cancel(std::move(cancel)) {}
 
     void run() override {
         QImage image;
@@ -223,19 +356,34 @@ public:
                 error.clear();
                 try {
                     data = ImageCache::fetch(m_url, m_referer);
-                    image = decode(data, m_size);
+                    if (m_cancel->load())
+                        break;
+                    image = decode(data, m_size, 0, nullptr, {}, m_cancel);
                 } catch (const Error &e) {
                     error = e.message();
                 } catch (const std::exception &e) {
                     error = QString::fromUtf8(e.what());
                 }
-                if (!image.isNull() || data.isEmpty())
+                if (!image.isNull() || data.isEmpty() || m_cancel->load())
                     break;
                 ImageCache::forget(m_url);
             }
         }
+        if (m_soft)
+            image = soften(image);
+        std::function<QImage()> again;
+        if (const auto path = ImageCache::cachedPath(m_url); !image.isNull() && !path.isEmpty() && QFile::exists(path))
+            again = [path, size = m_size, soft = m_soft] {
+                QFile file(path);
+                const auto image = file.open(QIODevice::ReadOnly) ? decode(file.readAll(), size) : QImage();
+                return soft ? soften(image) : image;
+            };
+#ifdef SCANCORE_TEST_HOOKS
+        qInfo() << "LAB cover" << m_size << image.size() << m_url.right(40);
+#endif
         QMutexLocker lock(&m_state->mutex);
         m_state->image = std::move(image);
+        m_state->again = std::move(again);
         m_state->error = error;
         // Posted while the response cannot go away; a response deleted
         // later drops the event with it.
@@ -247,6 +395,7 @@ private:
     QString m_url;
     QString m_referer;
     QSize m_size;
+    bool m_soft;
     std::shared_ptr<RemoteState> m_state;
     CancelFlag m_cancel;
 };
@@ -294,15 +443,18 @@ QQuickImageResponse *RemoteImageProvider::requestImageResponse(const QString &id
     auto state = std::make_shared<RemoteState>();
     auto cancel = std::make_shared<std::atomic_bool>(false);
     auto *response = new RemoteResponse(state, cancel);
-    coverPool().start(new RemoteJob(unb64(parts.value(0)), unb64(parts.value(1)), requestedSize, state, cancel));
+    coverPool().start(new RemoteJob(unb64(parts.value(0)), unb64(parts.value(1)), requestedSize,
+                                    parts.value(2) == QLatin1String("soft"), state, cancel));
     return response;
 }
 
 // ---------------------------------------------------------------- Icons
 
-IconProvider::IconProvider() : QQuickImageProvider(QQuickImageProvider::Image, ForceAsynchronousImageLoading) {}
+IconProvider::IconProvider() : QQuickImageProvider(QQuickImageProvider::Texture, ForceAsynchronousImageLoading) {}
 
-QImage IconProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize) {
+namespace {
+
+QImage drawIcon(const QString &id, const QSize &requestedSize) {
     static QMutex mutex;
     static QHash<QString, QByteArray> sources;
     const auto name = id.section(QLatin1Char('?'), 0, 0);
@@ -354,9 +506,20 @@ QImage IconProvider::requestImage(const QString &id, QSize *size, const QSize &r
         renderer.render(&painter);
     }
     painter.end();
-    if (size)
-        *size = target;
     return image;
+}
+
+} // namespace
+
+QQuickTextureFactory *IconProvider::requestTexture(const QString &id, QSize *size, const QSize &requestedSize) {
+    auto image = drawIcon(id, requestedSize);
+#ifdef SCANCORE_TEST_HOOKS
+    if (image.sizeInBytes() > 40000)
+        qInfo() << "LAB icon" << id << image.size();
+#endif
+    if (size)
+        *size = image.size();
+    return new UploadOnce(std::move(image), [id, requestedSize] { return drawIcon(id, requestedSize); }, QQuickWindow::TextureCanUseAtlas);
 }
 
 // ---------------------------------------------------------------- PanelImage
@@ -951,6 +1114,9 @@ void PanelImage::start(bool keep) {
                 animatedData.setData(data);
                 animatedData.open(QIODevice::ReadOnly);
                 QImageReader animation(&animatedData);
+                const auto reservation = reserveDecode(animation.size(), cancel);
+                if (cancel->load())
+                    return;
                 QList<QImage> raw;
                 if (animation.supportsAnimation() && animation.imageCount() != 1) {
                     const QSize own = animation.size();

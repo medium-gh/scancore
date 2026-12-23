@@ -29,6 +29,10 @@ Column {
     // Comick's "See more"; a button under the grid).
     property bool moreTile: false
     property var subtitleFor: (item) => ""
+    // Under the covers: a title of two lines, and the line under it when
+    // these have one (it left an empty strip above the next row).
+    readonly property bool captioned: (!look || look.subtitles) && shownItems.some(i => !!subtitleFor(i))
+    readonly property real captionRoom: 10 + Math.ceil(Theme.textMd * 2.75) + (captioned ? 2 + Math.ceil(Theme.textSm * 1.4) : 0) + 6
     property var badgeFor: (item) => ""
     property var progressFor: (item) => -1
     signal action()
@@ -38,7 +42,7 @@ Column {
 
     // As in CoverGrid: only the first fill rises in.
     property bool settled: false
-    onItemsChanged: if (items.length > 0 && !settled) Qt.callLater(() => shelf.settled = true)
+    onItemsChanged: if (items.length > 0 && !settled) Qt.callLater(() => { if (shelf) shelf.settled = true })
 
     spacing: 14
     width: parent ? parent.width : 800
@@ -46,27 +50,63 @@ Column {
 
     // Horizontal lists create their first delegates even far below the
     // page. On phones, populate the row as it approaches the viewport.
-    // Keep it populated afterwards so its sideways position survives.
+    // Reserve the full row height. Keep nearby rows warm in both directions
+    // and remember the horizontal anchor when a distant row goes cold.
     readonly property Flickable pageView: {
         for (let p = parent; p; p = p.parent)
             if (p instanceof Flickable) return p as Flickable
         return null
     }
     property bool rowVisited: false
-    readonly property bool nearPage: {
-        if (rowVisited || !Theme.touch || !pageView) return true
-        if (!visible) return false
+    readonly property int scrolled: pageView ? Math.round(pageView.contentY / 96) * 96 : 0
+    readonly property real pageTop: {
+        if (!Theme.touch || !pageView) return 0
         let top = 0
         for (let p = shelf; p && p !== pageView.contentItem; p = p.parent)
             top += p.y
-        return top < pageView.contentY + pageView.height * 1.5
-            && top + height > pageView.contentY - pageView.height * 0.5
+        return top - scrolled
     }
+    readonly property bool nearPage: !Theme.touch || !pageView || (visible && pageView.height > 0
+        && pageTop < pageView.height * 1.6 && pageTop + height > -pageView.height * 0.6)
+    // Request metadata before delegates need covers. A fast flick gets a
+    // longer lead, bounded so it cannot fan out across the entire catalogue.
+    readonly property bool preload: !Theme.touch || !pageView || (visible && pageView.height > 0
+        && pageTop < pageView.height * 1.9 + Math.min(pageView.height, Math.max(0, pageView.verticalVelocity) * 0.25)
+        && pageTop + height > -pageView.height)
     function rememberRow() {
         if (nearPage && visible && pageView && pageView.height > 0) rowVisited = true
     }
     onNearPageChanged: if (nearPage) Qt.callLater(rememberRow)
-    Component.onCompleted: Qt.callLater(rememberRow)
+    // Kept past this row's own life, by section and title (a row without a
+    // title has no name to be found by).
+    readonly property string placeKey: title.length ? Router.section + "/" + title : ""
+    // With a mouse: a row out of sight (another tab, another source) keeps
+    // its covers for a while, so coming back to it builds nothing.
+    property bool warm: false
+    onVisibleChanged: {
+        if (!visible) { cool.restart(); return }
+        cool.stop()
+        warm = true
+    }
+    Timer {
+        id: cool
+        interval: 120000
+        onTriggered: shelf.warm = false
+    }
+    property string madeKey
+    Component.onCompleted: {
+        warm = visible
+        madeKey = placeKey
+        Qt.callLater(rememberRow)
+    }
+    Component.onDestruction: if (Theme.touch && !grid && madeKey) list.keepPlace(madeKey)
+    Timer {
+        interval: 3500
+        running: Theme.touch && shelf.rowVisited && !!shelf.pageView && shelf.visible && !list.moving
+                 && !shelf.pageView.moving && (shelf.pageTop > shelf.pageView.height * 4
+                     || shelf.pageTop + shelf.height < -shelf.pageView.height * 3)
+        onTriggered: shelf.rowVisited = false
+    }
 
     Item {
         width: parent.width
@@ -105,57 +145,75 @@ Column {
             anchors.rightMargin: Theme.gutter - 6
             anchors.verticalCenter: parent.verticalCenter
             spacing: 4
-            IconButton {
-                visible: shelf.refreshable
-                enabled: !shelf.refreshing
-                tip: qsTr("Refresh shelf")
-                iconName: "refresh-cw"
-                onClicked: shelf.retry()
+            // Pages are made of rows: each one builds only what it shows.
+            Loader {
+                active: shelf.refreshable
+                visible: active
+                sourceComponent: IconButton {
+                    enabled: !shelf.refreshing
+                    tip: qsTr("Refresh shelf")
+                    iconName: "refresh-cw"
+                    onClicked: shelf.retry()
+                }
             }
-            ScButton {
-                visible: shelf.actionText.length > 0
-                text: shelf.actionText
-                variant: "ghost"
-                compact: true
-                onClicked: shelf.action()
+            Loader {
+                active: shelf.actionText.length > 0
+                visible: active
+                anchors.verticalCenter: parent.verticalCenter
+                sourceComponent: ScButton {
+                    text: shelf.actionText
+                    variant: "ghost"
+                    compact: true
+                    onClicked: shelf.action()
+                }
             }
-            IconButton {
-                visible: !Theme.compact && !shelf.grid
-                iconName: "chevron-left"
-                enabled: list.contentX > 1
-                onClicked: list.scrollBy(-list.width * 0.8)
-            }
-            IconButton {
-                visible: !Theme.compact && !shelf.grid
-                iconName: "chevron-right"
-                enabled: list.contentX < list.contentWidth - list.width - 1
-                onClicked: list.scrollBy(list.width * 0.8)
+            Loader {
+                active: !Theme.compact && !shelf.grid
+                visible: active
+                sourceComponent: Row {
+                    spacing: 4
+                    IconButton {
+                        iconName: "chevron-left"
+                        enabled: list.contentX > 1
+                        onClicked: list.scrollBy(-list.width * 0.8)
+                    }
+                    IconButton {
+                        iconName: "chevron-right"
+                        enabled: list.contentX < list.contentWidth - list.width - 1
+                        onClicked: list.scrollBy(list.width * 0.8)
+                    }
+                }
             }
         }
     }
 
-    Text {
-        visible: shelf.cached
+    Loader {
+        active: shelf.cached
+        visible: active
         x: Theme.gutter
-        text: qsTr("Showing saved results")
-        font.family: Theme.fontSans
-        font.pixelSize: Theme.textSm
-        color: Theme.textMuted
+        sourceComponent: Text {
+            text: qsTr("Showing saved results")
+            font.family: Theme.fontSans
+            font.pixelSize: Theme.textSm
+            color: Theme.textMuted
+        }
     }
 
     // Grid: every card at once, wrapped.
-    Flow {
-        visible: shelf.grid && !shelf.loading && shelf.error.length === 0
+    Loader {
+        active: shelf.grid
+        visible: active && !shelf.loading && shelf.error.length === 0
         x: Theme.gutter
         width: parent.width - 2 * Theme.gutter
+        sourceComponent: Flow {
         spacing: 18
         Repeater {
-            model: shelf.grid ? shelf.shownItems : []
+            model: shelf.shownItems
             delegate: CoverCard {
                 required property var modelData
                 required property int index
                 width: shelf.cardWidth
-                height: shelf.cardWidth * shelf.coverRatio + 84
+                height: shelf.cardWidth * shelf.coverRatio + shelf.captionRoom
                 item: modelData
                 order: index
                 animateIn: !shelf.settled
@@ -168,20 +226,24 @@ Column {
                 onOpened: (it, cover) => shelf.opened(it, cover)
             }
         }
+        }
     }
-    ScButton {
-        visible: shelf.grid && shelf.moreTile && shelf.items.length > 0 && !shelf.loading && shelf.error.length === 0
+    Loader {
+        active: shelf.grid && shelf.moreTile && shelf.items.length > 0 && !shelf.loading && shelf.error.length === 0
+        visible: active
         x: Theme.gutter
-        text: shelf.actionText
-        iconName: "chevron-right"
-        variant: "secondary"
-        onClicked: shelf.action()
+        sourceComponent: ScButton {
+            text: shelf.actionText
+            iconName: "chevron-right"
+            variant: "secondary"
+            onClicked: shelf.action()
+        }
     }
 
     Item {
         width: parent.width
         visible: !shelf.grid || shelf.loading || shelf.error.length > 0
-        height: shelf.cardWidth * shelf.coverRatio + 84
+        height: shelf.cardWidth * shelf.coverRatio + shelf.captionRoom
 
         ListView {
             id: list
@@ -194,19 +256,40 @@ Column {
             rightMargin: Theme.gutter
             spacing: 18
             clip: true
-            readonly property var cards: !shelf.grid && shelf.visible && (!Theme.touch || !shelf.pageView || shelf.rowVisited)
+            // Effective visibility also changes when a tab fades out. Keep
+            // the hot row intact so returning to Home needs no delegate churn.
+            readonly property var cards: !shelf.grid && (Theme.touch && shelf.pageView ? shelf.rowVisited : shelf.visible || shelf.warm)
                 ? shelf.shownItems : []
             // ListView resets its offset when a JS array is replaced. Anchor
             // refreshes to the first visible card, even if new titles arrived.
-            onCardsChanged: {
+            property var savedAnchor: null
+            function keepPlace(key) {
                 const stride = shelf.cardWidth + spacing
                 const offset = contentX - originX + leftMargin
-                const previous = Math.floor(offset / stride)
-                const key = model?.[previous]?.id
+                const first = Math.max(0, Math.floor(offset / stride))
+                const place = savedAnchor || (offset > 1 && cards.length ? { key: cards[first]?.id, index: first, fraction: offset / stride - first } : null)
+                if (place) Router.rowPlaces[key] = place
+                else delete Router.rowPlaces[key]
+            }
+            onCardsChanged: {
+                if (shelf.placeKey && !savedAnchor && !model?.length && cards.length && Router.rowPlaces[shelf.placeKey]) {
+                    savedAnchor = Router.rowPlaces[shelf.placeKey]
+                    delete Router.rowPlaces[shelf.placeKey]
+                }
+                const stride = shelf.cardWidth + spacing
+                const offset = contentX - originX + leftMargin
+                const previous = Math.max(0, Math.floor(offset / stride))
+                const anchor = savedAnchor || { key: model?.[previous]?.id, index: previous,
+                    fraction: (offset / stride) - previous }
+                if (!cards.length && model?.length)
+                    savedAnchor = !shelf.rowVisited && shelf.shownItems.length ? anchor : null
                 model = cards
-                if (!key || offset <= 1 || !cards.length) return
-                const index = cards.findIndex(card => card.id === key)
-                const distance = (index < 0 ? previous : index) * stride + offset % stride
+                if (!cards.length) return
+                savedAnchor = null
+                if (!anchor.key && !anchor.index && anchor.fraction <= 0) return
+                const index = anchor.key ? cards.findIndex(card => card.id === anchor.key) : -1
+                const distance = Math.max(0, ((index < 0 ? anchor.index : index) + anchor.fraction) * stride)
+                if (distance <= 1) return
                 const snapshot = cards
                 Qt.callLater(() => {
                     if (snapshot !== cards || moving) return
@@ -255,10 +338,13 @@ Column {
             }
 
             footer: Item {
-                visible: shelf.moreTile && shelf.items.length > 0
+                // Never on its own, before the row has its covers.
+                visible: shelf.moreTile && list.count > 0
                 width: visible ? shelf.cardWidth + list.spacing : 0
                 height: list.height
-                Rectangle {
+                Loader {
+                active: shelf.moreTile
+                sourceComponent: Rectangle {
                     id: moreCard
                     x: list.spacing
                     width: shelf.cardWidth
@@ -301,6 +387,7 @@ Column {
                         onClicked: shelf.action()
                     }
                 }
+                }
             }
 
             delegate: CoverCard {
@@ -323,8 +410,11 @@ Column {
 
         // Desktop: the row fades out at an edge with more to scroll to (not over
         // a background picture, which has no single colour to fade into).
+        Loader {
+            active: list.visible && !Theme.compact && !Theme.layered && !Theme.glass
+            anchors.fill: parent
+            sourceComponent: Item {
         Rectangle {
-            visible: list.visible && !Theme.compact && !Theme.layered && !Theme.glass
             anchors.left: parent.left
             width: Theme.gutter + 24
             height: parent.height
@@ -338,7 +428,6 @@ Column {
             }
         }
         Rectangle {
-            visible: list.visible && !Theme.compact && !Theme.layered && !Theme.glass
             anchors.right: parent.right
             width: Theme.gutter + 24
             height: parent.height
@@ -351,10 +440,13 @@ Column {
                 GradientStop { position: 1.0; color: Theme.bg }
             }
         }
+            }
+        }
 
-        Row {
-            visible: shelf.loading
+        Loader {
+            active: shelf.loading
             x: Theme.gutter
+            sourceComponent: Row {
             spacing: 18
             Repeater {
                 model: shelf.visible && shelf.loading && shelf.nearPage
@@ -366,17 +458,20 @@ Column {
                     Shimmer { width: shelf.cardWidth * 0.5; height: 10; radius: 5 }
                 }
             }
+            }
         }
 
-        StateView {
+        Loader {
+            active: !shelf.loading && shelf.error.length > 0
             anchors.fill: parent
             anchors.leftMargin: Theme.gutter
             anchors.rightMargin: Theme.gutter
-            visible: !shelf.loading && shelf.error.length > 0
-            error: shelf.error
-            verifyUrl: shelf.verifyUrl
-            compact: true
-            onRetry: shelf.retry()
+            sourceComponent: StateView {
+                error: shelf.error
+                verifyUrl: shelf.verifyUrl
+                compact: true
+                onRetry: shelf.retry()
+            }
         }
     }
 }

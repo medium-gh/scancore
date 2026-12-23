@@ -14,6 +14,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMutex>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QProcess>
@@ -92,6 +93,7 @@ class Video : public QObject {
     Q_OBJECT
     QTemporaryDir m_dir;
     QHash<QString, int> m_hits;
+    QMutex m_counting; // parts are asked for on several threads
 
     // A 1x1 PNG with padding after it, as anime CDNs wrap parts in.
     static QByteArray png() {
@@ -191,7 +193,10 @@ private slots:
             if (request.url.host() != QLatin1String("video.test"))
                 return std::nullopt;
             const auto path = request.url.path();
-            ++m_hits[path];
+            {
+                QMutexLocker lock(&m_counting);
+                ++m_hits[path];
+            }
             Response r;
             r.status = 200;
             r.finalUrl = request.url;

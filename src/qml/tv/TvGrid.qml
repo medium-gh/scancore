@@ -12,21 +12,39 @@ TvControl {
     property int columnGap: 36
     property int rowGap: 40
     property bool showTitles: true
+    // "poster" or "square" (TvCard's).
+    property string shape: "poster"
     property int current: 0
     readonly property var currentItem: items[current] || null
     readonly property int rowCount: Math.ceil(items.length / columns)
     readonly property int currentRow: Math.floor(current / columns)
-    readonly property real cardHeight: Math.round(cardWidth * 1.5) + (showTitles ? 16 + 29 + 4 + 25 : 0)
+    readonly property real cardHeight: (shape === "square" ? cardWidth : Math.round(cardWidth * 1.5)) + (showTitles ? 16 + 29 + 4 + 25 : 0)
     readonly property real rowPitch: cardHeight + rowGap
 
     signal opened(var item, int index)
+    // Select held on one: its menu.
+    property bool menus: false
+    signal menu(var item, int index)
+    holdable: menus
+    onHeld: if (currentItem) menu(currentItem, current)
     // The arrow went out of the grid: "up" or "left".
     signal leaving(string direction)
 
     implicitWidth: columns * cardWidth + (columns - 1) * columnGap
     implicitHeight: rowCount * rowPitch
 
-    onItemsChanged: if (current >= items.length) current = Math.max(0, items.length - 1)
+    // On the same title, wherever a new order put it (`first` drops it).
+    property string currentKey
+    property bool still: false
+    function first() { currentKey = ""; current = 0 }
+    onCurrentChanged: if (!still) currentKey = items[current]?.key || ""
+    onItemsChanged: {
+        const at = currentKey ? items.findIndex(i => i.key === currentKey) : -1
+        still = true
+        current = at >= 0 ? at : Math.max(0, Math.min(items.length - 1, current))
+        still = false
+        currentKey = items[current]?.key || ""
+    }
     keys: (event) => {
         const col = current % columns
         switch (event.key) {
@@ -63,7 +81,7 @@ TvControl {
             width: grid.cardWidth
             asynchronous: true
             sourceComponent: TvCard {
-                shape: "poster"
+                shape: grid.shape
                 showTitle: grid.showTitles
                 item: grid.items[slot.at] || ({})
                 focused: grid.focused && grid.current === slot.at

@@ -182,13 +182,17 @@ Item {
             width: list.width
             spacing: 14
             PageHeader {
+                id: pageHeader
                 title: qsTr("Extensions")
                 showBack: true
-                subtitle: page.installedCount + (page.installedCount === 1 ? qsTr(" installed") : qsTr(" installed"))
-                    + " · " + page.repositories.length + (page.repositories.length === 1 ? qsTr(" repository") : qsTr(" repositories"))
-                ScButton { text: qsTr("Add repository"); iconName: "plus"; variant: "primary"; onClicked: Router.addRepository("") }
+                note: page.installedCount > 0 ? page.installedCount : ""
+                keepBeside: true
+                // With nothing here yet the page itself asks for a link.
+                readonly property bool started: page.installedCount > 0 || page.repositories.length > 0
+                ScButton { visible: pageHeader.started && !Theme.compact; text: qsTr("Add repository"); iconName: "plus"; variant: "primary"; onClicked: Router.addRepository("") }
+                IconButton { visible: pageHeader.started && Theme.compact; iconName: "plus"; filled: true; tip: qsTr("Add repository"); onClicked: Router.addRepository("") }
                 IconButton {
-                    visible: page.installedCount > 0 || page.repositories.length > 0
+                    visible: pageHeader.started
                     iconName: "share-2"; filled: true; tip: qsTr("Share this setup")
                     onClicked: page.shareSetup()
                 }
@@ -558,7 +562,7 @@ Item {
                 width: list.width - 2 * Theme.gutter
                 spacing: 14
                 topPadding: 24
-                Icon { name: "puzzle"; size: 34; color: Theme.textFaint; anchors.horizontalCenter: parent.horizontalCenter }
+                Loader { anchors.horizontalCenter: parent.horizontalCenter; active: parent.visible; visible: active; sourceComponent: BlankCover {} }
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
@@ -567,17 +571,6 @@ Item {
                     font.family: Theme.fontDisplay
                     font.pixelSize: Theme.textLg
                     font.weight: Font.DemiBold
-                }
-                Text {
-                    width: Math.min(parent.width, 460)
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("Paste a repository link.")
-                    color: Theme.textMuted
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textSm
-                    lineHeight: 1.25
-                    wrapMode: Text.Wrap
                 }
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter

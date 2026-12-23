@@ -73,7 +73,7 @@ AbstractButton {
 
     hoverEnabled: true
     implicitHeight: 36
-    implicitWidth: Math.min(260, Math.max(130, label.implicitWidth + 58))
+    implicitWidth: Math.min(260, Math.max(140, label.implicitWidth + 58))
     font.family: Theme.fontSans
     font.pixelSize: Theme.textSm
     Accessible.name: title

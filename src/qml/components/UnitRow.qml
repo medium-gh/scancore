@@ -25,6 +25,27 @@ AbstractButton {
     signal menuRequested(real x, real y)
     // The same while picking: everything up to this one.
     signal rangeRequested()
+    // Swiped on a touch screen: right marks it, left downloads it (or
+    // bookmarks one that is on the device already).
+    signal swipedRead()
+    signal bookmarkRequested()
+    property Item swiper: null
+    readonly property real slid: swiper ? swiper.offset : 0
+    Loader {
+        active: Theme.touch && !row.cell
+        anchors.fill: parent
+        z: -2
+        onLoaded: row.swiper = item
+        sourceComponent: SwipeActions {
+            parent: row
+            enabled: !row.selecting
+            rightIcon: row.done ? "eye-off" : "eye"
+            leftIcon: !row.canDownload ? (row.bookmarked ? "bookmark-check" : "bookmark-plus")
+                    : row.download?.status === "done" ? "trash" : row.download?.status === "running" || row.download?.status === "queued" ? "" : "download"
+            onRightDone: row.swipedRead()
+            onLeftDone: !row.canDownload ? row.bookmarkRequested() : row.download?.status === "done" ? row.manageDownload() : row.requestDownload()
+        }
+    }
 
     readonly property bool done: progress ? progress.completed === true : false
     readonly property real percent: progress ? (progress.percent || 0) : 0
@@ -47,6 +68,7 @@ AbstractButton {
         y: row.cell ? 3 : 0
         width: row.cell ? row.width - 6 : row.width - 2 * Theme.gutter + 24
         height: row.cell ? row.height - 6 : row.height
+        transform: Translate { x: row.slid }
         radius: Theme.radiusMd
         color: row.selected ? Theme.alpha(Theme.accent, 0.14)
              : row.current ? Theme.alpha(Theme.text, 0.08)
@@ -56,6 +78,7 @@ AbstractButton {
     }
 
     contentItem: Item {
+        transform: Translate { x: row.slid }
         Rectangle {
             visible: row.selecting
             x: row.cell ? 12 : Theme.gutter

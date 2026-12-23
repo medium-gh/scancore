@@ -9,6 +9,9 @@ Rectangle {
     // Options share the whole width (phones), instead of each its own.
     property bool fill: false
     signal picked(var value)
+    // Goes up as options come and go: itemAt() tells a binding nothing, and
+    // the pill lost its option when a page made its options again.
+    property int made: 0
 
     readonly property int currentIndex: {
         for (let i = 0; i < options.length; ++i)
@@ -33,11 +36,15 @@ Rectangle {
         color: Theme.glass ? Theme.alpha(Theme.text, 0.16) : Theme.surface
         border.width: Theme.glass ? 0 : 1
         border.color: Theme.borderStrong
-        readonly property Item target: repeater.count > root.currentIndex ? repeater.itemAt(root.currentIndex) : null
+        readonly property Item target: { App.dependOn(root.made); return repeater.count > root.currentIndex ? repeater.itemAt(root.currentIndex) : null }
+        // In its place from the first frame; it slides only between options.
+        property bool placed: false
+        onTargetChanged: if (target && !placed) Qt.callLater(() => pill.placed = true)
+        visible: !!target
         x: target ? target.x + 4 : 4
         width: target ? target.width : 0
-        Behavior on x { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
-        Behavior on width { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+        Behavior on x { enabled: pill.placed; NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
+        Behavior on width { enabled: pill.placed; NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
     }
 
     Row {
@@ -47,6 +54,8 @@ Rectangle {
         Repeater {
             id: repeater
             model: root.options
+            onItemAdded: root.made++
+            onItemRemoved: root.made++
             delegate: Item {
                 required property var modelData
                 required property int index
@@ -78,7 +87,7 @@ Rectangle {
                     Text {
                         id: label
                         // Sharing the width, a long label (a translation) ends in "…".
-                        width: root.fill ? Math.min(implicitWidth, root.width / Math.max(1, root.options.length) - 20 - (glyph.visible ? 21 : 0))
+                        width: root.fill ? Math.max(0, Math.min(implicitWidth, root.width / Math.max(1, root.options.length) - 12 - (glyph.visible ? 21 : 0)))
                                          : implicitWidth
                         elide: Text.ElideRight
                         visible: text.length > 0
@@ -93,6 +102,9 @@ Rectangle {
                 }
                 MouseArea {
                     anchors.fill: parent
+                    // (A finger's height, above and below what is drawn.)
+                    anchors.topMargin: Theme.touch ? Math.min(0, (parent.height - 44) / 2) : 0
+                    anchors.bottomMargin: anchors.topMargin
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.picked(modelData.value)
                 }

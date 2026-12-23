@@ -171,9 +171,7 @@ Item {
                 width: parent.width
                 visible: page.sources.length === 0
                 empty: true
-                emptyIcon: "rss"
                 emptyTitle: qsTr("Your feed is empty")
-                emptyText: qsTr("New releases from your extensions show here.")
             }
             ScButton {
                 visible: page.sources.length === 0

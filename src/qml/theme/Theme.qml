@@ -33,13 +33,13 @@ QtObject {
     // Base colours per theme. Settings draws its theme previews from these.
     readonly property var palettes: ({
         light: { bg: "#f7f7f8", sidebar: "#efeff1", surface: "#ffffff", surface2: "#f1f1f3", surface3: "#e6e6e9",
-                 border: "#e2e2e6", borderStrong: "#cfcfd5", text: "#141416", textMuted: "#5f5f68", textFaint: "#94949c" },
+                 border: "#e2e2e6", borderStrong: "#cfcfd5", text: "#141416", textMuted: "#5f5f68", textFaint: "#6f6f78" },
         dark: { bg: "#0c0c0d", sidebar: "#101012", surface: "#151517", surface2: "#1c1c1f", surface3: "#26262a",
-                border: "#25252a", borderStrong: "#36363c", text: "#f2f2f3", textMuted: "#a3a3ab", textFaint: "#6c6c75" },
+                border: "#25252a", borderStrong: "#36363c", text: "#f2f2f3", textMuted: "#a3a3ab", textFaint: "#85858e" },
         eink: { bg: "#ffffff", sidebar: "#ffffff", surface: "#ffffff", surface2: "#f2f2f2", surface3: "#dcdcdc",
                 border: "#9a9a9a", borderStrong: "#000000", text: "#000000", textMuted: "#202020", textFaint: "#4a4a4a" },
         black: { bg: "#000000", sidebar: "#050505", surface: "#0b0b0b", surface2: "#141414", surface3: "#1d1d1d",
-                 border: "#25252a", borderStrong: "#36363c", text: "#f2f2f3", textMuted: "#a3a3ab", textFaint: "#6c6c75" }
+                 border: "#25252a", borderStrong: "#36363c", text: "#f2f2f3", textMuted: "#a3a3ab", textFaint: "#85858e" }
     })
     readonly property var palette: eink ? palettes.eink : custom ? generate(customBase) : palettes[black ? "black" : dark ? "dark" : "light"]
 
@@ -67,7 +67,7 @@ QtObject {
     // Glass: secondary text is the text colour, see-through (as the drafts'
     // 70% white): a grey mixed toward the base vanishes over coloured ground.
     readonly property color textMuted: glass ? alpha(palette.text, 0.72) : palette.textMuted
-    readonly property color textFaint: glass ? alpha(palette.text, 0.5) : palette.textFaint
+    readonly property color textFaint: glass ? alpha(palette.text, 0.58) : palette.textFaint
     readonly property color overlay: dark ? Qt.rgba(0, 0, 0, 0.6) : Qt.rgba(0.1, 0.1, 0.12, 0.35)
     readonly property color danger: dark ? "#f87171" : "#dc2626"
     readonly property color success: dark ? "#4ade80" : "#16a34a"
@@ -139,10 +139,10 @@ QtObject {
     // Selawik (Microsoft's open Segoe UI stand-in) in the Retro mode.
     // Settings → Interface → Font: one font for everything, in place of the
     // app's own pair.
-    readonly property string uiFont: App.settings.uiFont || ""
-    readonly property string fontSans: uiFont !== "" ? uiFont : retro ? "Selawik" : "DM Sans"
+    readonly property string uiFont: App.bundledFont(App.settings.uiFont || "")
+    readonly property string fontSans: uiFont !== "" ? uiFont : retro ? App.bundledFont("Selawik") : "DM Sans"
     readonly property string fontMono: App.monoFont
-    readonly property string fontDisplay: uiFont !== "" ? uiFont : retro ? "Selawik" : "Space Grotesk"
+    readonly property string fontDisplay: uiFont !== "" ? uiFont : retro ? App.bundledFont("Selawik") : "Space Grotesk"
     readonly property string fontSerif: "Literata"
 
     // Settings → Interface → Corners: square, subtle, default or round.
@@ -236,7 +236,7 @@ QtObject {
             borderStrong: at(darkBase ? 0.17 : -0.16, 0.6),
             text: ink,
             textMuted: mix(ink, base, 0.32),
-            textFaint: mix(ink, base, 0.55)
+            textFaint: mix(ink, base, 0.44)
         }
     }
 }

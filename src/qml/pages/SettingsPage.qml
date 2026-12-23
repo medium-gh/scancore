@@ -67,7 +67,7 @@ Item {
 
     // One line under each category.
     function summary(key) {
-        App.dependOn(App.settings)
+        App.dependOn(App.settingsRevision)
         switch (key) {
         case "theme": {
             const theme = { system: qsTr("System"), light: qsTr("Light"), dark: qsTr("Dark"), black: qsTr("Black"), custom: qsTr("Custom") }[App.settings.theme] || qsTr("Dark")
@@ -113,7 +113,7 @@ Item {
 
     // Quick switches (both layouts).
     readonly property var quick: {
-        App.dependOn(App.settings)
+        App.dependOn(App.settingsRevision)
         return [
             { label: qsTr("Dark theme"), icon: "moon", on: Theme.dark, run: () => App.setSetting("theme", Theme.dark ? "light" : "dark") },
             { label: qsTr("Incognito"), icon: "eye-off", on: App.settings.incognito === true, run: () => {
@@ -167,7 +167,9 @@ Item {
     // The wide layout lists changes itself.
     property bool showsLog: false
 
-    // From: the tile it opens from (phones), which the page grows out of.
+    // Phones, tablets held upright and small windows: tiles, and a page each.
+    readonly property bool tiled: Theme.compact || (width > 0 && width < 900)
+    // From: the tile it opens from, which the page grows out of.
     function open(section, group, from) {
         Router.shell.push("pages/SettingsDetail.qml", { section: section, tint: page.tint(section.tint), focusGroup: group || "" }, null, null, from || null)
     }
@@ -175,7 +177,7 @@ Item {
     // once this page is the one showing (its stack is still being made on
     // the first visit).
     function jump() {
-        const s = Theme.compact && Router.settingsJump ? sectionFor(Router.settingsJump) : null
+        const s = page.tiled && Router.settingsJump ? sectionFor(Router.settingsJump) : null
         Router.settingsJump = ""
         // Its own stack: Router.shell.push goes to the section showing, and
         // on the first visit this stack is not the section's item yet.
@@ -187,7 +189,7 @@ Item {
         target: Router
         function onSettingsJumpChanged() {
             if (!Router.settingsJump) return
-            if (page.StackView.status === StackView.Active || !Theme.compact) page.jump()
+            if (page.StackView.status === StackView.Active || !page.tiled) page.jump()
             // Under another category: back to the list, which then opens it.
             else if (page.StackView.view) page.StackView.view.pop(page)
         }
@@ -195,7 +197,7 @@ Item {
 
     Loader {
         anchors.fill: parent
-        sourceComponent: Theme.compact ? phoneLayout : wideLayout
+        sourceComponent: page.tiled ? phoneLayout : wideLayout
     }
 
     // ------------------------------------------------------------ pieces
@@ -216,6 +218,7 @@ Item {
     // A tile that opens its category; what is on it can be used in place.
     component Tile: Rectangle {
         id: tile
+        required property string actionName
         signal opened()
         property alias pressed: cover.pressed
         radius: 22
@@ -228,6 +231,8 @@ Item {
         GlassCard { radius: tile.radius; tint: 0.5 }
         AbstractButton {
             id: cover
+            Accessible.name: tile.actionName
+            focusPolicy: Qt.StrongFocus
             anchors.fill: parent
             onClicked: tile.opened()
         }
@@ -480,8 +485,8 @@ Item {
                                 readonly property var items: modelData.keys.map(k => page.sectionFor(k)).filter(s => s)
                                 visible: items.length > 0
                                 Text {
-                                    topPadding: 14
-                                    bottomPadding: 6
+                                    topPadding: 10
+                                    bottomPadding: 4
                                     leftPadding: 10
                                     text: railGroup.modelData.title
                                     color: Theme.textMuted
@@ -499,12 +504,12 @@ Item {
                                         readonly property bool active: wide.currentKey === modelData.key && !wide.searching
                                         readonly property color tint: page.tint(modelData.tint)
                                         width: nav.width
-                                        height: 42
+                                        height: 38
                                         hoverEnabled: true
                                         Accessible.name: modelData.title
                                         onClicked: wide.show(modelData.key)
                                         background: Rectangle {
-                                            radius: 21
+                                            radius: 19
                                             color: item.active ? Theme.accent : item.hovered ? Theme.alpha(Theme.text, 0.05) : Theme.alpha(Theme.text, 0)
                                             Behavior on color { ColorAnimation { duration: Motion.normal } }
                                         }
@@ -513,9 +518,9 @@ Item {
                                             spacing: 11
                                             Rectangle {
                                                 anchors.verticalCenter: parent.verticalCenter
-                                                width: 28
-                                                height: 28
-                                                radius: 14
+                                                width: 26
+                                                height: 26
+                                                radius: 13
                                                 color: item.active ? Qt.rgba(0, 0, 0, 0.14) : Theme.alpha(item.tint, 0.14)
                                                 Icon { anchors.centerIn: parent; name: item.modelData.icon; size: 15; color: item.active ? Theme.accentInk : item.tint }
                                             }
@@ -675,7 +680,6 @@ Item {
                 width: Math.min(flick.width - 16, 660)
                 height: implicitHeight
                 y: Math.max(0, chipSlot.y - flick.contentY)
-                wrap: true
                 pane: pane.item
                 flick: flick
             }
@@ -722,6 +726,7 @@ Item {
 
                 Rectangle {
                     id: logCard
+                    visible: journal.log.length > 0
                     width: parent.width
                     height: parent.height - quickCard.height - parent.spacing
                     radius: 26
@@ -768,8 +773,8 @@ Item {
 
                 Column {
                     id: list
-                    x: Theme.gutter
-                    width: parent.width - 2 * Theme.gutter
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Math.min(720, parent.width - 2 * Theme.gutter)
                     spacing: 0
 
                     PageHeader {
@@ -844,6 +849,7 @@ Item {
                             width: parent.width
                             height: 80
                             radius: 24
+                            actionName: page.sectionFor("account")?.title || ""
                             onOpened: page.open(page.sectionFor("account"), "", this)
                             Rectangle {
                                 x: 12
@@ -912,6 +918,7 @@ Item {
                         Tile {
                             width: parent.width
                             height: themeCol.height + 28
+                            actionName: page.sectionFor("theme")?.title || ""
                             onOpened: page.open(page.sectionFor("theme"), "", this)
                             Column {
                                 id: themeCol
@@ -933,7 +940,8 @@ Item {
                                         TileNote { text: page.summary("theme") }
                                     }
                                 }
-                                Row {
+                                Flow {
+                                    width: parent.width
                                     spacing: 8
                                     Repeater {
                                         model: Theme.retro ? Theme.retroAccentNames : Theme.accentNames
@@ -965,6 +973,7 @@ Item {
                             Tile {
                                 width: phone.half
                                 height: 138
+                                actionName: page.sectionFor("interface")?.title || ""
                                 onOpened: page.open(page.sectionFor("interface"), "", this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTr("Interface") }
                                 Rectangle {
@@ -995,6 +1004,7 @@ Item {
                             Tile {
                                 width: phone.half
                                 height: 138
+                                actionName: qsTranslate("InterfaceSettings", "Size")
                                 onOpened: page.open(page.sectionFor("interface"), qsTranslate("InterfaceSettings", "Size"), this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTranslate("InterfaceSettings", "Text size") }
                                 Text {
@@ -1044,6 +1054,7 @@ Item {
                                 width: phone.half
                                 height: 266
                                 readonly property bool paged: App.settings.readerMode === "paged"
+                                actionName: page.sectionFor("reading")?.title || ""
                                 onOpened: page.open(page.sectionFor("reading"), "", this)
                                 Row {
                                     x: 14
@@ -1092,6 +1103,7 @@ Item {
                                 Tile {
                                     width: phone.half
                                     height: 128
+                                    actionName: page.sectionFor("anime")?.title || ""
                                     onOpened: page.open(page.sectionFor("anime"), "", this)
                                     Column {
                                         x: 14
@@ -1122,6 +1134,7 @@ Item {
                                 Tile {
                                     width: phone.half
                                     height: 128
+                                    actionName: page.sectionFor("library")?.title || ""
                                     onOpened: page.open(page.sectionFor("library"), "", this)
                                     readonly property int hours: Number(App.settings.libraryCheckHours) || 0
                                     Canvas {
@@ -1180,6 +1193,7 @@ Item {
                                 width: phone.half
                                 height: 120
                                 readonly property var on: page.connected()
+                                actionName: page.sectionFor("connections")?.title || ""
                                 onOpened: page.open(page.sectionFor("connections"), "", this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTr("Connections") }
                                 Row {
@@ -1231,6 +1245,7 @@ Item {
                                 width: phone.half
                                 height: 120
                                 readonly property int count: { App.dependOn(Extensions.revision); return Extensions.installedCount() }
+                                actionName: page.sectionFor("sources")?.title || ""
                                 onOpened: page.open(page.sectionFor("sources"), "", this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTr("Sources") }
                                 Row {
@@ -1271,6 +1286,7 @@ Item {
                         Tile {
                             width: parent.width
                             height: storageCol.height + 28
+                            actionName: page.sectionFor("storage")?.title || ""
                             onOpened: page.open(page.sectionFor("storage"), "", this)
                             Column {
                                 id: storageCol
@@ -1337,6 +1353,7 @@ Item {
                                 width: phone.half
                                 height: 116
                                 readonly property var people: Profiles.list
+                                actionName: page.sectionFor("profiles")?.title || ""
                                 onOpened: page.open(page.sectionFor("profiles"), "", this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTr("Profiles") }
                                 Row {
@@ -1379,6 +1396,7 @@ Item {
                             Tile {
                                 width: phone.half
                                 height: 116
+                                actionName: page.sectionFor("privacy")?.title || ""
                                 onOpened: page.open(page.sectionFor("privacy"), "", this)
                                 TileTitle { x: 14; y: 14; width: parent.width - 28; text: qsTr("Privacy") }
                                 Column {
@@ -1403,6 +1421,7 @@ Item {
                         Tile {
                             width: parent.width
                             height: 64
+                            actionName: page.sectionFor("sync")?.title || ""
                             onOpened: page.open(page.sectionFor("sync"), "", this)
                             Rectangle {
                                 x: 14

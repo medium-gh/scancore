@@ -31,6 +31,10 @@ Item {
     property var items: []
     property var progress: ({})
     property string shape: ""
+    // For the shell letting this tab go (Main.qml).
+    readonly property bool inUse: false
+    readonly property Flickable scroller: list
+    readonly property var keeps: ["expanded"]
     Connections {
         target: page.task
         function onFinished(result) {
@@ -135,63 +139,47 @@ Item {
             spacing: 14
             PageHeader {
                 title: qsTr("Downloads")
-                subtitle: (page.savedCount - page.linkedCount) + qsTr(" saved · ") + page.sizeText
+                keepBeside: Theme.compact
+                note: page.items.length === 0 ? "" : (page.savedCount - page.linkedCount) + " · " + page.sizeText
                     + (page.linkedCount > 0 ? " · " + qsTr("%1 linked").arg(page.linkedCount) : "")
-                Row {
-                    spacing: 8
-                    ScButton { visible: page.failedCount > 0; text: qsTr("Retry failed"); iconName: "refresh-cw"; onClicked: Downloads.retryFailed() }
-                    ScButton { visible: page.failedCount > 0; text: qsTr("Clear failed"); variant: "ghost"; onClicked: Downloads.clearFinished() }
-                    ScButton { visible: !App.mobile; text: qsTr("Open folder"); iconName: "folder-open"; onClicked: App.openFolder(Downloads.folder()) }
-                }
-            }
-            Flow {
-                width: parent.width
-                spacing: 8
-                ScButton {
-                    text: Downloads.paused ? qsTr("Resume queue") : qsTr("Pause queue")
-                    variant: "ghost"
+                IconButton {
+                    visible: Downloads.paused || page.items.some(i => i.status !== "done" && i.status !== "failed")
+                    iconName: Downloads.paused ? "play" : "pause"
+                    active: Downloads.paused
+                    tip: Downloads.paused ? qsTr("Resume queue") : qsTr("Pause queue")
+                    Accessible.name: tip
                     onClicked: Downloads.paused = !Downloads.paused
                 }
-                ScButton {
-                    text: Downloads.unmetered ? qsTr("Wi-Fi or Ethernet") : qsTr("Any network")
-                    variant: "ghost"
-                    onClicked: Downloads.unmetered = !Downloads.unmetered
+                IconButton {
+                    iconName: "wifi"
+                    active: Downloads.unmetered
+                    tip: Downloads.unmetered ? qsTr("Wi-Fi or Ethernet") : qsTr("Any network")
+                    Accessible.name: tip
+                    onClicked: {
+                        Downloads.unmetered = !Downloads.unmetered
+                        Router.toast(tip)
+                    }
                 }
+                IconButton {
+                    visible: !App.mobile
+                    iconName: "folder-open"
+                    tip: qsTr("Open folder")
+                    Accessible.name: tip
+                    onClicked: App.openFolder(Downloads.folder())
+                }
+            }
+            // Only while something failed.
+            Row {
+                visible: page.failedCount > 0
+                x: Theme.gutter
+                spacing: 8
+                ScButton { text: qsTr("Retry failed"); iconName: "refresh-cw"; onClicked: Downloads.retryFailed() }
+                ScButton { text: qsTr("Clear failed"); variant: "ghost"; onClicked: Downloads.clearFinished() }
             }
             Text {
                 visible: Downloads.waiting && !Downloads.paused
                 text: Downloads.unmetered ? qsTr("Waiting for unmetered Wi-Fi or Ethernet") : qsTr("Waiting for network")
                 color: Theme.textMuted
-            }
-            // Android pauses downloads soon after the app leaves the screen
-            // while battery optimisation is on.
-            Rectangle {
-                visible: App.platform === "android" && App.batteryRestricted
-                x: Theme.gutter
-                width: list.width - 2 * Theme.gutter
-                height: visible ? batteryRow.implicitHeight + 24 : 0
-                radius: Theme.radiusLg
-                color: Theme.surface
-                border.width: 1
-                border.color: Theme.border
-                Row {
-                    id: batteryRow
-                    x: 14
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - 28
-                    spacing: 12
-                    Icon { anchors.verticalCenter: parent.verticalCenter; name: "battery-warning"; color: Theme.warning; size: 20 }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - 32 - allowBattery.width - 24
-                        text: qsTr("Battery optimisation pauses downloads when you leave SCANCORE.")
-                        color: Theme.textMuted
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textSm
-                        wrapMode: Text.Wrap
-                    }
-                    ScButton { id: allowBattery; anchors.verticalCenter: parent.verticalCenter; compact: true; text: qsTr("Allow"); onClicked: App.askBatteryUnrestricted() }
-                }
             }
             StateView {
                 width: list.width
@@ -199,8 +187,6 @@ Item {
                 task: page.items.length === 0 ? page.task : null
                 empty: page.task && page.task.ok && page.items.length === 0
                 emptyTitle: qsTr("No downloads yet")
-                emptyText: qsTr("Downloaded chapters and episodes show here.")
-                emptyIcon: "download"
             }
         }
 

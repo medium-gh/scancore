@@ -39,7 +39,7 @@ Item {
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         smooth: true
-        sourceSize.width: Math.ceil(art.width * Screen.devicePixelRatio)
+        sourceSize.width: Math.ceil(art.width * (art.plain ? Math.min(Screen.devicePixelRatio, 1.5) : Screen.devicePixelRatio))
         opacity: status === Image.Ready ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Motion.slow } }
     }

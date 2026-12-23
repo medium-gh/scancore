@@ -398,6 +398,11 @@ int Native::fetch(const QString &url, const QString &method, const QVariantMap &
     request.url = QUrl(url);
     request.method = method.toLatin1();
     request.timeoutMs = 30000;
+    // A single chapter can be served as an illustrated EPUB. Keep the
+    // normal network budget for text, images and other plugin requests.
+    const auto path = request.url.path().toLower();
+    if (method == QLatin1String("GET") && (path.endsWith(".epub") || path.endsWith("/reader-epub")))
+        request.maxBytes = 48LL * 1024 * 1024;
     QByteArray contentType;
     for (auto it = headers.begin(); it != headers.end(); ++it) {
         if (it.key() == QLatin1String("content-type")) {
@@ -450,8 +455,9 @@ int Native::fetch(const QString &url, const QString &method, const QVariantMap &
                             map.setProperty(QString::fromLatin1(name).toLower(), QString::fromUtf8(value));
                         result.setProperty(QStringLiteral("headers"), map);
                         const auto label = self->m_encodings.take(id);
-                        result.setProperty(QStringLiteral("body"),
-                                           decodeText(response.body, label.isEmpty() ? charsetOf(response.contentType) : label));
+                        // Decoding before arrayBuffer() corrupts arbitrary binary data.
+                        result.setProperty(QStringLiteral("bytes"), js.toScriptValue(response.body));
+                        result.setProperty(QStringLiteral("encoding"), label.isEmpty() ? charsetOf(response.contentType) : label);
                     }
                     js.globalObject().property(QStringLiteral("__fetchDone")).call({id, result, error});
                 });

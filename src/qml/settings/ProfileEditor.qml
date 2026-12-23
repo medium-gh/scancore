@@ -5,6 +5,8 @@ import Scancore
 
 Dialog {
     id: editor
+    enter: Motion.popIn
+    exit: Motion.popOut
     objectName: "profileEditor"
     required property var accountPane
     readonly property var user: accountPane.user

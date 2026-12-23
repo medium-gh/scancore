@@ -6,8 +6,15 @@ import Scancore
 // the shell on startup.
 QtObject {
     property var shell: null
+    // The next video opens paused (an episode brought back, Main's shell).
+    property bool holdPlayback: false
+    // Carries a show's logo from one screen to the next (LogoLayer).
+    property Item logos: null
     // Shared by grids and shelves. Coalesce progress notifications, and
     // keep the last snapshot while the next one loads.
+    // How far along each row of covers was, for a tab let go and made again
+    // (Shelf). Plain values: nothing follows them.
+    property var rowPlaces: ({})
     property var animeStatus: ({})
     property var statusTask: null
     property Timer statusRefresh: Timer {
@@ -60,7 +67,8 @@ QtObject {
     // still opens them.
     function sectionShown(section) {
         // Music is a preview, turned on in Settings → Interface.
-        if (section === "music") return App.settings.musicSection === true
+        // (A TV has shown it from the start.)
+        if (section === "music") return App.tv ? App.settings.musicSection !== false : App.settings.musicSection === true
         const media = { comics: "comic", novels: "novel", anime: "anime" }[section]
         if (!media) return true
         const shown = Array.from(App.settings.shownMedia || [])
@@ -85,7 +93,7 @@ QtObject {
     // Music on or off (welcome, Settings → Interface); Retro's hub gets its
     // section too.
     function setMusicShown(on) {
-        if ((App.settings.musicSection === true) === on) return
+        if (sectionShown("music") === on) return
         App.setSetting("musicSection", on)
         const hub = Retro.sections().map(s => s.key)
         if (on && hub.indexOf("music") < 0) Retro.setSections(hub.concat(["music"]))
@@ -129,11 +137,19 @@ QtObject {
         }
         openPreparedFile(url)
     }
+    readonly property var videoFile: /\.(mkv|mp4|m4v|webm|avi|mov|ts|m2ts|mpg|mpeg|wmv|flv|ogv|3gp)$/i
+    // A video file, as a film of its own: it plays at once.
+    function playFile(path, name) {
+        if (!shell) return
+        shell.resume({ media: "anime", source: "aniyomi:local", sourceUrl: "aniyomi:local:film/" + encodeURIComponent(path),
+                       title: name.replace(/\.[^.]+$/, "") })
+    }
     function openPreparedFile(url) {
         // A plain path (C:\… or /…) as a file:// link.
         let address = String(url)
         if (/^(\/|[A-Za-z]:[\\/])/.test(address)) address = "file:///" + address.replace(/\\/g, "/").replace(/^\/+/, "")
-        const name = decodeURIComponent(address.replace(/[?#].*$/, "").replace(/\/$/, "").replace(/^.*\//, ""))
+        const name = App.fileName(address.replace(/\/$/, ""))
+        if (videoFile.test(name)) { playFile(App.localPath(address), name); return }
         const media = /\.(epub|fb2|fb2\.zip|mobi|azw|azw3|prc)$/i.test(name) ? "novel" : "comic"
         openSeries({ media: media, sourceUrl: address, source: "local", title: name.replace(/(\.fb2)?\.[^.]+$/i, "").replace(/_/g, " ") }, null)
     }
@@ -153,18 +169,21 @@ QtObject {
     }
     // Settings, at one category.
     function openSettings(category) {
-        App.setSetting("settingsCategory", category)
+        App.setSetting("settingsCategory", String(category).split("/")[0])
         // Phones list the categories first; the page opens that one.
         settingsJump = category
         go("settings")
     }
     property string settingsJump: ""
+    // The link the TV's "Add a repository" reads.
+    property string repositoryLink: ""
     // The "Add repository" sheet, for a link or (empty) to paste one.
     function addRepository(link) {
         if (!shell) return
         // A shared setup (several repositories and extensions) has its own sheet.
         const setup = link ? Extensions.readSetupLink(link) : null
         if (setup && (setup.repos || setup.packages)) shell.openExtensionSetup(setup, "link")
+        else if (App.tv) { repositoryLink = link || ""; openSettings("sources/repository") }
         else shell.addRepository(link || "")
     }
     function openExtensionSetup(offer, from) { if (shell) shell.openExtensionSetup(offer, from) }
@@ -230,8 +249,34 @@ QtObject {
         if (mediaKind) props.mediaKind = mediaKind
         push("pages/SourcePage.qml", props)
     }
-    function openExtensions() { push("pages/ExtensionsPage.qml", {}) }
-    function openExtensionsDiagnostics() { push("pages/ExtensionsDiagnostics.qml", {}) }
+    function openExtensions() { if (App.tv) openSettings("sources/extensions"); else push("pages/ExtensionsPage.qml", {}) }
+    function openExtensionsDiagnostics() { if (App.tv) openSettings("sources/diagnostics"); else push("pages/ExtensionsDiagnostics.qml", {}) }
+    // Changes several at once, with an Undo that puts back exactly what was.
+    function undoable(ids, progress, message, change) {
+        const kept = Library.keep(ids, progress)
+        change()
+        Library.settle(kept)
+        toast(message, "info", { label: qsTr("Undo"), life: 7000, run: () => Library.putBack(kept) })
+    }
+    function markUnits(series, units, on) {
+        const n = units.length, shows = series.media === "anime"
+        undoable([series.id], true, (on ? (shows ? qsTr("%1 marked watched") : qsTr("%1 marked read"))
+                                        : (shows ? qsTr("%1 marked unwatched") : qsTr("%1 marked unread"))).arg(n),
+                 () => Library.markUnits(series, units, on))
+    }
+    function unsave(series) {
+        undoable([series.id], false, qsTr("%1 left your library").arg(series.title || ""), () => Library.remove(series.id))
+    }
+    function forget(series) {
+        undoable([series.id], true, qsTr("%1 left your history").arg(series.title || ""), () => Library.forget(series.id))
+    }
+    // A saved series' menu entry: whether its new chapters notify. They show
+    // in Updates all the same.
+    function muteEntry(id) {
+        const muted = Library.seriesSettings(id).muted === true
+        return { text: muted ? qsTr("Unmute notifications") : qsTr("Mute notifications"), icon: muted ? "bell" : "bell-off",
+                 run: () => Library.setSeriesSetting(id, "muted", muted ? undefined : true) }
+    }
     function toast(message, kind, action) { if (shell) shell.toast(message, kind || "info", action) }
 
     // An anime from an extension's source (Aniyomi, CloudStream, a
@@ -347,7 +392,11 @@ QtObject {
     }
     // The year Wrapped is in season for: December and the first week of
     // January show the year just ending; any other time -1.
+    // Off for now: it is being remade as an event of its own, opened for
+    // everyone signed in on one day, not a banner that turns up in December.
+    readonly property bool wrappedOut: !!App.startAction.wrappedSeason
     function wrappedYear(now) {
+        if (!wrappedOut) return -1
         // Development hook: SCANCORE_START {"wrappedSeason": year}.
         if (!now && App.startAction.wrappedSeason) return App.startAction.wrappedSeason
         const d = now || new Date()
@@ -368,11 +417,20 @@ QtObject {
     // `video`, its video).
     function openNowPlaying(song, video) {
         if (song && (!MusicQueue.current || MusicQueue.current.id !== song.id)) MusicQueue.playSong(song)
-        if (shell) shell.openImmersive("pages/NowPlayingPage.qml", { startWithVideo: !!video })
+        if (App.tv) push("tv/TvNowPlaying.qml", { startWithVideo: !!video })
+        else if (shell) shell.openImmersive("pages/NowPlayingPage.qml", { startWithVideo: !!video })
     }
     // An album, artist, playlist, radio or mood of a music source (Music
     // app mode).
     function openMusicItem(item) { push("pages/MusicCollection.qml", { item: item }) }
+    // The user's own playlists.
+    function openPlaylist(p) {
+        if (App.tv) openMusicItem({ kind: "playlist", source: ":own", id: p.id, title: p.title, cover: p.cover || "" })
+        else push("pages/PlaylistPage.qml", { playlistId: p.id, title: p.title })
+    }
+    // Which one these songs go into; none: a new one.
+    function addToPlaylist(songs) { if (shell) shell.playlists.get()?.show(songs) }
+    function renamePlaylist(p) { if (shell) shell.playlists.get()?.rename(p) }
     function openWatch(media, episodes, index) {
         if (shell) shell.openImmersive("pages/WatchPage.qml", { media: media, episodes: episodes, index: index })
     }
@@ -419,6 +477,9 @@ QtObject {
 
     function openUpcoming() {
         if (shell) shell.push("pages/Upcoming.qml", {})
+    }
+    function openUpdates() {
+        if (shell) shell.push("pages/UpdatesPage.qml", {})
     }
     function openLibraryCare() {
         if (shell) shell.push("pages/LibraryCare.qml", {})
@@ -568,8 +629,9 @@ QtObject {
     function seriesMenu(item, anchor, x, y) { if (shell) shell.seriesMenu(item, anchor, x, y) }
 
     // Resume an item from history or the library at its last unit.
-    function resume(entry) {
+    // Where the reader left off, or the chapter or episode with this key.
+    function resume(entry, unit) {
         if (!shell || !entry) return
-        shell.resume(entry)
+        shell.resume(entry, unit)
     }
 }

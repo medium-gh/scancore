@@ -14,7 +14,10 @@ TvStage {
     property var tv: null
     // "home", "anime" (Shows), "comics" or "novels".
     property string section: "home"
-    readonly property bool video: section === "home" || section === "anime"
+    // Home without Shows (Settings → Look) is about what there is to read.
+    readonly property bool shows: Router.sectionShown("anime")
+    readonly property bool video: section === "anime" || (section === "home" && shows)
+    readonly property bool prose: section === "novels" || (section === "home" && !Router.sectionShown("comics"))
 
     // ------------------------------------------------------------ rows
     readonly property bool mature: App.settings.showNsfwSources === true && !Profiles.restricted
@@ -37,7 +40,7 @@ TvStage {
     }
     function feeds() {
         if (!feedsTask || (feedsTask.done && !feedsTask.ok))
-            feedsTask = section === "novels" ? Novels.catalogFeeds(mature) : Comics.catalogFeeds(mature)
+            feedsTask = prose ? Novels.catalogFeeds(mature) : Comics.catalogFeeds(mature)
         return feedsTask
     }
 
@@ -47,14 +50,14 @@ TvStage {
 
     function tmdbCard(t, kind) {
         const k = t.kind || kind
-        return { key: "tmdb:" + k + ":" + t.tmdbId, title: t.title, poster: t.cover || "",
+        return { key: "tmdb:" + k + ":" + t.tmdbId, title: t.title, poster: t.cover || "", logo: { kind: k, tmdbId: t.tmdbId, title: t.title },
                  wide: t.backdrop ? t.backdrop.replace("/w780/", "/w1280/") : "",
                  meta: join([kindLabel(k), t.year, t.score ? Math.round(t.score) + "%" : ""]),
                  overview: t.overview || "", watchable: true,
                  open: () => Router.openShow(k, t, null), play: () => Router.watchShow(k, t) }
     }
     function animeCard(m) {
-        return { key: "anilist:" + m.anilistId, title: m.title, poster: m.cover || "", wide: m.banner || "",
+        return { key: "anilist:" + m.anilistId, title: m.title, poster: m.cover || "", wide: m.banner || "", anime: m, logo: VideoPrefs.logoOf(m),
                  meta: join([qsTr("Anime"), m.year, m.score ? m.score + "%" : "", (m.genres || []).slice(0, 2).join(", ")]),
                  overview: strip(m.description), watchable: true,
                  open: () => Router.openSeries(m, null), play: () => Router.openSeries(m, null) }
@@ -63,7 +66,7 @@ TvStage {
         const item = Object.assign({ media: "anime", source: source }, it)
         const genres = it.genres || item.extra?.genres || []
         const details = Array.isArray(genres) ? genres.slice(0, 2).join(", ") : String(genres)
-        return { key: "src:" + source + ":" + (it.url || it.title), title: it.title, poster: it.cover || "", wide: "",
+        return { key: "src:" + source + ":" + (it.url || it.title), title: it.title, poster: it.cover || "", wide: "", series: item, logo: VideoPrefs.logoOf(item),
                  referer: Anime.imageReferer(source), meta: join([Anime.sourceLabel(source), it.year || item.extra?.year, details]), overview: strip(it.description),
                  watchable: true, open: () => Router.openSeries(item, null), play: () => Router.openSeries(item, null) }
     }
@@ -72,19 +75,19 @@ TvStage {
         const film = e.media === "anime" && VideoPrefs.isFilm(e)
         const progress = pos.duration > 0 ? (pos.seconds || 0) / pos.duration : -1
         const unit = e.media === "anime" ? VideoPrefs.unitLine(e) : e.unitNumber ? qsTr("Chapter %1").arg(e.unitNumber) : ""
-        return { key: "cont:" + e.id, title: e.title, poster: e.cover || "", wide: (e.extra || {}).banner || "",
+        return { key: "cont:" + e.id, title: e.title, poster: e.cover || "", wide: (e.extra || {}).banner || "", logo: e.media === "anime" ? VideoPrefs.logoOf(e) : null,
                  referer: e.media === "anime" ? Anime.imageReferer(e.source) : "",
                  sub: unit, unitShort: film ? qsTr("Film") : e.unitNumber ? (e.media === "anime" ? "E" : "Ch. ") + e.unitNumber : "",
                  progress: film || e.media === "anime" ? progress : -1,
                  meta: join([e.media === "anime" ? qsTr("Anime") : e.media === "novel" ? qsTr("Novel") : qsTr("Comic"),
                              ((e.extra || {}).year) || ""]),
-                 resume: unit, watchable: true,
+                 resume: unit, watchable: true, entry: e,
                  open: () => Router.resume(e), play: () => Router.resume(e) }
     }
     function catalogCard(it) {
         return { key: "cat:" + (it.id || it.title), title: it.title, poster: it.cover || "", wide: "",
                  meta: join([(it.genres || []).slice(0, 3).join(", "), it.year]), overview: strip(it.description),
-                 open: () => readFrom.start(it), play: () => readFrom.start(it) }
+                 open: () => readFrom.get().start(it), play: () => readFrom.get().start(it) }
     }
     function seriesCard(it) {
         return { key: "s:" + (it.id || it.url), title: it.title, poster: it.cover || "", wide: "",
@@ -163,13 +166,16 @@ TvStage {
             return [continueRow(section === "novels" ? "novel" : "comic", qsTr("Continue reading"))]
                 .concat([0, 1, 2, 3, 4, 5].map(shelfRow))
         }
+        const comics = Router.sectionShown("comics") ? [continueRow("comic", qsTr("Continue reading"))] : []
+        const novels = Router.sectionShown("novels") ? [continueRow("novel", qsTr("Novels you’re reading"))] : []
+        if (!shows) return comics.concat(novels, [0, 1, 2, 3, 4, 5].map(shelfRow))
         return [continueRow("anime", qsTr("Continue watching"))]
             .concat(tmdb ? [tmdbRow("all", "trending", qsTr("Trending now"))] : [animeRow("trending", qsTr("Trending now"))])
-            .concat([continueRow("comic", qsTr("Continue reading"))])
+            .concat(comics)
             .concat(tmdb ? [tmdbRow("movie", "popular", qsTr("Popular movies")), tmdbRow("tv", "popular", qsTr("Popular series"))] : [])
             // Without TMDB, anime's trending is the row at the top already.
             .concat(tmdb ? [animeRow("trending", qsTr("Trending anime"))] : [])
-            .concat([continueRow("novel", qsTr("Novels you’re reading"))])
+            .concat(novels)
             .concat(tmdb ? [tmdbRow("movie", "now", qsTr("In cinemas")), tmdbRow("tv", "top", qsTr("Top rated series"))] : [])
             .concat([animeRow("season", qsTr("This season"))])
     }
@@ -227,6 +233,7 @@ TvStage {
     // ------------------------------------------------------------ spotlight
     property var heroTask: null
     readonly property bool hasHero: video
+    onVideoChanged: if (!heroTask) loadHero()
     function loadHero() {
         if (!video) return
         heroTask = Shows.available && section !== "animeOnly" ? Shows.list("all", "trending", 1) : animeHome()
@@ -244,11 +251,21 @@ TvStage {
     readonly property var heroItem: heroItems.length ? heroItems[heroIndex % heroItems.length] : null
     // The spotlight arriving after the start: its Watch takes the focus.
     onHeroItemChanged: if (heroItem && zone === "hero" && tv && tv.phase === "app" && tv.page === home && tv.focusLost()) Qt.callLater(focusIn)
+    // Left of Watch and right of Details: the one before and the next. It
+    // never changes by itself under the remote (Select would open another
+    // than the one just read).
+    function turnHero(by) {
+        const n = heroItems.length
+        if (n < 2) return
+        heroIndex = (heroIndex + by + n) % n
+        heroButton = 0
+        focusIn()
+    }
     Timer {
-        // The spotlight moves on by itself while the remote rests on it.
         interval: 9000
         repeat: true
-        running: home.zone === "hero" && home.heroItems.length > 1 && home.visible && home.tv && home.tv.phase === "app"
+        running: home.zone === "hero" && home.heroItems.length > 1 && home.visible && !Tv.still
+                 && home.tv && home.tv.phase === "app" && !watchButton.focused && !detailsButton.focused
         onTriggered: home.heroIndex = (home.heroIndex + 1) % home.heroItems.length
     }
 
@@ -261,7 +278,9 @@ TvStage {
         const d = dataOf(rows[i])
         return !d.done || d.items.length > 0
     })
-    readonly property Item currentRail: railRepeater.count > rowIndex ? railRepeater.itemAt(rowIndex) : null
+    // (The count says a row is there a moment before the row is.)
+    property int railsMade: 0
+    readonly property Item currentRail: { App.dependOn(railsMade); return railRepeater.count > rowIndex ? railRepeater.itemAt(rowIndex) : null }
     readonly property var focusedCard: zone === "hero" ? heroItem
         : currentRail && currentRail.currentItem ? currentRail.currentItem : null
     // The top of the screen as first seen: the spotlight, or (no
@@ -317,10 +336,12 @@ TvStage {
             else stepRow(1)
             break
         case Qt.Key_Left:
-            if (zone === "hero" && heroButton === 1) { heroButton = 0; focusIn() }
+            if (zone !== "hero") break
+            if (heroButton === 1) { heroButton = 0; focusIn() } else turnHero(-1)
             break
         case Qt.Key_Right:
-            if (zone === "hero" && heroButton === 0) { heroButton = 1; focusIn() }
+            if (zone !== "hero") break
+            if (heroButton === 0) { heroButton = 1; focusIn() } else turnHero(1)
             break
         default:
             return
@@ -328,7 +349,7 @@ TvStage {
         event.accepted = true
     }
 
-    ReadFromDialog { id: readFrom }
+    LazyPanel { id: readFrom; ReadFromDialog {} }
 
     // ------------------------------------------------------------ picture
     TvBackdrop {
@@ -344,6 +365,8 @@ TvStage {
         settleDelay: home.zone === "hero" ? 0 : 260
         // Over the row in view, never behind its covers (its title sits 56 above).
         posterBottom: rowsArea.y + rowsArea.anchorY - 56
+        // (Down the rows the bar is away.)
+        posterTop: home.wantsBar ? 140 : 32
         opacity: Tv.phase(home.enterT, 0, 1600, [0.2, 0.6, 0.2, 1])
         Behavior on width { NumberAnimation { duration: Tv.ms(450); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
         Behavior on height { NumberAnimation { duration: Tv.ms(450); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
@@ -359,6 +382,24 @@ TvStage {
                     if (c.status === Image.Ready && c.source != "") { backdrop.settledOnce = true; stop(); return }
             }
         }
+    }
+
+    // The logos of the titles the remote may go to next, one at a time, so
+    // they are there when it does.
+    property Task logoTask: null
+    function logosAhead() {
+        if (logoTask && logoTask.loading) return
+        const rail = home.currentRail
+        const list = home.zone === "hero" ? heroItems.concat(heroItems).slice(heroIndex + 1, heroIndex + heroItems.length)
+            : rail && rail.items ? rail.items.slice(Math.max(0, rail.current - 1), rail.current + 6) : []
+        const next = list.find(c => { if (!c || !c.logo) return false; const k = Shows.knownLogo(c.logo); return !k.url && !k.none })
+        logoTask = next ? Shows.logo(next.logo) : null
+    }
+    onFocusedCardChanged: ahead.restart()
+    Timer { id: ahead; interval: 700; onTriggered: if (home.tv && home.tv.page === home) home.logosAhead() }
+    Connections {
+        target: home.logoTask
+        function onFinished() { Qt.callLater(home.logosAhead) }
     }
 
     // ------------------------------------------------------------ info
@@ -409,7 +450,7 @@ TvStage {
                 font.variableAxes: ({ "wght": 600 })
                 font.letterSpacing: 18 * 0.14
                 elide: Text.ElideRight
-                opacity: home.rise(0)
+                opacity: home.rise(0) * art.titleShown
                 transform: Translate { y: home.lift(0) }
             }
             Item { width: 1; height: 16 }
@@ -419,29 +460,30 @@ TvStage {
                 text: info.card ? info.card.title : ""
                 color: Tv.text
                 font.family: Tv.display
-                font.pixelSize: 96
+                font.pixelSize: !twoLines ? 96 : text.length > 56 ? 48 : text.length > 44 ? 56 : 66
                 font.weight: Font.DemiBold
                 font.variableAxes: ({ "wght": 600 })
                 font.letterSpacing: -96 * 0.025
-                // One line, as the design has it: a long title gets smaller
-                // to fit, then is cut short.
-                height: 96 * scale
-                fontSizeMode: Text.HorizontalFit
+                // One line; a name too long for it takes two, smaller.
+                readonly property bool twoLines: text.length > 24
+                height: (twoLines ? font.pixelSize * (lineCount > 1 ? 2.4 : 1.3) : 96) * scale
+                fontSizeMode: twoLines ? Text.FixedSize : Text.HorizontalFit
                 minimumPixelSize: 58
-                wrapMode: Text.NoWrap
-                maximumLineCount: 1
+                wrapMode: twoLines ? Text.Wrap : Text.NoWrap
+                maximumLineCount: twoLines ? 2 : 1
+                lineHeight: twoLines ? 0.92 : 1
                 elide: Text.ElideRight
                 scale: home.lead && home.hasHero ? 1 : 0.79
                 transformOrigin: Item.TopLeft
                 Behavior on scale { NumberAnimation { duration: Tv.ms(450); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
-                opacity: home.rise(60)
+                opacity: home.rise(60) * art.titleShown
                 transform: Translate { y: home.lift(60) }
             }
             Item { width: 1; height: 22 }
             Text {
                 width: parent.width
                 visible: text.length > 0
-                text: info.card ? info.card.meta || "" : ""
+                text: (art.rest ? art.rest + " · " : "") + (info.card ? info.card.meta || "" : "")
                 color: Tv.textSoft
                 font.family: Tv.sans
                 font.pixelSize: 24
@@ -494,6 +536,22 @@ TvStage {
                 opacity: home.rise(160)
                 transform: Translate { y: home.lift(160) }
             }
+        }
+        // The show's own logo, in its title's place.
+        TitleLogo {
+            id: art
+            readonly property real by: titleText.scale
+            of: info.card ? info.card.logo || null : null
+            here: !!home.tv && home.tv.page === home && !(Router.logos && Router.logos.covered)
+            settle: home.zone === "hero" ? 0 : 260
+            patience: home.zone === "hero" ? 600 : 0
+            anchors.bottom: infoColumn.top
+            anchors.bottomMargin: -(titleText.y + titleText.height - 4)
+            mostWidth: 640 * by
+            mostHeight: home.zone === "hero" ? 190 : titleText.y + titleText.height + 56
+            area: 88000 * by * by
+            opacity: drawn * info.swap * home.rise(0)
+            transform: Translate { y: art.travelling ? 0 : home.lift(0) + 10 * (1 - info.swap) }
         }
         Row {
             id: heroButtons
@@ -551,8 +609,10 @@ TvStage {
         height: parent.height
         // The row the remote is on sits at 470 (the spotlight's first row
         // peeks in lower, at 690).
-        readonly property real anchorY: home.lead ? 690 : 470
-        readonly property Item focusRow: railRepeater.count > home.rowIndex ? railRepeater.itemAt(home.rowIndex) : null
+        // (With no spotlight whole covers fit, and a TV that crops its edges
+        // still shows them.)
+        readonly property real anchorY: home.lead ? (home.hasHero ? 690 : 636) : 470
+        readonly property Item focusRow: home.currentRail
         readonly property real offset: home.zone === "hero" || !focusRow ? 0 : focusRow.y
         Column {
             id: rowsColumn
@@ -562,6 +622,8 @@ TvStage {
             Behavior on y { NumberAnimation { duration: Tv.ms(450); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
             Repeater {
                 id: railRepeater
+                onItemAdded: home.railsMade++
+                onItemRemoved: home.railsMade++
                 model: rowModel
                 TvRail {
                     id: rail
@@ -584,6 +646,8 @@ TvStage {
                     transform: Translate { y: home.lift(260 + Math.min(rail.index, 3) * 80) }
                     onActiveFocusChanged: if (activeFocus) { home.zone = "rows"; home.rowIndex = index }
                     onOpened: (item) => item.open()
+                    menus: true
+                    onMenu: (item) => home.tv?.titleMenu(item)
                 }
             }
         }

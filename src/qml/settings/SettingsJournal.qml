@@ -63,7 +63,7 @@ Item {
     property int nextId: 1
     function snapshot() {
         const out = {}
-        const s = App.settings
+        const s = App.allSettings()
         for (const k in s) out[k] = JSON.stringify(s[k])
         return out
     }

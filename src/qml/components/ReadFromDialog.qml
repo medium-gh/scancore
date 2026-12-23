@@ -8,8 +8,8 @@ import Scancore
 // otherwise asks, content language first. Installed extensions are only
 // asked when the reader picks one under "My extensions": one tap must not
 // wait on every extension. On phones it is a sheet from the bottom.
-Dialog {
-    id: dialog
+Item {
+    id: logic
     property var item: ({})
     // "sources": the built-in sources' matches; "pick": choosing an
     // installed extension; "extension": the picked extension's matches.
@@ -24,7 +24,12 @@ Dialog {
     property bool extensionsOnly: false
     property string query: ""
     readonly property bool novel: item.media === "novel"
-    readonly property bool sheet: Theme.compact
+    // A match's source, with its language when that is not the user's.
+    function named(m) {
+        const own = ((task && (task.ok ? task.result : task.partial)) || {}).contentLanguage || "en"
+        const theirs = m.language || ""
+        return m.sourceLabel + (!theirs || theirs === "*" || theirs === "all" || theirs.split("-")[0] === own ? "" : " · " + theirs.toUpperCase())
+    }
     // While it looks, the matches found so far (sources answer one by one).
     readonly property var matches: mode === "pick" || !task ? []
         : task.ok ? task.result.matches
@@ -141,315 +146,40 @@ Dialog {
         close()
         // The catalogue entry travels with the series (and is stored with it),
         // so comments, reviews and tracking know which title this is.
-        const it = dialog.item
+        const it = logic.item
         const ids = it.ids || {}
         const extra = { catalog: it.catalog || "comick", catalogId: it.catalogId || it.hid || "", hid: it.hid || "",
                         catalogTitle: it.title || "", titles: (it.titles || []).slice(0, 20), year: it.year || 0 }
         if (ids.anilist) extra.anilist = ids.anilist
         if (ids.mal) extra.mal = ids.mal
-        Router.openSeries({ media: dialog.novel ? "novel" : "comic", source: match.source, sourceUrl: match.url, title: match.title,
+        Router.openSeries({ media: logic.novel ? "novel" : "comic", source: match.source, sourceUrl: match.url, title: match.title,
                             cover: match.cover || it.cover, description: it.description || "",
                             status: it.status || "", type: it.type || "", rating: it.rating || "",
                             hid: it.hid || "", extra: extra }, null)
     }
 
     Connections {
-        target: dialog.task
+        target: logic.task
         function onFinished(result) {
             const preferred = result.matches.filter(m => m.preferred)
-            if (dialog.mode === "extension" && result.matches.length === 1) dialog.show(result.matches[0])
-            else if (dialog.mode !== "sources") return
-            else if (preferred.length === 1) dialog.show(preferred[0])
-            else if (result.matches.length === 1) dialog.show(result.matches[0])
+            if (logic.mode === "extension" && result.matches.length === 1) logic.show(result.matches[0])
+            else if (logic.mode !== "sources") return
+            else if (preferred.length === 1) logic.show(preferred[0])
+            else if (result.matches.length === 1) logic.show(result.matches[0])
         }
     }
 
-    readonly property real safeBottom: sheet && parent ? parent.SafeArea.margins.bottom : 0
-    parent: Overlay.overlay
-    width: sheet ? (parent ? parent.width : 400) : Math.min(460, (parent ? parent.width : 460) - 32)
-    height: Math.min(implicitHeight, parent ? (sheet ? parent.height * 0.85 : parent.height - 48) : 640)
-    x: parent ? (parent.width - width) / 2 : 0
-    // Where it rests. Its slides write y; tied to this again on every opening,
-    // or it would rise from below the screen to below the screen (a dimmed
-    // screen and no sheet) once it had slid out.
-    readonly property real restY: parent ? (sheet ? parent.height - height : (parent.height - height) / 2) : 0
-    y: restY
-    onAboutToShow: y = Qt.binding(() => dialog.restY)
-    modal: true
-    focus: true
-    padding: sheet ? 18 : 24
-    topPadding: sheet ? 30 : 24
-    bottomPadding: (sheet ? 14 : 24) + safeBottom
-    title: ""
 
-    Overlay.modal: Rectangle { color: Theme.overlay }
-
-    enter: dialog.sheet ? riseIn : popIn
-    exit: dialog.sheet ? riseOut : popOut
-    property Transition popIn: Transition {
-        ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.normal; easing.type: Easing.OutCubic }
-            NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.spring }
-        }
+    // Shown in a sheet or, on a TV, in rows for the remote; made when first
+    // needed.
+    readonly property bool shown: !!face.item && face.item.visible
+    function open() { face.active = true; face.item.open() }
+    function close() { if (face.item) face.item.close() }
+    Loader {
+        id: face
+        active: false
+        sourceComponent: App.tv ? tvFace : sheetFace
     }
-    property Transition popOut: Transition {
-        ParallelAnimation {
-            NumberAnimation { property: "opacity"; to: 0; duration: Motion.fast }
-            NumberAnimation { property: "scale"; to: 0.97; duration: Motion.fast }
-        }
-    }
-    property Transition riseIn: Transition {
-        NumberAnimation { property: "y"; from: dialog.parent ? dialog.parent.height : 800; to: dialog.restY; duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
-    }
-    property Transition riseOut: Transition {
-        NumberAnimation { property: "y"; to: dialog.parent ? dialog.parent.height : 800; duration: Motion.normal; easing.type: Easing.InCubic }
-    }
-
-    background: SurfacePanel {
-        radius: Theme.radiusXl
-        bottomLeftRadius: dialog.sheet ? 0 : Theme.radiusXl
-        bottomRightRadius: dialog.sheet ? 0 : Theme.radiusXl
-        fill: Theme.surface
-        border.width: dialog.sheet ? 0 : 1
-        border.color: Theme.borderStrong
-        Rectangle {
-            visible: dialog.sheet
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 10
-            width: 36; height: 4; radius: 2
-            color: Theme.alpha(Theme.text, 0.2)
-        }
-    }
-
-    component Option: AbstractButton {
-        id: option
-        property string label
-        property string detail
-        property bool first: false
-        property string iconSource
-        width: ListView.view ? ListView.view.width : 300
-        height: 54
-        hoverEnabled: true
-        background: Rectangle {
-            radius: Theme.radiusMd
-            color: option.hovered || option.pressed ? Theme.surface3 : Theme.surface2
-            border.width: 1
-            border.color: option.first ? Theme.alpha(Theme.accent, 0.4) : Theme.border
-        }
-        contentItem: Item {
-            Cover {
-                id: optionIcon
-                visible: option.iconSource.length > 0
-                x: 12
-                width: 30
-                height: 30
-                radius: 8
-                anchors.verticalCenter: parent.verticalCenter
-                tint: Theme.surface3
-                source: option.iconSource
-            }
-            Column {
-                x: optionIcon.visible ? 54 : 14
-                width: parent.width - x - 38
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 2
-                Text {
-                    width: parent.width
-                    text: option.label
-                    color: Theme.text
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textMd
-                    font.weight: Font.DemiBold
-                    elide: Text.ElideRight
-                }
-                Text {
-                    width: parent.width
-                    visible: text.length > 0
-                    text: option.detail
-                    color: Theme.textMuted
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textSm
-                    elide: Text.ElideRight
-                }
-            }
-            Icon {
-                anchors.right: parent.right
-                anchors.rightMargin: 14
-                anchors.verticalCenter: parent.verticalCenter
-                name: "chevron-right"
-                size: 16
-                color: Theme.textFaint
-            }
-        }
-    }
-
-    contentItem: Item {
-        id: body
-        // The header and the buttons stay put; the list between them
-        // scrolls once the dialog reaches the window's height.
-        implicitHeight: header.height + 16 + list.wanted + 16 + footer.height
-
-        Column {
-            id: header
-            width: parent.width
-            spacing: 12
-
-            Row {
-                width: parent.width
-                spacing: 14
-                Cover {
-                    width: 54
-                    height: 78
-                    radius: 8
-                    source: dialog.item.cover || ""
-                }
-                Column {
-                    width: parent.width - 68
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 4
-                    Text {
-                        width: parent.width
-                        text: dialog.item.title || ""
-                        color: Theme.text
-                        font.family: Theme.fontDisplay
-                        font.pixelSize: Theme.textLg
-                        font.weight: Font.DemiBold
-                        wrapMode: Text.Wrap
-                        maximumLineCount: 2
-                        elide: Text.ElideRight
-                    }
-                    Text {
-                        width: parent.width
-                        text: dialog.mode === "pick" ? (dialog.extensionList.length ? qsTr("Pick an extension to look in") : qsTr("No extension for this is installed and on."))
-                            : !dialog.task || dialog.task.loading ? (dialog.mode === "extension" ? qsTr("Looking for it on %1…").arg(dialog.picked.name || "")
-                                                                                                 : qsTr("Looking for it on your sources…"))
-                            : !dialog.task.ok ? dialog.task.error
-                            : dialog.matches.length === 0 && dialog.mode === "extension" ? qsTr("%1 does not have it.").arg(dialog.picked.name || "")
-                            : dialog.matches.length === 0 && dialog.language ? qsTr("No source in that language has it either.")
-                            : dialog.matches.length === 0 ? qsTr("None of your sources has it yet.")
-                            : dialog.mode === "extension" ? qsTr("Read it from %1").arg(dialog.picked.name || "")
-                            : qsTr("Read it from")
-                        color: dialog.task && !dialog.task.loading && !dialog.task.ok ? Theme.danger : Theme.textMuted
-                        font.family: Theme.fontSans
-                        font.pixelSize: Theme.textSm
-                        wrapMode: Text.Wrap
-                    }
-                }
-            }
-
-            SearchField {
-                visible: dialog.mode === "pick" && dialog.extensionList.length > 6
-                width: parent.width
-                placeholderText: qsTr("Find an extension")
-                text: dialog.query
-                onTextChanged: dialog.query = text
-            }
-
-            Spinner {
-                anchors.horizontalCenter: parent.horizontalCenter
-                visible: dialog.mode !== "pick" && !!dialog.task && dialog.task.loading
-            }
-        }
-
-        ListView {
-            id: list
-            maximumFlickVelocity: Motion.flickVelocity
-            flickDeceleration: Motion.flickDeceleration
-            // Its whole height when it fits.
-            readonly property real wanted: contentHeight
-            y: header.height + 16
-            width: parent.width
-            height: Math.max(0, parent.height - y - 16 - footer.height)
-            clip: true
-            spacing: 6
-            boundsBehavior: Flickable.StopAtBounds
-            model: dialog.mode === "pick" ? dialog.shownExtensions : dialog.matches
-            WheelScroll {}
-            ScrollBar.vertical: ScScrollBar {}
-            delegate: Option {
-                required property var modelData
-                required property int index
-                first: index === 0 && dialog.mode !== "pick"
-                label: dialog.mode === "pick" ? modelData.name
-                    // The language, when it is not the user's.
-                    : modelData.sourceLabel + (modelData.language && dialog.task
-                        && modelData.language.split("-")[0] !== ((dialog.task.ok ? dialog.task.result : dialog.task.partial || {}).contentLanguage || "en")
-                        ? " · " + modelData.language.toUpperCase() : "")
-                detail: dialog.mode === "pick" ? modelData.languageName : (modelData.title || "")
-                iconSource: dialog.mode === "pick" ? modelData.icon : ""
-                onClicked: dialog.mode === "pick" ? dialog.lookOn(modelData) : dialog.show(modelData)
-            }
-
-            // Other languages to look in.
-            footer: Column {
-                width: ListView.view ? ListView.view.width : 0
-                visible: dialog.showLanguages
-                height: visible ? implicitHeight : 0
-                topPadding: dialog.matches.length ? 10 : 0
-                spacing: 10
-                Text {
-                    width: parent.width
-                    text: qsTr("Look for it in another language:")
-                    color: Theme.textMuted
-                    font.family: Theme.fontSans
-                    font.pixelSize: Theme.textSm
-                    wrapMode: Text.Wrap
-                }
-                Flow {
-                    width: parent.width
-                    spacing: 8
-                    Repeater {
-                        model: dialog.showLanguages ? dialog.otherLanguages : []
-                        Chip {
-                            required property var modelData
-                            text: modelData.label
-                            onClicked: dialog.lookIn(modelData.value)
-                        }
-                    }
-                }
-            }
-        }
-
-        Flow {
-            id: footer
-            anchors.bottom: parent.bottom
-            width: parent.width
-            layoutDirection: Qt.RightToLeft
-            spacing: 8
-            ScButton {
-                text: qsTr("Close")
-                onClicked: dialog.close()
-            }
-            ScButton {
-                visible: dialog.mode === "extension" || (dialog.mode === "pick" && !!dialog.sourcesTask)
-                text: qsTr("Back")
-                iconName: "arrow-left"
-                variant: "ghost"
-                onClicked: dialog.back()
-            }
-            ScButton {
-                visible: dialog.mode === "sources" && dialog.hasExtensions
-                text: qsTr("My extensions")
-                iconName: "puzzle"
-                variant: "ghost"
-                onClicked: dialog.pickExtension()
-            }
-            ScButton {
-                visible: dialog.mode === "sources" && !dialog.novel && !!dialog.task && dialog.task.ok && dialog.matches.length > 0
-                         && !dialog.choosing && dialog.otherLanguages.length > 0
-                text: qsTr("Other languages")
-                iconName: "languages"
-                variant: "ghost"
-                onClicked: dialog.choosing = true
-            }
-            ScButton {
-                visible: dialog.mode === "sources" && !!dialog.item.catalogUrl
-                text: dialog.item.catalog === "novelupdates" ? "Novel Updates" : dialog.item.catalog === "anilist" ? "AniList"
-                    : dialog.item.catalog === "mal" ? "MyAnimeList" : qsTr("Comick")
-                iconName: "external-link"
-                variant: "ghost"
-                onClicked: App.openUrl(dialog.item.catalogUrl)
-            }
-        }
-    }
+    Component { id: sheetFace; ReadFromSheet { core: logic } }
+    Component { id: tvFace; TvReadFrom { core: logic } }
 }

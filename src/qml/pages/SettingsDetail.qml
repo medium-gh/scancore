@@ -11,6 +11,7 @@ Item {
     property color tint: Theme.textMuted
     // A section to land on (a search result's).
     property string focusGroup: ""
+    readonly property Flickable scroller: flick
 
     SmoothFlickable {
         id: flick
@@ -19,7 +20,8 @@ Item {
 
         Column {
             id: column
-            width: parent.width
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(720 + 2 * Theme.gutter, parent.width)
             spacing: 0
 
             Item { width: 1; height: Theme.compact ? 12 : 24 }
@@ -92,6 +94,11 @@ Item {
                 id: pane
                 x: Theme.gutter
                 width: column.width - 2 * Theme.gutter
+                // Built in between the frames: made at once, it held up the
+                // tile that grows into this page.
+                asynchronous: true
+                opacity: status === Loader.Ready ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Motion.fast } }
                 Component.onCompleted: setSource(Qt.resolvedUrl("../settings/" + page.section.file), { showHeader: false, tint: page.tint })
                 onLoaded: if (page.focusGroup) landing.start()
             }
@@ -106,9 +113,11 @@ Item {
 
     SettingsChips {
         id: chips
-        width: parent.width
+        x: column.x
+        width: column.width
         height: implicitHeight
         y: Math.max(0, chipSlot.y - flick.contentY)
+        inset: Theme.gutter
         pane: pane.item
         flick: flick
     }

@@ -23,6 +23,7 @@
 #include "sources/anime/Kitsu.h"
 #include "sources/anime/Playback.h"
 #include "sources/anime/Registry.h"
+#include "sources/local/LocalVideos.h"
 
 #include <QCryptographicHash>
 #include <QBuffer>
@@ -1108,6 +1109,8 @@ QJsonObject Anime::idsOf(int anilistId) {
         if (text.toInt() > 0)
             ids.insert("tmdb", text.toInt());
     }
+    if (m.value("type").toString() == QLatin1String("MOVIE"))
+        ids.insert("film", true);
     // The TV season this anime is on TVDB and TMDB (a later cour is often
     // season 2 there): from its first episode.
     const auto eps = zip.value("episodes").toObject();
@@ -1156,7 +1159,8 @@ Task *Anime::browse(const QString &key, const QString &listing, int page, const 
     return Task::run([key, listing, page, query, filters, refresh]() -> QVariant {
         auto source = requireSource(key);
         // Popular and latest pages change slowly; a search is asked afresh.
-        const bool cached = listing != QLatin1String("search");
+        // Files on this device are looked at as they are.
+        const bool cached = listing != QLatin1String("search") && key != local::kVideosKey;
         const auto cacheKey = QStringLiteral("browse:%1:%2:%3").arg(key, listing).arg(page);
         if (cached)
             if (auto hit = cachedShelf(cacheKey, refresh))

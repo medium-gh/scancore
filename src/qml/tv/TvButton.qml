@@ -1,8 +1,9 @@
 import QtQuick
 import Scancore
 
-// A button on the TV: a 72 px pill (primary white, secondary grey, glassy
-// over pictures), or a round icon (`round`).
+// A button on the TV: a 72 px pill (grey, or glassy over pictures), or a
+// round icon (`round`). White is the remote's place alone, so the main
+// one (primary) only sits a shade above the rest.
 TvControl {
     id: button
     property string text
@@ -16,12 +17,14 @@ TvControl {
     property int iconSize: round ? 30 : 26
     // A filled icon (the player's Play and Pause).
     property Component glyph: null
-    property color ringGap: Tv.bg
+    // On (shuffle, repeat, an open panel).
+    property bool on: false
 
-    readonly property color fill: kind === "primary" ? Tv.text
+    readonly property color fill: focused ? Tv.focus : on ? Tv.chosen
+        : kind === "primary" ? Qt.rgba(242 / 255, 242 / 255, 243 / 255, 0.26)
         : kind === "glassy" ? Tv.glassy
         : kind === "plain" ? "transparent" : Tv.surface2
-    readonly property color ink: kind === "primary" ? Tv.bg : kind === "danger" ? Tv.danger : Tv.text
+    readonly property color ink: kind === "danger" ? (focused ? "#b91c1c" : Tv.danger) : focused ? Tv.focusInk : Tv.text
 
     implicitHeight: size
     implicitWidth: round ? size : row.implicitWidth + 72
@@ -64,6 +67,5 @@ TvControl {
                 font.variableAxes: ({ "wght": 600 })
             }
         }
-        TvRing { on: button.focused; radius: body.radius; gap: button.ringGap }
     }
 }

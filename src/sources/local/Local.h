@@ -16,6 +16,9 @@ namespace sc::local {
 
 // The folders chosen in Settings (the localFolders setting).
 QStringList folders();
+// A path's or address's own file name; Android is asked, as an address there
+// may be no more than a number.
+QString nameOf(const QString &path);
 
 // What a folder holds (no "." entries), with Android's content://
 // folders read in one query to their provider.

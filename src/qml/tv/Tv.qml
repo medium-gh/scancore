@@ -16,6 +16,8 @@ QtObject {
     readonly property color surface: "#151517"
     readonly property color surface2: "#1c1c1f"
     readonly property color surface3: "#26262a"
+    // Chosen, but not where the remote is (white is its place alone).
+    readonly property color chosen: "#34343a"
     readonly property color border: "#25252a"
     readonly property color borderStrong: "#36363c"
     readonly property color text: "#f2f2f3"
@@ -77,6 +79,12 @@ QtObject {
     // and lasting `length`, eased by `curve`.
     function phase(t, from, length, curve) {
         return bezier(curve, length > 0 ? (t - from) / length : (t >= from ? 1 : 0))
+    }
+    // 3:07, or 1:02:45.
+    function clock(s) {
+        s = Math.max(0, Math.floor(s || 0))
+        const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60
+        return (h > 0 ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0")
     }
     function mix(a, b, p) { return a + (b - a) * p }
 }

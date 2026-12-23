@@ -11,6 +11,10 @@ Item {
     id: run
     readonly property var sections: ["home", "comics", "novels", "anime", "music", "library", "history", "activity", "latest", "downloads", "settings"]
     readonly property var pages: [
+        ["pages/ReadingIndex.qml", {}],
+        ["pages/ShowsPage.qml", {}],
+        ["pages/CatalogueList.qml", { media: "comic", listKey: "popular" }],
+        ["pages/ShowDetails.qml", { summary: { title: "Probe" } }],
         ["pages/ExtensionsPage.qml", {}],
         ["pages/ExtensionsDiagnostics.qml", {}],
         ["pages/Upcoming.qml", {}],

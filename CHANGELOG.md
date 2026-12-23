@@ -2,6 +2,28 @@
 
 Downloads for the current version are listed on the [releases page](https://github.com/medium-gh/scancore/releases).
 
+## 3.7.0 — 2026-12-23
+
+A faster, calmer app with a new video player, redesigned TV pages, your own playlists, picture in picture and downloads that finish on their own.
+
+- **Speed.** Tabs open in a fraction of the time and keep their place. Phones let go of what is off screen, so memory stays far lower after opening every tab. Changing a setting no longer redraws the whole app.
+- **Video player.** Redesigned on phones, computers and in landscape: one set of controls, one panel for quality, sound, subtitles, speed and servers, and a clear way on when a video fails. Double-tap to skip, hold for 2×, drag to seek, pinch to fill, swipe for brightness and volume, lock the screen, save a picture, set a sleep timer.
+- **Subtitles.** Open a subtitle file of your own, show two languages at once and move the lines up.
+- **Picture in picture.** On Android a show carries on in a small window when you leave the app.
+- **Your own videos.** Add folders under Settings → Sources and play what is in them, with progress, next episode and subtitles beside the file.
+- **TV.** Home, Shows, Comics, Novels, Music, Library, details, search and settings are redesigned for the remote. What you are watching shows in the TV’s own “continue watching” row. Under Settings → Shows, match the TV’s refresh rate to the video or send the sound straight to a receiver.
+- **Comic reader.** Pages loading above no longer move the one you are reading, and quick swipes no longer add up and skip pages. A chapter opens where you left it, phones get the buttons along the bottom, and strip or pages is chosen for each comic. This addresses [#68](https://github.com/medium-gh/scancore/issues/68).
+- **Novels.** Taps and quick swipes on the words work again on phones, and the status bar stays hidden when you come back to a book. Select a word and look it up in your dictionary or translator. Extensions can read larger illustrated chapters, and more sites offer a way through their browser check.
+- **Music.** The next song is ready before this one ends, at an even volume. Make your own playlists, arrange them, and bring them in or take them out as files. They sync with your library.
+- **Library.** Filter by status, genre, source and more, and save a set of filters as a view. An Updates page lists new chapters and episodes by day.
+- **Undo.** Marking, clearing, moving and removing can be taken back for a few seconds.
+- **Gestures.** The back swipe follows your finger. Swipe a chapter or episode to mark it or download it.
+- **Downloads.** They finish with the app closed on Android. A show can keep its next few episodes downloaded and drop the ones you have watched.
+- **Notifications.** Mark as read or download from the notification, and mute a series.
+- **Details.** Shows and films use their title art where there is one. SCANCORE comes back to the page you were on after the system closes it.
+- **Sync.** Interrupted transfers retry while healthy copies still update your library. When two devices save progress in the same second, a finished chapter or the farther position wins.
+- **Your year.** SCANCORE keeps reading sittings, list changes and songs played on your devices for a yearly review. Clearing your history clears them.
+
 ## 3.6.4 — 2026-12-21
 
 Fill gaps in comic chapters from other sources, cast episodes to Roku and confirm before removing downloads.

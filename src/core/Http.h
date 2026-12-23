@@ -16,6 +16,9 @@
 #include <optional>
 #include <stdexcept>
 
+class QNetworkAccessManager;
+class QObject;
+
 namespace sc {
 
 // Thrown by sources and services. The message is shown to the user, so it
@@ -53,6 +56,13 @@ private:
 };
 
 using Headers = QList<QPair<QByteArray, QByteArray>>;
+
+// A manager for something that lives as long as the app, on the interface
+// thread. Its connections have a thread of their own, which would still be
+// reading while the app's end takes OpenSSL down under it: closeConnections() ends
+// them first.
+QNetworkAccessManager *appManager(QObject *parent);
+void closeConnections();
 
 enum class Lane { Pages, Images };
 

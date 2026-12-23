@@ -8,6 +8,8 @@ import Scancore
 // by IP address.
 Dialog {
     id: dialog
+    enter: Motion.popIn
+    exit: Motion.popOut
     signal picked(var device)
 
     parent: Overlay.overlay

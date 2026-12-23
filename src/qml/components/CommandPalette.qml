@@ -62,19 +62,22 @@ Popup {
     readonly property var actions: {
         const q = input.text.trim()
         const out = []
+        for (const entry of q ? found : [])
+            out.push({ group: qsTr("Yours"), icon: entry.media === "anime" ? "tv" : entry.media === "novel" ? "book-text" : "book-open",
+                       label: entry.title, detail: !entry.unitKey ? "" : entry.media === "anime" ? VideoPrefs.unitLine(entry) : Router.unitDetail(entry),
+                       cover: entry.cover, run: () => Router.openSeries(entry, null) })
         if (q.length > 0) {
             out.push({ group: qsTr("Search"), icon: "book-open", label: qsTr("Search comics for “") + q + "”", run: () => searchIn("comics", q) })
             out.push({ group: qsTr("Search"), icon: "book-text", label: qsTr("Search novels for “") + q + "”", run: () => searchIn("novels", q) })
             out.push({ group: qsTr("Search"), icon: "tv", label: qsTr("Search shows for “") + q + "”", run: () => searchIn("anime", q) })
         }
         const lower = q.toLowerCase()
-        for (const entry of recent) {
+        for (const entry of q ? [] : recent) {
             if (out.length > 14) break
-            if (lower && !(entry.title || "").toLowerCase().includes(lower)) continue
             out.push({ group: qsTr("Recent"), icon: entry.media === "anime" ? "tv" : entry.media === "novel" ? "book-text" : "book-open",
                        label: entry.title, detail: entry.media === "anime" ? VideoPrefs.unitLine(entry) : Router.unitDetail(entry), cover: entry.cover, run: () => Router.resume(entry) })
         }
-        const pages = [["home", "Home", "house"], ["comics", qsTr("Comics"), "book-open"], ["novels", qsTr("Novels"), "book-text"],
+        const pages = [["home", qsTr("Home"), "house"], ["comics", qsTr("Comics"), "book-open"], ["novels", qsTr("Novels"), "book-text"],
                        ["anime", qsTranslate("ShowsPage", "Shows"), "tv"],
                        ["library", qsTr("Library"), "library"], ["history", qsTr("History"), "history"],
                        ["activity", qsTr("Activity"), "activity"], ["feed", qsTr("Feed"), "rss"], ["latest", qsTr("Latest"), "flame"],
@@ -146,6 +149,14 @@ Popup {
         historyTask = Library.history("", 30)
     }
     property var historyTask: null
+    // The library's and the history's titles that match, first of all.
+    property var found: []
+    property var findTask: null
+    Timer { id: look; interval: 60; onTriggered: root.findTask = Library.find(input.text, 5) }
+    Connections {
+        target: root.findTask
+        function onFinished(result) { if (input.text.trim()) root.found = Array.from(result) }
+    }
     Connections {
         target: root.historyTask
         function onFinished(result) { root.recent = result }
@@ -186,8 +197,8 @@ Popup {
     Transition {
         id: flowOut
         SequentialAnimation {
-            PauseAnimation { duration: 200 }
-            NumberAnimation { property: "opacity"; to: 0; duration: 120 }
+            PauseAnimation { duration: Motion.ms(200) }
+            NumberAnimation { property: "opacity"; to: 0; duration: Motion.ms(120) }
         }
     }
     enter: flowing ? flowIn : popIn
@@ -231,7 +242,11 @@ Popup {
                     color: Theme.border
                 }
             }
-            onTextChanged: root.selected = 0
+            onTextChanged: {
+                root.selected = 0
+                if (text.trim()) look.restart()
+                else { look.stop(); root.found = [] }
+            }
             Keys.onDownPressed: root.selected = Math.min(root.actions.length - 1, root.selected + 1)
             Keys.onUpPressed: root.selected = Math.max(0, root.selected - 1)
             EnterKey.type: Qt.EnterKeyGo
@@ -271,6 +286,13 @@ Popup {
                 id: row
                 required property var modelData
                 required property int index
+                Accessible.role: Accessible.Button
+                Accessible.name: modelData.label || ""
+                Accessible.description: modelData.detail || modelData.group || ""
+                Accessible.onPressAction: {
+                    root.selected = index
+                    root.runSelected()
+                }
                 // Each group (Search, Recent, Pages, Commands) starts with its name.
                 readonly property bool firstOfGroup: index === 0 || root.actions[index - 1].group !== modelData.group
                 width: list.width

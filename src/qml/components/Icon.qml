@@ -15,4 +15,6 @@ Image {
     smooth: true
     asynchronous: false
     cache: true
+    // Another colour is another picture: the old one stays until it is there.
+    retainWhileLoading: true
 }

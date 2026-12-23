@@ -42,6 +42,11 @@ Item {
     readonly property real enterAt: exitAt + (still ? 100 : enterLead)
     readonly property real endAt: exitAt + exitLength
 
+    // How fast it runs to the held lockup: whole on the day's first start,
+    // brisk on the others, and in a blink once a key is pressed.
+    property real pace: 1
+    function skip() { pace = 6 }
+
     // Where the big lockup starts (its visual centre a little above the
     // screen's) and where the corner one is.
     readonly property real startX: Math.round((width - 1006) / 2)
@@ -62,7 +67,7 @@ Item {
             // the timeline starts once they settle, and a long frame never
             // skips a step.
             if (++opening.frames < 3) return
-            const step = Math.min(frameTime * 1000, 34)
+            const step = Math.min(frameTime * 1000, 34) * (opening.t < opening.exitAt ? opening.pace : 1)
             if (opening.t < opening.exitAt) {
                 opening.t = Math.min(opening.exitAt, opening.t + step)
                 return

@@ -5,12 +5,14 @@
 #include <atomic>
 
 #include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLocale>
 #include <QRegularExpression>
 #include <QSet>
+#include <QThread>
 
 #include <algorithm>
 #include <cmath>
@@ -18,6 +20,9 @@
 #ifdef SCANCORE_HAVE_TTS
 #include <QTextToSpeech>
 #include <QVoice>
+#ifdef Q_OS_WIN
+#include <objbase.h>
+#endif
 #endif
 
 #ifdef Q_OS_ANDROID
@@ -162,7 +167,36 @@ void Speech::ensureEngine() {
         engineReady(true, {QVariantMap{{"id", "test"}, {"name", "Test voice"}, {"language", "en_US"}}});
         return;
     }
+#if defined(Q_OS_WIN) && defined(SCANCORE_HAVE_TTS)
+    // The first voice a Windows session loads takes over a second, which held
+    // the interface still wherever a page asked whether anything can speak.
+    // Woken on a thread of its own; the engine then starts at once.
+    if (qEnvironmentVariableIsEmpty("SCANCORE_TTS_ENGINE")) {
+        m_waking = true;
+        auto *wake = QThread::create([] {
+            const bool com = SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED));
+            {
+                QTextToSpeech voices;
+                voices.availableVoices();
+            }
+            if (com)
+                CoUninitialize();
+        });
+        connect(wake, &QThread::finished, this, &Speech::startSystemEngine);
+        connect(wake, &QThread::finished, wake, &QObject::deleteLater);
+        wake->start(QThread::LowPriority);
+        return;
+    }
+#endif
+    startSystemEngine();
+}
+
+void Speech::startSystemEngine() {
 #if defined(SCANCORE_HAVE_TTS)
+    if (m_tts)
+        return;
+    QElapsedTimer timer;
+    timer.start();
     // Development hook: SCANCORE_TTS_ENGINE=mock speaks silently (tests).
     const auto engine = qEnvironmentVariable("SCANCORE_TTS_ENGINE");
     m_tts = engine.isEmpty() ? new QTextToSpeech(this) : new QTextToSpeech(engine, this);
@@ -200,6 +234,7 @@ void Speech::ensureEngine() {
     });
     if (m_tts->state() != QTextToSpeech::Synthesizing)
         ready();
+    qInfo() << "Speech ready in" << timer.elapsed() << "ms";
 #elif defined(Q_OS_ANDROID)
     static const bool registered = [] {
         const JNINativeMethod methods[] = {
@@ -221,6 +256,7 @@ void Speech::engineReady(bool ok, const QVariantList &voices) {
     QMetaObject::invokeMethod(this, [this, ok, voices] {
         m_systemVoices = voices;
         m_available = ok;
+        m_waking = false;
         updateVoices();
     });
 }
@@ -319,6 +355,9 @@ void Speech::sendChunk(int chunk, const QString &text) {
         return;
     }
 #if defined(SCANCORE_HAVE_TTS)
+    // Asked to read before the voices were awake: started now.
+    if (!m_tts)
+        startSystemEngine();
     m_qtIds.insert(m_tts->enqueue(text), chunk);
 #elif defined(Q_OS_ANDROID)
     QJniObject::callStaticMethod<void>(kSpeechClass, "speak", "(Ljava/lang/String;I)V", QJniObject::fromString(text).object<jstring>(),
@@ -412,7 +451,7 @@ void Speech::configure(const QString &voice, double rate, double pitch) {
     }
 #if defined(SCANCORE_HAVE_TTS)
     if (!m_tts)
-        return;
+        startSystemEngine();
     // Qt's scale is -1..1 around the voice's own; one step is a doubling.
     m_tts->setRate(std::clamp(std::log2(rate), -1.0, 1.0));
     m_tts->setPitch(std::clamp(std::log2(pitch), -1.0, 1.0));

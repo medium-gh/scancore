@@ -57,6 +57,38 @@ Item {
             Qt.callLater(() => page.run(true))
         }
     }
+    // One row of them, or one button for all.
+    readonly property bool filtersInRow: width >= 1320 && !byStudio && !useSources && !tv
+    // The same ones for the sheet phones open, and back from it.
+    readonly property var sorts: [["", qsTr("Best match")], ["POPULARITY_DESC", qsTr("Most popular")], ["TRENDING_DESC", qsTr("Trending")],
+                                  ["SCORE_DESC", qsTr("Highest rated")], ["START_DATE_DESC", qsTr("Newest")], ["FAVOURITES_DESC", qsTr("Most favourited")]]
+    readonly property var formats: [["", qsTr("Any format")], ["TV", "TV"], ["MOVIE", qsTr("Movie")], ["OVA", "OVA"], ["ONA", "ONA"], ["SPECIAL", qsTr("Special")], ["TV_SHORT", qsTr("TV Short")]]
+    readonly property var statuses: [["", qsTr("Any status")], ["RELEASING", qsTr("Airing")], ["FINISHED", qsTr("Finished")], ["NOT_YET_RELEASED", qsTr("Upcoming")]]
+    readonly property bool filtersSet: sort !== "" || genres.length > 0 || format !== "" || status !== "" || yearFrom > 0 || yearTo > 0
+    function sheetFilters(now) {
+        const one = (name, list, value) => ({ type: "select", name: name, values: list.map(o => o[1]), state: now ? Math.max(0, list.findIndex(o => o[0] === value)) : 0 })
+        const years = page.years.map(y => [y.value, y.label])
+        return [one(qsTr("Sort"), sorts, sort),
+                { type: "group", name: qsTr("Genres"), filters: Anime.genres().map(g => ({ type: "checkbox", name: g, state: now && genres.includes(g) })) },
+                one(qsTr("Format"), formats, format), one(qsTr("Status"), statuses, status),
+                one(qsTr("From"), years, yearFrom), one(qsTr("To"), years, yearTo)]
+    }
+    readonly property var filterDefaults: sheetFilters(false)
+    function filterStates() { return sheetFilters(true) }
+    LazyPanel {
+        id: filterDialog
+        FilterSheet {
+            onFiltersApplied: (s) => {
+                page.sort = page.sorts[s[0].state][0]
+                page.genres = s[1].filters.filter(f => f.state).map(f => f.name)
+                page.format = page.formats[s[2].state][0]
+                page.status = page.statuses[s[3].state][0]
+                page.yearFrom = page.years[s[4].state].value
+                page.yearTo = page.years[s[5].state].value
+                page.run(true)
+            }
+        }
+    }
     readonly property var years: [{ value: 0, label: qsTr("Any") }].concat(
         Array.from({ length: 50 }, (_, i) => ({ value: new Date().getFullYear() + 1 - i, label: String(new Date().getFullYear() + 1 - i) })))
 
@@ -156,15 +188,27 @@ Item {
                 SearchField {
                     id: field
                     visible: !page.byStudio
-                    width: Math.min(360, parent.width)
+                    width: Math.min(page.filtersInRow ? Math.max(240, parent.width - 1040) : 360, parent.width - (filterButton.visible ? filterButton.width + parent.spacing : 0))
                     text: page.q
                     placeholderText: page.catalog === "all" ? qsTranslate("AnimePage", "Search shows") : page.catalog === "tv" ? qsTr("Search TV shows") : page.catalog === "movie" ? qsTr("Search movies")
                         : page.mode === "catalogue" ? qsTr("Search AniList")
                         : page.mode === "picked" ? qsTr("Search your selected sources") : qsTr("Search every source")
                     onTextChanged: if (text !== page.q) { page.q = text; debounce.restart() }
                 }
+                // One button for all of them, as Comics has.
+                IconButton {
+                    id: filterButton
+                    visible: !page.filtersInRow && !page.byStudio && !page.useSources && !page.tv
+                    diameter: Theme.compact ? 44 : 38
+                    filled: true
+                    active: page.filtersSet
+                    iconName: "funnel"
+                    iconColor: page.filtersSet ? Theme.accent : Theme.textMuted
+                    tip: qsTr("Filters")
+                    onClicked: filterDialog.get().start(page.filterDefaults, page.filterStates())
+                }
                 Select {
-                    visible: !page.useSources && !page.tv
+                    visible: page.filtersInRow || page.byStudio && !page.useSources && !page.tv
                     model: [{ value: "", label: qsTr("Best match") }, { value: "POPULARITY_DESC", label: qsTr("Most popular") },
                             { value: "TRENDING_DESC", label: qsTr("Trending") }, { value: "SCORE_DESC", label: qsTr("Highest rated") },
                             { value: "START_DATE_DESC", label: qsTr("Newest") }, { value: "FAVOURITES_DESC", label: qsTr("Most favourited") }].slice(page.byStudio ? 1 : 0)
@@ -173,7 +217,7 @@ Item {
                 }
                 // Genres in one dropdown, not a wall of every genre.
                 MultiSelect {
-                    visible: !page.byStudio && !page.useSources && !page.tv
+                    visible: page.filtersInRow
                     placeholder: qsTr("Any genre")
                     title: qsTr("Genres")
                     model: page.byStudio ? [] : Anime.genres()
@@ -181,7 +225,7 @@ Item {
                     onPicked: (chosen) => { page.genres = chosen; page.run(true) }
                 }
                 Select {
-                    visible: !page.byStudio && !page.useSources && !page.tv
+                    visible: page.filtersInRow
                     model: [{ value: "", label: qsTr("Any format") }, { value: "TV", label: "TV" }, { value: "MOVIE", label: qsTr("Movie") },
                             { value: "OVA", label: "OVA" }, { value: "ONA", label: "ONA" }, { value: "SPECIAL", label: qsTr("Special") },
                             { value: "TV_SHORT", label: qsTr("TV Short") }]
@@ -189,23 +233,23 @@ Item {
                     onPicked: (v) => { page.format = v; page.run(true) }
                 }
                 Select {
-                    visible: !page.byStudio && !page.useSources && !page.tv
+                    visible: page.filtersInRow
                     model: [{ value: "", label: qsTr("Any status") }, { value: "RELEASING", label: qsTr("Airing") },
                             { value: "FINISHED", label: qsTr("Finished") }, { value: "NOT_YET_RELEASED", label: qsTr("Upcoming") }]
                     value: page.status
                     onPicked: (v) => { page.status = v; page.run(true) }
                 }
                 Select {
-                    visible: !page.byStudio && !page.useSources && !page.tv
-                    implicitWidth: 120
+                    visible: page.filtersInRow
+                    implicitWidth: 160
                     model: page.years
                     value: page.yearFrom
                     displayText: page.yearFrom ? qsTr("From ") + page.yearFrom : qsTr("From any year")
                     onPicked: (v) => { page.yearFrom = v; page.run(true) }
                 }
                 Select {
-                    visible: !page.byStudio && !page.useSources && !page.tv
-                    implicitWidth: 120
+                    visible: page.filtersInRow
+                    implicitWidth: 160
                     model: page.years
                     value: page.yearTo
                     displayText: page.yearTo ? qsTr("To ") + page.yearTo : qsTr("To any year")
@@ -246,29 +290,13 @@ Item {
                 onOpenSource: (key) => Router.openSource(key, "search", page.q.trim())
             }
             // No anime source to search yet: where to get one.
-            Column {
-                visible: page.useSources && page.sources.length === 0
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: Math.min(parent.width - 40, 380)
-                topPadding: 60
-                spacing: 14
-                Icon { anchors.horizontalCenter: parent.horizontalCenter; name: "puzzle"; size: 28; color: Theme.textMuted }
-                Text {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("No show sources yet")
-                    color: Theme.text
-                    font.family: Theme.fontDisplay
-                    font.pixelSize: Theme.textLg
-                    font.weight: Font.DemiBold
-                    wrapMode: Text.Wrap
-                }
-                ScButton {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: qsTr("Extensions")
-                    iconName: "puzzle"
-                    onClicked: Router.openExtensions()
-                }
+            StateView {
+                width: parent.width
+                empty: page.useSources && page.sources.length === 0
+                emptyTitle: qsTr("No show sources yet")
+                actionText: qsTr("Extensions")
+                actionIcon: "puzzle"
+                onActed: Router.openExtensions()
             }
             StateView {
                 visible: page.useSources && !!page.sourceTask && !page.sourceTask.loading && !page.sourceTask.ok
@@ -300,7 +328,6 @@ Item {
                 compact: page.results.length > 0
                 empty: page.task && page.task.ok && page.results.length === 0
                 emptyTitle: qsTr("No shows match these filters")
-                emptyIcon: "funnel"
                 onRetry: page.run(page.pageNumber === 1)
             }
         }

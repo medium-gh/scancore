@@ -75,12 +75,19 @@ signals:
     void failed(const QString &error);
     void progressed(const QVariant &partial);
 
+protected:
+    void connectNotify(const QMetaMethod &signal) override;
+
 private:
     explicit Task(QObject *parent = nullptr);
     void complete(const QVariant &value, const QString &error, int status, const QString &verifyUrl = QString(),
                   const QString &digest = QString());
 
     bool m_loading = true;
+    // It ended before anything listened. Pages are made a piece at a time,
+    // so the library's answer could come before the page's Connections was
+    // there, and the page stayed empty: the first to listen is told.
+    bool m_unheard = false;
     QString m_error;
     int m_status = 0;
     QVariant m_result;

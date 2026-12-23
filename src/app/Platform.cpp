@@ -9,6 +9,7 @@
 
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QFile>
 #include <QGuiApplication>
 #include <QJniEnvironment>
 #include <QJniObject>
@@ -21,6 +22,21 @@
 #include <QUrl>
 
 #include <cmath>
+#include <link.h>
+#include <malloc.h>
+#include <sys/mman.h>
+#include <unistd.h>
+#elif defined(Q_OS_WIN)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#elif defined(Q_OS_APPLE)
+#include <QDesktopServices>
+#include <QUrl>
+#include <malloc/malloc.h>
+#elif __has_include(<malloc.h>)
+#include <malloc.h>
 #endif
 #ifdef Q_OS_IOS
 #include <QCoreApplication>
@@ -31,6 +47,9 @@
 #include <QTouchEvent>
 
 #include <cmath>
+
+#include <objc/message.h>
+#include <objc/runtime.h>
 #endif
 
 namespace sc::platform {
@@ -56,6 +75,33 @@ constexpr auto kLibraryCheckClass = "com/mediumdev/scancore/LibraryCheckJob";
 
 std::function<bool()> g_libraryCheck;
 
+constexpr auto kDownloadWorkClass = "com/mediumdev/scancore/DownloadWork";
+std::function<void()> g_downloadsPaused;
+
+jboolean jniDownloadsRunning(JNIEnv *, jclass) { return QCoreApplication::instance() && !QCoreApplication::closingDown(); }
+
+void jniDownloadsPause(JNIEnv *, jclass) {
+    QMetaObject::invokeMethod(
+        QCoreApplication::instance(),
+        [] {
+            if (g_downloadsPaused)
+                g_downloadsPaused();
+        },
+        Qt::QueuedConnection);
+}
+
+constexpr auto kNoticeActionClass = "com/mediumdev/scancore/NoticeAction";
+std::function<void()> g_noticeTapped;
+
+// On Android's main thread: whether this SCANCORE does what was tapped.
+jboolean jniNoticeTapped(JNIEnv *, jclass) {
+    auto *app = QCoreApplication::instance();
+    if (!app || QCoreApplication::closingDown() || !g_noticeTapped)
+        return false;
+    QMetaObject::invokeMethod(app, [] { g_noticeTapped(); }, Qt::QueuedConnection);
+    return true;
+}
+
 // On Android's main thread: whether this SCANCORE takes the check.
 jboolean jniLibraryCheck(JNIEnv *, jclass) {
     auto *app = QCoreApplication::instance();
@@ -77,6 +123,31 @@ void jniVolumeKey(JNIEnv *, jclass, jboolean down) {
         [down] {
             if (g_volumeKey)
                 g_volumeKey(down);
+        },
+        Qt::QueuedConnection);
+}
+
+constexpr auto kPipClass = "com/mediumdev/scancore/Pip";
+std::function<void(bool)> g_pipShown;
+std::function<void(int)> g_pipPressed;
+
+void jniPipShown(JNIEnv *, jclass, jboolean on) {
+    QMetaObject::invokeMethod(QCoreApplication::instance(), [on] { if (g_pipShown) g_pipShown(on); }, Qt::QueuedConnection);
+}
+
+void jniPipPressed(JNIEnv *, jclass, jint seconds) {
+    QMetaObject::invokeMethod(QCoreApplication::instance(), [seconds] { if (g_pipPressed) g_pipPressed(seconds); }, Qt::QueuedConnection);
+}
+
+constexpr auto kBackSwipeClass = "com/mediumdev/scancore/BackSwipe";
+std::function<void(int, double, bool)> g_backSwiped;
+
+void jniBackSwipe(JNIEnv *, jclass, jint state, jfloat progress, jboolean fromRight) {
+    QMetaObject::invokeMethod(
+        QCoreApplication::instance(),
+        [=] {
+            if (g_backSwiped)
+                g_backSwiped(state, progress, fromRight);
         },
         Qt::QueuedConnection);
 }
@@ -181,6 +252,49 @@ void setSiteCheckDone(std::function<void(const QString &)> done) { g_siteCheckDo
 
 void setVolumeKeyPressed(std::function<void(bool)> pressed) { g_volumeKey = std::move(pressed); }
 
+void downloadState(int left, const QString &title, const QString &text, int permille) {
+#ifdef Q_OS_ANDROID
+    QJniObject::callStaticMethod<void>(kDownloadWorkClass, "state",
+                                       "(Landroid/content/Context;ILjava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)V",
+                                       QNativeInterface::QAndroidApplication::context().object(), jint(left),
+                                       QJniObject::fromString(title).object<jstring>(), QJniObject::fromString(text).object<jstring>(), jint(permille),
+                                       QJniObject::fromString(QCoreApplication::translate("DownloadsPage", "Downloads")).object<jstring>(),
+                                       QJniObject::fromString(QCoreApplication::translate("DownloadsPage", "Pause")).object<jstring>());
+#else
+    Q_UNUSED(left)
+    Q_UNUSED(title)
+    Q_UNUSED(text)
+    Q_UNUSED(permille)
+#endif
+}
+
+void setDownloadsPaused(std::function<void()> paused) {
+#ifdef Q_OS_ANDROID
+    g_downloadsPaused = std::move(paused);
+    static const bool registered = [] {
+        const JNINativeMethod methods[] = {
+            {"nativeRunning", "()Z", reinterpret_cast<void *>(jniDownloadsRunning)},
+            {"nativePause", "()V", reinterpret_cast<void *>(jniDownloadsPause)},
+        };
+        QJniEnvironment env;
+        return env.registerNativeMethods(kDownloadWorkClass, methods, 2);
+    }();
+    Q_UNUSED(registered)
+#else
+    Q_UNUSED(paused)
+#endif
+}
+
+bool takeOverDownloads(bool check) {
+#ifdef Q_OS_ANDROID
+    return QJniObject::callStaticMethod<jboolean>(kDownloadWorkClass, "takeOver", "(Landroid/content/Context;Z)Z",
+                                                  QNativeInterface::QAndroidApplication::context().object(), jboolean(check));
+#else
+    Q_UNUSED(check)
+    return false;
+#endif
+}
+
 void scheduleLibraryChecks(int hours, bool unmetered, bool charging) {
 #ifdef Q_OS_ANDROID
     QJniObject::callStaticMethod<void>(kLibraryCheckClass, "schedule", "(Landroid/content/Context;IZZ)V",
@@ -245,6 +359,63 @@ QImage decodeImage(const QByteArray &data) {
 #else
     Q_UNUSED(data)
     return {};
+#endif
+}
+
+bool pipAllowed() {
+#ifdef Q_OS_ANDROID
+    return QJniObject::callStaticMethod<jboolean>(kPipClass, "allowed", "(Landroid/content/Context;)Z",
+                                                  QNativeInterface::QAndroidApplication::context().object());
+#else
+    return false;
+#endif
+}
+
+void setPip(const Pip &pip) {
+#ifdef Q_OS_ANDROID
+    const auto text = [](const char *s) { return QJniObject::fromString(QCoreApplication::translate("NativePlayer", s)); };
+    const auto back = text(QT_TRANSLATE_NOOP("NativePlayer", "Back 10 seconds")), play = text(QT_TRANSLATE_NOOP("NativePlayer", "Play or pause")),
+               forward = text(QT_TRANSLATE_NOOP("NativePlayer", "Forward 10 seconds"));
+    QJniObject::callStaticMethod<void>(kPipClass, "set",
+                                       "(Landroid/app/Activity;ZZZDIIIILjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+                                       QNativeInterface::QAndroidApplication::context().object(), jboolean(pip.byItself), jboolean(pip.enter),
+                                       jboolean(pip.playing), jdouble(pip.aspect), jint(pip.place.left()), jint(pip.place.top()),
+                                       jint(pip.place.x() + pip.place.width()), jint(pip.place.y() + pip.place.height()), back.object<jstring>(),
+                                       play.object<jstring>(), forward.object<jstring>());
+#else
+    Q_UNUSED(pip)
+#endif
+}
+
+void setPipHeard(std::function<void(bool)> shown, std::function<void(int)> pressed) {
+#ifdef Q_OS_ANDROID
+    g_pipShown = std::move(shown);
+    g_pipPressed = std::move(pressed);
+    const JNINativeMethod methods[] = {
+        {"nativeShown", "(Z)V", reinterpret_cast<void *>(jniPipShown)},
+        {"nativePressed", "(I)V", reinterpret_cast<void *>(jniPipPressed)},
+    };
+    QJniEnvironment env;
+    env.registerNativeMethods(kPipClass, methods, 2);
+#else
+    Q_UNUSED(shown)
+    Q_UNUSED(pressed)
+#endif
+}
+
+void setBackSwiped(std::function<void(int, double, bool)> moved) {
+#ifdef Q_OS_ANDROID
+    if (QNativeInterface::QAndroidApplication::sdkVersion() < 34)
+        return;
+    g_backSwiped = std::move(moved);
+    const JNINativeMethod methods[] = {
+        {"nativeMoved", "(IFZ)V", reinterpret_cast<void *>(jniBackSwipe)},
+    };
+    QJniEnvironment env;
+    if (env.registerNativeMethods(kBackSwipeClass, methods, 1))
+        QJniObject::callStaticMethod<void>(kBackSwipeClass, "setReady", "()V");
+#else
+    Q_UNUSED(moved)
 #endif
 }
 
@@ -346,6 +517,19 @@ bool shareText(const QString &text, const QString &subject) {
 #endif
 }
 
+bool lookUp(const QString &text) {
+#if defined(Q_OS_ANDROID)
+    return QJniObject::callStaticMethod<jboolean>(kShareClass, "lookUp", "(Landroid/app/Activity;Ljava/lang/String;)Z",
+                                                  QNativeInterface::QAndroidApplication::context().object(),
+                                                  QJniObject::fromString(text).object<jstring>());
+#elif defined(Q_OS_MACOS)
+    return QDesktopServices::openUrl(QUrl(QStringLiteral("dict://") + QString::fromUtf8(QUrl::toPercentEncoding(text))));
+#else
+    Q_UNUSED(text)
+    return false;
+#endif
+}
+
 bool shareFile(const QString &path, const QString &mime, const QString &subject) {
 #ifdef Q_OS_ANDROID
     return QJniObject::callStaticMethod<jboolean>(kShareClass, "file",
@@ -428,19 +612,37 @@ bool openExternalPlayer(const QString &url, const QString &title, const QStringL
 #endif
 }
 
-bool notify(const QString &title, const QString &body, const QString &tag) {
+bool notify(const Notice &notice) {
 #ifdef Q_OS_ANDROID
-    QJniObject::callStaticMethod<void>(
-        kNotifyClass, "show", "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
-        QNativeInterface::QAndroidApplication::context().object(), QJniObject::fromString(title).object<jstring>(),
-        QJniObject::fromString(body).object<jstring>(), QJniObject::fromString(tag).object<jstring>(),
-        QJniObject::fromString(QCoreApplication::translate("Notifications", "Updates and announcements")).object<jstring>());
+    QJsonArray buttons;
+    for (const auto &[label, act] : notice.buttons)
+        buttons.append(QJsonObject{{"label", label}, {"act", act}});
+    const QJsonObject all{{"title", notice.title}, {"body", notice.body},       {"tag", notice.tag},
+                          {"link", notice.link},   {"picture", notice.picture}, {"buttons", buttons},
+                          {"channel", QCoreApplication::translate("Notifications", "Updates and announcements")}};
+    QJniObject::callStaticMethod<void>(kNotifyClass, "show", "(Landroid/content/Context;Ljava/lang/String;)V",
+                                       QNativeInterface::QAndroidApplication::context().object(),
+                                       QJniObject::fromString(QString::fromUtf8(QJsonDocument(all).toJson(QJsonDocument::Compact))).object<jstring>());
     return true;
 #else
-    Q_UNUSED(title)
-    Q_UNUSED(body)
-    Q_UNUSED(tag)
+    Q_UNUSED(notice)
     return false;
+#endif
+}
+
+void setNoticeTapped(std::function<void()> tapped) {
+#ifdef Q_OS_ANDROID
+    g_noticeTapped = std::move(tapped);
+    static const bool registered = [] {
+        const JNINativeMethod methods[] = {
+            {"nativeTapped", "()Z", reinterpret_cast<void *>(jniNoticeTapped)},
+        };
+        QJniEnvironment env;
+        return env.registerNativeMethods(kNoticeActionClass, methods, 1);
+    }();
+    Q_UNUSED(registered)
+#else
+    Q_UNUSED(tapped)
 #endif
 }
 
@@ -504,6 +706,21 @@ double brightness() {
 #endif
 }
 
+void tick() {
+#if defined(Q_OS_ANDROID)
+    QJniObject::callStaticMethod<void>(kScreenClass, "tick", "(Landroid/app/Activity;)V", QNativeInterface::QAndroidApplication::context().object());
+#elif defined(Q_OS_IOS)
+    // Kept: made ready once, it answers at once.
+    static const auto generator = [] {
+        const auto make = reinterpret_cast<id (*)(id, SEL)>(objc_msgSend);
+        const auto type = reinterpret_cast<id>(objc_getClass("UISelectionFeedbackGenerator"));
+        return type ? make(make(type, sel_registerName("alloc")), sel_registerName("init")) : nullptr;
+    }();
+    if (generator)
+        reinterpret_cast<void (*)(id, SEL)>(objc_msgSend)(generator, sel_registerName("selectionChanged"));
+#endif
+}
+
 void setBrightness(double level) {
 #ifdef Q_OS_ANDROID
     QJniObject::callStaticMethod<void>(kScreenClass, "setBrightness", "(Landroid/app/Activity;F)V",
@@ -537,6 +754,16 @@ void setFastestRefresh(bool on) {
                                        QNativeInterface::QAndroidApplication::context().object(), jboolean(on));
 #else
     Q_UNUSED(on)
+#endif
+}
+
+bool matchVideo(double framesPerSecond) {
+#ifdef Q_OS_ANDROID
+    return QJniObject::callStaticMethod<jboolean>(kScreenClass, "matchVideo", "(Landroid/app/Activity;F)Z",
+                                                  QNativeInterface::QAndroidApplication::context().object(), jfloat(framesPerSecond));
+#else
+    Q_UNUSED(framesPerSecond)
+    return false;
 #endif
 }
 
@@ -641,6 +868,70 @@ bool relaunch() {
     return true;
 #else
     return false;
+#endif
+}
+
+#ifdef Q_OS_ANDROID
+namespace {
+
+// Our own program code, as mapped from the package: [start, end) of each
+// range that is only ever read from the file.
+QList<std::pair<quintptr, quintptr>> packageCode() {
+    QList<std::pair<quintptr, quintptr>> mapped;
+    QFile maps(QStringLiteral("/proc/self/maps"));
+    if (!maps.open(QIODevice::ReadOnly))
+        return mapped;
+    const auto lines = maps.readAll().split('\n');
+    for (const auto &line : lines) {
+        // 7f…-7f… r-xp 00000000 fe:2c 1234   /data/app/…/base.apk
+        if (!line.contains(" /data/app/") || !line.contains("/com.mediumdev.scancore"))
+            continue;
+        const auto dash = line.indexOf('-');
+        const auto space = line.indexOf(' ');
+        if (dash < 0 || space < dash || line.size() < space + 5 || line[space + 1] != 'r' || line[space + 2] != '-' || line[space + 4] != 'p')
+            continue;
+        mapped.append({quintptr(line.left(dash).toULongLong(nullptr, 16)), quintptr(line.mid(dash + 1, space - dash - 1).toULongLong(nullptr, 16))});
+    }
+    return mapped;
+}
+
+} // namespace
+#endif
+
+void returnMemory() {
+#if defined(Q_OS_ANDROID)
+    // The allocator keeps what is freed for the next request.
+    if (mallopt(M_PURGE_ALL, 0) == 0)
+        mallopt(M_PURGE, 0);
+    // Program code that ran once (starting up, a page since closed) stays in
+    // memory and counts as SCANCORE's. Let go of here, what still runs comes
+    // back from the system's file cache as it does. Only parts no one can
+    // have written to: not the libraries' relocated tables, and nothing the
+    // linker copied into memory of its own (a 16 KB page phone loading a
+    // library made for 4 KB pages).
+    const auto mapped = packageCode();
+    dl_iterate_phdr([](dl_phdr_info *info, size_t, void *data) {
+        const auto &mapped = *static_cast<const QList<std::pair<quintptr, quintptr>> *>(data);
+        const quintptr page = quintptr(sysconf(_SC_PAGESIZE));
+        for (int i = 0; i < info->dlpi_phnum; ++i) {
+            const auto &part = info->dlpi_phdr[i];
+            if (part.p_type != PT_LOAD || (part.p_flags & PF_W))
+                continue;
+            const quintptr start = (info->dlpi_addr + part.p_vaddr) & ~(page - 1);
+            const quintptr end = (info->dlpi_addr + part.p_vaddr + part.p_filesz + page - 1) & ~(page - 1);
+            for (const auto &[from, to] : mapped)
+                if (from <= start && end <= to)
+                    madvise(reinterpret_cast<void *>(start), end - start, MADV_DONTNEED);
+        }
+        return 0;
+    }, const_cast<QList<std::pair<quintptr, quintptr>> *>(&mapped));
+#elif defined(Q_OS_APPLE)
+    malloc_zone_pressure_relief(nullptr, 0);
+#elif defined(Q_OS_WIN)
+    HEAP_OPTIMIZE_RESOURCES_INFORMATION all{HEAP_OPTIMIZE_RESOURCES_CURRENT_VERSION, 0};
+    HeapSetInformation(nullptr, HeapOptimizeResources, &all, sizeof(all));
+#elif defined(__GLIBC__)
+    malloc_trim(0);
 #endif
 }
 

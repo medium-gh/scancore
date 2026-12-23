@@ -262,7 +262,7 @@ TvStage {
                             text: qsTr("Kids")
                             color: Tv.textMuted
                             font.family: Tv.sans
-                            font.pixelSize: 18
+                            font.pixelSize: 22
                             font.weight: Font.DemiBold
                             font.variableAxes: ({ "wght": 600 })
                         }
@@ -283,7 +283,7 @@ TvStage {
                             text: picker.activeHint
                             color: Tv.textMuted
                             font.family: Tv.sans
-                            font.pixelSize: 21
+                            font.pixelSize: 22
                         }
                     }
                 }

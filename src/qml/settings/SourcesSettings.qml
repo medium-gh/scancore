@@ -75,7 +75,6 @@ SettingsPane {
         SettingRow {
             iconName: "languages"
             title: qsTr("English only")
-            description: qsTr("Show only sources marked as English. Your library stays available.")
             Toggle { checked: App.settings.englishOnlySources === true; onToggled: App.setSetting("englishOnlySources", checked) }
         }
         SettingRow {
@@ -197,6 +196,11 @@ SettingsPane {
         }
     }
 
+    // Android: "content://…/tree/primary%3AMihon" is "Mihon".
+    function folderName(path) {
+        return (/^content:/.test(path) ? decodeURIComponent(path.replace(/^.*\/(tree|document)\//, "")).replace(/^[^:]*:/, "")
+                                       : path).replace(/^.*[\/\\]/, "") || path
+    }
     // Comics and books on this device: the folders listed and searched.
     readonly property var folders: Array.from(App.settings.localFolders || [])
     readonly property string hostLog: { App.dependOn(Extensions.revision); return Extensions.hostLog() }
@@ -207,9 +211,7 @@ SettingsPane {
             SettingRow {
                 required property string modelData
                 iconName: "folder-open"
-                // Android: "content://…/tree/primary%3AMihon" is "Mihon".
-                title: (/^content:/.test(modelData) ? decodeURIComponent(modelData.replace(/^.*\/(tree|document)\//, "")).replace(/^[^:]*:/, "")
-                                                    : modelData).replace(/^.*[\/\\]/, "") || modelData
+                title: pane.folderName(modelData)
                 // Mihon's folder: its chapters count as downloads (Downloads.relinkMihon).
                 description: (Downloads.mihon.roots || {})[modelData] ? qsTr("Linked folder") + " · " + modelData : modelData
                 IconButton {
@@ -222,13 +224,54 @@ SettingsPane {
         SettingRow {
             iconName: "plus"
             title: pane.folders.length ? qsTr("Add another folder") : qsTr("Add a folder")
-            description: qsTr("Nothing is copied: SCANCORE reads the files where they are.")
             Row {
                 spacing: 8
                 ScButton { text: qsTr("Add folder"); iconName: "folder-open"; onClicked: localFolderDialog.open() }
                 ScButton { text: qsTr("Open a file"); variant: "ghost"; onClicked: localFileDialog.open() }
             }
         }
+    }
+    // Shows and films from video files, a source of their own on the Shows page.
+    readonly property var videoFolders: Array.from(App.settings.videoFolders || [])
+    SettingsGroup {
+        visible: Anime.nativePlayerAvailable
+        title: qsTr("Your videos")
+        Repeater {
+            model: pane.videoFolders
+            SettingRow {
+                required property string modelData
+                iconName: "folder-open"
+                title: pane.folderName(modelData)
+                description: modelData
+                IconButton {
+                    iconName: "x"
+                    tip: qsTr("Stop listing this folder")
+                    onClicked: App.setSetting("videoFolders", pane.videoFolders.filter(f => f !== modelData))
+                }
+            }
+        }
+        SettingRow {
+            iconName: "plus"
+            title: pane.videoFolders.length ? qsTr("Add another folder") : qsTr("Add a folder")
+            Row {
+                spacing: 8
+                ScButton { text: qsTr("Add folder"); iconName: "folder-open"; onClicked: videoFolderDialog.open() }
+                ScButton { text: qsTr("Open a file"); variant: "ghost"; onClicked: videoFileDialog.open() }
+            }
+        }
+    }
+    FolderDialog {
+        id: videoFolderDialog
+        onAccepted: {
+            const path = App.localPath(selectedFolder)
+            if (pane.videoFolders.indexOf(path) < 0) App.setSetting("videoFolders", pane.videoFolders.concat([path]))
+        }
+    }
+    FileDialog {
+        id: videoFileDialog
+        fileMode: FileDialog.OpenFile
+        nameFilters: [qsTr("Videos (*.mkv *.mp4 *.m4v *.webm *.avi *.mov *.ts *.m2ts *.mpg *.mpeg *.wmv *.flv *.ogv *.3gp)"), qsTr("All files (*)")]
+        onAccepted: Router.playFile(App.localPath(selectedFile), App.fileName(selectedFile))
     }
     FolderDialog {
         id: localFolderDialog

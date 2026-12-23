@@ -19,6 +19,7 @@ AbstractButton {
     checkable: false
     hoverEnabled: true
     implicitHeight: 32
+    containmentMask: Theme.touch ? TouchArea.around(width, height) : null
     implicitWidth: row.implicitWidth + 26
     font.family: Theme.fontSans
     font.pixelSize: Theme.textSm

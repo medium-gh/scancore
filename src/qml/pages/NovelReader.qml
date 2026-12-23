@@ -129,6 +129,7 @@ Rectangle {
     }
     function plainHtml(text) { return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") }
     property bool barsShown: true
+    property bool byTouch: App.mobile
     // Text offsets belong to a particular chapter and paragraph. Check the
     // original words as well, so edits and translations cannot move a mark.
     property var marks: series.id ? Library.seriesSettings(series.id).highlights || [] : []
@@ -162,6 +163,10 @@ Rectangle {
         readonly property int indentSize: reader.indent && paragraph.kind === "paragraph" ? 1 : 0
         objectName: "novelPassage"
         readOnly: true
+        // Under a finger the page takes the touches (see the list): a text
+        // that selects by mouse keeps every press on it, so taps did nothing
+        // and a quick swipe over the words did not scroll.
+        enabled: !reader.byTouch
         selectByMouse: true
         persistentSelection: true
         activeFocusOnPress: false
@@ -201,9 +206,12 @@ Rectangle {
         onChapterKeyChanged: reset()
         TapHandler {
             onLongPressed: {
-                passage.cursorPosition = passage.positionAt(point.position.x, point.position.y)
-                passage.selectWord()
+                passage.selectAt(point.position)
             }
+        }
+        function selectAt(at) {
+            cursorPosition = positionAt(at.x, at.y)
+            selectWord()
         }
         // Draw behind the original glyphs. No rewriting HTML around links,
         // emphasis, entities or the sentence currently being read aloud.
@@ -302,7 +310,8 @@ Rectangle {
         width: selectionActions.implicitWidth + 12
         height: selectionActions.implicitHeight + 12
         radius: Theme.radiusLg
-        color: Theme.surface
+        // (Over text: not see-through in Glass.)
+        color: Theme.glass ? Theme.alpha(Theme.base, 0.95) : Theme.surface
         border.color: Theme.border
         Row {
             id: selectionActions
@@ -312,6 +321,11 @@ Rectangle {
                 compact: true
                 text: qsTr("Copy")
                 onClicked: { App.copy(reader.selection.selectedText); reader.clearSelection() }
+            }
+            ScButton {
+                compact: true
+                text: qsTr("Look up")
+                onClicked: { App.lookUp(reader.selection.selectedText); reader.clearSelection() }
             }
             ScButton {
                 compact: true
@@ -345,7 +359,7 @@ Rectangle {
     readonly property real lineHeight: App.settings.novelLineHeight || 1.5
     readonly property int margin: App.settings.novelMargin === undefined ? 32 : App.settings.novelMargin
     readonly property int columnWidth: Math.min(width - 2 * margin, App.settings.novelWidth || 720)
-    readonly property string fontFamily: App.settings.novelFont || Theme.fontSerif
+    readonly property string fontFamily: App.bundledFont(App.settings.novelFont || Theme.fontSerif)
     readonly property int fontWeight: App.settings.novelWeight || Font.Normal
     readonly property real paragraphSpacing: App.settings.novelParagraphSpacing === undefined ? 0.9 : App.settings.novelParagraphSpacing
     readonly property bool indent: App.settings.novelIndent === true
@@ -385,6 +399,8 @@ Rectangle {
     }
     Popup {
         id: notePopup
+        enter: Motion.popIn
+        exit: Motion.popOut
         anchors.centerIn: parent
         modal: true
         width: Math.min(460, reader.width - 32)
@@ -456,6 +472,7 @@ Rectangle {
         Activity.setMedia("novel", reader.series.id || "")
     }
     Component.onDestruction: {
+        App.tidySoon()
         App.setSystemBars(true)
         App.keepAwake("reader", false)
         // Reading aloud goes on without the reader (the mini player has it).
@@ -583,7 +600,10 @@ Rectangle {
             aheadChecked = unit.key
             ReadingTools.ahead(series, chapters, index)
         }
-        Library.recordProgress(series, unit, { type: "text", block: firstVisibleBlock(), percent: percent }, percent, finished || percent > 0.97)
+        const at = { type: "text", block: firstVisibleBlock(), percent: percent }
+        const done = finished || percent > 0.97
+        if (force || done) Library.recordProgress(series, unit, at, percent, done)
+        else Library.keepPlace(series, unit, at, percent)
     }
 
     function exit() {
@@ -687,12 +707,46 @@ Rectangle {
         }
         WheelScroll { id: wheel; wheelStep: 110 }
 
-        // Phone: a tap toggles the bar. On the list, which takes touches
-        // before anything behind it. E-ink: the sides turn a page at once
-        // (no scrolling to redraw), the middle toggles the bar.
+        // The paragraph at a point of the screen, here or in the next
+        // chapter's beginning under this one.
+        function passageAt(at) {
+            const y = contentY + at.y
+            const row = itemAt(width / 2, y)
+            const found = row ? row.passage : footerItem && footerItem.passageAt(y - footerItem.y)
+            return found && found.contains(mapToItem(found, at)) ? found : null
+        }
+        // A finger or a pointer: whichever was used last.
+        PointHandler {
+            acceptedDevices: PointerDevice.TouchScreen
+            onActiveChanged: if (active) reader.byTouch = true
+        }
+        HoverHandler {
+            enabled: !App.mobile
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            property point last
+            onPointChanged: {
+                if (point.scenePosition === last) return
+                last = point.scenePosition
+                reader.byTouch = false
+            }
+        }
+
+        // Phone: a tap toggles the bar, on a link opens its note, and lets go
+        // of selected words; holding a word selects it. On the list, which
+        // takes touches before anything behind it. E-ink: the sides turn a
+        // page at once (no scrolling to redraw), the middle toggles the bar.
         TapHandler {
-            enabled: (App.mobile || Theme.eink) && !reader.selection
+            enabled: App.mobile || Theme.eink || reader.byTouch
+            acceptedDevices: App.mobile || Theme.eink ? PointerDevice.AllDevices : PointerDevice.TouchScreen
+            onLongPressed: {
+                const words = reader.byTouch ? flick.passageAt(point.position) : null
+                if (words) words.selectAt(flick.mapToItem(words, point.position))
+            }
             onSingleTapped: (point) => {
+                if (reader.selection) return reader.clearSelection()
+                const words = reader.byTouch ? flick.passageAt(point.position) : null
+                const link = words ? words.linkAt(flick.mapToItem(words, point.position).x, flick.mapToItem(words, point.position).y) : ""
+                if (link) return reader.openNote(link)
                 const x = point.position.x
                 if (Theme.eink && x < flick.width / 3) flick.scrollTo(flick.contentY - flick.height * 0.92, false)
                 else if (Theme.eink && x > flick.width * 2 / 3) flick.scrollTo(flick.contentY + flick.height * 0.92, false)
@@ -781,6 +835,7 @@ Rectangle {
         delegate: Item {
             required property var modelData
             required property int index
+            readonly property alias passage: text
             // ListView puts every delegate at x 0; the column is centred inside.
             width: flick.width
             height: block.height
@@ -827,6 +882,10 @@ Rectangle {
             id: tail
             width: flick.width
             readonly property bool runOn: reader.nextReady && reader.blocks.length > 0
+            function passageAt(y) {
+                const row = runOn ? preview.childAt(preview.width / 2, y - preview.y) : null
+                return row && row.passage ? row.passage : null
+            }
             // Where the next chapter's first line is, in the footer.
             readonly property real startsAt: preview.y + preview.topPadding
             // Room below it to scroll its title up to the top.
@@ -876,6 +935,7 @@ Rectangle {
                     Item {
                         required property int index
                         required property var modelData
+                        readonly property alias passage: line
                         width: preview.width
                         height: modelData.kind === "image" ? linePicture.height : modelData.kind === "break" ? reader.fontSize * 1.6 : line.implicitHeight
                         Loader {
@@ -973,7 +1033,9 @@ Rectangle {
         visible: reader.readingHere
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 24 + reader.insetBottom
+        // Over the buttons at the bottom, while they are up.
+        anchors.bottomMargin: 24 + reader.insetBottom + (dock.shown ? dock.height + dock.gap - 12 : 0)
+        Behavior on anchors.bottomMargin { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutCubic } }
         width: speechRow.width + 16
         height: 52
         radius: Theme.pill(height)
@@ -1093,6 +1155,27 @@ Rectangle {
     }
     readonly property Item glassBackdrop: glassPage.item
 
+    // Phones and tablets: the main buttons on a card along the bottom, as in
+    // the comic reader; the rest is in the top bar's menu.
+    readonly property bool touchBars: Theme.touch && !App.tv
+    ReaderDock {
+        id: dock
+        z: 2
+        shown: reader.touchBars && reader.barsShown
+        backdrop: glassPage.item
+        tintColor: reader.look.chrome
+        tint: 0.55
+        card: String(reader.look.chrome).slice(0, 7)
+        line: Theme.alpha(String(reader.look.text).slice(0, 7), 0.12)
+        insetBottom: reader.insetBottom
+        IconButton { diameter: dock.button; iconSize: 20; iconName: "chevron-left"; iconColor: reader.look.text; enabled: reader.hasPrev; tip: qsTr("Previous chapter"); onClicked: reader.load(reader.index - 1) }
+        IconButton { diameter: dock.button; iconSize: 20; iconName: "list"; iconColor: reader.look.text; tip: qsTr("Chapters"); onClicked: chapterPopup.open() }
+        IconButton { diameter: dock.button; iconSize: 20; iconName: readButton.iconName; iconColor: readButton.iconColor; enabled: readButton.enabled; tip: readButton.tip; onClicked: readButton.clicked() }
+        IconButton { diameter: dock.button; iconSize: 20; iconName: rollButton.iconName; iconColor: rollButton.iconColor; enabled: rollButton.enabled; tip: rollButton.tip; onClicked: rollButton.clicked() }
+        IconButton { diameter: dock.button; iconSize: 20; iconName: "type"; iconColor: reader.look.text; tip: qsTr("Text settings"); onClicked: typePopup.open() }
+        IconButton { diameter: dock.button; iconSize: 20; iconName: "chevron-right"; iconColor: reader.look.text; enabled: reader.hasNext; tip: qsTr("Next chapter"); onClicked: reader.load(reader.index + 1) }
+    }
+
     Rectangle {
         id: topBar
         z: 1
@@ -1116,7 +1199,7 @@ Rectangle {
         }
         // Phones: the buttons leave the title no room, so it gets a row of
         // its own under them (as in the comic reader).
-        readonly property bool twoRows: reader.width - novelActions.width - 110 < 140
+        readonly property bool twoRows: reader.width - novelActions.width - 110 < (reader.touchBars ? 100 : 140)
         readonly property real rowY: reader.insetTop + 32
         height: 64 + (twoRows ? 46 : 0) + reader.insetTop
         y: reader.barsShown ? 0 : -height
@@ -1126,6 +1209,7 @@ Rectangle {
 
         IconButton {
             id: closeButton
+            diameter: reader.touchBars ? 40 : 34
             x: 16
             y: topBar.rowY - height / 2
             iconName: "arrow-left"
@@ -1137,7 +1221,7 @@ Rectangle {
             id: titleColumn
             x: topBar.twoRows ? 24 : closeButton.x + closeButton.width + (Theme.glass ? 28 : 12)
             y: topBar.twoRows ? reader.insetTop + 60 : topBar.rowY - height / 2
-            width: topBar.twoRows ? topBar.width - 48 : Math.max(0, reader.width - 90 - novelActions.width)
+            width: topBar.twoRows ? topBar.width - 48 : Math.max(0, reader.width - (Theme.glass ? 130 : 90) - novelActions.width)
             Text {
                 id: novelTitleLine
                 text: reader.series.title || ""
@@ -1166,16 +1250,16 @@ Rectangle {
             anchors.rightMargin: 16
             y: topBar.rowY - height / 2
             // Phones: smaller buttons, no gaps, so all fit beside the close button.
-            readonly property int button: reader.width < 420 ? 32 : 34
+            readonly property int button: reader.touchBars ? 40 : reader.width < 420 ? 32 : 34
             spacing: reader.width < 420 ? 0 : 4
-            IconButton { diameter: novelActions.button; iconName: "chevron-left"; iconColor: reader.look.text; enabled: reader.hasPrev; tip: qsTr("Previous chapter") + reader.keyHint("reader.prev"); onClicked: reader.load(reader.index - 1) }
-            IconButton { diameter: novelActions.button; iconName: "chevron-right"; iconColor: reader.look.text; enabled: reader.hasNext; tip: qsTr("Next chapter") + reader.keyHint("reader.next"); onClicked: reader.load(reader.index + 1) }
-            IconButton { diameter: novelActions.button; iconName: "list"; iconColor: reader.look.text; tip: qsTr("Chapters"); onClicked: chapterPopup.open() }
+            IconButton { visible: !reader.touchBars; diameter: novelActions.button; iconName: "chevron-left"; iconColor: reader.look.text; enabled: reader.hasPrev; tip: qsTr("Previous chapter") + reader.keyHint("reader.prev"); onClicked: reader.load(reader.index - 1) }
+            IconButton { visible: !reader.touchBars; diameter: novelActions.button; iconName: "chevron-right"; iconColor: reader.look.text; enabled: reader.hasNext; tip: qsTr("Next chapter") + reader.keyHint("reader.next"); onClicked: reader.load(reader.index + 1) }
+            IconButton { visible: !reader.touchBars; diameter: novelActions.button; iconName: "list"; iconColor: reader.look.text; tip: qsTr("Chapters"); onClicked: chapterPopup.open() }
             // Computers: on in a window of its own (where it left off).
             IconButton {
                 diameter: novelActions.button
                 visible: Router.windows && !(Window.window && Window.window.isPageWindow === true)
-                iconName: "columns-2"
+                iconName: "external-link"
                 iconColor: reader.look.text
                 tip: qsTr("Open in a new window")
                 onClicked: {
@@ -1195,19 +1279,26 @@ Rectangle {
             }
             IconButton {
                 diameter: novelActions.button
-                visible: !String(reader.series.sourceUrl || "").startsWith("file:")
+                id: talkButton
+                readonly property bool offered: !String(reader.series.sourceUrl || "").startsWith("file:")
+                visible: offered && !reader.touchBars
                 iconName: "message-circle"
                 iconColor: reader.look.text
                 tip: qsTr("Comments")
                 onClicked: comments.open()
             }
             ContinueOn {
+                id: continueOn
+                readonly property bool offered: Live.devices.length > 0 && seriesId !== "" && !App.settings.incognito
+                visible: offered && !reader.touchBars
                 diameter: novelActions.button
                 seriesId: reader.series.id || ""
                 iconColor: reader.look.text
                 save: () => reader.savePosition(true)
             }
             IconButton {
+                id: readButton
+                visible: !reader.touchBars
                 diameter: novelActions.button
                 iconName: reader.speaking ? "pause" : "volume-2"
                 iconColor: reader.readingHere ? Theme.accent : reader.look.text
@@ -1218,8 +1309,9 @@ Rectangle {
                     : reader.startSpeaking(flick.contentY - flick.originY < 40 ? -1 : reader.firstVisibleBlock())
             }
             IconButton {
+                id: translateButton
                 diameter: novelActions.button
-                visible: Translator.textReady
+                visible: Translator.textReady && !reader.touchBars
                 iconName: "languages"
                 iconColor: reader.translating ? Theme.accent : reader.look.text
                 enabled: reader.blocks.length > 0 && !(reader.translateTask && reader.translateTask.loading)
@@ -1232,6 +1324,8 @@ Rectangle {
                 }
             }
             IconButton {
+                id: rollButton
+                visible: !reader.touchBars
                 diameter: novelActions.button
                 iconName: "move-vertical"
                 iconColor: reader.autoScrolling ? Theme.accent : reader.look.text
@@ -1260,13 +1354,38 @@ Rectangle {
                     }
                 }
             }
-            IconButton { diameter: novelActions.button; iconName: "type"; iconColor: reader.look.text; tip: qsTr("Text settings"); onClicked: typePopup.open() }
+            IconButton { visible: !reader.touchBars; diameter: novelActions.button; iconName: "type"; iconColor: reader.look.text; tip: qsTr("Text settings"); onClicked: typePopup.open() }
             IconButton {
+                visible: !reader.touchBars
                 diameter: novelActions.button
                 iconName: fullScreen.fullScreen ? "minimize" : "maximize"
                 iconColor: reader.look.text
                 tip: qsTr("Full screen") + reader.keyHint("reader.fullscreen")
                 onClicked: reader.toggleFullScreen()
+            }
+            IconButton {
+                id: moreActions
+                visible: reader.touchBars
+                diameter: novelActions.button
+                iconName: "ellipsis"
+                iconColor: reader.look.text
+                tip: qsTr("More")
+                togglesPopup: moreMenu
+                onClicked: {
+                    if (popupWasUp) return
+                    const list = []
+                    if (Translator.textReady && translateButton.enabled)
+                        list.push({ text: translateButton.tip, icon: "languages", run: () => translateButton.clicked() })
+                    if (talkButton.offered) list.push({ text: qsTr("Comments"), icon: "message-circle", run: () => comments.open() })
+                    if (continueOn.offered)
+                        for (const device of Live.devices)
+                            list.push({ text: qsTr("Continue on %1").arg(device.name), icon: (device.platform === "android" || device.platform === "ios") ? "smartphone" : "monitor",
+                                        run: () => continueOn.send(device) })
+                    list.push({ text: fullScreen.fullScreen ? qsTr("Leave full screen") : qsTr("Full screen"),
+                                icon: fullScreen.fullScreen ? "minimize" : "maximize", run: () => reader.toggleFullScreen() })
+                    moreMenu.openAt(moreActions, moreActions.width, moreActions.height, list)
+                }
+                ActionMenu { id: moreMenu }
             }
         }
     }
@@ -1283,6 +1402,8 @@ Rectangle {
 
     Popup {
         id: chapterPopup
+        enter: Motion.popIn
+        exit: Motion.popOut
         x: parent.width - width - 16
         y: 70 + (topBar.twoRows ? 46 : 0) + reader.insetTop
         width: Math.min(360, parent.width - 32)
@@ -1345,7 +1466,10 @@ Rectangle {
         readonly property bool sheet: Theme.compact
         readonly property real restY: sheet ? parent.height - height : 70 + (topBar.twoRows ? 46 : 0) + reader.insetTop
         x: sheet ? 0 : parent.width - width - 16
-        y: restY
+        // 0 at rest, 1 below the screen: what the slides move, so a sheet that
+        // grows or shrinks on its way still ends on the bottom edge.
+        property real slide: 0
+        y: restY + slide * (sheet ? 60 : -12)
         width: sheet ? parent.width : Math.min(340, parent.width - 32)
         padding: 20
         bottomPadding: sheet ? 20 + reader.insetBottom : 20
@@ -1359,7 +1483,7 @@ Rectangle {
         enter: Transition {
             ParallelAnimation {
                 NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.fast }
-                NumberAnimation { property: "y"; from: typePopup.restY + (typePopup.sheet ? 60 : -12); to: typePopup.restY; duration: Motion.normal; easing.type: Easing.OutCubic }
+                NumberAnimation { target: typePopup; property: "slide"; from: 1; to: 0; duration: Motion.normal; easing.type: Easing.OutCubic }
             }
         }
         contentItem: Flickable {
@@ -1427,7 +1551,7 @@ Rectangle {
                     color: colors.bg
                     border.width: (App.settings.novelTheme || "app") === modelData ? 2 : 1
                     border.color: (App.settings.novelTheme || "app") === modelData ? Theme.accent : Theme.borderStrong
-                    Text { anchors.centerIn: parent; text: "Aa"; color: parent.colors.text; font.family: Theme.fontSerif; font.pixelSize: 15 }
+                    Text { anchors.centerIn: parent; text: "Aa"; color: parent.colors.text; font.family: App.bundledFont(Theme.fontSerif); font.pixelSize: 15 }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: App.setSetting("novelTheme", parent.modelData) }
                 }
             }
@@ -1443,9 +1567,9 @@ Rectangle {
         Select {
             width: parent.width
             // The app's own three first, then every font on this device.
-            model: [{ value: "Literata", label: qsTr("Literata (serif)"), font: "Literata" }, { value: "DM Sans", label: qsTr("DM Sans (sans)"), font: "DM Sans" },
+            model: [{ value: "Literata", label: qsTr("Literata (serif)"), font: App.bundledFont("Literata") }, { value: "DM Sans", label: qsTr("DM Sans (sans)"), font: "DM Sans" },
                     { value: "Space Grotesk", label: "Space Grotesk", font: "Space Grotesk" }]
-                .concat(Qt.fontFamilies().filter(f => ["Literata", "DM Sans", "Space Grotesk"].indexOf(f) < 0 && !f.startsWith("."))
+                .concat((App.bundledFont("Selawik"), Qt.fontFamilies()).filter(f => ["Literata", "DM Sans", "Space Grotesk"].indexOf(f) < 0 && !f.startsWith("."))
                 .map(f => ({ value: f, label: f, font: f })))
             value: opts.reader.fontFamily
             onPicked: (v) => App.setSetting("novelFont", v)

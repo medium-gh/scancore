@@ -49,6 +49,11 @@ private slots:
             r.finalUrl = request.url;
             r.contentType = "text/html; charset=utf-8";
             const auto path = request.url.path();
+            if (path == QLatin1String("/book.epub")) {
+                r.body = QByteArray::fromHex("504b00ff80cafe");
+                r.contentType = "application/epub+zip";
+                return r;
+            }
             if (path == QLatin1String("/popular")) {
                 r.body = "<a href=\"/novel/1\" data-cover=\"https://novels.test/c1.jpg\">First Book</a>"
                          "<a href=\"/novel/2\" data-cover=\"\">Second Book</a>";
@@ -198,6 +203,11 @@ private slots:
         QVERIFY(info.value("pluginSettings").toObject().contains("greeting"));
     }
 
+    void binaryResponse() {
+        const auto bytes = Runtime::call(m_plugin, QStringLiteral("binary"), {}).toArray();
+        QCOMPARE(bytes, QJsonArray({80, 75, 0, 255, 128, 202, 254}));
+    }
+
     void royalRoadBrowserCheck() {
         QFile fixture(m_dir.filePath(QStringLiteral("royalroad.js")));
         QVERIFY(fixture.open(QIODevice::WriteOnly));
@@ -213,6 +223,7 @@ private slots:
         ext::SourceEntry entry;
         entry.key = QStringLiteral("lnreader:royalroad");
         entry.id = QStringLiteral("royalroad");
+        entry.baseUrl = QStringLiteral("https://www.royalroad.com/");
         entry.path = fixture.fileName();
         PluginSource source(entry);
         const auto check = [&](const QString &message, const QString &verifyUrl) {
@@ -224,6 +235,8 @@ private slots:
                 QCOMPARE(error.verifyUrl(), verifyUrl);
             }
         };
+        check(QStringLiteral("Captcha error, please open in webview"), QStringLiteral("https://www.royalroad.com/"));
+        check(QStringLiteral("Could not reach site (403) try to open in webview."), QStringLiteral("https://www.royalroad.com/"));
         check(QStringLiteral("Royal Road's bot check could not be passed."),
               QStringLiteral("https://www.royalroad.com/"));
         check(QStringLiteral("The site is unavailable."), QString());

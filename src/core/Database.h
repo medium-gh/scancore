@@ -33,6 +33,8 @@ public:
     static void cachePrune();
 
     static QVariant pref(const QString &key, const QVariant &fallback = {});
+    // Every one whose name starts with `prefix`, by the rest of its name.
+    static QVariantMap prefs(const QString &prefix);
     static void setPref(const QString &key, const QVariant &value);
 
     static qint64 now();

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
+import QtCore as Core
 import Scancore
 
 // Other services: lists on AniList and MyAnimeList that follow what you
@@ -56,7 +57,6 @@ SettingsPane {
         SettingRow {
             iconName: "compass"
             title: qsTr("Novels catalogue")
-            description: qsTr("Choose AniList, Novel Updates or another catalogue for novel discovery and search.")
             Select {
                 title: qsTr("Novels catalogue")
                 model: [{ value: "anilist", label: "AniList" }, { value: "novelupdates", label: "Novel Updates" }]
@@ -78,18 +78,18 @@ SettingsPane {
                 id: trackerRow
                 required property var modelData
                 readonly property var look: ({
-                    anilist: ["list", Theme.dark ? "#3db4f2" : "#0b7fc0", qsTr("Keep your AniList lists up to date.")],
-                    mal: ["bookmark", Theme.dark ? "#6d8fe0" : "#2e51a2", qsTr("Keep your MyAnimeList lists up to date.")],
-                    comick: ["book-open", Theme.dark ? "#a78bfa" : "#7c3aed", qsTr("Keep your Comick library up to date, and bring it into SCANCORE.")],
-                    kitsu: ["heart", Theme.dark ? "#f87171" : "#e0533b", qsTr("Comics, novels and anime on Kitsu.")],
-                    mangaupdates: ["book-open", Theme.dark ? "#fb923c" : "#c2410c", qsTr("Your MangaUpdates reading list, for comics and novels.")],
-                    shikimori: ["list", Theme.dark ? "#94a3b8" : "#475569", qsTr("Comics, novels and anime on Shikimori.")],
-                    bangumi: ["list", Theme.dark ? "#f472b6" : "#db2777", qsTr("Comics, novels and anime on Bangumi.")],
-                    simkl: ["play", Theme.dark ? "#a3a3a3" : "#262626", qsTr("Anime, TV shows and movies on Simkl.")],
-                    novellist: ["book-text", Theme.dark ? "#34d399" : "#047857", qsTr("Your NovelList reading list, for web novels.")],
-                    mangabaka: ["book-open", Theme.dark ? "#f59e0b" : "#b45309", qsTr("Your MangaBaka library, for comics and novels.")]
+                    anilist: ["list", Theme.dark ? "#3db4f2" : "#0b7fc0", ""],
+                    mal: ["bookmark", Theme.dark ? "#6d8fe0" : "#2e51a2", ""],
+                    comick: ["book-open", Theme.dark ? "#a78bfa" : "#7c3aed", ""],
+                    kitsu: ["heart", Theme.dark ? "#f87171" : "#e0533b", ""],
+                    mangaupdates: ["book-open", Theme.dark ? "#fb923c" : "#c2410c", ""],
+                    shikimori: ["list", Theme.dark ? "#94a3b8" : "#475569", ""],
+                    bangumi: ["list", Theme.dark ? "#f472b6" : "#db2777", ""],
+                    simkl: ["play", Theme.dark ? "#a3a3a3" : "#262626", ""],
+                    novellist: ["book-text", Theme.dark ? "#34d399" : "#047857", ""],
+                    mangabaka: ["book-open", Theme.dark ? "#f59e0b" : "#b45309", ""]
                 }[modelData.key] || (modelData.auth === "server"
-                    ? ["hard-drive", Theme.textMuted, qsTr("Your server: series read from other sources move forward on it too. It is managed in Settings → Sources → Your servers.")]
+                    ? ["hard-drive", Theme.textMuted, qsTr("Your server")]
                     : ["link", Theme.textMuted, ""]))
                 iconName: look[0]
                 iconTint: look[1]
@@ -277,7 +277,12 @@ SettingsPane {
         id: mihonSaveDialog
         fileMode: FileDialog.SaveFile
         defaultSuffix: "tachibk"
-        currentFile: "scancore.tachibk"
+        // Resolve a file URL only after SaveFile mode has been applied.
+        Component.onCompleted: {
+            const folders = Core.StandardPaths.standardLocations(Core.StandardPaths.DocumentsLocation)
+            if (folders.length && folders[0].toString().startsWith("file:") && !App.mobile)
+                selectedFile = folders[0].toString().replace(/\/$/, "") + "/scancore.tachibk"
+        }
         nameFilters: [qsTr("Comic backup (*.tachibk *.proto.gz)")]
         onAccepted: {
             pane.exportTask = Importer.exportMihon(selectedFile)

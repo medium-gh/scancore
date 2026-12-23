@@ -449,6 +449,16 @@ Item {
                 Accessible.name: tip
                 onClicked: page.toggleSaved()
             }
+            IconButton {
+                visible: page.songs.length > 0 && !page.artist && !page.mood
+                anchors.verticalCenter: parent.verticalCenter
+                diameter: 40
+                filled: true
+                iconName: "list-music"
+                tip: qsTr("Add to playlist")
+                Accessible.name: tip
+                onClicked: Router.addToPlaylist(page.songs)
+            }
         }
     }
 }

@@ -27,7 +27,7 @@ public:
 class IconProvider : public QQuickImageProvider {
 public:
     IconProvider();
-    QImage requestImage(const QString &id, QSize *size, const QSize &requestedSize) override;
+    QQuickTextureFactory *requestTexture(const QString &id, QSize *size, const QSize &requestedSize) override;
 };
 
 // A chapter page. Decodes off the GUI thread and draws the image as a stack

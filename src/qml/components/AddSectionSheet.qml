@@ -7,6 +7,8 @@ import Scancore
 // popular there).
 Dialog {
     id: dialog
+    enter: Motion.popIn
+    exit: Motion.popOut
     property PageArranger arranger
     readonly property string pageKey: arranger ? arranger.page : ""
 

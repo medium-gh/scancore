@@ -941,6 +941,11 @@ jobs:
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
           VERSION="${TAG#v}"
           HEADING=$(awk -v v="$VERSION" 'index($0, "## " v " ") == 1 || $0 == "## " v { print substr($0, 4); exit }' CHANGELOG.md)
+          # A beta has no entry of its own: its release's.
+          if [ -z "$HEADING" ]; then
+            VERSION="${VERSION%%-*}"
+            HEADING=$(awk -v v="$VERSION" 'index($0, "## " v " ") == 1 || $0 == "## " v { print substr($0, 4); exit }' CHANGELOG.md)
+          fi
           ANCHOR=$(printf '%s' "$HEADING" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9 -]//g; s/ /-/g')
           SUMMARY=$(awk -v v="$VERSION" '
             index($0, "## " v " ") == 1 || $0 == "## " v { on = 1; next }

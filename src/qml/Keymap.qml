@@ -55,7 +55,13 @@ QtObject {
         { id: "player.backward", scope: "player", label: qsTr("Back 10 seconds"), keys: ["Left", "J"] },
         { id: "player.volumeUp", scope: "player", label: qsTr("Volume up"), keys: ["Up"] },
         { id: "player.volumeDown", scope: "player", label: qsTr("Volume down"), keys: ["Down"] },
-        { id: "player.mute", scope: "player", label: qsTr("Mute"), keys: ["M"] }
+        { id: "player.mute", scope: "player", label: qsTr("Mute"), keys: ["M"] },
+        { id: "player.subtitles", scope: "player", label: qsTr("Subtitles on or off"), keys: ["C"] },
+        { id: "player.slower", scope: "player", label: qsTr("Slower"), keys: ["["] },
+        { id: "player.faster", scope: "player", label: qsTr("Faster"), keys: ["]"] },
+        { id: "player.frameBack", scope: "player", label: qsTr("One frame back"), keys: [","] },
+        { id: "player.frameForward", scope: "player", label: qsTr("One frame on"), keys: ["."] },
+        { id: "player.picture", scope: "player", label: qsTr("Save the picture"), keys: ["S"] }
     ]
     readonly property var scopes: [
         { scope: "app", title: qsTr("Anywhere") },

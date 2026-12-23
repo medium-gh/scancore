@@ -20,6 +20,8 @@ Popup {
             if (row && row.id) Router.openSeries(row, null)
         } else if (a.url) {
             App.openUrl(a.url)
+        } else if (a.page === "updates") {
+            Router.openUpdates()
         } else if (a.page === "extensions") {
             Router.openExtensions()
         } else if (a.settings) {
@@ -218,8 +220,6 @@ Popup {
             task: panel.items.length === 0 && panel.task && panel.task.loading ? panel.task : null
             empty: panel.task !== null && panel.task.ok && panel.items.length === 0
             emptyTitle: qsTr("Nothing new")
-            emptyText: qsTr("New chapters in your library, announcements and updates show up here.")
-            emptyIcon: "bell"
         }
     }
 }

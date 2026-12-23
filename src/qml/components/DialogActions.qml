@@ -49,7 +49,8 @@ Item {
         }
         root.implicitHeight = y - spacing
     }
-    function soon() { Qt.callLater(root.relayout) }
+    // (Its buttons still tell of changes while the dialog is torn down.)
+    function soon() { if (root.relayout) Qt.callLater(root.relayout) }
 
     property var hooked: []
     function hook() {

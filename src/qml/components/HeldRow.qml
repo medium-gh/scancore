@@ -1,0 +1,42 @@
+import QtQuick
+
+// For a row of a ListView whose height is a guess until it has loaded (the
+// comic strip's pages): when a row above what is being read turns out taller
+// or shorter, everything on screen stays where it is.
+//
+// The rows move, never the scroll position. Moving contentY under a finger
+// read as a very fast swipe, which flung the list ahead when it lifted (or
+// jumped back at its next move), and during a glide it stopped it dead (#68).
+Connections {
+    id: held
+    required property ListView list
+    required property int index
+    // The row's height and its lower edge as last laid out.
+    property real was: 0
+    property real edge: 0
+
+    Component.onCompleted: {
+        was = target.height
+        edge = target.y + was
+    }
+    function onYChanged() { if (target.height === was) edge = target.y + was }
+    function onHeightChanged() {
+        const before = was, end = edge
+        was = target.height
+        // The list keeps the lower edge of the first row it has by itself,
+        // once that is above the screen.
+        const kept = Math.abs(target.y + was - end) < 0.5
+        edge = end
+        if (before <= 0 || kept || !list.visible || end - before >= list.contentY || end > list.contentY + list.height * 0.5) {
+            edge = target.y + was
+            return
+        }
+        // The others are laid out from the first one, at once: the list can
+        // let go of a first row moved out of its reach before it does.
+        let i = index
+        while (i > 0 && list.itemAtIndex(i - 1)) --i
+        const first = list.itemAtIndex(i)
+        first.y -= was - before
+        list.forceLayout()
+    }
+}

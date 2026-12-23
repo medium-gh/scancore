@@ -28,6 +28,8 @@ Flickable {
         lastY = contentY
     }
 
+    onVisibleChanged: if (visible) GlassScene.shown(flick)
+
     function scrollTo(y, animated) { wheel.scrollTo(y, animated) }
 
     WheelScroll { id: wheel }

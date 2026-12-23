@@ -54,6 +54,7 @@ add_library(scancore_core STATIC
     sources/local/ComicExport.cpp
     sources/local/LocalComics.cpp
     sources/local/LocalNovels.cpp
+    sources/local/LocalVideos.cpp
     sources/local/MihonLayout.cpp
     sources/servers/Servers.cpp
     sources/servers/Opds.cpp
@@ -164,10 +165,14 @@ else()
     list(REMOVE_ITEM SCANCORE_QML qml/components/NativeWebView.qml)
     set(SCANCORE_NATIVE_BROWSER_SOURCES)
 endif()
-set_source_files_properties(qml/theme/Theme.qml qml/theme/Motion.qml qml/glass/GlassScene.qml qml/retro/Retro.qml qml/Router.qml qml/ReadingTools.qml qml/Keymap.qml qml/PageLayout.qml qml/VideoPrefs.qml qml/Keyboard.qml qml/PlayerPage.qml qml/MusicQueue.qml qml/tv/Tv.qml
+set_source_files_properties(qml/theme/Theme.qml qml/theme/Motion.qml qml/glass/GlassScene.qml qml/retro/Retro.qml qml/Router.qml qml/ReadingTools.qml qml/Keymap.qml qml/PageLayout.qml qml/VideoPrefs.qml qml/PlayerLook.qml qml/Keyboard.qml qml/PlayerPage.qml qml/MusicQueue.qml qml/tv/Tv.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
+if(NOT SCANCORE_QML_CACHE)
+    set(SCANCORE_QML_FLAGS NO_CACHEGEN)
+endif()
 qt_add_qml_module(scancore
+    ${SCANCORE_QML_FLAGS}
     URI Scancore
     VERSION 1.0
     RESOURCE_PREFIX /qt/qml
@@ -191,10 +196,13 @@ qt_add_qml_module(scancore
         app/Notifications.cpp app/Notifications.h
         app/Music.cpp app/Music.h
         app/YtMusic.cpp app/YtMusic.h
+        app/Playlists.cpp app/Playlists.h
         app/Shows.cpp app/Shows.h
         app/AudioPlayer.cpp app/AudioPlayer.h
         app/Platform.cpp app/Platform.h
         app/KeepAwake.cpp app/KeepAwake.h
+        app/PageBuilder.cpp app/PageBuilder.h
+        app/TouchArea.h
         app/Profiler.cpp app/Profiler.h
         app/Speech.cpp app/Speech.h
         app/ReadAloud.cpp app/ReadAloud.h
@@ -205,7 +213,7 @@ qt_add_qml_module(scancore
         app/Trackers.cpp app/Trackers.h app/MoreTrackers.cpp app/TrackerCommon.h
         app/Story.cpp app/Story.h app/Upkeep.cpp app/Upkeep.h
         app/Sync.cpp app/Sync.h
-        app/Library.cpp app/Library.h
+        app/LibraryUndo.cpp app/Library.cpp app/Library.h
         app/Live.cpp app/Live.h app/EventStream.h
         app/Party.cpp app/Party.h
         app/Cast.cpp app/Cast.h

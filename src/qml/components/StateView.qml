@@ -13,7 +13,15 @@ Item {
     property string emptyText: ""
     property string emptyIcon: "sparkles"
     property bool compact: false
+    // A page with nothing on it: a blank cover keeps it company, in place of
+    // an icon. A strip inside a page (compact) has no room for one.
+    property bool blank: !compact
+    readonly property bool blankShown: blank && !loading && error.length === 0 && empty
+    // What fills it, right under the title.
+    property string actionText: ""
+    property string actionIcon: ""
     signal retry()
+    signal acted()
 
     implicitHeight: compact ? 120 : 320
 
@@ -34,16 +42,26 @@ Item {
         size: 26
     }
 
+    // Built when there is something to say: every list and row has one.
+    Loader {
+        anchors.fill: parent
+        active: !root.loading && (root.error.length > 0 || root.empty)
+        sourceComponent: Item {
     Column {
         anchors.centerIn: parent
         width: Math.min(parent.width - 40, 420)
         spacing: 12
-        visible: !root.loading && (root.error.length > 0 || root.empty)
-        opacity: visible ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Motion.normal } }
+        opacity: 0
+        NumberAnimation on opacity { to: 1; duration: Motion.normal }
 
+        Loader {
+            anchors.horizontalCenter: parent.horizontalCenter
+            active: root.blankShown
+            visible: active
+            sourceComponent: BlankCover {}
+        }
         Rectangle {
-            visible: !root.compact
+            visible: !root.compact && !root.blankShown
             anchors.horizontalCenter: parent.horizontalCenter
             width: 52
             height: 52
@@ -75,6 +93,16 @@ Item {
             font.pixelSize: Theme.textSm
             wrapMode: Text.Wrap
         }
+        Loader {
+            anchors.horizontalCenter: parent.horizontalCenter
+            active: root.actionText.length > 0 && root.error.length === 0
+            visible: active
+            sourceComponent: ScButton {
+                text: root.actionText
+                iconName: root.actionIcon
+                onClicked: root.acted()
+            }
+        }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 8
@@ -93,6 +121,8 @@ Item {
                 compact: true
                 onClicked: root.retry()
             }
+        }
+    }
         }
     }
 }

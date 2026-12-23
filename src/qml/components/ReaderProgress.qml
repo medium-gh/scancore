@@ -47,7 +47,31 @@ Item {
     onCountChanged: preview = -1
     onInteractiveChanged: if (!interactive) preview = -1
 
-    opacity: strength
+    activeFocusOnTab: interactive && count > 1
+    Accessible.ignored: !interactive || count < 2
+    Accessible.role: Accessible.Slider
+    Accessible.name: qsTr("Chapter page")
+    Accessible.description: qsTr("Page %1 of %2").arg(displayed + 1).arg(count)
+    Accessible.onIncreaseAction: step(1)
+    Accessible.onDecreaseAction: step(-1)
+    function step(delta) {
+        if (!interactive || count < 2 || preview >= 0) return
+        const index = Math.max(0, Math.min(count - 1, current + delta))
+        if (index !== current) picked(index)
+    }
+    // A television's remote: never the first stop (the buttons are), and
+    // the arrows across it lead away.
+    readonly property bool remoteLast: true
+    Keys.onPressed: (event) => {
+        const along = horizontal ? { [Qt.Key_Left]: reversed ? 1 : -1, [Qt.Key_Right]: reversed ? -1 : 1 }
+                                 : { [Qt.Key_Up]: -1, [Qt.Key_Down]: 1 }
+        const by = along[event.key]
+        if (!by) return
+        event.accepted = true
+        step(by)
+    }
+
+    opacity: activeFocus ? 1 : strength
 
     // The bar's box in the item: an edge strip, or a floating pill.
     Item {
@@ -59,6 +83,14 @@ Item {
         width: bar.horizontal ? bar.length : across
         height: bar.horizontal ? across : bar.length
 
+        Rectangle {
+            visible: bar.activeFocus
+            anchors.fill: parent
+            color: "transparent"
+            border.color: bar.markColor
+            border.width: 2
+            z: 2
+        }
         // ------------------------------------------------ segments
         Repeater {
             model: bar.look === "segments" ? bar.count : 0

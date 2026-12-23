@@ -41,9 +41,17 @@ Popup {
             dialog.open()
         }
     }
+    // Asked for (Extensions' "to set up", a setup link).
+    function review(found) {
+        if (applying) return
+        offer = found
+        lastKey = found.key || ""
+        pending = false
+        open()
+    }
     function dismiss() {
         if (applying || !visible) return
-        service.dismissSetupOffer(offer.key)
+        if (offer.key) service.dismissSetupOffer(offer.key)
         close()
     }
     function install() {
@@ -75,6 +83,11 @@ Popup {
     width: Math.round(920 * unit)
     height: Math.round((body.implicitHeight + 96) * unit)
     Overlay.modal: Rectangle { color: "#b0000000" }
+    enter: Transition {
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Tv.ms(300); easing.type: Easing.OutCubic }
+        NumberAnimation { property: "scale"; from: 0.96; to: 1; duration: Tv.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.arrive }
+    }
+    exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Tv.ms(200); easing.type: Easing.OutCubic } }
     background: Rectangle { radius: 36 * dialog.unit; color: Tv.surface; border.color: Tv.borderStrong; border.width: Math.max(1, 2 * dialog.unit) }
     onOpened: cancel.forceActiveFocus()
 
@@ -106,7 +119,8 @@ Popup {
                     const items = []
                     if (dialog.count) items.push(dialog.count === 1 ? qsTr("1 extension") : qsTr("%1 extensions").arg(dialog.count))
                     if (dialog.repos) items.push(dialog.repos === 1 ? qsTr("1 repository") : qsTr("%1 repositories").arg(dialog.repos))
-                    return qsTr("%1 from your other devices").arg(items.join(qsTr(" and ")))
+                    const what = items.join(qsTr(" and "))
+                    return (dialog.offer.devices || []).length ? qsTr("%1 from your other devices").arg(what) : what
                 }
                 font.family: Tv.sans
                 font.pixelSize: 30
@@ -141,7 +155,6 @@ Popup {
                     objectName: "dismissSetup"
                     text: qsTr("Dismiss")
                     enabled: !dialog.applying
-                    ringGap: Tv.surface
                     KeyNavigation.right: accept
                     onActivated: dialog.dismiss()
                 }
@@ -151,7 +164,6 @@ Popup {
                     text: dialog.applying ? qsTr("Installing…") : dialog.count ? qsTr("Install all") : qsTr("Add")
                     kind: "primary"
                     enabled: !dialog.applying
-                    ringGap: Tv.surface
                     KeyNavigation.left: cancel
                     onActivated: dialog.install()
                 }

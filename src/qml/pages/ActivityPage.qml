@@ -25,6 +25,10 @@ Item {
     property string media: ""
     // "days", "weeks" or "months".
     property string span: "days"
+    // For the shell letting this tab go (Main.qml).
+    readonly property bool inUse: false
+    readonly property Flickable scroller: flick
+    readonly property var keeps: ["media", "span"]
 
     readonly property var mediaKeys: ["comic", "novel", "anime"]
     readonly property var mediaLabels: ({ comic: qsTr("Comics"), novel: qsTr("Novels"), anime: qsTranslate("ShowsPage", "Shows"), app: qsTr("Browsing") })
@@ -47,6 +51,7 @@ Item {
     function unitsText(t) {
         if (!t) return ""
         const chapters = (t.comic || 0) + (t.novel || 0)
+        if (Theme.compact) return qsTr("%1 ch · %2 ep").arg(chapters).arg(t.anime || 0)
         const parts = []
         parts.push(chapters + (chapters === 1 ? qsTr(" chapter") : qsTr(" chapters")))
         parts.push((t.anime || 0) + ((t.anime || 0) === 1 ? qsTr(" episode") : qsTr(" episodes")))
@@ -170,11 +175,40 @@ Item {
 
             PageHeader {
                 title: qsTr("Activity")
-                subtitle: qsTr("Your reading and watching, on every device you sync")
+                keepBeside: Theme.compact
+                IconButton {
+                    visible: Theme.compact
+                    diameter: 40
+                    filled: true
+                    iconName: "users"
+                    tip: qsTr("Friends")
+                    Accessible.name: tip
+                    onClicked: Router.push("pages/FriendsPage.qml", {})
+                    Rectangle {
+                        visible: Account.signedIn && Router.friendRequests > 0
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        width: 9
+                        height: 9
+                        radius: 4.5
+                        color: Theme.accent
+                    }
+                }
+                IconButton {
+                    visible: Theme.compact
+                    diameter: 40
+                    filled: true
+                    iconName: "gift"
+                    tip: qsTr("Your ") + new Date().getFullYear()
+                    Accessible.name: tip
+                    onClicked: Router.push("pages/YearReview.qml", { year: new Date().getFullYear() })
+                }
                 ScButton {
+                    id: friendsButton
+                    visible: !Theme.compact
                     text: qsTr("Friends") + (Account.signedIn && Router.friendRequests ? " · " + Router.friendRequests : "")
-                    onVisibleChanged: if (visible && Account.signedIn) refreshRequests()
-                    Component.onCompleted: if (visible && Account.signedIn) refreshRequests()
+                    Connections { target: page; function onVisibleChanged() { if (page.visible && Account.signedIn) friendsButton.refreshRequests() } }
+                    Component.onCompleted: if (page.visible && Account.signedIn) refreshRequests()
                     function refreshRequests() {
                         const account = Account.user.email
                         Account.request("GET", "/api/app/friends").finished.connect(r => { if (Account.user.email === account) Router.friendRequests = r.received.length })
@@ -184,6 +218,7 @@ Item {
                     onClicked: Router.push("pages/FriendsPage.qml", {})
                 }
                 ScButton {
+                    visible: !Theme.compact
                     text: qsTr("Your ") + new Date().getFullYear()
                     iconName: "gift"
                     onClicked: Router.push("pages/YearReview.qml", { year: new Date().getFullYear() })
@@ -284,8 +319,9 @@ Item {
                 }
 
                 Rectangle {
-                    width: parent.tileWidth
-                    height: 128
+                    // The odd one out of two columns: the whole row.
+                    width: parent.columns === 2 ? parent.width : parent.tileWidth
+                    height: parent.columns === 2 ? 108 : 128
                     radius: Theme.radiusLg
                     color: Theme.surface
                     border.width: 1
@@ -313,7 +349,7 @@ Item {
                                 color: page.stats && page.stats.streak > 0 ? Theme.warning : Theme.textFaint
                             }
                             Text {
-                                text: page.stats ? page.stats.streak + (page.stats.streak === 1 ? " day" : " days") : ""
+                                text: page.stats ? page.stats.streak + (page.stats.streak === 1 ? qsTr(" day") : qsTr(" days")) : ""
                                 color: Theme.text
                                 font.family: Theme.fontDisplay
                                 font.pixelSize: Theme.text2xl
@@ -322,7 +358,7 @@ Item {
                         }
                         Text {
                             width: parent.width
-                            text: page.stats ? qsTr("Longest ") + page.stats.longestStreak + (page.stats.longestStreak === 1 ? " day" : " days") : ""
+                            text: page.stats ? qsTr("Longest ") + page.stats.longestStreak + (page.stats.longestStreak === 1 ? qsTr(" day") : qsTr(" days")) : ""
                             color: Theme.textMuted
                             font.family: Theme.fontSans
                             font.pixelSize: Theme.textSm
@@ -508,7 +544,7 @@ Item {
                             }
                             Row {
                                 spacing: 4
-                                Text { text: "Less"; color: Theme.textFaint; font.family: Theme.fontSans; font.pixelSize: Theme.textXs; rightPadding: 4 }
+                                Text { text: qsTr("Less"); color: Theme.textFaint; font.family: Theme.fontSans; font.pixelSize: Theme.textXs; rightPadding: 4 }
                                 Repeater {
                                     model: 5
                                     Rectangle {
@@ -521,7 +557,7 @@ Item {
                                             : Theme.alpha(page.media ? page.mediaColor(page.media) : Theme.textMuted, [0, 0.32, 0.55, 0.78, 1][index])
                                     }
                                 }
-                                Text { text: "More"; color: Theme.textFaint; font.family: Theme.fontSans; font.pixelSize: Theme.textXs; leftPadding: 4 }
+                                Text { text: qsTr("More"); color: Theme.textFaint; font.family: Theme.fontSans; font.pixelSize: Theme.textXs; leftPadding: 4 }
                             }
                         }
                     }
@@ -631,6 +667,8 @@ Item {
                                     }
                                     MouseArea {
                                         id: barHover
+                                        Accessible.role: Accessible.StaticText
+                                        Accessible.name: parent.ToolTip.text
                                         anchors.fill: parent
                                         hoverEnabled: true
                                     }

@@ -8,12 +8,13 @@ Item {
     id: root
     anchors.fill: parent
 
-    // action: optional {label, run}, a button on the toast, which then
-    // stays longer.
+    // action: optional {label, run, life}, a button on the toast, which then
+    // stays longer (or `life` ms).
     function show(message, kind, action) {
         const stamp = Date.now() + Math.random()
         if (action) actions[stamp] = action
-        toasts.append({ message: message, kind: kind || "info", stamp: stamp, actionLabel: action ? action.label : "" })
+        toasts.append({ message: message, kind: kind || "info", stamp: stamp, actionLabel: action ? action.label : "",
+                        life: action?.life || (action ? 30000 : kind === "error" ? 7000 : 4200) })
         if (toasts.count > 4) removeStamp(toasts.get(0).stamp)
     }
     property var actions: ({})
@@ -62,7 +63,8 @@ Item {
                 required property string kind
                 required property real stamp
                 required property string actionLabel
-                readonly property int lifetime: actionLabel !== "" ? 30000 : kind === "error" ? 7000 : 4200
+                required property int life
+                readonly property int lifetime: life
                 readonly property color tone: kind === "error" ? Theme.danger : kind === "success" ? Theme.success : Theme.accent
                 property real elapsed: 0
                 property bool leaving: false

@@ -115,8 +115,9 @@ public:
     // language first: [{id, kind, media, pkg, name, version, lang,
     // languageName, icon, nsfw, problem, preferred}]
     Q_INVOKABLE QVariantList available(const QString &kind = QString()) const;
-    // The same chosen by {query, language (its name), media, repo}; each
-    // row says whether it starts its language (heading).
+    // The same chosen by {query, language (its name), media, repo}, the
+    // first `limit` of them; each row says whether it starts its language
+    // (heading).
     Q_INVOKABLE QVariantList availableRows(const QVariantMap &filter) const;
     // How many are available and their languages: {count, languages}.
     Q_INVOKABLE QVariantMap availableSummary() const;

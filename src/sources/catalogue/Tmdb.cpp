@@ -354,6 +354,71 @@ QVariantMap details(const QString &apiKey, const QString &kind, int tmdbId) {
     return detailsOf(get(apiKey, QStringLiteral("/%1/%2").arg(kind).arg(tmdbId), {{"append_to_response", extra}}, 24 * 3600), kind);
 }
 
+QString titleRest(const QString &title, const QString &name) {
+    const auto plain = [](QChar c) -> QString {
+        QString out;
+        for (const auto part : QString(c).normalized(QString::NormalizationForm_KD))
+            if (part.isLetterOrNumber())
+                out += part.toLower();
+        return out;
+    };
+    QString wanted;
+    for (const auto c : name)
+        wanted += plain(c);
+    if (wanted.isEmpty())
+        return {};
+    qsizetype at = 0, i = 0;
+    for (; i < title.size() && at < wanted.size(); ++i) {
+        const auto part = plain(title.at(i));
+        if (!QStringView(wanted).mid(at).startsWith(part))
+            return {};
+        at += part.size();
+    }
+    // The name ends inside a word of the title ("Fate" in "Fatekeeper").
+    if (at < wanted.size() || (i < title.size() && title.at(i).isLetterOrNumber()))
+        return {};
+    auto rest = title.mid(i);
+    while (!rest.isEmpty() && !rest.at(0).isLetterOrNumber() && rest.at(0) != QLatin1Char('('))
+        rest.remove(0, 1);
+    return rest.trimmed();
+}
+
+QVariantMap logosOf(const QJsonObject &o, const QString &language) {
+    struct Logo {
+        QString path;
+        double vote;
+        int width;
+        bool own;
+    };
+    QList<Logo> found;
+    for (const auto &value : o.value("images").toObject().value("logos").toArray()) {
+        const auto l = value.toObject();
+        const auto said = l.value("iso_639_1").toString();
+        const auto path = l.value("file_path").toString();
+        if (!path.startsWith(QLatin1Char('/')) || (said != QLatin1String("en") && said != language))
+            continue;
+        found.append({path, l.value("vote_average").toDouble(), l.value("width").toInt(), said == language});
+    }
+    std::stable_sort(found.begin(), found.end(), [](const Logo &a, const Logo &b) { return a.own != b.own ? a.own : a.vote > b.vote; });
+    QStringList urls;
+    for (auto &l : found) {
+        // Drawings are served as pictures too, under the same name.
+        const bool drawing = l.path.endsWith(QLatin1String(".svg"), Qt::CaseInsensitive);
+        if (drawing)
+            l.path.replace(l.path.size() - 3, 3, QStringLiteral("png"));
+        urls.append(image(l.path, drawing || l.width > 1600 ? "w500" : "original"));
+    }
+    return {{"name", o.value("name").toString(o.value("title").toString())}, {"logos", urls}};
+}
+
+QVariantMap logos(const QString &apiKey, const QString &kind, int tmdbId, const QString &language) {
+    if (!validKind(kind) || tmdbId <= 0)
+        throw Error(QStringLiteral("Title not found."), 404);
+    const auto languages = language.isEmpty() || language == QLatin1String("en") ? QStringLiteral("en") : language + QStringLiteral(",en");
+    return logosOf(get(apiKey, QStringLiteral("/%1/%2").arg(kind).arg(tmdbId),
+                       {{"append_to_response", "images"}, {"include_image_language", languages}}, 24 * 3600), language);
+}
+
 QVariantMap seasonOf(const QJsonObject &o) {
     QVariantList episodes;
     for (const auto &value : o.value("episodes").toArray()) {

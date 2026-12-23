@@ -152,8 +152,7 @@ SettingsPane {
         }
         SettingRow {
             title: qsTr("Install updates automatically")
-            description: Updater.canInstall ? qsTr("New versions download in the background and install when you restart.")
-                : "This copy cannot update itself (for example a portable or source build); you will be told when a new version is out."
+            description: Updater.canInstall ? "" : qsTr("This copy cannot update itself.")
             Toggle { checked: App.settings.autoUpdate !== false; onToggled: App.setSetting("autoUpdate", checked) }
         }
     }

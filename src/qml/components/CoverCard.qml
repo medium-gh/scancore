@@ -194,32 +194,33 @@ AbstractButton {
             }
 
             // Selected: a wash and a check in the corner.
-            Rectangle {
-                visible: card.marked
+            Loader {
+                active: card.marked
                 anchors.fill: cover
-                radius: Theme.radiusMd
-                color: Theme.alpha(Theme.accent, 0.22)
-            }
-            Rectangle {
-                visible: card.marked
-                anchors.top: parent.top
-                anchors.left: parent.left
-                anchors.margins: 8
-                width: 24
-                height: 24
-                radius: 12
-                color: Theme.accent
-                Icon { anchors.centerIn: parent; name: "check"; size: 14; color: Theme.accentInk }
+                sourceComponent: Rectangle {
+                    radius: Theme.radiusMd
+                    color: Theme.alpha(Theme.accent, 0.22)
+                    Rectangle {
+                        x: 8
+                        y: 8
+                        width: 24
+                        height: 24
+                        radius: 12
+                        color: Theme.accent
+                        Icon { anchors.centerIn: parent; name: "check"; size: 14; color: Theme.accentInk }
+                    }
+                }
             }
 
-            Rectangle {
-                visible: card.badge.length > 0
+            Loader {
+                active: card.badge.length > 0
                 anchors.top: parent.top
                 anchors.right: parent.right
                 anchors.margins: 8
+                anchors.topMargin: card.watch && !card.marked ? 32 : 8
+                sourceComponent: Rectangle {
                 height: 22
                 width: badgeText.implicitWidth + 14
-                anchors.topMargin: card.watch && !card.marked ? 32 : 8
                 radius: 11
                 color: Theme.accent
                 Text {
@@ -232,14 +233,16 @@ AbstractButton {
                     font.pixelSize: 11
                     font.weight: Font.Bold
                 }
+                }
             }
 
             // Compact grid: the title on a shade over the cover's foot.
-            Rectangle {
-                visible: card.titleInside
+            Loader {
+                active: card.titleInside
                 anchors.left: cover.left
                 anchors.right: cover.right
                 anchors.bottom: cover.bottom
+                sourceComponent: Rectangle {
                 height: Math.min(cover.height, insideTitle.implicitHeight + chapterCount.height + (card.shownProgress >= 0 ? 30 : 22))
                 radius: Theme.radiusMd
                 gradient: Gradient {
@@ -284,15 +287,17 @@ AbstractButton {
                     style: Text.Raised
                     styleColor: Qt.rgba(0, 0, 0, 0.35)
                 }
+                }
             }
 
-            Rectangle {
-                visible: card.shownProgress >= 0
+            Loader {
+                active: card.shownProgress >= 0
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.margins: 8
                 height: 4
+                sourceComponent: Rectangle {
                 radius: 2
                 color: Theme.alpha("#000000", 0.45)
                 Rectangle {
@@ -300,6 +305,7 @@ AbstractButton {
                     height: parent.height
                     radius: 2
                     color: "white"
+                }
                 }
             }
         }

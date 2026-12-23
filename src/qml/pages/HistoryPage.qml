@@ -7,6 +7,10 @@ Item {
     id: page
     property string media: ""
     property string filter: ""
+    // For the shell letting this tab go (Main.qml).
+    readonly property bool inUse: filter.length > 0
+    readonly property Flickable scroller: list
+    readonly property var keeps: ["media"]
     property var task: Library.history("", 300)
 
     function search(text) { filter = text }
@@ -79,12 +83,14 @@ Item {
             spacing: 18
             PageHeader {
                 title: qsTr("History")
-                subtitle: qsTr("What you read and watched, newest first")
-                ScButton {
-                    text: qsTr("Clear history")
+                keepBeside: Theme.compact
+                IconButton {
+                    visible: page.all.length > 0
+                    diameter: 40
+                    filled: true
                     iconName: "trash"
-                    variant: "danger"
-                    enabled: page.all.length > 0
+                    tip: qsTr("Clear history")
+                    Accessible.name: tip
                     onClicked: confirm.open()
                 }
             }
@@ -94,8 +100,10 @@ Item {
                 spacing: 12
                 Segmented {
                     visible: !Theme.retro
-                    options: [{ value: "", label: qsTr("All") }, { value: "comic", label: qsTr("Comics"), icon: "book-open" },
-                              { value: "novel", label: qsTr("Novels"), icon: "book-text" }, { value: "anime", label: qsTranslate("ShowsPage", "Shows"), icon: "tv" }]
+                    fill: parent.width < 360
+                    width: fill ? parent.width : implicitWidth
+                    options: [{ value: "", label: qsTr("All") }, { value: "comic", label: qsTr("Comics"), icon: fill ? "" : "book-open" },
+                              { value: "novel", label: qsTr("Novels"), icon: fill ? "" : "book-text" }, { value: "anime", label: qsTranslate("ShowsPage", "Shows"), icon: fill ? "" : "tv" }]
                     value: page.media
                     onPicked: (v) => page.media = v
                 }
@@ -127,11 +135,9 @@ Item {
                 task: page.all.length === 0 ? page.task : null
                 empty: page.task && page.task.ok && page.rows.length === 0
                 emptyTitle: page.filter || page.media ? qsTr("Nothing matches") : qsTr("Nothing read yet")
-                emptyText: qsTr("Chapters and episodes you open show up here, with your place saved.")
                 emptyIcon: "history"
                 onRetry: page.task = Library.history("", 300)
             }
-            Item { width: 1; height: 4 }
         }
 
         delegate: Loader {
@@ -144,7 +150,7 @@ Item {
         Component {
             id: headerRow
             Item {
-                height: 44
+                height: 38
                 Text {
                     x: Theme.gutter
                     anchors.bottom: parent.bottom
@@ -211,9 +217,9 @@ Item {
                         }
                         Text {
                             width: parent.width
-                            text: (item.e.media === "anime" ? VideoPrefs.unitLine(item.e) : (item.e.unitTitle || ""))
-                                + " · " + (item.e.completed ? "finished" : Math.round((item.e.percent || 0) * 100) + "%")
-                                + " · " + App.relativeTime(item.e.progressAt)
+                            text: [item.e.media === "anime" ? VideoPrefs.unitLine(item.e) : (item.e.unitTitle || ""),
+                                   item.e.completed ? qsTr("finished") : Math.round((item.e.percent || 0) * 100) + "%",
+                                   App.relativeTime(item.e.progressAt)].filter(Boolean).join(" · ")
                             color: Theme.textMuted
                             font.family: Theme.fontSans
                             font.pixelSize: Theme.textSm
@@ -228,7 +234,7 @@ Item {
                         opacity: item.hovered || Theme.touch ? 1 : 0
                         Behavior on opacity { NumberAnimation { duration: Motion.fast } }
                         IconButton { iconName: "info"; tip: qsTr("Details"); onClicked: Router.openSeries(item.e, cover) }
-                        IconButton { iconName: "x"; tip: qsTr("Remove from history"); onClicked: Library.forget(item.e.id) }
+                        IconButton { iconName: "x"; tip: qsTr("Remove from history"); onClicked: Router.forget(item.e) }
                     }
                 }
             }

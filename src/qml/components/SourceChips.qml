@@ -35,7 +35,7 @@ Item {
     height: scrolls ? 32 : wrapped.height
 
     function label(s) {
-        return s.label + (showLanguage && s.language && s.language !== "en" ? " · " + s.language.toUpperCase() : "")
+        return s.label + (!showLanguage || ["", "en", "*", "all"].includes(s.language || "") ? "" : " · " + s.language.toUpperCase())
     }
     function detail(key) {
         const p = providers[key]

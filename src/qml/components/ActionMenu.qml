@@ -69,7 +69,7 @@ Popup {
                     id: entry
                     required property var modelData
                     width: menu.availableWidth
-                    height: modelData ? 38 : 9
+                    height: modelData ? (Theme.touch ? 44 : 38) : 9
                     Rectangle {
                         visible: !entry.modelData
                         anchors.centerIn: parent

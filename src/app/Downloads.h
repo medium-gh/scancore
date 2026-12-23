@@ -40,6 +40,18 @@ public:
     Q_INVOKABLE int aheadLimit(const QString &seriesId) const;
     Q_INVOKABLE void setAheadLimit(const QString &seriesId, int limit);
 
+    // A show whose next episodes stay downloaded: how many (0: none), and
+    // from where ({source, animeUrl?}). On Wi-Fi, within one size for all
+    // shows together (setting keptEpisodesGB); a watched one goes. What was
+    // downloaded by hand is never touched. `episodes`: as known now.
+    Q_INVOKABLE int keeping(const QString &seriesId) const;
+    Q_INVOKABLE void keep(const QVariantMap &series, int count, const QVariantMap &from, const QVariantList &episodes);
+    // Fetches what is missing and drops what was watched, for one show or all
+    // of them. `open`: an episode still in the player.
+    Q_INVOKABLE void tend(const QString &seriesId = {}, const QString &open = {});
+    // The same on this thread, only queueing; the downloads to drop.
+    static QList<int> tendNow(const QString &seriesId, const QString &open);
+
     Q_INVOKABLE void enqueue(const QVariantMap &series, const QVariantList &units);
     // Only the queue, for SCANCORE to download when it next runs (Android's
     // check while it is closed); false when nothing could be kept.
@@ -117,6 +129,9 @@ private:
     void pump();
     void runJob(const QVariantMap &row, const CancelFlag &flag);
     void notify();
+
+    // Android's notification while SCANCORE is off the screen.
+    void tell();
 
     int m_revision = 0;
     QSet<int> m_running;

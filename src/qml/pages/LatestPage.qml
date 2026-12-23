@@ -82,7 +82,7 @@ Item {
     function siteName() { return String(Account.site || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "") }
     function avatar(url) { return !url ? "" : url.startsWith("/") ? Account.site + url : url }
 
-    ReadFromDialog { id: readFrom }
+    LazyPanel { id: readFrom; ReadFromDialog {} }
     function openTitle(it) {
         const media = it.mediaType === "ANIME" ? "anime" : it.mediaType === "NOVEL" ? "novel" : "comic"
         if (media === "anime") {
@@ -91,7 +91,7 @@ Item {
         } else if (media === "novel" && it.novelUrl) {
             Router.openSeries({ media: "novel", sourceUrl: it.novelUrl, title: it.title, cover: it.cover || "" })
         } else {
-            readFrom.start({ media: media, catalog: it.comickHid ? "comick" : "", catalogId: it.comickHid || "", hid: it.comickHid || "",
+            readFrom.get().start({ media: media, catalog: it.comickHid ? "comick" : "", catalogId: it.comickHid || "", hid: it.comickHid || "",
                              title: it.title, titles: [it.title], cover: it.cover || "" })
         }
     }
@@ -141,11 +141,10 @@ Item {
                 empty: page.state === "unavailable"
                     || (page.state === "ready" && !page.trending.comics.length && !page.trending.anime.length
                         && !page.trending.novels.length && !page.activity.length)
-                emptyIcon: page.state === "unavailable" ? "server" : "flame"
                 emptyTitle: page.state === "unavailable" ? qsTr("Not on this server") : qsTr("Quiet this week")
                 emptyText: page.state === "unavailable"
                     ? qsTr("Your sync server has no Latest page. It is on scancore.onl.")
-                    : qsTr("Nobody has read, watched or reviewed anything here this week yet.")
+                    : ""
                 onRetry: page.load()
             }
 

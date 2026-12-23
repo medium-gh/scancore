@@ -18,6 +18,14 @@ Item {
     property real leftShade: 1
     // A poster ends above this (the row in view under it on Home).
     property real posterBottom: height
+    // …and starts under this (the bar, on Home).
+    property real posterTop: 32
+    // How far the picture has come in (the shades are always there: faded
+    // with it, its edges showed).
+    property real come: 1
+    // The picture the last screen had: there at once.
+    property bool same: false
+    readonly property bool ready: shownWide ? layerA.status === Image.Ready || layerB.status === Image.Ready : true
 
     clip: true
 
@@ -58,13 +66,16 @@ Item {
         verticalAlignment: Image.AlignTop
         asynchronous: true
         cache: true
-        sourceSize.width: Math.ceil(backdrop.width * Tv.unit * Screen.devicePixelRatio)
-        opacity: status === Image.Ready ? p : 0
+        // The whole screen's width: the backdrop narrows over the rows, and
+        // following it decoded the picture again on every frame.
+        sourceSize.width: Math.ceil(1920 * Tv.unit * Screen.devicePixelRatio)
+        opacity: status === Image.Ready ? p * backdrop.come : 0
         scale: 1.045 - 0.045 * p
-        function reveal() { fade.stop(); p = 0; if (status === Image.Ready) anim.restart() }
+        function reveal() { fade.stop(); p = 0; if (status === Image.Ready) come() }
+        function come() { if (backdrop.same) { anim.stop(); p = 1 } else anim.restart() }
         function hide() { anim.stop(); fade.restart() }
         NumberAnimation { id: fade; target: layer; property: "p"; to: 0; duration: Tv.ms(400); easing.type: Easing.OutCubic }
-        onStatusChanged: if (status === Image.Ready && z === 2) anim.restart()
+        onStatusChanged: if (status === Image.Ready && z === 2) come()
         NumberAnimation {
             id: anim
             target: layer
@@ -84,11 +95,11 @@ Item {
         id: tall
         z: 3
         visible: !!backdrop.shownPoster
-        height: Math.round(Math.min(backdrop.height * 0.93, backdrop.posterBottom - 64))
+        height: Math.round(Math.min(backdrop.height * 0.93, backdrop.posterBottom - backdrop.posterTop - 32))
         width: Math.round(height / 1.5)
         anchors.right: parent.right
         anchors.rightMargin: 120
-        y: Math.max(32, Math.round((Math.min(backdrop.height, backdrop.posterBottom) - height) / 2))
+        y: Math.max(backdrop.posterTop, Math.round((Math.min(backdrop.height, backdrop.posterBottom) - height) / 2))
         Behavior on height { NumberAnimation { duration: Tv.ms(450); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
         Behavior on y { NumberAnimation { duration: Tv.ms(450); easing.type: Easing.BezierSpline; easing.bezierCurve: Tv.glide } }
         radius: 20
@@ -96,8 +107,9 @@ Item {
         referer: backdrop.referer
         pixelScale: Tv.unit
         tint: Tv.surface
-        opacity: visible ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Tv.settle } }
+        opacity: here * backdrop.come
+        property real here: visible ? 1 : 0
+        Behavior on here { enabled: !backdrop.same; NumberAnimation { duration: Tv.settle } }
     }
 
     // Shades: from the left, and up from the bottom.

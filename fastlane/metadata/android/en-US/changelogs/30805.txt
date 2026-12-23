@@ -1,0 +1,2 @@
+A new video player with picture in picture, redesigned TV pages, your own playlists and videos, and downloads that finish with the app closed.
+Tabs open faster and use less memory. The comic reader no longer jumps or skips pages. Undo, library filters, an Updates page and swipe actions.

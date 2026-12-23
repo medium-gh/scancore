@@ -60,8 +60,13 @@ QtObject {
     property var streamTask: null
     readonly property bool resolving: !!streamTask && streamTask.loading
     // Something is on its way: the address, or the first sound.
-    readonly property bool busy: resolving || AudioPlayer.loading
+    readonly property bool busy: resolving || finding || AudioPlayer.loading
 
+    // "1 h 12 min", "4 min"; nothing for less.
+    function lengthText(seconds) {
+        const m = Math.round(seconds / 60)
+        return m < 1 ? "" : m < 60 ? qsTr("%1 min").arg(m) : qsTr("%1 h %2 min").arg(Math.floor(m / 60)).arg(m % 60)
+    }
     function artistsOf(song) { return song ? (song.artists || []).join(", ") : "" }
     // Where a song is from: "files", "anime", ":soundcloud" or an
     // extension's key; its name and a colour that stays the same.
@@ -73,7 +78,7 @@ QtObject {
     }
     function sourceName(song) {
         const key = sourceKey(song)
-        return key === "files" ? qsTr("Your files") : key === "anime" ? qsTr("Anime") : key === ":soundcloud" ? "SoundCloud" : key === ":ytm" ? "YouTube Music" : song.sourceName || key
+        return key === ":find" ? "" : key === "files" ? qsTr("Your files") : key === "anime" ? qsTr("Anime") : key === ":soundcloud" ? "SoundCloud" : key === ":ytm" ? "YouTube Music" : song.sourceName || key
     }
     function sourceColor(key) {
         const pick = (name) => Theme.dark ? Theme.accents[name].dark : Theme.accents[name].light
@@ -91,7 +96,7 @@ QtObject {
     // Plays `list` from `start`.
     function playList(list, start) {
         const cloud = list?.[start || 0]?.source === ":soundcloud"
-        songs = Array.from(list || []).filter(s => s && (s.audio || s.source) && (s.source === ":soundcloud") === cloud)
+        songs = Array.from(list || []).filter(s => s && (s.audio || s.source || s.local) && (s.source === ":soundcloud") === cloud)
         if (songs.length === 0) return
         if (!cloud) sleepAfter(0)
         index = Math.max(0, Math.min(songs.length - 1, start || 0))
@@ -164,6 +169,7 @@ QtObject {
     function clear() {
         sleepAfter(0)
         streamTask = null
+        ahead = null
         AudioPlayer.stop()
         AudioPlayer.showControls("", "", "")
         songs = []
@@ -186,6 +192,76 @@ QtObject {
     onShuffleChanged: shuffleOrder()
     // The player opens its list of sources ("Play from another source").
     property bool askFrom: false
+    // The same song from every other source: [{ key, name, task }], each
+    // asked for its title and artists.
+    function askOthers(song) {
+        if (!song) return []
+        const here = sourceKey(song)
+        const q = [song.title, artistsOf(song)].filter(x => x).join(" ")
+        const list = []
+        for (const s of Music.sources())
+            if (s.key !== here) list.push({ key: s.key, name: s.key === ":soundcloud" ? "SoundCloud" : s.name, task: Music.searchSource(s.key, q) })
+        if (here !== "files" && (App.settings.musicFolders || []).length)
+            list.push({ key: "files", name: qsTr("Your files"), task: Music.localSongs() })
+        return list
+    }
+    function plain(t) { return String(t || "").toLowerCase().replace(/\(.*?\)|\[.*?\]/g, "").replace(/[^a-z0-9\u00c0-\uffff]+/g, " ").trim() }
+    // {song, same} for a source's answer, or null.
+    function matchIn(song, task) {
+        if (!song || !task || !task.ok || !task.result) return null
+        const title = plain(song.title)
+        const artists = (song.artists || []).map(plain).filter(a => a)
+        let near = null
+        const r = task.result
+        // A list of songs, or a search of a music app: its best, its shelves.
+        const found = r.shelves || r.items ? [r.top].concat(r.songs || [], r.items || [], ...Array.from(r.shelves || []).map(s => Array.from(s.items || []))).filter(x => x && (!x.kind || x.kind === "song"))
+                                           : Array.from(r)
+        for (const c of found) {
+            const t = plain(c.title)
+            if (!t || !title || !(t === title || t.includes(title) || title.includes(t))) continue
+            const theirs = (c.artists || []).map(plain).filter(a => a)
+            const artistOk = !artists.length || !theirs.length || theirs.some(a => artists.some(b => a.includes(b) || b.includes(a)))
+            if (!artistOk) continue
+            if (t === title) return { song: c, same: true }
+            if (!near) near = { song: c, same: false }
+        }
+        return near
+    }
+    // A song known by its name only (from a playlist's file, or a file on
+    // another device): looked for on the user's sources, one after another.
+    function nameOnly(song) { return !!song && (song.source === ":find" || (song.local === true && !song.audio)) }
+    property var finder: null
+    property var finderTask: null
+    property int missed: 0
+    readonly property bool finding: finder !== null
+    function lookFor(song, then) {
+        const q = [song.title, artistsOf(song)].filter(x => x).join(" ")
+        const steps = []
+        if ((App.settings.musicFolders || []).length) steps.push(() => Music.localSongs())
+        if (App.settings.musicMode === "ytm") steps.push(() => Music.ytmSearch(q))
+        for (const s of Music.sources()) if (s.key !== ":soundcloud") steps.push(() => Music.searchSource(s.key, q))
+        const mine = {}
+        finder = mine
+        const step = () => {
+            if (queue.finder !== mine) return
+            if (!steps.length) { queue.finder = null; queue.finderTask = null; then(null); return }
+            const task = steps.shift()()
+            queue.finderTask = task
+            task.finished.connect(() => {
+                if (queue.finder !== mine) return
+                const m = queue.matchIn(song, task)
+                if (!m) { step(); return }
+                queue.finder = null
+                queue.finderTask = null
+                const found = Object.assign({}, m.song)
+                if (song.source === ":find") Playlists.foundAgain(song.id, found)
+                queue.songs = queue.songs.map(s => s === song ? found : s)
+                then(found)
+            })
+            task.failed.connect(step)
+        }
+        step()
+    }
     // The song playing, found on another source: it takes its place and
     // goes on from the same moment.
     // A music source's radio after `song` (Music app mode): its songs go
@@ -250,22 +326,120 @@ QtObject {
         go(index, at)
     }
     function go(i, startAt) {
+        // Asked for ahead: no wait.
+        const ready = ahead && songs[i] && ahead.song === songs[i] ? ahead : null
+        ahead = null
         index = i
         const song = current
         if (!song) return
         streamTask = null
-        if (song.audio) {
+        finder = null
+        if (nameOnly(song)) {
+            AudioPlayer.stop()
+            lookFor(song, found => {
+                if (found) { queue.missed = 0; queue.go(queue.index); return }
+                Router.toast(qsTr("%1 is not on your sources").arg(song.title), "info")
+                if (++queue.missed < 5 && queue.position(queue.index) < queue.songs.length - 1) queue.next()
+                else queue.missed = 0
+            })
+        } else if (song.audio) {
             AudioPlayer.load(song.audio, startAt || 0)
+        } else if (ready) {
+            AudioPlayer.load(ready.url, startAt || 0, ready.headers, ready.gain)
+            Music.played(song)
         } else {
             AudioPlayer.stop()
             const task = Music.streamOf(song)
             streamTask = task
-            task.finished.connect(r => { if (queue.streamTask === task && queue.current === song) AudioPlayer.load(r.url, startAt || 0, r.headers) })
+            task.finished.connect(r => {
+                if (queue.streamTask !== task || queue.current !== song) return
+                AudioPlayer.load(r.url, startAt || 0, r.headers, queue.gainOf(r))
+                Music.played(song)
+            })
             task.failed.connect(e => { if (queue.streamTask === task) Router.toast(e, "error") })
         }
+        arrived(song)
+    }
+    function arrived(song) {
         AudioPlayer.showControls(song.title, artistsOf(song) || song.anime || song.album || "", song.cover || "", song.album || song.anime || "")
-        if (repeat === "off" && position(i) === songs.length - 1 && radioAfter !== song.id && App.settings.musicRadio !== false)
+        if (repeat === "off" && position(index) === songs.length - 1 && radioAfter !== song.id && App.settings.musicRadio !== false)
             radioFrom(song, false)
+    }
+
+    // ------------------------------------------------------------ next song
+    // Even volume (Settings: musicEvenVolume): a source that says how loud a
+    // song is has it brought to the same level, up a little, down as needed.
+    readonly property bool even: App.settings.musicEvenVolume !== false
+    onEvenChanged: { AudioPlayer.setEven(even); AudioPlayer.setGain(even ? loudGain : 0) }
+    Component.onCompleted: AudioPlayer.setEven(even)
+    property real loudGain: 0
+    function gainOf(stream) {
+        loudGain = stream && stream.loudness ? Math.max(-15, Math.min(4, -stream.loudness)) : 0
+        return even ? loudGain : 0
+    }
+    // The song after this one, when there is one and it may be asked for
+    // before its turn.
+    readonly property var following: {
+        if (!current || repeat === "one" || current.source === ":soundcloud") return null
+        const at = position(index)
+        const i = at < songs.length - 1 ? order[at + 1] : repeat === "all" ? order[0] : -1
+        return i >= 0 && i !== index ? songs[i] || null : null
+    }
+    // {song, url, headers, gain, handed}: where it plays, asked once this
+    // one has played a little (its last minute for a source whose links may
+    // not last), and handed to the player shortly before the end.
+    property var ahead: null
+    property var aheadTask: null
+    property string aheadFailed: ""
+    onFollowingChanged: {
+        if (!ahead || ahead.song === following) return
+        if (ahead.handed) AudioPlayer.lineUp("")
+        ahead = null
+    }
+    property Timer aheadTimer: Timer {
+        interval: 3000
+        repeat: true
+        running: AudioPlayer.playing && queue.following !== null && !(queue.ahead && queue.ahead.handed)
+        onTriggered: queue.prepare()
+    }
+    function prepare() {
+        const song = following
+        if (!song || AudioPlayer.duration <= 0) return
+        const left = AudioPlayer.duration - AudioPlayer.position
+        if (nameOnly(song)) {
+            if (left < 60 && !finding && aheadFailed !== song.id) lookFor(song, found => { if (!found) queue.aheadFailed = song.id })
+            return
+        }
+        if (!ahead) {
+            if (song.audio) ahead = { song: song, url: song.audio, headers: ({}), gain: 0, handed: false }
+            else if (aheadFailed !== song.id && !(aheadTask && aheadTask.loading) && (song.source === ":ytm" || left < 60)) {
+                const task = Music.streamOf(song)
+                aheadTask = task
+                task.finished.connect(r => {
+                    if (queue.aheadTask !== task || queue.following !== song || queue.ahead) return
+                    const loud = r.loudness ? Math.max(-15, Math.min(4, -r.loudness)) : 0
+                    queue.ahead = { song: song, url: r.url, headers: r.headers || ({}), gain: queue.even ? loud : 0, loud: loud, handed: false }
+                    if (AudioPlayer.duration - AudioPlayer.position < 25) queue.prepare()
+                })
+                task.failed.connect(() => queue.aheadFailed = song.id)
+            }
+        }
+        if (ahead && !ahead.handed && left < 25) {
+            AudioPlayer.lineUp(ahead.url, ahead.headers, ahead.gain)
+            ahead = Object.assign({}, ahead, { handed: true })
+        }
+    }
+    // It ended and the player went on to the one lined up.
+    function wentOn() {
+        const song = ahead ? ahead.song : following
+        loudGain = ahead ? ahead.loud || 0 : 0
+        const i = songs.indexOf(song)
+        ahead = null
+        streamTask = null
+        if (i < 0) return next()
+        index = i
+        if (!song.audio) Music.played(song)
+        arrived(song)
     }
 
     // Time listened, for Wrapped (Activity.listened): written every 15 s
@@ -275,7 +449,7 @@ QtObject {
     function countListening() {
         if (listenedFrom > 0 && listenedSong) {
             const seconds = Math.round((Date.now() - listenedFrom) / 1000)
-            if (seconds > 0 && listenedSong.source !== ":soundcloud") Activity.listened(listenedSong, seconds)
+            if (seconds > 0 && listenedSong.source !== ":soundcloud") Activity.listened(listenedSong, seconds, AudioPlayer.position)
         }
         const on = AudioPlayer.playing && current !== null
         listenedFrom = on ? Date.now() : 0
@@ -296,6 +470,7 @@ QtObject {
             if (queue.repeat === "one") { AudioPlayer.seek(0); AudioPlayer.play(); return }
             if (queue.hasNext) queue.next()
         }
+        function onAdvanced() { queue.wentOn() }
         function onNextRequested() { queue.next() }
         function onPreviousRequested() { queue.previous() }
     }

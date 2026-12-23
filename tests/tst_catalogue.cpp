@@ -149,6 +149,29 @@ private slots:
     }
 
     // The season a title names, and the title without it, for finding the show.
+    void tmdbLogos() {
+        const auto o = QJsonDocument::fromJson(R"({"name":"Attack on Titan","images":{"logos":[
+            {"iso_639_1":"ja","file_path":"/ja.png","vote_average":9,"width":900},
+            {"iso_639_1":"en","file_path":"/low.png","vote_average":2,"width":900},
+            {"iso_639_1":"en","file_path":"/best.svg","vote_average":6,"width":900},
+            {"iso_639_1":"es","file_path":"/es.png","vote_average":1,"width":2400}]}})").object();
+        const auto en = catalogue::tmdb::logosOf(o, QStringLiteral("en"));
+        QCOMPARE(en.value("name").toString(), QStringLiteral("Attack on Titan"));
+        QCOMPARE(en.value("logos").toStringList(), QStringList({QStringLiteral("https://image.tmdb.org/t/p/w500/best.png"),
+                                                                QStringLiteral("https://image.tmdb.org/t/p/original/low.png")}));
+        // The reader's language before English.
+        QCOMPARE(catalogue::tmdb::logosOf(o, QStringLiteral("es")).value("logos").toStringList().first(),
+                 QStringLiteral("https://image.tmdb.org/t/p/w500/es.png"));
+
+        using catalogue::tmdb::titleRest;
+        QCOMPARE(titleRest("Attack on Titan Final Season", "Attack on Titan"), QStringLiteral("Final Season"));
+        QCOMPARE(titleRest("Naruto: Shippuden", "Naruto Shippūden"), QString());
+        QCOMPARE(titleRest("Demon Slayer: Kimetsu no Yaiba - Hashira Training Arc", "Demon Slayer: Kimetsu no Yaiba"), QStringLiteral("Hashira Training Arc"));
+        QCOMPARE(titleRest("Fatekeeper", "Fate"), QString());
+        QCOMPARE(titleRest("Boruto", "Naruto"), QString());
+        QCOMPARE(titleRest("Hunter", "Hunter x Hunter"), QString());
+    }
+
     void tmdbSeasons() {
         using namespace catalogue::tmdb;
         QCOMPARE(seasonInTitle(QStringLiteral("Frieren Season 2")), 2);

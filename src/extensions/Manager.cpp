@@ -25,6 +25,7 @@
 #include <QVersionNumber>
 #include <QSet>
 #include <QUrlQuery>
+#include <QThread>
 #include <QUuid>
 #include <QWaitCondition>
 
@@ -1143,9 +1144,19 @@ Installed Manager::install(Kind kind, const QString &pkg) {
     };
     {
         QDir().mkpath(folder);
-        QSaveFile file(path);
-        if (!file.open(QIODevice::WriteOnly) || file.write(response.body) != response.body.size() || !file.commit())
-            throw Error(QStringLiteral("%1 could not be saved.").arg(package.name));
+        // A virus scanner may hold a file just written for a moment, so its
+        // move into place is refused (several installed at once): again.
+        bool saved = false;
+        QString why;
+        for (int go = 0; go < 6 && !saved; ++go) {
+            if (go)
+                QThread::msleep(40u << go);
+            QSaveFile file(path);
+            saved = file.open(QIODevice::WriteOnly) && file.write(response.body) == response.body.size() && file.commit();
+            why = file.errorString();
+        }
+        if (!saved)
+            throw Error(QStringLiteral("%1 could not be saved (%2).").arg(package.name, why));
     }
     // Code is loaded from read-only files (Android 14 refuses writable ones).
     if (!QFile::setPermissions(path, QFile::ReadOwner | QFile::ReadGroup | QFile::ReadOther)) {

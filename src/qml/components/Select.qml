@@ -16,6 +16,7 @@ ComboBox {
     textRole: "label"
     valueRole: "value"
     implicitHeight: 36
+    containmentMask: Theme.touch ? TouchArea.around(width, height) : null
     implicitWidth: Math.max(140, contentItem.implicitWidth + 48)
     font.family: Theme.fontSans
     font.pixelSize: Theme.textSm
@@ -137,12 +138,11 @@ ComboBox {
         readonly property real safeBottom: control.sheet && parent ? parent.SafeArea.margins.bottom : 0
         parent: control.sheet ? Overlay.overlay : control
         x: 0
-        // Where it rests. Its slides write y; tied to this again on every opening,
-        // or it would rise from below the screen to below the screen (a dimmed
-        // screen and no sheet) once it had slid out.
         readonly property real restY: control.sheet ? (parent ? parent.height - height : 0) : control.height + 6
-        y: restY
-        onAboutToShow: y = Qt.binding(() => menu.restY)
+        // 0 at rest, 1 below the screen: what the slides move, so a sheet that
+        // grows or shrinks on its way still ends on the bottom edge.
+        property real slide: 0
+        y: control.sheet && parent ? restY + slide * (parent.height - restY) : restY
         width: control.sheet ? (parent ? parent.width : 400) : Math.max(control.width, 180)
         implicitHeight: control.sheet
             ? Math.min(contentItem.implicitHeight + topPadding + bottomPadding, (parent ? parent.height : 800) * 0.75)
@@ -165,10 +165,10 @@ ComboBox {
         }
         property Transition dropOut: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Motion.instant } }
         property Transition riseIn: Transition {
-            NumberAnimation { property: "y"; from: menu.parent ? menu.parent.height : 800; to: menu.restY; duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
+            NumberAnimation { target: menu; property: "slide"; from: 1; to: 0; duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decelerate }
         }
         property Transition riseOut: Transition {
-            NumberAnimation { property: "y"; to: menu.parent ? menu.parent.height : 800; duration: Motion.normal; easing.type: Easing.InCubic }
+            NumberAnimation { target: menu; property: "slide"; to: 1; duration: Motion.normal; easing.type: Easing.InCubic }
         }
         contentItem: ListView {
             maximumFlickVelocity: Motion.flickVelocity

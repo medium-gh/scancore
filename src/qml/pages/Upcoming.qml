@@ -51,7 +51,6 @@ Item {
 
             PageHeader {
                 title: qsTr("Upcoming", "release radar")
-                subtitle: qsTr("What comes out next in your library")
                 showBack: true
             }
 
@@ -165,8 +164,6 @@ Item {
                 task: page.task
                 empty: page.task && page.task.ok && page.days.length === 0
                 emptyTitle: qsTr("Nothing expected soon")
-                emptyText: qsTr("Upcoming chapters show here.")
-                emptyIcon: "calendar"
                 onRetry: page.task = Upkeep.radar(14)
             }
         }

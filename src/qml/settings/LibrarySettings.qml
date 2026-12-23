@@ -177,13 +177,11 @@ SettingsPane {
         SettingRow {
             iconName: "check"
             title: qsTr("Skip finished series")
-            description: qsTr("Series their site marks as completed.")
             Toggle { checked: App.settings.updateSkipFinished !== false; onToggled: App.setSetting("updateSkipFinished", checked) }
         }
         SettingRow {
             iconName: "book-open"
             title: qsTr("Skip series with chapters left to read")
-            description: qsTr("Checked again once you catch up.")
             Toggle { checked: App.settings.updateSkipUnread === true; onToggled: App.setSetting("updateSkipUnread", checked) }
         }
         SettingRow {
@@ -214,17 +212,22 @@ SettingsPane {
         SettingRow {
             iconName: "download"
             title: qsTr("Download new chapters")
-            description: (App.settings.autoDownloadLists || []).length
-                ? qsTr("New chapters of series on these lists download as soon as they are found.")
-                : qsTr("Pick lists whose new chapters download as soon as they are found.")
             wide: true
             ListChips { setting: "autoDownloadLists" }
         }
         SettingRow {
             iconName: "trash"
             title: qsTr("Delete chapters once read")
-            description: qsTr("A downloaded chapter goes when you finish the next one.")
             Toggle { checked: App.settings.deleteAfterRead === true; onToggled: App.setSetting("deleteAfterRead", checked) }
+        }
+        SettingRow {
+            iconName: "hard-drive"
+            title: qsTr("Room for episodes kept downloaded")
+            Select {
+                model: [2, 5, 10, 20, 50, 100].map(n => ({ value: n, label: qsTr("%1 GB").arg(n) }))
+                value: App.settings.keptEpisodesGB || 5
+                onPicked: (v) => { App.setSetting("keptEpisodesGB", v); Downloads.tend() }
+            }
         }
     }
 

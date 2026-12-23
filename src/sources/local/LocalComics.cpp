@@ -174,7 +174,6 @@ public:
         comics::Details details;
         details.title = titleFrom(path);
         details.cover = cover(path);
-        details.description = displayPath(path);
         return details;
     }
 

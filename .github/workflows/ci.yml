@@ -136,6 +136,10 @@ jobs:
         if: runner.os == 'Linux'
         run: python3 tests/backup_roundtrip.py build/bin/scancore
 
+      - name: What a year keeps, across devices
+        if: runner.os == 'Linux'
+        run: python3 tests/recording.py build/bin/scancore
+
       # A test that ends in an exception loses its buffered output; the log
       # file keeps what QTest wrote before it.
       - name: Failed tests' logs
