@@ -21,5 +21,4 @@ trailing spaces.
    creates the file with every text to translate.
 3. Translate, build and pick it in Settings.
 
-Messages that come from the app's C++ code (most error messages) are not
-translated yet.
+Some error messages from the app's C++ code are not translated yet.

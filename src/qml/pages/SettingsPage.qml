@@ -71,37 +71,35 @@ Item {
         switch (key) {
         case "theme": {
             const theme = { system: qsTr("System"), light: qsTr("Light"), dark: qsTr("Dark"), black: qsTr("Black"), custom: qsTr("Custom") }[App.settings.theme] || qsTr("Dark")
-            const accent = String(App.settings.accent || "mono").replace(/^retro-/, "")
-            return theme + qsTr(" theme · ") + accent.charAt(0).toUpperCase() + accent.slice(1) + qsTr(" accent")
+            return theme + " · " + Router.shade(App.settings.accent)
         }
         case "interface": {
-            if (Theme.retro) return qsTr("Retro") + " · " + ({ relaxed: "relaxed", snappy: "snappy" }[App.settings.motionSpeed] || "default") + qsTr(" motion")
-            const motion = App.settings.reducedMotion === true ? qsTr("reduced motion") : ({ relaxed: "relaxed", snappy: "snappy" }[App.settings.motionSpeed] || "default") + qsTr(" motion")
+            const motion = App.settings.reducedMotion === true ? qsTr("Reduced motion") : { relaxed: qsTr("Relaxed motion"), snappy: qsTr("Snappy motion") }[App.settings.motionSpeed] || qsTr("Default motion")
+            if (Theme.retro) return qsTr("Retro") + " · " + motion
             // (Phones have the bar along the bottom, whatever a computer has.)
-            if (Theme.compact) return motion.charAt(0).toUpperCase() + motion.slice(1)
+            if (Theme.compact) return motion
             return ({ sidebar: qsTr("Sidebar"), floating: qsTr("Floating sidebar"), rail: qsTr("Icon rail"), dock: qsTr("Dock") }[App.settings.navStyle] || qsTr("Sidebar")) + " · " + motion
         }
         case "keyboard": {
             const changed = Object.keys(Keymap.changed).length
-            return changed ? changed + (changed === 1 ? qsTr(" shortcut changed") : qsTr(" shortcuts changed")) : qsTr("Default shortcuts")
+            return changed === 1 ? qsTr("1 shortcut changed") : changed ? qsTr("%1 shortcuts changed").arg(changed) : qsTr("Default shortcuts")
         }
         case "reading":
             return (App.settings.readerMode === "paged" ? qsTr("Pages") : qsTr("Vertical strip")) + " · "
-                + ({ "Literata": qsTr("Serif"), "DM Sans": qsTr("Sans"), "Space Grotesk": qsTr("Grotesk") }[App.settings.novelFont] || qsTr("Serif")) + qsTr(" text")
+                + ({ "Literata": qsTr("Serif"), "DM Sans": qsTr("Sans"), "Space Grotesk": qsTr("Grotesk") }[App.settings.novelFont] || qsTr("Serif"))
         case "anime":
-            return qsTr("Auto-next ") + (App.settings.autoNext !== false ? "on" : "off") + qsTr(" · Auto-skip ")
-                + (App.settings.autoSkip === true || App.settings.autoSkipEndings === true ? "on" : "off")
+            return [App.settings.autoNext !== false ? qsTr("Auto-next") : "", App.settings.autoSkip === true || App.settings.autoSkipEndings === true ? qsTr("Auto-skip") : ""].filter(Boolean).join(" · ") || qsTr("Playback")
         case "privacy":
             App.dependOn(Lock.enabled)
             return [App.settings.incognito === true ? qsTr("Incognito on") : qsTr("Incognito off"),
                     Lock.enabled ? qsTr("locked with a PIN") : qsTr("no app lock")].join(" · ")
         case "library": {
             const hours = App.settings.libraryCheckHours
-            return hours > 0 ? qsTr("Checks every ") + (hours === 1 ? qsTr("hour") : hours === 24 ? qsTr("day") : hours + qsTr(" hours")) : qsTr("Update checks off")
+            return hours > 0 ? qsTr("Checks every %1 h").arg(hours) : qsTr("Update checks off")
         }
         case "connections": {
             const on = connected()
-            return on.length ? on.map(s => s.label).join(" · ") + qsTr(" connected") : qsTr("Tracking and imports")
+            return on.length ? on.map(s => s.label).join(" · ") : qsTr("Tracking and imports")
         }
         case "sources": return qsTr("Source list version ") + App.manifestVersion
         case "storage": return qsTr("Cache, downloads and backup")
@@ -139,8 +137,8 @@ Item {
         else if (Account.signedIn) Account.sync()
     }
     readonly property bool syncing: Sync.kind !== "" ? Sync.syncing : Account.syncing
-    readonly property string syncText: Sync.kind !== "" ? (Sync.syncing ? qsTr("Syncing…") : Sync.lastSync ? qsTr("Synced ") + App.relativeTime(Number(Sync.lastSync)) : Sync.location)
-        : Account.signedIn ? (Account.syncing ? qsTr("Syncing…") : Account.lastSync ? qsTr("Synced ") + App.relativeTime(Number(Account.lastSync)) : String(Account.site).replace(/^https?:\/\//, "") + qsTr(" account"))
+    readonly property string syncText: Sync.kind !== "" ? (Sync.syncing ? qsTr("Syncing…") : Sync.lastSync ? qsTr("Synced ") + Router.ago(Number(Sync.lastSync)) : Sync.location)
+        : Account.signedIn ? (Account.syncing ? qsTr("Syncing…") : Account.lastSync ? qsTr("Synced ") + Router.ago(Number(Account.lastSync)) : String(Account.site).replace(/^https?:\/\//, "") + qsTr(" account"))
         : qsTr("Sync, friends and shared lists")
 
     // Storage, measured when Settings opens.
@@ -836,10 +834,12 @@ Item {
                             Column {
                                 x: 82
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - x - 64
+                                width: parent.width - x - (Account.signedIn || Sync.kind !== "" ? 64 : 18)
                                 spacing: 3
                                 Text {
                                     width: parent.width
+                                    fontSizeMode: Text.HorizontalFit
+                                    minimumPixelSize: Theme.textSm
                                     text: Sync.kind === "webdav" ? qsTr("Syncing with WebDAV") : Sync.kind === "folder" ? qsTr("Syncing with a folder")
                                         : Account.signedIn ? (Account.user.username || Account.user.email) : qsTr("Sign in or create an account")
                                     color: Theme.text
@@ -922,7 +922,7 @@ Item {
                                             readonly property bool selected: (App.settings.accent || "mono") === modelData
                                             width: 30
                                             height: 30
-                                            Accessible.name: modelData.replace("retro-", "")
+                                            Accessible.name: Router.shade(modelData)
                                             onClicked: App.setSetting("accent", modelData)
                                             scale: selected ? 1.08 : 1
                                             Behavior on scale { NumberAnimation { duration: Motion.normal; easing.type: Easing.OutBack } }

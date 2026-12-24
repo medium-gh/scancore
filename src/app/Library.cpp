@@ -23,6 +23,7 @@
 #include "sources/novels/Registry.h"
 #include "sources/anime/Registry.h"
 
+#include <QObject>
 #include <QElapsedTimer>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -2015,7 +2016,7 @@ Task *Library::checkUpdates(bool automatic, const QString &only) {
                 const auto url = row.value(QStringLiteral("source_url")).toString();
                 if (anilistId > 0) {
                     if (!aired.contains(anilistId))
-                        throw Error(QStringLiteral("AniList did not answer."), 499);
+                        throw Error(QObject::tr("AniList did not answer."), 499);
                     // Episodes keyed by their number, as imports and the
                     // details page keep them.
                     QVariantList units;

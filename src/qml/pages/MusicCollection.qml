@@ -20,6 +20,9 @@ Item {
     readonly property bool artist: kind === "artist"
     readonly property bool mood: kind === "category" || kind === "mood" || kind === "page"
     readonly property bool hero: ytm && !!info && !!info.banner
+    // Its colours go up under a phone's status bar.
+    readonly property bool overTop: true
+    readonly property real inset: Router.shell?.topInset ?? 0
     readonly property real side: Theme.gutter
     readonly property real inner: Math.min(width - 2 * side, 1100)
 
@@ -68,8 +71,8 @@ Item {
     Item {
         visible: page.ytm && !page.hero && !page.mood
         width: parent.width
-        height: 440
-        y: Math.min(0, list.originY - list.contentY)
+        height: 440 + page.inset
+        y: Math.min(0, list.originY - list.contentY) - page.inset
         clip: true
         Cover {
             anchors.fill: parent

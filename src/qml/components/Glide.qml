@@ -33,25 +33,29 @@ Connections {
         function onFlickChanged() { glide.readDirection() }
     }
     Component.onCompleted: readDirection()
+    // The handlers only call functions with names of their own: Qt runs them
+    // among the ids of the file that uses this one (see SnapRow).
     function onOrientationChanged() { readDirection() }
     function onFlickableDirectionChanged() { readDirection() }
     // The finger's last positions, and the fling that last ran (to add to).
     property var state: ({ samples: [], v: 0, decel: 0, at: 0, pressedAt: 0 })
 
     function position() { return horizontal ? flick.contentX : flick.contentY }
-    function note() {
-        if (!flick.dragging) return
+    function glideMoved(sideways) {
+        if (horizontal !== sideways || !flick || !flick.dragging) return
         const now = Date.now()
         const s = state.samples
         s.push([now, position()])
         while (s.length > 2 && now - s[0][0] > 100) s.shift()
     }
-    function onContentYChanged() { if (!horizontal) note() }
-    function onContentXChanged() { if (horizontal) note() }
+    function onContentYChanged() { glideMoved(false) }
+    function onContentXChanged() { glideMoved(true) }
     // The finger lifting starts the glide: Qt's Flickable often starts no
     // fling of its own on Android (its speed estimate from the last touch
     // events comes out too low), which is why lists stopped dead.
-    function onDraggingChanged() {
+    function onDraggingChanged() { glideDragged() }
+    function glideDragged() {
+        if (!flick) return
         if (!flick.dragging) {
             start()
             return

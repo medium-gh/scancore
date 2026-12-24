@@ -3,6 +3,7 @@
 
 #include "core/Http.h"
 
+#include <QObject>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QUrl>
@@ -83,7 +84,7 @@ QJsonValue LineHost::call(const QString &method, const QJsonObject &params) {
         }
         if (std::chrono::steady_clock::now() > deadline) {
             lock.unlock();
-            giveUp(Error(QStringLiteral("The extension took too long to answer."), 504));
+            giveUp(Error(QObject::tr("The extension took too long to answer."), 504));
         }
         waiting->arrived.wait_for(lock, std::chrono::milliseconds(50));
     }

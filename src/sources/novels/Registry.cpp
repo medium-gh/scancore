@@ -9,6 +9,7 @@
 #include "sources/local/LocalSources.h"
 #include "sources/servers/Servers.h"
 
+#include <QObject>
 #include <QFile>
 #include <QJsonDocument>
 
@@ -35,7 +36,7 @@ void Registry::rebuild() {
     // EPUB books on this device.
     SourceConfig local;
     local.key = QStringLiteral("local");
-    local.label = QStringLiteral("On this device");
+    local.label = QObject::tr("On this device");
     local.engine = QStringLiteral("local");
     local.base = QStringLiteral("file://");
     sources.append(std::shared_ptr<Source>(local::createNovelSource(local)));

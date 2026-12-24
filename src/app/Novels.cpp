@@ -15,7 +15,9 @@
 #include "sources/novels/WtrLab.h"
 #include "sources/novels/Registry.h"
 
+#include <QObject>
 #include <QElapsedTimer>
+#include <QFile>
 #include <QJsonDocument>
 
 namespace sc {
@@ -72,7 +74,7 @@ static QVariant novelBrowse(const QString &key, const QString &listing, int page
     if (!source || !source->canBrowse())
         throw Error(QStringLiteral("That source cannot be browsed."));
     if (!source->config().enabled)
-        throw Error(source->config().disabledReason.isEmpty() ? QStringLiteral("That source is switched off.")
+        throw Error(source->config().disabledReason.isEmpty() ? QObject::tr("That source is switched off.")
                                                                : source->config().disabledReason);
     // Popular and latest pages change slowly; a search with filters is
     // asked afresh.
@@ -105,7 +107,7 @@ Task *Novels::filters(const QString &key) {
     return Task::run([key]() -> QVariant {
         auto source = Registry::byKey(key);
         if (!source)
-            throw Error(QStringLiteral("That source is not installed."));
+            throw Error(QObject::tr("That source is not installed."));
         return source->filters().toVariantList();
     });
 }
@@ -193,7 +195,7 @@ Task *Novels::resolve(const QVariantMap &item, const QString &scope) {
                             s->config().enabled && s->config().searchable && s->key() != QLatin1String("local")))
                 sources.append(s);
         if (sources.isEmpty() && !scope.isEmpty() && scope != QLatin1String("extensions") && !scope.startsWith(QLatin1String("with:")))
-            throw Error(QStringLiteral("That source is unavailable."));
+            throw Error(QObject::tr("That source is unavailable."));
         // Matches show as sources answer, not after the slowest.
         const auto report = [](const QVariantList &sofar) {
             Task::report(QVariantMap{{"matches", sofar}, {"contentLanguage", contentLanguage()}});
@@ -231,7 +233,7 @@ Task *Novels::search(const QString &query, const QString &only) {
                                               : s->key() == only))
                 selected.append(s);
         if (selected.isEmpty() && picked)
-            throw Error(QStringLiteral("None of the sources you chose is on. Choose others, or switch them on in Extensions."));
+            throw Error(QObject::tr("None of the sources you chose is on. Choose others, or switch them on in Extensions."));
         QList<std::function<QList<Book>()>> jobs;
         for (const auto &s : selected)
             jobs.append([s, query] { return s->search(query); });
@@ -308,7 +310,7 @@ Task *Novels::search(const QString &query, const QString &only) {
             }
         });
         if (!anyOk && !selected.isEmpty())
-            throw Error(QStringLiteral("Novel sources are unavailable right now. Check your connection and try again."));
+            throw Error(QObject::tr("Novel sources are unavailable right now. Check your connection and try again."));
         return snapshot();
     });
 }
@@ -363,7 +365,8 @@ Task *Novels::book(const QString &url, const QVariantMap &summary) {
 
 namespace {
 QString chapterCacheKey(const QString &chapterUrl) {
-    return QStringLiteral("novel-chapter:") + chapterUrl;
+    // (Books on this device: since their pictures are shown too.)
+    return (chapterUrl.startsWith(QLatin1String("http")) ? QStringLiteral("novel-chapter:") : QStringLiteral("novel-chapter:2:")) + chapterUrl;
 }
 } // namespace
 
@@ -380,7 +383,13 @@ QVariantMap Novels::fetchChapter(const QString &chapterUrl, bool refresh) {
     if (!refresh) {
         if (auto cached = Database::cacheGet(cacheKey)) {
             const auto chapter = QJsonDocument::fromJson(*cached).toVariant().toMap();
-            if (!chapter.value("blocks").toList().isEmpty()) return chapter;
+            const auto blocks = chapter.value("blocks").toList();
+            // A book's pictures go when storage is cleared.
+            const bool gone = std::any_of(blocks.begin(), blocks.end(), [](const QVariant &b) {
+                const QUrl image(b.toMap().value("image").toString());
+                return image.isLocalFile() && !QFile::exists(image.toLocalFile());
+            });
+            if (!blocks.isEmpty() && !gone) return chapter;
         }
     }
     QString title;
@@ -392,10 +401,11 @@ QVariantMap Novels::fetchChapter(const QString &chapterUrl, bool refresh) {
         if (!b.image.isEmpty()) {
             block.insert("image", b.image);
             block.insert("referer", source->imageReferer());
+            if (b.above) block.insert("above", true);
         }
         list.append(block);
     }
-    if (list.isEmpty()) throw Error(QStringLiteral("No chapter text was returned."));
+    if (list.isEmpty()) throw Error(QObject::tr("No chapter text was returned."));
     QVariantMap result{{"title", title}, {"blocks", list}};
     // Chapter text rarely changes; keeping it lets recently read chapters
     // open instantly and offline.
@@ -409,7 +419,7 @@ Task *Novels::chapter(const QString &chapterUrl, const QString &seriesId) {
             auto local = Downloads::localNovelChapter(seriesId, chapterUrl);
             if (!local.isEmpty()) {
                 if (local.value("blocks").toList().isEmpty())
-                    throw Error(QStringLiteral("The downloaded chapter has no text."));
+                    throw Error(QObject::tr("The downloaded chapter has no text."));
                 local.insert(QStringLiteral("offline"), true);
                 return local;
             }

@@ -50,7 +50,7 @@ Item {
                     implicitWidth: word.implicitWidth + 26
                     hoverEnabled: about.genreLinks
                     focusPolicy: about.genreLinks ? Qt.TabFocus : Qt.NoFocus
-                    Accessible.name: String(modelData)
+                    Accessible.name: word.text
                     onClicked: if (about.genreLinks) about.genreClicked(String(modelData))
                     background: Rectangle {
                         radius: Theme.pill(height)
@@ -66,7 +66,7 @@ Item {
                         Text {
                             id: word
                             anchors.centerIn: parent
-                            text: String(genre.modelData)
+                            text: Router.word(genre.modelData)
                             color: Theme.textMuted
                             font.family: Theme.fontSans
                             font.pixelSize: Theme.textSm

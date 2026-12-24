@@ -296,7 +296,7 @@ Dialog {
                         Component {
                             id: checkChip
                             Chip {
-                                text: child.modelData.name
+                                text: Router.word(child.modelData.name)
                                 checkable: true
                                 checked: child.modelData.state === true
                                 onClicked: filterSheet.set(child.childPath, checked)
@@ -304,7 +304,7 @@ Dialog {
                         }
                         Component {
                             id: triChip
-                            TriChip { filter: child.modelData; path: child.childPath; text: child.modelData.name }
+                            TriChip { filter: child.modelData; path: child.childPath; text: Router.word(child.modelData.name) }
                         }
                         // Lists and text inside a group (rare) take a line each.
                         Component {
@@ -312,7 +312,7 @@ Dialog {
                             Row {
                                 width: filterItem.width
                                 spacing: 12
-                                Label { width: parent.width - control.width - 12; text: child.modelData.name || ""; anchors.verticalCenter: parent.verticalCenter }
+                                Label { width: parent.width - control.width - 12; text: Router.word(child.modelData.name); anchors.verticalCenter: parent.verticalCenter }
                                 Loader {
                                     id: control
                                     sourceComponent: child.modelData.type === "select" ? groupSelect : child.modelData.type === "text" ? groupText : null

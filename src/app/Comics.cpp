@@ -26,6 +26,7 @@
 #include "sources/comics/Registry.h"
 #include "sources/novels/Registry.h"
 
+#include <QObject>
 #include <QCache>
 #include <optional>
 #include <QCryptographicHash>
@@ -55,11 +56,11 @@ std::shared_ptr<Source> requireSource(const QString &url) {
     auto source = Registry::forUrl(url);
     if (!source) {
         if (const auto wrapped = ext::unwrapUrl(url))
-            throw Error(QStringLiteral("The comic extension for %1 is missing. Reinstall it in Extensions or migrate this title.").arg(wrapped->key));
+            throw Error(QObject::tr("The comic extension for %1 is missing. Reinstall it in Extensions or migrate this title.").arg(wrapped->key));
         const QString host = QUrl(url).host();
         if (host.isEmpty())
-            throw Error(QStringLiteral("Could not identify the comic source for this title. Check installed extensions or open it from its source."));
-        throw Error(QStringLiteral("Could not identify a unique comic source for %1. Check installed extensions or open this title from its source.").arg(host));
+            throw Error(QObject::tr("Could not identify the comic source for this title. Check installed extensions or open it from its source."));
+        throw Error(QObject::tr("Could not identify a unique comic source for %1. Check installed extensions or open this title from its source.").arg(host));
     }
     if (!source->enabled() && source->config().engine == QLatin1String("mihon"))
         throw Error(source->config().disabledReason.isEmpty()
@@ -244,9 +245,9 @@ Task *Comics::search(const QString &query, const QString &only) {
         if (selected.isEmpty() && extensionsOnly)
             return QVariantMap{{"comics", QVariantList()}, {"providers", QVariantList()}};
         if (selected.isEmpty() && picked)
-            throw Error(QStringLiteral("None of the sources you chose is on. Choose others, or switch them on in Extensions."));
+            throw Error(QObject::tr("None of the sources you chose is on. Choose others, or switch them on in Extensions."));
         if (selected.isEmpty())
-            throw Error(QStringLiteral("That source is unavailable."));
+            throw Error(QObject::tr("That source is unavailable."));
 
         // Many sites at once: a browser check waits for its button (for as
         // long as that source's call runs, past this search's time limit).
@@ -340,7 +341,7 @@ Task *Comics::search(const QString &query, const QString &only) {
         if (!anyOk && selected.size() == 1 && !providerAt[0].value(QStringLiteral("error")).toString().isEmpty())
             throw Error(providerAt[0].value(QStringLiteral("error")).toString(), 0, providerAt[0].value(QStringLiteral("verifyUrl")).toString());
         if (!anyOk)
-            throw Error(QStringLiteral("Comic sources are unavailable right now. Check your connection and try again."));
+            throw Error(QObject::tr("Comic sources are unavailable right now. Check your connection and try again."));
         const auto result = snapshot();
         QMutexLocker lock(&g_searchMutex);
         g_searches.insert(cacheKey, new CachedSearch{result});
@@ -389,13 +390,24 @@ QVariantMap Comics::catalogShelves(const QString &media, bool mature, bool refre
         }
         throw;
     }
+    // Shelves that did not answer show their last copy, and the whole is
+    // asked for again soon.
+    const bool partial = std::any_of(shelves.cbegin(), shelves.cend(), [](const auto &s) { return s.missed; });
+    QHash<QString, QVariant> last;
+    if (partial)
+        if (const auto stale = Database::cacheGet(cacheKey, true))
+            for (const auto &shelf : QJsonDocument::fromJson(*stale).toVariant().toMap().value("shelves").toList())
+                last.insert(shelf.toMap().value("key").toString(), shelf);
     QVariantList list;
-    for (const auto &shelf : shelves)
+    for (const auto &shelf : shelves) {
         if (!shelf.entries.isEmpty())
             list.append(QVariantMap{{"key", shelf.key}, {"items", entryMaps(shelf.entries)},
                                     {"more", shelf.more}, {"periods", shelf.periods}});
-    const QVariantMap result{{"catalog", catalogue->key()}, {"label", catalogue->label()}, {"shelves", list}};
-    Database::cachePut(cacheKey, QJsonDocument::fromVariant(result).toJson(QJsonDocument::Compact), 1800);
+        else if (shelf.missed && last.contains(shelf.key))
+            list.append(last.value(shelf.key));
+    }
+    const QVariantMap result{{"catalog", catalogue->key()}, {"label", catalogue->label()}, {"shelves", list}, {"partial", partial}};
+    Database::cachePut(cacheKey, QJsonDocument::fromVariant(result).toJson(QJsonDocument::Compact), partial ? 120 : 1800);
     return result;
 }
 
@@ -473,7 +485,7 @@ QJsonArray comickList(const QString &path) {
     if (!response.ok()) {
         if (const auto stale = Database::cacheGet(key, true))
             return QJsonDocument::fromJson(*stale).array();
-        throw Error(QStringLiteral("Comick's lists are unavailable right now (%1).").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("Comick")).arg(response.status), response.status);
     }
     const auto list = response.json().array();
     if (!list.isEmpty())
@@ -687,7 +699,7 @@ Task *Comics::resolve(const QVariantMap &item, const QString &only, const QStrin
                 keys.append(source->key());
             }
         if (sources.isEmpty() && !scope.isEmpty() && scope != QLatin1String("extensions") && !scope.startsWith(QLatin1String("with:")))
-            throw Error(QStringLiteral("That source is unavailable."));
+            throw Error(QObject::tr("That source is unavailable."));
         // Matches depend on the sources switched on (extensions come and go)
         // and the language settings.
         const auto sourcesHash = QCryptographicHash::hash(keys.join(QLatin1Char(',')).toUtf8(), QCryptographicHash::Md5).toHex().left(12);
@@ -995,7 +1007,7 @@ Task *Comics::panels(const QString &chapterUrl, const QString &seriesId, const Q
                     continue;
                 const auto panels = source->panels(url, choice.value("title").toString());
                 if (panels.isEmpty())
-                    throw Error(QStringLiteral("This chapter has no readable pages on %1. It may be locked or removed.")
+                    throw Error(QObject::tr("This chapter has no readable pages on %1. It may be locked or removed.")
                                     .arg(source->label()));
                 QVariantList list;
                 for (const auto &p : panels)
@@ -1012,7 +1024,7 @@ Task *Comics::panels(const QString &chapterUrl, const QString &seriesId, const Q
                 }
             }
         }
-        throw Error(error.isEmpty() ? QStringLiteral("This chapter is unavailable.") : error, status, verify);
+        throw Error(error.isEmpty() ? QObject::tr("This chapter is unavailable.") : error, status, verify);
     });
 }
 
@@ -1021,7 +1033,7 @@ static QVariant comicBrowse(const QString &key, const QString &listing, int page
     if (!source || !source->canBrowse())
         throw Error(QStringLiteral("That source cannot be browsed."));
     if (!source->enabled())
-        throw Error(source->config().disabledReason.isEmpty() ? QStringLiteral("That source is switched off.")
+        throw Error(source->config().disabledReason.isEmpty() ? QObject::tr("That source is switched off.")
                                                               : source->config().disabledReason);
     // Popular and latest pages change slowly; a search with filters is
     // asked afresh.
@@ -1057,7 +1069,7 @@ Task *Comics::filters(const QString &key) {
     return Task::run([key]() -> QVariant {
         auto source = Registry::byKey(key);
         if (!source)
-            throw Error(QStringLiteral("That source is not installed."));
+            throw Error(QObject::tr("That source is not installed."));
         return source->filters().toVariantList();
     });
 }

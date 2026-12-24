@@ -255,6 +255,11 @@ public:
     Q_INVOKABLE void notify(const QString &title, const QString &body, const QString &link = {});
     Q_INVOKABLE QString relativeTime(const QVariant &when) const;
     static QString relativeText(const QDateTime &time, qint64 now);
+    // A day in words, in the app's language: "18 November", with the year
+    // once it is another. `shape`: "w" puts the weekday to it, "y" the year
+    // always, "s" the month in short.
+    Q_INVOKABLE QString dayText(const QDateTime &when, const QString &shape = {}) const;
+    static QString dayIn(const QDate &day, bool year, bool brief);
     // The part each chapter title names ("volume", "chapter", "extra"; see
     // chapterPart in core/Text.h), for the Volumes / Chapters / Extras tabs.
     Q_INVOKABLE QStringList chapterParts(const QStringList &titles) const;
@@ -293,6 +298,9 @@ public:
     // Something big was just put away: once nothing moves, its memory goes
     // back to the system.
     Q_INVOKABLE void tidySoon();
+    // Phones: another tab was opened. After a few seconds of rest, what it
+    // needed to start goes back too (nothing on the thread that draws).
+    Q_INVOKABLE void restSoon();
     void setTrayIcon(QSystemTrayIcon *tray);
 
 signals:
@@ -341,7 +349,10 @@ private:
     bool m_savingRecovery = false;
     QTimer m_libraryTimer;
     void tidy();
+    void watchFrames();
     QTimer *m_tidy = nullptr;
+    QTimer *m_rest = nullptr;
+    bool m_framesWatched = false;
     std::atomic<qint64> m_lastFrame{0};
     bool m_batteryRestricted = false;
     bool m_keyboardVisible = false;

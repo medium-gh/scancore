@@ -40,8 +40,8 @@ AbstractButton {
 
     readonly property bool sheet: Theme.compact
     readonly property var options: Array.from(model || []).map(o => typeof o === "object" && o !== null
-        ? ({ value: o.value !== undefined ? o.value : o.label, label: String(o.label !== undefined ? o.label : o.value), detail: o.detail || "" })
-        : ({ value: o, label: String(o), detail: "" }))
+        ? ({ value: o.value !== undefined ? o.value : o.label, label: Router.word(o.label !== undefined ? o.label : o.value), detail: o.detail || "" })
+        : ({ value: o, label: Router.word(o), detail: "" }))
     readonly property int count: shownSelected.length + shownExcluded.length
 
     function labelOf(value) {

@@ -7,6 +7,7 @@
 #include "core/Text.h"
 #include "sources/catalogue/Catalogue.h"
 
+#include <QObject>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -29,10 +30,10 @@ QJsonObject anilist(const QString &query, const QJsonObject &variables) {
                                          QJsonDocument(QJsonObject{{"query", query}, {"variables", variables}}).toJson(QJsonDocument::Compact),
                                          {{"Accept", "application/json"}});
     if (response.status == 429)
-        throw Error(QStringLiteral("AniList is busy. Try again in a minute."), 429);
+        throw Error(QObject::tr("%1 is busy. Try again in a minute.").arg(QStringLiteral("AniList")), 429);
     const auto data = response.json().object().value("data").toObject();
     if (!response.ok() || data.isEmpty())
-        throw Error(QStringLiteral("AniList is unavailable right now (%1).").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("AniList")).arg(response.status), response.status);
     return data;
 }
 

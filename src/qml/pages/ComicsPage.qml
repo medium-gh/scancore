@@ -82,7 +82,26 @@ Item {
     }
     property var feedsTask: catalogKept && catalogueKey ? Comics.catalogFeeds(mature, retryFeeds > 0) : null
     onCatalogueKeyChanged: if (useCatalog && query) Qt.callLater(() => page.run(query))
-    readonly property var feeds: feedsTask && feedsTask.ok ? feedsTask.result : ({ shelves: [] })
+    // Kept while the same catalogue is asked again (pulling the page down).
+    property var feeds: ({ shelves: [] })
+    property string feedsOf: ""
+    function takeFeeds() {
+        const of = catalogueKey + mature
+        if (feedsTask && feedsTask.ok) { feeds = Router.keepTask(feeds, feedsTask); feedsOf = of }
+        else if (!feedsTask || feedsOf !== of) feeds = { shelves: [] }
+    }
+    onFeedsTaskChanged: Qt.callLater(takeFeeds)
+    // Rows that did not answer are asked for again, three times at most.
+    property int asked: 0
+    Timer {
+        interval: 12000
+        running: page.visible && page.asked < 3 && !!page.feedsTask && page.feedsTask.ok && page.feedsTask.result.partial === true
+        onTriggered: { page.asked++; page.retryFeeds++ }
+    }
+    Connections {
+        target: page.feedsTask
+        function onFinished() { page.takeFeeds() }
+    }
     // The catalogue's name, for messages.
     readonly property string catalogLabel: viaComick ? qsTr("Comick")
         : feedsTask && feedsTask.ok && feedsTask.result.label ? feedsTask.result.label
@@ -553,7 +572,7 @@ Item {
                     searchTask: page.searchTask
                     retrySource: key => Comics.search(page.query, key)
                     loading: !!page.searchTask && page.searchTask.loading
-                    subtitleFor: (it) => [it.type, it.units ? (it.units === 1 ? qsTr("1 chapter") : qsTr("%1 chapters").arg(it.units)) : ""].filter(s => s).join(" · ")
+                    subtitleFor: (it) => [Router.word(it.type), it.units ? (it.units === 1 ? qsTr("1 chapter") : qsTr("%1 chapters").arg(it.units)) : ""].filter(s => s).join(" · ")
                     canOpen: (key) => (page.sources.find(s => s.key === key) || {}).canBrowse === true
                     onOpened: (it, cover) => Router.openSeries(it, cover)
                     onOpenSource: (key) => page.openSource(key)
@@ -564,8 +583,8 @@ Item {
                     keyboardNavigation: page.browsingSource
                     items: page.found && !page.multiResults ? page.found.comics : []
                     subtitleFor: (it) => it.catalog
-                        ? [it.type, it.status, it.lastChapter ? qsTr("Ch. ") + it.lastChapter : ""].filter(s => s).join(" · ")
-                        : [it.sourceLabel, it.type, it.units ? (it.units === 1 ? qsTr("1 chapter") : qsTr("%1 chapters").arg(it.units)) : ""].filter(s => s).join(" · ")
+                        ? [Router.word(it.type), Router.word(it.status), it.lastChapter ? qsTr("Ch. %1").arg(it.lastChapter) : ""].filter(s => s).join(" · ")
+                        : [it.sourceLabel, Router.word(it.type), it.units ? (it.units === 1 ? qsTr("1 chapter") : qsTr("%1 chapters").arg(it.units)) : ""].filter(s => s).join(" · ")
                     onOpened: (it, cover) => it.catalog ? readFrom.get().start(it) : Router.openSeries(it, cover)
                 }
 
@@ -684,7 +703,7 @@ Item {
                             title: Router.shelfTitle(feed.modelData.key)
                             items: feed.modelData.items
                             subtitleFor: (it) => chart ? Router.factsLine(it) : feed.modelData.key === "updated" ? Router.updatedLine(it)
-                                : [it.type, it.lastChapter ? qsTr("Ch. ") + it.lastChapter : ""].filter(s => s).join(" · ")
+                                : [Router.word(it.type), it.lastChapter ? qsTr("Ch. %1").arg(it.lastChapter) : ""].filter(s => s).join(" · ")
                             onOpened: (it, cover) => readFrom.get().start(it)
                             // The whole list, page after page.
                             actionText: feed.modelData.more ? qsTr("See all") : ""
@@ -729,17 +748,28 @@ Item {
                     key: "latest"
                     label: qsTr("Source listings")
                     SourceShelves {
+                        id: listings
                         media: "comic"
                         scope: page.source
                         active: page.sourceMode && !page.searching
                     }
                 }
-                EditPill { visible: Theme.compact && !page.editing; onClicked: page.editing = true }
             }
         }
     }
 
     BackToTop { flick: flick; visible: flick.visible && shown }
+    PullLine {
+        flick: flick
+        on: !page.editing && flick.visible
+        busy: page.found ? !!page.browsingSource ? !!page.browseTask?.loading : !!page.searchTask?.loading : page.useCatalog ? !!page.feedsTask?.loading : listings.loading
+        onPulled: {
+            if (page.found) { page.run(page.query, page.pinnedRun); return }
+            refreshHistory.restart()
+            if (page.useCatalog) page.retryFeeds++
+            else listings.again()
+        }
+    }
     EditPageBar {
         editing: page.editing
         arrangers: [idleLayout]

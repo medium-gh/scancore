@@ -5,6 +5,7 @@
 #include "core/KeptAnswers.h"
 #include "core/Parallel.h"
 
+#include <QObject>
 #include <QDate>
 #include <QJsonArray>
 #include <QLocale>
@@ -47,7 +48,7 @@ QString region() {
 // TMDB's answer to a path, cached by everything but the key.
 QJsonObject get(const QString &apiKey, const QString &path, const QList<QPair<QString, QString>> &params, qint64 ttl) {
     if (apiKey.isEmpty())
-        throw Error(QStringLiteral("Shows and movies are not available in this build."), 503);
+        throw Error(QObject::tr("Shows and movies are not available in this build."), 503);
     QUrlQuery query;
     for (const auto &[k, v] : params)
         query.addQueryItem(k, v);
@@ -70,7 +71,7 @@ QJsonObject get(const QString &apiKey, const QString &path, const QList<QPair<QS
         if (auto stale = Database::cacheGet(cacheKey, true))
             return QJsonDocument::fromJson(*stale).object();
         throw Error(response.status == 404 ? QStringLiteral("Title not found.")
-                                           : QStringLiteral("TMDB is unavailable right now (%1).").arg(response.status),
+                                           : QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("TMDB")).arg(response.status),
                     response.status == 404 ? 404 : 502);
     }
     Database::cachePut(cacheKey, response.body, ttl);

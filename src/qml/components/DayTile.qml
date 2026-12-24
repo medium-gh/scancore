@@ -63,7 +63,7 @@ TitleButton {
             anchors.right: parent.right
             anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
-            text: Qt.formatTime(new Date(tile.at * 1000), Qt.locale().timeFormat(Locale.ShortFormat))
+            text: Router.clock(new Date(tile.at * 1000))
             color: Theme.text
             font.family: Theme.fontDisplay
             font.pixelSize: Theme.textXl

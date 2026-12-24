@@ -36,6 +36,7 @@
 #include "sources/local/LocalSources.h"
 #include "sources/novels/Registry.h"
 
+#include <QObject>
 #include <QFontDatabase>
 #include <QJSValue>
 #include <QRegularExpression>
@@ -43,6 +44,8 @@
 #include <QTimer>
 
 #include <algorithm>
+#include <utility>
+#include <array>
 #include <QUrlQuery>
 #include <QNetworkInformation>
 #include <QClipboard>
@@ -1192,10 +1195,12 @@ QString App::relativeTime(const QVariant &when) const {
     // each time made rows slow to appear on phones.
     static QHash<QString, QString> cache;
     static qint64 cachedAt = 0;
+    static QLocale spoken;
     const auto now = QDateTime::currentSecsSinceEpoch();
-    if (now - cachedAt > 60 || cache.size() > 4000) {
+    if (now - cachedAt > 60 || cache.size() > 4000 || spoken != QLocale()) {
         cache.clear();
         cachedAt = now;
+        spoken = QLocale();
     }
     const auto key = when.toString();
     if (const auto hit = cache.constFind(key); hit != cache.cend())
@@ -1215,35 +1220,59 @@ QString App::relativeText(const QDateTime &time, qint64 now) {
     if (secs < 0) {
         const auto ahead = -secs;
         if (ahead < 3600)
-            return QStringLiteral("in %1m").arg(std::max<qint64>(1, ahead / 60));
+            return QObject::tr("in %1m").arg(std::max<qint64>(1, ahead / 60));
         if (ahead < 86400)
-            return QStringLiteral("in %1h").arg(ahead / 3600);
-        return QStringLiteral("in %1d").arg(ahead / 86400);
+            return QObject::tr("in %1h").arg(ahead / 3600);
+        return QObject::tr("in %1d").arg(ahead / 86400);
     }
     if (secs < 60)
-        return QStringLiteral("just now");
+        return QObject::tr("just now");
     if (secs < 3600)
-        return QStringLiteral("%1m ago").arg(secs / 60);
+        return QObject::tr("%1m ago").arg(secs / 60);
     if (secs < 86400)
-        return QStringLiteral("%1h ago").arg(secs / 3600);
+        return QObject::tr("%1h ago").arg(secs / 3600);
     if (secs < 7 * 86400)
-        return QStringLiteral("%1d ago").arg(secs / 86400);
+        return QObject::tr("%1d ago").arg(secs / 86400);
     // "18 Nov", and "18 Nov 2023" once the year is another: a day written in
     // numbers reads as a code.
+    const auto day = time.toLocalTime().date();
+    return dayIn(day, day.year() != QDateTime::fromSecsSinceEpoch(now).date().year(), true);
+}
+
+// A day in the order its language has: "18 November", "November 18", "11月18日".
+QString App::dayIn(const QDate &day, bool year, bool brief) {
     thread_local QString locale;
-    thread_local std::pair<QString, QString> formats;
+    thread_local std::array<QString, 4> formats;
     if (const auto name = QLocale().name(); name != locale) {
         locale = name;
         auto full = QLocale().dateFormat(QLocale::LongFormat);
         full.remove(QRegularExpression(QStringLiteral("d{3,4}[\\s,.\u060C]*")));
-        full.replace(QStringLiteral("MMMM"), QStringLiteral("MMM"));
-        full.remove(QRegularExpression(QStringLiteral("^[\\s,.\u060C]+|[\\s,\u060C]+$")));
+        full.remove(QRegularExpression(QStringLiteral("^[^dMy']+|[\\s,\u060C]+$")));
         auto sameYear = full;
         sameYear.remove(QRegularExpression(QStringLiteral("^y+[^Md'\\s]*[\\s,./-]*|[\\s,./-]*(?:'[^']*'\\s*)?y+.*$")));
-        formats = {full, sameYear.contains(QLatin1Char('d')) && sameYear.contains(QLatin1Char('M')) ? sameYear : full};
+        if (!sameYear.contains(QLatin1Char('d')) || !sameYear.contains(QLatin1Char('M')))
+            sameYear = full;
+        formats = {sameYear, full, QString(sameYear).replace(QStringLiteral("MMMM"), QStringLiteral("MMM")),
+                   QString(full).replace(QStringLiteral("MMMM"), QStringLiteral("MMM"))};
     }
-    const auto day = time.toLocalTime().date();
-    return QLocale().toString(day, day.year() == QDateTime::fromSecsSinceEpoch(now).date().year() ? formats.second : formats.first);
+    return QLocale().toString(day, formats[(brief ? 2 : 0) + (year ? 1 : 0)]);
+}
+
+QString App::dayText(const QDateTime &when, const QString &shape) const {
+    const auto day = when.toLocalTime().date();
+    if (!day.isValid())
+        return {};
+    const auto text = dayIn(day, shape.contains(QLatin1Char('y')) || day.year() != QDate::currentDate().year(), shape.contains(QLatin1Char('s')));
+    if (!shape.contains(QLatin1Char('w')))
+        return text;
+    const QLocale locale;
+    const auto name = locale.dayName(day.dayOfWeek());
+    switch (locale.language()) {
+    case QLocale::Japanese:
+    case QLocale::Korean:
+    case QLocale::Chinese: return text + QLatin1Char(' ') + name;
+    default: return name + QStringLiteral(", ") + text;
+    }
 }
 
 QString App::formatBytes(qint64 bytes) const { return sizeText(bytes); }
@@ -1353,17 +1382,17 @@ void copyBackup(const QString &from, const QString &to) {
     // document itself. The complete snapshot exists before this copy starts.
     output.setDirectWriteFallback(to.startsWith(QLatin1String("content://")));
     if (!input.open(QIODevice::ReadOnly) || !output.open(QIODevice::WriteOnly))
-        throw Error(QStringLiteral("Could not open the backup file."));
+        throw Error(QObject::tr("Could not open the backup file."));
     QByteArray block(1024 * 1024, Qt::Uninitialized);
     for (;;) {
         const auto n = input.read(block.data(), block.size());
         if (n < 0 || output.write(block.constData(), n) != n)
-            throw Error(QStringLiteral("Could not copy the backup. Check free space."));
+            throw Error(QObject::tr("Could not copy the backup. Check free space."));
         if (!n)
             break;
     }
     if (!output.commit())
-        throw Error(QStringLiteral("Could not save the backup."));
+        throw Error(QObject::tr("Could not save the backup."));
 }
 
 QVariantMap validateBackup(const QString &path) {
@@ -1374,15 +1403,15 @@ QVariantMap validateBackup(const QString &path) {
     db.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY"));
     db.setDatabaseName(path);
     if (!db.open())
-        throw Error(QStringLiteral("Could not open this backup."));
+        throw Error(QObject::tr("Could not open this backup."));
     QSqlQuery check(db);
     if (!check.exec(QStringLiteral("PRAGMA trusted_schema=OFF")) ||
         !check.exec(QStringLiteral("PRAGMA quick_check(1)")) || !check.next() || check.value(0).toString() != "ok")
-        throw Error(QStringLiteral("This backup is damaged. Choose another copy."));
+        throw Error(QObject::tr("This backup is damaged. Choose another copy."));
     if (!check.exec(QStringLiteral("PRAGMA user_version")) || !check.next() || check.value(0).toInt() < 1)
-        throw Error(QStringLiteral("This is not a SCANCORE backup."));
+        throw Error(QObject::tr("This is not a SCANCORE backup."));
     if (check.value(0).toInt() > version)
-        throw Error(QStringLiteral("Update SCANCORE before restoring this newer backup."));
+        throw Error(QObject::tr("Update SCANCORE before restoring this newer backup."));
     if (!check.exec(QStringLiteral("SELECT s.id, s.source, s.source_url, l.category, p.position, u.unit_key, d.status "
                                    "FROM series s, library l, progress p, units u, downloads d LIMIT 0")))
         throw Error(QStringLiteral("This backup is missing required library data."));
@@ -1584,7 +1613,7 @@ Task *App::importBackup(const QUrl &file, bool previewOnly, bool merge) {
         // here, the latest change to each thing winning.
         const bool synced = head.startsWith('{');
         if (!synced && head != QByteArray("SQLite format 3\0", 16))
-            throw Error(QStringLiteral("That file is not a SCANCORE backup."));
+            throw Error(QObject::tr("That file is not a SCANCORE backup."));
         const auto pending = Database::path() + QStringLiteral(".restore");
         QTemporaryDir temp;
         if (!temp.isValid())
@@ -1623,7 +1652,7 @@ Task *App::importBackup(const QUrl &file, bool previewOnly, bool merge) {
             return tr("Library merged. %1 changes.").arg(changes);
         }
         copyBackup(snapshot, pending);
-        return QStringLiteral("Restart SCANCORE to finish restoring the backup.");
+        return QObject::tr("Restart SCANCORE to finish restoring the backup.");
     });
 }
 
@@ -1650,12 +1679,36 @@ void App::tidySoon() {
         m_tidy->setSingleShot(true);
         m_tidy->setInterval(1500);
         connect(m_tidy, &QTimer::timeout, this, &App::tidy);
-        // When something last moved, from the thread that draws.
-        for (QWindow *window : QGuiApplication::topLevelWindows())
-            if (auto *quick = qobject_cast<QQuickWindow *>(window))
-                connect(quick, &QQuickWindow::frameSwapped, this, [this] { m_lastFrame = QDateTime::currentMSecsSinceEpoch(); }, Qt::DirectConnection);
+        watchFrames();
     }
     m_tidy->start();
+}
+
+// When something last moved, from the thread that draws.
+void App::watchFrames() {
+    if (std::exchange(m_framesWatched, true))
+        return;
+    for (QWindow *window : QGuiApplication::topLevelWindows())
+        if (auto *quick = qobject_cast<QQuickWindow *>(window))
+            connect(quick, &QQuickWindow::frameSwapped, this, [this] { m_lastFrame = QDateTime::currentMSecsSinceEpoch(); }, Qt::DirectConnection);
+}
+
+void App::restSoon() {
+    if (g_windowless)
+        return;
+    if (!m_rest) {
+        m_rest = new QTimer(this);
+        m_rest->setSingleShot(true);
+        connect(m_rest, &QTimer::timeout, this, [this] {
+            if (QDateTime::currentMSecsSinceEpoch() - m_lastFrame < 1000) {
+                m_rest->start(1500);
+                return;
+            }
+            QThreadPool::globalInstance()->start([] { platform::returnMemory(); });
+        });
+        watchFrames();
+    }
+    m_rest->start(5000);
 }
 
 void App::tidy() {

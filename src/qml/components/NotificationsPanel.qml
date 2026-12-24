@@ -193,7 +193,7 @@ Popup {
                             elide: Text.ElideRight
                         }
                         Text {
-                            text: App.relativeTime(new Date(row.modelData.createdAt).toISOString())
+                            text: Router.ago(new Date(row.modelData.createdAt).toISOString())
                             color: Theme.textFaint
                             font.family: Theme.fontSans
                             font.pixelSize: Theme.textXs

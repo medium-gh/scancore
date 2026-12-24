@@ -235,6 +235,11 @@ Item {
                 enabled: row.of.anime === true
                 function onHomeTaskChanged() { if (row.task) row.task = page.homeTask }
             }
+            Connections {
+                target: page
+                enabled: row.of.anime !== true && row.task !== null
+                function onRenewed() { page.renew(() => row.of.fetch(), t => { row.task = t }) }
+            }
             width: parent.width
             title: result && of.titleOf ? of.titleOf(result) : section.label
             items: !result ? [] : of.pick ? of.pick(result) : result.results || result.items || []
@@ -252,7 +257,7 @@ Item {
                 lineFor: (it) => row.look && !row.look.subtitles ? "" : it.score > 0 ? it.score + "%" : String(it.year || it.format || "")
                 onOpened: (it, cover) => row.opened(it, cover)
             }
-            subtitleFor: it => of.key === "season" && it.nextEpisode ? qsTr("Ep ") + it.nextEpisode + " " + App.relativeTime(it.nextAiringAt)
+            subtitleFor: it => of.key === "season" && it.nextEpisode ? qsTr("Ep ") + it.nextEpisode + " " + Router.ago(it.nextAiringAt)
                 : [of.kind === "all" ? (it.kind === "movie" ? qsTr("Movie") : qsTr("Series")) : of.anime && of.key !== "movies" ? it.format : "", it.year || "", it.score > 0 ? it.score + "%" : ""].filter(Boolean).join(" · ")
             onRetry: { if (of.anime) page.animeHome(true); task = of.fetch() }
             onAction: of.more()
@@ -366,7 +371,7 @@ Item {
                         onAction: Router.openAnimeSchedule()
                         items: page.airing
                         loading: !!page.todayTask && page.todayTask.loading
-                        subtitleFor: (it) => (it.unit ? qsTr("Ep ") + it.unit + " · " : "") + Qt.formatTime(new Date(it.at * 1000), Qt.locale().timeFormat(Locale.ShortFormat))
+                        subtitleFor: (it) => (it.unit ? qsTr("Ep ") + it.unit + " · " : "") + Router.clock(new Date(it.at * 1000))
                         onOpened: (it, cover) => Router.openSeries(it, cover)
                         form: "day"
                         formWord: qsTr("By the hour")
@@ -425,7 +430,6 @@ Item {
                     }
                 }
             }
-            EditPill { visible: Theme.compact && !page.editing; onClicked: page.editing = true }
         }
     }
 
@@ -440,6 +444,28 @@ Item {
     }
 
     BackToTop { flick: flick }
+    // Everything asked again; what is there stays until the new lists came.
+    property var again: []
+    function renew(ask, take) {
+        const task = ask()
+        if (!task) return
+        again = again.concat([task])
+        const over = () => { page.again = page.again.filter(t => t !== task) }
+        task.finished.connect(() => { over(); take(task) })
+        task.failed.connect(over)
+    }
+    signal renewed()
+    PullLine {
+        flick: flick
+        on: !page.editing
+        busy: page.again.length > 0
+        onPulled: {
+            if (page.homeTask) page.renew(() => Anime.home(), t => { page.homeTask = t })
+            if (!page.animeOnly) page.renew(() => Shows.list(page.kind, "trending", 1), t => { page.spotTask = t })
+            page.renew(() => page.schedule(), t => { page.todayTask = t })
+            page.renewed()
+        }
+    }
     EditPageBar {
         editing: page.editing
         arrangers: [layout]

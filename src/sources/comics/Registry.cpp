@@ -6,6 +6,7 @@
 #include "sources/Manifest.h"
 #include "sources/local/LocalSources.h"
 
+#include <QObject>
 #include <QJsonArray>
 #include <QReadWriteLock>
 
@@ -29,7 +30,7 @@ void Registry::rebuild() {
     // Files on this device: opens any file, and lists the chosen folders.
     SourceConfig local;
     local.key = QStringLiteral("local");
-    local.label = QStringLiteral("On this device");
+    local.label = QObject::tr("On this device");
     local.engine = QStringLiteral("local");
     local.base = QStringLiteral("file://");
     sources.append(std::shared_ptr<Source>(local::createComicSource(local)));

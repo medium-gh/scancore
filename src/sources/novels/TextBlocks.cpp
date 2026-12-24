@@ -3,6 +3,8 @@
 #include <QRegularExpression>
 #include <QSet>
 
+#include <algorithm>
+
 namespace sc::novels {
 
 QVariantMap Book::toMap() const {
@@ -64,6 +66,9 @@ class Builder {
 public:
     const QHash<QString, QString> *notes = nullptr;
     QString imageBase;
+    PictureAt picture;
+    lxb_dom_node *heading = nullptr;
+    int headingAt = -1;
     int images = 0;
     int noteBudget = 65536;
     QList<Block> blocks;
@@ -86,12 +91,30 @@ public:
         if (!node.isElement())
             return;
         const auto tag = node.tag();
+        if (heading && node.raw() == heading) {
+            finish();
+            if (picture)
+                for (const auto &inside : node.select(QStringLiteral("img, image")))
+                    place(inside);
+            headingAt = int(blocks.size());
+            return;
+        }
+        // Books wrap their full-page pictures in one.
+        if (picture && tag == QLatin1String("svg")) {
+            for (const auto &inside : node.select(QStringLiteral("image")))
+                place(inside);
+            return;
+        }
         const auto style = node.attr("style");
         static const QRegularExpression hiddenStyle(QStringLiteral(R"((display\s*:\s*none|visibility\s*:\s*hidden))"),
                                                     QRegularExpression::CaseInsensitiveOption);
         if (kOmitted.contains(tag) || node.hasAttr("hidden") || node.attr("aria-hidden") == QLatin1String("true") ||
             hiddenStyle.match(style).hasMatch())
             return;
+        if (tag == QLatin1String("img") && picture) {
+            place(node);
+            return;
+        }
         if (tag == QLatin1String("img")) {
             if (imageBase.isEmpty() || images >= 80) return;
             const QUrl image(imgSrc(node, imageBase));
@@ -150,6 +173,17 @@ public:
             finish();
             m_kind = previousKind;
         }
+    }
+
+    void place(const HtmlNode &node) {
+        if (images >= 400 || node.attr("width") == QLatin1String("1") || node.attr("height") == QLatin1String("1"))
+            return;
+        const auto at = picture(node);
+        if (at.isEmpty())
+            return;
+        finish();
+        blocks.append({QStringLiteral("image"), node.attr("alt").trimmed(), {}, at});
+        ++images;
     }
 
     void finish() {
@@ -219,13 +253,19 @@ private:
 
 } // namespace
 
-QList<Block> textBlocks(const HtmlNode &container, const QHash<QString, QString> &notes, const QString &imageBase) {
+QList<Block> textBlocks(const HtmlNode &container, const QHash<QString, QString> &notes, const QString &imageBase,
+                        const PictureAt &picture, const HtmlNode &heading) {
     Builder builder;
     builder.imageBase = imageBase;
     builder.notes = &notes;
+    builder.picture = picture;
+    builder.heading = heading.raw();
     for (const auto &child : container.childNodes())
         builder.walk(child, {}, false);
     builder.finish();
+    const auto before = builder.blocks.begin(), title = before + std::max(0, builder.headingAt);
+    if (std::all_of(before, title, [](const Block &b) { return b.kind == QLatin1String("image"); }))
+        std::for_each(before, title, [](Block &b) { b.above = true; });
     // Collapse runs of breaks and drop leading/trailing ones.
     QList<Block> out;
     for (const auto &block : std::as_const(builder.blocks)) {

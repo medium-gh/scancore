@@ -120,7 +120,7 @@ Dialog {
                     contentItem: Column {
                         leftPadding: 12
                         topPadding: 6
-                        Text { text: App.relativeTime(row.modelData.when); color: Theme.text; font.family: Theme.fontSans; font.pixelSize: Theme.textSm; font.weight: Font.Medium }
+                        Text { text: Router.ago(row.modelData.when); color: Theme.text; font.family: Theme.fontSans; font.pixelSize: Theme.textSm; font.weight: Font.Medium }
                         Text { width: row.width - 24; text: row.modelData.summary; elide: Text.ElideRight; color: Theme.textFaint; font.family: Theme.fontSans; font.pixelSize: Theme.textXs }
                     }
                 }

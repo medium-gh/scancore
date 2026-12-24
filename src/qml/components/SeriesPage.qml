@@ -141,9 +141,9 @@ Item {
     readonly property var facts: [
         { label: qsTr("Author"), value: shown.author || "" },
         { label: qsTr("Year"), value: series.year ? String(series.year) : "" },
-        { label: qsTr("Status"), value: shown.status || "" },
-        { label: side ? qsTr("Rating") : qsTr("Type"), value: side ? rated : series.type || "" },
-        { label: side ? qsTr("Type") : qsTr("Rating"), value: side ? series.type || "" : rated },
+        { label: qsTr("Status"), value: Router.word(shown.status) },
+        { label: side ? qsTr("Rating") : qsTr("Type"), value: side ? rated : Router.word(series.type) },
+        { label: side ? qsTr("Type") : qsTr("Rating"), value: side ? Router.word(series.type) : rated },
         { label: qsTr("Left to read"), value: timeLeft },
         { label: qsTr("Time read"), value: timeRead },
         { label: qsTr("Source"), value: local ? "" : series.sourceLabel || series.source || "" }
@@ -740,7 +740,7 @@ Item {
                 sourceComponent: BookHead {
                     series: page.shown
                     referer: page.coverReferer
-                    facts: [page.series.year ? String(page.series.year) : "", page.shown.status || "", page.rated,
+                    facts: [page.series.year ? String(page.series.year) : "", Router.word(page.shown.status), page.rated,
                             page.task && page.task.ok && page.task.result.offline ? qsTr("Offline copy") : ""]
                     saved: page.saved
                     library: ({ id: page.seriesId, media: page.media })

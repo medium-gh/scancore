@@ -43,8 +43,14 @@ QtObject {
     function unitDetail(entry) {
         const unit = String(entry.unitTitle || "").trim()
         const title = String(entry.title || "").trim()
-        if (!title || !unit.toLowerCase().startsWith(title.toLowerCase())) return unit
-        return unit.slice(title.length).replace(/^[\s:·\-–—|]+/, "").trim()
+        if (!title || !unit.toLowerCase().startsWith(title.toLowerCase())) return unitText(unit)
+        return unitText(unit.slice(title.length).replace(/^[\s:·\-–—|]+/, ""))
+    }
+    // A chapter's saved name in the app's words: "Chapter 4: The Lake" keeps
+    // its number and its name.
+    function unitText(text) {
+        const name = String(text || "").trim(), m = /^(chapter|episode)\s+(\d+(?:\.\d+)?)(?=$|[\s:·\-–—|.,(])/i.exec(name)
+        return m ? (/^e/i.test(m[1]) ? qsTr("Episode %1") : qsTr("Chapter %1")).arg(m[2]) + name.slice(m[0].length) : name
     }
     // The same in as few words as it can be: "Episode 8", "Chapter 57".
     function unitShort(entry) {
@@ -63,21 +69,49 @@ QtObject {
         return nextUp(entry) ? qsTr("Episode %1").arg(Math.floor(Number(entry.unitNumber)) + 1) : unitShort(entry) || leftOf(entry) || (VideoPrefs.isFilm(entry) ? VideoPrefs.unitLine(entry) : "")
     }
     function handShare(entry) { return !entry || nextUp(entry) ? -1 : entry.completed ? 1 : Number(entry.percent) > 0 ? Math.min(1, Number(entry.percent)) : -1 }
+    // The app's language for dates and numbers.
+    readonly property var locale: { App.dependOn(Customize.language); return Qt.locale() }
+    function dayText(day, shape) { App.dependOn(locale); return App.dayText(day, shape || "") }
+    function weekday(day, brief) { return locale.standaloneDayName(day.getDay(), brief ? Locale.ShortFormat : Locale.LongFormat) }
+    function ago(time) { App.dependOn(Customize.language); return App.relativeTime(time) }
+    function clock(time) { return time.toLocaleTimeString(locale, Locale.ShortFormat) }
+    // The words catalogues send in English: a status, a kind, a genre.
+    readonly property var words: ({
+        "finished": qsTr("Finished"), "airing": qsTr("Airing"), "upcoming": qsTr("Upcoming"), "cancelled": qsTr("Cancelled"), "hiatus": qsTr("On hiatus"), "on hiatus": qsTr("On hiatus"),
+        "ongoing": qsTr("Ongoing"), "completed": qsTr("Completed"),
+        "movie": qsTr("Movie"), "special": qsTr("Special"), "tv short": qsTr("TV Short"), "tv special": qsTr("TV special"), "music": qsTr("Music"), "novel": qsTr("Novel"), "comic": qsTr("Comic"),
+        "one shot": qsTr("One shot"), "manga": qsTr("Manga"), "manhwa": qsTr("Manhwa"), "manhua": qsTr("Manhua"),
+        "sequel": qsTr("Sequel"), "prequel": qsTr("Prequel"), "side story": qsTr("Side story"), "alternative": qsTr("Alternative version"), "spin off": qsTr("Spin-off"),
+        "summary": qsTr("Summary"), "parent": qsTr("Main story"),
+        "action": qsTr("Action"), "adventure": qsTr("Adventure"), "comedy": qsTr("Comedy"), "drama": qsTr("Drama"), "fantasy": qsTr("Fantasy"), "horror": qsTr("Horror"), "isekai": qsTr("Isekai"),
+        "martial arts": qsTr("Martial arts"), "mystery": qsTr("Mystery"), "psychological": qsTr("Psychological"), "romance": qsTr("Romance"), "sci-fi": qsTr("Sci-Fi"), "slice of life": qsTr("Slice of life"),
+        "sports": qsTr("Sports"), "supernatural": qsTr("Supernatural"), "thriller": qsTr("Thriller"), "school life": qsTr("School life"), "historical": qsTr("Historical"),
+        "tragedy": qsTr("Tragedy"), "magic": qsTr("Magic"), "family": qsTr("Family"), "war": qsTr("War"), "crime": qsTr("Crime"), "documentary": qsTr("Documentary"), "animation": qsTr("Animation") })
+    // A colour's name in the app's words ("retro-lime": "Lime").
+    readonly property var shades: ({
+        "mono": qsTr("Mono"), "violet": qsTr("Violet"), "indigo": qsTr("Indigo"), "sky": qsTr("Sky"), "emerald": qsTr("Emerald"), "amber": qsTr("Amber"), "ember": qsTr("Ember"), "rose": qsTr("Rose"),
+        "lime": qsTr("Lime"), "green": qsTr("Green"), "teal": qsTr("Teal"), "cyan": qsTr("Cyan"), "cobalt": qsTr("Cobalt"), "pink": qsTr("Pink"), "magenta": qsTr("Magenta"), "crimson": qsTr("Crimson"),
+        "red": qsTr("Red"), "orange": qsTr("Orange"), "yellow": qsTr("Yellow"), "brown": qsTr("Brown"), "olive": qsTr("Olive"), "steel": qsTr("Steel"), "mauve": qsTr("Mauve"), "taupe": qsTr("Taupe") })
+    function shade(name) { return shades[String(name || "mono").replace(/^retro-/, "")] || qsTr("Custom") }
+    function word(text) {
+        const own = String(text || ""), key = own.toLowerCase(), said = words[key]
+        return said && said.toLowerCase() !== key ? said : own
+    }
     // What a catalogue says of a title, in one line: its kind, how far it
     // is, how it is rated.
     function factsLine(it) {
         const rate = Number(it.rating) || 0
-        return [it.type || it.format, it.lastChapter ? qsTr("Ch. %1").arg(it.lastChapter) : "",
+        return [word(it.type || it.format), it.lastChapter ? qsTr("Ch. %1").arg(it.lastChapter) : "",
                 rate > 0 ? "★ " + (rate > 10 ? Math.round(rate) + "%" : rate.toFixed(1)) : ""].filter(Boolean).join(" · ")
     }
     // A novel's: who wrote it first.
     function authorLine(it) {
         const rate = Number(it.rating) || 0
-        return [it.author || it.type || it.format, rate > 0 ? "★ " + (rate > 10 ? Math.round(rate) + "%" : rate.toFixed(1)) : ""].filter(Boolean).join(" · ")
+        return [it.author || word(it.type || it.format), rate > 0 ? "★ " + (rate > 10 ? Math.round(rate) + "%" : rate.toFixed(1)) : ""].filter(Boolean).join(" · ")
     }
     // One whose newest chapter just came out: "Ch. 432 · 2 h ago".
     function updatedLine(it) {
-        return [it.lastChapter ? qsTr("Ch. %1").arg(it.lastChapter) : it.type, it.updatedAt > 0 ? App.relativeTime(it.updatedAt) : ""].filter(Boolean).join(" · ")
+        return [it.lastChapter ? qsTr("Ch. %1").arg(it.lastChapter) : word(it.type), it.updatedAt > 0 ? ago(it.updatedAt) : ""].filter(Boolean).join(" · ")
     }
     // How a title begins, without its markup, cut near `most` letters.
     function plainWords(text, most) {
@@ -119,7 +153,7 @@ QtObject {
     function untilText(at, now) {
         const minutes = Math.round((at - now) / 60)
         if (minutes > 0) return minutes < 60 ? qsTr("in %1 min").arg(minutes) : qsTr("in %1 h").arg(Math.round(minutes / 60))
-        return minutes > -5 ? qsTr("now") : App.relativeTime(at)
+        return minutes > -5 ? qsTr("now") : ago(at)
     }
     // Where a cover may be asked for from: a library's or a history's entry
     // carries no referer, its source gives it (sites that refuse covers
@@ -294,6 +328,8 @@ QtObject {
     // The "Add repository" sheet, for a link or (empty) to paste one.
     function addRepository(link) {
         if (!shell) return
+        // An add-on's address, pasted where repositories are.
+        if (!App.tv && /^stremio:\/\/|\/manifest\.json(\?|$)/i.test(String(link || "").trim())) return shell.addAddon(String(link).trim())
         // A shared setup (several repositories and extensions) has its own sheet.
         const setup = link ? Extensions.readSetupLink(link) : null
         if (setup && (setup.repos || setup.packages)) shell.openExtensionSetup(setup, "link")
@@ -307,7 +343,7 @@ QtObject {
         if (takeProfileLink(text)) return true
         const t = String(text).trim()
         if (!/^(scancore|tachiyomi|mihon|aniyomi|lnreader|cloudstreamrepo):\/\//i.test(t) && !/^https?:\/\/\S+\/setup\/?#/i.test(t)
-                && !/^https?:\/\/\S+\/(index\.min\.json|repo\.json|plugins\.min\.json|plugins\.json)$/i.test(t))
+                && !/^https?:\/\/\S+\/(index\.min\.json|index\.pb|repo\.json|plugins\.min\.json|plugins\.json)$/i.test(t))
             return false
         addRepository(t)
         return true

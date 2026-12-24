@@ -3,6 +3,7 @@
 #include "core/Database.h"
 #include "core/Http.h"
 #include "core/Html.h"
+#include <QObject>
 #include <QSet>
 #include "core/Parallel.h"
 
@@ -150,20 +151,23 @@ public:
     bool supports(const QString &media) const override { return media == QLatin1String("comic"); }
 
     // /top and the first page of every searched shelf, side by side; a
-    // shelf whose search fails is left out.
+    // shelf whose search fails is in its place, empty and missed.
     QList<Shelf> shelves(const QString &, bool mature) override {
         using Lists = QHash<QString, QList<Entry>>;
         QList<std::function<Lists()>> jobs{[mature] { return topLists(mature); }};
-        for (const auto &key : comickSearchedKeys())
+        const auto keys = comickSearchedKeys();
+        for (const auto &key : keys)
             jobs.append([key, mature] { return Lists{{key, searched(key, 1, 24, mature).entries}}; });
         const auto results = parallel(jobs);
         Lists top, found;
+        QStringList missed;
         QString error;
         int status = 0;
         for (int i = 0; i < results.size(); ++i) {
             if (!results[i].ok()) {
                 error = results[i].error;
                 status = results[i].status;
+                missed.append(i ? keys[i - 1] : QString());
             } else if (i == 0) {
                 top = *results[i].value;
             } else {
@@ -172,7 +176,7 @@ public:
         }
         if (top.isEmpty() && found.isEmpty())
             throw Error(error, status);
-        return comickShelves(top, found);
+        return comickShelves(top, found, 24, missed);
     }
 
     ListPage list(const QString &media, const QString &key, int page, bool mature, const QString &period) override {
@@ -195,7 +199,7 @@ public:
         url.setQuery(comickQuery(query, filters, mature));
         const auto response = Http::get(url, kComickHeaders);
         if (!response.ok())
-            throw Error(QStringLiteral("Comick's catalogue is unavailable right now (%1).").arg(response.status), response.status);
+            throw Error(QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("Comick")).arg(response.status), response.status);
         return comickEntries(response.json().array(), mature);
     }
 
@@ -226,7 +230,7 @@ private:
         if (!response.ok()) {
             if (const auto stale = Database::cacheGet(cacheKey, true))
                 return decodeLists(*stale);
-            throw Error(QStringLiteral("Comick's catalogue is unavailable right now (%1).").arg(response.status), response.status);
+            throw Error(QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("Comick")).arg(response.status), response.status);
         }
         const auto lists = comickTopLists(response.json().object(), mature);
         Database::cachePut(cacheKey, encodeLists(lists), 1800);
@@ -238,7 +242,7 @@ private:
         url.setQuery(comickListQuery(key, page, limit, mature));
         const auto response = Http::get(url, kComickHeaders);
         if (!response.ok())
-            throw Error(QStringLiteral("Comick's catalogue is unavailable right now (%1).").arg(response.status), response.status);
+            throw Error(QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("Comick")).arg(response.status), response.status);
         const auto array = response.json().array();
         return {comickEntries(array, mature), array.size() >= limit};
     }
@@ -266,10 +270,10 @@ QJsonObject anilist(const QString &query, const QJsonObject &variables) {
                                          QJsonDocument(QJsonObject{{"query", query}, {"variables", variables}}).toJson(QJsonDocument::Compact),
                                          {{"Accept", "application/json"}}, true);
     if (response.status == 429)
-        throw Error(QStringLiteral("AniList is busy. Try again in a minute."), 429);
+        throw Error(QObject::tr("%1 is busy. Try again in a minute.").arg(QStringLiteral("AniList")), 429);
     const auto data = QJsonDocument::fromJson(response.body).object().value("data").toObject();
     if (!response.ok() || data.isEmpty())
-        throw Error(QStringLiteral("AniList's catalogue is unavailable right now (%1).").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("AniList")).arg(response.status), response.status);
     return data;
 }
 
@@ -380,11 +384,12 @@ public:
             if (!r.ok()) {
                 error = r.error;
                 status = r.status;
+                shelves.append({keys[i], {}, false, false, true});
             } else if (!r.value->entries.isEmpty()) {
                 shelves.append({keys[i], r.value->entries, r.value->hasNext});
             }
         }
-        if (shelves.isEmpty() && !error.isEmpty())
+        if (!error.isEmpty() && std::all_of(shelves.cbegin(), shelves.cend(), [](const auto &s) { return s.missed; }))
             throw Error(error, status);
         return shelves;
     }
@@ -419,7 +424,7 @@ private:
         url.setQuery(params);
         const auto response = Http::get(url, {{"Accept", "text/html"}, {"User-Agent", "SCANCORE (+https://scancore.onl/)"}});
         if (!response.ok())
-            throw Error(QStringLiteral("Novel Updates is unavailable (%1).").arg(response.status), response.status);
+            throw Error(QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("Novel Updates")).arg(response.status), response.status);
 
         HtmlDocument doc(response.body);
         const auto root = doc.root();
@@ -491,12 +496,11 @@ public:
         QList<Shelf> out;
         QString error;
         for (int i = 0; i < results.size(); ++i) {
-            if (results[i].ok())
-                out.append({wanted[i].first, results[i].value->mid(0, 24), true});
-            else
+            if (!results[i].ok())
                 error = results[i].error;
+            out.append({wanted[i].first, results[i].ok() ? results[i].value->mid(0, 24) : QList<Entry>(), true, false, !results[i].ok()});
         }
-        if (out.isEmpty())
+        if (std::all_of(out.cbegin(), out.cend(), [](const auto &s) { return s.missed; }))
             throw Error(error);
         return out;
     }
@@ -546,7 +550,7 @@ private:
         url.setQuery(query);
         const auto response = Http::get(url, {{"X-MAL-CLIENT-ID", id.toUtf8()}, {"Accept", "application/json"}});
         if (!response.ok())
-            throw Error(QStringLiteral("MyAnimeList's catalogue is unavailable right now (%1).").arg(response.status), response.status);
+            throw Error(QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("MyAnimeList")).arg(response.status), response.status);
         const auto body = response.json().object();
         if (more)
             *more = body.value("paging").toObject().contains("next");
@@ -712,12 +716,16 @@ QHash<QString, QList<Entry>> comickTopLists(const QJsonObject &top, bool mature)
     return out;
 }
 
-QList<Shelf> comickShelves(const QHash<QString, QList<Entry>> &top, const QHash<QString, QList<Entry>> &searched, int size) {
+QList<Shelf> comickShelves(const QHash<QString, QList<Entry>> &top, const QHash<QString, QList<Entry>> &searched, int size,
+                           const QStringList &missed) {
     QList<Shelf> out;
     for (const auto &shelf : kComickShelves) {
-        const auto entries = (shelf.top ? top : searched).value(QLatin1String(shelf.key));
-        if (!entries.isEmpty())
-            out.append({QLatin1String(shelf.key), entries.mid(0, size), true, shelf.periods});
+        const QString key = QLatin1String(shelf.key);
+        const auto entries = (shelf.top ? top : searched).value(key);
+        // (/top is missed as a whole, by an empty name.)
+        const bool lost = missed.contains(shelf.top ? QString() : key);
+        if (!entries.isEmpty() || lost)
+            out.append({key, entries.mid(0, size), true, shelf.periods, lost});
     }
     return out;
 }

@@ -18,6 +18,7 @@
 #include "sources/local/ComicExport.h"
 #include "core/Profiles.h"
 #ifdef Q_OS_ANDROID
+#include <QObject>
 #include <QtCore/private/qandroidextras_p.h>
 #endif
 #include "sources/local/MihonLayout.h"
@@ -233,10 +234,10 @@ void saveIllustrations(const QString &folder, const QVariantMap &chapter) {
 void writeJson(const QString &path, const QJsonDocument &doc) {
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly))
-        throw Error(QStringLiteral("Could not write to the downloads folder."));
+        throw Error(QObject::tr("Could not write to the downloads folder."));
     const auto bytes = doc.toJson(QJsonDocument::Compact);
     if (file.write(bytes) != bytes.size() || !file.commit())
-        throw Error(QStringLiteral("Could not write to the downloads folder."));
+        throw Error(QObject::tr("Could not write to the downloads folder."));
 }
 
 } // namespace
@@ -699,7 +700,7 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
             throw Error(QStringLiteral("Could not create the downloads folder."));
         const QStorageInfo storage(folder);
         if (storage.isValid() && storage.isReady() && storage.bytesAvailable() >= 0 && storage.bytesAvailable() < 8 * 1024 * 1024)
-            throw Error(QStringLiteral("Storage is almost full. Free some space and retry the download."));
+            throw Error(QObject::tr("Storage is almost full. Free some space and retry the download."));
         if (seriesId.startsWith(QLatin1String("novel:"))) {
             const auto chapter = fetchNovelChapterPaced(unitUrl);
             saveIllustrations(folder, chapter);
@@ -708,10 +709,10 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
         } else if (seriesId.startsWith(QLatin1String("comic:"))) {
             auto source = comics::Registry::forUrl(unitUrl);
             if (!source)
-                throw Error(QStringLiteral("This source is no longer available."));
+                throw Error(QObject::tr("This source is no longer available."));
             const auto panels = source->panels(unitUrl, row.value(QStringLiteral("unit_title")).toString());
             if (panels.isEmpty())
-                throw Error(QStringLiteral("This chapter has no readable pages."));
+                throw Error(QObject::tr("This chapter has no readable pages."));
             const bool upscale = wantsUpscale(seriesId);
             Database::exec(QStringLiteral("UPDATE downloads SET total = ?, done = 0 WHERE id = ?"), {panels.size() * (upscale ? 2 : 1), id});
             QJsonArray index;
@@ -772,7 +773,7 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                     }
                 }
                 if (!response.ok())
-                    throw Error(QStringLiteral("Page %1 could not be downloaded (HTTP %2).").arg(i + 1).arg(response.status));
+                    throw Error(QObject::tr("Page %1 could not be downloaded (HTTP %2).").arg(i + 1).arg(response.status));
                 // A page is kept only once it is a picture: a site's error page
                 // sent with a 200 would otherwise be marked downloaded.
                 if (const auto why = notAPicture(response.body, response.contentType); !why.isEmpty())
@@ -781,7 +782,7 @@ void Downloads::runJob(const QVariantMap &row, const CancelFlag &flag) {
                                       .arg(extensionFor(response.contentType, panels[i].url));
                 QSaveFile file(folder + QLatin1Char('/') + name);
                 if (!file.open(QIODevice::WriteOnly) || file.write(response.body) != response.body.size() || !file.commit())
-                    throw Error(QStringLiteral("Could not write to the downloads folder."));
+                    throw Error(QObject::tr("Could not write to the downloads folder."));
                 writeJson(checkpoint, QJsonDocument(QJsonObject{{"file", name}, {"url", QString::fromLatin1(token)},
                     {"digest", QString::fromLatin1(QCryptographicHash::hash(response.body, QCryptographicHash::Sha256).toHex())}}));
                 index.append(QJsonObject{{"file", name}, {"width", panels[i].width}, {"height", panels[i].height}});

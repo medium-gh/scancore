@@ -146,7 +146,7 @@ Dialog {
                     width: ListView.view.width
                     readonly property bool block: editor.mode === "blocked"
                     title: block ? "@" + modelData.username : modelData.origin === "web" ? qsTr("Website") : qsTr("App")
-                    description: block ? "" : new Date(modelData.lastSeenAt).toLocaleString()
+                    description: block ? "" : new Date(modelData.lastSeenAt).toLocaleString(Router.locale, Locale.ShortFormat)
                     ScButton {
                         compact: true
                         text: session.block ? qsTr("Unblock") : session.modelData.current ? qsTr("This device") : qsTr("Sign out")

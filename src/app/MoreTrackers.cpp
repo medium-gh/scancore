@@ -1,4 +1,5 @@
 #include "TrackerCommon.h"
+#include "TrackerRules.h"
 #include "Library.h"
 #include "sources/catalogue/Tmdb.h"
 #include "sources/servers/Servers.h"
@@ -8,6 +9,7 @@
 #include "core/Http.h"
 #include "core/Task.h"
 
+#include <QObject>
 #include <QCoreApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -137,7 +139,7 @@ QVariantList kitsuSearch(const QString &media, const QString &title) {
     const bool anime = media == QLatin1String("anime");
     const auto response = kitsuCall("GET", QStringLiteral("/%1?filter[text]=%2&page[limit]=10").arg(anime ? "anime" : "manga", encoded(title.left(80))));
     if (!response.ok())
-        throw Error(QStringLiteral("Kitsu answered %1.").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("Kitsu")).arg(response.status), response.status);
     QVariantList out;
     for (const auto &value : json(response).value("data").toArray()) {
         const auto item = value.toObject();
@@ -170,7 +172,7 @@ void kitsuPush(const QVariant &id, const QString &media, int progress, int) {
     const auto found = kitsuCall("GET", QStringLiteral("/library-entries?filter[userId]=%1&filter[%2Id]=%3&include=%2")
                                             .arg(a.value("userId").toString(), kind, id.toString()));
     if (!found.ok())
-        throw Error(QStringLiteral("Kitsu answered %1.").arg(found.status), found.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("Kitsu")).arg(found.status), found.status);
     const auto body = json(found);
     const auto entry = body.value("data").toArray().first().toObject();
     int total = 0;
@@ -201,9 +203,9 @@ QVariantMap kitsuSignIn(const QString &user, const QString &password) {
                                           {"client_id", kKitsuClient},
                                           {"client_secret", kKitsuSecret}});
     if (response.status == 400 || response.status == 401)
-        throw Error(QStringLiteral("Kitsu did not accept that email and password."));
+        throw Error(QObject::tr("Kitsu did not accept that email and password."));
     if (!response.ok())
-        throw Error(QStringLiteral("Kitsu answered %1.").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("Kitsu")).arg(response.status), response.status);
     const auto j = json(response);
     setAccount(QStringLiteral("kitsu"), {{"access", j.value("access_token").toString()},
                                          {"refresh", j.value("refresh_token").toString()},
@@ -235,7 +237,7 @@ Response muCall(const QByteArray &method, const QString &path, const QJsonValue 
 QVariantList muSearch(const QString &media, const QString &title) {
     const auto response = muCall("POST", QStringLiteral("/series/search"), QJsonObject{{"search", title.left(100)}, {"perpage", 15}});
     if (!response.ok())
-        throw Error(QStringLiteral("MangaUpdates answered %1.").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("MangaUpdates")).arg(response.status), response.status);
     QVariantList out;
     for (const auto &value : json(response).value("results").toArray()) {
         const auto hit = value.toObject();
@@ -272,7 +274,7 @@ void muPush(const QVariant &id, const QString &, int progress, int) {
         return;
     }
     if (!current.ok())
-        throw Error(QStringLiteral("MangaUpdates answered %1.").arg(current.status), current.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("MangaUpdates")).arg(current.status), current.status);
     const auto entry = json(current);
     if (entry.value("status").toObject().value("chapter").toInt() >= progress)
         return;
@@ -286,9 +288,9 @@ QVariantMap muSignIn(const QString &user, const QString &password) {
     const auto response = call("PUT", kMangaUpdates + QStringLiteral("/account/login"), {{"Accept", "application/json"}},
                                QJsonObject{{"username", user}, {"password", password}});
     if (response.status == 400 || response.status == 401)
-        throw Error(QStringLiteral("MangaUpdates did not accept that user name and password."));
+        throw Error(QObject::tr("MangaUpdates did not accept that user name and password."));
     if (!response.ok())
-        throw Error(QStringLiteral("MangaUpdates answered %1.").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("MangaUpdates")).arg(response.status), response.status);
     const auto context = json(response).value("context").toObject();
     setAccount(QStringLiteral("mangaupdates"), {{"token", context.value("session_token").toString()}});
     const auto me = json(muCall("GET", QStringLiteral("/account/profile")));
@@ -341,7 +343,7 @@ QVariantList shikimoriSearch(const QString &media, const QString &title) {
     const auto kind = media == QLatin1String("anime") ? QStringLiteral("animes") : media == QLatin1String("novel") ? QStringLiteral("ranobe") : QStringLiteral("mangas");
     const auto response = shikimoriCall("GET", QStringLiteral("/%1?search=%2&limit=10").arg(kind, encoded(title.left(80))));
     if (!response.ok())
-        throw Error(QStringLiteral("Shikimori answered %1.").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("Shikimori")).arg(response.status), response.status);
     QVariantList out;
     for (const auto &value : response.json().array()) {
         const auto m = value.toObject();
@@ -367,7 +369,7 @@ void shikimoriPush(const QVariant &id, const QString &media, int progress, int) 
     const auto found = shikimoriCall("GET", QStringLiteral("/v2/user_rates?user_id=%1&target_id=%2&target_type=%3")
                                                 .arg(a.value("userId").toString(), id.toString(), anime ? "Anime" : "Manga"));
     if (!found.ok())
-        throw Error(QStringLiteral("Shikimori answered %1.").arg(found.status), found.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("Shikimori")).arg(found.status), found.status);
     const auto entry = found.json().array().first().toObject();
     if (!entry.isEmpty() && entry.value(field).toInt() >= progress)
         return;
@@ -404,7 +406,7 @@ QVariantList bangumiSearch(const QString &media, const QString &title) {
                                                   {"sort", "match"},
                                                   {"filter", QJsonObject{{"type", QJsonArray{anime ? 2 : 1}}}}});
     if (!response.ok())
-        throw Error(QStringLiteral("Bangumi answered %1.").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("Bangumi")).arg(response.status), response.status);
     QVariantList out;
     for (const auto &value : json(response).value("data").toArray()) {
         const auto s = value.toObject();
@@ -431,7 +433,7 @@ void bangumiPush(const QVariant &id, const QString &media, int progress, int) {
     const auto path = QStringLiteral("/v0/users/-/collections/") + id.toString();
     const auto current = bangumiCall("GET", QStringLiteral("/v0/users/%1/collections/%2").arg(encoded(a.value("user").toString()), id.toString()));
     if (!current.ok() && current.status != 404)
-        throw Error(QStringLiteral("Bangumi answered %1.").arg(current.status), current.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("Bangumi")).arg(current.status), current.status);
     const auto entry = current.ok() ? json(current) : QJsonObject();
     const int total = entry.value("subject").toObject().value("eps").toInt();
     // Collection types: 2 done, 3 doing.
@@ -526,7 +528,7 @@ QVariantList mangabakaSearch(const QString &media, const QString &title) {
     const auto filter = media == QLatin1String("novel") ? QStringLiteral("&type=novel") : QStringLiteral("&type_not=novel");
     const auto response = mangabakaCall("GET", QStringLiteral("/v1/series/search?limit=15&q=") + encoded(title.left(80)) + filter);
     if (!response.ok())
-        throw Error(QStringLiteral("MangaBaka answered %1.").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("MangaBaka")).arg(response.status), response.status);
     QVariantList out;
     for (const auto &value : json(response).value("data").toArray())
         if (value.toObject().value("state").toString() == QLatin1String("active"))
@@ -554,40 +556,42 @@ QVariant mangabakaLookup(const QJsonObject &extra, const QString &) {
     return {};
 }
 
-void mangabakaPush(const QVariant &id, const QString &, int progress, int) {
+void mangabakaPush(const QVariant &linked, const QString &, int progress, int) {
     if (account(QStringLiteral("mangabaka")).isEmpty())
         return;
-    const auto path = QStringLiteral("/v1/my/library/") + id.toString();
+    // Two entries MangaBaka found to be one: the library has the one left.
+    auto id = linked.toString();
+    const auto read = [](const QString &which) {
+        const auto info = mangabakaCall("GET", QStringLiteral("/v1/series/") + which);
+        return info.ok() ? json(info).value("data").toObject() : QJsonObject();
+    };
+    auto series = read(id);
+    if (const int into = series.value("merged_with").toInt(); into > 0) {
+        id = QString::number(into);
+        series = read(id);
+    }
+    const auto path = QStringLiteral("/v1/my/library/") + id;
     const auto current = mangabakaCall("GET", path);
     if (!current.ok() && current.status != 404)
-        throw Error(QStringLiteral("MangaBaka answered %1.").arg(current.status), current.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("MangaBaka")).arg(current.status), current.status);
     const auto entry = current.ok() ? json(current).value("data").toObject() : QJsonObject();
-    if (!entry.isEmpty() && entry.value("progress_chapter").toDouble() >= progress)
+    const auto body = mangabakaChange(entry, series, progress);
+    if (body.isEmpty())
         return;
-    int total = 0;
-    if (const auto info = mangabakaCall("GET", QStringLiteral("/v1/series/") + id.toString()); info.ok())
-        total = int(json(info).value("data").toObject().value("total_chapters").toVariant().toDouble());
-    QJsonObject body{{"progress_chapter", progress}};
-    // Left as it is when the reader set it (on hold, dropped, rereading).
-    const auto state = entry.value("state").toString();
-    if (total > 0 && progress >= total)
-        body.insert("state", "completed");
-    else if (entry.isEmpty() || state == QLatin1String("plan_to_read") || state == QLatin1String("considering") || state == QLatin1String("completed"))
-        body.insert("state", "reading");
     const auto response = mangabakaCall(entry.isEmpty() ? "POST" : "PATCH", path, body);
     if (!response.ok())
-        throw Error(QStringLiteral("MangaBaka answered %1.").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("MangaBaka")).arg(response.status), response.status);
 }
 
 QVariantMap mangabakaSignIn(const QString &pasted) {
     const auto token = pasted.trimmed();
     if (token.isEmpty())
-        throw Error(QStringLiteral("Paste the token MangaBaka showed."));
+        throw Error(QObject::tr("Paste the token %1 showed.").arg(QStringLiteral("MangaBaka")));
     setAccount(QStringLiteral("mangabaka"), {{"token", token}});
     const auto response = mangabakaCall("GET", QStringLiteral("/v1/my/profile"));
     if (!response.ok()) {
         setAccount(QStringLiteral("mangabaka"), {});
-        throw Error(QStringLiteral("MangaBaka did not accept that token."));
+        throw Error(QObject::tr("%1 did not accept that token.").arg(QStringLiteral("MangaBaka")));
     }
     const auto me = json(response).value("data").toObject();
     const auto name = me.value("preferred_username").toString(me.value("nickname").toString(QStringLiteral("MangaBaka")));
@@ -618,7 +622,7 @@ QVariantList simklSearch(const QString &media, const QString &title) {
     const auto response = simklCall("GET", QStringLiteral("/search/%1?q=%2&extended=full&limit=10&client_id=%3")
                                                .arg(simklType(media), encoded(title.left(80)), kSimklId));
     if (!response.ok())
-        throw Error(QStringLiteral("Simkl answered %1.").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("Simkl")).arg(response.status), response.status);
     QVariantList out;
     for (const auto &value : response.json().array()) {
         const auto m = value.toObject();
@@ -725,7 +729,7 @@ QVariantList novelListSearch(const QString &, const QString &title) {
                                                     {"label_ids", QJsonArray()},
                                                     {"excluded_label_ids", QJsonArray()}});
     if (!response.ok())
-        throw Error(QStringLiteral("NovelList answered %1.").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("NovelList")).arg(response.status), response.status);
     QVariantList out;
     for (const auto &value : response.json().array()) {
         const auto n = value.toObject();
@@ -752,21 +756,17 @@ void novelListPush(const QVariant &id, const QString &, int progress, int) {
     const auto path = QStringLiteral("/users/current/reading-list/") + encoded(id.toString());
     const auto current = novelListCall("GET", path);
     if (!current.ok() && current.status != 404)
-        throw Error(QStringLiteral("NovelList answered %1.").arg(current.status), current.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("NovelList")).arg(current.status), current.status);
     const auto entry = current.ok() ? json(current) : QJsonObject();
     if (entry.value("chapter_count").toInt() >= progress)
         return;
-    int total = 0;
-    if (const auto novel = novelListCall("GET", QStringLiteral("/novels/") + encoded(id.toString())); novel.ok())
-        total = json(novel).value("chapter_count").toInt();
-    auto status = entry.value("status").toString();
-    if (status != QLatin1String("COMPLETED"))
-        status = total > 0 && progress >= total ? QStringLiteral("COMPLETED") : QStringLiteral("IN_PROGRESS");
+    const auto novel = novelListCall("GET", QStringLiteral("/novels/") + encoded(id.toString()));
+    const auto status = novelListStatus(entry.value("status").toString(), novel.ok() ? json(novel) : QJsonObject(), progress);
     // The chapter count goes on every write: a body without it sets the
     // progress back to 0. The rating and note are left out, so they stay.
     const auto written = novelListCall("PUT", path, QJsonObject{{"chapter_count", progress}, {"status", status}});
     if (!written.ok())
-        throw Error(QStringLiteral("NovelList answered %1.").arg(written.status), written.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("NovelList")).arg(written.status), written.status);
 }
 
 // The JWT in the site's sign-in cookie: "novellist" (split into
@@ -852,7 +852,7 @@ std::optional<Service> service(const QString &key) {
 
 QVariantMap passwordSignIn(const QString &key, const QString &user, const QString &password) {
     if (user.trimmed().isEmpty() || password.isEmpty())
-        throw Error(QStringLiteral("Enter your user name and password."));
+        throw Error(QObject::tr("Enter your user name and password."));
     if (key == QLatin1String("kitsu"))
         return kitsuSignIn(user.trimmed(), password);
     if (key == QLatin1String("mangaupdates"))
@@ -874,7 +874,7 @@ QVariantMap tokenSignIn(const QString &key, const QString &pasted) {
         const auto response = novelListCall("GET", QStringLiteral("/users/current"));
         if (!response.ok()) {
             setAccount(key, {});
-            throw Error(QStringLiteral("NovelList did not accept that sign-in."));
+            throw Error(QObject::tr("NovelList did not accept that sign-in."));
         }
         const auto name = json(response).value("username").toString();
         setAccount(key, {{"token", token}, {"name", name.isEmpty() ? QStringLiteral("NovelList") : name}});
@@ -886,12 +886,12 @@ QVariantMap tokenSignIn(const QString &key, const QString &pasted) {
     if (key != QLatin1String("bangumi"))
         throw Error(QStringLiteral("Unknown service."));
     if (token.isEmpty())
-        throw Error(QStringLiteral("Paste the token Bangumi showed."));
+        throw Error(QObject::tr("Paste the token %1 showed.").arg(QStringLiteral("Bangumi")));
     setAccount(key, {{"token", token}});
     const auto response = bangumiCall("GET", QStringLiteral("/v0/me"));
     if (!response.ok()) {
         setAccount(key, {});
-        throw Error(QStringLiteral("Bangumi did not accept that token."));
+        throw Error(QObject::tr("%1 did not accept that token.").arg(QStringLiteral("Bangumi")));
     }
     const auto me = json(response);
     const auto name = me.value("nickname").toString(me.value("username").toString());
@@ -925,10 +925,10 @@ QVariantMap mangabakaCode(const QString &code, const QString &redirect, const QS
                                           {"code_verifier", verifier}},
                                          {{"Accept", "application/json"}, {"User-Agent", userAgent()}});
     if (!response.ok())
-        throw Error(QStringLiteral("MangaBaka did not accept the sign-in (%1).").arg(response.status));
+        throw Error(QObject::tr("%1 did not accept the sign-in (%2).").arg(QStringLiteral("MangaBaka")).arg(response.status));
     const auto token = json(response);
     if (!token.value("scope").toString().isEmpty() && !token.value("scope").toString().contains(QLatin1String("library.write")))
-        throw Error(QStringLiteral("SCANCORE needs permission to update your MangaBaka library. Connect again and allow it."));
+        throw Error(QObject::tr("SCANCORE needs permission to update your %1 library. Connect again and allow it.").arg(QStringLiteral("MangaBaka")));
     setAccount(QStringLiteral("mangabaka"), {});
     saveMangaBaka(token);
     const auto me = json(mangabakaCall("GET", QStringLiteral("/v1/my/profile"))).value("data").toObject();
@@ -958,7 +958,7 @@ QVariantMap shikimoriCode(const QString &code, const QString &redirect) {
                                           {"redirect_uri", redirect}},
                                          {{"User-Agent", userAgent()}});
     if (!response.ok())
-        throw Error(QStringLiteral("Shikimori did not accept the sign-in (%1).").arg(response.status));
+        throw Error(QObject::tr("%1 did not accept the sign-in (%2).").arg(QStringLiteral("Shikimori")).arg(response.status));
     setAccount(QStringLiteral("shikimori"), {});
     saveShikimori(json(response));
     const auto me = json(shikimoriCall("GET", QStringLiteral("/users/whoami")));
@@ -974,7 +974,7 @@ QVariantMap simklPin() {
     const auto response = simklCall("GET", QStringLiteral("/oauth/pin?client_id=%1").arg(kSimklId));
     const auto j = json(response);
     if (!response.ok() || j.value("user_code").toString().isEmpty())
-        throw Error(QStringLiteral("Simkl answered %1.").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("Simkl")).arg(response.status), response.status);
     return {{"code", j.value("user_code").toString()},
             {"url", j.value("verification_url").toString(QStringLiteral("https://simkl.com/pin"))},
             {"seconds", j.value("expires_in").toInt(900)},
@@ -999,7 +999,7 @@ QVariantMap simklWait(const QString &userCode, int seconds, int interval) {
         setAccount(QStringLiteral("simkl"), {{"token", token}, {"name", me.value("name").toString()}, {"avatar", me.value("avatar").toString()}});
         return {{"name", me.value("name").toString()}};
     }
-    throw Error(QStringLiteral("The Simkl code ran out. Connect again."));
+    throw Error(QObject::tr("The Simkl code ran out. Connect again."));
 }
 
 void update(const Service &s, const QString &seriesId, const QString &media, const QString &title, int progress) {
@@ -1093,12 +1093,12 @@ void simklScrobble(const QString &seriesId, const QString &action, double percen
 
 QVariantList mangabakaLibrary() {
     if (account(QStringLiteral("mangabaka")).isEmpty())
-        throw Error(QStringLiteral("Connect MangaBaka first."));
+        throw Error(QObject::tr("Connect MangaBaka first."));
     QVariantList out;
     for (int page = 1; page <= 200 && !CancelScope::cancelled(); ++page) {
         const auto response = mangabakaCall("GET", QStringLiteral("/v2/my/library?limit=100&page=%1").arg(page));
         if (!response.ok())
-            throw Error(QStringLiteral("MangaBaka answered %1.").arg(response.status), response.status);
+            throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("MangaBaka")).arg(response.status), response.status);
         const auto body = json(response);
         for (const auto &value : body.value("data").toArray()) {
             const auto entry = value.toObject().value("entry").toObject();

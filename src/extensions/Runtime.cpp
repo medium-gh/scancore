@@ -1,5 +1,6 @@
 #include "Runtime.h"
 
+#include <QObject>
 #include <QCoreApplication>
 
 #include "core/Http.h"
@@ -122,27 +123,27 @@ QString Runtime::assetUrl() {
 
 void Runtime::install(const std::function<void(const QString &)> &status, const std::function<void()> &beforeSwap) {
     if (platform().isEmpty())
-        throw Error(QStringLiteral("There is no Extensions runtime for this computer."));
+        throw Error(QObject::tr("There is no Extensions runtime for this computer."));
     const auto target = dir();
     if (target.isEmpty())
         throw Error(QStringLiteral("The Extensions runtime has nowhere to go."));
 
-    say(status, QStringLiteral("Checking the download…"));
+    say(status, QObject::tr("Checking the download…"));
     const auto checksum = Http::get(QUrl(assetUrl() + QStringLiteral(".sha256")), {}, 30000);
     if (!checksum.ok())
         throw Error(QStringLiteral("The Extensions runtime is not available to download yet (HTTP %1).").arg(checksum.status), checksum.status);
     const auto expected = checksum.body.trimmed().split(' ').value(0).toLower();
 
-    say(status, QStringLiteral("Downloading the Extensions runtime…"));
+    say(status, QObject::tr("Downloading the Extensions runtime…"));
     Request request;
     request.url = QUrl(assetUrl());
     request.timeoutMs = 600000;
     request.maxBytes = 400LL * 1024 * 1024;
     const auto archive = Http::send(request);
     if (!archive.ok())
-        throw Error(QStringLiteral("The Extensions runtime could not be downloaded (HTTP %1).").arg(archive.status), archive.status);
+        throw Error(QObject::tr("The Extensions runtime could not be downloaded (HTTP %1).").arg(archive.status), archive.status);
     if (QCryptographicHash::hash(archive.body, QCryptographicHash::Sha256).toHex() != expected)
-        throw Error(QStringLiteral("The download was damaged. Try again."));
+        throw Error(QObject::tr("The download was damaged. Try again."));
 
     say(status, QStringLiteral("Unpacking…"));
     const auto staging = target + QStringLiteral(".new");
@@ -154,7 +155,7 @@ void Runtime::install(const std::function<void(const QString &)> &status, const 
         buffer.open(QIODevice::ReadOnly);
         QZipReader zip(&buffer);
         if (!zip.isReadable())
-            throw Error(QStringLiteral("The download was damaged. Try again."));
+            throw Error(QObject::tr("The download was damaged. Try again."));
         // The zip holds one folder, scancore-extensions-runtime/.
         for (const auto &entry : zip.fileInfoList()) {
             if (CancelScope::cancelled())
@@ -191,7 +192,7 @@ void Runtime::install(const std::function<void(const QString &)> &status, const 
         throw Error(QStringLiteral("The old Extensions runtime is in use. Close SCANCORE's other windows and try again."));
     if (!QDir().rename(staging, target)) {
         QDir().rename(old, target);
-        throw Error(QStringLiteral("The Extensions runtime could not be installed."));
+        throw Error(QObject::tr("The Extensions runtime could not be installed."));
     }
     QDir(old).removeRecursively();
     say(status, QStringLiteral("Installed"));
@@ -229,7 +230,7 @@ void Runtime::installPluginRuntime(const QString &name, const QString &label) {
     if (!jar.ok())
         throw Error(QStringLiteral("%1 support could not be downloaded (HTTP %2).").arg(label).arg(jar.status), jar.status);
     if (QCryptographicHash::hash(jar.body, QCryptographicHash::Sha256).toHex() != checksum.body.trimmed().split(' ').value(0).toLower())
-        throw Error(QStringLiteral("The download was damaged. Try again."));
+        throw Error(QObject::tr("The download was damaged. Try again."));
     QDir().mkpath(QFileInfo(path).absolutePath());
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly) || file.write(jar.body) != jar.body.size() || !file.commit())

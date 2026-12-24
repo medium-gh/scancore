@@ -4,6 +4,7 @@
 #include "Platform.h"
 #include "core/ImageCache.h"
 
+#include <QObject>
 #include <QBuffer>
 #include <QColor>
 #include <QColorSpace>
@@ -191,7 +192,7 @@ QImage decode(const QByteArray &data, const QSize &requested, int maxWidth = 0, 
     }
     QImage image = reader.read();
     if (image.isNull())
-        throw Error(QStringLiteral("This image format could not be read."));
+        throw Error(QObject::tr("This image format could not be read."));
     return image;
 }
 

@@ -398,6 +398,15 @@ private slots:
         QCOMPARE(shelves[1].entries.size(), 1);
         QVERIFY(shelves[0].more && shelves[0].periods);
         QVERIFY(shelves[1].more && !shelves[1].periods);
+        // One that did not answer keeps its place, for its last copy.
+        const auto some = catalogue::comickShelves({}, searched, 24, {QString(), QStringLiteral("popular")});
+        keys.clear();
+        QStringList missed;
+        for (const auto &s : some)
+            (s.missed ? missed : keys).append(s.key);
+        QCOMPARE(keys, (QStringList{"ongoing", "manga"}));
+        QCOMPARE(missed, (QStringList{"trending", "newfollow", "popular", "newest", "season", "completed"}));
+        QCOMPARE(some[0].key, QStringLiteral("trending"));
 
         // Searched shelves page on and on; /top's are not searches.
         QCOMPARE(catalogue::comickSearchedKeys().first(), QStringLiteral("ongoing"));

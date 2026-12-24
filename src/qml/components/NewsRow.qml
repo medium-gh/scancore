@@ -10,7 +10,7 @@ TitleButton {
     // The mark as a button of its own (a phone's), else it is only a sign
     // until the pointer is on it.
     property bool roomy: Theme.touch
-    readonly property string when: Number(item.at) > 0 ? App.relativeTime(item.at) : ""
+    readonly property string when: Number(item.at) > 0 ? Router.ago(item.at) : ""
     readonly property alias coverItem: cover
     readonly property alias words: words
     implicitHeight: Math.round(72 * Math.max(1, Theme.textScale))

@@ -824,8 +824,18 @@ Rectangle {
     }
 
     onModeChanged: {
+        const at = currentPanel
         resetStripZoom()
         stripFill()
+        // The page being read stays in view. (Not as a chapter opens: that
+        // goes to where it was left.)
+        if (!afterJudging && panels.length > 0) Qt.callLater(() => keepPage(at))
+    }
+    function keepPage(at) {
+        restoring = true
+        jumpTo(at)
+        currentPanel = at
+        restored.restart()
     }
     Connections {
         target: reader.task
@@ -1368,7 +1378,7 @@ Rectangle {
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("Finished: ") + ((reader.chapters[panelItem.chapter - 1] || {}).title || "")
+                    text: qsTr("Finished: ") + Router.unitText((reader.chapters[panelItem.chapter - 1] || {}).title)
                     elide: Text.ElideRight
                     color: "#9a9aa2"
                     font.family: Theme.fontSans
@@ -1377,7 +1387,7 @@ Rectangle {
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: qsTr("Next: ") + ((reader.chapters[panelItem.chapter] || {}).title || "")
+                    text: qsTr("Next: ") + Router.unitText((reader.chapters[panelItem.chapter] || {}).title)
                     elide: Text.ElideRight
                     color: "#e4e4e7"
                     font.family: Theme.fontDisplay
@@ -1545,7 +1555,8 @@ Rectangle {
 
         // Two pages side by side in a wide window, when chosen: the cover
         // alone, then pairs, and a landscape page (already a spread) alone.
-        readonly property bool twoUp: reader.opt("readerSpread", "single") === "double" && width > height * 1.15 && !reader.guided
+        // (An unfolded phone is nearly square, some a little higher than wide.)
+        readonly property bool twoUp: reader.opt("readerSpread", "single") === "double" && width > height * (App.mobile && Theme.pairs ? 0.8 : 1.15) && !reader.guided
         // Pages found to be landscape once loaded (many sources give no
         // sizes up front); the pages ahead load early, so this is usually
         // known before they are shown.
@@ -2185,7 +2196,7 @@ Rectangle {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: reader.task !== null && reader.task.loading
-            text: reader.unit.title || ""
+            text: Router.unitText(reader.unit.title)
             color: "#9a9aa2"
             font.family: Theme.fontSans
             font.pixelSize: Theme.textMd
@@ -2353,7 +2364,7 @@ Rectangle {
             elide: Text.ElideRight
         }
         Text {
-            text: (reader.unit.title || "")
+            text: Router.unitText(reader.unit.title)
                   + (reader.panels.length ? "  ·  " + (reader.currentPanel + 1) + " / " + reader.panels.length : "")
                   + (reader.task && reader.task.ok && reader.task.result.offline ? qsTr("  ·  Downloaded") : "")
                   + (App.settings.incognito === true ? qsTr("  ·  Incognito") : "")
@@ -2889,7 +2900,7 @@ Rectangle {
                 Segmented {
                     width: parent.width
                     fill: true
-                    visible: reader.mode === "paged" && !App.mobile
+                    visible: reader.mode === "paged" && Theme.pairs
                     options: [{ value: "single", label: qsTr("One page") }, { value: "double", label: qsTr("Two pages") }]
                     value: reader.opt("readerSpread", "single")
                     onPicked: (v) => reader.setOpt("readerSpread", v)

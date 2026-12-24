@@ -33,7 +33,7 @@ Item {
                                          qsTr("J", "July"), qsTr("A", "August"), qsTr("S", "September"), qsTr("O", "October"), qsTr("N", "November"), qsTr("D", "December")]
     readonly property var dayLetters: [qsTr("M", "Monday"), qsTr("T", "Tuesday"), qsTr("W", "Wednesday"), qsTr("T", "Thursday"), qsTr("F", "Friday"), qsTr("S", "Saturday"), qsTr("S", "Sunday")]
 
-    function number(n) { return Number(n || 0).toLocaleString(Qt.locale(), "f", 0) }
+    function number(n) { return Number(n || 0).toLocaleString(Router.locale, "f", 0) }
     function hours(seconds) { return Math.floor((seconds || 0) / 3600) }
     function timeText(seconds) {
         const h = hours(seconds)
@@ -610,7 +610,7 @@ Item {
                 Kicker { text: qsTr("reading and watching") }
                 Kicker {
                     visible: timeRoot.days >= 1
-                    text: qsTr("That's %1 days without a break.").arg(timeRoot.days.toLocaleString(Qt.locale(), "f", 1))
+                    text: qsTr("That's %1 days without a break.").arg(timeRoot.days.toLocaleString(Router.locale, "f", 1))
                     color: page.hi
                     font.weight: Font.DemiBold
                 }

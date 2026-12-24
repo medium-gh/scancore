@@ -62,7 +62,26 @@ Item {
     }
     property var feedsTask: catalogKept && catalogueKey ? Novels.catalogFeeds(mature, retryFeeds > 0) : null
     onCatalogueKeyChanged: if (useCatalog && query) Qt.callLater(() => page.run(query))
-    readonly property var feeds: feedsTask && feedsTask.ok ? feedsTask.result : ({ shelves: [] })
+    // Kept while the same catalogue is asked again (pulling the page down).
+    property var feeds: ({ shelves: [] })
+    property string feedsOf: ""
+    function takeFeeds() {
+        const of = catalogueKey + mature
+        if (feedsTask && feedsTask.ok) { feeds = Router.keepTask(feeds, feedsTask); feedsOf = of }
+        else if (!feedsTask || feedsOf !== of) feeds = { shelves: [] }
+    }
+    onFeedsTaskChanged: Qt.callLater(takeFeeds)
+    // Rows that did not answer are asked for again, three times at most.
+    property int asked: 0
+    Timer {
+        interval: 12000
+        running: page.visible && page.asked < 3 && !!page.feedsTask && page.feedsTask.ok && page.feedsTask.result.partial === true
+        onTriggered: { page.asked++; page.retryFeeds++ }
+    }
+    Connections {
+        target: page.feedsTask
+        function onFinished() { page.takeFeeds() }
+    }
     readonly property string catalogLabel: catalogueKey === "novelupdates" ? "Novel Updates" : catalogueKey === "mal" ? "MyAnimeList" : "AniList"
     property bool catalogFailed: false
     readonly property bool catalogResults: !!searchTask && searchTask.ok && !bookLink && !catalogFailed && useCatalog && query.length > 0
@@ -501,17 +520,28 @@ Item {
                     key: "latest"
                     label: qsTr("Source listings")
                     SourceShelves {
+                        id: listings
                         media: "novel"
                         scope: page.source
                         active: page.sourceMode && !page.searching
                     }
                 }
-                EditPill { visible: Theme.compact && !page.editing; onClicked: page.editing = true }
             }
         }
     }
 
     BackToTop { flick: flick }
+    PullLine {
+        flick: flick
+        on: !page.editing && flick.visible
+        busy: page.found ? !!page.searchTask?.loading : page.useCatalog ? !!page.feedsTask?.loading : listings.loading
+        onPulled: {
+            if (page.found) { page.run(page.query, page.pinnedRun); return }
+            refresh.restart()
+            if (page.useCatalog) page.retryFeeds++
+            else listings.again()
+        }
+    }
     EditPageBar {
         editing: page.editing
         arrangers: [idleLayout]

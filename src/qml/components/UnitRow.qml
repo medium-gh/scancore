@@ -67,7 +67,7 @@ AbstractButton {
     height: implicitHeight
     hoverEnabled: true
     focusPolicy: Qt.TabFocus
-    Accessible.name: (unit.title || said.name) + (done ? ", " + qsTr("Read") : "")
+    Accessible.name: (Router.unitText(unit.title) || said.name) + (done ? ", " + qsTr("Read") : "")
     onPressAndHold: selecting ? rangeRequested() : menuRequested(width / 2, height / 2)
 
     TapHandler {
@@ -188,7 +188,7 @@ AbstractButton {
                     if (row.place) parts.push(row.place)
                     // Taken down by the source; kept as it is downloaded or bookmarked here.
                     if (row.unit.removed) parts.push(qsTr("Removed from source"))
-                    if (row.unit.released) parts.push(App.relativeTime(row.unit.released))
+                    if (row.unit.released) parts.push(Router.ago(row.unit.released))
                     if (row.said.volume) parts.push(qsTr("Vol. %1").arg(row.said.volume))
                     if (row.unit.supplemental && row.unit.sourceLabel) parts.push(row.unit.sourceLabel)
                     if (row.unit.scanlator) parts.push(row.unit.scanlator)

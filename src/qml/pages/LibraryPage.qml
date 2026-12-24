@@ -323,13 +323,16 @@ Item {
     // What is behind ⋯.
     function more() {
         const waiting = Library.unreadUpdates
+        // Of what is shown, one not read or watched to its end.
+        const unfinished = songs ? [] : entries.filter(e => e.category !== "completed" && e.category !== "dropped")
         const items = [
             songs || selecting ? undefined : { text: qsTr("Select"), icon: "list-checks", run: () => toggleSelecting() },
             { text: qsTr("Updates"), icon: waiting > 0 ? "bell-dot" : "bell", detail: waiting > 0 ? String(waiting) : "", run: () => Router.openUpdates() },
             // Seen without reading them: the badges go, nothing is marked read.
             waiting > 0 ? { text: qsTr("Clear updates"), icon: "check-check", run: () => Library.markAllSeen() } : undefined,
             { text: checking ? qsTr("Checking…") : qsTr("Check for updates"), icon: "refresh-cw", enabled: !checking, run: () => checkTask = Library.checkUpdates() },
-            { text: qsTr("Upcoming", "release radar"), icon: "calendar", run: () => Router.openUpcoming() }]
+            { text: qsTr("Upcoming", "release radar"), icon: "calendar", run: () => Router.openUpcoming() },
+            unfinished.length > 1 ? { text: qsTr("Surprise me"), icon: "shuffle", run: () => Router.openSeries(unfinished[Math.floor(Math.random() * unfinished.length)], null) } : undefined]
         if (!songs) {
             items.push(null, { text: qsTr("Notes"), icon: "file-text", run: () => Router.shell.push("pages/ReadingIndex.qml", {}) },
                 { text: qsTr("Library health"), icon: "activity", detail: caring ? String(Upkeep.attention) : "",
@@ -365,6 +368,14 @@ Item {
                          result.newUnits > 0 ? "success" : "info")
         }
         function onFailed(error) { Router.toast(error, "error") }
+    }
+
+    // Picked in the welcome and still without a source to read them from.
+    property var expected: Importer.unmatched
+    readonly property var waiting: {
+        if (media === "anime" || songs) return []
+        const have = new Set(all.map(e => String(e.title).toLowerCase()))
+        return Array.from(expected).filter(t => t.picked && t.media === media && !have.has(String(t.title).toLowerCase()))
     }
 
     ActionMenu { id: menu }
@@ -800,8 +811,18 @@ Item {
                 onOpened: (it, cover) => page.selecting ? page.toggle(it) : Router.openSeries(it, cover)
             }
 
+            Shelf {
+                id: waitingShelf
+                visible: items.length > 0
+                width: parent.width
+                topPadding: page.entries.length > 0 ? Theme.sectionGap : 0
+                title: qsTr("Waiting for a source")
+                items: page.category === "all" && !page.selecting && !page.filter && page.filterCount === 0 ? page.waiting : []
+                onOpened: (it, cover) => Router.readFrom(it)
+            }
+
             StateView {
-                visible: !page.songs
+                visible: !page.songs && !waitingShelf.visible
                 width: parent.width
                 within: flick
                 end: 60
@@ -822,5 +843,12 @@ Item {
     }
 
     SideSlide { id: slide; anchors.fill: flick; body: shown; flick: flick }
+    PullLine {
+        flick: flick
+        on: !page.selecting && !page.songs
+        any: true
+        busy: page.checking
+        onPulled: if (!page.checking) page.checkTask = Library.checkUpdates()
+    }
     BackToTop { flick: flick }
 }

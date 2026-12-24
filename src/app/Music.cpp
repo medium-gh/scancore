@@ -11,6 +11,7 @@
 #include "sources/local/AudioTags.h"
 #include "sources/local/Local.h"
 
+#include <QObject>
 #include <QCollator>
 #include <QCryptographicHash>
 #include <QDate>
@@ -119,7 +120,7 @@ std::optional<ext::SourceEntry> musicSource(const QString &key) {
 ext::SourceEntry requireSource(const QString &key) {
     if (const auto source = musicSource(key))
         return *source;
-    throw Error(QStringLiteral("That music extension is not installed or is turned off."), 404);
+    throw Error(QObject::tr("That music extension is not installed or is turned off."), 404);
 }
 
 // One of the music plugin contract's calls (docs/music-plugins.md):
@@ -642,7 +643,7 @@ Task *Music::streamOf(const QVariantMap &song, bool again) {
         const auto o = result.isString() ? QJsonObject{{"url", result.toString()}} : result.toObject();
         const QUrl url(o.value("url").toString());
         if (!url.isValid() || (url.scheme() != QLatin1String("https") && url.scheme() != QLatin1String("http")))
-            throw Error(QStringLiteral("The extension gave no address to play this song from."));
+            throw Error(QObject::tr("The extension gave no address to play this song from."));
         return QVariantMap{{"url", url.toString()}, {"headers", o.value("headers").toObject().toVariantMap()}};
     });
 }

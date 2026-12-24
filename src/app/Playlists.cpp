@@ -3,6 +3,7 @@
 #include "core/Database.h"
 #include "core/Http.h"
 
+#include <QObject>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -339,7 +340,7 @@ QVariantList Playlists::fromCsv(const QString &text) {
             own = i;
     }
     if (title < 0)
-        throw Error(QStringLiteral("This file has no column of song titles."));
+        throw Error(QObject::tr("This file has no column of song titles."));
     QVariantList out;
     for (int r = 1; r < rows.size(); ++r) {
         const auto &row = rows.at(r);
@@ -413,7 +414,7 @@ Task *Playlists::openFile(const QUrl &file) {
         const auto path = file.isLocalFile() ? file.toLocalFile() : file.toString();
         QFile in(path);
         if (!in.open(QIODevice::ReadOnly) || in.size() > 20 * 1024 * 1024)
-            throw Error(QStringLiteral("That file could not be read."));
+            throw Error(QObject::tr("That file could not be read."));
         auto text = QString::fromUtf8(in.readAll());
         if (text.startsWith(QChar(0xFEFF)))
             text.remove(0, 1);
@@ -422,7 +423,7 @@ Task *Playlists::openFile(const QUrl &file) {
                           path.endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive);
         const auto songs = list ? fromM3u(text, file.isLocalFile() ? QFileInfo(path).absolutePath() : QString()) : fromCsv(text);
         if (songs.isEmpty())
-            throw Error(QStringLiteral("No songs in that file."));
+            throw Error(QObject::tr("No songs in that file."));
         auto name = QFileInfo(QUrl::fromPercentEncoding(file.fileName().toUtf8())).completeBaseName().replace(QLatin1Char('_'), QLatin1Char(' ')).simplified();
         name = name.section(QLatin1Char(':'), -1).section(QLatin1Char('/'), -1);
         if (name.isEmpty())

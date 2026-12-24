@@ -317,7 +317,8 @@ Rectangle {
     readonly property string placeDetail: {
         if (!nativeStream || choosing) return ""
         const tall = VideoPrefs.heightOf(stream && stream.video ? stream.video.title : "") || VideoPrefs.heightOf(currentVideo.title || currentVideo.quality || "")
-        return tall ? tall + "p" : stream && !offline ? serverName(stream) : ""
+        const server = stream && !offline ? serverName(stream) : ""
+        return tall ? tall + "p" : server !== placeName ? server : ""
     }
     readonly property bool canChoosePlace: !offline && !casting && (sourceChips.length > 0 || streams.length > 1)
     // A server and its video, apart: "Server A", "1080p".
@@ -783,7 +784,7 @@ Rectangle {
     // is asked again if its address has expired by then).
     readonly property var downloads: { App.dependOn(Downloads.revision); return series.id ? Downloads.states(series.id) : ({}) }
     readonly property var downloadJob: downloads[episode.key] || null
-    readonly property bool canDownload: nativeStream && !offline && !!provider.source && Anime.nativePlayerAvailable
+    readonly property bool canDownload: nativeStream && !offline && !!provider.source && provider.source !== "aniyomi:local" && Anime.nativePlayerAvailable
     // An episode marked by hand, in the lists here.
     function mark(ep, on) { Library.markUnits(series, [ep], on) }
     function downloadEpisode() {

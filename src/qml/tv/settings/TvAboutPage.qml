@@ -43,7 +43,7 @@ TvPage {
             title: qsTr("Crash reports and diagnostics")
             property var reports: App.crashReports()
             onOpened: reports = App.crashReports()
-            function when(r) { return new Date(r.when * 1000).toLocaleString(Qt.locale(), Locale.ShortFormat) }
+            function when(r) { return new Date(r.when * 1000).toLocaleString(Router.locale, Locale.ShortFormat) }
             groups: [
                 { rows: [{ kind: "page", label: qsTr("Diagnostics"), icon: "gauge", run: () => inner.pane.openPage(wordsPage, { title: qsTr("Diagnostics"), text: App.diagnostics() }) }] },
                 { label: qsTr("Crash reports"), rows: inner.reports.map(r => ({ kind: "page", label: inner.when(r), sub: r.summary || "", icon: "file-text",

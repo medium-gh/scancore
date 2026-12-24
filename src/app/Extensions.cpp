@@ -18,6 +18,7 @@
 #include "sources/comics/Registry.h"
 #include "sources/novels/Registry.h"
 
+#include <QObject>
 #include <QThreadPool>
 
 #include <QTimer>
@@ -209,15 +210,18 @@ std::optional<ext::Kind> kindOf(const QString &name) { return name.isEmpty() ? s
 ext::Kind requireKind(const QString &name) {
     const auto kind = ext::kindFrom(name);
     if (!kind)
-        throw Error(QStringLiteral("Unknown kind of extension."));
+        throw Error(QObject::tr("Unknown kind of extension."));
     return *kind;
 }
 
 // Language names as the extension lists show them: "Português (Brasil)",
 // "Multi" for extensions with sources in several languages.
-QString extensionLanguage(const QString &code) {
+bool isManyLanguages(const QString &code) {
     const auto lower = code.toLower();
-    if (lower.isEmpty() || lower == QLatin1String("all") || lower == QLatin1String("multi"))
+    return lower.isEmpty() || lower == QLatin1String("all") || lower == QLatin1String("multi");
+}
+QString extensionLanguage(const QString &code) {
+    if (isManyLanguages(code))
         return QStringLiteral("Multi");
     QString name = languageName(code);
     if (name == code) {
@@ -238,20 +242,28 @@ QString extensionLanguage(const QString &code) {
     return name;
 }
 
+QString domainOf(const QString &url) {
+    auto host = QUrl(url).host();
+    if (host.startsWith(QLatin1String("www.")))
+        host = host.mid(4);
+    return host;
+}
+
 QString warningOf(const ext::Package &p) { return p.warning == ext::ContentWarning::Nsfw ? QStringLiteral("nsfw") : QString(); }
 
 QString libProblemText(const ext::Package &p) {
     switch (ext::libSupport(p.kind, p.lib)) {
     case ext::LibSupport::Supported:
-        return p.torrent ? QStringLiteral("Needs a torrent client") : QString();
-    case ext::LibSupport::TooNew: return QStringLiteral("Needs a newer SCANCORE");
-    case ext::LibSupport::TooOld: return QStringLiteral("Too old for SCANCORE");
-    case ext::LibSupport::Unknown: return QStringLiteral("Unknown extension version");
+        return p.torrent ? QObject::tr("Needs a torrent client") : QString();
+    case ext::LibSupport::TooNew: return QObject::tr("Needs a newer SCANCORE");
+    case ext::LibSupport::TooOld: return QObject::tr("Too old for SCANCORE");
+    case ext::LibSupport::Unknown: return QObject::tr("Unknown extension version");
     }
     return {};
 }
 
 QVariantMap packageMap(const ext::Package &p) {
+    const auto site = !p.site.isEmpty() ? p.site : p.sources.isEmpty() ? QString() : p.sources.first().baseUrl;
     return QVariantMap{{"id", ext::kindName(p.kind) + QLatin1Char(':') + p.pkg},
                        {"kind", ext::kindName(p.kind)},
                        {"media", ext::kindMedia(p.kind)},
@@ -262,14 +274,8 @@ QVariantMap packageMap(const ext::Package &p) {
                        {"languageName", extensionLanguage(p.lang)},
                        {"icon", p.iconUrl},
                        {"nsfw", p.warning == ext::ContentWarning::Nsfw},
+                       {"site", domainOf(site)},
                        {"problem", libProblemText(p)}};
-}
-
-QString domainOf(const QString &url) {
-    auto host = QUrl(url).host();
-    if (host.startsWith(QLatin1String("www.")))
-        host = host.mid(4);
-    return host;
 }
 
 } // namespace
@@ -627,10 +633,16 @@ QVariantList Extensions::installedRows(const QString &kind, bool brief, const QS
         if (brief) {
             int broken = 0;
             QStringList text;
+            QString error;
             for (const auto &s : own) {
-                broken += ext::Manager::sourceError(s.key).isEmpty() ? 0 : 1;
+                if (const auto failed = ext::Manager::sourceError(s.key); !failed.isEmpty()) {
+                    ++broken;
+                    if (error.isEmpty())
+                        error = failed;
+                }
                 text << s.name << s.baseUrl;
             }
+            map.insert(QStringLiteral("errorText"), error);
             const auto sourceText = text.join(QLatin1Char(' ')).toLower();
             if (!q.isEmpty() && !i.package.name.toLower().contains(q) && !i.package.pkg.toLower().contains(q) && !sourceText.contains(q))
                 continue;
@@ -730,6 +742,120 @@ QVariantList Extensions::availableRows(const QVariantMap &filter) const {
     return out;
 }
 
+QVariantList Extensions::pageRows(const QVariantMap &filter) const {
+    const auto text = [&](const char *key) { return filter.value(QLatin1String(key)).toString(); };
+    const auto query = text("query").trimmed();
+    const auto media = text("media");
+    const bool installedTab = text("tab") != QLatin1String("available");
+    const int columns = qMax(1, filter.value(QStringLiteral("columns")).toInt());
+    QVariantList out;
+    // A group: its heading, then its lines.
+    const auto group = [&](const QString &name, const QString &label, const QVariantList &items) {
+        if (items.isEmpty())
+            return;
+        const auto key = name + QLatin1Char('/') + label;
+        out.append(QVariantMap{{"key", key}, {"heading", true}, {"group", name}, {"label", label}, {"count", int(items.size())}, {"first", out.isEmpty()}});
+        for (qsizetype i = 0; i < items.size(); i += columns)
+            out.append(QVariantMap{{"key", key + QLatin1Char('/') + QString::number(i / columns)}, {"heading", false}, {"cells", items.mid(i, columns)}});
+    };
+
+    if (installedTab || !query.isEmpty()) {
+        QVariantList updates, untrusted, failing, all;
+        QHash<QString, QVariantList> byKind;
+        for (const auto &row : installedRows(QString(), true, query)) {
+            const auto map = row.toMap();
+            const auto kind = map.value(QStringLiteral("media")).toString();
+            if (!media.isEmpty() && kind != media)
+                continue;
+            all.append(map);
+            if (!map.value(QStringLiteral("trusted")).toBool())
+                untrusted.append(map);
+            else if (!map.value(QStringLiteral("update")).toString().isEmpty())
+                updates.append(map);
+            else if (map.value(QStringLiteral("brokenCount")).toInt() > 0 || !map.value(QStringLiteral("problem")).toString().isEmpty())
+                failing.append(map);
+            else
+                byKind[kind].append(map);
+        }
+        if (!query.isEmpty())
+            group(QStringLiteral("installed"), QString(), all);
+        else {
+            group(QStringLiteral("updates"), QString(), updates);
+            group(QStringLiteral("trust"), QString(), untrusted);
+            group(QStringLiteral("errors"), QString(), failing);
+            for (const auto *kind : {"comic", "novel", "anime", "music"})
+                group(QStringLiteral("kind"), QLatin1String(kind), byKind.value(QLatin1String(kind)));
+        }
+    }
+    if (!installedTab || !query.isEmpty()) {
+        // One language's, and those with several in them; or by language, the
+        // reader's own first.
+        const auto wanted = text("language");
+        auto asked = filter;
+        asked.insert(QStringLiteral("limit"), 0);
+        asked.remove(QStringLiteral("language"));
+        QStringList order;
+        QHash<QString, QVariantList> byLanguage;
+        QSet<QString> near;
+        for (const auto &row : availableRows(asked)) {
+            const auto map = row.toMap();
+            const auto language = map.value(QStringLiteral("languageName")).toString();
+            const bool many = isManyLanguages(map.value(QStringLiteral("lang")).toString());
+            if (query.isEmpty() && !wanted.isEmpty() && language != wanted && !many)
+                continue;
+            if (!byLanguage.contains(language))
+                order.append(language);
+            byLanguage[language].append(map);
+            if (language == wanted || many || map.value(QStringLiteral("preferred")).toBool())
+                near.insert(language);
+        }
+        const auto rank = [&](const QString &language) { return language == wanted ? 0 : !near.contains(language) ? 3 : isManyLanguages(language) ? 2 : 1; };
+        std::stable_sort(order.begin(), order.end(), [&](const QString &a, const QString &b) { return rank(a) < rank(b); });
+        for (const auto &language : std::as_const(order))
+            group(QStringLiteral("language"), language, byLanguage.value(language));
+    }
+    return out;
+}
+
+QStringList Extensions::installedKinds() const {
+    QStringList out;
+    for (const auto &i : ext::Manager::installed(kindOf(QString())))
+        if (const auto media = ext::kindMedia(i.package.kind); !out.contains(media))
+            out.append(media);
+    return out;
+}
+
+QVariantMap Extensions::extension(const QString &id) const {
+    QVariantMap out;
+    const auto kind = id.section(QLatin1Char(':'), 0, 0);
+    for (const auto &row : installedRows(kind, true, QString()))
+        if (row.toMap().value(QStringLiteral("id")) == id)
+            out = row.toMap();
+    const bool here = !out.isEmpty();
+    QVariantList offers;
+    if (!here) {
+        QStringList from;
+        const auto packages = ext::Manager::available(kindOf(kind), &from);
+        for (int i = 0; i < packages.size() && out.isEmpty(); ++i) {
+            const auto &p = packages[i];
+            if (ext::kindName(p.kind) + QLatin1Char(':') + p.pkg != id)
+                continue;
+            out = packageMap(p);
+            out.insert(QStringLiteral("repo"), from.value(i));
+            for (const auto &s : p.sources)
+                offers.append(QVariantMap{{"name", s.name}, {"languageName", extensionLanguage(s.lang)}, {"baseUrl", s.baseUrl}});
+        }
+    }
+    if (out.isEmpty())
+        return out;
+    out.insert(QStringLiteral("installed"), here);
+    for (const auto &r : ext::Manager::repositories())
+        if (r.url == out.value(QStringLiteral("repo")).toString())
+            out.insert(QStringLiteral("repoName"), r.name);
+    out.insert(QStringLiteral("offers"), offers);
+    return out;
+}
+
 QVariantMap Extensions::offering(const QString &sourceKey) const {
     for (const auto &package : ext::Manager::available())
         for (const auto &source : package.sources)
@@ -741,10 +867,16 @@ QVariantMap Extensions::offering(const QString &sourceKey) const {
 QVariantMap Extensions::availableSummary() const {
     const auto rows = available();
     QStringList languages;
-    for (const auto &row : rows)
-        if (const auto name = row.toMap().value(QStringLiteral("languageName")).toString(); !languages.contains(name))
+    QString own;
+    for (const auto &row : rows) {
+        const auto map = row.toMap();
+        const auto name = map.value(QStringLiteral("languageName")).toString();
+        if (!languages.contains(name))
             languages.append(name);
-    return {{QStringLiteral("count"), int(rows.size())}, {QStringLiteral("languages"), languages}};
+        if (own.isEmpty() && map.value(QStringLiteral("preferred")).toBool())
+            own = name;
+    }
+    return {{QStringLiteral("count"), int(rows.size())}, {QStringLiteral("languages"), languages}, {QStringLiteral("own"), own}};
 }
 
 Task *Extensions::install(const QString &kind, const QString &pkg) {
@@ -842,7 +974,7 @@ Task *Extensions::sourceSettings(const QString &key) {
             return show->preferences().toVariantList();
         auto source = comics::Registry::byKey(key);
         if (!source)
-            throw Error(QStringLiteral("That source is not installed."));
+            throw Error(QObject::tr("That source is not installed."));
         return source->preferences().toVariantList();
     });
 }
@@ -861,7 +993,7 @@ Task *Extensions::setSourceSetting(const QString &key, const QString &setting, c
         }
         auto source = comics::Registry::byKey(key);
         if (!source)
-            throw Error(QStringLiteral("That source is not installed."));
+            throw Error(QObject::tr("That source is not installed."));
         source->setPreference(setting, QJsonValue::fromVariant(value));
         // The source may list other settings now (one switch shows more).
         return source->preferences().toVariantList();

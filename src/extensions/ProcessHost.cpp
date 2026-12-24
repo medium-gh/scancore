@@ -1,5 +1,6 @@
 #include "ProcessHost.h"
 
+#include <QObject>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -119,7 +120,7 @@ struct ProcessHost::State {
                     break;
                 }
             }
-            failAll(code == 0 ? QStringLiteral("The extension host stopped.")
+            failAll(code == 0 ? QObject::tr("The extension host stopped.")
                               : QStringLiteral("The extension host stopped (%1).").arg(tail.isEmpty() ? QString::number(code) : tail.left(200)));
         });
         process->start();
@@ -192,7 +193,7 @@ void ProcessHost::setLaunch(Launch launch) {
 }
 
 QString ProcessHost::unavailableReason() const {
-    return QStringLiteral("Extensions need the Extensions runtime. Install it in Settings → Extensions.");
+    return QObject::tr("Extensions need the Extensions runtime. Install it in Settings → Extensions.");
 }
 
 void ProcessHost::setIdleTimeout(int ms) { m_state->idleMs = ms; }
@@ -234,7 +235,7 @@ ProcessHost::~ProcessHost() = default;
 bool ProcessHost::available() const { return false; }
 void ProcessHost::setLaunch(Launch launch) { m_state->launch = std::move(launch); }
 QString ProcessHost::unavailableReason() const {
-    return QStringLiteral("Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.");
+    return QObject::tr("Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.");
 }
 void ProcessHost::setIdleTimeout(int) {}
 void ProcessHost::sendLine(const QByteArray &) {}

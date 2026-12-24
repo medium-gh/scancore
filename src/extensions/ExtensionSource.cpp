@@ -10,6 +10,7 @@
 #include "sources/anime/Registry.h"
 #include "sources/comics/Registry.h"
 
+#include <QObject>
 #include <QDateTime>
 #include <QUrl>
 
@@ -198,7 +199,7 @@ void ExtensionSource::installImageWriter() {
         const auto page = QJsonDocument::fromJson(QByteArray::fromBase64(rest.mid(cut + 1).toLatin1(), QByteArray::Base64UrlEncoding)).object();
         auto source = std::dynamic_pointer_cast<ExtensionSource>(comics::Registry::byKey(key));
         if (!source)
-            throw Error(QStringLiteral("The extension for this page is not installed."), 404);
+            throw Error(QObject::tr("The extension for this page is not installed."), 404);
         try {
             source->fetchImage(page, path);
         } catch (const Error &e) {
@@ -268,7 +269,7 @@ std::optional<comics::Details> ExtensionSource::details(const QString &seriesUrl
     const auto o = call(QStringLiteral("details"), {{"url", unwrap(seriesUrl)}}).toObject();
     if (!visibleRating(o.value("rating").toString(), Database::pref(QStringLiteral("setting.showNsfwSources"), false).toBool(),
                        profiles::maturity()))
-        throw Error(QStringLiteral("This title is restricted."));
+        throw Error(QObject::tr("This title is restricted."));
     comics::Details d;
     d.title = o.value("title").toString();
     d.cover = o.value("cover").toString();

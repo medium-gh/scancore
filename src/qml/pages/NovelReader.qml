@@ -341,16 +341,45 @@ Rectangle {
     onSystemBarsHiddenChanged: App.setSystemBars(!systemBarsHidden)
     property real lastY: 0
     property var resumePosition: null
-    component Illustration: Image {
+    // As wide as the text, or its own size when that is less.
+    component Illustration: Item {
         required property var dataBlock
-        width: parent.width
-        asynchronous: true
-        sourceSize.width: 1200
-        fillMode: Image.PreserveAspectFit
-        source: dataBlock.offlineImage !== undefined ? dataBlock.offlineImage :
-                dataBlock.image ? App.image(dataBlock.image, dataBlock.referer || "") : ""
-        height: status === Image.Ready ? width * implicitHeight / Math.max(1, implicitWidth) : 0
+        readonly property alias picture: drawn
+        width: parent ? parent.width : 0
+        height: drawn.height
+        Image {
+            id: drawn
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(parent.width, implicitWidth)
+            height: status === Image.Ready ? width * implicitHeight / Math.max(1, implicitWidth) : 0
+            asynchronous: true
+            autoTransform: true
+            sourceSize.width: 1200
+            fillMode: Image.PreserveAspectFit
+            source: parent.dataBlock.offlineImage !== undefined ? parent.dataBlock.offlineImage
+                : parent.dataBlock.image ? App.image(parent.dataBlock.image, parent.dataBlock.referer || "") : ""
+            TapHandler {
+                enabled: !App.mobile && !Theme.eink && !reader.byTouch
+                onTapped: pictureView.get().show(drawn.source)
+            }
+        }
     }
+    // What a book draws above a chapter's title.
+    component Opening: Column {
+        property var from: []
+        width: parent.width
+        visible: from.length > 0 && from[0].above === true
+        spacing: reader.fontSize * reader.paragraphSpacing
+        bottomPadding: reader.fontSize * 0.6
+        Repeater {
+            model: {
+                const at = parent.from.findIndex(b => !b.above)
+                return at < 0 ? parent.from.filter(b => b.above) : parent.from.slice(0, at)
+            }
+            Illustration { required property var modelData; dataBlock: modelData }
+        }
+    }
+    LazyPanel { id: pictureView; PictureView {} }
     property bool finished: false
 
     readonly property var themes: Theme.readingThemes
@@ -749,6 +778,10 @@ Rectangle {
             const found = row ? row.passage : footerItem && footerItem.passageAt(y - footerItem.y)
             return found && found.contains(mapToItem(found, at)) ? found : null
         }
+        function pictureAt(at) {
+            const row = itemAt(width / 2, contentY + at.y), found = row && row.drawing ? row.drawing.picture : null
+            return found && found.contains(mapToItem(found, at)) ? found : null
+        }
         // A finger or a pointer: whichever was used last.
         PointHandler {
             acceptedDevices: PointerDevice.TouchScreen
@@ -788,6 +821,8 @@ Rectangle {
                 const link = words ? words.linkAt(on.x, on.y) : ""
                 if (link) return reader.openNote(link)
                 const x = at.x
+                const picture = !Theme.eink || (x > flick.width / 3 && x < flick.width * 2 / 3) ? flick.pictureAt(at) : null
+                if (picture) return pictureView.get().show(picture.source)
                 if (Theme.eink && x < flick.width / 3) flick.scrollTo(flick.contentY - flick.height * 0.92, false)
                 else if (Theme.eink && x > flick.width * 2 / 3) flick.scrollTo(flick.contentY + flick.height * 0.92, false)
                 else reader.barsShown = !reader.barsShown
@@ -822,7 +857,7 @@ Rectangle {
             visible: reader.runsBack && flick.contentY < flick.originY
             width: reader.columnWidth
             text: reader.previousTask && reader.previousTask.loading ? qsTr("Loading…")
-                : (reader.chapters[reader.index - 1] || {}).title || ""
+                : Router.unitText((reader.chapters[reader.index - 1] || {}).title)
             elide: Text.ElideRight
             color: reader.look.muted
             font.family: Theme.fontSans
@@ -843,6 +878,7 @@ Rectangle {
                 target: reader
                 function onReveal() { contentReveal.restart() }
             }
+            Opening { from: reader.blocks }
             ParallelAnimation {
                 id: contentReveal
                 NumberAnimation { target: body; property: "opacity"; from: 0; to: 1; duration: Motion.slow; easing.type: Easing.OutCubic }
@@ -862,7 +898,7 @@ Rectangle {
             }
             Text {
                 width: parent.width
-                text: (reader.task && reader.task.ok && reader.task.result.title) ? reader.task.result.title : (reader.unit.title || "")
+                text: (reader.task && reader.task.ok && reader.task.result.title) ? reader.task.result.title : Router.unitText(reader.unit.title)
                 color: reader.look.text
                 font.family: Theme.fontDisplay
                 font.pixelSize: Math.round(reader.fontSize * 1.55)
@@ -876,6 +912,7 @@ Rectangle {
             required property var modelData
             required property int index
             readonly property alias passage: text
+            readonly property alias drawing: textPicture.item
             // ListView puts every delegate at x 0; the column is centred inside.
             width: flick.width
             height: block.height
@@ -883,10 +920,10 @@ Rectangle {
                 id: block
                 x: (parent.width - width) / 2
                 width: reader.columnWidth
-                height: modelData.kind === "image" ? textPicture.height : modelData.kind === "break" ? reader.fontSize * 1.6 : text.implicitHeight
+                height: modelData.above ? 0 : modelData.kind === "image" ? textPicture.height : modelData.kind === "break" ? reader.fontSize * 1.6 : text.implicitHeight
                 Loader {
                     id: textPicture
-                    active: modelData.kind === "image"
+                    active: modelData.kind === "image" && !modelData.above
                     width: parent.width
                     sourceComponent: Illustration { dataBlock: modelData }
                 }
@@ -949,6 +986,7 @@ Rectangle {
                 width: reader.columnWidth
                 topPadding: reader.fontSize * 4
                 spacing: reader.fontSize * reader.paragraphSpacing
+                Opening { from: tail.runOn ? reader.nextTask.result.blocks : [] }
                 Text {
                     width: parent.width
                     text: reader.series.title || ""
@@ -962,7 +1000,7 @@ Rectangle {
                 }
                 Text {
                     width: parent.width
-                    text: !tail.runOn ? "" : (reader.nextTask.result.title || (reader.chapters[reader.index + 1] || {}).title || "")
+                    text: !tail.runOn ? "" : (reader.nextTask.result.title || Router.unitText((reader.chapters[reader.index + 1] || {}).title))
                     color: reader.look.text
                     font.family: Theme.fontDisplay
                     font.pixelSize: Math.round(reader.fontSize * 1.55)
@@ -977,10 +1015,10 @@ Rectangle {
                         required property var modelData
                         readonly property alias passage: line
                         width: preview.width
-                        height: modelData.kind === "image" ? linePicture.height : modelData.kind === "break" ? reader.fontSize * 1.6 : line.implicitHeight
+                        height: modelData.above ? 0 : modelData.kind === "image" ? linePicture.height : modelData.kind === "break" ? reader.fontSize * 1.6 : line.implicitHeight
                         Loader {
                             id: linePicture
-                            active: modelData.kind === "image"
+                            active: modelData.kind === "image" && !modelData.above
                             width: parent.width
                             sourceComponent: Illustration { dataBlock: modelData }
                         }
@@ -1108,7 +1146,7 @@ Rectangle {
                 id: sleepButton
                 iconName: "moon"
                 iconColor: ReadAloud.sleepMode !== "off" ? Theme.accent : reader.look.text
-                tip: ReadAloud.sleepMode === "minutes" ? qsTr("Sleep timer: stops at %1").arg(Qt.formatTime(new Date(ReadAloud.sleepEndsAt), "hh:mm"))
+                tip: ReadAloud.sleepMode === "minutes" ? qsTr("Sleep timer: stops at %1").arg(Router.clock(new Date(ReadAloud.sleepEndsAt)))
                     : ReadAloud.sleepMode === "chapter" ? qsTr("Sleep timer: stops at the end of the chapter") : qsTr("Sleep timer")
                 onClicked: sleepMenu.openAt(sleepButton, 0, -sleepMenu.implicitHeight - 8, [
                     { text: qsTr("Off"), checked: ReadAloud.sleepMode === "off", run: () => ReadAloud.setSleep(0) },
@@ -1277,7 +1315,7 @@ Rectangle {
             }
             Text {
                 id: novelUnitLine
-                text: Math.round(seekArea.displayed * 100) + "% · " + (reader.index + 1) + qsTr(" of ") + reader.chapters.length + " · " + (reader.unit.title || "")
+                text: Math.round(seekArea.displayed * 100) + "% · " + (reader.index + 1) + qsTr(" of ") + reader.chapters.length + " · " + Router.unitText(reader.unit.title)
                     + (reader.task && reader.task.ok && reader.task.result.offline ? qsTr(" · Downloaded") : "")
                     + (App.settings.incognito === true ? qsTr(" · Incognito") : "")
                 color: reader.look.muted

@@ -68,7 +68,7 @@ QStringList chunks(const QString &text) {
 
 // Voices in the app's language first, then by language and name.
 void sortVoices(QVariantList &voices) {
-    const auto mine = QLocale().name().section(QLatin1Char('_'), 0, 0);
+    const auto mine = QLocale::system().name().section(QLatin1Char('_'), 0, 0);
     std::stable_sort(voices.begin(), voices.end(), [&](const QVariant &a, const QVariant &b) {
         const auto la = a.toMap().value(QStringLiteral("language")).toString();
         const auto lb = b.toMap().value(QStringLiteral("language")).toString();

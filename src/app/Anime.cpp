@@ -28,6 +28,7 @@
 #include "sources/catalogue/Tmdb.h"
 #include "sources/local/LocalVideos.h"
 
+#include <QObject>
 #include <QCryptographicHash>
 #include <QBuffer>
 #include <QImageReader>
@@ -114,7 +115,7 @@ QJsonObject graphql(const QString &query, const QJsonObject &variables, const QS
         if (!cacheKey.isEmpty())
             if (auto stale = Database::cacheGet(cacheKey, true))
                 return QJsonDocument::fromJson(*stale).object();
-        throw Error(QStringLiteral("AniList is not answering right now. Try again later."), 503);
+        throw Error(QObject::tr("AniList is not answering right now. Try again later."), 503);
     }
     Http::expectPictures(QStringLiteral("s4.anilist.co"));
     Response response;
@@ -133,7 +134,7 @@ QJsonObject graphql(const QString &query, const QJsonObject &variables, const QS
         if (!cacheKey.isEmpty())
             if (auto stale = Database::cacheGet(cacheKey, true))
                 return QJsonDocument::fromJson(*stale).object();
-        throw Error(QStringLiteral("AniList is busy. Try again in a minute."), 429);
+        throw Error(QObject::tr("%1 is busy. Try again in a minute.").arg(QStringLiteral("AniList")), 429);
     }
     const auto root = QJsonDocument::fromJson(response.body).object();
     const auto data = root.value("data").toObject();
@@ -153,8 +154,8 @@ QJsonObject graphql(const QString &query, const QJsonObject &variables, const QS
             if (auto stale = Database::cacheGet(cacheKey, true))
                 return QJsonDocument::fromJson(*stale).object();
         throw Error(reason.isEmpty() || reason.size() > 200
-                        ? QStringLiteral("AniList is not answering right now. Try again later.")
-                        : QStringLiteral("AniList is unavailable right now: %1").arg(reason),
+                        ? QObject::tr("AniList is not answering right now. Try again later.")
+                        : QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("AniList")).arg(reason),
                     response.status >= 400 ? response.status : 502);
     }
     if (!cacheKey.isEmpty())
@@ -487,7 +488,7 @@ QVariantList malList(const QString &path, QList<QPair<QString, QString>> params,
             if (auto stale = Database::cacheGet(key, true))
                 body = *stale;
             else
-                throw Error(QStringLiteral("MyAnimeList's catalogue is unavailable right now (%1).").arg(response.status), response.status);
+                throw Error(QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("MyAnimeList")).arg(response.status), response.status);
         } else {
             body = response.body;
             Database::cachePut(key, body, 3600);
@@ -1243,9 +1244,9 @@ namespace {
 std::shared_ptr<ext::AnimeSource> requireSource(const QString &key) {
     auto source = anime::Registry::byKey(key);
     if (!source)
-        throw Error(QStringLiteral("That anime source is not installed."), 404);
+        throw Error(QObject::tr("That anime source is not installed."), 404);
     if (!source->enabled())
-        throw Error(source->blocked().isEmpty() ? QStringLiteral("That source is switched off.") : source->blocked());
+        throw Error(source->blocked().isEmpty() ? QObject::tr("That source is switched off.") : source->blocked());
     return source;
 }
 
@@ -1668,8 +1669,8 @@ Task *Anime::searchSources(const QString &query, const QStringList &keys) {
             if (filter.allows(source->key(), source->config().language, source->nsfw()) && source->enabled() && (only.isEmpty() || only.contains(source->key())))
                 selected.append(source);
         if (selected.isEmpty())
-            throw Error(only.isEmpty() ? QStringLiteral("No anime source is installed yet. Add one under Extensions.")
-                                       : QStringLiteral("None of the sources you chose is on. Choose others, or switch them on in Extensions."));
+            throw Error(only.isEmpty() ? QObject::tr("No anime source is installed yet. Add one under Extensions.")
+                                       : QObject::tr("None of the sources you chose is on. Choose others, or switch them on in Extensions."));
         QList<std::function<QList<QVariantMap>()>> jobs;
         for (const auto &source : selected)
             jobs.append([source, q] {
@@ -1743,7 +1744,7 @@ Task *Anime::searchSources(const QString &query, const QStringList &keys) {
         if (!anyOk && selected.size() == 1 && !providerAt[0].value(QStringLiteral("error")).toString().isEmpty())
             throw Error(providerAt[0].value(QStringLiteral("error")).toString(), 0, providerAt[0].value(QStringLiteral("verifyUrl")).toString());
         if (!anyOk)
-            throw Error(QStringLiteral("Anime sources are unavailable right now. Check your connection and try again."));
+            throw Error(QObject::tr("Anime sources are unavailable right now. Check your connection and try again."));
         return snapshot();
     });
 }
@@ -2089,7 +2090,7 @@ Task *Anime::videos(const QString &key, const QString &episodeUrl, const QString
             if (url.isEmpty())
                 return QVariantMap{{"hosters", QVariantList()},
                                    {"best", QVariant()},
-                                   {"message", QStringLiteral("Episode %1 is not on %2 yet.").arg(number).arg(source->label())}};
+                                   {"message", QObject::tr("Episode %1 is not on %2 yet.").arg(number).arg(source->label())}};
         }
         QVariantList hosters;
         QList<int> waiting;
@@ -2128,7 +2129,7 @@ Task *Anime::videos(const QString &key, const QString &episodeUrl, const QString
         });
         if (out.value("best").isNull())
             out.insert("message", hosters.isEmpty() ? QStringLiteral("%1 has no videos for this episode.").arg(source->label())
-                                                    : QStringLiteral("None of the servers had a video that plays here."));
+                                                    : QObject::tr("None of the servers had a video that plays here."));
         return out;
     });
 }
@@ -2344,7 +2345,7 @@ QVariantMap Anime::videoForDownload(const QString &key, const QString &episodeUr
     if (url.isEmpty())
         url = anime::episodeNumbered(cachedEpisodes(*source, animeUrl), number);
     if (url.isEmpty())
-        throw Error(QStringLiteral("Episode %1 is not on %2 any more.").arg(number).arg(source->label()));
+        throw Error(QObject::tr("Episode %1 is not on %2 any more.").arg(number).arg(source->label()));
     QVariantList hosters;
     QList<int> waiting;
     QList<std::function<QJsonArray()>> jobs;
@@ -2390,7 +2391,7 @@ QVariantMap Anime::videoForDownload(const QString &key, const QString &episodeUr
         const auto best = anime::bestVideo(hosters).toMap();
         if (best.isEmpty())
             throw Error(hosters.isEmpty() ? QStringLiteral("%1 has no videos for this episode.").arg(source->label())
-                                          : QStringLiteral("None of the servers had a video that can be downloaded."));
+                                          : QObject::tr("None of the servers had a video that can be downloaded."));
         video = hosters[best.value("hoster").toInt()].toMap().value("videos").toList()[best.value("video").toInt()].toMap();
     }
     if (!video.value("initialized", true).toBool() || video.value("url").toString().isEmpty())
@@ -2442,7 +2443,7 @@ Task *Anime::resolveVideo(const QString &key, const QString &videoId) {
     return Task::run([key, videoId]() -> QVariant {
         auto video = anime::videoMap(requireSource(key)->resolveVideo(videoId));
         if (video.value("url").toString().isEmpty())
-            throw Error(QStringLiteral("This video is not available."), 404);
+            throw Error(QObject::tr("This video is not available."), 404);
         return video;
     });
 }

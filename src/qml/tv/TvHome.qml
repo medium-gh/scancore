@@ -58,14 +58,14 @@ TvStage {
     }
     function animeCard(m) {
         return { key: "anilist:" + m.anilistId, title: m.title, poster: m.cover || "", wide: m.banner || "", anime: m, logo: VideoPrefs.logoOf(m),
-                 meta: join([qsTr("Anime"), m.year, m.score ? m.score + "%" : "", (m.genres || []).slice(0, 2).join(", ")]),
+                 meta: join([qsTr("Anime"), m.year, m.score ? m.score + "%" : "", (m.genres || []).slice(0, 2).map(Router.word).join(", ")]),
                  overview: strip(m.description), watchable: true,
                  open: () => Router.openSeries(m, null), play: () => Router.openSeries(m, null) }
     }
     function sourceCard(it, source) {
         const item = Object.assign({ media: "anime", source: source }, it)
         const genres = it.genres || item.extra?.genres || []
-        const details = Array.isArray(genres) ? genres.slice(0, 2).join(", ") : String(genres)
+        const details = Array.isArray(genres) ? genres.slice(0, 2).map(Router.word).join(", ") : String(genres)
         return { key: "src:" + source + ":" + (it.url || it.title), title: it.title, poster: it.cover || "", wide: "", series: item, logo: VideoPrefs.logoOf(item),
                  referer: Anime.imageReferer(source), meta: join([Anime.sourceLabel(source), it.year || item.extra?.year, details]), overview: strip(it.description),
                  watchable: true, open: () => Router.openSeries(item, null), play: () => Router.openSeries(item, null) }
@@ -86,7 +86,7 @@ TvStage {
     }
     function catalogCard(it) {
         return { key: "cat:" + (it.id || it.title), title: it.title, poster: it.cover || "", wide: "",
-                 meta: join([(it.genres || []).slice(0, 3).join(", "), it.year]), overview: strip(it.description),
+                 meta: join([(it.genres || []).slice(0, 3).map(Router.word).join(", "), it.year]), overview: strip(it.description),
                  open: () => readFrom.get().start(it), play: () => readFrom.get().start(it) }
     }
     function seriesCard(it) {

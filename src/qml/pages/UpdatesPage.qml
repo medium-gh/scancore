@@ -63,11 +63,11 @@ Item {
         const d = new Date(iso + "T12:00:00"), today = new Date()
         today.setHours(12, 0, 0, 0)
         const ago = Math.round((today - d) / 86400000)
-        return ago <= 0 ? qsTr("Today") : ago === 1 ? qsTr("Yesterday") : ago < 7 ? Qt.formatDate(d, "dddd") : Qt.formatDate(d, "d MMMM")
+        return ago <= 0 ? qsTr("Today") : ago === 1 ? qsTr("Yesterday") : ago < 7 ? Router.weekday(d) : Router.dayText(d)
     }
     function unitTitle(series, unit) {
-        if (series.media === "anime") return unit.title || qsTr("Episode %1").arg(unit.number)
-        return unit.title || qsTr("Chapter %1").arg(unit.number)
+        if (series.media === "anime") return Router.unitText(unit.title) || qsTr("Episode %1").arg(unit.number)
+        return Router.unitText(unit.title) || qsTr("Chapter %1").arg(unit.number)
     }
     // "Chapters 28 to 31", or how many where they do not follow each other.
     function unitsTitle(series) {
@@ -291,4 +291,10 @@ Item {
         }
     }
     BackToTop { flick: list }
+    PullLine {
+        flick: list
+        any: true
+        busy: page.checking
+        onPulled: if (!page.checking) page.checkTask = Library.checkUpdates()
+    }
 }

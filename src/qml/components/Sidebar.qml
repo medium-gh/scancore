@@ -19,6 +19,11 @@ Rectangle {
     // Glass: the item under the pointer, and the one held down.
     property string hoverKey: ""
     property string pressedKey: ""
+    // What is left between it and the window's edges: a phone's cutout, the
+    // system's bars. In Glass it goes on over them (Main draws it otherwise).
+    property real above: 0
+    property real below: 0
+    property real beside: 0
     signal navigate(string section)
     signal openPalette(var from)
 
@@ -76,29 +81,36 @@ Rectangle {
     LiquidSpring { id: hoverY; live: sidebar.visible && Theme.glass; stiffness: 300; damping: 19; target: sidebar.hovering ? Math.max(0, sidebar.itemY(sidebar.hoverKey)) : hoverY.target }
     LiquidSpring { id: hoverSize; live: sidebar.visible && Theme.glass; stiffness: 280; damping: 16; target: sidebar.hovering ? 1 : 0 }
     LiquidSpring { id: press; live: sidebar.visible && Theme.glass; stiffness: 520; damping: 15; target: sidebar.pressedKey !== "" ? 1 : 0 }
-    GlassSurface {
-        id: glassPanel
-        visible: Theme.glass
+    // (Built with the mode: one kept from before showed nothing behind it.)
+    Loader {
         z: -1
         anchors.fill: parent
-        readonly property real itemW: sidebar.width - 24
-        readonly property real stretch: Math.min(0.6, Math.abs(dropY.velocity) / 2400)
-        property real there: sidebar.currentY >= 0 ? 1 : 0
-        Behavior on there { NumberAnimation { duration: Motion.normal; easing.type: Motion.decelerate } }
-        readonly property real dropH: 40 * there * (1 + stretch) * (1 - 0.1 * press.value)
-        readonly property real dropW: itemW * there / Math.sqrt(1 + stretch) * (1 + 0.05 * press.value)
-        readonly property real hoverW: itemW * hoverSize.value
-        readonly property real hoverH: 40 * (0.6 + 0.4 * hoverSize.value)
-        // Full height: only the edge towards the page is an edge.
-        readonly property int past: sidebar.floating ? 0 : 24
-        shadow: sidebar.floating
-        shapes: [
-            { x: sidebar.side === "right" ? 0 : -past, y: -past, w: width + past, h: height + 2 * past, r: sidebar.floating ? Theme.radiusXl : 0 },
-            { x: (width - dropW) / 2, y: dropY.value + 20 - dropH / 2, w: dropW, h: dropH, r: Math.min(dropW / 2, dropH / 2, Theme.radiusMd * (1 + 3 * stretch + press.value)),
-              lift: Math.min(1, stretch * 2 + press.value), inset: true },
-            { x: (width - hoverW) / 2, y: hoverY.value + 20 - hoverH / 2, w: hoverW, h: hoverH, r: Math.min(hoverW / 2, hoverH / 2, Theme.radiusMd),
-              lift: 0.3 * hoverSize.value, inset: true }
-        ]
+        anchors.topMargin: -sidebar.above
+        anchors.bottomMargin: -sidebar.below
+        anchors.leftMargin: sidebar.side === "right" ? 0 : -sidebar.beside
+        anchors.rightMargin: sidebar.side === "right" ? -sidebar.beside : 0
+        active: Theme.glass
+        sourceComponent: GlassSurface {
+            readonly property real itemW: sidebar.width - 24
+            readonly property real stretch: Math.min(0.6, Math.abs(dropY.velocity) / 2400)
+            property real there: sidebar.currentY >= 0 ? 1 : 0
+            Behavior on there { NumberAnimation { duration: Motion.normal; easing.type: Motion.decelerate } }
+            readonly property real dropH: 40 * there * (1 + stretch) * (1 - 0.1 * press.value)
+            readonly property real dropW: itemW * there / Math.sqrt(1 + stretch) * (1 + 0.05 * press.value)
+            readonly property real hoverW: itemW * hoverSize.value
+            readonly property real hoverH: 40 * (0.6 + 0.4 * hoverSize.value)
+            // Full height: only the edge towards the page is an edge.
+            readonly property int past: sidebar.floating ? 0 : 24
+            readonly property real from: sidebar.side === "right" ? 0 : sidebar.beside
+            shadow: sidebar.floating
+            shapes: [
+                { x: sidebar.side === "right" ? 0 : -past, y: -past, w: width + past, h: height + 2 * past, r: sidebar.floating ? Theme.radiusXl : 0 },
+                { x: from + (sidebar.width - dropW) / 2, y: sidebar.above + dropY.value + 20 - dropH / 2, w: dropW, h: dropH, r: Math.min(dropW / 2, dropH / 2, Theme.radiusMd * (1 + 3 * stretch + press.value)),
+                  lift: Math.min(1, stretch * 2 + press.value), inset: true },
+                { x: from + (sidebar.width - hoverW) / 2, y: sidebar.above + hoverY.value + 20 - hoverH / 2, w: hoverW, h: hoverH, r: Math.min(hoverW / 2, hoverH / 2, Theme.radiusMd),
+                  lift: 0.3 * hoverSize.value, inset: true }
+            ]
+        }
     }
 
     // The edge towards the content.

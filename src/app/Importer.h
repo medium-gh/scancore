@@ -4,6 +4,7 @@
 
 #include <QObject>
 #include <QQmlEngine>
+#include <QTimer>
 #include <QUrl>
 #include <QVariantList>
 
@@ -60,16 +61,27 @@ public:
     // Searches every comic or novel source for the waiting titles, and adds
     // the ones found under exactly that title. {matched, left}
     Q_INVOKABLE sc::Task *matchAll();
+    // Titles picked from a catalogue ([its entries]) wait for a source too,
+    // and are looked for by themselves whenever one is added.
+    Q_INVOKABLE void expect(const QVariantList &titles);
+    // What a chosen file is, by what is in it: "mihon" (a comic and anime
+    // backup), "lnreader" (a novel backup), "mal" (MyAnimeList's export) or "".
+    Q_INVOKABLE QString kindOf(const QUrl &file) const;
     Q_INVOKABLE void forget(const QString &title);
     Q_INVOKABLE void forgetAll();
 
 signals:
     void changed();
+    // Sources were added and have some of the titles picked in the welcome.
+    void foundPicked(int count);
 
 private:
     explicit Importer(QObject *parent = nullptr);
     // Tells the library, sync and this list about what a task brought in.
     sc::Task *finish(sc::Task *task);
+    void lookForPicked();
+    QTimer m_lookSoon;
+    bool m_looking = false;
 };
 
 } // namespace sc

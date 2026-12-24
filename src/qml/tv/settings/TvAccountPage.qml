@@ -57,7 +57,7 @@ TvPage {
                 : page.pane.link(qsTr("Google"), Account.site + "/settings") },
             { kind: "page", label: qsTr("Signed-in devices"), icon: "monitor", value: page.sessions.length ? String(page.sessions.length) : "", run: () => page.pane.openPage(sessionsPage) }] },
         { rows: [
-            { kind: "page", label: qsTr("Plus"), icon: "sparkles", value: !page.user.plus ? qsTr("Free") : page.user.plusUntil ? qsTr("Until %1").arg(new Date(page.user.plusUntil).toLocaleDateString(Qt.locale(), Locale.ShortFormat)) : qsTr("On"),
+            { kind: "page", label: qsTr("Plus"), icon: "sparkles", value: !page.user.plus ? qsTr("Free") : page.user.plusUntil ? qsTr("Until %1").arg(new Date(page.user.plusUntil).toLocaleDateString(Router.locale, Locale.ShortFormat)) : qsTr("On"),
               run: () => page.pane.link(qsTr("Plus"), Account.site + "/plus") },
             { kind: "action", label: page.signingOut ? qsTr("Signing out…") : qsTr("Sign out"), icon: "log-out", busy: !!page.signingOut, run: () => page.askSignOut() },
             { kind: "action", label: qsTr("Delete account"), icon: "trash", danger: true, shown: page.canDelete, run: () => page.pane.openPage(deletePage) }] }
@@ -264,7 +264,7 @@ TvPage {
             id: devices
             title: qsTr("Signed-in devices")
             groups: [{ rows: page.sessions.map(s => ({ kind: s.current ? "info" : "page", label: s.origin === "web" ? qsTr("Website") : qsTr("App"),
-                icon: s.origin === "web" ? "globe" : "smartphone", sub: new Date(s.lastSeenAt).toLocaleString(Qt.locale(), Locale.ShortFormat), value: s.current ? qsTr("This TV") : "",
+                icon: s.origin === "web" ? "globe" : "smartphone", sub: new Date(s.lastSeenAt).toLocaleString(Router.locale, Locale.ShortFormat), value: s.current ? qsTr("This TV") : "",
                 run: () => devices.confirm(qsTr("Sign out this device?"), "", qsTr("Sign out"),
                     () => devices.send(Account.request("DELETE", "/api/auth/sessions?id=" + s.id, {}), () => page.reload()), qsTr("Keep")) })) }]
         }

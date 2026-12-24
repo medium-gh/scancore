@@ -164,6 +164,8 @@ Item {
                     // (Its letters stand on the title's line.)
                     anchors.verticalCenterOffset: head.big ? 0 : 1
                     width: Math.min(implicitWidth, parent.width - 21 - (head.placeDot ? 11 : 0))
+                    // (Its arrow alone, where a letter or two would be left of it.)
+                    visible: width >= Math.min(implicitWidth, 40)
                     text: head.place
                     textFormat: Text.PlainText
                     color: head.over ? (placeButton.hovered || places.visible ? "#ffffff" : "#d6d6da")

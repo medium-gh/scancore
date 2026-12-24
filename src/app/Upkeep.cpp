@@ -9,6 +9,7 @@
 #include "core/Text.h"
 #include "core/UpdateRules.h"
 
+#include <QObject>
 #include <QDate>
 #include <QDateTime>
 #include <QJsonArray>
@@ -280,22 +281,23 @@ QJsonObject anilistData(const QString &query) {
                                          QJsonDocument(QJsonObject{{"query", query}}).toJson(QJsonDocument::Compact),
                                          {{"Accept", "application/json"}});
     if (response.status == 429)
-        throw Error(QStringLiteral("AniList is busy. Try again in a minute."), 429);
+        throw Error(QObject::tr("%1 is busy. Try again in a minute.").arg(QStringLiteral("AniList")), 429);
     const auto data = response.json().object().value("data").toObject();
     if (!response.ok() || data.isEmpty())
-        throw Error(QStringLiteral("AniList is unavailable right now (%1).").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("AniList")).arg(response.status), response.status);
     return data;
 }
 
 // The episodes coming for anime you follow: saved, or watched in the last
-// month. Three hours in the cache.
+// month, and not put on hold or dropped. Three hours in the cache.
 // `kept`: only what is known without asking, however old; whether any of it
 // is to be asked again goes to `old`.
 QVariantList animeComing(qint64 from, qint64 to, bool kept = false, bool *old = nullptr) {
     QList<int> ids;
     for (const auto &value : Database::query(QStringLiteral(
-             "SELECT series_id AS id FROM library WHERE series_id LIKE 'anime:anilist:%' UNION "
-             "SELECT DISTINCT series_id FROM progress WHERE series_id LIKE 'anime:anilist:%' AND updated_at > ?"),
+             "SELECT id FROM (SELECT series_id AS id FROM library WHERE series_id LIKE 'anime:anilist:%' UNION "
+             "SELECT DISTINCT series_id FROM progress WHERE series_id LIKE 'anime:anilist:%' AND updated_at > ?) "
+             "WHERE id NOT IN (SELECT series_id FROM library WHERE category IN ('paused', 'dropped'))"),
                                              {Database::now() - 30 * kDay}))
         if (const int id = value.toMap().value("id").toString().section(QLatin1Char(':'), 2).toInt(); id > 0 && !ids.contains(id))
             ids.append(id);
@@ -346,7 +348,7 @@ QVariantList animeComing(qint64 from, qint64 to, bool kept = false, bool *old = 
 }
 
 // Comics and novels: the next chapter guessed from each series' rhythm
-// (the gaps between its last releases).
+// (the gaps between its last releases). Not those on hold or dropped.
 QVariantList chaptersComing(qint64 from, qint64 to) {
     const qint64 now = Database::now();
     QHash<QString, QList<qint64>> dates;
@@ -369,7 +371,8 @@ QVariantList chaptersComing(qint64 from, qint64 to) {
     for (const auto &value : Database::query(QStringLiteral(
              "SELECT s.id, s.media, s.title, s.cover, s.status, s.source FROM library l JOIN series s ON s.id = l.series_id "
              "LEFT JOIN series_health h ON h.series_id = s.id "
-             "WHERE s.media IN ('comic', 'novel') AND (h.failing_since IS NULL OR h.failing_since > ?)"),
+             "WHERE s.media IN ('comic', 'novel') AND COALESCE(l.category, '') NOT IN ('paused', 'dropped') "
+             "AND (h.failing_since IS NULL OR h.failing_since > ?)"),
                                              {now - kFailingDays * kDay}))
         series.insert(value.toMap().value("id").toString(), value.toMap());
     for (auto it = dates.begin(); it != dates.end(); ++it) {

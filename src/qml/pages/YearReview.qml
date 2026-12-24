@@ -22,9 +22,9 @@ Item {
 
     function hours(seconds) {
         const h = Math.round(seconds / 3600)
-        return seconds < 5400 ? qsTr("%1 min").arg(Math.round(seconds / 60)) : qsTr("%1 h").arg(h.toLocaleString(Qt.locale(), "f", 0))
+        return seconds < 5400 ? qsTr("%1 min").arg(Math.round(seconds / 60)) : qsTr("%1 h").arg(h.toLocaleString(Router.locale, "f", 0))
     }
-    function big(n) { return Number(n || 0).toLocaleString(Qt.locale(), "f", 0) }
+    function big(n) { return Number(n || 0).toLocaleString(Router.locale, "f", 0) }
     readonly property int busiest: {
         let best = -1, most = 0
         if (stats) stats.months.forEach((m, i) => { const v = m.seconds + m.units * 600; if (v > most) { most = v; best = i } })
@@ -38,7 +38,7 @@ Item {
         { name: qsTr("Music"), value: stats.music?.seconds > 1800 && !(stats.total.anime && stats.total.comic + stats.total.novel) ? 1 : 0, text: hours(stats.music?.seconds || 0) },
         { name: qsTr("Days"), value: stats.activeDays, text: big(stats.activeDays) },
         { name: qsTr("Streak"), value: stats.longestStreak, text: stats.longestStreak === 1 ? qsTr("1 day") : qsTr("%1 days").arg(stats.longestStreak) },
-        { name: qsTr("Busiest"), value: busiest + 1, text: busiest >= 0 ? Qt.locale().standaloneMonthName(busiest, Locale.ShortFormat) : "" }].filter(f => f.value > 0).slice(0, 6)
+        { name: qsTr("Busiest"), value: busiest + 1, text: busiest >= 0 ? Router.locale.standaloneMonthName(busiest, Locale.ShortFormat) : "" }].filter(f => f.value > 0).slice(0, 6)
 
     SmoothFlickable {
         id: flick
@@ -211,7 +211,7 @@ Item {
                                 Text {
                                     width: parent.width
                                     horizontalAlignment: Text.AlignHCenter
-                                    text: Qt.locale().standaloneMonthName(month.index, Locale.NarrowFormat)
+                                    text: Router.locale.standaloneMonthName(month.index, Locale.NarrowFormat)
                                     color: month.lit ? Theme.text : Theme.textFaint
                                     font.family: Theme.fontSans
                                     font.pixelSize: 12

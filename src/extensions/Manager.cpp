@@ -10,6 +10,7 @@
 #include "core/Parallel.h"
 #include "core/Text.h"
 
+#include <QObject>
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
@@ -259,10 +260,11 @@ bool allowedRedirect(const QUrl &start, const QUrl &target) {
 }
 
 // The files a repository folder may hold, most likely first: Mihon and
-// Aniyomi indexes (and the repo.json beside them, or a store's index.pb),
+// Aniyomi indexes (and the repo.json beside them, or a store's index.pb,
+// a tenth of its index.json),
 // and LNReader plugin lists (published under .dist/ on their own branch).
-const QStringList kIndexFiles{QStringLiteral("index.min.json"), QStringLiteral("repo.json"), QStringLiteral("index.json"),
-                              QStringLiteral("index.pb"),       QStringLiteral(".dist/plugins.min.json"),
+const QStringList kIndexFiles{QStringLiteral("index.min.json"), QStringLiteral("repo.json"), QStringLiteral("index.pb"),
+                              QStringLiteral("index.json"),     QStringLiteral(".dist/plugins.min.json"),
                               QStringLiteral("plugins.min.json"), QStringLiteral("plugins.json")};
 
 // A file (its name has an extension: index.min.json, index.pb, a page)
@@ -412,7 +414,7 @@ Response fetch(const QUrl &url, const QString &etag = {}, const QString &modifie
     if (response.status == 304)
         return response;
     if (response.status == 404)
-        throw Error(QStringLiteral("There is no repository at %1.").arg(url.toString()), 404);
+        throw Error(QObject::tr("There is no repository at %1.").arg(url.toString()), 404);
     if (!response.ok())
         throw Error(QStringLiteral("%1 answered HTTP %2.").arg(url.host()).arg(response.status), response.status);
     return response;
@@ -510,7 +512,7 @@ void readCloudStreamLists(RepoState &state, const QStringList &links) {
     state.repo.listUrl = links.value(0);
     state.indexCache.insert("links", QJsonArray::fromStringList(links));
     state.indexCache.insert("lists", lists);
-    state.error = failed ? QStringLiteral("Some extension lists could not be refreshed. Saved results are shown where available.") : QString();
+    state.error = failed ? QObject::tr("Some extension lists could not be refreshed. Saved results are shown where available.") : QString();
     if (!conflicts.isEmpty())
         state.error += (state.error.isEmpty() ? QString() : QStringLiteral(" ")) +
                        QStringLiteral("Extensions with conflicting package identifiers were hidden.");
@@ -605,7 +607,7 @@ RepoState read(const QUrl &start, std::optional<Kind> hint) {
         const auto response = fetch(next);
         const auto doc = parseIndex(response.body, containingUrl(response, next), hint);
         if (doc.type == IndexDocument::Type::Unknown)
-            throw Error(step == 0 ? QStringLiteral("That link is not an extension or plugin repository.")
+            throw Error(step == 0 ? QObject::tr("That link is not an extension or plugin repository.")
                                   : QStringLiteral("The repository's files could not be read."));
         if (doc.repo && !repo)
             repo = doc.repo;
@@ -637,7 +639,7 @@ RepoState read(const QUrl &start, std::optional<Kind> hint) {
     if (!repo || !packages)
         throw Error(QStringLiteral("The repository's files could not be read."));
     if (!isUnsignedKind(repo->kind) && repo->signingKey.isEmpty())
-        throw Error(QStringLiteral("The repository has no signing key, so its extensions cannot be checked."));
+        throw Error(QObject::tr("The repository has no signing key, so its extensions cannot be checked."));
     // One kind per repository: the hint, else what most extensions are.
     // CloudStream's files say what they are, whatever link led there.
     Kind kind = repo->kind == Kind::CloudStream || repo->kind == Kind::Echo ? repo->kind : hint.value_or(repo->kind);
@@ -658,6 +660,28 @@ RepoState read(const QUrl &start, std::optional<Kind> hint) {
     state.modified = listModified;
     return state;
 }
+
+// A repository that publishes in another format now (index.pb where its
+// index.min.json was) keeps its folder: what is there beside the file that
+// is gone.
+std::optional<RepoState> readBeside(const QUrl &gone, std::optional<Kind> hint) {
+    const auto name = gone.path().section(QLatin1Char('/'), -1);
+    if (std::none_of(kIndexFiles.begin(), kIndexFiles.end(), [&](const QString &file) { return file.section(QLatin1Char('/'), -1) == name; }))
+        return std::nullopt;
+    for (const auto &file : kIndexFiles) {
+        const auto url = gone.resolved(QUrl(file));
+        if (url == gone)
+            continue;
+        try {
+            return read(url, hint);
+        } catch (const Error &) {
+            // Not that one.
+        }
+    }
+    return std::nullopt;
+}
+
+bool isGone(const Error &e) { return e.status() == 404 || e.status() == 410; }
 
 void storeRepo(const RepoState &r, bool fresh) {
     auto info = r.repo.toJson();
@@ -759,7 +783,7 @@ RepositoryPreview Manager::preview(const QString &original, std::optional<Kind> 
     const auto text = cloudStreamAddress(original);
     const auto first = normalized(text);
     if (!first.isValid() || first.host().isEmpty())
-        throw Error(QStringLiteral("That is not a link."));
+        throw Error(QObject::tr("That is not a link."));
     auto candidates = repositoryCandidates(text);
     // Which of them exist, asked all at once (a HEAD each); a server that
     // does not answer HEAD keeps its candidate.
@@ -784,7 +808,7 @@ RepositoryPreview Manager::preview(const QString &original, std::optional<Kind> 
             if (!answers[i].ok() || (*answers[i].value != 404 && *answers[i].value != 410 && *answers[i].value != 400))
                 existing.append(candidates[i]);
         if (existing.isEmpty())
-            throw Error(QStringLiteral("No extension or plugin repository was found at that link. Paste the repository's page, "
+            throw Error(QObject::tr("No extension or plugin repository was found at that link. Paste the repository's page, "
                                        "or the link to its index.min.json, repo.json or plugins.min.json."),
                         404);
         candidates = existing;
@@ -798,13 +822,20 @@ RepositoryPreview Manager::preview(const QString &original, std::optional<Kind> 
             found = true;
         } catch (const Error &e) {
             // Not a repository there: the next one.
-            if (candidates.size() == 1)
+            if (candidates.size() == 1) {
+                if (isGone(e))
+                    if (auto beside = readBeside(candidates.first(), hint)) {
+                        state = *beside;
+                        found = true;
+                        break;
+                    }
                 throw;
+            }
             lastError = e.message();
         }
     }
     if (!found)
-        throw Error(lastError.isEmpty() ? QStringLiteral("That link is not an extension or plugin repository.") : lastError);
+        throw Error(lastError.isEmpty() ? QObject::tr("That link is not an extension or plugin repository.") : lastError);
     // A plugin list names no repository: its GitHub owner and name do.
     if (isUnsignedKind(state.repo.kind) && (state.repo.name.isEmpty() || state.repo.name.contains(QLatin1Char('.')))) {
         const QUrl list(state.repo.url);
@@ -940,15 +971,33 @@ bool Manager::refresh(const QString &url) {
             const QUrl listUrl(current->repo.listUrl.isEmpty() ? current->repo.url : current->repo.listUrl);
             // Echo's list stays the same when its extensions get new releases.
             const bool echo = current->repo.kind == Kind::Echo;
-            const auto response = fetch(listUrl, echo ? QString() : current->etag, echo ? QString() : current->modified);
+            const auto newKey = [&](const Repository &found) {
+                if (!isUnsignedKind(current->repo.kind) && !found.signingKey.isEmpty() && found.signingKey != current->repo.signingKey)
+                    throw Error(QObject::tr("The repository's signing key changed. Remove it and add it again if you trust the new key."));
+            };
+            std::optional<RepoState> moved;
+            Response response;
+            try {
+                response = fetch(listUrl, echo ? QString() : current->etag, echo ? QString() : current->modified);
+            } catch (const Error &e) {
+                if (isGone(e))
+                    moved = readBeside(listUrl, current->repo.kind);
+                if (!moved)
+                    throw;
+            }
             next.error.clear();
-            if (response.status != 304) {
+            if (moved) {
+                newKey(moved->repo);
+                next.repo.listUrl = moved->repo.listUrl.isEmpty() ? moved->repo.url : moved->repo.listUrl;
+                next.packages = moved->packages;
+                next.etag = moved->etag;
+                next.modified = moved->modified;
+            } else if (response.status != 304) {
                 const auto doc = parseIndex(response.body, containingUrl(response, listUrl), current->repo.kind);
                 if (!doc.hasPackages)
-                    throw Error(QStringLiteral("The repository's list could not be read."));
-                if (doc.repo && !isUnsignedKind(current->repo.kind) && !doc.repo->signingKey.isEmpty() &&
-                    doc.repo->signingKey != current->repo.signingKey)
-                    throw Error(QStringLiteral("The repository's signing key changed. Remove it and add it again if you trust the new key."));
+                    throw Error(QObject::tr("The repository's list could not be read."));
+                if (doc.repo)
+                    newKey(*doc.repo);
                 next.packages = doc.packages;
                 for (auto &p : next.packages) {
                     p.kind = current->repo.kind;
@@ -1085,7 +1134,7 @@ Installed Manager::install(Kind kind, const QString &pkg) {
         return 0;
     });
     if (!listed)
-        throw Error(QStringLiteral("No repository lists that extension."));
+        throw Error(QObject::tr("No repository lists that extension."));
     if (!resolveEcho(*listed))
         throw Error(QStringLiteral("The latest release of %1 could not be found. Try again later.").arg(listed->name));
     const auto &package = *listed;
@@ -1128,7 +1177,7 @@ Installed Manager::install(Kind kind, const QString &pkg) {
         if (const auto old = installedPackage(kind, pkg); old && !old->signers.isEmpty())
             for (const auto &signer : old->signers)
                 if (!signers.contains(signer))
-                    throw Error(QStringLiteral("This version of %1 is signed with a different key than the one installed. "
+                    throw Error(QObject::tr("This version of %1 is signed with a different key than the one installed. "
                                                "Remove it first if you trust the new key.")
                                     .arg(package.name));
     }
@@ -1398,7 +1447,9 @@ void Manager::recordSourceResult(const QString &key, const QString &error) {
 }
 
 QString Manager::sourceError(const QString &key) {
-    return extensionErrorText(reading([&](const State &s) { return s.errors.value(key); }));
+    const auto error = reading([&](const State &s) { return s.errors.value(key); });
+    // Not the source's own fault, and said once at the top of the page.
+    return error == QObject::tr("Extensions need the Extensions runtime. Install it in Settings → Extensions.") ? QString() : extensionErrorText(error);
 }
 
 QString Manager::preference(const QString &sourceKey, const QString &key) {

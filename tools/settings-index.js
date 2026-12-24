@@ -25,7 +25,8 @@ const where = (expr) => {
   if (!expr) return '';
   const e = expr.trim();
   const known = { '!App.mobile': 'desktop', 'App.mobile': 'mobile', 'App.platform === "windows"': 'windows',
-    'App.platform === "android"': 'android', 'App.platform !== "android"': 'notandroid', 'App.platform === "ios"': 'ios' };
+    'App.platform === "android"': 'android', 'App.platform !== "android"': 'notandroid', 'App.platform === "ios"': 'ios',
+    'Theme.pairs': 'pairs' };
   return known[e] !== undefined ? known[e] : '?';
 };
 const out = [];

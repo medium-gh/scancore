@@ -18,7 +18,9 @@ Rectangle {
         readonly property color light: Theme.alpha(Theme.text, Theme.dark ? 0.05 : 0.07)
         property real at: -wide
         fragmentShader: "qrc:/shaders/sweep.frag.qsb"
-        UniformAnimator on at {
+        // (Not a UniformAnimator: the thread that draws would go on writing
+        // to a placeholder that is gone, and SCANCORE crashed.)
+        NumberAnimation on at {
             from: -sweep.wide
             to: sweep.width + sweep.wide * 1.5
             duration: 1400

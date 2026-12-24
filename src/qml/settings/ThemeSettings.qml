@@ -174,10 +174,10 @@ SettingsPane {
                     readonly property bool selected: App.settings.accent === modelData
                     width: 44
                     height: 44
-                    Accessible.name: modelData.replace("retro-", "")
+                    Accessible.name: Router.shade(modelData)
                     hoverEnabled: true
                     ToolTip.visible: hovered && !Theme.touch
-                    ToolTip.text: modelData.replace("retro-", "")
+                    ToolTip.text: Router.shade(modelData)
                     onClicked: App.setSetting("accent", modelData)
                     background: Rectangle {
                         color: Theme.retroAccents[retroSwatch.modelData]
@@ -231,7 +231,7 @@ SettingsPane {
             bottomPadding: 14
             spacing: Theme.compact ? 14 : 18
             Repeater {
-                model: Theme.accentNames.map(name => ({ value: name, label: name.charAt(0).toUpperCase() + name.slice(1) }))
+                model: Theme.accentNames.map(name => ({ value: name, label: Router.shade(name) }))
                     .concat([{ value: "custom", label: qsTr("Custom") }])
                 AbstractButton {
                     id: swatch

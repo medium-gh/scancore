@@ -114,7 +114,7 @@ TvControl {
                         spacing: 4
                         Text {
                             width: parent.width
-                            text: cell.unit.title || qsTr("Chapter %1").arg(cell.unit.number || "")
+                            text: Router.unitText(cell.unit.title) || qsTr("Chapter %1").arg(cell.unit.number || "")
                             color: cell.ink
                             elide: Text.ElideRight
                             font.family: Tv.sans
@@ -126,7 +126,7 @@ TvControl {
                             width: parent.width
                             visible: text.length > 0
                             text: [cell.part > 0.02 ? Math.round(cell.part * 100) + "%" : "",
-                                   cell.unit.released ? App.relativeTime(cell.unit.released) : "", cell.unit.scanlator || ""].filter(Boolean).join(" · ")
+                                   cell.unit.released ? Router.ago(cell.unit.released) : "", cell.unit.scanlator || ""].filter(Boolean).join(" · ")
                             color: cell.faint
                             elide: Text.ElideRight
                             font.family: Tv.sans

@@ -24,13 +24,13 @@ Item {
     implicitHeight: timeHeight + 17 + pictureHeight + 8 + Math.ceil(39 * by)
     height: implicitHeight
 
-    function clock(at) { return Qt.formatTime(new Date(at * 1000), Qt.locale().timeFormat(Locale.ShortFormat)) }
+    function clock(at) { return Router.clock(new Date(at * 1000)) }
     function dayOf(at) { const d = new Date(at * 1000); d.setHours(0, 0, 0, 0); return d.getTime() }
     // [large, small]: "18:30 in 40 min", "Thu 19:00"; a guess has no hour.
     function when(it) {
         const today = dayOf(now), day = dayOf(it.at), days = Math.round((day - today) / 86400000)
         if (days <= 0 && !it.guess) return [clock(it.at), it.at > now ? Router.untilText(it.at, now) : qsTr("out")]
-        const name = days <= 0 ? qsTr("Today") : days === 1 ? qsTr("Tomorrow") : days < 7 ? Qt.formatDate(new Date(it.at * 1000), "ddd") : Qt.formatDate(new Date(it.at * 1000), "d MMM")
+        const name = days <= 0 ? qsTr("Today") : days === 1 ? qsTr("Tomorrow") : days < 7 ? Router.weekday(new Date(it.at * 1000), true) : Router.dayText(new Date(it.at * 1000), "s")
         return [name, it.guess ? "" : clock(it.at)]
     }
 

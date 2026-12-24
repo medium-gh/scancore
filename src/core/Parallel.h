@@ -2,6 +2,7 @@
 
 #include "Http.h"
 
+#include <QObject>
 #include <QDeadlineTimer>
 #include <QElapsedTimer>
 #include <QHash>
@@ -281,7 +282,7 @@ void parallelEach(const QList<std::function<T()>> &jobs, int timeoutMs,
                 if (cancelled)
                     continue;
                 Outcome<T> late;
-                late.error = QStringLiteral("It took too long to answer.");
+                late.error = QObject::tr("It took too long to answer.");
                 late.status = 504;
                 each(i, late);
             }

@@ -86,7 +86,7 @@ Item {
         return App.sanitizeDiagnostics(lines.join("\n"))
     }
 
-    function age(ms) { return ms > 0 ? App.relativeTime(Math.round(ms / 1000)) : "" }
+    function age(ms) { return ms > 0 ? Router.ago(Math.round(ms / 1000)) : "" }
 
     CrashReportsDialog { id: reportPreview }
     SmoothFlickable {

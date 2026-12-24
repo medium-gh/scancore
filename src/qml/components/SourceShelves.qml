@@ -38,6 +38,8 @@ Column {
         for (const row of [popular, latest])
             if (row.task && !row.task.ok) row.request(false)
     }
+    readonly property bool loading: !!popular.task?.loading || !!latest.task?.loading
+    function again() { for (const row of [popular, latest]) if (row.task) row.request(true) }
     Timer {
         id: rest
         interval: 120000

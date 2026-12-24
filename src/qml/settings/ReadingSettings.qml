@@ -142,7 +142,7 @@ SettingsPane {
             }
         }
         SettingRow {
-            visible: !App.mobile
+            visible: Theme.pairs
             title: qsTr("Two pages side by side")
             description: qsTr("Landscape, Pages layout")
             Toggle { checked: App.settings.readerSpread === "double"; onToggled: App.setSetting("readerSpread", checked ? "double" : "single") }

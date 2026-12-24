@@ -29,6 +29,12 @@ ApplicationWindow {
     // pages pad by SafeArea). Qt 6.12 no longer does this by itself, which
     // left the Android theme's dark grey in the bars over a light theme.
     flags: Qt.platform.os === "android" ? Qt.Window | Qt.ExpandedClientAreaHint : Qt.Window
+    // The strip along the bottom that is the system's: the line for going
+    // Home (phones; the pages run on under it), three buttons, a keyboard.
+    readonly property real systemStrip: contentItem.parent?.SafeArea.margins.bottom ?? 0
+    readonly property real underLine: (tabBar.visible || sidebarShown) && systemStrip <= 36 ? systemStrip : 0
+    // The room the phone's floating bar takes above that strip.
+    readonly property real barRoom: tabBar.visible ? (tabBar.item?.clearance ?? 0) : 0
     // Clear only when the window has an alpha channel to show through.
     color: Customize.translucentWindow ? "transparent" : Theme.base
     font.family: Theme.fontSans
@@ -145,6 +151,7 @@ ApplicationWindow {
         if (Qt.platform.os === "android") window.contentItem.parent.transform = [keyboardShift]
         App.setBarIcons(darkBars)
         Theme.compact = Qt.binding(() => window.heldLayout?.compact ?? (window.width < 720))
+        Theme.pairs = Qt.binding(() => !App.mobile || Math.min(Screen.width, Screen.height) >= 580)
         Router.shell = shell
         const start = App.startAction
         if (start.size) {
@@ -200,7 +207,7 @@ ApplicationWindow {
     Connections {
         target: Library
         function onUpdatesFound(count, titles) {
-            shell.toast(count + qsTr(" new chapter") + (count === 1 ? "" : "s") + qsTr(" in your library"), "success")
+            shell.toast(count === 1 ? qsTr("1 new chapter in your library") : qsTr("%1 new chapters in your library").arg(count), "success")
         }
     }
     Connections {
@@ -243,7 +250,7 @@ ApplicationWindow {
     Connections {
         target: Live
         function onHandoffReceived(entry, from) {
-            shell.toast(qsTr("From %1: %2, %3").arg(from.name).arg(entry.title).arg(entry.unitTitle), "info",
+            shell.toast(qsTr("From %1: %2, %3").arg(from.name).arg(entry.title).arg(Router.unitText(entry.unitTitle)), "info",
                         { label: qsTr("Continue"), run: () => shell.resume(entry) })
             // Sent on purpose from the other device: bring this one forward.
             if (!window.visible) window.show()
@@ -346,6 +353,7 @@ ApplicationWindow {
         // The section on screen: the one asked for, at once. Until its page is
         // built and has been drawn a first time, its outline stands in.
         property string displayedSection: "home"
+        onDisplayedSectionChanged: if (window.phoneOs) App.restSoon()
         property string previousSection: ""
         // Sections whose page is ready to be shown.
         property var drawn: ({})
@@ -567,6 +575,8 @@ ApplicationWindow {
         readonly property bool flying: hero.active
         // How far a page can go up under a phone's status bar.
         readonly property real topInset: content.overTop
+        // How much of a page is under a phone's line for going Home.
+        readonly property real bottomInset: window.underLine
         property var flights: []
         property var pendingFlight: null
         function flyBack(stack) {
@@ -779,6 +789,7 @@ ApplicationWindow {
 
         readonly property var playlists: playlistPicker
         function addRepository(link) { repositorySheet.start(link) }
+        function addAddon(link) { addOnSheet.get()?.start({ kind: "addon", url: link }) }
         function openExtensionSetup(offer, from) { if (window.tvUi) tvSetup.item.review(offer); else setupSheet.start(offer, from) }
         function toast(message, kind, action) { toasts.show(message, kind, action) }
 
@@ -834,7 +845,11 @@ ApplicationWindow {
 
         function openShortcuts() { shortcutsSheet.open() }
 
-        function showWelcome() { onboarding.active = true }
+        function showWelcome() {
+            onboarding.active = true
+            // What the look step shows, and where the welcome ends.
+            if (!window.tvUi) Router.go("home")
+        }
     }
 
     Item {
@@ -881,6 +896,28 @@ ApplicationWindow {
             visible: sidebar.visible && sidebar.floating && !Theme.glass
             lift: 0.5
         }
+        // Its colour goes on to the window's edges, past a phone's cutout and
+        // the system's bars.
+        Rectangle {
+            id: sidebarEdges
+            visible: sidebar.visible && !sidebar.floating && !Theme.glass && !Theme.layered
+                && (above > 0 || beside > 0 || window.systemStrip > 0)
+            readonly property real above: window.contentItem.y + shellView.y
+            readonly property real below: window.height - above - shellView.height
+            readonly property real beside: window.navSide === "right" ? window.width - window.contentItem.x - shellView.x - shellView.width
+                : window.contentItem.x + shellView.x
+            x: window.navSide === "right" ? sidebar.x : -beside
+            y: -above
+            width: sidebar.width + beside
+            height: window.height
+            color: Theme.sidebar
+            Rectangle {
+                x: window.navSide === "right" ? 0 : parent.width - 1
+                width: 1
+                height: parent.height
+                color: Theme.border
+            }
+        }
         Loader {
             id: sidebar
             active: window.sidebarShown
@@ -894,6 +931,9 @@ ApplicationWindow {
                 style: window.navStyle
                 side: window.navSide
                 narrow: window.width < 1000
+                above: floating ? 0 : Math.max(0, sidebarEdges.above)
+                below: floating || window.systemStrip > 60 ? 0 : Math.max(0, sidebarEdges.below)
+                beside: floating ? 0 : Math.max(0, sidebarEdges.beside)
                 current: shell.section
                 onNavigate: (name) => shell.goSection(name)
                 onOpenPalette: (from) => commandPalette.openFrom(from || null)
@@ -905,6 +945,7 @@ ApplicationWindow {
         Loader {
         anchors.fill: parent
         anchors.topMargin: -glassStage.overTop
+        anchors.bottomMargin: -glassStage.overBottom
         visible: false
         active: Theme.glass
         sourceComponent: MultiEffect {
@@ -932,6 +973,9 @@ ApplicationWindow {
             // (Qt starts the window's content under it: contentItem.y.)
             readonly property real overTop: window.contentItem.y + shellView.y
             anchors.topMargin: -overTop
+            // And down to the window's edge (a keyboard does not move it).
+            readonly property real overBottom: window.systemStrip <= 60 ? window.systemStrip : 0
+            anchors.bottomMargin: -overBottom
             visible: !window.tvUi
             // Under the bars (the sidebar comes earlier in this scope).
             z: -1
@@ -958,8 +1002,8 @@ ApplicationWindow {
                 readonly property real leftEdge: window.sidebarShown && window.navSide === "left" ? sidebar.x + sidebar.width : 0
                 readonly property real rightEdge: window.sidebarShown && window.navSide === "right" ? sidebar.x : glassStage.width
                 readonly property real topEdge: dock.visible && window.navSide === "top" ? dock.y + dock.height + 6 : 0
-                readonly property real bottomEdge: (retroBar.visible ? retroBar.y : tabBar.visible ? shellView.height
-                    : dock.visible && window.navSide === "bottom" ? dock.y - 6 : shellView.height) - readAloudBar.height
+                readonly property real bottomEdge: (retroBar.visible ? retroBar.y : tabBar.visible ? shellView.height + window.underLine
+                    : dock.visible && window.navSide === "bottom" ? dock.y - 6 : shellView.height + window.underLine) - readAloudBar.height
                 // How much of it is under the status bar.
                 readonly property real overTop: topEdge > 0 ? 0 : glassStage.overTop
                 x: leftEdge
@@ -1015,7 +1059,8 @@ ApplicationWindow {
                         anchors.topMargin: content.overTop
                         // Avoid constructing Home, running feeds and decoding covers
                         // behind the first-run wizard. Replaying it keeps the current stack.
-                        active: !window.tvUi && (App.settings.onboarded === true || !onboarding.active)
+                        // (Its look step shows Home as it will be.)
+                        active: !window.tvUi && (App.settings.onboarded === true || !onboarding.active || onboarding.item?.showsApp === true)
                             && shell.visited[key] === true && shell.failedSection !== key
                         // The tab before this one stays, and any left for less than
                         // three minutes: people go back and forth, and making a
@@ -1160,7 +1205,7 @@ ApplicationWindow {
         // into shellView too, and anchors to them could be resolved first.
         x: window.sidebarShown && window.navSide === "left" ? sidebar.x + sidebar.width : 0
         width: (parent ? parent.width : 0) - (window.sidebarShown ? sidebar.width + window.navInset : 0)
-        y: (parent ? parent.height : 0) - height - (retroBar.visible ? retroBar.height : tabBar.visible ? GlassScene.clearance
+        y: (parent ? parent.height : 0) - height - (retroBar.visible ? retroBar.height : tabBar.visible ? window.barRoom
             : dock.visible && window.navSide === "bottom" ? dock.height + 20 : 0)
     }
 
@@ -1206,7 +1251,7 @@ ApplicationWindow {
     Binding {
         target: GlassScene
         property: "clearance"
-        value: tabBar.visible ? (tabBar.item?.clearance ?? 0) : 0
+        value: window.barRoom + window.underLine
     }
 
     // Readers and the player cover the whole window.
@@ -1347,7 +1392,17 @@ ApplicationWindow {
         z: 50
         active: App.settings.onboarded !== true
         sourceComponent: Onboarding {
+            ground: window.background
+            pages: shellView
+            pagesReady: shell.drawn[shell.section] === true
             onFinished: onboarding.active = false
+        }
+    }
+    // A source was added that has some of the titles picked in the welcome.
+    Connections {
+        target: Importer
+        function onFoundPicked(count) {
+            Router.toast(count === 1 ? qsTr("1 title you picked is in your library") : qsTr("%1 titles you picked are in your library").arg(count), "success")
         }
     }
 
@@ -1376,7 +1431,7 @@ ApplicationWindow {
         visible: App.settings.incognito === true
         anchors.horizontalCenter: parent.horizontalCenter
         // Above the phone's tabs or a bottom dock, clear of page headers.
-        y: (miniPlayer.visible ? miniPlayer.y - 8 : parent.height - 12 - (retroBar.visible ? retroBar.barHeight : tabBar.visible ? GlassScene.clearance
+        y: (miniPlayer.visible ? miniPlayer.y - 8 : parent.height - 12 - (retroBar.visible ? retroBar.barHeight : tabBar.visible ? window.barRoom
             : dock.visible && dock.side !== "top" ? parent.height - dock.y : 0)) - height
         height: 28
         width: badgeRow.implicitWidth + 22
@@ -1558,6 +1613,10 @@ ApplicationWindow {
         function start(link) { get()?.start(link) }
     }
     DeferredPanel {
+        id: addOnSheet
+        panel: Component { ServerDialog {} }
+    }
+    DeferredPanel {
         id: setupSheet
         panel: Component { ExtensionSetupDialog {} }
         function start(offer, from) { get()?.start(offer, from) }
@@ -1646,7 +1705,7 @@ ApplicationWindow {
         readonly property real song: miniPlayer.visible && miniPlayer.item && shellView.x + miniPlayer.x + miniPlayer.width > width - toastWidth - margin - 8
             ? shellView.height - miniPlayer.y - 8 : 0
         // Above the phone's tab bar, not over it.
-        bottomInset: Math.max(song, tabBar.visible ? GlassScene.clearance : retroBar.visible ? retroBar.barHeight : 0) + readAloudBar.height + (incognitoBadge.visible ? incognitoBadge.height + 12 : 0)
+        bottomInset: Math.max(song, tabBar.visible ? window.barRoom : retroBar.visible ? retroBar.barHeight : 0) + readAloudBar.height + (incognitoBadge.visible ? incognitoBadge.height + 12 : 0)
     }
 
     // Development hook: SCANCORE_START {"screenshot": "/path.png", "delay": ms}

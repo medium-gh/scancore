@@ -6,6 +6,7 @@
 #include "sources/comics/Registry.h"
 #include "sources/novels/Registry.h"
 
+#include <QObject>
 #include <QColor>
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -193,13 +194,13 @@ QVariantMap Customize::useBackground(const QUrl &url) {
     const auto path = url.isLocalFile() ? url.toLocalFile() : url.toString();
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly))
-        return {{"ok", false}, {"error", QStringLiteral("Could not open that file.")}};
+        return {{"ok", false}, {"error", QObject::tr("Could not open that file.")}};
     if (file.size() > kMaxBackground)
-        return {{"ok", false}, {"error", QStringLiteral("That file is larger than 40 MB.")}};
+        return {{"ok", false}, {"error", QObject::tr("That file is larger than 40 MB.")}};
     const auto data = file.readAll();
     const auto type = imageType(data);
     if (type.isEmpty())
-        return {{"ok", false}, {"error", QStringLiteral("Choose a PNG, JPEG, GIF or WebP image.")}};
+        return {{"ok", false}, {"error", QObject::tr("Choose a PNG, JPEG, GIF or WebP image.")}};
     try {
         const auto stored = storeBackground(data, type);
         return {{"ok", true},
@@ -263,7 +264,7 @@ QVariantMap parseTheme(const QByteArray &bytes) {
     QJsonParseError parseError{};
     const auto root = QJsonDocument::fromJson(bytes, &parseError).object();
     if (parseError.error != QJsonParseError::NoError || root.value("format").toString() != QLatin1String("scancore-theme"))
-        throw Error(QStringLiteral("That is not a SCANCORE theme."));
+        throw Error(QObject::tr("That is not a SCANCORE theme."));
     if (root.value("version").toInt() > 2)
         throw Error(QStringLiteral("That theme was made by a newer SCANCORE. Update to use it."));
 
@@ -400,6 +401,19 @@ void loadTranslation(const QString &code) {
             *slot = nullptr;
         }
     const auto locale = code == QLatin1String("system") || code.isEmpty() ? QLocale::system() : QLocale(code);
+    // Dates and numbers go with the words, in the system's own way where it
+    // speaks that language.
+    const auto speak = [](const QString &shown) {
+        const auto system = QLocale::system();
+        QLocale words(shown);
+        if (system.language() == words.language() && system.script() == words.script())
+            words = system;
+        else if (!shown.contains(QLatin1Char('_')))
+            if (const QLocale here(words.language(), system.territory()); here.territory() == system.territory())
+                words = here;
+        QLocale::setDefault(words);
+    };
+    speak(QStringLiteral("en"));
     if (code == QLatin1String("en"))
         return;
     auto *ours = new QTranslator;
@@ -407,6 +421,7 @@ void loadTranslation(const QString &code) {
     if (ours->load(locale, QStringLiteral("scancore"), QStringLiteral("_"), QStringLiteral(":/i18n"))) {
         QCoreApplication::installTranslator(ours);
         g_translator = ours;
+        speak(ours->language());
         // Qt's own words (file dialogs), when this Qt ships them.
         auto *qt = new QTranslator;
         if (qt->load(locale, QStringLiteral("qtbase"), QStringLiteral("_"), QLibraryInfo::path(QLibraryInfo::TranslationsPath))) {

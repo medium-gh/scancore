@@ -271,9 +271,14 @@ QList<Package> pluginList(const QJsonArray &rows, const QUrl &from) {
         p.name = o.value("name").toString();
         p.site = o.value("site").toString();
         // Plugin lists name languages ("Español"); SCANCORE uses codes.
-        p.lang = languageCode(o.value("lang").toString());
+        const auto named = o.value("lang").toString();
+        p.lang = languageCode(named);
+        // (Some in several scripts at once: "中文, 汉语, 漢語".)
+        for (const auto &one : named.split(QLatin1Char(','), Qt::SkipEmptyParts))
+            if (p.lang.isEmpty())
+                p.lang = languageCode(one.trimmed());
         if (p.lang.isEmpty())
-            p.lang = o.value("lang").toString();
+            p.lang = named;
         p.versionName = o.value("version").toString();
         // Plugin versions are "1.2.3"; one number orders them.
         const auto version = QVersionNumber::fromString(p.versionName);

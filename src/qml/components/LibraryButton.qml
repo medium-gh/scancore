@@ -19,11 +19,13 @@ AbstractButton {
     readonly property var lists: sorted ? Router.libraryCategories(series.media, false, on).filter(l => on.indexOf(l.value) >= 0) : []
     readonly property string listName: (lists.find(l => l.value === on[0]) || lists[0] || { label: qsTr("In library") }).label
     readonly property int more: Math.max(0, lists.length - 1)
-    text: !named ? "" : saved ? listName : qsTr("Add to library")
+    // In as many words as there is room for.
+    TextMetrics { id: full; font: words.font; text: qsTr("Add to library") }
+    text: !named ? "" : saved ? listName : width > 0 && full.advanceWidth > width - 50 ? qsTr("Add") : full.text
     Accessible.name: saved ? [qsTr("In library")].concat(lists.map(l => l.label)).join(", ") : qsTr("Add to library")
 
     implicitHeight: diameter
-    implicitWidth: named ? words.implicitWidth + others.room + 18 + 9 + (chevron.visible ? 22 : 0) + 36 : diameter
+    implicitWidth: named ? (saved ? words.implicitWidth : Math.ceil(full.advanceWidth)) + others.room + 18 + 9 + (chevron.visible ? 22 : 0) + 36 : diameter
     hoverEnabled: true
     onClicked: {
         if (!sorted) {

@@ -83,7 +83,7 @@ Item {
     // ------------------------------------------------ words
     function isoDay(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") }
     function dateOf(key) { const p = key.split("-"); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])) }
-    function count(n) { return Number(n).toLocaleString(Qt.locale(), "f", 0) }
+    function count(n) { return Number(n).toLocaleString(Router.locale, "f", 0) }
     function duration(seconds) {
         const all = Math.round(Math.max(0, seconds || 0) / 60), h = Math.floor(all / 60), m = all % 60
         return h >= 100 || (h > 0 && m === 0) ? qsTr("%1 h").arg(count(h)) : h > 0 ? qsTr("%1 h %2 m").arg(h).arg(m) : qsTr("%1 m").arg(m)
@@ -96,15 +96,17 @@ Item {
     function dayName(key) {
         if (key === today) return qsTr("Today")
         const d = dateOf(key)
-        return Qt.locale().toString(d, d.getFullYear() === new Date().getFullYear() ? "dddd, d MMMM" : "dddd, d MMMM yyyy")
+        return Router.dayText(d, "w")
     }
     readonly property string when: {
         if (!look) return ""
         if (now.span === "day") return dayName(now.start)
-        const a = dateOf(look.start), b = dateOf(look.end), l = Qt.locale(), here = new Date().getFullYear()
+        const a = dateOf(look.start), b = dateOf(look.end), l = Router.locale, here = new Date().getFullYear()
         if (look.span === "year") return String(a.getFullYear())
         if (look.span === "month") return l.standaloneMonthName(a.getMonth()) + (a.getFullYear() === here ? "" : " " + a.getFullYear())
-        return (a.getMonth() === b.getMonth() ? String(a.getDate()) : l.toString(a, "d MMMM")) + " – " + l.toString(b, b.getFullYear() === here ? "d MMMM" : "d MMMM yyyy")
+        // "21 – 27 December", where the day comes first.
+        const end = Router.dayText(b)
+        return (a.getMonth() === b.getMonth() && /^\d+\D*(\d{4}\D*)?$/.test(end) ? String(a.getDate()) : Router.dayText(a)) + " – " + end
     }
     readonly property string under: {
         if (!shown) return ""
@@ -134,7 +136,7 @@ Item {
         }
         const a = dateOf(look.start)
         return (by > 0 ? qsTr("%1 more than %2") : qsTr("%1 less than %2")).arg(much)
-            .arg(look.span === "year" ? a.getFullYear() - 1 : Qt.locale().standaloneMonthName((a.getMonth() + 11) % 12))
+            .arg(look.span === "year" ? a.getFullYear() - 1 : Router.locale.standaloneMonthName((a.getMonth() + 11) % 12))
     }
 
     // ------------------------------------------------ going through time
@@ -259,7 +261,9 @@ Item {
                         font.pixelSize: Theme.textMd
                         elide: Text.ElideRight
                     }
-                    Item { width: 1; height: 4 }
+                    // (Letters that stand above their line, as Hindi's do, keep clear of the one before.)
+                    Item { width: 1; height: 4 + Math.max(0, Math.ceil(-inked.tightBoundingRect.y - figure.baselineOffset + 2)) }
+                    TextMetrics { id: inked; font: figure.font; text: figure.text.replace(/[\d\s.,]+/g, "") }
                     Text {
                         id: figure
                         width: parent.width - way.width - 10
@@ -503,7 +507,7 @@ Item {
                             const dayText = (n) => n === 1 ? qsTr("1 day") : qsTr("%1 days").arg(page.count(n))
                             return [{ value: dayText(e.streak), label: qsTr("Streak"), icon: "flame", lit: e.streak > 0 }, { value: dayText(e.longest), label: qsTr("Longest") },
                                     { value: page.byTime ? page.duration(e.seconds >= 360000 ? e.seconds : Math.round(e.seconds / 60) * 60) : page.count(e.units),
-                                      label: !since ? "" : qsTr("Since %1").arg(since.getFullYear() === new Date().getFullYear() ? Qt.locale().monthName(since.getMonth()) : since.getFullYear()) }]
+                                      label: !since ? "" : qsTr("Since %1").arg(since.getFullYear() === new Date().getFullYear() ? Router.locale.monthName(since.getMonth()) : since.getFullYear()) }]
                         }
                         function dateOf(key) { return page.dateOf(key) }
                         Repeater {
@@ -534,10 +538,14 @@ Item {
                                         spacing: 5
                                         Icon { visible: !!fact.modelData.icon; anchors.verticalCenter: parent.verticalCenter; name: fact.modelData.icon || ""; size: 14; color: fact.modelData.lit ? Theme.accent : Theme.textFaint }
                                         Text {
+                                            width: fact.width - 22 - (fact.modelData.icon ? 19 : 0)
                                             text: fact.modelData.label
                                             color: Theme.textMuted
                                             font.family: Theme.fontSans
                                             font.pixelSize: Theme.textSm
+                                            fontSizeMode: Text.HorizontalFit
+                                            minimumPixelSize: 10
+                                            elide: Text.ElideRight
                                         }
                                     }
                                 }
@@ -612,7 +620,7 @@ Item {
                                 width: parent.width
                                 y: week.tall + 9
                                 horizontalAlignment: Text.AlignHCenter
-                                text: bar.key ? Qt.locale().standaloneDayName((bar.index + 1) % 7, Locale.ShortFormat) : ""
+                                text: bar.key ? Router.locale.standaloneDayName((bar.index + 1) % 7, Locale.ShortFormat) : ""
                                 color: bar.on ? Theme.text : bar.ahead ? Theme.textFaint : Theme.textMuted
                                 font.family: Theme.fontSans
                                 font.pixelSize: Math.max(12, Theme.textSm - 0.5)
@@ -654,7 +662,7 @@ Item {
                     x: index * (month.cell + month.gap)
                     width: month.cell
                     horizontalAlignment: Text.AlignHCenter
-                    text: Qt.locale().standaloneDayName((index + 1) % 7, Locale.NarrowFormat)
+                    text: Router.locale.standaloneDayName((index + 1) % 7, Locale.NarrowFormat)
                     color: Theme.textFaint
                     font.family: Theme.fontSans
                     font.pixelSize: Math.max(12, Theme.textSm - 0.5)
@@ -748,7 +756,7 @@ Item {
                     enabled: !ahead
                     hoverEnabled: !Theme.touch
                     focusPolicy: Qt.TabFocus
-                    Accessible.name: Qt.locale().standaloneMonthName(index) + ", " + (page.byTime ? page.duration(worth) : page.count(worth))
+                    Accessible.name: Router.locale.standaloneMonthName(index) + ", " + (page.byTime ? page.duration(worth) : page.count(worth))
                     onClicked: { page.day = page.isoDay(first); page.span = "month"; arrive.rise() }
                     background: Rectangle {
                         anchors.fill: parent
@@ -761,7 +769,7 @@ Item {
                     contentItem: Item {
                         Text {
                             id: monthName
-                            text: Qt.locale().standaloneMonthName(small.index, Locale.ShortFormat)
+                            text: Router.locale.standaloneMonthName(small.index, Locale.ShortFormat)
                             color: small.worth > 0 ? Theme.text : Theme.textFaint
                             font.family: Theme.fontSans
                             font.pixelSize: Math.round(13.5 * Theme.textScale)

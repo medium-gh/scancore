@@ -4,6 +4,7 @@
 #include "Http.h"
 #include "Text.h"
 
+#include <QObject>
 #include <QHash>
 #include <QSet>
 #include <QRegularExpression>
@@ -23,11 +24,11 @@ std::optional<double> chapterValue(const QString &number, const QString &title) 
 
 Result move(const QString &fromId, const QString &toId, const Options &options) {
     if (fromId.isEmpty() || toId.isEmpty() || fromId == toId)
-        throw Error(QStringLiteral("Pick a different source to move this series to."));
+        throw Error(QObject::tr("Pick a different source to move this series to."));
     const auto units = Database::query(QStringLiteral("SELECT unit_key, number, title, url FROM units WHERE series_id = ? ORDER BY idx"),
                                        {toId});
     if (units.isEmpty())
-        throw Error(QStringLiteral("The new source lists no chapters for this series."));
+        throw Error(QObject::tr("The new source lists no chapters for this series."));
     Result result;
     Database::transaction([&] {
         const auto entry = Database::one(QStringLiteral("SELECT category, lists, favourite, added_at FROM library WHERE series_id = ?"), {fromId});

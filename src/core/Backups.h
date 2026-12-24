@@ -60,6 +60,8 @@ struct Item {
     // "bangumi"} -> their id.
     QVariantMap trackerIds;
     QString comickHid;
+    // Picked in the welcome: looked for by itself when a source is added.
+    bool picked = false;
     // Chapters or episodes done: the numbers when known (Mihon), else a count.
     QList<double> numbers;
     int count = 0;

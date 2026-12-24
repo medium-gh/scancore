@@ -12,6 +12,7 @@
 #include "extensions/Host.h"
 #include "sources/local/Local.h"
 
+#include <QObject>
 #include <QColor>
 #include <QDateTime>
 #include <QElapsedTimer>
@@ -456,7 +457,7 @@ MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_co
 #endif
     auto *mpv = mpv_create();
     if (!mpv) {
-        m_error = QStringLiteral("The video player could not start.");
+        m_error = QObject::tr("The video player could not start.");
         return;
     }
     const auto option = [mpv](const char *name, const char *value) { mpv_set_option_string(mpv, name, value); };
@@ -529,7 +530,7 @@ MpvPlayer::MpvPlayer(QQuickItem *parent) : QQuickFramebufferObject(parent), m_co
     }
     if (mpv_initialize(mpv) < 0) {
         mpv_terminate_destroy(mpv);
-        m_error = QStringLiteral("The video player could not start.");
+        m_error = QObject::tr("The video player could not start.");
         return;
     }
     m_core->mpv = mpv;
@@ -740,7 +741,7 @@ void MpvPlayer::load() {
         return;
     }
     if (url.scheme() != QLatin1String("https") && url.scheme() != QLatin1String("http") && !url.isLocalFile() && !isDocument(m_source)) {
-        setError(QStringLiteral("This video's address cannot be played."));
+        setError(QObject::tr("This video's address cannot be played."));
         return;
     }
     // The headers its site wants, User-Agent and Referer in mpv's own
@@ -805,12 +806,12 @@ void MpvPlayer::load() {
     }
     const auto target = opened(addresses.takeFirst());
     if (target.isEmpty()) {
-        setError(QStringLiteral("The video could not be opened."));
+        setError(QObject::tr("The video could not be opened."));
         return;
     }
     m_audioTargets = addresses;
     if (command(mpv, {QStringLiteral("loadfile"), target, QStringLiteral("replace")}, m_loadRequest) < 0)
-        setError(QStringLiteral("The video could not be opened."));
+        setError(QObject::tr("The video could not be opened."));
 #endif
 }
 
@@ -906,7 +907,7 @@ bool MpvPlayer::checkTvPicture(double time) {
         return m_withPicture > 0 && m_withoutPicture < 1;
     if (m_software) {
         command(m_core->mpv, {QStringLiteral("stop")});
-        setError(QStringLiteral("No picture received. Try a different stream."));
+        setError(QObject::tr("No picture received. Try a different stream."));
         return false;
     }
     // Reload once, using the original resume point and a new request ID.
@@ -1075,7 +1076,7 @@ void MpvPlayer::drainEvents() {
         case MPV_EVENT_COMMAND_REPLY:
             if (event->reply_userdata == m_loadRequest) {
                 if (event->error < 0) {
-                    setError(QStringLiteral("The video could not be opened."));
+                    setError(QObject::tr("The video could not be opened."));
                     break;
                 }
                 const auto result = toVariant(static_cast<mpv_event_command *>(event->data)->result).toMap();
@@ -1108,7 +1109,7 @@ void MpvPlayer::drainEvents() {
             }
             m_allowAudioFallback = false;
             if (end->reason == MPV_END_FILE_REASON_ERROR) {
-                setError(QStringLiteral("The video could not be played (%1).").arg(QString::fromUtf8(mpv_error_string(end->error))));
+                setError(QObject::tr("The video could not be played (%1).").arg(QString::fromUtf8(mpv_error_string(end->error))));
             }
             break;
         }
@@ -1227,7 +1228,7 @@ QByteArray audioSamples(const QString &source, const QVariantMap &headers, const
     const auto file = dir + QStringLiteral("/subsync-%1.pcm").arg(QDateTime::currentMSecsSinceEpoch());
     auto *mpv = mpv_create();
     if (!mpv)
-        throw Error(QStringLiteral("The video player could not start."));
+        throw Error(QObject::tr("The video player could not start."));
     const auto option = [mpv](const char *name, const QString &value) { mpv_set_option_string(mpv, name, value.toUtf8().constData()); };
     for (const auto &[name, value] : {std::pair{"vo", "null"}, {"vid", "no"}, {"sid", "no"}, {"config", "no"}, {"load-scripts", "no"},
                                       {"ytdl", "no"}, {"terminal", "no"}, {"ao", "pcm"}, {"ao-pcm-waveheader", "no"},
@@ -1259,7 +1260,7 @@ QByteArray audioSamples(const QString &source, const QVariantMap &headers, const
             option(it.key().toUtf8().constData(), it.value().toString());
     if (mpv_initialize(mpv) < 0) {
         mpv_terminate_destroy(mpv);
-        throw Error(QStringLiteral("The video player could not start."));
+        throw Error(QObject::tr("The video player could not start."));
     }
     if (!fields.isEmpty()) {
         QList<QByteArray> utf8;
@@ -1306,7 +1307,7 @@ QByteArray audioSamples(const QString &source, const QVariantMap &headers, const
     return samples;
 #else
     Q_UNUSED(source) Q_UNUSED(headers) Q_UNUSED(options) Q_UNUSED(audioTrack) Q_UNUSED(start) Q_UNUSED(seconds)
-    throw Error(QStringLiteral("This build has no video player."));
+    throw Error(QObject::tr("This build has no video player."));
 #endif
 }
 
@@ -1680,7 +1681,7 @@ int subtitleFit(const QString &choice, const QString &name) {
 QStringList subtitleWishes(const QString &choice) {
     if (!choice.isEmpty())
         return {choice};
-    return {QLocale::languageToString(QLocale().language()), QStringLiteral("English")};
+    return {QLocale::languageToString(QLocale::system().language()), QStringLiteral("English")};
 }
 
 } // namespace

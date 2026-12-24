@@ -296,7 +296,7 @@ Item {
         const seen = watched(ep)
         const job = downloadStates[ep.key] || null
         // (Its day, where the row leaves it out.)
-        const day = ep.airDate || ep.released ? App.relativeTime(ep.airDate || ep.released) : ""
+        const day = ep.airDate || ep.released ? Router.ago(ep.airDate || ep.released) : ""
         const items = [
             { visible: day.length > 0, text: day, icon: "calendar", enabled: false },
             { text: qsTr("Pick from here"), icon: "list-checks", run: () => startPicking(index) },
@@ -578,10 +578,10 @@ Item {
                 logoOf: VideoPrefs.logoOf(page.fromSource ? Object.assign({}, page.media, { match: page.firstMatch }) : page.media)
                 here: page.visible
                 facts: page.film ? [page.media.year || "", page.media.sourceLabel || ""]
-                    : page.fromSource ? [tall ? "" : page.media.author || (page.media.extra || {}).author || "", page.media.year || "", page.media.status,
+                    : page.fromSource ? [tall ? "" : page.media.author || (page.media.extra || {}).author || "", page.media.year || "", Router.word(page.media.status),
                                          page.seasons.length === 1 ? qsTr("1 season") : page.seasons.length ? qsTr("%1 seasons").arg(page.seasons.length) : "", page.media.sourceLabel || ""]
-                    : [tall ? "" : (page.media.studios || []).slice(0, 2).join(", "), page.media.year || "", page.media.status || "", page.media.score ? "★ " + page.media.score + "%" : "",
-                       page.media.nextEpisode ? qsTr("Ep %1 %2").arg(page.media.nextEpisode).arg(App.relativeTime(page.media.nextAiringAt)) : ""]
+                    : [tall ? "" : (page.media.studios || []).slice(0, 2).join(", "), page.media.year || "", Router.word(page.media.status), page.media.score ? "★ " + page.media.score + "%" : "",
+                       page.media.nextEpisode ? qsTr("Ep %1 %2").arg(page.media.nextEpisode).arg(Router.ago(page.media.nextAiringAt)) : ""]
                 primaryText: page.resumeInfo.label
                 primaryDetail: page.resumeInfo.detail
                 primaryName: page.resumeInfo.name || ""
@@ -696,7 +696,7 @@ Item {
                     empty: !!page.episodesTask && page.episodesTask.ok && page.episodes.length === 0 && page.seasons.length === 0
                     emptyTitle: qsTr("No episodes yet")
                     emptyText: page.fromSource ? qsTr("The source lists no episodes for it.")
-                        : page.media.nextEpisode ? qsTr("Episode ") + page.media.nextEpisode + qsTr(" airs ") + App.relativeTime(page.media.nextAiringAt) + "." : qsTr("This show has not aired yet.")
+                        : page.media.nextEpisode ? qsTr("Episode ") + page.media.nextEpisode + qsTr(" airs ") + Router.ago(page.media.nextAiringAt) + "." : qsTr("This show has not aired yet.")
                     emptyIcon: "calendar"
                     onRetry: page.episodesTask = page.fromSource ? Anime.sourceAnime(page.sourceUrl, page.summary) : Anime.episodes(page.anilistId)
                 }
@@ -760,12 +760,12 @@ Item {
                             : { label: qsTr("Studio"), links: (page.media.studios || []).map((name, i) => ({
                                 text: name, run: () => Router.openAnimeBrowse({ studio: name, studioId: (page.media.studioIds || [])[i] || 0 }) })) },
                         { label: qsTr("Year"), value: page.media.year ? String(page.media.year) : "" },
-                        { label: qsTr("Status"), value: page.media.status || "" },
-                        { label: qsTr("Type"), value: page.media.format || "" },
+                        { label: qsTr("Status"), value: Router.word(page.media.status) },
+                        { label: qsTr("Type"), value: Router.word(page.media.format) },
                         { label: qsTr("Episodes"), value: page.film ? "" : page.media.episodes ? String(page.media.episodes) : page.media.released ? qsTr("%1 so far").arg(page.media.released) : page.episodes.length ? String(page.episodes.length) : "" },
                         { label: qsTr("Length"), value: page.minutes > 0 ? (page.film ? qsTr("%1 min").arg(page.minutes) : qsTr("%1 min each").arg(page.minutes)) : "" },
                         { label: qsTr("Rating"), value: page.media.score ? "★ " + page.media.score + "%" : "" },
-                        { label: qsTr("Next episode"), value: page.media.nextEpisode ? qsTr("Ep %1 %2").arg(page.media.nextEpisode).arg(App.relativeTime(page.media.nextAiringAt)) : "" },
+                        { label: qsTr("Next episode"), value: page.media.nextEpisode ? qsTr("Ep %1 %2").arg(page.media.nextEpisode).arg(Router.ago(page.media.nextAiringAt)) : "" },
                         { label: qsTr("Time watched"), value: page.timeWatched },
                         { label: qsTr("Left to watch"), value: page.timeLeft },
                         { label: qsTr("Source"), value: page.fromSource ? page.media.sourceLabel || "" : "" }
@@ -791,13 +791,13 @@ Item {
                     Shelf {
                         title: qsTr("Related")
                         items: page.fromSource ? (page.relatedTask?.ok ? page.relatedTask.result : []) : (page.media.relations || []).map(r => Object.assign({ media: "anime", id: Anime.seriesId(r.anilistId) }, r))
-                        subtitleFor: (it) => page.fromSource ? it.sourceLabel : it.relation + (it.format ? " · " + it.format : "")
+                        subtitleFor: (it) => page.fromSource ? it.sourceLabel : Router.word(it.relation) + (it.format ? " · " + Router.word(it.format) : "")
                         onOpened: (it, cover) => Router.openSeries(it, cover)
                     }
                     Shelf {
                         title: qsTranslate("ShowDetails", "More like this")
                         items: page.recsTask && page.recsTask.ok ? page.recsTask.result : []
-                        subtitleFor: (it) => [it.format, it.year].filter(Boolean).join(" · ")
+                        subtitleFor: (it) => [Router.word(it.format), it.year].filter(Boolean).join(" · ")
                         onOpened: (it, cover) => Router.openSeries(it, cover)
                     }
                 }

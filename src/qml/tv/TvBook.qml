@@ -152,7 +152,7 @@ TvStage {
     function chapterMenu(row) {
         const c = row.unit, read = isRead(c), marked = !!bookmarks[c.key], job = downloads[c.key]
         const before = chapters.slice(0, row.index)
-        tv.ask({ kicker: shown.title || "", title: c.title || qsTr("Chapter %1").arg(c.number || ""), options: [
+        tv.ask({ kicker: shown.title || "", title: Router.unitText(c.title) || qsTr("Chapter %1").arg(c.number || ""), options: [
             { value: "read", label: read ? qsTr("Mark unread") : qsTr("Mark read"), icon: read ? "eye-off" : "eye" },
             before.some(b => !isRead(b)) ? { value: "before", label: qsTr("Mark previous as read"), icon: "check-check" } : null,
             { value: "mark", label: marked ? qsTr("Remove bookmark") : qsTr("Bookmark"), icon: marked ? "bookmark-check" : "bookmark-plus" },
@@ -282,7 +282,7 @@ TvStage {
     readonly property var tags: {
         const genres = Array.isArray(series.genres) ? series.genres : series.genres ? String(series.genres).split(",") : []
         return [shown.author || series.author || "", series.status || "", chapters.length === 1 ? qsTr("1 chapter") : chapters.length ? qsTr("%1 chapters").arg(chapters.length) : ""]
-            .concat(genres.slice(0, 3).map(g => String(g).trim())).filter(Boolean)
+            .concat(genres.slice(0, 3).map(g => Router.word(String(g).trim()))).filter(Boolean)
     }
     readonly property var moreCards: relatedTask && relatedTask.ok ? Array.from(relatedTask.result || []).filter(m => m.cover)
         .map(m => ({ key: String(m.id || m.title), title: m.title, poster: m.cover, sub: m.year ? String(m.year) : "", item: m })) : []

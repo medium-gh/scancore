@@ -118,7 +118,7 @@ Item {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: [thread.to ? qsTr("to %1").arg(thread.to) : "", thread.gone ? "" : App.relativeTime(thread.c.createdAt),
+                        text: [thread.to ? qsTr("to %1").arg(thread.to) : "", thread.gone ? "" : Router.ago(thread.c.createdAt),
                                thread.c.editedAt ? qsTr("edited") : "", thread.c.pinnedAt ? qsTr("pinned") : "",
                                thread.folded && thread.node.all > 0 ? (thread.node.all === 1 ? qsTr("1 reply") : qsTr("%1 replies").arg(thread.node.all)) : ""].filter(Boolean).join(" · ")
                         color: thread.look.faint

@@ -66,6 +66,9 @@ Item {
     Picture { id: pictureA; onStatusChanged: if (status === Image.Ready && wall.front !== 0 && source.toString() === wall.url) wall.front = 0 }
     Picture { id: pictureB; onStatusChanged: if (status === Image.Ready && wall.front !== 1 && source.toString() === wall.url) wall.front = 1 }
 
+    // Until a picture is there, the glass shows the theme's own ground.
+    Rectangle { anchors.fill: parent; color: Theme.base }
+
     component Blurred: MultiEffect {
         property bool shown: false
         anchors.fill: parent

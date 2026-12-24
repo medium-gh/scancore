@@ -10,6 +10,7 @@
 #include "core/Http.h"
 #include "core/StreamRelay.h"
 
+#include <QObject>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QHostInfo>
@@ -134,7 +135,7 @@ public:
                      if (status != 200)
                          return Cast::instance()->sessionState(QStringLiteral("error"),
                                                                m_media.music ? QStringLiteral("%1 did not take the song.").arg(m_device.name)
-                                                                             : QStringLiteral("The TV did not take the video."),
+                                                                             : QObject::tr("The TV did not take the video."),
                                                                status == 0);
                      m_loaded = true;
                      soap(QStringLiteral("Play"), QStringLiteral("<Speed>1</Speed>"), [this, turn](int, const QString &) {
@@ -320,13 +321,13 @@ public:
             launch();
         });
         connect(&m_socket, &QSslSocket::readyRead, this, [this] { read(); });
-        connect(&m_socket, &QSslSocket::errorOccurred, this, [this] { left(QStringLiteral("Lost the connection to the Chromecast.")); });
+        connect(&m_socket, &QSslSocket::errorOccurred, this, [this] { left(QObject::tr("Lost the connection to the Chromecast.")); });
         m_heartbeat.setInterval(5000);
         connect(&m_heartbeat, &QTimer::timeout, this, [this] {
             // Out of the network it says nothing, not even goodbye.
             if (m_heard.isValid() && m_heard.elapsed() > 20000) {
                 m_socket.abort();
-                return left(QStringLiteral("Lost the connection to the Chromecast."));
+                return left(QObject::tr("Lost the connection to the Chromecast."));
             }
             send(QStringLiteral("receiver-0"), kHeartbeat, {{"type", "PING"}});
             if (!m_transport.isEmpty() && m_mediaSession)
@@ -553,7 +554,7 @@ private:
         if (ns == kHeartbeat && type == QLatin1String("PING")) {
             send(QStringLiteral("receiver-0"), kHeartbeat, {{"type", "PONG"}});
         } else if (ns == kConnection && type == QLatin1String("CLOSE") && !m_transport.isEmpty() && from == m_transport) {
-            left(QStringLiteral("Something else plays on %1 now.").arg(m_device.name));
+            left(QObject::tr("Something else plays on %1 now.").arg(m_device.name));
         } else if (ns == kReceiver && type == QLatin1String("RECEIVER_STATUS")) {
             const auto status = message.value("status").toObject();
             const auto level = status.value("volume").toObject().value("level");
@@ -619,7 +620,7 @@ private:
     }
     void refused() {
         Cast::instance()->sessionState(QStringLiteral("error"), m_media.music ? QStringLiteral("%1 could not play this song.").arg(m_device.name)
-                                                                              : QStringLiteral("The Chromecast could not play this video."));
+                                                                              : QObject::tr("The Chromecast could not play this video."));
     }
 
     CastMedia m_media;
@@ -882,7 +883,7 @@ private:
             if (player.value(QStringLiteral("error")).toBool()) {
                 m_poll.stop();
                 Cast::instance()->sessionState(QStringLiteral("error"), m_media.music ? QStringLiteral("%1 could not play this song.").arg(m_device.name)
-                                                                                      : QStringLiteral("The Roku could not play this video."));
+                                                                                      : QObject::tr("The Roku could not play this video."));
                 return;
             }
             const auto state = player.value(QStringLiteral("state")).toString();
@@ -1158,7 +1159,7 @@ void Cast::describeChromecast(const QString &host) {
         const auto info = QJsonDocument::fromJson(reply->readAll()).object();
         const auto name = info.value(QLatin1String("name")).toString();
         if (reply->error() != QNetworkReply::NoError || name.isEmpty()) {
-            m_probeError = QStringLiteral("No speaker or TV answered at %1.").arg(host);
+            m_probeError = QObject::tr("No speaker or TV answered at %1.").arg(host);
             emit devicesChanged();
             return;
         }
@@ -1355,7 +1356,7 @@ void Cast::addByAddress(const QString &address) { probeAddress(address.trimmed()
 void Cast::probeAddress(const QString &address) {
     const QHostAddress ip(address);
     if (ip.protocol() != QAbstractSocket::IPv4Protocol || !ip.isPrivateUse() || ip.isLoopback()) {
-        m_probeError = QStringLiteral("Enter a local IPv4 address, for example 192.168.1.20.");
+        m_probeError = QObject::tr("Enter a local IPv4 address, for example 192.168.1.20.");
         emit devicesChanged();
         return;
     }
@@ -1406,7 +1407,7 @@ void Cast::play(const QString &deviceId, const QVariantMap &video, const QString
     const auto url = m_proxy->share(from, forProxy, it->host, it->kind == QLatin1String("roku") ? startAt : 0, hls);
     m_error.clear();
     if (url.isEmpty())
-        return fail(QStringLiteral("SCANCORE could not share the video on this network."));
+        return fail(QObject::tr("SCANCORE could not share the video on this network."));
     QVariantList subtitles;
     const auto tracks = video.value(QStringLiteral("subtitles")).toList();
     const auto choice = video.value(QStringLiteral("subtitleChoice")).toString().toLower();
@@ -1532,7 +1533,7 @@ void Cast::playSong(const QString &deviceId, const CastSong &song, double startA
         m_proxy->clear();
         media.url = m_proxy->share(source, headers, device.host, 0, hls, hls ? QByteArray() : media.type.toLatin1());
         if (media.url.isEmpty())
-            return fail(QStringLiteral("SCANCORE could not share the song on this network."));
+            return fail(QObject::tr("SCANCORE could not share the song on this network."));
         media.title = song.title;
         media.artist = song.artist;
         media.album = song.album;

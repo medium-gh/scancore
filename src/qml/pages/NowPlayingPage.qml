@@ -9,6 +9,8 @@ import Scancore
 // from the same moment, and back.
 Rectangle {
     id: page
+    // Its colours go on under the system's bars.
+    readonly property bool edgeToEdge: true
     property bool startWithVideo: false
     // Glass on this page shows its blurred cover (GlassScene.backdropFor).
     property Item glassBackdrop: null

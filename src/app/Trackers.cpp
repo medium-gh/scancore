@@ -7,12 +7,14 @@
 #include "App.h"
 #include "core/Database.h"
 #include "core/Text.h"
+#include "core/UpdateRules.h"
 #include "sources/catalogue/Catalogue.h"
 #include "sources/catalogue/Tmdb.h"
 
 #include <algorithm>
 #include <atomic>
 
+#include <QObject>
 #include <QCoreApplication>
 
 #include <QCryptographicHash>
@@ -99,10 +101,10 @@ QJsonObject anilistQuery(const QString &query, const QJsonObject &variables, con
     if (response.status == 401 ||
         (response.status == 400 &&
          json.value("errors").toArray().first().toObject().value("message").toString().contains(QLatin1String("Invalid token"))))
-        throw Error(QStringLiteral("AniList signed SCANCORE out. Connect again in Settings → Connections."), 401);
+        throw Error(QObject::tr("%1 signed SCANCORE out. Connect again in Settings → Connections.").arg(QStringLiteral("AniList")), 401);
     if (!response.ok()) {
         const auto message = json.value("errors").toArray().first().toObject().value("message").toString();
-        throw Error(message.isEmpty() ? QStringLiteral("AniList answered %1.").arg(response.status) : QStringLiteral("AniList: ") + message,
+        throw Error(message.isEmpty() ? QObject::tr("%1 answered %2.").arg(QStringLiteral("AniList")).arg(response.status) : QStringLiteral("AniList: ") + message,
                     response.status);
     }
     return json.value("data").toObject();
@@ -120,7 +122,7 @@ QString malToken() {
                                           {"grant_type", "refresh_token"},
                                           {"refresh_token", account.value("refresh").toString()}});
     if (!response.ok())
-        throw Error(QStringLiteral("MyAnimeList signed SCANCORE out. Connect again in Settings → Connections."), 401);
+        throw Error(QObject::tr("%1 signed SCANCORE out. Connect again in Settings → Connections.").arg(QStringLiteral("MyAnimeList")), 401);
     const auto json = response.json().object();
     account.insert("access", json.value("access_token").toString());
     account.insert("refresh", json.value("refresh_token").toString());
@@ -143,7 +145,7 @@ Response malCall(const QByteArray &method, const QString &path, const QList<QPai
     }
     const auto response = Http::send(request);
     if (response.status == 401)
-        throw Error(QStringLiteral("MyAnimeList signed SCANCORE out. Connect again in Settings → Connections."), 401);
+        throw Error(QObject::tr("%1 signed SCANCORE out. Connect again in Settings → Connections.").arg(QStringLiteral("MyAnimeList")), 401);
     return response;
 }
 
@@ -157,7 +159,7 @@ QString comickToken() {
         return {};
     if (account.value("expires").toLongLong() > Database::now() + 60)
         return account.value("access").toString();
-    const auto signedOut = QStringLiteral("Comick signed SCANCORE out. Connect again in Settings → Connections.");
+    const auto signedOut = QObject::tr("%1 signed SCANCORE out. Connect again in Settings → Connections.").arg(QStringLiteral("Comick"));
     if (account.value("refresh").toString().isEmpty())
         throw Error(signedOut, 401);
     const auto response = Http::postForm(QUrl(kComickAuth + QStringLiteral("/token")),
@@ -189,9 +191,9 @@ Response comickCall(const QByteArray &method, const QString &path, const QJsonOb
     }
     const auto response = Http::send(request);
     if (response.status == 401)
-        throw Error(QStringLiteral("Comick signed SCANCORE out. Connect again in Settings → Connections."), 401);
+        throw Error(QObject::tr("%1 signed SCANCORE out. Connect again in Settings → Connections.").arg(QStringLiteral("Comick")), 401);
     if (response.status == 429)
-        throw Error(QStringLiteral("Comick is busy. Try again in a minute."), 429);
+        throw Error(QObject::tr("%1 is busy. Try again in a minute.").arg(QStringLiteral("Comick")), 429);
     return response;
 }
 
@@ -335,7 +337,7 @@ QVariantList malSearch(const QString &media, const QString &title) {
                                                   QString::fromLatin1(QUrl::toPercentEncoding(title.left(60))),
                                                   anime ? QStringLiteral("num_episodes") : QStringLiteral("num_chapters")));
     if (!response.ok())
-        throw Error(QStringLiteral("MyAnimeList answered %1.").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("MyAnimeList")).arg(response.status), response.status);
     QVariantList out;
     for (const auto &value : response.json().object().value("data").toArray()) {
         const auto node = value.toObject().value("node").toObject();
@@ -366,7 +368,7 @@ QVariantList comickSearch(const QString &media, const QString &title) {
     QUrlQuery query{{"q", title.left(100)}, {"media_type", media == QLatin1String("anime") ? "anime" : "manga"}, {"limit", "20"}};
     const auto response = comickCall("GET", QStringLiteral("/titles?") + query.toString(QUrl::FullyEncoded));
     if (!response.ok())
-        throw Error(QStringLiteral("Comick answered %1.").arg(response.status), response.status);
+        throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("Comick")).arg(response.status), response.status);
     static const QHash<QString, QString> kinds{{"kr", "Manhwa"}, {"cn", "Manhua"}, {"jp", "Manga"}};
     QVariantList out;
     for (const auto &value : response.json().object().value("data").toArray()) {
@@ -633,7 +635,10 @@ void updateComick(const QString &seriesId, const QString &media, const QString &
         const auto entry = current.json().object().value("data").toObject();
         if (entry.value("progress").toObject().value("number").toString().toDouble() >= progress)
             return;
-        const int total = entry.value("total_units").toInt();
+        // The units there are so far: caught up with a series still coming
+        // out is not completed.
+        const auto standing = Database::scalar(QStringLiteral("SELECT status FROM series WHERE id = ?"), {seriesId}).toString();
+        const int total = standing.isEmpty() || updates::finishedStatus(standing) ? entry.value("total_units").toInt() : 0;
         status = total > 0 && progress >= total ? 2 : entry.value("status").toInt() == 2 ? 2 : 1;
     } else if (current.status != 404) {
         return;
@@ -890,10 +895,10 @@ Task *Trackers::anilistUseToken(const QString &pasted) {
         token = token.mid(at + 13).section(QLatin1Char('&'), 0, 0);
     auto *task = Task::run([token]() -> QVariant {
         if (token.isEmpty())
-            throw Error(QStringLiteral("Paste the token AniList showed."));
+            throw Error(QObject::tr("Paste the token %1 showed.").arg(QStringLiteral("AniList")));
         const auto viewer = anilistQuery(QStringLiteral("query { Viewer { id name avatar { medium } } }"), {}, token).value("Viewer").toObject();
         if (viewer.isEmpty())
-            throw Error(QStringLiteral("AniList did not accept that token."));
+            throw Error(QObject::tr("%1 did not accept that token.").arg(QStringLiteral("AniList")));
         Database::setPref(QStringLiteral("tracker.anilist"), QVariantMap{{"token", token},
                                                                          {"userId", viewer.value("id").toInt()},
                                                                          {"name", viewer.value("name").toString()},
@@ -1005,7 +1010,7 @@ Task *Trackers::malSignIn() {
                                               {"code_verifier", verifier},
                                               {"redirect_uri", kMalRedirect}});
         if (!response.ok())
-            throw Error(QStringLiteral("MyAnimeList did not accept the sign-in (%1).").arg(response.status));
+            throw Error(QObject::tr("%1 did not accept the sign-in (%2).").arg(QStringLiteral("MyAnimeList")).arg(response.status));
         const auto json = response.json().object();
         Database::setPref(QStringLiteral("tracker.mal"), QVariantMap{{"access", json.value("access_token").toString()},
                                                                      {"refresh", json.value("refresh_token").toString()},
@@ -1052,10 +1057,10 @@ Task *Trackers::comickSignIn() {
                                               {"resource", kComickApi}},
                                              {{"Accept", "application/json"}});
         if (!response.ok())
-            throw Error(QStringLiteral("Comick did not accept the sign-in (%1).").arg(response.status));
+            throw Error(QObject::tr("%1 did not accept the sign-in (%2).").arg(QStringLiteral("Comick")).arg(response.status));
         const auto json = response.json().object();
         if (!json.value("scope").toString().contains(QLatin1String("library:write")))
-            throw Error(QStringLiteral("SCANCORE needs permission to update your Comick library. Connect again and allow it."));
+            throw Error(QObject::tr("SCANCORE needs permission to update your %1 library. Connect again and allow it.").arg(QStringLiteral("Comick")));
         Database::setPref(QStringLiteral("tracker.comick"),
                           QVariantMap{{"access", json.value("access_token").toString()},
                                       {"refresh", json.value("refresh_token").toString()},
@@ -1196,7 +1201,7 @@ QVariantList Trackers::comickLibrary() {
             query.addQueryItem(QStringLiteral("cursor"), cursor);
         const auto response = comickCall("GET", QStringLiteral("/me/library?") + query.toString(QUrl::FullyEncoded));
         if (!response.ok())
-            throw Error(QStringLiteral("Comick answered %1.").arg(response.status), response.status);
+            throw Error(QObject::tr("%1 answered %2.").arg(QStringLiteral("Comick")).arg(response.status), response.status);
         const auto page = response.json().object();
         for (const auto &value : page.value("data").toArray())
             out.append(value.toObject().toVariantMap());

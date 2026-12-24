@@ -661,6 +661,29 @@ private slots:
         QCOMPARE(english[0].pkg, QStringLiteral("test.anime.alpha"));
     }
 
+    // Its index.min.json is gone and a store is there instead: a link to the
+    // old file still adds it, and one added before goes on from the store.
+    void repositoryChangesFormat() {
+        m_server->serve(QStringLiteral("moved/index.json"), fixture(QStringLiteral("store.json")));
+        const auto found = Manager::preview(QStringLiteral("https://repo.test/moved/index.min.json"));
+        QCOMPARE(found.repo.name, Manager::preview(QStringLiteral("https://repo.test/store.json")).repo.name);
+        QVERIFY(!found.packages.isEmpty());
+        auto old = found;
+        old.repo.url = QStringLiteral("https://repo.test/moved/index.min.json");
+        old.repo.listUrl = old.repo.url;
+        old.packages.clear();
+        Manager::add(old);
+        QVERIFY(Manager::refresh(old.repo.url));
+        for (const auto &r : Manager::repositoryStatus())
+            if (r.repo.url == old.repo.url) {
+                QVERIFY(r.error.isEmpty());
+                QCOMPARE(r.count, int(found.packages.size()));
+                QVERIFY(r.repo.listUrl.endsWith(QLatin1String("moved/index.json")));
+            }
+        Manager::removeRepository(old.repo.url);
+        m_server->reset();
+    }
+
     void refusals() {
         QVERIFY_THROWS_EXCEPTION(Error, Manager::preview(QStringLiteral("https://repo.test/nothing/index.min.json")));
         // Not https.

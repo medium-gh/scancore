@@ -9,6 +9,7 @@
 #include "core/translation/LocalMt.h"
 #include "core/translation/Onnx.h"
 
+#include <QObject>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -397,14 +398,14 @@ void save(const QString &path, const QByteArray &data) {
 
 void checkSha(const QByteArray &data, const QString &expected) {
     if (QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex() != expected.toLatin1())
-        throw Error(QStringLiteral("The download was damaged. Try again."));
+        throw Error(QObject::tr("The download was damaged. Try again."));
 }
 
 void installRuntime() {
     const auto build = runtimeBuild();
     if (!build.package)
         throw Error(QStringLiteral("Translating on the computer is not available for this computer."));
-    report(QStringLiteral("Downloading ONNX Runtime (about %1 MB)…").arg(std::max<qint64>(1, build.compressed / (1024 * 1024))));
+    report(QObject::tr("Downloading ONNX Runtime (about %1 MB)…").arg(std::max<qint64>(1, build.compressed / (1024 * 1024))));
     // The library's entry alone: its local header (30 bytes, its name, and
     // room for an extra field), then its data.
     Request request;
@@ -434,7 +435,7 @@ QString hf(const char *repo, const char *revision, const QString &path) {
 }
 
 void installModel(const Model &model, const QString &dir, bool characters) {
-    report(QStringLiteral("Downloading the text reader (%1 MB)…").arg(model.size));
+    report(QObject::tr("Downloading the text reader (%1 MB)…").arg(model.size));
     const auto onnx = fetch(hf(model.repo, model.revision, QStringLiteral("inference.onnx")), 100LL * 1024 * 1024, QStringLiteral("The text reader"));
     checkSha(onnx, QLatin1String(model.sha256));
     if (characters) {
@@ -453,7 +454,7 @@ void installModel(const Model &model, const QString &dir, bool characters) {
 // comes last: a model is there when its decoder is.
 void installRepo(const QString &repo, const char *revision, const QList<QPair<QString, QString>> &files, const QString &dir, const QString &what,
                  int size) {
-    report(QStringLiteral("Downloading %1 (%2 MB)…").arg(what).arg(size));
+    report(QObject::tr("Downloading %1 (%2 MB)…").arg(what).arg(size));
     QHash<QString, QString> sums;
     const auto listing = Http::getJson(QUrl(QStringLiteral("https://huggingface.co/api/models/%1/revision/%2?blobs=true").arg(repo, QLatin1String(revision))), {}, 30000);
     for (const auto &v : listing.object().value(QStringLiteral("siblings")).toArray()) {
@@ -516,7 +517,7 @@ std::shared_ptr<translation::LocalOcr> readerFor(const QString &script) {
     if (auto found = g_readers.value(script))
         return found;
     if (!loadRuntime() || !detectorInstalled() || !readerInstalled(script))
-        throw Error(QStringLiteral("Download this language in Settings → Reading → Translate on this computer."));
+        throw Error(QObject::tr("Download this language in Settings → Reading → Translate on this computer."));
     const auto dir = ocrDir() + QLatin1Char('/') + script;
     auto made = std::make_shared<translation::LocalOcr>(ocrDir() + QStringLiteral("/det.onnx"), dir + QStringLiteral("/rec.onnx"), dir + QStringLiteral("/chars.txt"));
     g_readers.insert(script, made);
@@ -541,7 +542,7 @@ std::shared_ptr<translation::Marian> modelFor(const Pair *pair) {
     if (auto found = g_models.value(key))
         return found;
     if (!loadRuntime() || !pairInstalled(pair))
-        throw Error(QStringLiteral("Download this language in Settings → Reading → Translate on this computer."));
+        throw Error(QObject::tr("Download this language in Settings → Reading → Translate on this computer."));
     auto made = std::make_shared<translation::Marian>(pairDir(pair->pair));
     g_models.insert(key, made);
     return made;
@@ -552,7 +553,7 @@ std::shared_ptr<translation::M2m100> m2mNow() {
     if (g_m2m)
         return g_m2m;
     if (!loadRuntime() || !m2mInstalled())
-        throw Error(QStringLiteral("Download this language in Settings → Reading → Translate on this computer."));
+        throw Error(QObject::tr("Download this language in Settings → Reading → Translate on this computer."));
     g_m2m = std::make_shared<translation::M2m100>(m2mDir());
     return g_m2m;
 }
@@ -657,7 +658,7 @@ Task *OnDevice::install(const QString &language, const QString &target) {
         const auto script = scriptOf(from);
         const auto route = chosenRoute(from, to);
         if (script.isEmpty() || !route)
-            throw Error(QStringLiteral("This language cannot be translated on the computer yet."));
+            throw Error(QObject::tr("This language cannot be translated on the computer yet."));
         if (!runtimeInstalled())
             installRuntime();
         if (!detectorInstalled())
@@ -731,7 +732,7 @@ Task *OnDevice::installUpscaler() {
         if (!runtimeInstalled())
             installRuntime();
         if (!QFileInfo::exists(upscalerFile())) {
-            report(QStringLiteral("Downloading the upscaler (%1 MB)…").arg(kUpscaler.size));
+            report(QObject::tr("Downloading the upscaler (%1 MB)…").arg(kUpscaler.size));
             const auto data = fetch(hf(kUpscaler.repo, kUpscaler.revision, QLatin1String(kUpscalerPath)), 50LL * 1024 * 1024,
                                     QStringLiteral("The upscaler"));
             checkSha(data, QLatin1String(kUpscaler.sha256));

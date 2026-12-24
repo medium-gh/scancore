@@ -390,7 +390,7 @@ FocusScope {
                 font.family: Tv.display
                 font.pixelSize: 32
                 color: "#f2f2f3"
-                text: Qt.formatTime(chrome.wallClock, Locale.ShortFormat)
+                text: Router.clock(chrome.wallClock)
             }
             Text {
                 anchors.right: parent.right
@@ -398,8 +398,8 @@ FocusScope {
                 font.pixelSize: 22
                 color: "#d4d4d8"
                 visible: chrome.remaining > 0 && isFinite(chrome.remaining) && !chrome.waiting
-                text: visible ? qsTr("Ends at %1").arg(Qt.formatTime(new Date(chrome.wallClock.getTime()
-                      + chrome.remaining * 1000), Locale.ShortFormat)) : ""
+                text: visible ? qsTr("Ends at %1").arg(Router.clock(new Date(chrome.wallClock.getTime()
+                      + chrome.remaining * 1000))) : ""
             }
         }
 

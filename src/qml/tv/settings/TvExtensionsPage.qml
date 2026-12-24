@@ -58,7 +58,7 @@ TvPage {
             { kind: "action", label: qsTr("Update all"), icon: "download", tint: "#4ade80", shown: Extensions.updateCount > 0, busy: page.updating,
               sub: page.word(Extensions.updateCount, qsTr("1 update ready"), qsTr("%1 updates ready")), run: () => { if (!page.updating) page.updateAll() } },
             { kind: "action", label: qsTr("Check for updates"), icon: "refresh-cw", shown: Extensions.updateCount === 0 && page.repositories.length > 0, busy: page.checking,
-              sub: Extensions.checkedAt > 0 ? qsTr("Checked %1").arg(App.relativeTime(Extensions.checkedAt)) : "", run: () => { if (!page.checking) page.check() } },
+              sub: Extensions.checkedAt > 0 ? qsTr("Checked %1").arg(Router.ago(Extensions.checkedAt)) : "", run: () => { if (!page.checking) page.check() } },
             { kind: "page", label: qsTr("Add extensions"), icon: "plus", shown: page.repositories.length > 0, run: () => page.pane.openPage(offeredPage) },
             { kind: "page", label: qsTr("Repositories"), icon: "package", value: page.repositories.length ? String(page.repositories.length) : "", run: () => page.pane.openPage(repositoriesPage) },
             { kind: "page", label: qsTr("Set up another device"), icon: "share-2", shown: page.share.length > 0 && Account.qr(page.share).length > 0,

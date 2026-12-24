@@ -176,7 +176,7 @@ Popup {
                 }
                 Text {
                     anchors.right: parent.right
-                    text: Math.round(picker.val * 100) + "%  ·  " + (Theme.isDark(picker.current) ? "dark" : "light")
+                    text: Math.round(picker.val * 100) + "%  ·  " + (Theme.isDark(picker.current) ? qsTr("Dark") : qsTr("Light"))
                     color: Theme.textFaint
                     font.family: Theme.fontSans
                     font.pixelSize: Theme.textXs + 1

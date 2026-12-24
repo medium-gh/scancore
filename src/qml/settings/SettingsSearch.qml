@@ -19,6 +19,7 @@ Column {
         switch (e.only || "") {
         case "desktop": return !App.mobile
         case "mobile": return App.mobile
+        case "pairs": return Theme.pairs
         case "windows": return App.platform === "windows"
         case "android": return App.platform === "android"
         case "notandroid": return App.platform !== "android"

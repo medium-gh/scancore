@@ -50,6 +50,6 @@ TvPage {
             { kind: "choice", label: qsTr("Source"), icon: "globe", options: page.options, at: page.tested, set: (v) => { page.stopTest(); page.tested = v } },
             { kind: "action", label: qsTr("Test"), icon: "gauge", busy: !!page.test && page.test.loading, sub: page.failed ? "" : page.outcome, error: page.failed ? page.outcome : "", run: () => { if (!page.test || !page.test.loading) page.runTest() } }] },
         { label: qsTr("Sites contacted"), rows: page.contacted.map(c => ({ kind: "page", label: c.name, icon: "globe", sub: c.hosts.map(h => h.host).join(", "), value: String(c.hosts.reduce((n, h) => n + h.requests, 0)),
-            run: () => page.pane.ask({ title: c.name, text: c.hosts.map(h => h.host + "  ·  " + h.requests + (h.last > 0 ? "  ·  " + App.relativeTime(Math.round(h.last / 1000)) : "")).join("\n") }) })) }
+            run: () => page.pane.ask({ title: c.name, text: c.hosts.map(h => h.host + "  ·  " + h.requests + (h.last > 0 ? "  ·  " + Router.ago(Math.round(h.last / 1000)) : "")).join("\n") }) })) }
     ]
 }

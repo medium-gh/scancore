@@ -4,6 +4,7 @@
 #include "core/Parallel.h"
 #include "core/StreamRelay.h"
 
+#include <QObject>
 #include <QCoreApplication>
 #include <QDir>
 #include <QJsonArray>
@@ -71,13 +72,13 @@ Response fetch(const QUrl &url, const Headers &headers, const QByteArray &range 
                 throw;
         }
     }
-    throw Error(QStringLiteral("The video server answered %1.").arg(response.status), response.status);
+    throw Error(QObject::tr("The video server answered %1.").arg(response.status), response.status);
 }
 
 void writeFile(const QString &path, const QByteArray &data) {
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit())
-        throw Error(QStringLiteral("Could not write to the downloads folder."));
+        throw Error(QObject::tr("Could not write to the downloads folder."));
 }
 
 // What a segment holds, as ffmpeg checks it against the name.
@@ -253,7 +254,7 @@ void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
     const auto partPath = path + QStringLiteral(".part");
     QFile part(partPath);
     if (!part.open(QIODevice::ReadWrite | QIODevice::Append))
-        throw Error(QStringLiteral("Could not write to the downloads folder."));
+        throw Error(QObject::tr("Could not write to the downloads folder."));
     qint64 have = part.size();
     QNetworkAccessManager network;
     network.setRedirectPolicy(QNetworkRequest::NoLessSafeRedirectPolicy);
@@ -302,7 +303,7 @@ void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
     QObject::connect(reply, &QNetworkReply::readyRead, &loop, [&] {
         const auto data = reply->readAll();
         if (part.write(data) != data.size()) {
-            failure = QStringLiteral("Could not write to the downloads folder (is the disk full?).");
+            failure = QObject::tr("Could not write to the downloads folder (is the disk full?).");
             reply->abort();
             return;
         }
@@ -336,15 +337,15 @@ void streamToFile(const QUrl &url, const Headers &headers, const QString &path,
         throw Error(failure);
     if (!complete) {
         if (error != QNetworkReply::NoError)
-            throw Error(status >= 400 ? QStringLiteral("The video server answered %1.").arg(status)
-                                      : QStringLiteral("The download stopped: %1").arg(message),
+            throw Error(status >= 400 ? QObject::tr("The video server answered %1.").arg(status)
+                                      : QObject::tr("The download stopped: %1").arg(message),
                         status);
         if (total > 0 && QFileInfo(partPath).size() < total)
-            throw Error(QStringLiteral("The download stopped before the end; it goes on from there next time."));
+            throw Error(QObject::tr("The download stopped before the end; it goes on from there next time."));
     }
     QFile::remove(path);
     if (!QFile::rename(partPath, path))
-        throw Error(QStringLiteral("Could not write to the downloads folder."));
+        throw Error(QObject::tr("Could not write to the downloads folder."));
     if (check) check(QFileInfo(path).size(), QFileInfo(path).size());
     progress(QFileInfo(path).size(), QFileInfo(path).size());
 }

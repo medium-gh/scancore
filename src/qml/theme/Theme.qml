@@ -186,6 +186,9 @@ QtObject {
 
     // Set by Main.qml: true on phones and very narrow windows.
     property bool compact: Qt.platform.os === "android" && !App.tv && App.androidLaunchSize.width < 720
+    // Set by Main.qml: room for two pages side by side. Not on a phone, nor
+    // on the outer screen of one that folds.
+    property bool pairs: !App.mobile
     readonly property bool touch: App.mobile
     readonly property int gutter: compact ? 16 : 32
 

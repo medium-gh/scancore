@@ -8,10 +8,6 @@
             <translation>परिचय</translation>
         </message>
         <message>
-            <source>Version, updates and help</source>
-            <translation>संस्करण, अपडेट और मदद</translation>
-        </message>
-        <message>
             <source>Updates come through Flatpak.</source>
             <translation>अपडेट Flatpak से आते हैं।</translation>
         </message>
@@ -38,10 +34,6 @@
         <message>
             <source> is ready to install.</source>
             <translation> इंस्टॉल के लिए तैयार है।</translation>
-        </message>
-        <message>
-            <source>Free and open source, by Medium Dev.</source>
-            <translation>मुफ़्त और ओपन सोर्स, Medium Dev द्वारा।</translation>
         </message>
         <message>
             <source>Restart to update</source>
@@ -76,40 +68,40 @@
             <translation>मदद और समुदाय</translation>
         </message>
         <message>
-            <source>The SCANCORE website</source>
-            <translation>SCANCORE वेबसाइट</translation>
-        </message>
-        <message>
             <source>Discord</source>
             <translation>Discord</translation>
-        </message>
-        <message>
-            <source>Questions, feedback and updates</source>
-            <translation>सवाल, सुझाव और खबरें</translation>
         </message>
         <message>
             <source>Report a problem</source>
             <translation>समस्या बताएं</translation>
         </message>
         <message>
-            <source>Opens GitHub Issues</source>
-            <translation>GitHub Issues खोलता है</translation>
-        </message>
-        <message>
             <source>Welcome tour</source>
             <translation>स्वागत टूर</translation>
-        </message>
-        <message>
-            <source>See the introduction again</source>
-            <translation>परिचय फिर से देखें</translation>
         </message>
         <message>
             <source>Licences</source>
             <translation>लाइसेंस</translation>
         </message>
         <message>
-            <source>The open-source software inside SCANCORE</source>
-            <translation>SCANCORE में ओपन-सोर्स सॉफ़्टवेयर</translation>
+            <source>By MEDIUM</source>
+            <translation>MEDIUM की ओर से</translation>
+        </message>
+        <message>
+            <source>Install update</source>
+            <translation>अपडेट इंस्टॉल करें</translation>
+        </message>
+        <message>
+            <source>This copy cannot update itself.</source>
+            <translation>यह कॉपी खुद को अपडेट नहीं कर सकती।</translation>
+        </message>
+        <message>
+            <source>Show and film data</source>
+            <translation>शो और फ़िल्मों का डेटा</translation>
+        </message>
+        <message>
+            <source>This product uses the TMDB API but is not endorsed or certified by TMDB.</source>
+            <translation>यह उत्पाद TMDB API का उपयोग करता है, लेकिन TMDB द्वारा समर्थित या प्रमाणित नहीं है।</translation>
         </message>
         <message>
             <source>Keyboard shortcuts</source>
@@ -159,9 +151,44 @@
             <source>Crash reports and diagnostics</source>
             <translation>क्रैश रिपोर्ट और डायग्नोस्टिक्स</translation>
         </message>
+    </context>
+    <context>
+        <name>AccountPrivacy</name>
         <message>
-            <source>To send to the developer when something goes wrong</source>
-            <translation>कुछ गड़बड़ होने पर डेवलपर को भेजने के लिए</translation>
+            <source>All accounts on this device</source>
+            <translation>इस डिवाइस के सभी खाते</translation>
+        </message>
+        <message>
+            <source>Local-only library</source>
+            <translation>सिर्फ़ लोकल लाइब्रेरी</translation>
+        </message>
+        <message>
+            <source>Disconnect folder or WebDAV sync first.</source>
+            <translation>पहले फ़ोल्डर या WebDAV सिंक डिस्कनेक्ट करें।</translation>
+        </message>
+        <message>
+            <source>Pause sync. Existing cloud data stays online.</source>
+            <translation>सिंक रोकें। क्लाउड का मौजूदा डेटा ऑनलाइन रहता है।</translation>
+        </message>
+        <message>
+            <source>Allow sync again?</source>
+            <translation>फिर से सिंक की अनुमति दें?</translation>
+        </message>
+        <message>
+            <source>When signed in, this device can upload local changes and merge them with your cloud library, including activity saved while sync was off.</source>
+            <translation>साइन इन रहने पर यह डिवाइस लोकल बदलाव अपलोड करके उन्हें आपकी क्लाउड लाइब्रेरी में मिला सकता है, इसमें सिंक बंद रहते सेव हुई गतिविधि भी शामिल है।</translation>
+        </message>
+        <message>
+            <source>Allow sync</source>
+            <translation>सिंक की अनुमति दें</translation>
+        </message>
+        <message>
+            <source>Anonymous by default</source>
+            <translation>डिफ़ॉल्ट रूप से गुमनाम</translation>
+        </message>
+        <message>
+            <source>Hide your name on new posts. Moderators can identify you.</source>
+            <translation>नई पोस्ट पर अपना नाम छिपाएं। मॉडरेटर आपको पहचान सकते हैं।</translation>
         </message>
     </context>
     <context>
@@ -169,10 +196,6 @@
         <message>
             <source>Sync</source>
             <translation>सिंक</translation>
-        </message>
-        <message>
-            <source>Your library, progress and activity on every device</source>
-            <translation>आपकी लाइब्रेरी, प्रगति और गतिविधि हर डिवाइस पर</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -185,6 +208,10 @@
         <message>
             <source>Syncing…</source>
             <translation>सिंक हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Local only</source>
+            <translation>सिर्फ़ लोकल</translation>
         </message>
         <message>
             <source>Synced </source>
@@ -237,6 +264,14 @@
         <message>
             <source>Sync now</source>
             <translation>अभी सिंक करें</translation>
+        </message>
+        <message>
+            <source>Download data</source>
+            <translation>डेटा डाउनलोड करें</translation>
+        </message>
+        <message>
+            <source>Run your own sync server, then sign in here.</source>
+            <translation>अपना सिंक सर्वर चलाएं, फिर यहां साइन इन करें।</translation>
         </message>
         <message>
             <source>Server address</source>
@@ -303,6 +338,10 @@
             <translation>। जो वहां है वह रहेगा, ताकि दूसरे डिवाइस की कॉपी बनी रहे।</translation>
         </message>
         <message>
+            <source>Sync through any WebDAV server.</source>
+            <translation>किसी भी WebDAV सर्वर से सिंक करें।</translation>
+        </message>
+        <message>
             <source>WebDAV address</source>
             <translation>WebDAV पता</translation>
         </message>
@@ -329,6 +368,10 @@
         <message>
             <source>Syncing with WebDAV</source>
             <translation>WebDAV से सिंक हो रहा है</translation>
+        </message>
+        <message>
+            <source>Sync through a shared folder.</source>
+            <translation>साझा फ़ोल्डर से सिंक करें।</translation>
         </message>
         <message>
             <source>Choose folder</source>
@@ -370,24 +413,132 @@
             <translation>उपन्यास</translation>
         </message>
         <message>
-            <source>Browsing</source>
-            <translation>ब्राउज़िंग</translation>
+            <source>Music</source>
+            <translation>संगीत</translation>
         </message>
         <message>
-            <source> chapter</source>
-            <translation> चैप्टर</translation>
+            <source>%1 h</source>
+            <translation>%1 घं</translation>
         </message>
         <message>
-            <source> chapters</source>
-            <translation> चैप्टर</translation>
+            <source>%1 h %2 m</source>
+            <translation>%1 घं %2 मि</translation>
         </message>
         <message>
-            <source> episode</source>
-            <translation> एपिसोड</translation>
+            <source>%1 m</source>
+            <translation>%1 मि</translation>
         </message>
         <message>
-            <source> episodes</source>
-            <translation> एपिसोड</translation>
+            <source>1 chapter</source>
+            <translation>1 चैप्टर</translation>
+        </message>
+        <message>
+            <source>%1 chapters</source>
+            <translation>%1 चैप्टर</translation>
+        </message>
+        <message>
+            <source>1 episode</source>
+            <translation>1 एपिसोड</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1 एपिसोड</translation>
+        </message>
+        <message>
+            <source>1 song</source>
+            <translation>1 गाना</translation>
+        </message>
+        <message>
+            <source>%1 songs</source>
+            <translation>%1 गाने</translation>
+        </message>
+        <message>
+            <source>Nothing that day</source>
+            <translation>उस दिन कुछ नहीं</translation>
+        </message>
+        <message>
+            <source>1 day</source>
+            <translation>1 दिन</translation>
+        </message>
+        <message>
+            <source>%1 days</source>
+            <translation>%1 दिन</translation>
+        </message>
+        <message>
+            <source>%1 more than last week</source>
+            <translation>पिछले हफ़्ते से %1 ज़्यादा</translation>
+        </message>
+        <message>
+            <source>%1 less than last week</source>
+            <translation>पिछले हफ़्ते से %1 कम</translation>
+        </message>
+        <message>
+            <source>%1 more than the week before</source>
+            <translation>उससे पिछले हफ़्ते से %1 ज़्यादा</translation>
+        </message>
+        <message>
+            <source>%1 less than the week before</source>
+            <translation>उससे पिछले हफ़्ते से %1 कम</translation>
+        </message>
+        <message>
+            <source>%1 more than %2</source>
+            <translation>%2 से %1 ज़्यादा</translation>
+        </message>
+        <message>
+            <source>%1 less than %2</source>
+            <translation>%2 से %1 कम</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>अभी कुछ नहीं</translation>
+        </message>
+        <message>
+            <source>Week</source>
+            <translation>हफ़्ता</translation>
+        </message>
+        <message>
+            <source>Month</source>
+            <translation>महीना</translation>
+        </message>
+        <message>
+            <source>Year</source>
+            <translation>साल</translation>
+        </message>
+        <message>
+            <source>Earlier</source>
+            <translation>पहले</translation>
+        </message>
+        <message>
+            <source>Later</source>
+            <translation>बाद में</translation>
+        </message>
+        <message>
+            <source>Most played</source>
+            <translation>सबसे ज़्यादा चलाया</translation>
+        </message>
+        <message>
+            <source>Most time on</source>
+            <translation>सबसे ज़्यादा समय</translation>
+        </message>
+        <message>
+            <source>Most of</source>
+            <translation>सबसे ज़्यादा</translation>
+        </message>
+        <message>
+            <source>Show all</source>
+            <translation>सब दिखाएं</translation>
+        </message>
+        <message>
+            <source>Longest</source>
+            <translation>सबसे लंबा</translation>
+        </message>
+        <message>
+            <source>Since %1</source>
+            <translation>%1 से</translation>
+        </message>
+        <message>
+            <source>%1 looking around</source>
+            <translation>%1 इधर-उधर देखने में</translation>
         </message>
         <message>
             <source>Activity</source>
@@ -402,92 +553,16 @@
             <translation>आज</translation>
         </message>
         <message>
-            <source>This week</source>
-            <translation>इस हफ़्ते</translation>
-        </message>
-        <message>
-            <source>This month</source>
-            <translation>इस महीने</translation>
-        </message>
-        <message>
-            <source>All time</source>
-            <translation>अब तक</translation>
-        </message>
-        <message>
             <source>Streak</source>
             <translation>लगातार</translation>
-        </message>
-        <message>
-            <source> day</source>
-            <translation> दिन</translation>
-        </message>
-        <message>
-            <source> days</source>
-            <translation> दिन</translation>
-        </message>
-        <message>
-            <source>Longest </source>
-            <translation>सबसे लंबी </translation>
-        </message>
-        <message>
-            <source>The last year</source>
-            <translation>पिछला साल</translation>
         </message>
         <message>
             <source>Time</source>
             <translation>समय</translation>
         </message>
         <message>
-            <source>Chapters &amp; episodes</source>
-            <translation>चैप्टर और एपिसोड</translation>
-        </message>
-        <message>
-            <source>All</source>
-            <translation>सभी</translation>
-        </message>
-        <message>
-            <source>Mon</source>
-            <translation>सोम</translation>
-        </message>
-        <message>
-            <source>Wed</source>
-            <translation>बुध</translation>
-        </message>
-        <message>
-            <source>Fri</source>
-            <translation>शुक्र</translation>
-        </message>
-        <message>
-            <source>Browsing </source>
-            <translation>ब्राउज़िंग </translation>
-        </message>
-        <message>
-            <source>Nothing</source>
-            <translation>कुछ नहीं</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>और</translation>
-        </message>
-        <message>
-            <source>Time spent</source>
-            <translation>बिताया समय</translation>
-        </message>
-        <message>
             <source>Chapters and episodes</source>
             <translation>चैप्टर और एपिसोड</translation>
-        </message>
-        <message>
-            <source>30 days</source>
-            <translation>30 दिन</translation>
-        </message>
-        <message>
-            <source>12 weeks</source>
-            <translation>12 हफ़्ते</translation>
-        </message>
-        <message>
-            <source>12 months</source>
-            <translation>12 महीने</translation>
         </message>
         <message>
             <source>Friends</source>
@@ -499,6 +574,14 @@
         <message>
             <source>That is not a repository link.</source>
             <translation>यह रिपॉज़िटरी लिंक नहीं है।</translation>
+        </message>
+        <message>
+            <source>show extension</source>
+            <translation>शो एक्सटेंशन</translation>
+        </message>
+        <message>
+            <source>show extensions</source>
+            <translation>शो एक्सटेंशन</translation>
         </message>
         <message>
             <source>novel plugin</source>
@@ -555,6 +638,10 @@
         <message>
             <source>It is already added. Adding it again reads it afresh.</source>
             <translation>यह पहले से जुड़ी है। फिर से जोड़ने पर यह नए सिरे से पढ़ी जाएगी।</translation>
+        </message>
+        <message>
+            <source>Install the %1 in %2 now, or pick later.</source>
+            <translation>%2 में %1 अभी इंस्टॉल करें, या बाद में चुनें।</translation>
         </message>
         <message>
             <source>None of them is in </source>
@@ -624,6 +711,14 @@
             <translation>लोकप्रिय</translation>
         </message>
         <message>
+            <source>Trending TV shows</source>
+            <translation>ट्रेंडिंग टीवी शो</translation>
+        </message>
+        <message>
+            <source>Trending movies</source>
+            <translation>ट्रेंडिंग फ़िल्में</translation>
+        </message>
+        <message>
             <source>Add a section</source>
             <translation>सेक्शन जोड़ें</translation>
         </message>
@@ -638,6 +733,10 @@
         <message>
             <source>From your extensions</source>
             <translation>आपके एक्सटेंशन से</translation>
+        </message>
+        <message>
+            <source>Install an extension first.</source>
+            <translation>पहले कोई एक्सटेंशन इंस्टॉल करें।</translation>
         </message>
         <message>
             <source>Novels</source>
@@ -758,6 +857,18 @@
             <translation>स्थिति</translation>
         </message>
         <message>
+            <source>From</source>
+            <translation>से</translation>
+        </message>
+        <message>
+            <source>To</source>
+            <translation>तक</translation>
+        </message>
+        <message>
+            <source>Browse shows</source>
+            <translation>शो ब्राउज़ करें</translation>
+        </message>
+        <message>
             <source>All</source>
             <translation>सभी</translation>
         </message>
@@ -772,6 +883,14 @@
         <message>
             <source>Anime</source>
             <translation>एनीमे</translation>
+        </message>
+        <message>
+            <source>Search TV shows</source>
+            <translation>टीवी शो खोजें</translation>
+        </message>
+        <message>
+            <source>Search movies</source>
+            <translation>फ़िल्में खोजें</translation>
         </message>
         <message>
             <source>Filters</source>
@@ -794,8 +913,16 @@
             <translation>किसी भी साल तक</translation>
         </message>
         <message>
+            <source>No show sources yet</source>
+            <translation>अभी कोई शो स्रोत नहीं</translation>
+        </message>
+        <message>
             <source>Load more</source>
             <translation>और लोड करें</translation>
+        </message>
+        <message>
+            <source>No shows match these filters</source>
+            <translation>इन फ़िल्टर से कोई शो नहीं मिला</translation>
         </message>
         <message>
             <source>Any genre</source>
@@ -837,40 +964,12 @@
             <translation>देखें</translation>
         </message>
         <message>
-            <source>Watch episode </source>
-            <translation>एपिसोड देखें </translation>
-        </message>
-        <message>
-            <source>Continue episode </source>
-            <translation>एपिसोड जारी रखें </translation>
-        </message>
-        <message>
-            <source>% watched</source>
-            <translation>% देखा गया</translation>
-        </message>
-        <message>
-            <source>Watch episode 1</source>
-            <translation>एपिसोड 1 देखें</translation>
-        </message>
-        <message>
             <source>Downloading episode %1</source>
             <translation>एपिसोड %1 डाउनलोड हो रहा है</translation>
         </message>
         <message>
             <source>Downloading %1 episodes</source>
             <translation>%1 एपिसोड डाउनलोड हो रहे हैं</translation>
-        </message>
-        <message>
-            <source> episodes so far</source>
-            <translation> एपिसोड अब तक</translation>
-        </message>
-        <message>
-            <source> min</source>
-            <translation> मिनट</translation>
-        </message>
-        <message>
-            <source>Ep </source>
-            <translation>एपि. </translation>
         </message>
         <message>
             <source>Added to your library</source>
@@ -897,24 +996,8 @@
             <translation>एपिसोड</translation>
         </message>
         <message>
-            <source>Reviews</source>
-            <translation>रिव्यू</translation>
-        </message>
-        <message>
             <source>Discussion</source>
             <translation>चर्चा</translation>
-        </message>
-        <message>
-            <source>Download episodes</source>
-            <translation>एपिसोड डाउनलोड करें</translation>
-        </message>
-        <message>
-            <source>Next %1 unwatched</source>
-            <translation>अगले %1 बिना देखे</translation>
-        </message>
-        <message>
-            <source>All %1 unwatched</source>
-            <translation>सभी %1 बिना देखे</translation>
         </message>
         <message>
             <source>Mark all as watched</source>
@@ -931,22 +1014,6 @@
         <message>
             <source>Download</source>
             <translation>डाउनलोड करें</translation>
-        </message>
-        <message>
-            <source>Download failed: try again</source>
-            <translation>डाउनलोड विफल: फिर कोशिश करें</translation>
-        </message>
-        <message>
-            <source>: stop</source>
-            <translation>: रोकें</translation>
-        </message>
-        <message>
-            <source>Waiting: stop</source>
-            <translation>इंतज़ार में: रोकें</translation>
-        </message>
-        <message>
-            <source>Filler</source>
-            <translation>फ़िलर</translation>
         </message>
         <message>
             <source>No episodes yet</source>
@@ -977,10 +1044,6 @@
             <translation>संबंधित</translation>
         </message>
         <message>
-            <source>You might also like</source>
-            <translation>आपको यह भी पसंद आ सकता है</translation>
-        </message>
-        <message>
             <source>Unpin from the hub</source>
             <translation>हब से अनपिन करें</translation>
         </message>
@@ -995,14 +1058,6 @@
         <message>
             <source>%1 seasons</source>
             <translation>%1 सीज़न</translation>
-        </message>
-        <message>
-            <source>1 episode</source>
-            <translation>1 एपिसोड</translation>
-        </message>
-        <message>
-            <source>%1 episodes</source>
-            <translation>%1 एपिसोड</translation>
         </message>
         <message>
             <source>Mark unwatched</source>
@@ -1025,16 +1080,8 @@
             <translation>डाउनलोड हटाएँ</translation>
         </message>
         <message>
-            <source>Watched: mark unwatched</source>
-            <translation>देखा गया: अनदेखा चिह्नित करें</translation>
-        </message>
-        <message>
             <source>View</source>
             <translation>देखें</translation>
-        </message>
-        <message>
-            <source>Mark as watched</source>
-            <translation>देखा हुआ चिह्नित करें</translation>
         </message>
         <message>
             <source>%1 h</source>
@@ -1049,28 +1096,12 @@
             <translation>%1 मि</translation>
         </message>
         <message>
-            <source>Watched for %1</source>
-            <translation>%1 देखा</translation>
-        </message>
-        <message>
-            <source>%1 to catch up</source>
-            <translation>बराबरी पर आने में %1</translation>
-        </message>
-        <message>
             <source>Off</source>
             <translation>बंद</translation>
         </message>
         <message>
             <source>Pick from here</source>
             <translation>यहाँ से चुनें</translation>
-        </message>
-        <message>
-            <source>Everything not downloaded (%1)</source>
-            <translation>जो डाउनलोड नहीं हुए वे सब (%1)</translation>
-        </message>
-        <message>
-            <source>Choose episodes…</source>
-            <translation>एपिसोड चुनें…</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -1085,14 +1116,6 @@
             <translation>एपिसोड चुनें</translation>
         </message>
         <message>
-            <source>Tap to pick · hold for a range</source>
-            <translation>चुनने के लिए टैप करें · रेंज के लिए दबाकर रखें</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>%1 चुने गए</translation>
-        </message>
-        <message>
             <source>All</source>
             <translation>सभी</translation>
         </message>
@@ -1101,12 +1124,196 @@
             <translation>बिना देखे</translation>
         </message>
         <message>
+            <source>%1 min left</source>
+            <translation>%1 मि बाकी</translation>
+        </message>
+        <message>
+            <source>Watch episode %1</source>
+            <translation>एपिसोड %1 देखें</translation>
+        </message>
+        <message>
+            <source>Watch S%1 E%2</source>
+            <translation>S%1 E%2 देखें</translation>
+        </message>
+        <message>
+            <source>Watch episode %1 again</source>
+            <translation>एपिसोड %1 फिर देखें</translation>
+        </message>
+        <message>
+            <source>Watch S%1 E%2 again</source>
+            <translation>S%1 E%2 फिर देखें</translation>
+        </message>
+        <message>
+            <source>Episode %1</source>
+            <translation>एपिसोड %1</translation>
+        </message>
+        <message>
+            <source>Continue episode %1</source>
+            <translation>एपिसोड %1 जारी रखें</translation>
+        </message>
+        <message>
+            <source>Continue S%1 E%2</source>
+            <translation>S%1 E%2 जारी रखें</translation>
+        </message>
+        <message>
+            <source>Downloads come from a show extension. Pick one to download from.</source>
+            <translation>डाउनलोड शो एक्सटेंशन से आते हैं। डाउनलोड के लिए एक चुनें।</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>परिचय</translation>
+        </message>
+        <message>
+            <source>The source</source>
+            <translation>स्रोत</translation>
+        </message>
+        <message>
+            <source>Episode names</source>
+            <translation>एपिसोड के नाम</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>रीफ़्रेश करें</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>लाइब्रेरी से हटाएँ</translation>
+        </message>
+        <message>
+            <source>Still looking this show up. Try again in a moment.</source>
+            <translation>यह शो अभी खोजा जा रहा है। थोड़ी देर में फिर कोशिश करें।</translation>
+        </message>
+        <message>
+            <source>AniList has no entry for this show yet, so it cannot be saved.</source>
+            <translation>AniList पर अभी इस शो की एंट्री नहीं है, इसलिए इसे सेव नहीं किया जा सकता।</translation>
+        </message>
+        <message>
+            <source>Pictures</source>
+            <translation>तस्वीरें</translation>
+        </message>
+        <message>
+            <source>Numbers</source>
+            <translation>नंबर</translation>
+        </message>
+        <message>
+            <source>Order</source>
+            <translation>क्रम</translation>
+        </message>
+        <message>
+            <source>Show only</source>
+            <translation>सिर्फ़ दिखाएं</translation>
+        </message>
+        <message>
+            <source>No filler</source>
+            <translation>फ़िलर नहीं</translation>
+        </message>
+        <message>
+            <source>Retry %1 failed</source>
+            <translation>असफल %1 फिर आज़माएं</translation>
+        </message>
+        <message>
+            <source>Next %1</source>
+            <translation>अगले %1</translation>
+        </message>
+        <message>
+            <source>All unwatched, %1</source>
+            <translation>सब अनदेखे करें, %1</translation>
+        </message>
+        <message>
+            <source>Everything, %1</source>
+            <translation>सब कुछ, %1</translation>
+        </message>
+        <message>
+            <source>Keep the next ones downloaded</source>
+            <translation>अगले एपिसोड डाउनलोड रखें</translation>
+        </message>
+        <message>
+            <source>Next %1 on Wi-Fi</source>
+            <translation>वाई-फ़ाई पर अगले %1</translation>
+        </message>
+        <message>
+            <source>Episode list</source>
+            <translation>एपिसोड सूची</translation>
+        </message>
+        <message>
+            <source>Ep %1 %2</source>
+            <translation>एपि. %1 %2</translation>
+        </message>
+        <message>
             <source>Not downloaded</source>
             <translation>डाउनलोड नहीं हुए</translation>
         </message>
         <message>
             <source>None</source>
             <translation>कोई नहीं</translation>
+        </message>
+        <message>
+            <source>Nothing left to show</source>
+            <translation>दिखाने को और कुछ नहीं</translation>
+        </message>
+        <message>
+            <source>This show has not aired yet.</source>
+            <translation>यह शो अभी प्रसारित नहीं हुआ है।</translation>
+        </message>
+        <message>
+            <source>Studio</source>
+            <translation>स्टूडियो</translation>
+        </message>
+        <message>
+            <source>Year</source>
+            <translation>साल</translation>
+        </message>
+        <message>
+            <source>Status</source>
+            <translation>स्थिति</translation>
+        </message>
+        <message>
+            <source>Type</source>
+            <translation>प्रकार</translation>
+        </message>
+        <message>
+            <source>%1 so far</source>
+            <translation>अब तक %1</translation>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation>लंबाई</translation>
+        </message>
+        <message>
+            <source>%1 min each</source>
+            <translation>हर एक %1 मि</translation>
+        </message>
+        <message>
+            <source>Rating</source>
+            <translation>रेटिंग</translation>
+        </message>
+        <message>
+            <source>Next episode</source>
+            <translation>अगला एपिसोड</translation>
+        </message>
+        <message>
+            <source>Time watched</source>
+            <translation>देखने का समय</translation>
+        </message>
+        <message>
+            <source>Left to watch</source>
+            <translation>देखने बाकी</translation>
+        </message>
+        <message>
+            <source>Source</source>
+            <translation>स्रोत</translation>
+        </message>
+        <message>
+            <source>Trailer</source>
+            <translation>ट्रेलर</translation>
+        </message>
+        <message>
+            <source>New episode alerts</source>
+            <translation>नए एपिसोड के अलर्ट</translation>
+        </message>
+        <message>
+            <source>On</source>
+            <translation>चालू</translation>
         </message>
         <message>
             <source>Remove downloads</source>
@@ -1120,16 +1327,12 @@
             <translation>ब्राउज़ करें</translation>
         </message>
         <message>
-            <source>Schedule</source>
-            <translation>शेड्यूल</translation>
+            <source>Done editing</source>
+            <translation>संपादन पूरा</translation>
         </message>
         <message>
             <source>Extensions</source>
             <translation>एक्सटेंशन</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>और</translation>
         </message>
         <message>
             <source>Edit page</source>
@@ -1140,26 +1343,6 @@
             <translation>स्पॉटलाइट</translation>
         </message>
         <message>
-            <source> trending</source>
-            <translation> ट्रेंडिंग</translation>
-        </message>
-        <message>
-            <source> episodes</source>
-            <translation> एपिसोड</translation>
-        </message>
-        <message>
-            <source>Watch now</source>
-            <translation>अभी देखें</translation>
-        </message>
-        <message>
-            <source>In library</source>
-            <translation>लाइब्रेरी में</translation>
-        </message>
-        <message>
-            <source>Add to library</source>
-            <translation>लाइब्रेरी में जोड़ें</translation>
-        </message>
-        <message>
             <source>Continue watching</source>
             <translation>देखना जारी रखें</translation>
         </message>
@@ -1168,12 +1351,8 @@
             <translation>आज प्रसारित</translation>
         </message>
         <message>
-            <source>Full schedule</source>
-            <translation>पूरा शेड्यूल</translation>
-        </message>
-        <message>
-            <source>Ep </source>
-            <translation>एपि. </translation>
+            <source>Your show sources</source>
+            <translation>आपके शो स्रोत</translation>
         </message>
         <message>
             <source>Top airing</source>
@@ -1184,20 +1363,8 @@
             <translation>अभी ट्रेंडिंग</translation>
         </message>
         <message>
-            <source>This season</source>
-            <translation>यह सीज़न</translation>
-        </message>
-        <message>
             <source>Most popular</source>
             <translation>सबसे लोकप्रिय</translation>
-        </message>
-        <message>
-            <source>All-time popular</source>
-            <translation>हर समय के लोकप्रिय</translation>
-        </message>
-        <message>
-            <source>Top rated</source>
-            <translation>सबसे ऊंची रेटिंग</translation>
         </message>
         <message>
             <source>Show fewer</source>
@@ -1212,67 +1379,12 @@
             <translation>पार्टी %1</translation>
         </message>
         <message>
-            <source>Watch party</source>
-            <translation>वॉच पार्टी</translation>
-        </message>
-        <message>
             <source>Search shows</source>
             <translation>शो खोजें</translation>
         </message>
     </context>
     <context>
-        <name>AnimeSchedule</name>
-        <message>
-            <source>Schedule</source>
-            <translation>शेड्यूल</translation>
-        </message>
-        <message>
-            <source>Today</source>
-            <translation>आज</translation>
-        </message>
-        <message>
-            <source>Tomorrow</source>
-            <translation>कल</translation>
-        </message>
-        <message>
-            <source>Yesterday</source>
-            <translation>कल</translation>
-        </message>
-        <message>
-            <source>Anime</source>
-            <translation>एनीमे</translation>
-        </message>
-        <message>
-            <source>Episodes </source>
-            <translation>एपिसोड </translation>
-        </message>
-        <message>
-            <source>Episode </source>
-            <translation>एपिसोड </translation>
-        </message>
-        <message>
-            <source> of </source>
-            <translation> में से </translation>
-        </message>
-        <message>
-            <source>aired </source>
-            <translation>प्रसारित हुआ </translation>
-        </message>
-        <message>
-            <source>airs </source>
-            <translation>प्रसारित होगा </translation>
-        </message>
-        <message>
-            <source>Nothing airs this day</source>
-            <translation>इस दिन कुछ प्रसारित नहीं होता</translation>
-        </message>
-    </context>
-    <context>
         <name>AnimeSettings</name>
-        <message>
-            <source>Playback and skipping</source>
-            <translation>प्लेबैक और स्किप</translation>
-        </message>
         <message>
             <source>Open in another app</source>
             <translation>दूसरे ऐप में खोलें</translation>
@@ -1288,10 +1400,6 @@
         <message>
             <source>Play the next episode automatically</source>
             <translation>अगला एपिसोड अपने आप चलाएं</translation>
-        </message>
-        <message>
-            <source>Starts after a short countdown you can cancel.</source>
-            <translation>एक छोटी उलटी गिनती के बाद शुरू होता है, जिसे आप रद्द कर सकते हैं।</translation>
         </message>
         <message>
             <source>Countdown before the next episode</source>
@@ -1362,10 +1470,6 @@
             <translation>लाइनों के पीछे गहरा बॉक्स</translation>
         </message>
         <message>
-            <source>Easier to read over bright scenes.</source>
-            <translation>चमकीले सीन में पढ़ना आसान।</translation>
-        </message>
-        <message>
             <source>Picture</source>
             <translation>तस्वीर</translation>
         </message>
@@ -1418,16 +1522,20 @@
             <translation>जेस्चर</translation>
         </message>
         <message>
+            <source>Picture in picture when you leave</source>
+            <translation>बाहर जाने पर पिक्चर इन पिक्चर</translation>
+        </message>
+        <message>
             <source>Swipe for brightness, volume and seeking</source>
             <translation>चमक, वॉल्यूम और आगे-पीछे के लिए स्वाइप</translation>
         </message>
         <message>
-            <source>Double tap the sides to skip 10 seconds</source>
-            <translation>10 सेकंड छोड़ने के लिए किनारों पर डबल टैप</translation>
+            <source>Hold before seeking</source>
+            <translation>आगे-पीछे करने से पहले दबाए रखें</translation>
         </message>
         <message>
-            <source>A double tap in the middle pauses either way.</source>
-            <translation>बीच में डबल टैप हर हाल में रोकता है।</translation>
+            <source>Double tap the sides to skip 10 seconds</source>
+            <translation>10 सेकंड छोड़ने के लिए किनारों पर डबल टैप</translation>
         </message>
         <message>
             <source>Hold for 2× speed</source>
@@ -1438,8 +1546,60 @@
             <translation>AniList और MyAnimeList के एनीमे</translation>
         </message>
         <message>
+            <source>Show covers</source>
+            <translation>कवर दिखाएं</translation>
+        </message>
+        <message>
+            <source>Show watch status</source>
+            <translation>देखने की स्थिति दिखाएं</translation>
+        </message>
+        <message>
+            <source>Choose a video player</source>
+            <translation>वीडियो प्लेयर चुनें</translation>
+        </message>
+        <message>
+            <source>Windows applications (*.exe)</source>
+            <translation>Windows ऐप्लिकेशन (*.exe)</translation>
+        </message>
+        <message>
+            <source>External video player</source>
+            <translation>बाहरी वीडियो प्लेयर</translation>
+        </message>
+        <message>
+            <source>Windows default for MP4 videos</source>
+            <translation>MP4 वीडियो के लिए Windows का डिफ़ॉल्ट</translation>
+        </message>
+        <message>
+            <source>Choose player</source>
+            <translation>प्लेयर चुनें</translation>
+        </message>
+        <message>
+            <source>Use default</source>
+            <translation>डिफ़ॉल्ट इस्तेमाल करें</translation>
+        </message>
+        <message>
+            <source>Launch arguments</source>
+            <translation>लॉन्च आर्ग्युमेंट</translation>
+        </message>
+        <message>
+            <source>All shows</source>
+            <translation>सभी शो</translation>
+        </message>
+        <message>
+            <source>Skip filler episodes automatically</source>
+            <translation>फ़िलर एपिसोड अपने आप छोड़ें</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>यहां से चलाएं</translation>
+        </message>
+        <message>
+            <source>Your extensions, or you choose</source>
+            <translation>आपके एक्सटेंशन, या आप चुनें</translation>
+        </message>
+        <message>
+            <source>Asks the first time each show plays.</source>
+            <translation>हर शो पहली बार चलने पर पूछता है।</translation>
         </message>
         <message>
             <source>Extensions</source>
@@ -1466,8 +1626,56 @@
             <translation>सभी एक्सटेंशन</translation>
         </message>
         <message>
+            <source>Shows from extensions</source>
+            <translation>एक्सटेंशन वाले शो</translation>
+        </message>
+        <message>
+            <source>Episode names and pictures</source>
+            <translation>एपिसोड के नाम और तस्वीरें</translation>
+        </message>
+        <message>
+            <source>The extension</source>
+            <translation>एक्सटेंशन</translation>
+        </message>
+        <message>
+            <source>Prefer</source>
+            <translation>प्राथमिकता</translation>
+        </message>
+        <message>
+            <source>hevc, web-dl</source>
+            <translation>hevc, web-dl</translation>
+        </message>
+        <message>
+            <source>Avoid</source>
+            <translation>टालें</translation>
+        </message>
+        <message>
+            <source>cam, hdcam</source>
+            <translation>cam, hdcam</translation>
+        </message>
+        <message>
+            <source>Wait for more servers</source>
+            <translation>और सर्वर का इंतज़ार करें</translation>
+        </message>
+        <message>
+            <source>Pick a server myself</source>
+            <translation>सर्वर खुद चुनूं</translation>
+        </message>
+        <message>
+            <source>Sharper low-resolution video.</source>
+            <translation>कम रिज़ॉल्यूशन वाला वीडियो ज़्यादा साफ़।</translation>
+        </message>
+        <message>
+            <source>Sharper low-resolution video. Best needs a strong GPU.</source>
+            <translation>कम रिज़ॉल्यूशन वाला वीडियो ज़्यादा साफ़। “सर्वश्रेष्ठ” के लिए दमदार GPU चाहिए।</translation>
+        </message>
+        <message>
             <source>Video decoding</source>
             <translation>वीडियो डिकोडिंग</translation>
+        </message>
+        <message>
+            <source>From the next video</source>
+            <translation>अगले वीडियो से</translation>
         </message>
         <message>
             <source>Hardware (steady)</source>
@@ -1549,8 +1757,24 @@
             <translation>वह रीसेट समाप्त हो गया है। नया ईमेल मंगाएं।</translation>
         </message>
         <message>
+            <source>The email couldn't be sent. Send it again.</source>
+            <translation>ईमेल नहीं भेजा जा सका। फिर से भेजें।</translation>
+        </message>
+        <message>
             <source>Check your email</source>
             <translation>अपना ईमेल देखें</translation>
+        </message>
+        <message>
+            <source>Finish in your browser</source>
+            <translation>अपने ब्राउज़र में पूरा करें</translation>
+        </message>
+        <message>
+            <source>Use a recovery code</source>
+            <translation>रिकवरी कोड इस्तेमाल करें</translation>
+        </message>
+        <message>
+            <source>Enter your code</source>
+            <translation>अपना कोड डालें</translation>
         </message>
         <message>
             <source>Choose a new password</source>
@@ -1565,12 +1789,52 @@
             <translation>अपना पासवर्ड रीसेट करें</translation>
         </message>
         <message>
+            <source>Check %1 for a 6-digit code.</source>
+            <translation>6 अंकों के कोड के लिए %1 देखें।</translation>
+        </message>
+        <message>
+            <source>We sent a 6-digit code to %1. Enter it to create your account.</source>
+            <translation>हमने %1 पर 6 अंकों का कोड भेजा है। खाता बनाने के लिए उसे डालें।</translation>
+        </message>
+        <message>
+            <source>Starting sign-in…</source>
+            <translation>साइन-इन शुरू हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Couldn’t open the browser. Copy the link and open it in your browser.</source>
+            <translation>ब्राउज़र नहीं खुला। लिंक कॉपी करके अपने ब्राउज़र में खोलें।</translation>
+        </message>
+        <message>
+            <source>Continue only if the letters match.</source>
+            <translation>अक्षर मिलें तभी आगे बढ़ें।</translation>
+        </message>
+        <message>
+            <source>One of the ten you saved. Each works once.</source>
+            <translation>आपके सेव किए दस में से एक। हर एक एक बार चलता है।</translation>
+        </message>
+        <message>
+            <source>Your authenticator app shows it.</source>
+            <translation>आपका ऑथेंटिकेटर ऐप इसे दिखाता है।</translation>
+        </message>
+        <message>
             <source>Use at least 8 characters. Every device signs out once it's saved.</source>
             <translation>कम से कम 8 अक्षर इस्तेमाल करें। सेव होते ही हर डिवाइस साइन आउट हो जाएगा।</translation>
         </message>
         <message>
             <source>Your new password is set, and every device was signed out. Sign in with it now.</source>
             <translation>आपका नया पासवर्ड सेट हो गया है और हर डिवाइस साइन आउट हो गया है। अब इससे साइन इन करें।</translation>
+        </message>
+        <message>
+            <source>We'll email you a code.</source>
+            <translation>हम आपको ईमेल से कोड भेजेंगे।</translation>
+        </message>
+        <message>
+            <source>Continue with Google</source>
+            <translation>Google से जारी रखें</translation>
+        </message>
+        <message>
+            <source>or with email</source>
+            <translation>या ईमेल से</translation>
         </message>
         <message>
             <source>Forgot password?</source>
@@ -1589,12 +1853,32 @@
             <translation>ईमेल में आया 6 अंकों का कोड</translation>
         </message>
         <message>
+            <source>6-digit code</source>
+            <translation>6 अंकों का कोड</translation>
+        </message>
+        <message>
+            <source>Recovery code</source>
+            <translation>रिकवरी कोड</translation>
+        </message>
+        <message>
+            <source>Scan, match the letters and sign in on your phone.</source>
+            <translation>स्कैन करें, अक्षर मिलाएं और अपने फ़ोन पर साइन इन करें।</translation>
+        </message>
+        <message>
             <source>Cancel</source>
             <translation>रद्द करें</translation>
         </message>
         <message>
             <source>Connecting…</source>
             <translation>कनेक्ट हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Waiting for sign-in…</source>
+            <translation>साइन-इन का इंतज़ार…</translation>
+        </message>
+        <message>
+            <source>Open browser</source>
+            <translation>ब्राउज़र खोलें</translation>
         </message>
         <message>
             <source>Copy link</source>
@@ -1621,6 +1905,10 @@
             <translation>मज़बूत</translation>
         </message>
         <message>
+            <source>Breached passwords are refused.</source>
+            <translation>लीक हो चुके पासवर्ड स्वीकार नहीं होते।</translation>
+        </message>
+        <message>
             <source>%1 doesn't send password emails. Ask whoever runs it to reset your password.</source>
             <translation>%1 पासवर्ड ईमेल नहीं भेजता। इसे चलाने वाले से अपना पासवर्ड रीसेट करने को कहें।</translation>
         </message>
@@ -1637,6 +1925,14 @@
             <translation>नया पासवर्ड सेव करें</translation>
         </message>
         <message>
+            <source>The code expires in 15 minutes. Nothing there? Look in spam, or send it again.</source>
+            <translation>कोड 15 मिनट में समाप्त हो जाता है। कुछ नहीं आया? स्पैम में देखें, या फिर से भेजें।</translation>
+        </message>
+        <message>
+            <source>Expires in 30 minutes. Check spam.</source>
+            <translation>30 मिनट में समाप्त। स्पैम देखें।</translation>
+        </message>
+        <message>
             <source>Send again in %1 s</source>
             <translation>%1 s में फिर से भेजें</translation>
         </message>
@@ -1649,6 +1945,10 @@
             <translation>दूसरा ईमेल इस्तेमाल करें</translation>
         </message>
         <message>
+            <source>Use a code instead</source>
+            <translation>इसके बजाय कोड इस्तेमाल करें</translation>
+        </message>
+        <message>
             <source>Back to sign in</source>
             <translation>साइन इन पर वापस जाएं</translation>
         </message>
@@ -1658,6 +1958,50 @@
         <message>
             <source>Back to top</source>
             <translation>ऊपर जाएं</translation>
+        </message>
+    </context>
+    <context>
+        <name>Backups</name>
+        <message>
+            <source>That file is incomplete. Download it again.</source>
+            <translation>यह फ़ाइल अधूरी है। इसे फिर से डाउनलोड करें।</translation>
+        </message>
+        <message>
+            <source>That file is not a SCANCORE backup.</source>
+            <translation>यह SCANCORE का बैकअप नहीं है।</translation>
+        </message>
+    </context>
+    <context>
+        <name>BigTile</name>
+        <message>
+            <source>Episode %1</source>
+            <translation>एपिसोड %1</translation>
+        </message>
+        <message>
+            <source>Continue</source>
+            <translation>जारी रखें</translation>
+        </message>
+        <message>
+            <source>Episodes</source>
+            <translation>एपिसोड</translation>
+        </message>
+        <message>
+            <source>Chapters</source>
+            <translation>चैप्टर</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookActions</name>
+        <message>
+            <source>More</source>
+            <translation>और</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookSide</name>
+        <message>
+            <source>Back</source>
+            <translation>पीछे</translation>
         </message>
     </context>
     <context>
@@ -1691,6 +2035,10 @@
             <translation>%1 पर चल रहा है</translation>
         </message>
         <message>
+            <source>Subtitles sent — press * on your Roku remote if Closed Captions are off</source>
+            <translation>सबटाइटल भेजे गए — अगर क्लोज़्ड कैप्शन बंद हैं तो Roku रिमोट पर * दबाएं</translation>
+        </message>
+        <message>
             <source>Back 10 seconds</source>
             <translation>10 सेकंड पीछे</translation>
         </message>
@@ -1718,6 +2066,10 @@
             <translation>Chromecast</translation>
         </message>
         <message>
+            <source>Roku TV</source>
+            <translation>Roku TV</translation>
+        </message>
+        <message>
             <source>TV (DLNA)</source>
             <translation>टीवी (DLNA)</translation>
         </message>
@@ -1726,8 +2078,24 @@
             <translation>इस नेटवर्क पर खोजा जा रहा है…</translation>
         </message>
         <message>
+            <source>Nothing found on this Wi-Fi. Check that the TV is on the same network or enter its IP below.</source>
+            <translation>इस वाई-फ़ाई पर कुछ नहीं मिला। देखें कि टीवी इसी नेटवर्क पर है या नीचे उसका IP डालें।</translation>
+        </message>
+        <message>
+            <source>IP address</source>
+            <translation>IP पता</translation>
+        </message>
+        <message>
+            <source>e.g. 192.168.1.20</source>
+            <translation>जैसे 192.168.1.20</translation>
+        </message>
+        <message>
             <source>Add</source>
             <translation>जोड़ें</translation>
+        </message>
+        <message>
+            <source>On Roku, enable Control by mobile apps. If Play on Roku is unavailable, try installing Media Assistant.</source>
+            <translation>Roku पर मोबाइल ऐप से कंट्रोल चालू करें। अगर Play on Roku उपलब्ध न हो, तो Media Assistant इंस्टॉल करके देखें।</translation>
         </message>
         <message>
             <source>Look again</source>
@@ -2016,10 +2384,6 @@
     <context>
         <name>CatalogueList</name>
         <message>
-            <source>From %1's catalogue</source>
-            <translation>%1 की सूची से</translation>
-        </message>
-        <message>
             <source>This week</source>
             <translation>इस हफ़्ते</translation>
         </message>
@@ -2032,8 +2396,8 @@
             <translation>पिछले 3 महीने</translation>
         </message>
         <message>
-            <source>Ch. </source>
-            <translation>चै. </translation>
+            <source>Ch. %1</source>
+            <translation>चै. %1</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -2060,6 +2424,137 @@
         </message>
     </context>
     <context>
+        <name>ChapterSheet</name>
+        <message>
+            <source>Chapters</source>
+            <translation>चैप्टर</translation>
+        </message>
+        <message>
+            <source>List</source>
+            <translation>सूची</translation>
+        </message>
+        <message>
+            <source>Order</source>
+            <translation>क्रम</translation>
+        </message>
+        <message>
+            <source>Newest first</source>
+            <translation>नए पहले</translation>
+        </message>
+        <message>
+            <source>Oldest first</source>
+            <translation>पुराने पहले</translation>
+        </message>
+        <message>
+            <source>Show only</source>
+            <translation>सिर्फ़ दिखाएं</translation>
+        </message>
+        <message>
+            <source>Unread</source>
+            <translation>न पढ़े</translation>
+        </message>
+        <message>
+            <source>Downloaded</source>
+            <translation>डाउनलोड किए गए</translation>
+        </message>
+        <message>
+            <source>Bookmarked</source>
+            <translation>बुकमार्क किए गए</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>डाउनलोड करें</translation>
+        </message>
+        <message>
+            <source>Retry %1 failed</source>
+            <translation>असफल %1 फिर आज़माएं</translation>
+        </message>
+        <message>
+            <source>Next %1</source>
+            <translation>अगले %1</translation>
+        </message>
+        <message>
+            <source>All unread, %1</source>
+            <translation>सब अपठित करें, %1</translation>
+        </message>
+        <message>
+            <source>Everything, %1</source>
+            <translation>सब कुछ, %1</translation>
+        </message>
+        <message>
+            <source>Download ahead</source>
+            <translation>पहले से डाउनलोड करें</translation>
+        </message>
+        <message>
+            <source>%1 max</source>
+            <translation>अधिकतम %1</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>बंद</translation>
+        </message>
+        <message>
+            <source>Next 2 on Wi-Fi · %1 max</source>
+            <translation>वाई-फ़ाई पर अगले 2 · अधिकतम %1</translation>
+        </message>
+        <message>
+            <source>Translated by</source>
+            <translation>अनुवादक</translation>
+        </message>
+        <message>
+            <source>Every group</source>
+            <translation>हर ग्रुप</translation>
+        </message>
+        <message>
+            <source>Fill gaps from other sources</source>
+            <translation>छूटे चैप्टर दूसरे स्रोतों से भरें</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>जांच हो रही है…</translation>
+        </message>
+        <message>
+            <source>None found</source>
+            <translation>कोई नहीं मिला</translation>
+        </message>
+        <message>
+            <source>Mark other translations read</source>
+            <translation>दूसरे अनुवाद भी पढ़े हुए मानें</translation>
+        </message>
+        <message>
+            <source>Hide groups</source>
+            <translation>समूह छिपाएँ</translation>
+        </message>
+        <message>
+            <source>Preferred groups</source>
+            <translation>पसंदीदा ग्रुप</translation>
+        </message>
+        <message>
+            <source>Higher</source>
+            <translation>ज़्यादा</translation>
+        </message>
+        <message>
+            <source>Lower</source>
+            <translation>कम</translation>
+        </message>
+        <message>
+            <source>Show as a grid</source>
+            <translation>ग्रिड में दिखाएँ</translation>
+        </message>
+        <message>
+            <source>Select chapters</source>
+            <translation>चैप्टर चुनें</translation>
+        </message>
+        <message>
+            <source>Mark all as read</source>
+            <translation>सबको पढ़ा हुआ मार्क करें</translation>
+        </message>
+        <message>
+            <source>Clear filters</source>
+            <translation>फ़िल्टर साफ़ करें</translation>
+        </message>
+    </context>
+    <context>
         <name>CodeBoxes</name>
         <message>
             <source>Access code</source>
@@ -2079,6 +2574,14 @@
         <message>
             <source>Brightness</source>
             <translation>चमक</translation>
+        </message>
+        <message>
+            <source>Dark</source>
+            <translation>डार्क</translation>
+        </message>
+        <message>
+            <source>Light</source>
+            <translation>हल्का</translation>
         </message>
         <message>
             <source>Revert</source>
@@ -2184,6 +2687,50 @@
             <translation>रीडर सेटिंग</translation>
         </message>
         <message>
+            <source>The source returned a web page instead of an image for page %1.</source>
+            <translation>स्रोत ने पेज %1 के लिए तस्वीर की जगह वेब पेज भेजा।</translation>
+        </message>
+        <message>
+            <source>Page %1 did not load</source>
+            <translation>पेज %1 लोड नहीं हुआ</translation>
+        </message>
+        <message>
+            <source>Text on this page</source>
+            <translation>इस पेज का टेक्स्ट</translation>
+        </message>
+        <message>
+            <source>Remove page bookmark</source>
+            <translation>पेज बुकमार्क हटाएं</translation>
+        </message>
+        <message>
+            <source>Bookmark this page</source>
+            <translation>इस पेज को बुकमार्क करें</translation>
+        </message>
+        <message>
+            <source>Use as cover</source>
+            <translation>कवर बनाएं</translation>
+        </message>
+        <message>
+            <source>Page bookmark removed</source>
+            <translation>पेज बुकमार्क हटाया गया</translation>
+        </message>
+        <message>
+            <source>Page bookmarked. Find it under Notes on the series' page.</source>
+            <translation>पेज बुकमार्क हुआ। यह सीरीज़ के पेज पर नोट्स में मिलेगा।</translation>
+        </message>
+        <message>
+            <source>Cover changed</source>
+            <translation>कवर बदला गया</translation>
+        </message>
+        <message>
+            <source>That picture could not be read</source>
+            <translation>वह तस्वीर पढ़ी नहीं जा सकी</translation>
+        </message>
+        <message>
+            <source>Reading a backup copy from %1</source>
+            <translation>%1 की बैकअप कॉपी पढ़ी जा रही है</translation>
+        </message>
+        <message>
             <source>Full screen</source>
             <translation>फ़ुल स्क्रीन</translation>
         </message>
@@ -2226,6 +2773,18 @@
         <message>
             <source>Split wide pages in two</source>
             <translation>चौड़े पेज दो में बांटें</translation>
+        </message>
+        <message>
+            <source>Panel by panel</source>
+            <translation>पैनल दर पैनल</translation>
+        </message>
+        <message>
+            <source>Width · %1% · %2 px</source>
+            <translation>चौड़ाई · %1% · %2 px</translation>
+        </message>
+        <message>
+            <source>Fixed</source>
+            <translation>तय</translation>
         </message>
         <message>
             <source>Gap between panels · %1 px</source>
@@ -2449,7 +3008,7 @@
         </message>
         <message>
             <source>Chapter %1</source>
-            <translation>अध्याय %1</translation>
+            <translation>चैप्टर %1</translation>
         </message>
         <message>
             <source>Copy image</source>
@@ -2555,10 +3114,6 @@
             <translation>एक्सटेंशन</translation>
         </message>
         <message>
-            <source>Search bar</source>
-            <translation>सर्च बार</translation>
-        </message>
-        <message>
             <source>%1 titles for “%2” from %3's catalogue</source>
             <translation>%3 के कैटलॉग से “%2” के लिए %1 टाइटल</translation>
         </message>
@@ -2591,10 +3146,6 @@
             <translation>%1 की ब्राउज़र जांच पूरी करें</translation>
         </message>
         <message>
-            <source>Ch. </source>
-            <translation>चै. </translation>
-        </message>
-        <message>
             <source>No comics on this device yet</source>
             <translation>इस डिवाइस पर अभी कोई कॉमिक नहीं</translation>
         </message>
@@ -2619,10 +3170,6 @@
             <translation>पढ़ना जारी रखें</translation>
         </message>
         <message>
-            <source>Trending this week</source>
-            <translation>इस हफ़्ते ट्रेंडिंग</translation>
-        </message>
-        <message>
             <source>Show more</source>
             <translation>और दिखाएं</translation>
         </message>
@@ -2637,6 +3184,70 @@
         <message>
             <source>Search filters</source>
             <translation>खोज फ़िल्टर</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>यह डिवाइस</translation>
+        </message>
+        <message>
+            <source>Every source</source>
+            <translation>हर स्रोत</translation>
+        </message>
+        <message>
+            <source>My sources</source>
+            <translation>मेरे स्रोत</translation>
+        </message>
+        <message>
+            <source>Done editing</source>
+            <translation>संपादन पूरा</translation>
+        </message>
+        <message>
+            <source>Action</source>
+            <translation>एक्शन</translation>
+        </message>
+        <message>
+            <source>Romance</source>
+            <translation>रोमांस</translation>
+        </message>
+        <message>
+            <source>Fantasy</source>
+            <translation>फ़ैंटेसी</translation>
+        </message>
+        <message>
+            <source>Comedy</source>
+            <translation>कॉमेडी</translation>
+        </message>
+        <message>
+            <source>Drama</source>
+            <translation>ड्रामा</translation>
+        </message>
+        <message>
+            <source>Martial arts</source>
+            <translation>मार्शल आर्ट</translation>
+        </message>
+        <message>
+            <source>Mystery</source>
+            <translation>रहस्य</translation>
+        </message>
+        <message>
+            <source>Sports</source>
+            <translation>खेल</translation>
+        </message>
+        <message>
+            <source>Slice of life</source>
+            <translation>रोज़मर्रा की ज़िंदगी</translation>
+        </message>
+        <message>
+            <source>Horror</source>
+            <translation>हॉरर</translation>
+        </message>
+        <message>
+            <source>Isekai</source>
+            <translation>इसेकाई</translation>
+        </message>
+        <message>
+            <source>Psychological</source>
+            <translation>मनोवैज्ञानिक</translation>
         </message>
         <message>
             <source>1 filter on</source>
@@ -2663,8 +3274,28 @@
             <translation>ताज़ा</translation>
         </message>
         <message>
+            <source>Ch. %1</source>
+            <translation>चै. %1</translation>
+        </message>
+        <message>
+            <source>Tiles</source>
+            <translation>टाइल</translation>
+        </message>
+        <message>
+            <source>No titles returned by %1.</source>
+            <translation>%1 ने कोई टाइटल नहीं दिया।</translation>
+        </message>
+        <message>
             <source>See all</source>
             <translation>सब देखें</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>शैलियाँ</translation>
+        </message>
+        <message>
+            <source>Source listings</source>
+            <translation>स्रोत की सूचियां</translation>
         </message>
         <message>
             <source>Search %1</source>
@@ -2683,16 +3314,16 @@
             <translation>सभी स्रोतों में खोजें</translation>
         </message>
         <message>
-            <source>Where to search</source>
-            <translation>कहाँ खोजें</translation>
-        </message>
-        <message>
             <source>For you</source>
             <translation>आपके लिए</translation>
         </message>
         <message>
-            <source>Like %1</source>
-            <translation>%1 जैसा</translation>
+            <source>%1 updates</source>
+            <translation>%1 अपडेट</translation>
+        </message>
+        <message>
+            <source>1 update</source>
+            <translation>1 अपडेट</translation>
         </message>
     </context>
     <context>
@@ -2708,6 +3339,10 @@
         <message>
             <source>Search novels for “</source>
             <translation>उपन्यासों में खोजें “</translation>
+        </message>
+        <message>
+            <source>Search shows for “</source>
+            <translation>शो खोजें: “</translation>
         </message>
         <message>
             <source>Recent</source>
@@ -2806,12 +3441,129 @@
             <translation>सब कुछ अप टू डेट है</translation>
         </message>
         <message>
+            <source>Search comics, novels and shows or jump to a page</source>
+            <translation>कॉमिक्स, उपन्यास और शो खोजें या किसी पेज पर जाएं</translation>
+        </message>
+        <message>
             <source>Latest</source>
             <translation>ताज़ा</translation>
         </message>
         <message>
+            <source>Yours</source>
+            <translation>आपका</translation>
+        </message>
+        <message>
             <source>Feed</source>
             <translation>फ़ीड</translation>
+        </message>
+    </context>
+    <context>
+        <name>CommentBox</name>
+        <message>
+            <source>Post</source>
+            <translation>पोस्ट करें</translation>
+        </message>
+        <message>
+            <source>Anonymous</source>
+            <translation>गुमनाम</translation>
+        </message>
+        <message>
+            <source>Post as Anonymous</source>
+            <translation>गुमनाम पोस्ट करें</translation>
+        </message>
+        <message>
+            <source>Post as %1</source>
+            <translation>%1 के रूप में पोस्ट करें</translation>
+        </message>
+        <message>
+            <source>Spoiler</source>
+            <translation>स्पॉइलर</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>रद्द करें</translation>
+        </message>
+        <message>
+            <source>Your account stays linked privately.</source>
+            <translation>आपका खाता निजी तौर पर जुड़ा रहता है।</translation>
+        </message>
+    </context>
+    <context>
+        <name>CommentText</name>
+        <message>
+            <source>Spoiler</source>
+            <translation>स्पॉइलर</translation>
+        </message>
+        <message>
+            <source>Picture</source>
+            <translation>तस्वीर</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>और</translation>
+        </message>
+    </context>
+    <context>
+        <name>CommentThread</name>
+        <message>
+            <source>Deleted comment</source>
+            <translation>हटाई गई टिप्पणी</translation>
+        </message>
+        <message>
+            <source>to %1</source>
+            <translation>%1 को</translation>
+        </message>
+        <message>
+            <source>edited</source>
+            <translation>संपादित</translation>
+        </message>
+        <message>
+            <source>pinned</source>
+            <translation>पिन किया गया</translation>
+        </message>
+        <message>
+            <source>1 reply</source>
+            <translation>1 जवाब</translation>
+        </message>
+        <message>
+            <source>%1 replies</source>
+            <translation>%1 जवाब</translation>
+        </message>
+        <message>
+            <source>This comment is hidden.</source>
+            <translation>यह टिप्पणी छिपी है।</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>सहेजें</translation>
+        </message>
+        <message>
+            <source>Reply</source>
+            <translation>जवाब दें</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>और</translation>
+        </message>
+        <message>
+            <source>Fold the replies</source>
+            <translation>जवाब समेटें</translation>
+        </message>
+        <message>
+            <source>Reply to %1</source>
+            <translation>%1 को जवाब दें</translation>
+        </message>
+        <message>
+            <source>%1 more replies</source>
+            <translation>%1 और जवाब</translation>
+        </message>
+        <message>
+            <source>Upvote</source>
+            <translation>अपवोट</translation>
+        </message>
+        <message>
+            <source>Downvote</source>
+            <translation>डाउनवोट</translation>
         </message>
     </context>
     <context>
@@ -2833,10 +3585,6 @@
         <message>
             <source>Connections</source>
             <translation>कनेक्शन</translation>
-        </message>
-        <message>
-            <source>Tracking and imports</source>
-            <translation>ट्रैकिंग और इंपोर्ट</translation>
         </message>
         <message>
             <source>1 series added</source>
@@ -2883,8 +3631,28 @@
             <translation>Comick</translation>
         </message>
         <message>
+            <source>Update trackers with</source>
+            <translation>ट्रैकर अपडेट करें</translation>
+        </message>
+        <message>
+            <source>Everything</source>
+            <translation>सब</translation>
+        </message>
+        <message>
+            <source>Only what I link</source>
+            <translation>सिर्फ़ जो मैं लिंक करूं</translation>
+        </message>
+        <message>
+            <source>Nothing</source>
+            <translation>कुछ नहीं</translation>
+        </message>
+        <message>
             <source>Discord</source>
             <translation>Discord</translation>
+        </message>
+        <message>
+            <source>Needs the Discord app</source>
+            <translation>Discord ऐप चाहिए</translation>
         </message>
         <message>
             <source>Show what you read and watch on Discord</source>
@@ -2907,10 +3675,6 @@
             <translation>टाइटल निजी रखें</translation>
         </message>
         <message>
-            <source>Shows “Reading a comic” without saying which.</source>
-            <translation>“कॉमिक पढ़ रहे हैं” दिखाता है, बिना बताए कि कौन सी।</translation>
-        </message>
-        <message>
             <source>Bring your library</source>
             <translation>अपनी लाइब्रेरी लाएं</translation>
         </message>
@@ -2921,10 +3685,6 @@
         <message>
             <source>Save file</source>
             <translation>फ़ाइल सहेजें</translation>
-        </message>
-        <message>
-            <source>Anime, comics and novels from a public AniList list.</source>
-            <translation>सार्वजनिक AniList सूची से एनीमे, कॉमिक्स और उपन्यास।</translation>
         </message>
         <message>
             <source>User name</source>
@@ -2945,6 +3705,18 @@
         <message>
             <source>Connect Comick above to bring in what you follow there.</source>
             <translation>वहां जो फ़ॉलो करते हैं उसे लाने के लिए ऊपर Comick जोड़ें।</translation>
+        </message>
+        <message>
+            <source>Your MangaBaka library</source>
+            <translation>आपकी MangaBaka लाइब्रेरी</translation>
+        </message>
+        <message>
+            <source>Connect MangaBaka above first</source>
+            <translation>पहले ऊपर MangaBaka कनेक्ट करें</translation>
+        </message>
+        <message>
+            <source>From MyAnimeList's export page</source>
+            <translation>MyAnimeList के एक्सपोर्ट पेज से</translation>
         </message>
         <message>
             <source>Export page</source>
@@ -3035,10 +3807,6 @@
             <translation>%1 एक्सटेंशन इंस्टॉल हुए</translation>
         </message>
         <message>
-            <source>%1 were in several lists and are in the first</source>
-            <translation>%1 कई सूचियों में थीं और अब पहली में हैं</translation>
-        </message>
-        <message>
             <source>%1 hidden lists stay hidden</source>
             <translation>%1 छिपी सूचियां छिपी ही रहेंगी</translation>
         </message>
@@ -3063,6 +3831,10 @@
             <translation>आपका सर्वर</translation>
         </message>
         <message>
+            <source>“Reading a comic”</source>
+            <translation>“कॉमिक पढ़ रहे हैं”</translation>
+        </message>
+        <message>
             <source>Look again</source>
             <translation>फिर से खोजें</translation>
         </message>
@@ -3085,14 +3857,6 @@
         <message>
             <source>%1 downloaded chapters linked</source>
             <translation>%1 डाउनलोड किए अध्याय जोड़े गए</translation>
-        </message>
-        <message>
-            <source>Choose a .tachibk or .proto.gz file.</source>
-            <translation>.tachibk या .proto.gz फ़ाइल चुनें।</translation>
-        </message>
-        <message>
-            <source>Choose a .zip backup.</source>
-            <translation>.zip बैकअप चुनें।</translation>
         </message>
         <message>
             <source>Comic and anime backup</source>
@@ -3121,10 +3885,6 @@
         <message>
             <source>Novel backup (*.zip)</source>
             <translation>उपन्यास का बैकअप (*.zip)</translation>
-        </message>
-        <message>
-            <source>Save comics from extensions as a .tachibk file.</source>
-            <translation>एक्सटेंशन की कॉमिक्स को .tachibk फ़ाइल में सहेजें।</translation>
         </message>
     </context>
     <context>
@@ -3157,6 +3917,10 @@
             <translation>छोड़ दिया</translation>
         </message>
         <message>
+            <source>Ep %1</source>
+            <translation>एपि. %1</translation>
+        </message>
+        <message>
             <source>Watching</source>
             <translation>देख रहे हैं</translation>
         </message>
@@ -3176,8 +3940,20 @@
             <translation>क्रैश रिपोर्ट</translation>
         </message>
         <message>
+            <source>SCANCORE stopped answering for a while</source>
+            <translation>SCANCORE ने कुछ देर जवाब नहीं दिया</translation>
+        </message>
+        <message>
             <source>Crash reports and diagnostics</source>
             <translation>क्रैश रिपोर्ट और डायग्नोस्टिक्स</translation>
+        </message>
+        <message>
+            <source>Review the text below before sharing it.</source>
+            <translation>साझा करने से पहले नीचे का टेक्स्ट देख लें।</translation>
+        </message>
+        <message>
+            <source>Crashes and recent logs.</source>
+            <translation>क्रैश और हाल के लॉग।</translation>
         </message>
         <message>
             <source>No crash reports. Good news.</source>
@@ -3200,6 +3976,10 @@
             <translation>SCANCORE क्रैश रिपोर्ट</translation>
         </message>
         <message>
+            <source>View diagnostics</source>
+            <translation>डायग्नोस्टिक्स देखें</translation>
+        </message>
+        <message>
             <source>Report on GitHub</source>
             <translation>GitHub पर रिपोर्ट करें</translation>
         </message>
@@ -3217,38 +3997,51 @@
         </message>
     </context>
     <context>
-        <name>DetailsHeader</name>
+        <name>DayStrip</name>
         <message>
-            <source>Start reading</source>
-            <translation>पढ़ना शुरू करें</translation>
+            <source>out</source>
+            <translation>आ गया</translation>
         </message>
+        <message>
+            <source>Today</source>
+            <translation>आज</translation>
+        </message>
+        <message>
+            <source>Tomorrow</source>
+            <translation>कल</translation>
+        </message>
+        <message>
+            <source>Episode %1</source>
+            <translation>एपिसोड %1</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>चैप्टर %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>DayTile</name>
+        <message>
+            <source>Episode %1</source>
+            <translation>एपिसोड %1</translation>
+        </message>
+        <message>
+            <source>%1 more today</source>
+            <translation>आज %1 और</translation>
+        </message>
+    </context>
+    <context>
+        <name>DeckRow</name>
+        <message>
+            <source>Because you read %1</source>
+            <translation>क्योंकि आपने %1 पढ़ा</translation>
+        </message>
+    </context>
+    <context>
+        <name>DetailsBar</name>
         <message>
             <source>Back</source>
             <translation>पीछे</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>जोड़ें</translation>
-        </message>
-        <message>
-            <source>In library</source>
-            <translation>लाइब्रेरी में</translation>
-        </message>
-        <message>
-            <source>Add to library</source>
-            <translation>लाइब्रेरी में जोड़ें</translation>
-        </message>
-        <message>
-            <source>Remove from favourites</source>
-            <translation>पसंदीदा से हटाएं</translation>
-        </message>
-        <message>
-            <source>Add to favourites</source>
-            <translation>पसंदीदा में जोड़ें</translation>
-        </message>
-        <message>
-            <source>Remove from library</source>
-            <translation>लाइब्रेरी से हटाएँ</translation>
         </message>
         <message>
             <source>More</source>
@@ -3262,64 +4055,8 @@
             <translation>वोट करने के लिए साइन इन करें</translation>
         </message>
         <message>
-            <source> min ago</source>
-            <translation> मिनट पहले</translation>
-        </message>
-        <message>
-            <source> h ago</source>
-            <translation> घंटे पहले</translation>
-        </message>
-        <message>
-            <source> days ago</source>
-            <translation> दिन पहले</translation>
-        </message>
-        <message>
-            <source> comment</source>
-            <translation> टिप्पणी</translation>
-        </message>
-        <message>
-            <source> comments</source>
-            <translation> टिप्पणियां</translation>
-        </message>
-        <message>
-            <source>Comments</source>
-            <translation>टिप्पणियां</translation>
-        </message>
-        <message>
             <source>Top</source>
             <translation>टॉप</translation>
-        </message>
-        <message>
-            <source>Newest</source>
-            <translation>सबसे नए</translation>
-        </message>
-        <message>
-            <source>Sign in to your account in Settings → Sync to comment.</source>
-            <translation>टिप्पणी करने के लिए सेटिंग → सिंक में अपने खाते में साइन इन करें।</translation>
-        </message>
-        <message>
-            <source>Write a reply</source>
-            <translation>जवाब लिखें</translation>
-        </message>
-        <message>
-            <source>Share your thoughts (no spoilers without a warning)</source>
-            <translation>अपने विचार साझा करें (चेतावनी के बिना स्पॉइलर नहीं)</translation>
-        </message>
-        <message>
-            <source>Reply</source>
-            <translation>जवाब दें</translation>
-        </message>
-        <message>
-            <source>Post</source>
-            <translation>पोस्ट करें</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>रद्द करें</translation>
-        </message>
-        <message>
-            <source>Loading comments…</source>
-            <translation>टिप्पणियां लोड हो रही हैं…</translation>
         </message>
         <message>
             <source>This server has no comments. They are on scancore.onl.</source>
@@ -3330,32 +4067,20 @@
             <translation>टिप्पणियां लोड नहीं हो सकीं। </translation>
         </message>
         <message>
-            <source>No comments yet. Be the first.</source>
-            <translation>अभी कोई टिप्पणी नहीं। पहले आप करें।</translation>
-        </message>
-        <message>
-            <source> · edited</source>
-            <translation> · संपादित</translation>
-        </message>
-        <message>
-            <source>This comment is hidden.</source>
-            <translation>यह टिप्पणी छिपी है।</translation>
-        </message>
-        <message>
-            <source>Upvote</source>
-            <translation>अपवोट</translation>
-        </message>
-        <message>
-            <source>Downvote</source>
-            <translation>डाउनवोट</translation>
-        </message>
-        <message>
             <source>Show more comments (%1)</source>
             <translation>और टिप्पणियाँ दिखाएँ (%1)</translation>
         </message>
         <message>
             <source>Comment deleted</source>
             <translation>टिप्पणी हटाई गई</translation>
+        </message>
+        <message>
+            <source>Discussion</source>
+            <translation>चर्चा</translation>
+        </message>
+        <message>
+            <source>Sign in to reply</source>
+            <translation>जवाब के लिए साइन इन करें</translation>
         </message>
         <message>
             <source>Reported. Thank you.</source>
@@ -3398,12 +4123,32 @@
             <translation>इस टिप्पणी की रिपोर्ट इस कारण से करें</translation>
         </message>
         <message>
-            <source>Save</source>
-            <translation>सहेजें</translation>
+            <source>%1 comments</source>
+            <translation>%1 टिप्पणियां</translation>
         </message>
         <message>
-            <source>More</source>
-            <translation>और</translation>
+            <source>New</source>
+            <translation>नए</translation>
+        </message>
+        <message>
+            <source>Controversial</source>
+            <translation>विवादित</translation>
+        </message>
+        <message>
+            <source>Add a comment</source>
+            <translation>टिप्पणी जोड़ें</translation>
+        </message>
+        <message>
+            <source>Be the first to comment</source>
+            <translation>पहली टिप्पणी करें</translation>
+        </message>
+        <message>
+            <source>Sign in to comment</source>
+            <translation>टिप्पणी के लिए साइन इन करें</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>फिर कोशिश करें</translation>
         </message>
         <message>
             <source>Give a title or frame…</source>
@@ -3472,6 +4217,62 @@
             <translation>विफल फिर से आज़माएं</translation>
         </message>
         <message>
+            <source>Merging</source>
+            <translation>मिलाया जा रहा है</translation>
+        </message>
+        <message>
+            <source>Wi-Fi or Ethernet</source>
+            <translation>वाई-फ़ाई या ईथरनेट</translation>
+        </message>
+        <message>
+            <source>Any network</source>
+            <translation>कोई भी नेटवर्क</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>कॉमिक्स</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>उपन्यास</translation>
+        </message>
+        <message>
+            <source>Other</source>
+            <translation>अन्य</translation>
+        </message>
+        <message>
+            <source>%1 free</source>
+            <translation>%1 खाली</translation>
+        </message>
+        <message>
+            <source>Waiting for unmetered Wi-Fi or Ethernet</source>
+            <translation>बिना सीमा वाले वाई-फ़ाई या ईथरनेट का इंतज़ार</translation>
+        </message>
+        <message>
+            <source>Waiting for network</source>
+            <translation>नेटवर्क का इंतज़ार</translation>
+        </message>
+        <message>
+            <source>%1 more</source>
+            <translation>%1 और</translation>
+        </message>
+        <message>
+            <source>Resume queue</source>
+            <translation>कतार फिर शुरू करें</translation>
+        </message>
+        <message>
+            <source>Pause queue</source>
+            <translation>कतार रोकें</translation>
+        </message>
+        <message>
+            <source>Download next</source>
+            <translation>आगे यह डाउनलोड करें</translation>
+        </message>
+        <message>
+            <source>Show all %1</source>
+            <translation>सभी %1 दिखाएँ</translation>
+        </message>
+        <message>
             <source>Clear failed</source>
             <translation>विफल हटाएं</translation>
         </message>
@@ -3482,6 +4283,10 @@
         <message>
             <source>No downloads yet</source>
             <translation>अभी कोई डाउनलोड नहीं</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>अलग करें</translation>
         </message>
         <message>
             <source>Starting…</source>
@@ -3502,10 +4307,6 @@
         <message>
             <source>Failed</source>
             <translation>विफल</translation>
-        </message>
-        <message>
-            <source>Saved </source>
-            <translation>सहेजा गया </translation>
         </message>
         <message>
             <source>Retry</source>
@@ -3552,20 +4353,12 @@
             <translation>1 अध्याय</translation>
         </message>
         <message>
-            <source>%1 downloading</source>
-            <translation>%1 डाउनलोड हो रहे हैं</translation>
-        </message>
-        <message>
             <source>%1 failed</source>
             <translation>%1 विफल</translation>
         </message>
         <message>
             <source>Delete all</source>
             <translation>सभी हटाएँ</translation>
-        </message>
-        <message>
-            <source>%1 linked</source>
-            <translation>%1 जुड़े हुए</translation>
         </message>
         <message>
             <source>Linked folder</source>
@@ -3583,6 +4376,30 @@
     <context>
         <name>EditDetailsDialog</name>
         <message>
+            <source>Details saved</source>
+            <translation>विवरण सेव हुआ</translation>
+        </message>
+        <message>
+            <source>Edit details</source>
+            <translation>विवरण बदलें</translation>
+        </message>
+        <message>
+            <source>Empty fields keep the source's.</source>
+            <translation>खाली जगहों में स्रोत का विवरण रहता है।</translation>
+        </message>
+        <message>
+            <source>Choose a picture…</source>
+            <translation>तस्वीर चुनें…</translation>
+        </message>
+        <message>
+            <source>Or a link to a picture</source>
+            <translation>या किसी तस्वीर का लिंक</translation>
+        </message>
+        <message>
+            <source>Use the source's cover</source>
+            <translation>स्रोत का कवर इस्तेमाल करें</translation>
+        </message>
+        <message>
             <source>Title</source>
             <translation>टाइटल</translation>
         </message>
@@ -3599,8 +4416,24 @@
             <translation>शैलियाँ</translation>
         </message>
         <message>
+            <source>Separated by commas</source>
+            <translation>अल्पविराम से अलग करें</translation>
+        </message>
+        <message>
+            <source>Description</source>
+            <translation>विवरण</translation>
+        </message>
+        <message>
+            <source>No description</source>
+            <translation>कोई विवरण नहीं</translation>
+        </message>
+        <message>
             <source>Reset all</source>
             <translation>सब रीसेट करें</translation>
+        </message>
+        <message>
+            <source>Back to the source's details</source>
+            <translation>स्रोत के विवरण पर लौटें</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -3609,6 +4442,14 @@
         <message>
             <source>Save</source>
             <translation>सहेजें</translation>
+        </message>
+        <message>
+            <source>Pictures (*.jpg *.jpeg *.png *.webp *.gif *.avif *.bmp)</source>
+            <translation>तस्वीरें (*.jpg *.jpeg *.png *.webp *.gif *.avif *.bmp)</translation>
+        </message>
+        <message>
+            <source>That picture could not be read</source>
+            <translation>वह तस्वीर पढ़ी नहीं जा सकी</translation>
         </message>
     </context>
     <context>
@@ -3635,10 +4476,229 @@
         </message>
     </context>
     <context>
+        <name>EditPill</name>
+        <message>
+            <source>Edit page</source>
+            <translation>पेज संपादित करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>EpisodeBox</name>
+        <message>
+            <source>Episode %1</source>
+            <translation>एपिसोड %1</translation>
+        </message>
+        <message>
+            <source>Filler</source>
+            <translation>फ़िलर</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>देखा गया</translation>
+        </message>
+    </context>
+    <context>
+        <name>EpisodeShelf</name>
+        <message>
+            <source>Others</source>
+            <translation>अन्य</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>सीज़न %1</translation>
+        </message>
+        <message>
+            <source>Episodes %1 to %2</source>
+            <translation>एपिसोड %1 से %2</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>सभी</translation>
+        </message>
+        <message>
+            <source>S%1</source>
+            <translation>S%1</translation>
+        </message>
+    </context>
+    <context>
+        <name>EpisodeTile</name>
+        <message>
+            <source>Episode %1</source>
+            <translation>एपिसोड %1</translation>
+        </message>
+        <message>
+            <source>Episode</source>
+            <translation>एपिसोड</translation>
+        </message>
+        <message>
+            <source>Playing</source>
+            <translation>चल रहा है</translation>
+        </message>
+        <message>
+            <source>Recap</source>
+            <translation>रीकैप</translation>
+        </message>
+        <message>
+            <source>%1 min left</source>
+            <translation>%1 मि बाकी</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 मि</translation>
+        </message>
+        <message>
+            <source>Filler</source>
+            <translation>फ़िलर</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>देखा गया</translation>
+        </message>
+        <message>
+            <source>Mark unwatched</source>
+            <translation>अनदेखा चिह्नित करें</translation>
+        </message>
+        <message>
+            <source>Mark watched</source>
+            <translation>देखा हुआ चिह्नित करें</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>डाउनलोड करें</translation>
+        </message>
+        <message>
+            <source>Downloaded · manage download</source>
+            <translation>डाउनलोड हुआ · डाउनलोड प्रबंधित करें</translation>
+        </message>
+        <message>
+            <source>Download failed: try again</source>
+            <translation>डाउनलोड विफल: फिर कोशिश करें</translation>
+        </message>
+        <message>
+            <source>: stop</source>
+            <translation>: रोकें</translation>
+        </message>
+        <message>
+            <source>Waiting: stop</source>
+            <translation>इंतज़ार में: रोकें</translation>
+        </message>
+    </context>
+    <context>
+        <name>ExtensionRow</name>
+        <message>
+            <source>Updates</source>
+            <translation>अपडेट</translation>
+        </message>
+        <message>
+            <source>Not trusted</source>
+            <translation>भरोसेमंद नहीं</translation>
+        </message>
+        <message>
+            <source>Errors</source>
+            <translation>त्रुटियाँ</translation>
+        </message>
+        <message>
+            <source>Installed</source>
+            <translation>इंस्टॉल किए गए</translation>
+        </message>
+        <message>
+            <source>Several languages</source>
+            <translation>कई भाषाएं</translation>
+        </message>
+        <message>
+            <source>Update all</source>
+            <translation>सभी अपडेट करें</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 स्रोत</translation>
+        </message>
+        <message>
+            <source>Trust</source>
+            <translation>भरोसा करें</translation>
+        </message>
+        <message>
+            <source>Update</source>
+            <translation>अपडेट करें</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>इंस्टॉल करें</translation>
+        </message>
+    </context>
+    <context>
         <name>ExtensionSetupDialog</name>
+        <message>
+            <source>Nothing to install: everything is here already.</source>
+            <translation>इंस्टॉल करने को कुछ नहीं: सब पहले से यहां है।</translation>
+        </message>
+        <message>
+            <source>1 repository added</source>
+            <translation>1 रिपॉज़िटरी जोड़ी गई</translation>
+        </message>
+        <message>
+            <source>%1 repositories added</source>
+            <translation>%1 रिपॉज़िटरी जोड़ी गईं</translation>
+        </message>
+        <message>
+            <source>Installing 1 extension in the background</source>
+            <translation>1 एक्सटेंशन बैकग्राउंड में इंस्टॉल हो रहा है</translation>
+        </message>
+        <message>
+            <source>Installing %1 extensions in the background</source>
+            <translation>%1 एक्सटेंशन बैकग्राउंड में इंस्टॉल हो रहे हैं</translation>
+        </message>
+        <message>
+            <source>Add this setup?</source>
+            <translation>यह सेटअप जोड़ें?</translation>
+        </message>
+        <message>
+            <source>Set up your extensions?</source>
+            <translation>अपने एक्सटेंशन सेट अप करें?</translation>
+        </message>
+        <message>
+            <source>Someone shared their extensions with you.</source>
+            <translation>किसी ने आपके साथ अपने एक्सटेंशन साझा किए।</translation>
+        </message>
+        <message>
+            <source>From %1.</source>
+            <translation>%1 से।</translation>
+        </message>
+        <message>
+            <source>1 series in your library needs one of these.</source>
+            <translation>आपकी लाइब्रेरी की 1 सीरीज़ को इनमें से एक चाहिए।</translation>
+        </message>
+        <message>
+            <source>%1 series in your library need these.</source>
+            <translation>आपकी लाइब्रेरी की %1 सीरीज़ को इनकी ज़रूरत है।</translation>
+        </message>
+        <message>
+            <source>1 repository</source>
+            <translation>1 रिपॉज़िटरी</translation>
+        </message>
+        <message>
+            <source>%1 repositories</source>
+            <translation>%1 रिपॉज़िटरी</translation>
+        </message>
         <message>
             <source>%1 extensions</source>
             <translation>%1 एक्सटेंशन</translation>
+        </message>
+        <message>
+            <source>1 extension</source>
+            <translation>1 एक्सटेंशन</translation>
+        </message>
+        <message>
+            <source> and </source>
+            <translation> और </translation>
+        </message>
+        <message>
+            <source>and %1 more</source>
+            <translation>और %1 और</translation>
+        </message>
+        <message>
+            <source>Extensions are other people's code. Add setups you trust.</source>
+            <translation>एक्सटेंशन दूसरों का कोड हैं। सिर्फ़ भरोसेमंद सेटअप जोड़ें।</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -3651,6 +4711,69 @@
         <message>
             <source>Add</source>
             <translation>जोड़ें</translation>
+        </message>
+        <message>
+            <source>Install all</source>
+            <translation>सब इंस्टॉल करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>ExtensionSheet</name>
+        <message>
+            <source>Several languages</source>
+            <translation>कई भाषाएं</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>इंस्टॉल करें</translation>
+        </message>
+        <message>
+            <source>Trust</source>
+            <translation>भरोसा करें</translation>
+        </message>
+        <message>
+            <source>Update</source>
+            <translation>अपडेट करें</translation>
+        </message>
+        <message>
+            <source>Browse</source>
+            <translation>ब्राउज़ करें</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>और</translation>
+        </message>
+        <message>
+            <source>Show all %1</source>
+            <translation>सभी %1 दिखाएँ</translation>
+        </message>
+        <message>
+            <source>Source settings</source>
+            <translation>स्रोत सेटिंग</translation>
+        </message>
+        <message>
+            <source>Unpin</source>
+            <translation>अनपिन करें</translation>
+        </message>
+        <message>
+            <source>Pin</source>
+            <translation>पिन करें</translation>
+        </message>
+        <message>
+            <source>Open the site</source>
+            <translation>साइट खोलें</translation>
+        </message>
+        <message>
+            <source>Turned on</source>
+            <translation>चालू है</translation>
+        </message>
+        <message>
+            <source>Pinned to the top</source>
+            <translation>सबसे ऊपर पिन किया गया</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>हटाएं</translation>
         </message>
     </context>
     <context>
@@ -3666,6 +4789,10 @@
         <message>
             <source>Diagnostics</source>
             <translation>जाँच</translation>
+        </message>
+        <message>
+            <source>Preview report</source>
+            <translation>रिपोर्ट का पूर्वावलोकन</translation>
         </message>
         <message>
             <source>Refresh</source>
@@ -3700,8 +4827,40 @@
             <translation>समर्थित एक्सटेंशन लाइब्रेरी</translation>
         </message>
         <message>
+            <source>Comics %1 · Shows %2</source>
+            <translation>कॉमिक्स %1 · शो %2</translation>
+        </message>
+        <message>
             <source>This device</source>
             <translation>यह डिवाइस</translation>
+        </message>
+        <message>
+            <source>Library database</source>
+            <translation>लाइब्रेरी डेटाबेस</translation>
+        </message>
+        <message>
+            <source>Integrity check passed · schema %1</source>
+            <translation>सत्यापन सफल · स्कीमा %1</translation>
+        </message>
+        <message>
+            <source>Integrity check failed. Restore a known good backup from Storage settings.</source>
+            <translation>सत्यापन असफल रहा। स्टोरेज सेटिंग से कोई सही बैकअप बहाल करें।</translation>
+        </message>
+        <message>
+            <source>Cache storage</source>
+            <translation>कैश स्टोरेज</translation>
+        </message>
+        <message>
+            <source>The cache folder is unavailable. Check storage permissions and free space.</source>
+            <translation>कैश फ़ोल्डर उपलब्ध नहीं है। स्टोरेज अनुमति और खाली जगह देखें।</translation>
+        </message>
+        <message>
+            <source>%1 MiB available</source>
+            <translation>%1 MiB उपलब्ध</translation>
+        </message>
+        <message>
+            <source>Writable</source>
+            <translation>लिखने योग्य</translation>
         </message>
         <message>
             <source>Test a source</source>
@@ -3726,6 +4885,10 @@
         <message>
             <source>Sites the extensions contacted</source>
             <translation>एक्सटेंशन ने जिन साइटों से संपर्क किया</translation>
+        </message>
+        <message>
+            <source>This session only.</source>
+            <translation>सिर्फ़ इस सत्र में।</translation>
         </message>
         <message>
             <source>Nothing yet</source>
@@ -3755,52 +4918,12 @@
             <translation>सभी भाषाएं</translation>
         </message>
         <message>
-            <source>Remove </source>
-            <translation>हटाएं </translation>
-        </message>
-        <message>
             <source>Remove</source>
             <translation>हटाएं</translation>
         </message>
         <message>
-            <source>Remove “</source>
-            <translation>हटाएं “</translation>
-        </message>
-        <message>
-            <source>”?</source>
-            <translation>”?</translation>
-        </message>
-        <message>
-            <source>Trust </source>
-            <translation>भरोसा करें: </translation>
-        </message>
-        <message>
-            <source>It is not signed by a repository you added (key </source>
-            <translation>यह आपकी जोड़ी किसी रिपॉज़िटरी से साइन नहीं है (कुंजी </translation>
-        </message>
-        <message>
-            <source>…). Extensions run code from the internet on this device; trust only ones you know.</source>
-            <translation>…)। एक्सटेंशन इस डिवाइस पर इंटरनेट से कोड चलाते हैं; सिर्फ़ जाने-पहचाने पर भरोसा करें।</translation>
-        </message>
-        <message>
             <source>Trust</source>
             <translation>भरोसा करें</translation>
-        </message>
-        <message>
-            <source> extension updated</source>
-            <translation> एक्सटेंशन अपडेट हुआ</translation>
-        </message>
-        <message>
-            <source> extensions updated</source>
-            <translation> एक्सटेंशन अपडेट हुए</translation>
-        </message>
-        <message>
-            <source> update available</source>
-            <translation> अपडेट उपलब्ध</translation>
-        </message>
-        <message>
-            <source> updates available</source>
-            <translation> अपडेट उपलब्ध</translation>
         </message>
         <message>
             <source>Everything is up to date</source>
@@ -3811,12 +4934,16 @@
             <translation>एक्सटेंशन</translation>
         </message>
         <message>
-            <source>Add repository</source>
-            <translation>रिपॉज़िटरी जोड़ें</translation>
+            <source>Share this setup</source>
+            <translation>यह सेटअप साझा करें</translation>
         </message>
         <message>
-            <source>Extensions run in the Extensions runtime, a separate download of about 100 MB.</source>
-            <translation>एक्सटेंशन Extensions रनटाइम में चलते हैं, जो लगभग 100 MB का अलग डाउनलोड है।</translation>
+            <source>Add-ons and servers</source>
+            <translation>ऐड-ऑन और सर्वर</translation>
+        </message>
+        <message>
+            <source>Add repository</source>
+            <translation>रिपॉज़िटरी जोड़ें</translation>
         </message>
         <message>
             <source>Install</source>
@@ -3827,20 +4954,103 @@
             <translation>इंस्टॉल किए गए</translation>
         </message>
         <message>
+            <source>My SCANCORE extensions</source>
+            <translation>मेरे SCANCORE एक्सटेंशन</translation>
+        </message>
+        <message>
+            <source>Setup link copied. Opening it adds your repositories and extensions.</source>
+            <translation>सेटअप लिंक कॉपी हुआ। इसे खोलने पर आपकी रिपॉज़िटरी और एक्सटेंशन जुड़ जाते हैं।</translation>
+        </message>
+        <message>
+            <source>1 extension updated</source>
+            <translation>1 एक्सटेंशन अपडेट हुआ</translation>
+        </message>
+        <message>
+            <source>%1 extensions updated</source>
+            <translation>%1 एक्सटेंशन अपडेट हुए</translation>
+        </message>
+        <message>
+            <source>%1 installed, under %2 → Sources</source>
+            <translation>%1 इंस्टॉल हुआ, %2 → स्रोत में</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>%1 हटाएं?</translation>
+        </message>
+        <message>
+            <source>Its sources go. Your series stay.</source>
+            <translation>इसके स्रोत हट जाएंगे। आपकी सीरीज़ रहेंगी।</translation>
+        </message>
+        <message>
+            <source>Trust %1?</source>
+            <translation>%1 पर भरोसा करें?</translation>
+        </message>
+        <message>
+            <source>It is not signed by a repository you added (key %1…). Extensions run code from the internet on this device; trust only ones you know.</source>
+            <translation>यह आपकी जोड़ी किसी रिपॉज़िटरी से साइन नहीं है (कुंजी %1…)। एक्सटेंशन इस डिवाइस पर इंटरनेट का कोड चलाते हैं; सिर्फ़ जाने-पहचाने पर भरोसा करें।</translation>
+        </message>
+        <message>
             <source>Available</source>
             <translation>उपलब्ध</translation>
         </message>
         <message>
+            <source>Repositories from your other devices</source>
+            <translation>आपके दूसरे डिवाइस की रिपॉज़िटरी</translation>
+        </message>
+        <message>
+            <source>1 extension to set up</source>
+            <translation>1 एक्सटेंशन सेट अप करना है</translation>
+        </message>
+        <message>
+            <source>%1 extensions to set up</source>
+            <translation>%1 एक्सटेंशन सेट अप करने हैं</translation>
+        </message>
+        <message numerus="yes">
+            <source>for %n series in your library</source>
+            <translation>
+                <numerusform>आपकी लाइब्रेरी की %n सीरीज़ के लिए</numerusform>
+                <numerusform>आपकी लाइब्रेरी की %n सीरीज़ के लिए</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Extensions runtime</source>
+            <translation>Extensions रनटाइम</translation>
+        </message>
+        <message>
+            <source>About 100 MB</source>
+            <translation>लगभग 100 MB</translation>
+        </message>
+        <message>
+            <source>%1 can't be reached</source>
+            <translation>%1 तक पहुंच नहीं हो पाई</translation>
+        </message>
+        <message>
+            <source>%1 repositories can't be reached</source>
+            <translation>%1 रिपॉज़िटरी तक पहुंच नहीं हो पाई</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>फिर कोशिश करें</translation>
+        </message>
+        <message>
+            <source>Nothing installed yet.</source>
+            <translation>अभी कुछ इंस्टॉल नहीं है।</translation>
+        </message>
+        <message>
+            <source>Nothing here in %1</source>
+            <translation>यहां %1 में कुछ नहीं</translation>
+        </message>
+        <message>
+            <source>Every extension is installed.</source>
+            <translation>सभी एक्सटेंशन इंस्टॉल हैं।</translation>
+        </message>
+        <message>
+            <source>Find an extension or site</source>
+            <translation>एक्सटेंशन या साइट खोजें</translation>
+        </message>
+        <message>
             <source>Repositories</source>
             <translation>रिपॉज़िटरी</translation>
-        </message>
-        <message>
-            <source>Find an installed extension or site</source>
-            <translation>इंस्टॉल किया एक्सटेंशन या साइट खोजें</translation>
-        </message>
-        <message>
-            <source>Find an extension</source>
-            <translation>एक्सटेंशन खोजें</translation>
         </message>
         <message>
             <source>Installing %1 of %2</source>
@@ -3863,20 +5073,8 @@
             <translation>जोड़ें</translation>
         </message>
         <message>
-            <source>Nothing installed yet. Pick extensions under Available.</source>
-            <translation>अभी कुछ इंस्टॉल नहीं हुआ। उपलब्ध में से एक्सटेंशन चुनें।</translation>
-        </message>
-        <message>
             <source>No extension matches.</source>
             <translation>कोई एक्सटेंशन मेल नहीं खाता।</translation>
-        </message>
-        <message>
-            <source>Every extension the repositories list is installed.</source>
-            <translation>रिपॉज़िटरी का हर एक्सटेंशन इंस्टॉल है।</translation>
-        </message>
-        <message>
-            <source>Not trusted</source>
-            <translation>भरोसेमंद नहीं</translation>
         </message>
         <message>
             <source>From %1</source>
@@ -3887,88 +5085,12 @@
             <translation>देखें</translation>
         </message>
         <message>
-            <source>Error</source>
-            <translation>त्रुटि</translation>
-        </message>
-        <message>
-            <source> sources</source>
-            <translation> स्रोत</translation>
-        </message>
-        <message>
-            <source>Update</source>
-            <translation>अपडेट करें</translation>
-        </message>
-        <message>
-            <source>Hide sources</source>
-            <translation>स्रोत छिपाएं</translation>
-        </message>
-        <message>
-            <source>Show sources</source>
-            <translation>स्रोत दिखाएं</translation>
-        </message>
-        <message>
-            <source>Open the site (browser check, sign in)</source>
-            <translation>साइट खोलें (ब्राउज़र जांच, साइन इन)</translation>
-        </message>
-        <message>
-            <source>Browse this source</source>
-            <translation>यह स्रोत ब्राउज़ करें</translation>
-        </message>
-        <message>
-            <source>Source settings</source>
-            <translation>स्रोत सेटिंग</translation>
-        </message>
-        <message>
-            <source> extension</source>
-            <translation> एक्सटेंशन</translation>
-        </message>
-        <message>
-            <source> extensions</source>
-            <translation> एक्सटेंशन</translation>
-        </message>
-        <message>
-            <source>Copy link</source>
-            <translation>लिंक कॉपी करें</translation>
-        </message>
-        <message>
-            <source>Link copied</source>
-            <translation>लिंक कॉपी हुआ</translation>
-        </message>
-        <message>
-            <source>All repositories</source>
-            <translation>सभी रिपॉज़िटरी</translation>
-        </message>
-        <message>
             <source>1 update ready</source>
             <translation>1 अपडेट तैयार</translation>
         </message>
         <message>
             <source>%1 updates ready</source>
             <translation>%1 अपडेट तैयार</translation>
-        </message>
-        <message>
-            <source>Extensions are up to date</source>
-            <translation>एक्सटेंशन अप-टू-डेट हैं</translation>
-        </message>
-        <message>
-            <source>Checking the repositories…</source>
-            <translation>रिपॉज़िटरी जांची जा रही हैं…</translation>
-        </message>
-        <message>
-            <source>Checked %1</source>
-            <translation>जांचा गया %1</translation>
-        </message>
-        <message>
-            <source>Not checked yet</source>
-            <translation>अभी जांचा नहीं गया</translation>
-        </message>
-        <message>
-            <source>trusted ones update by themselves</source>
-            <translation>भरोसेमंद अपने आप अपडेट होते हैं</translation>
-        </message>
-        <message>
-            <source>Update all</source>
-            <translation>सभी अपडेट करें</translation>
         </message>
         <message>
             <source>Check for updates</source>
@@ -3987,16 +5109,8 @@
             <translation>उपन्यास</translation>
         </message>
         <message>
-            <source>Repository</source>
-            <translation>रिपॉज़िटरी</translation>
-        </message>
-        <message>
             <source>18+</source>
             <translation>18+</translation>
-        </message>
-        <message>
-            <source>Its extensions</source>
-            <translation>इसके एक्सटेंशन</translation>
         </message>
         <message>
             <source>Diagnostics</source>
@@ -4007,36 +5121,31 @@
             <translation>संगीत</translation>
         </message>
         <message>
-            <source>Show all %1 sources</source>
-            <translation>सभी %1 स्रोत दिखाएँ</translation>
-        </message>
-        <message>
-            <source>Pin: it comes first</source>
-            <translation>पिन करें: यह सबसे पहले आएगा</translation>
-        </message>
-        <message>
-            <source>Pin: its sources come first</source>
-            <translation>पिन करें: इसके सोर्स सबसे पहले आएँगे</translation>
-        </message>
-        <message>
-            <source>Unpin</source>
-            <translation>अनपिन करें</translation>
-        </message>
-        <message>
-            <source>%1 installed. Its titles are in %2 under Sources, and in every search.</source>
-            <translation>%1 इंस्टॉल हो गया। इसके शीर्षक %2 में स्रोत के अंतर्गत और हर खोज में हैं।</translation>
-        </message>
-        <message>
             <source>Browse</source>
             <translation>ब्राउज़ करें</translation>
         </message>
+    </context>
+    <context>
+        <name>FavouritesSheet</name>
         <message>
-            <source>Updates</source>
-            <translation>अपडेट</translation>
+            <source>Favourites</source>
+            <translation>पसंदीदा</translation>
         </message>
         <message>
-            <source>Errors</source>
-            <translation>त्रुटियाँ</translation>
+            <source>Six at most</source>
+            <translation>ज़्यादा से ज़्यादा छह</translation>
+        </message>
+        <message>
+            <source>Search your library</source>
+            <translation>अपनी लाइब्रेरी खोजें</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>इस नाम से कुछ नहीं</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>सहेजें</translation>
         </message>
     </context>
     <context>
@@ -4048,14 +5157,6 @@
         <message>
             <source>Feed</source>
             <translation>फ़ीड</translation>
-        </message>
-        <message>
-            <source>The newest from each of your extensions</source>
-            <translation>आपके हर एक्सटेंशन से सबसे नया</translation>
-        </message>
-        <message>
-            <source>New releases from your extensions, in one place</source>
-            <translation>आपके एक्सटेंशन की नई रिलीज़, एक ही जगह</translation>
         </message>
         <message>
             <source>Refresh</source>
@@ -4088,6 +5189,13 @@
         <message>
             <source>Open Extensions</source>
             <translation>एक्सटेंशन खोलें</translation>
+        </message>
+    </context>
+    <context>
+        <name>FillerMark</name>
+        <message>
+            <source>Filler</source>
+            <translation>फ़िलर</translation>
         </message>
     </context>
     <context>
@@ -4130,6 +5238,32 @@
         </message>
     </context>
     <context>
+        <name>FindBar</name>
+        <message>
+            <source>Close</source>
+            <translation>बंद करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>ForYouShelf</name>
+        <message>
+            <source>For you</source>
+            <translation>आपके लिए</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>%1 जैसा</translation>
+        </message>
+        <message>
+            <source>Other picks</source>
+            <translation>दूसरे सुझाव</translation>
+        </message>
+        <message>
+            <source>Cards</source>
+            <translation>कार्ड</translation>
+        </message>
+    </context>
+    <context>
         <name>FormField</name>
         <message>
             <source>Hide password</source>
@@ -4143,48 +5277,12 @@
     <context>
         <name>FriendsPage</name>
         <message>
-            <source>just now</source>
-            <translation>अभी-अभी</translation>
-        </message>
-        <message>
-            <source>%1 min ago</source>
-            <translation>%1 मिनट पहले</translation>
-        </message>
-        <message>
-            <source>%1 h ago</source>
-            <translation>%1 घंटे पहले</translation>
-        </message>
-        <message>
-            <source>%1 days ago</source>
-            <translation>%1 दिन पहले</translation>
-        </message>
-        <message>
             <source>That list is empty.</source>
             <translation>वह सूची खाली है।</translation>
         </message>
         <message>
-            <source>Shared. The link is copied: %1</source>
-            <translation>साझा की गई। लिंक कॉपी हुआ: %1</translation>
-        </message>
-        <message>
-            <source>%1 added to your library; %2 could not be found on your sources.</source>
-            <translation>%1 आपकी लाइब्रेरी में जोड़ी गईं; %2 आपके स्रोतों पर नहीं मिलीं।</translation>
-        </message>
-        <message>
-            <source>All of it is in your library already.</source>
-            <translation>सब कुछ पहले से आपकी लाइब्रेरी में है।</translation>
-        </message>
-        <message>
-            <source>%1 added to your library.</source>
-            <translation>%1 आपकी लाइब्रेरी में जोड़ी गईं।</translation>
-        </message>
-        <message>
             <source>Friends</source>
             <translation>दोस्त</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>रद्द करें</translation>
         </message>
         <message>
             <source>Open</source>
@@ -4195,40 +5293,8 @@
             <translation>साझा सूचियाँ</translation>
         </message>
         <message>
-            <source>Share a list from your library</source>
-            <translation>अपनी लाइब्रेरी से एक सूची साझा करें</translation>
-        </message>
-        <message>
-            <source>Anyone with the link sees it, and can add it all to their library in SCANCORE.</source>
-            <translation>लिंक वाला कोई भी इसे देख सकता है और SCANCORE में सब अपनी लाइब्रेरी में जोड़ सकता है।</translation>
-        </message>
-        <message>
-            <source>Share</source>
-            <translation>शेयर करें</translation>
-        </message>
-        <message>
             <source>Open a shared list</source>
             <translation>साझा सूची खोलें</translation>
-        </message>
-        <message>
-            <source>Its link or code.</source>
-            <translation>उसका लिंक या कोड।</translation>
-        </message>
-        <message>
-            <source>link or code</source>
-            <translation>लिंक या कोड</translation>
-        </message>
-        <message>
-            <source>%1 series from @%2: %3</source>
-            <translation>@%2 की %1 सीरीज़: %3</translation>
-        </message>
-        <message>
-            <source>Add all to my library</source>
-            <translation>सब मेरी लाइब्रेरी में जोड़ें</translation>
-        </message>
-        <message>
-            <source>%1 series · shared %2</source>
-            <translation>%1 सीरीज़ · %2 को साझा की</translation>
         </message>
         <message>
             <source>Copy link</source>
@@ -4239,83 +5305,40 @@
             <translation>लिंक कॉपी हुआ</translation>
         </message>
         <message>
-            <source>Stop sharing</source>
-            <translation>साझा करना बंद करें</translation>
+            <source>Shared a list, 1 title</source>
+            <translation>सूची साझा की, 1 टाइटल</translation>
         </message>
         <message>
-            <source>Sign in</source>
-            <translation>साइन इन करें</translation>
+            <source>Shared a list, %1 titles</source>
+            <translation>सूची साझा की, %1 टाइटल</translation>
         </message>
         <message>
-            <source>Refresh</source>
-            <translation>रीफ़्रेश करें</translation>
-        </message>
-        <message>
-            <source>Find</source>
-            <translation>खोजें</translation>
-        </message>
-        <message>
-            <source>Username</source>
-            <translation>यूज़रनेम</translation>
-        </message>
-        <message>
-            <source>Search</source>
-            <translation>खोजें</translation>
-        </message>
-        <message>
-            <source>Accept</source>
-            <translation>स्वीकार करें</translation>
-        </message>
-        <message>
-            <source>Add friend</source>
-            <translation>दोस्त बनाएँ</translation>
-        </message>
-        <message>
-            <source>Decline</source>
-            <translation>अस्वीकार करें</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>और</translation>
-        </message>
-        <message>
-            <source>Unfriend</source>
-            <translation>दोस्ती हटाएँ</translation>
-        </message>
-        <message>
-            <source>Activity</source>
-            <translation>गतिविधि</translation>
-        </message>
-        <message>
-            <source>Nothing yet</source>
-            <translation>अभी कुछ नहीं</translation>
-        </message>
-        <message>
-            <source>Requests</source>
-            <translation>अनुरोध</translation>
-        </message>
-        <message>
-            <source>Sent</source>
-            <translation>भेजे गए</translation>
-        </message>
-        <message>
-            <source>Search by username</source>
-            <translation>उपयोगकर्ता नाम से खोजें</translation>
-        </message>
-        <message>
-            <source>%1 chapters read</source>
-            <translation>%1 अध्याय पढ़े</translation>
-        </message>
-        <message>
-            <source>%1 episodes watched</source>
+            <source>Watched %1 episodes</source>
             <translation>%1 एपिसोड देखे</translation>
         </message>
-    </context>
-    <context>
-        <name>GlassTabBar</name>
         <message>
-            <source>Home</source>
-            <translation>होम</translation>
+            <source>Read %1 chapters</source>
+            <translation>%1 चैप्टर पढ़े</translation>
+        </message>
+        <message>
+            <source>Watched %1</source>
+            <translation>%1 देखा</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>देखा गया</translation>
+        </message>
+        <message>
+            <source>Read %1</source>
+            <translation>%1 पढ़ा</translation>
+        </message>
+        <message>
+            <source>Read</source>
+            <translation>पढ़ा हुआ</translation>
+        </message>
+        <message>
+            <source>today</source>
+            <translation>आज</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -4326,12 +5349,121 @@
             <translation>उपन्यास</translation>
         </message>
         <message>
-            <source>Music</source>
-            <translation>संगीत</translation>
+            <source>Shows</source>
+            <translation>शो</translation>
         </message>
         <message>
-            <source>Library</source>
-            <translation>लाइब्रेरी</translation>
+            <source>Stop sharing</source>
+            <translation>साझा करना बंद करें</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>जोड़ें</translation>
+        </message>
+        <message>
+            <source>Requests you sent</source>
+            <translation>आपके भेजे अनुरोध</translation>
+        </message>
+        <message>
+            <source>Followers</source>
+            <translation>फ़ॉलोअर</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>फ़ॉलो कर रहे हैं</translation>
+        </message>
+        <message>
+            <source>Blocked</source>
+            <translation>ब्लॉक किए गए</translation>
+        </message>
+        <message>
+            <source>Share what I read</source>
+            <translation>मेरा पढ़ा साझा करें</translation>
+        </message>
+        <message>
+            <source>wants to be friends</source>
+            <translation>दोस्त बनना चाहते हैं</translation>
+        </message>
+        <message>
+            <source>Share a list</source>
+            <translation>सूची साझा करें</translation>
+        </message>
+        <message>
+            <source>Add a friend</source>
+            <translation>दोस्त जोड़ें</translation>
+        </message>
+        <message>
+            <source>Friends are on your account</source>
+            <translation>दोस्त आपके खाते में रहते हैं</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>साइन इन करें</translation>
+        </message>
+        <message>
+            <source>No friends yet</source>
+            <translation>अभी कोई दोस्त नहीं</translation>
+        </message>
+        <message>
+            <source>Sent to you</source>
+            <translation>आपको भेजा गया</translation>
+        </message>
+        <message>
+            <source>Nothing from them yet</source>
+            <translation>उनकी ओर से अभी कुछ नहीं</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>रीफ़्रेश करें</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>स्वीकार करें</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>अस्वीकार करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>GiftCard</name>
+        <message>
+            <source>Open</source>
+            <translation>खोलें</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>हटाएं</translation>
+        </message>
+        <message>
+            <source>from %1</source>
+            <translation>%1 की ओर से</translation>
+        </message>
+    </context>
+    <context>
+        <name>HeartButton</name>
+        <message>
+            <source>Remove from favourites</source>
+            <translation>पसंदीदा से हटाएं</translation>
+        </message>
+        <message>
+            <source>Add to favourites</source>
+            <translation>पसंदीदा में जोड़ें</translation>
+        </message>
+    </context>
+    <context>
+        <name>HeartWord</name>
+        <message>
+            <source>%1 hearts</source>
+            <translation>%1 दिल</translation>
+        </message>
+        <message>
+            <source>Remove heart</source>
+            <translation>दिल हटाएं</translation>
+        </message>
+        <message>
+            <source>Heart</source>
+            <translation>दिल दें</translation>
         </message>
     </context>
     <context>
@@ -4356,12 +5488,24 @@
             <translation>कल</translation>
         </message>
         <message>
+            <source>finished</source>
+            <translation>पूरा</translation>
+        </message>
+        <message>
             <source>History</source>
             <translation>इतिहास</translation>
         </message>
         <message>
             <source>Clear history</source>
             <translation>इतिहास साफ़ करें</translation>
+        </message>
+        <message>
+            <source>Clear history?</source>
+            <translation>इतिहास मिटाएं?</translation>
+        </message>
+        <message>
+            <source>Clears your place in every series. Library and downloads stay.</source>
+            <translation>हर सीरीज़ में आपकी जगह मिट जाती है। लाइब्रेरी और डाउनलोड रहते हैं।</translation>
         </message>
         <message>
             <source>All</source>
@@ -4396,24 +5540,12 @@
             <translation>इतिहास से हटाएं</translation>
         </message>
         <message>
-            <source>Clear </source>
-            <translation>साफ़ करें </translation>
-        </message>
-        <message>
-            <source>history?</source>
-            <translation>इतिहास?</translation>
-        </message>
-        <message>
             <source>Clear</source>
             <translation>साफ़ करें</translation>
         </message>
     </context>
     <context>
         <name>HomePage</name>
-        <message>
-            <source>Clear</source>
-            <translation>साफ़ करें</translation>
-        </message>
         <message>
             <source>Up late</source>
             <translation>देर रात</translation>
@@ -4423,8 +5555,24 @@
             <translation>खोजें</translation>
         </message>
         <message>
+            <source>My library</source>
+            <translation>मेरी लाइब्रेरी</translation>
+        </message>
+        <message>
             <source>Trending now</source>
             <translation>अभी ट्रेंडिंग</translation>
+        </message>
+        <message>
+            <source>Ch. %1</source>
+            <translation>चै. %1</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>खाता</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>साइन इन करें</translation>
         </message>
         <message>
             <source>Good morning</source>
@@ -4437,6 +5585,42 @@
         <message>
             <source>Good evening</source>
             <translation>शुभ संध्या</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>सेटिंग</translation>
+        </message>
+        <message>
+            <source>Your year in comics, novels, shows and music</source>
+            <translation>कॉमिक्स, उपन्यास, शो और संगीत में आपका साल</translation>
+        </message>
+        <message>
+            <source>Pick up again</source>
+            <translation>फिर शुरू करें</translation>
+        </message>
+        <message>
+            <source>History</source>
+            <translation>इतिहास</translation>
+        </message>
+        <message>
+            <source>Tiles</source>
+            <translation>टाइल</translation>
+        </message>
+        <message>
+            <source>Out today</source>
+            <translation>आज आया</translation>
+        </message>
+        <message>
+            <source>Coming up</source>
+            <translation>आने वाले</translation>
+        </message>
+        <message>
+            <source>Calendar</source>
+            <translation>कैलेंडर</translation>
+        </message>
+        <message>
+            <source>Recently downloaded</source>
+            <translation>हाल में डाउनलोड किए गए</translation>
         </message>
         <message>
             <source>Downloads</source>
@@ -4479,6 +5663,14 @@
             <translation>आपकी लाइब्रेरी में नया</translation>
         </message>
         <message>
+            <source>Available offline</source>
+            <translation>ऑफ़लाइन उपलब्ध</translation>
+        </message>
+        <message>
+            <source>%1 saved</source>
+            <translation>%1 सेव</translation>
+        </message>
+        <message>
             <source>More</source>
             <translation>और</translation>
         </message>
@@ -4497,6 +5689,10 @@
     </context>
     <context>
         <name>HomeWidget</name>
+        <message>
+            <source>Film</source>
+            <translation>फ़िल्म</translation>
+        </message>
         <message>
             <source>Episode %1</source>
             <translation>एपिसोड %1</translation>
@@ -4524,10 +5720,6 @@
             <translation>इंटरफ़ेस</translation>
         </message>
         <message>
-            <source>Navigation, size and motion</source>
-            <translation>नेविगेशन, आकार और मोशन</translation>
-        </message>
-        <message>
             <source>Language</source>
             <translation>भाषा</translation>
         </message>
@@ -4538,10 +5730,6 @@
         <message>
             <source>Navigation</source>
             <translation>नेविगेशन</translation>
-        </message>
-        <message>
-            <source>Narrow windows and phones always use tabs along the bottom.</source>
-            <translation>पतली विंडो और फ़ोन में टैब हमेशा नीचे रहते हैं।</translation>
         </message>
         <message>
             <source>Sidebar</source>
@@ -4608,10 +5796,6 @@
             <translation>टेक्स्ट का आकार</translation>
         </message>
         <message>
-            <source>Titles, labels and descriptions throughout the app.</source>
-            <translation>पूरे ऐप में टाइटल, लेबल और विवरण।</translation>
-        </message>
-        <message>
             <source>Small</source>
             <translation>छोटा</translation>
         </message>
@@ -4640,10 +5824,6 @@
             <translation>दूरी</translation>
         </message>
         <message>
-            <source>The room between a page's sections.</source>
-            <translation>पेज के सेक्शन के बीच की जगह।</translation>
-        </message>
-        <message>
             <source>Compact</source>
             <translation>सघन</translation>
         </message>
@@ -4658,10 +5838,6 @@
         <message>
             <source>Corners</source>
             <translation>कोने</translation>
-        </message>
-        <message>
-            <source>How round covers, cards, buttons and panels are.</source>
-            <translation>कवर, कार्ड, बटन और पैनल कितने गोल हों।</translation>
         </message>
         <message>
             <source>Square</source>
@@ -4692,10 +5868,6 @@
             <translation>एनिमेशन की गति</translation>
         </message>
         <message>
-            <source>How quickly pages, menus and covers move.</source>
-            <translation>पेज, मेन्यू और कवर कितनी तेज़ी से चलें।</translation>
-        </message>
-        <message>
             <source>Relaxed</source>
             <translation>आराम से</translation>
         </message>
@@ -4706,10 +5878,6 @@
         <message>
             <source>Scroll speed</source>
             <translation>स्क्रॉल गति</translation>
-        </message>
-        <message>
-            <source>How far the mouse wheel and touchpad move pages.</source>
-            <translation>माउस व्हील और टचपैड पेज को कितना खिसकाएं।</translation>
         </message>
         <message>
             <source>Slow</source>
@@ -4732,8 +5900,16 @@
             <translation>ई-इंक स्क्रीन</translation>
         </message>
         <message>
+            <source>For e-paper devices</source>
+            <translation>ई-पेपर डिवाइस के लिए</translation>
+        </message>
+        <message>
             <source>Flash on page turns</source>
             <translation>पेज पलटने पर फ़्लैश</translation>
+        </message>
+        <message>
+            <source>Clears ghosting</source>
+            <translation>पुरानी छाप मिटाता है</translation>
         </message>
         <message>
             <source>Start</source>
@@ -4744,16 +5920,16 @@
             <translation>SCANCORE यहां खोलें</translation>
         </message>
         <message>
-            <source>The page you see when the app starts.</source>
-            <translation>ऐप शुरू होने पर दिखने वाला पेज।</translation>
-        </message>
-        <message>
             <source>Comics</source>
             <translation>कॉमिक्स</translation>
         </message>
         <message>
             <source>Novels</source>
             <translation>उपन्यास</translation>
+        </message>
+        <message>
+            <source>Home</source>
+            <translation>होम</translation>
         </message>
         <message>
             <source>Library</source>
@@ -4766,6 +5942,50 @@
         <message>
             <source>Highest refresh rate</source>
             <translation>सबसे ऊँचा रिफ़्रेश रेट</translation>
+        </message>
+        <message>
+            <source>Music from</source>
+            <translation>संगीत का स्रोत</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>एक समान आवाज़</translation>
+        </message>
+        <message>
+            <source>Fade between songs</source>
+            <translation>गानों के बीच फ़ेड</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>बंद</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1 से</translation>
+        </message>
+        <message>
+            <source>{time} and {name} work here</source>
+            <translation>यहां {time} और {name} चलते हैं</translation>
+        </message>
+        <message>
+            <source>Space above the Home greeting</source>
+            <translation>होम अभिवादन के ऊपर की जगह</translation>
+        </message>
+        <message>
+            <source>Balanced</source>
+            <translation>संतुलित</translation>
+        </message>
+        <message>
+            <source>Tab bar corners</source>
+            <translation>टैब बार के कोने</translation>
+        </message>
+        <message>
+            <source>Match corners</source>
+            <translation>कोने एक जैसे</translation>
+        </message>
+        <message>
+            <source>Uses a little more battery</source>
+            <translation>थोड़ी ज़्यादा बैटरी लेता है</translation>
         </message>
         <message>
             <source>Fling glide</source>
@@ -4796,10 +6016,6 @@
             <translation>हब का शीर्षक</translation>
         </message>
         <message>
-            <source>The big word across the top of the hub.</source>
-            <translation>हब के ऊपर का बड़ा शब्द।</translation>
-        </message>
-        <message>
             <source>Title colour</source>
             <translation>शीर्षक का रंग</translation>
         </message>
@@ -4814,10 +6030,6 @@
         <message>
             <source>Background</source>
             <translation>बैकग्राउंड</translation>
-        </message>
-        <message>
-            <source>Behind the hub, moving slower than the tiles.</source>
-            <translation>हब के पीछे, टाइलों से धीमे चलता है।</translation>
         </message>
         <message>
             <source>Last read</source>
@@ -4880,10 +6092,6 @@
             <translation>होम पर आपका नाम</translation>
         </message>
         <message>
-            <source>Said after the greeting: “Good evening, Sam”.</source>
-            <translation>अभिवादन के बाद: “शुभ संध्या, Sam”।</translation>
-        </message>
-        <message>
             <source>No name</source>
             <translation>कोई नाम नहीं</translation>
         </message>
@@ -4926,10 +6134,6 @@
             <translation>कीबोर्ड</translation>
         </message>
         <message>
-            <source>Shortcuts for the app, readers and player</source>
-            <translation>ऐप, रीडर और प्लेयर के शॉर्टकट</translation>
-        </message>
-        <message>
             <source> moved from “</source>
             <translation> यहां से हटाया गया “</translation>
         </message>
@@ -4968,6 +6172,10 @@
         <message>
             <source>Everyday: </source>
             <translation>रोज़: </translation>
+        </message>
+        <message>
+            <source>Click one, press new keys</source>
+            <translation>किसी पर क्लिक करें, नई कुंजियां दबाएं</translation>
         </message>
         <message>
             <source>none</source>
@@ -5053,6 +6261,10 @@
             <translation>उपन्यास पर जाएं</translation>
         </message>
         <message>
+            <source>Go to Shows</source>
+            <translation>शो पर जाएं</translation>
+        </message>
+        <message>
             <source>Go to Library</source>
             <translation>लाइब्रेरी पर जाएं</translation>
         </message>
@@ -5091,6 +6303,10 @@
         <message>
             <source>Switch between strip and pages</source>
             <translation>स्ट्रिप और पेज के बीच बदलें</translation>
+        </message>
+        <message>
+            <source>Panel by panel on or off</source>
+            <translation>पैनल दर पैनल चालू या बंद</translation>
         </message>
         <message>
             <source>Wider strip, larger text</source>
@@ -5157,6 +6373,10 @@
             <translation>म्यूट</translation>
         </message>
         <message>
+            <source>Subtitles on or off</source>
+            <translation>सबटाइटल चालू या बंद</translation>
+        </message>
+        <message>
             <source>Slower</source>
             <translation>धीमा</translation>
         </message>
@@ -5165,12 +6385,28 @@
             <translation>और तेज़</translation>
         </message>
         <message>
+            <source>One frame back</source>
+            <translation>एक फ़्रेम पीछे</translation>
+        </message>
+        <message>
+            <source>One frame on</source>
+            <translation>एक फ़्रेम आगे</translation>
+        </message>
+        <message>
+            <source>Save the picture</source>
+            <translation>तस्वीर सेव करें</translation>
+        </message>
+        <message>
             <source>Anywhere</source>
             <translation>कहीं भी</translation>
         </message>
         <message>
             <source>Comic and novel readers</source>
             <translation>कॉमिक और उपन्यास रीडर</translation>
+        </message>
+        <message>
+            <source>Video player</source>
+            <translation>वीडियो प्लेयर</translation>
         </message>
         <message>
             <source>Magnifying lens under the mouse</source>
@@ -5203,10 +6439,6 @@
             <translation>ताज़ा</translation>
         </message>
         <message>
-            <source>What people on %1 read and watch this week</source>
-            <translation>%1 पर लोग इस हफ़्ते क्या पढ़ और देख रहे हैं</translation>
-        </message>
-        <message>
             <source>Refresh</source>
             <translation>रीफ़्रेश करें</translation>
         </message>
@@ -5221,10 +6453,6 @@
         <message>
             <source>Your sync server has no Latest page. It is on scancore.onl.</source>
             <translation>आपके सिंक सर्वर पर ताज़ा पेज नहीं है। यह scancore.onl पर है।</translation>
-        </message>
-        <message>
-            <source>Trending comics</source>
-            <translation>ट्रेंडिंग कॉमिक्स</translation>
         </message>
         <message>
             <source>1 reading</source>
@@ -5243,10 +6471,6 @@
             <translation>%1 देख रहे हैं</translation>
         </message>
         <message>
-            <source>Trending novels</source>
-            <translation>ट्रेंडिंग उपन्यास</translation>
-        </message>
-        <message>
             <source>Comments and reviews</source>
             <translation>टिप्पणियाँ और रिव्यू</translation>
         </message>
@@ -5263,8 +6487,47 @@
             <translation>टिप्पणियाँ और समीक्षाएँ दिखाएँ</translation>
         </message>
         <message>
+            <source>Comics this week</source>
+            <translation>इस हफ़्ते की कॉमिक्स</translation>
+        </message>
+        <message>
+            <source>Shows this week</source>
+            <translation>इस हफ़्ते के शो</translation>
+        </message>
+        <message>
+            <source>Novels this week</source>
+            <translation>इस हफ़्ते के उपन्यास</translation>
+        </message>
+        <message>
             <source>Hide comments and reviews</source>
             <translation>टिप्पणियाँ और समीक्षाएँ छिपाएँ</translation>
+        </message>
+    </context>
+    <context>
+        <name>LibraryButton</name>
+        <message>
+            <source>In library</source>
+            <translation>लाइब्रेरी में</translation>
+        </message>
+        <message>
+            <source>Add to library</source>
+            <translation>लाइब्रेरी में जोड़ें</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>जोड़ें</translation>
+        </message>
+        <message>
+            <source>Remove from favourites</source>
+            <translation>पसंदीदा से हटाएं</translation>
+        </message>
+        <message>
+            <source>Add to favourites</source>
+            <translation>पसंदीदा में जोड़ें</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>लाइब्रेरी से हटाएँ</translation>
         </message>
     </context>
     <context>
@@ -5276,6 +6539,22 @@
         <message>
             <source>Library health</source>
             <translation>लाइब्रेरी की सेहत</translation>
+        </message>
+        <message>
+            <source>Position changed</source>
+            <translation>जगह बदली</translation>
+        </message>
+        <message>
+            <source>Restore %1%</source>
+            <translation>%1% बहाल करें</translation>
+        </message>
+        <message>
+            <source>Keep synced %1%</source>
+            <translation>सिंक किया %1% रखें</translation>
+        </message>
+        <message>
+            <source>%1 · Offline gap %2–%3</source>
+            <translation>%1 · ऑफ़लाइन अंतर %2–%3</translation>
         </message>
         <message>
             <source>%1 has not answered for %2 days</source>
@@ -5318,6 +6597,10 @@
             <translation>अपडेट होना बंद</translation>
         </message>
         <message>
+            <source>No new chapters for months. Another source may be ahead.</source>
+            <translation>महीनों से कोई नया चैप्टर नहीं। कोई दूसरा स्रोत आगे हो सकता है।</translation>
+        </message>
+        <message>
             <source>Look elsewhere</source>
             <translation>कहीं और देखें</translation>
         </message>
@@ -5328,6 +6611,10 @@
         <message>
             <source>Saved twice</source>
             <translation>दो बार सेव</translation>
+        </message>
+        <message>
+            <source>The same series on several sources. Merge keeps all progress.</source>
+            <translation>एक ही सीरीज़ कई स्रोतों पर है। मिलाने पर सारी प्रगति रहती है।</translation>
         </message>
         <message>
             <source>%1 of %2 read</source>
@@ -5361,8 +6648,8 @@
     <context>
         <name>LibraryFilters</name>
         <message>
-            <source>Filters</source>
-            <translation>फ़िल्टर</translation>
+            <source>Sort and filter</source>
+            <translation>क्रम और फ़िल्टर</translation>
         </message>
         <message>
             <source>Any</source>
@@ -5381,12 +6668,24 @@
             <translation>दिखाएं</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>डाउनलोड किए गए</translation>
+        </message>
+        <message>
             <source>Unwatched</source>
             <translation>बिना देखे</translation>
         </message>
         <message>
             <source>Unread</source>
             <translation>न पढ़े</translation>
+        </message>
+        <message>
+            <source>Started</source>
+            <translation>शुरू किए गए</translation>
+        </message>
+        <message>
+            <source>Tracked</source>
+            <translation>ट्रैक किए गए</translation>
         </message>
         <message>
             <source>Status</source>
@@ -5426,6 +6725,50 @@
         <message>
             <source>Favourites</source>
             <translation>पसंदीदा</translation>
+        </message>
+        <message>
+            <source>Use interface size</source>
+            <translation>इंटरफ़ेस का आकार इस्तेमाल करें</translation>
+        </message>
+        <message>
+            <source>Small covers</source>
+            <translation>छोटे कवर</translation>
+        </message>
+        <message>
+            <source>Default covers</source>
+            <translation>सामान्य कवर</translation>
+        </message>
+        <message>
+            <source>Large covers</source>
+            <translation>बड़े कवर</translation>
+        </message>
+        <message>
+            <source>Extra large covers</source>
+            <translation>बहुत बड़े कवर</translation>
+        </message>
+        <message>
+            <source>Unknown</source>
+            <translation>अज्ञात</translation>
+        </message>
+        <message>
+            <source>Downloaded</source>
+            <translation>डाउनलोड किए गए</translation>
+        </message>
+        <message>
+            <source>Started</source>
+            <translation>शुरू किए गए</translation>
+        </message>
+        <message>
+            <source>Tracked</source>
+            <translation>ट्रैक किए गए</translation>
+        </message>
+        <message>
+            <source>%1 removed</source>
+            <translation>%1 हटाया गया</translation>
+        </message>
+        <message>
+            <source>New</source>
+            <translation>नए</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -5472,12 +6815,20 @@
             <translation>इस डिवाइस की फ़ाइलें जहां हैं वहीं रहती हैं।</translation>
         </message>
         <message>
-            <source>Novel</source>
-            <translation>उपन्यास</translation>
+            <source>Surprise me</source>
+            <translation>मुझे चौंकाओ</translation>
         </message>
         <message>
-            <source>Comic</source>
-            <translation>कॉमिक</translation>
+            <source>Sort and filter</source>
+            <translation>क्रम और फ़िल्टर</translation>
+        </message>
+        <message>
+            <source>How covers look</source>
+            <translation>कवर कैसे दिखें</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>सूचियां</translation>
         </message>
         <message>
             <source> new chapters found</source>
@@ -5492,8 +6843,24 @@
             <translation>हटाएं</translation>
         </message>
         <message>
+            <source>%1 is hidden.</source>
+            <translation>%1 छिपी है।</translation>
+        </message>
+        <message>
+            <source>1 series left your library</source>
+            <translation>1 सीरीज़ आपकी लाइब्रेरी से हटी</translation>
+        </message>
+        <message>
+            <source>%1 series left your library</source>
+            <translation>%1 सीरीज़ आपकी लाइब्रेरी से हटीं</translation>
+        </message>
+        <message>
             <source>Library</source>
             <translation>लाइब्रेरी</translation>
+        </message>
+        <message>
+            <source>Filter</source>
+            <translation>फ़िल्टर</translation>
         </message>
         <message>
             <source>Done</source>
@@ -5512,10 +6879,6 @@
             <translation>अपडेट खोजें</translation>
         </message>
         <message>
-            <source>Filter library</source>
-            <translation>लाइब्रेरी फ़िल्टर करें</translation>
-        </message>
-        <message>
             <source>All</source>
             <translation>सभी</translation>
         </message>
@@ -5532,16 +6895,12 @@
             <translation>दूसरे स्रोत पर ले जाएं</translation>
         </message>
         <message>
-            <source>Move to list…</source>
-            <translation>सूची में ले जाएं…</translation>
-        </message>
-        <message>
-            <source>Moved to %1</source>
-            <translation>%1 में ले जाया गया</translation>
-        </message>
-        <message>
             <source>Nothing matches</source>
             <translation>कुछ मेल नहीं खाता</translation>
+        </message>
+        <message>
+            <source>Waiting for a source</source>
+            <translation>स्रोत का इंतज़ार</translation>
         </message>
         <message>
             <source>Your library is empty</source>
@@ -5569,10 +6928,6 @@
             <translation>आने वाला</translation>
         </message>
         <message>
-            <source>Review</source>
-            <translation>देखें</translation>
-        </message>
-        <message>
             <source>Rename list</source>
             <translation>सूची का नाम बदलें</translation>
         </message>
@@ -5597,6 +6952,10 @@
             <translation>सूची %1 हटाएँ?</translation>
         </message>
         <message>
+            <source>Its series stay in your library.</source>
+            <translation>इसकी सीरीज़ आपकी लाइब्रेरी में रहेंगी।</translation>
+        </message>
+        <message>
             <source>Move left</source>
             <translation>बाएँ ले जाएँ</translation>
         </message>
@@ -5605,16 +6964,16 @@
             <translation>दाएँ ले जाएँ</translation>
         </message>
         <message>
+            <source>Show in All</source>
+            <translation>“सभी” में दिखाएं</translation>
+        </message>
+        <message>
+            <source>Keep out of All</source>
+            <translation>“सभी” में न दिखाएं</translation>
+        </message>
+        <message>
             <source>Remove list</source>
             <translation>सूची हटाएँ</translation>
-        </message>
-        <message>
-            <source>Its series move to %1; nothing is removed from your library.</source>
-            <translation>इसकी सीरीज़ %1 में चली जाती हैं; आपकी लाइब्रेरी से कुछ नहीं हटता।</translation>
-        </message>
-        <message>
-            <source>Reading</source>
-            <translation>पढ़ना</translation>
         </message>
         <message>
             <source>Use the name %1</source>
@@ -5635,10 +6994,6 @@
         <message>
             <source>Most unread</source>
             <translation>सबसे ज़्यादा बिना पढ़े</translation>
-        </message>
-        <message>
-            <source>Hide until there is something new</source>
-            <translation>कुछ नया आने तक छिपाएँ</translation>
         </message>
         <message>
             <source>Music</source>
@@ -5669,6 +7024,42 @@
             <translation>न पढ़े</translation>
         </message>
         <message>
+            <source>On hold</source>
+            <translation>रुका हुआ</translation>
+        </message>
+        <message>
+            <source>Dropped</source>
+            <translation>छोड़ दिया</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>शुरू नहीं</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>देखा गया</translation>
+        </message>
+        <message>
+            <source>Up to date</source>
+            <translation>सब पढ़ लिया</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%2 में से %1</translation>
+        </message>
+        <message>
+            <source>Notes</source>
+            <translation>नोट्स</translation>
+        </message>
+        <message>
+            <source>%1 skipped</source>
+            <translation>%1 छोड़े गए</translation>
+        </message>
+        <message>
+            <source>Save these filters</source>
+            <translation>ये फ़िल्टर सेव करें</translation>
+        </message>
+        <message>
             <source>Name</source>
             <translation>नाम</translation>
         </message>
@@ -5677,16 +7068,8 @@
             <translation>सहेजें</translation>
         </message>
         <message>
-            <source>%1 new</source>
-            <translation>%1 नए</translation>
-        </message>
-        <message>
             <source>Updates</source>
             <translation>अपडेट</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>और</translation>
         </message>
         <message>
             <source>Library health</source>
@@ -5695,14 +7078,6 @@
         <message>
             <source>Filter songs</source>
             <translation>गाने छाँटें</translation>
-        </message>
-        <message>
-            <source>Cover size</source>
-            <translation>कवर का आकार</translation>
-        </message>
-        <message>
-            <source>Filters</source>
-            <translation>फ़िल्टर</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -5730,10 +7105,6 @@
         <message>
             <source>Library</source>
             <translation>लाइब्रेरी</translation>
-        </message>
-        <message>
-            <source>New chapters, notifications and background work</source>
-            <translation>नए चैप्टर, सूचनाएं और बैकग्राउंड काम</translation>
         </message>
         <message>
             <source>Updates</source>
@@ -5772,6 +7143,14 @@
             <translation>सूचियां</translation>
         </message>
         <message>
+            <source>Allow them in Android's settings</source>
+            <translation>Android की सेटिंग में इनकी अनुमति दें</translation>
+        </message>
+        <message>
+            <source>Its series stay in your library.</source>
+            <translation>इसकी सीरीज़ आपकी लाइब्रेरी में रहेंगी।</translation>
+        </message>
+        <message>
             <source>Skip finished series</source>
             <translation>पूरी हुई सीरीज़ छोड़ें</translation>
         </message>
@@ -5804,6 +7183,14 @@
             <translation>पढ़े हुए चैप्टर हटाएं</translation>
         </message>
         <message>
+            <source>Room for episodes kept downloaded</source>
+            <translation>डाउनलोड रखे एपिसोड के लिए जगह</translation>
+        </message>
+        <message>
+            <source>%1 GB</source>
+            <translation>%1 GB</translation>
+        </message>
+        <message>
             <source>Background</source>
             <translation>बैकग्राउंड</translation>
         </message>
@@ -5818,6 +7205,10 @@
         <message>
             <source>SCANCORE can run in the background</source>
             <translation>SCANCORE बैकग्राउंड में चल सकता है</translation>
+        </message>
+        <message>
+            <source>Android stops it soon after you leave.</source>
+            <translation>आपके जाने के थोड़ी देर बाद Android इसे रोक देता है।</translation>
         </message>
         <message>
             <source>Update checks, downloads and reading aloud carry on when you leave the app.</source>
@@ -5880,10 +7271,6 @@
             <translation>सूची जोड़ें</translation>
         </message>
         <message>
-            <source>Its series move to %1; nothing is removed from your library.</source>
-            <translation>इसकी सीरीज़ %1 में चली जाती हैं; आपकी लाइब्रेरी से कुछ नहीं हटता।</translation>
-        </message>
-        <message>
             <source>Comics</source>
             <translation>कॉमिक्स</translation>
         </message>
@@ -5894,10 +7281,6 @@
         <message>
             <source>Music</source>
             <translation>संगीत</translation>
-        </message>
-        <message>
-            <source>Reading</source>
-            <translation>पढ़ना</translation>
         </message>
         <message>
             <source>Add new series to</source>
@@ -5954,6 +7337,52 @@
             <source>Close</source>
             <translation>बंद करें</translation>
         </message>
+        <message>
+            <source>Open-source software in SCANCORE.</source>
+            <translation>SCANCORE में ओपन-सोर्स सॉफ़्टवेयर।</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListMenu</name>
+        <message>
+            <source>New list</source>
+            <translation>नई सूची</translation>
+        </message>
+        <message>
+            <source>Lists changed</source>
+            <translation>सूचियां बदली गईं</translation>
+        </message>
+        <message>
+            <source>Moved to %1</source>
+            <translation>%1 में ले जाया गया</translation>
+        </message>
+        <message>
+            <source>Undo</source>
+            <translation>पूर्ववत करें</translation>
+        </message>
+        <message>
+            <source>Name, like Isekai or Weekly</source>
+            <translation>नाम, जैसे इसेकाई या साप्ताहिक</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>जोड़ें</translation>
+        </message>
+        <message>
+            <source>Added to %1</source>
+            <translation>%1 में जोड़ा गया</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListTile</name>
+        <message>
+            <source>1 title</source>
+            <translation>1 टाइटल</translation>
+        </message>
+        <message>
+            <source>%1 titles</source>
+            <translation>%1 टाइटल</translation>
+        </message>
     </context>
     <context>
         <name>LockScreen</name>
@@ -5996,14 +7425,6 @@
     <context>
         <name>Main</name>
         <message>
-            <source> new chapter</source>
-            <translation> नया चैप्टर</translation>
-        </message>
-        <message>
-            <source> in your library</source>
-            <translation> आपकी लाइब्रेरी में</translation>
-        </message>
-        <message>
             <source>Downloaded </source>
             <translation>डाउनलोड हुआ </translation>
         </message>
@@ -6020,6 +7441,14 @@
             <translation>%1 की ब्राउज़र जांच हो गई</translation>
         </message>
         <message>
+            <source>1 extension from your other devices is not here</source>
+            <translation>आपके दूसरे डिवाइस का 1 एक्सटेंशन यहां नहीं है</translation>
+        </message>
+        <message>
+            <source>%1 extensions from your other devices are not here</source>
+            <translation>आपके दूसरे डिवाइस के %1 एक्सटेंशन यहां नहीं हैं</translation>
+        </message>
+        <message>
             <source>Review</source>
             <translation>देखें</translation>
         </message>
@@ -6034,6 +7463,18 @@
         <message>
             <source>%1 extensions could not be installed: %2</source>
             <translation>%1 एक्सटेंशन इंस्टॉल नहीं हो सके: %2</translation>
+        </message>
+        <message>
+            <source>This section couldn’t open.</source>
+            <translation>यह सेक्शन नहीं खुला।</translation>
+        </message>
+        <message>
+            <source>1 title you picked is in your library</source>
+            <translation>आपका चुना 1 टाइटल लाइब्रेरी में है</translation>
+        </message>
+        <message>
+            <source>%1 titles you picked are in your library</source>
+            <translation>आपके चुने %1 टाइटल लाइब्रेरी में हैं</translation>
         </message>
         <message>
             <source>Incognito is on. Turn it off</source>
@@ -6064,12 +7505,24 @@
             <translation>SCANCORE को बैकग्राउंड में चलने दें?</translation>
         </message>
         <message>
+            <source>Otherwise Android may stop library checks and reading aloud soon after you leave.</source>
+            <translation>वरना आपके जाने के थोड़ी देर बाद Android लाइब्रेरी जांच और ज़ोर से पढ़ना रोक सकता है।</translation>
+        </message>
+        <message>
             <source>Allow</source>
             <translation>अनुमति दें</translation>
         </message>
         <message>
             <source>The host moved on to %1</source>
             <translation>होस्ट %1 पर चला गया</translation>
+        </message>
+        <message>
+            <source>1 new chapter in your library</source>
+            <translation>आपकी लाइब्रेरी में 1 नया चैप्टर</translation>
+        </message>
+        <message>
+            <source>%1 new chapters in your library</source>
+            <translation>आपकी लाइब्रेरी में %1 नए चैप्टर</translation>
         </message>
         <message>
             <source>Open</source>
@@ -6093,6 +7546,37 @@
         </message>
     </context>
     <context>
+        <name>MatchSheet</name>
+        <message>
+            <source>Episode names from</source>
+            <translation>एपिसोड के नाम यहां से</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1 एपिसोड</translation>
+        </message>
+        <message>
+            <source>Series</source>
+            <translation>सीरीज़</translation>
+        </message>
+        <message>
+            <source>Automatic</source>
+            <translation>अपने-आप</translation>
+        </message>
+        <message>
+            <source>The source</source>
+            <translation>स्रोत</translation>
+        </message>
+        <message>
+            <source>Title</source>
+            <translation>टाइटल</translation>
+        </message>
+        <message>
+            <source>Nothing by that title</source>
+            <translation>उस टाइटल से कुछ नहीं</translation>
+        </message>
+    </context>
+    <context>
         <name>MigrateDialog</name>
         <message>
             <source>The new source lists no chapters for this series.</source>
@@ -6113,6 +7597,10 @@
         <message>
             <source>Move to another source</source>
             <translation>दूसरे स्रोत पर ले जाएं</translation>
+        </message>
+        <message>
+            <source>Change any match before moving.</source>
+            <translation>ले जाने से पहले कोई भी मिलान बदलें।</translation>
         </message>
         <message>
             <source>Your progress, library list and tracking go with it.</source>
@@ -6214,6 +7702,10 @@
             <translation>%2 सीरीज़ के %1 अध्याय ऑफ़लाइन उपलब्ध हैं</translation>
         </message>
         <message>
+            <source>Read downloads offline, in place.</source>
+            <translation>डाउनलोड वहीं से ऑफ़लाइन पढ़ें।</translation>
+        </message>
+        <message>
             <source>Downloads folder</source>
             <translation>डाउनलोड फ़ोल्डर</translation>
         </message>
@@ -6261,6 +7753,18 @@
             <translation>एक्सटेंशन, एक्सटेंशन रनटाइम में चलते हैं, जो पहले डाउनलोड होता है (लगभग 100 MB)।</translation>
         </message>
         <message>
+            <source>Read from its folder offline.</source>
+            <translation>इसके फ़ोल्डर से ऑफ़लाइन पढ़ें।</translation>
+        </message>
+        <message>
+            <source>Choose its storage folder to read offline.</source>
+            <translation>ऑफ़लाइन पढ़ने के लिए इसका स्टोरेज फ़ोल्डर चुनें।</translation>
+        </message>
+        <message>
+            <source>%1 series wait below to be found.</source>
+            <translation>नीचे %1 सीरीज़ खोजे जाने का इंतज़ार कर रही हैं।</translation>
+        </message>
+        <message>
             <source>Cancel</source>
             <translation>रद्द करें</translation>
         </message>
@@ -6271,6 +7775,10 @@
         <message>
             <source>Looking through the folder…</source>
             <translation>फ़ोल्डर देखा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>%1 comics and %2 shows.</source>
+            <translation>%1 कॉमिक्स और %2 शो।</translation>
         </message>
         <message>
             <source>Chosen</source>
@@ -6350,6 +7858,18 @@
             <translation>आपकी लाइब्रेरी में सेव हुआ</translation>
         </message>
         <message>
+            <source>Following</source>
+            <translation>फ़ॉलो कर रहे हैं</translation>
+        </message>
+        <message>
+            <source>Unfollowed</source>
+            <translation>अनफ़ॉलो किया</translation>
+        </message>
+        <message>
+            <source>Removed from library</source>
+            <translation>लाइब्रेरी से हटाया गया</translation>
+        </message>
+        <message>
             <source>Nothing here</source>
             <translation>यहां कुछ नहीं</translation>
         </message>
@@ -6378,12 +7898,24 @@
             <translation>शफ़ल</translation>
         </message>
         <message>
+            <source>Radio</source>
+            <translation>रेडियो</translation>
+        </message>
+        <message>
+            <source>Follow</source>
+            <translation>फ़ॉलो करें</translation>
+        </message>
+        <message>
             <source>Remove from library</source>
             <translation>लाइब्रेरी से हटाएँ</translation>
         </message>
         <message>
             <source>Save to library</source>
             <translation>लाइब्रेरी में सेव करें</translation>
+        </message>
+        <message>
+            <source>Add to playlist</source>
+            <translation>प्लेलिस्ट में जोड़ें</translation>
         </message>
     </context>
     <context>
@@ -6403,6 +7935,10 @@
         <message>
             <source>Saved</source>
             <translation>सहेजा गया</translation>
+        </message>
+        <message>
+            <source>Feeds</source>
+            <translation>फ़ीड</translation>
         </message>
         <message>
             <source>Popular</source>
@@ -6425,6 +7961,22 @@
             <translation>गाने</translation>
         </message>
         <message>
+            <source>Albums</source>
+            <translation>एल्बम</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>कलाकार</translation>
+        </message>
+        <message>
+            <source>Folders</source>
+            <translation>फ़ोल्डर</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>प्लेलिस्ट</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 गाना</translation>
         </message>
@@ -6436,12 +7988,48 @@
             <source>Your songs</source>
             <translation>आपके गाने</translation>
         </message>
+        <message>
+            <source>Quick picks</source>
+            <translation>झटपट पसंद</translation>
+        </message>
+        <message>
+            <source>Saved songs</source>
+            <translation>सेव किए गाने</translation>
+        </message>
+        <message>
+            <source>Popular on %1</source>
+            <translation>%1 पर लोकप्रिय</translation>
+        </message>
+        <message>
+            <source>Other songs</source>
+            <translation>दूसरे गाने</translation>
+        </message>
+        <message>
+            <source>Shuffling %1 songs</source>
+            <translation>%1 गाने शफ़ल हो रहे हैं</translation>
+        </message>
     </context>
     <context>
         <name>MusicPage</name>
         <message>
             <source>Music</source>
             <translation>संगीत</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>प्लेलिस्ट</translation>
+        </message>
+        <message>
+            <source>Albums</source>
+            <translation>एल्बम</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>कलाकार</translation>
+        </message>
+        <message>
+            <source>Popular on %1</source>
+            <translation>%1 पर लोकप्रिय</translation>
         </message>
         <message>
             <source>Stop listing this folder</source>
@@ -6456,24 +8044,84 @@
             <translation>खोजें</translation>
         </message>
         <message>
+            <source>Album</source>
+            <translation>एल्बम</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>कलाकार</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>प्लेलिस्ट</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>रेडियो</translation>
+        </message>
+        <message>
+            <source>Still looking through your files</source>
+            <translation>आपकी फ़ाइलें अभी देखी जा रही हैं</translation>
+        </message>
+        <message>
+            <source>Play next</source>
+            <translation>इसके बाद चलाएँ</translation>
+        </message>
+        <message>
+            <source>Add to queue</source>
+            <translation>कतार में जोड़ें</translation>
+        </message>
+        <message>
+            <source>Remove from here</source>
+            <translation>यहां से हटाएं</translation>
+        </message>
+        <message>
             <source>Search every source</source>
             <translation>सभी स्रोतों में खोजें</translation>
+        </message>
+        <message>
+            <source>Music sources</source>
+            <translation>संगीत के स्रोत</translation>
         </message>
         <message>
             <source>All</source>
             <translation>सभी</translation>
         </message>
         <message>
+            <source>Add source</source>
+            <translation>स्रोत जोड़ें</translation>
+        </message>
+        <message>
+            <source>Asking %1 again…</source>
+            <translation>%1 से फिर पूछा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>%1 didn't answer</source>
+            <translation>%1 ने जवाब नहीं दिया</translation>
+        </message>
+        <message>
             <source>Retry</source>
             <translation>फिर कोशिश करें</translation>
         </message>
         <message>
-            <source>Shuffle</source>
-            <translation>शफ़ल</translation>
+            <source>Nothing saved yet</source>
+            <translation>अभी कुछ सेव नहीं</translation>
         </message>
         <message>
-            <source>From %1</source>
-            <translation>%1 से</translation>
+            <source>Nothing popular here</source>
+            <translation>यहां कुछ लोकप्रिय नहीं</translation>
+        </message>
+        <message>
+            <source>No music yet</source>
+            <translation>अभी कोई संगीत नहीं</translation>
+        </message>
+        <message>
+            <source>MP3, FLAC, Ogg, Opus and M4A, with covers and .lrc lyrics.</source>
+            <translation>MP3, FLAC, Ogg, Opus और M4A, कवर और .lrc बोल के साथ।</translation>
+        </message>
+        <message>
+            <source>Shuffle</source>
+            <translation>शफ़ल</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -6495,13 +8143,13 @@
             <source>Add a folder with your music</source>
             <translation>अपने संगीत वाला फ़ोल्डर जोड़ें</translation>
         </message>
-        <message>
-            <source>Popular</source>
-            <translation>लोकप्रिय</translation>
-        </message>
     </context>
     <context>
         <name>MusicQueue</name>
+        <message>
+            <source>Favorites</source>
+            <translation>पसंदीदा</translation>
+        </message>
         <message>
             <source>%1 min</source>
             <translation>%1 मि</translation>
@@ -6518,6 +8166,34 @@
             <source>Anime</source>
             <translation>एनीमे</translation>
         </message>
+        <message>
+            <source>Keep SoundCloud tracks in a separate queue.</source>
+            <translation>SoundCloud ट्रैक अलग कतार में रखें।</translation>
+        </message>
+        <message>
+            <source>No radio for this song</source>
+            <translation>इस गाने के लिए कोई रेडियो नहीं</translation>
+        </message>
+        <message>
+            <source>No radio for this</source>
+            <translation>इसके लिए कोई रेडियो नहीं</translation>
+        </message>
+        <message>
+            <source>%1 is not on your sources</source>
+            <translation>%1 आपके स्रोतों पर नहीं है</translation>
+        </message>
+        <message>
+            <source>%1 can't be played</source>
+            <translation>%1 नहीं चल सकता</translation>
+        </message>
+        <message>
+            <source>%1 can't play this song</source>
+            <translation>%1 यह गाना नहीं चला सकता</translation>
+        </message>
+        <message>
+            <source>%1 stopped answering</source>
+            <translation>%1 ने जवाब देना बंद कर दिया</translation>
+        </message>
     </context>
     <context>
         <name>MusicSearch</name>
@@ -6526,8 +8202,16 @@
             <translation>पीछे</translation>
         </message>
         <message>
+            <source>Songs, artists, albums</source>
+            <translation>गाने, कलाकार, एल्बम</translation>
+        </message>
+        <message>
             <source>Recent</source>
             <translation>हाल का</translation>
+        </message>
+        <message>
+            <source>Top result</source>
+            <translation>सबसे अच्छा नतीजा</translation>
         </message>
         <message>
             <source>Play</source>
@@ -6558,6 +8242,10 @@
             <translation>सभी %1</translation>
         </message>
         <message>
+            <source>Fewer</source>
+            <translation>कम दिखाएं</translation>
+        </message>
+        <message>
             <source>No songs found</source>
             <translation>कोई गाना नहीं मिला</translation>
         </message>
@@ -6567,6 +8255,22 @@
         <message>
             <source>More</source>
             <translation>और</translation>
+        </message>
+        <message>
+            <source>Album</source>
+            <translation>एल्बम</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>कलाकार</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>प्लेलिस्ट</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>रेडियो</translation>
         </message>
         <message>
             <source>Play all</source>
@@ -6580,6 +8284,10 @@
             <translation>संगीत</translation>
         </message>
         <message>
+            <source>Music sources</source>
+            <translation>संगीत के स्रोत</translation>
+        </message>
+        <message>
             <source>Close</source>
             <translation>बंद करें</translation>
         </message>
@@ -6588,12 +8296,40 @@
             <translation>स्रोत</translation>
         </message>
         <message>
+            <source>Add a source</source>
+            <translation>स्रोत जोड़ें</translation>
+        </message>
+        <message>
+            <source>Streaming extension</source>
+            <translation>स्ट्रीमिंग एक्सटेंशन</translation>
+        </message>
+        <message>
+            <source>Folder on this device</source>
+            <translation>इस डिवाइस का फ़ोल्डर</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>बंद</translation>
         </message>
         <message>
             <source>Not answering</source>
             <translation>जवाब नहीं दे रहा</translation>
+        </message>
+        <message>
+            <source>Answers first</source>
+            <translation>सबसे पहले जवाब</translation>
+        </message>
+        <message>
+            <source>No folders</source>
+            <translation>कोई फ़ोल्डर नहीं</translation>
+        </message>
+        <message>
+            <source>1 folder</source>
+            <translation>1 फ़ोल्डर</translation>
+        </message>
+        <message>
+            <source>%1 folders</source>
+            <translation>%1 फ़ोल्डर</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -6620,8 +8356,27 @@
             <translation>खोलें</translation>
         </message>
         <message>
+            <source>Home view</source>
+            <translation>होम दृश्य</translation>
+        </message>
+        <message>
+            <source>Extension settings</source>
+            <translation>एक्सटेंशन सेटिंग</translation>
+        </message>
+        <message>
             <source>Retry</source>
             <translation>फिर कोशिश करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>NativeBrowser</name>
+        <message>
+            <source>Microsoft Edge WebView2 is not installed on this PC.</source>
+            <translation>इस पीसी पर Microsoft Edge WebView2 इंस्टॉल नहीं है।</translation>
+        </message>
+        <message>
+            <source>The page could not open (%1).</source>
+            <translation>पेज नहीं खुला (%1)।</translation>
         </message>
     </context>
     <context>
@@ -6687,6 +8442,10 @@
             <translation>एपिसोड</translation>
         </message>
         <message>
+            <source>Rotate the screen</source>
+            <translation>स्क्रीन घुमाएं</translation>
+        </message>
+        <message>
             <source>Exit full screen</source>
             <translation>फ़ुल स्क्रीन से बाहर</translation>
         </message>
@@ -6699,12 +8458,60 @@
             <translation>क्वालिटी</translation>
         </message>
         <message>
+            <source>Picture in picture</source>
+            <translation>पिक्चर इन पिक्चर</translation>
+        </message>
+        <message>
+            <source>Back 5 seconds</source>
+            <translation>5 सेकंड पीछे</translation>
+        </message>
+        <message>
             <source>Play or pause</source>
             <translation>चलाएं या रोकें</translation>
         </message>
         <message>
+            <source>Forward 5 seconds</source>
+            <translation>5 सेकंड आगे</translation>
+        </message>
+        <message>
+            <source>Return to player</source>
+            <translation>प्लेयर पर लौटें</translation>
+        </message>
+        <message>
+            <source>Listening…</source>
+            <translation>सुना जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Subtitles already match</source>
+            <translation>सबटाइटल पहले से मेल खाते हैं</translation>
+        </message>
+        <message>
+            <source>Subtitles %1 s later</source>
+            <translation>सबटाइटल %1 से बाद</translation>
+        </message>
+        <message>
+            <source>Subtitles %1 s earlier</source>
+            <translation>सबटाइटल %1 से पहले</translation>
+        </message>
+        <message>
             <source>All files (*)</source>
             <translation>सभी फ़ाइलें (*)</translation>
+        </message>
+        <message>
+            <source>Subtitles (*.srt *.ass *.ssa *.vtt *.sub)</source>
+            <translation>सबटाइटल (*.srt *.ass *.ssa *.vtt *.sub)</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>यह सबटाइटल फ़ाइल नहीं है।</translation>
+        </message>
+        <message>
+            <source>Volume %1%</source>
+            <translation>आवाज़ %1%</translation>
+        </message>
+        <message>
+            <source>Subtitles off</source>
+            <translation>सबटाइटल बंद</translation>
         </message>
         <message>
             <source>Picture (*.%1)</source>
@@ -6715,8 +8522,52 @@
             <translation>तस्वीर सहेजी गई</translation>
         </message>
         <message>
+            <source>The picture could not be saved</source>
+            <translation>तस्वीर सेव नहीं हो सकी</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>एक समान आवाज़</translation>
+        </message>
+        <message>
+            <source>On</source>
+            <translation>चालू</translation>
+        </message>
+        <message>
+            <source>Quiet voices louder</source>
+            <translation>धीमी आवाज़ें तेज़ करें</translation>
+        </message>
+        <message>
+            <source>Audio timing</source>
+            <translation>ऑडियो का समय</translation>
+        </message>
+        <message>
+            <source>Open a file…</source>
+            <translation>फ़ाइल खोलें…</translation>
+        </message>
+        <message>
             <source>None</source>
             <translation>कोई नहीं</translation>
+        </message>
+        <message>
+            <source>Second subtitles</source>
+            <translation>दूसरे सबटाइटल</translation>
+        </message>
+        <message>
+            <source>Subtitle timing</source>
+            <translation>सबटाइटल का समय</translation>
+        </message>
+        <message>
+            <source>Match the speech</source>
+            <translation>बोली से मिलाएं</translation>
+        </message>
+        <message>
+            <source>Subtitle size</source>
+            <translation>सबटाइटल का आकार</translation>
+        </message>
+        <message>
+            <source>Subtitle height</source>
+            <translation>सबटाइटल की ऊंचाई</translation>
         </message>
         <message>
             <source>Fit</source>
@@ -6751,6 +8602,10 @@
             <translation>इसके अपने पिक्सेल</translation>
         </message>
         <message>
+            <source>Rotate</source>
+            <translation>घुमाएं</translation>
+        </message>
+        <message>
             <source>Previous episode</source>
             <translation>पिछला एपिसोड</translation>
         </message>
@@ -6759,8 +8614,28 @@
             <translation>अगला एपिसोड</translation>
         </message>
         <message>
+            <source>This copy of SCANCORE has no video player for shows from extensions.</source>
+            <translation>SCANCORE की इस कॉपी में एक्सटेंशन वाले शो के लिए वीडियो प्लेयर नहीं है।</translation>
+        </message>
+        <message>
+            <source>Lock controls</source>
+            <translation>कंट्रोल लॉक करें</translation>
+        </message>
+        <message>
             <source>Settings</source>
             <translation>सेटिंग</translation>
+        </message>
+        <message>
+            <source>Return video to player</source>
+            <translation>वीडियो को प्लेयर में लौटाएं</translation>
+        </message>
+        <message>
+            <source>Muted</source>
+            <translation>म्यूट</translation>
+        </message>
+        <message>
+            <source>Sound on</source>
+            <translation>आवाज़ चालू</translation>
         </message>
         <message>
             <source>Fast</source>
@@ -6802,6 +8677,10 @@
             <translation>बंद करें</translation>
         </message>
         <message>
+            <source>Natural voices that work offline.</source>
+            <translation>स्वाभाविक आवाज़ें जो ऑफ़लाइन चलती हैं।</translation>
+        </message>
+        <message>
             <source>Find a voice or language</source>
             <translation>आवाज़ या भाषा खोजें</translation>
         </message>
@@ -6831,14 +8710,64 @@
         </message>
     </context>
     <context>
-        <name>NextChapterCard</name>
+        <name>NewPile</name>
         <message>
-            <source>End of </source>
-            <translation>अंत: </translation>
+            <source>%1 and %2</source>
+            <translation>%1 और %2</translation>
         </message>
+        <message>
+            <source>%1 and %2 more</source>
+            <translation>%1 और %2 और</translation>
+        </message>
+        <message>
+            <source>%1 new</source>
+            <translation>%1 नए</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>साफ़ करें</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>बंद करें</translation>
+        </message>
+        <message>
+            <source>%1 more</source>
+            <translation>%1 और</translation>
+        </message>
+    </context>
+    <context>
+        <name>NewsGrid</name>
+        <message>
+            <source>New for you</source>
+            <translation>आपके लिए नया</translation>
+        </message>
+        <message>
+            <source>%1 more</source>
+            <translation>%1 और</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>साफ़ करें</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>अपडेट</translation>
+        </message>
+    </context>
+    <context>
+        <name>NextChapterCard</name>
         <message>
             <source>You're all caught up</source>
             <translation>आप सब पढ़ चुके हैं</translation>
+        </message>
+        <message>
+            <source>End of %1</source>
+            <translation>%1 खत्म</translation>
+        </message>
+        <message>
+            <source>End of the chapter</source>
+            <translation>चैप्टर खत्म</translation>
         </message>
         <message>
             <source>Next: </source>
@@ -6858,6 +8787,10 @@
         <message>
             <source>Updates and announcements</source>
             <translation>अपडेट और घोषणाएं</translation>
+        </message>
+        <message>
+            <source>Open</source>
+            <translation>खोलें</translation>
         </message>
     </context>
     <context>
@@ -6954,12 +8887,56 @@
             <translation>टेक्स्ट सेटिंग</translation>
         </message>
         <message>
+            <source>Could not load the previous chapter.</source>
+            <translation>पिछला चैप्टर लोड नहीं हो सका।</translation>
+        </message>
+        <message>
             <source>Copy</source>
             <translation>कॉपी करें</translation>
         </message>
         <message>
+            <source>Look up</source>
+            <translation>अर्थ देखें</translation>
+        </message>
+        <message>
+            <source>Remove highlight</source>
+            <translation>हाइलाइट हटाएं</translation>
+        </message>
+        <message>
+            <source>Highlight</source>
+            <translation>हाइलाइट करें</translation>
+        </message>
+        <message>
+            <source>Clear selection</source>
+            <translation>चयन हटाएं</translation>
+        </message>
+        <message>
+            <source>Note unavailable</source>
+            <translation>नोट उपलब्ध नहीं</translation>
+        </message>
+        <message>
+            <source>Back to reading</source>
+            <translation>पढ़ने पर लौटें</translation>
+        </message>
+        <message>
             <source>Loading…</source>
             <translation>लोड हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Other editions</source>
+            <translation>दूसरे संस्करण</translation>
+        </message>
+        <message>
+            <source>Remove this bookmark</source>
+            <translation>यह बुकमार्क हटाएं</translation>
+        </message>
+        <message>
+            <source>Bookmark this place</source>
+            <translation>यह जगह बुकमार्क करें</translation>
+        </message>
+        <message>
+            <source>Bookmarked. Find it under Notes on the series' page.</source>
+            <translation>बुकमार्क हुआ। यह सीरीज़ के पेज पर नोट्स में मिलेगा।</translation>
         </message>
         <message>
             <source>Full screen</source>
@@ -6980,6 +8957,10 @@
         <message>
             <source>Chapter </source>
             <translation>चैप्टर </translation>
+        </message>
+        <message>
+            <source>Reload from source</source>
+            <translation>स्रोत से फिर लोड करें</translation>
         </message>
         <message>
             <source>Page colour</source>
@@ -7060,6 +9041,10 @@
         <message>
             <source>Read aloud</source>
             <translation>ज़ोर से पढ़ें</translation>
+        </message>
+        <message>
+            <source>No voices installed.</source>
+            <translation>कोई आवाज़ इंस्टॉल नहीं है।</translation>
         </message>
         <message>
             <source>System voice</source>
@@ -7197,12 +9182,48 @@
             <translation>पेज संपादित करें</translation>
         </message>
         <message>
+            <source>This device</source>
+            <translation>यह डिवाइस</translation>
+        </message>
+        <message>
+            <source>Every source</source>
+            <translation>हर स्रोत</translation>
+        </message>
+        <message>
+            <source>My sources</source>
+            <translation>मेरे स्रोत</translation>
+        </message>
+        <message>
+            <source>Open a book file</source>
+            <translation>किताब की फ़ाइल खोलें</translation>
+        </message>
+        <message>
             <source>Extensions</source>
             <translation>एक्सटेंशन</translation>
         </message>
         <message>
-            <source>Search bar</source>
-            <translation>सर्च बार</translation>
+            <source>%1 updates</source>
+            <translation>%1 अपडेट</translation>
+        </message>
+        <message>
+            <source>1 update</source>
+            <translation>1 अपडेट</translation>
+        </message>
+        <message>
+            <source>Done editing</source>
+            <translation>संपादन पूरा</translation>
+        </message>
+        <message>
+            <source>Search WTR-LAB</source>
+            <translation>WTR-LAB खोजें</translation>
+        </message>
+        <message>
+            <source>Resume WTR-LAB</source>
+            <translation>WTR-LAB फिर शुरू करें</translation>
+        </message>
+        <message>
+            <source>Search %1, or paste a link</source>
+            <translation>%1 खोजें, या लिंक पेस्ट करें</translation>
         </message>
         <message>
             <source>%1 titles for “%2” from %3's catalogue</source>
@@ -7229,6 +9250,14 @@
             <translation>%1 की ब्राउज़र जांच पूरी करें</translation>
         </message>
         <message>
+            <source>Read on WTR-LAB</source>
+            <translation>WTR-LAB पर पढ़ें</translation>
+        </message>
+        <message>
+            <source>Open EPUB</source>
+            <translation>EPUB खोलें</translation>
+        </message>
+        <message>
             <source>No books on this device yet</source>
             <translation>इस डिवाइस पर अभी कोई किताब नहीं</translation>
         </message>
@@ -7253,12 +9282,32 @@
             <translation>पढ़ना जारी रखें</translation>
         </message>
         <message>
+            <source>Tiles</source>
+            <translation>टाइल</translation>
+        </message>
+        <message>
             <source>Saved novels</source>
             <translation>सहेजे उपन्यास</translation>
         </message>
         <message>
-            <source>Trending this week</source>
-            <translation>इस हफ़्ते ट्रेंडिंग</translation>
+            <source>Saved</source>
+            <translation>सहेजा गया</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>लाइब्रेरी</translation>
+        </message>
+        <message>
+            <source>No titles returned by %1.</source>
+            <translation>%1 ने कोई टाइटल नहीं दिया।</translation>
+        </message>
+        <message>
+            <source>Switch to %1</source>
+            <translation>%1 पर जाएं</translation>
+        </message>
+        <message>
+            <source>Source listings</source>
+            <translation>स्रोत की सूचियां</translation>
         </message>
         <message>
             <source>All files (*)</source>
@@ -7273,14 +9322,6 @@
             <translation>सब देखें</translation>
         </message>
         <message>
-            <source>More</source>
-            <translation>और</translation>
-        </message>
-        <message>
-            <source>Search %1, or paste a book link</source>
-            <translation>%1 में खोजें, या किताब का लिंक चिपकाएँ</translation>
-        </message>
-        <message>
             <source>Search this device</source>
             <translation>इस डिवाइस पर खोजें</translation>
         </message>
@@ -7293,16 +9334,8 @@
             <translation>सभी स्रोतों में खोजें</translation>
         </message>
         <message>
-            <source>Where to search</source>
-            <translation>कहाँ खोजें</translation>
-        </message>
-        <message>
             <source>For you</source>
             <translation>आपके लिए</translation>
-        </message>
-        <message>
-            <source>Like %1</source>
-            <translation>%1 जैसा</translation>
         </message>
     </context>
     <context>
@@ -7318,6 +9351,10 @@
         <message>
             <source>Watch the video</source>
             <translation>वीडियो देखें</translation>
+        </message>
+        <message>
+            <source>Play on a speaker or TV</source>
+            <translation>स्पीकर या टीवी पर चलाएं</translation>
         </message>
         <message>
             <source>Position</source>
@@ -7364,6 +9401,10 @@
             <translation>गाना</translation>
         </message>
         <message>
+            <source>Up next</source>
+            <translation>आगे</translation>
+        </message>
+        <message>
             <source>Lyrics</source>
             <translation>बोल</translation>
         </message>
@@ -7380,6 +9421,10 @@
             <translation>नीचे ले जाएं</translation>
         </message>
         <message>
+            <source>Remove from queue</source>
+            <translation>कतार से हटाएं</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>यहां से चलाएं</translation>
         </message>
@@ -7392,8 +9437,28 @@
             <translation>जवाब नहीं दे रहा</translation>
         </message>
         <message>
+            <source>Not found</source>
+            <translation>नहीं मिला</translation>
+        </message>
+        <message>
+            <source>Same song</source>
+            <translation>वही गाना</translation>
+        </message>
+        <message>
+            <source>No other sources</source>
+            <translation>कोई दूसरा स्रोत नहीं</translation>
+        </message>
+        <message>
             <source>1 song in the queue</source>
             <translation>कतार में 1 गाना</translation>
+        </message>
+        <message>
+            <source>Add to playlist</source>
+            <translation>प्लेलिस्ट में जोड़ें</translation>
+        </message>
+        <message>
+            <source>View on SoundCloud</source>
+            <translation>SoundCloud पर देखें</translation>
         </message>
         <message>
             <source>%1 songs in the queue</source>
@@ -7429,6 +9494,10 @@
         <message>
             <source>Close</source>
             <translation>बंद करें</translation>
+        </message>
+        <message>
+            <source>Each language is 140 to 300 MB.</source>
+            <translation>हर भाषा 140 से 300 MB की है।</translation>
         </message>
         <message>
             <source>Find a language</source>
@@ -7508,14 +9577,6 @@
         <message>
             <source>Novels</source>
             <translation>उपन्यास</translation>
-        </message>
-        <message>
-            <source>Extensions</source>
-            <translation>एक्सटेंशन</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>जोड़ें</translation>
         </message>
         <message>
             <source>Theme</source>
@@ -7622,20 +9683,12 @@
             <translation>एपिसोड जो वहीं से चलते हैं जहाँ आपने छोड़ा था</translation>
         </message>
         <message>
-            <source>I'm new here</source>
-            <translation>मैं यहाँ नया हूँ</translation>
-        </message>
-        <message>
             <source>Bringing your library over…</source>
             <translation>आपकी लाइब्रेरी ला रहे हैं…</translation>
         </message>
         <message>
             <source>Reading the backup…</source>
             <translation>बैकअप पढ़ रहे हैं…</translation>
-        </message>
-        <message>
-            <source>Another</source>
-            <translation>दूसरा</translation>
         </message>
         <message>
             <source>Downloads folder</source>
@@ -7682,11 +9735,23 @@
             <translation>खाता</translation>
         </message>
         <message>
-            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
-            <translation>कॉमिक्स और एनीमे का बैकअप (*.tachibk *.proto.gz)</translation>
+            <source>Backups (*.tachibk *.proto.gz *.zip *.xml *.xml.gz)</source>
+            <translation>बैकअप (*.tachibk *.proto.gz *.zip *.xml *.xml.gz)</translation>
+        </message>
+        <message>
+            <source>Step %1 of %2: %3</source>
+            <translation>चरण %1/%2: %3</translation>
+        </message>
+        <message>
+            <source>get started</source>
+            <translation>शुरू करें</translation>
         </message>
         <message>
             <source>Start reading</source>
+            <translation>पढ़ना शुरू करें</translation>
+        </message>
+        <message>
+            <source>start reading</source>
             <translation>पढ़ना शुरू करें</translation>
         </message>
         <message>
@@ -7694,8 +9759,36 @@
             <translation>जारी रखें</translation>
         </message>
         <message>
+            <source>Songs and albums, with lyrics</source>
+            <translation>गाने और एल्बम, बोल के साथ</translation>
+        </message>
+        <message>
+            <source>used scancore before?</source>
+            <translation>scancore पहले इस्तेमाल किया है?</translation>
+        </message>
+        <message>
+            <source>Used SCANCORE before?</source>
+            <translation>SCANCORE पहले इस्तेमाल किया है?</translation>
+        </message>
+        <message>
             <source>Sign in</source>
             <translation>साइन इन करें</translation>
+        </message>
+        <message>
+            <source>sign in</source>
+            <translation>साइन इन करें</translation>
+        </message>
+        <message>
+            <source>Everything you read, watch and hear.</source>
+            <translation>जो भी आप पढ़ें, देखें और सुनें।</translation>
+        </message>
+        <message>
+            <source>Pick what you're into. Change it any time.</source>
+            <translation>अपनी पसंद चुनें। कभी भी बदलें।</translation>
+        </message>
+        <message>
+            <source>Make it yours.</source>
+            <translation>इसे अपना बनाएं।</translation>
         </message>
         <message>
             <source>Style</source>
@@ -7706,20 +9799,24 @@
             <translation>अपने-आप</translation>
         </message>
         <message>
-            <source>Novel backup</source>
-            <translation>उपन्यास का बैकअप</translation>
+            <source>Bring your library.</source>
+            <translation>अपनी लाइब्रेरी लाएं।</translation>
         </message>
         <message>
-            <source>Downloaded chapters</source>
-            <translation>डाउनलोड किए चैप्टर</translation>
+            <source>You're signed in.</source>
+            <translation>आप साइन इन हैं।</translation>
         </message>
         <message>
-            <source>Choose file</source>
-            <translation>फ़ाइल चुनें</translation>
+            <source>Your shelf, everywhere.</source>
+            <translation>आपकी शेल्फ़, हर जगह।</translation>
         </message>
         <message>
-            <source>Continue reading</source>
-            <translation>पढ़ना जारी रखें</translation>
+            <source>Your library syncs from now on.</source>
+            <translation>अब से आपकी लाइब्रेरी सिंक होती है।</translation>
+        </message>
+        <message>
+            <source>Pick up on any device. Read with friends.</source>
+            <translation>किसी भी डिवाइस पर आगे पढ़ें। दोस्तों के साथ पढ़ें।</translation>
         </message>
         <message>
             <source>Sync</source>
@@ -7730,12 +9827,71 @@
             <translation>टिप्पणियां</translation>
         </message>
         <message>
+            <source>Continue with Google</source>
+            <translation>Google से जारी रखें</translation>
+        </message>
+        <message>
+            <source>Continue with email</source>
+            <translation>ईमेल से जारी रखें</translation>
+        </message>
+        <message>
+            <source>Other ways</source>
+            <translation>दूसरे तरीके</translation>
+        </message>
+        <message>
+            <source>Your library stays on this device too.</source>
+            <translation>आपकी लाइब्रेरी इस डिवाइस पर भी रहती है।</translation>
+        </message>
+        <message>
+            <source>1 title picked</source>
+            <translation>1 टाइटल चुना</translation>
+        </message>
+        <message>
+            <source>%1 titles picked</source>
+            <translation>%1 टाइटल चुने</translation>
+        </message>
+        <message>
+            <source>Sync on</source>
+            <translation>सिंक चालू</translation>
+        </message>
+        <message>
+            <source>Signed in as %1</source>
+            <translation>%1 के रूप में साइन इन</translation>
+        </message>
+        <message>
+            <source>You're all set.</source>
+            <translation>सब तैयार है।</translation>
+        </message>
+        <message>
+            <source>New chapter alerts</source>
+            <translation>नए चैप्टर के अलर्ट</translation>
+        </message>
+        <message>
+            <source>Connect a tracker</source>
+            <translation>ट्रैकर कनेक्ट करें</translation>
+        </message>
+        <message>
             <source>Sources</source>
             <translation>स्रोत</translation>
         </message>
         <message>
-            <source>Novel backup (*.zip)</source>
-            <translation>उपन्यास का बैकअप (*.zip)</translation>
+            <source>YouTube Music</source>
+            <translation>YouTube Music</translation>
+        </message>
+        <message>
+            <source>Music from</source>
+            <translation>संगीत का स्रोत</translation>
+        </message>
+    </context>
+    <context>
+        <name>OpenBook</name>
+        <message>
+            <source>Continue</source>
+            <translation>जारी रखें</translation>
+        </message>
+        <message>
+            <source>Listen</source>
+            <translation>सुनें</translation>
         </message>
     </context>
     <context>
@@ -7776,6 +9932,10 @@
             <translation>छिपाएं</translation>
         </message>
         <message>
+            <source>What to show</source>
+            <translation>क्या दिखाना है</translation>
+        </message>
+        <message>
             <source>Show as</source>
             <translation>ऐसे दिखाएं</translation>
         </message>
@@ -7786,6 +9946,10 @@
         <message>
             <source>Grid</source>
             <translation>ग्रिड</translation>
+        </message>
+        <message>
+            <source>Chart</source>
+            <translation>चार्ट</translation>
         </message>
         <message>
             <source>Card size</source>
@@ -7812,6 +9976,10 @@
             <translation>सभी</translation>
         </message>
         <message>
+            <source>Its own row</source>
+            <translation>अपनी अलग पंक्ति</translation>
+        </message>
+        <message>
             <source>Details under covers</source>
             <translation>कवर के नीचे विवरण</translation>
         </message>
@@ -7822,6 +9990,53 @@
         <message>
             <source>Remove</source>
             <translation>हटाएं</translation>
+        </message>
+    </context>
+    <context>
+        <name>PageText</name>
+        <message>
+            <source>The page's text could not be read.</source>
+            <translation>पेज का टेक्स्ट पढ़ा नहीं जा सका।</translation>
+        </message>
+        <message>
+            <source>Tap some text</source>
+            <translation>किसी टेक्स्ट पर टैप करें</translation>
+        </message>
+        <message>
+            <source>Reading the page…</source>
+            <translation>पेज पढ़ा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>No text found on this page.</source>
+            <translation>इस पेज पर कोई टेक्स्ट नहीं मिला।</translation>
+        </message>
+        <message>
+            <source>Copy all</source>
+            <translation>सब कॉपी करें</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>कॉपी किया गया</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>फिर कोशिश करें</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>बंद करें</translation>
+        </message>
+        <message>
+            <source>Copy</source>
+            <translation>कॉपी करें</translation>
+        </message>
+        <message>
+            <source>Look up</source>
+            <translation>अर्थ देखें</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>अनुवाद करें</translation>
         </message>
     </context>
     <context>
@@ -7936,6 +10151,99 @@
         </message>
     </context>
     <context>
+        <name>PeopleSheet</name>
+        <message>
+            <source>Add a friend</source>
+            <translation>दोस्त जोड़ें</translation>
+        </message>
+        <message>
+            <source>Friend requests</source>
+            <translation>दोस्ती के अनुरोध</translation>
+        </message>
+        <message>
+            <source>Requests you sent</source>
+            <translation>आपके भेजे अनुरोध</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>दोस्त</translation>
+        </message>
+        <message>
+            <source>Followers</source>
+            <translation>फ़ॉलोअर</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>फ़ॉलो कर रहे हैं</translation>
+        </message>
+        <message>
+            <source>Blocked</source>
+            <translation>ब्लॉक किए गए</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>यूज़रनेम</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>जोड़ें</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>स्वीकार करें</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>रद्द करें</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>अनब्लॉक करें</translation>
+        </message>
+        <message>
+            <source>Unfollow</source>
+            <translation>अनफ़ॉलो करें</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>अस्वीकार करें</translation>
+        </message>
+        <message>
+            <source>Nobody by that name</source>
+            <translation>इस नाम का कोई नहीं</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>कोई नहीं</translation>
+        </message>
+    </context>
+    <context>
+        <name>PersonMark</name>
+        <message>
+            <source>Main</source>
+            <translation>मुख्य</translation>
+        </message>
+    </context>
+    <context>
+        <name>PickBar</name>
+        <message>
+            <source>Cancel</source>
+            <translation>रद्द करें</translation>
+        </message>
+        <message>
+            <source>%1 picked</source>
+            <translation>%1 चुने गए</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>चुनने के लिए टैप करें · रेंज के लिए दबाकर रखें</translation>
+        </message>
+        <message>
+            <source>Click to pick · Shift+click for a range</source>
+            <translation>चुनने के लिए क्लिक · रेंज के लिए Shift+क्लिक</translation>
+        </message>
+    </context>
+    <context>
         <name>PinDialog</name>
         <message>
             <source>Choose a PIN</source>
@@ -7958,17 +10266,53 @@
         </message>
     </context>
     <context>
-        <name>PlayerEpisode</name>
+        <name>PlayOn</name>
         <message>
-            <source>Episode </source>
-            <translation>एपिसोड </translation>
+            <source>Play on</source>
+            <translation>इस पर चलाएं</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>यह डिवाइस</translation>
+        </message>
+        <message>
+            <source>Volume</source>
+            <translation>वॉल्यूम</translation>
+        </message>
+        <message>
+            <source>Quieter</source>
+            <translation>धीमा</translation>
+        </message>
+        <message>
+            <source>Louder</source>
+            <translation>तेज़</translation>
+        </message>
+        <message>
+            <source>No speakers or TVs found</source>
+            <translation>कोई स्पीकर या टीवी नहीं मिला</translation>
+        </message>
+        <message>
+            <source>By IP address</source>
+            <translation>IP पते से</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>जोड़ें</translation>
         </message>
     </context>
     <context>
         <name>PlayerGestures</name>
         <message>
+            <source>%1 seconds</source>
+            <translation>%1 सेकंड</translation>
+        </message>
+        <message>
             <source>Fit</source>
             <translation>फ़िट</translation>
+        </message>
+        <message>
+            <source>Fills the screen</source>
+            <translation>पूरी स्क्रीन भरता है</translation>
         </message>
     </context>
     <context>
@@ -7987,6 +10331,13 @@
         </message>
     </context>
     <context>
+        <name>PlayerPill</name>
+        <message>
+            <source>Playing from</source>
+            <translation>यहां से चल रहा है</translation>
+        </message>
+    </context>
+    <context>
         <name>PlayerPlay</name>
         <message>
             <source>Pause</source>
@@ -8002,6 +10353,10 @@
         <message>
             <source>Next episode</source>
             <translation>अगला एपिसोड</translation>
+        </message>
+        <message>
+            <source>Still watching?</source>
+            <translation>अभी देख रहे हैं?</translation>
         </message>
         <message>
             <source>Play next</source>
@@ -8023,8 +10378,8 @@
             <translation>प्लेयर बंद करें</translation>
         </message>
         <message>
-            <source>Episode </source>
-            <translation>एपिसोड </translation>
+            <source>Downloaded</source>
+            <translation>डाउनलोड किए गए</translation>
         </message>
         <message>
             <source>Incognito</source>
@@ -8062,6 +10417,10 @@
     <context>
         <name>PlaylistGrid</name>
         <message>
+            <source>New playlist</source>
+            <translation>नई प्लेलिस्ट</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 गाना</translation>
         </message>
@@ -8077,6 +10436,14 @@
             <translation>पूर्ववत करें</translation>
         </message>
         <message>
+            <source>%1 taken out</source>
+            <translation>%1 निकाला गया</translation>
+        </message>
+        <message>
+            <source>%1 deleted</source>
+            <translation>%1 मिटाई गई</translation>
+        </message>
+        <message>
             <source>Rename</source>
             <translation>नाम बदलें</translation>
         </message>
@@ -8085,12 +10452,20 @@
             <translation>कतार में जोड़ें</translation>
         </message>
         <message>
+            <source>Save as a file</source>
+            <translation>फ़ाइल के रूप में सेव करें</translation>
+        </message>
+        <message>
             <source>Delete</source>
             <translation>हटाएं</translation>
         </message>
         <message>
             <source>Saved</source>
             <translation>सहेजा गया</translation>
+        </message>
+        <message>
+            <source>Could not save there</source>
+            <translation>वहां सेव नहीं हो सका</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -8113,12 +10488,44 @@
             <translation>हो गया</translation>
         </message>
         <message>
+            <source>Arrange</source>
+            <translation>क्रम बदलें</translation>
+        </message>
+        <message>
             <source>More</source>
             <translation>और</translation>
+        </message>
+        <message>
+            <source>No songs yet</source>
+            <translation>अभी कोई गाना नहीं</translation>
+        </message>
+        <message>
+            <source>Take out of this playlist</source>
+            <translation>इस प्लेलिस्ट से निकालें</translation>
         </message>
     </context>
     <context>
         <name>PlaylistPicker</name>
+        <message>
+            <source>Added to %1</source>
+            <translation>%1 में जोड़ा गया</translation>
+        </message>
+        <message>
+            <source>In %1 already</source>
+            <translation>पहले से %1 में है</translation>
+        </message>
+        <message>
+            <source>Rename playlist</source>
+            <translation>प्लेलिस्ट का नाम बदलें</translation>
+        </message>
+        <message>
+            <source>New playlist</source>
+            <translation>नई प्लेलिस्ट</translation>
+        </message>
+        <message>
+            <source>Add to playlist</source>
+            <translation>प्लेलिस्ट में जोड़ें</translation>
+        </message>
         <message>
             <source>Name</source>
             <translation>नाम</translation>
@@ -8132,8 +10539,161 @@
             <translation>%1 गाने</translation>
         </message>
         <message>
+            <source>Playlists</source>
+            <translation>प्लेलिस्ट</translation>
+        </message>
+        <message>
+            <source>All files</source>
+            <translation>सभी फ़ाइलें</translation>
+        </message>
+        <message>
+            <source>From a file</source>
+            <translation>फ़ाइल से</translation>
+        </message>
+        <message>
             <source>Rename</source>
             <translation>नाम बदलें</translation>
+        </message>
+        <message>
+            <source>Create</source>
+            <translation>बनाएं</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlusCard</name>
+        <message>
+            <source>Plus is on</source>
+            <translation>Plus चालू है</translation>
+        </message>
+        <message>
+            <source>Payment failed</source>
+            <translation>भुगतान असफल</translation>
+        </message>
+        <message>
+            <source>Included</source>
+            <translation>शामिल</translation>
+        </message>
+        <message>
+            <source>Renews %1</source>
+            <translation>%1 को नवीनीकरण</translation>
+        </message>
+        <message>
+            <source>Paused</source>
+            <translation>रुका हुआ</translation>
+        </message>
+        <message>
+            <source>Until %1</source>
+            <translation>%1 तक</translation>
+        </message>
+        <message>
+            <source>Ended</source>
+            <translation>समाप्त</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Yearly</source>
+            <translation>वार्षिक</translation>
+        </message>
+        <message>
+            <source>Monthly</source>
+            <translation>मासिक</translation>
+        </message>
+        <message>
+            <source>%1 of sync</source>
+            <translation>सिंक के लिए %1</translation>
+        </message>
+        <message>
+            <source>GIF picture</source>
+            <translation>GIF तस्वीर</translation>
+        </message>
+        <message>
+            <source>Picture banner</source>
+            <translation>तस्वीर वाला बैनर</translation>
+        </message>
+        <message>
+            <source>Plus badge</source>
+            <translation>Plus बैज</translation>
+        </message>
+        <message>
+            <source>The oldest device copies are removed on %1.</source>
+            <translation>सबसे पुरानी डिवाइस कॉपियां %1 को हटेंगी।</translation>
+        </message>
+        <message>
+            <source>a year</source>
+            <translation>प्रति वर्ष</translation>
+        </message>
+        <message>
+            <source>a month</source>
+            <translation>प्रति माह</translation>
+        </message>
+        <message>
+            <source>Get Plus</source>
+            <translation>Plus लें</translation>
+        </message>
+        <message>
+            <source>Renews until you cancel</source>
+            <translation>रद्द करने तक नवीनीकृत होता है</translation>
+        </message>
+        <message>
+            <source>Terms</source>
+            <translation>शर्तें</translation>
+        </message>
+        <message>
+            <source>Refunds</source>
+            <translation>रिफ़ंड</translation>
+        </message>
+        <message>
+            <source>Waiting for the payment</source>
+            <translation>भुगतान का इंतज़ार</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>रद्द करें</translation>
+        </message>
+        <message>
+            <source>Manage subscription</source>
+            <translation>सदस्यता प्रबंधित करें</translation>
+        </message>
+        <message>
+            <source>Download data</source>
+            <translation>डेटा डाउनलोड करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlusMark</name>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+    </context>
+    <context>
+        <name>PostIdentity</name>
+        <message>
+            <source>Post as Anonymous</source>
+            <translation>गुमनाम पोस्ट करें</translation>
+        </message>
+        <message>
+            <source>Post as %1</source>
+            <translation>%1 के रूप में पोस्ट करें</translation>
+        </message>
+        <message>
+            <source>This review stays anonymous when edited.</source>
+            <translation>बदलने पर भी यह समीक्षा गुमनाम रहती है।</translation>
+        </message>
+        <message>
+            <source>Past copies may still show your name. This review will stay anonymous after future edits.</source>
+            <translation>पुरानी कॉपियों में आपका नाम अब भी दिख सकता है। आगे बदलने पर भी यह समीक्षा गुमनाम रहेगी।</translation>
+        </message>
+        <message>
+            <source>Your account stays linked privately. Comments won't send reply or mention alerts.</source>
+            <translation>आपका खाता निजी तौर पर जुड़ा रहता है। टिप्पणियों से जवाब या उल्लेख के अलर्ट नहीं जाएंगे।</translation>
+        </message>
+        <message>
+            <source>Your profile name will be public.</source>
+            <translation>आपका प्रोफ़ाइल नाम सबको दिखेगा।</translation>
         </message>
     </context>
     <context>
@@ -8149,6 +10709,10 @@
         <message>
             <source>Incognito mode</source>
             <translation>इनकॉग्निटो मोड</translation>
+        </message>
+        <message>
+            <source>No history, progress or activity sharing.</source>
+            <translation>इतिहास, प्रगति या गतिविधि साझा नहीं होती।</translation>
         </message>
         <message>
             <source>App lock</source>
@@ -8183,6 +10747,10 @@
             <translation>फिर से लॉक करें</translation>
         </message>
         <message>
+            <source>When returning to the app.</source>
+            <translation>ऐप पर लौटने पर।</translation>
+        </message>
+        <message>
             <source>Only when it starts</source>
             <translation>सिर्फ़ शुरू होने पर</translation>
         </message>
@@ -8201,6 +10769,14 @@
         <message>
             <source>After 15 minutes</source>
             <translation>15 मिनट बाद</translation>
+        </message>
+        <message>
+            <source>Biometric unlock</source>
+            <translation>बायोमेट्रिक अनलॉक</translation>
+        </message>
+        <message>
+            <source>Device lock also works.</source>
+            <translation>डिवाइस लॉक भी चलता है।</translation>
         </message>
         <message>
             <source>Lock now</source>
@@ -8377,8 +10953,27 @@
     <context>
         <name>ProfileHeader</name>
         <message>
-            <source>Plus</source>
-            <translation>Plus</translation>
+            <source>joined %1</source>
+            <translation>%1 को जुड़े</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfilePicker</name>
+        <message>
+            <source>%1 is locked</source>
+            <translation>%1 लॉक है</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>मुख्य</translation>
+        </message>
+        <message>
+            <source>Who is reading?</source>
+            <translation>कौन पढ़ रहा है?</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>बच्चे</translation>
         </message>
     </context>
     <context>
@@ -8398,6 +10993,10 @@
         <message>
             <source>Sign in to </source>
             <translation>साइन इन करें: </translation>
+        </message>
+        <message>
+            <source>Sign in to participate while your library stays on this device.</source>
+            <translation>शामिल होने के लिए साइन इन करें, आपकी लाइब्रेरी इसी डिवाइस पर रहेगी।</translation>
         </message>
         <message>
             <source>Keep your library, progress and activity the same on every device</source>
@@ -8428,22 +11027,6 @@
             <translation>कॉपी किया गया</translation>
         </message>
         <message>
-            <source>Who can see my profile</source>
-            <translation>मेरी प्रोफ़ाइल कौन देख सकता है</translation>
-        </message>
-        <message>
-            <source>Who can see my activity</source>
-            <translation>मेरी गतिविधि कौन देख सकता है</translation>
-        </message>
-        <message>
-            <source>Who can see my library</source>
-            <translation>मेरी लाइब्रेरी कौन देख सकता है</translation>
-        </message>
-        <message>
-            <source>Who can send friend requests</source>
-            <translation>दोस्ती का अनुरोध कौन भेज सकता है</translation>
-        </message>
-        <message>
             <source>Everyone</source>
             <translation>सभी</translation>
         </message>
@@ -8472,10 +11055,6 @@
             <translation>पासवर्ड बदलें</translation>
         </message>
         <message>
-            <source>Sign-in methods</source>
-            <translation>साइन इन के तरीके</translation>
-        </message>
-        <message>
             <source>Google</source>
             <translation>Google</translation>
         </message>
@@ -8492,16 +11071,48 @@
             <translation>साइन इन किए गए डिवाइस</translation>
         </message>
         <message>
-            <source>Plus</source>
-            <translation>Plus</translation>
+            <source>Who sees what</source>
+            <translation>कौन क्या देखता है</translation>
         </message>
         <message>
-            <source>Free</source>
-            <translation>मुफ़्त</translation>
+            <source>Profile</source>
+            <translation>प्रोफ़ाइल</translation>
         </message>
         <message>
-            <source>Danger zone</source>
-            <translation>जोखिम भरे विकल्प</translation>
+            <source>Activity</source>
+            <translation>गतिविधि</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>लाइब्रेरी</translation>
+        </message>
+        <message>
+            <source>Friend requests</source>
+            <translation>दोस्ती के अनुरोध</translation>
+        </message>
+        <message>
+            <source>Email</source>
+            <translation>ईमेल</translation>
+        </message>
+        <message>
+            <source>Two-step sign-in</source>
+            <translation>दो-चरणीय साइन-इन</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>बंद</translation>
+        </message>
+        <message>
+            <source>Paused</source>
+            <translation>रुका हुआ</translation>
+        </message>
+        <message>
+            <source>Codes by email</source>
+            <translation>ईमेल से कोड</translation>
+        </message>
+        <message>
+            <source>Authenticator app</source>
+            <translation>ऑथेंटिकेटर ऐप</translation>
         </message>
         <message>
             <source>Sign out</source>
@@ -8514,6 +11125,10 @@
         <message>
             <source>Delete your account on %1?</source>
             <translation>%1 पर अपना खाता हटाएँ?</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and cloud library. Your local library stays on this device.</source>
+            <translation>इससे आपका खाता और क्लाउड लाइब्रेरी हमेशा के लिए मिट जाते हैं। आपकी लोकल लाइब्रेरी इस डिवाइस पर रहती है।</translation>
         </message>
         <message>
             <source>This permanently deletes your account and library.</source>
@@ -8544,6 +11159,10 @@
             <translation>आपकी लाइब्रेरी, पढ़ने की प्रगति और सूचियाँ इसी डिवाइस पर रहेंगी और सिंक होना बंद हो जाएँगी। बाद में किसी दूसरे खाते में साइन इन करने पर पूछा जाएगा कि इनका क्या करना है।</translation>
         </message>
         <message>
+            <source>Your local library stays on this device. Nothing will be synced.</source>
+            <translation>आपकी लोकल लाइब्रेरी इस डिवाइस पर रहती है। कुछ भी सिंक नहीं होगा।</translation>
+        </message>
+        <message>
             <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
             <translation>आपकी लाइब्रेरी, पढ़ने की प्रगति और सूचियाँ आपके खाते में रहेंगी और इस डिवाइस से हट जाएँगी। जो अभी सिंक नहीं हुआ है, वह पहले भेज दिया जाएगा।</translation>
         </message>
@@ -8567,12 +11186,92 @@
     <context>
         <name>ProfilesSettings</name>
         <message>
+            <source>Profiles</source>
+            <translation>प्रोफ़ाइल</translation>
+        </message>
+        <message>
+            <source>All titles</source>
+            <translation>सभी टाइटल</translation>
+        </message>
+        <message>
+            <source>No 18+</source>
+            <translation>18+ नहीं</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>बच्चे</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>मुख्य</translation>
+        </message>
+        <message>
+            <source>%1 is locked</source>
+            <translation>%1 लॉक है</translation>
+        </message>
+        <message>
+            <source>PIN set</source>
+            <translation>पिन सेट है</translation>
+        </message>
+        <message>
+            <source>Who reads here</source>
+            <translation>यहां कौन पढ़ता है</translation>
+        </message>
+        <message>
+            <source>Switching restarts SCANCORE</source>
+            <translation>बदलने पर SCANCORE फिर शुरू होता है</translation>
+        </message>
+        <message>
+            <source> On this device SCANCORE closes, and opens on the new profile.</source>
+            <translation> इस डिवाइस पर SCANCORE बंद होकर नई प्रोफ़ाइल पर खुलता है।</translation>
+        </message>
+        <message>
+            <source>Unlock to change profiles</source>
+            <translation>प्रोफ़ाइल बदलने के लिए अनलॉक करें</translation>
+        </message>
+        <message>
+            <source>A PIN of a profile that sees all titles</source>
+            <translation>सभी टाइटल देखने वाली किसी प्रोफ़ाइल का पिन</translation>
+        </message>
+        <message>
+            <source>In use</source>
+            <translation>इस्तेमाल में</translation>
+        </message>
+        <message>
+            <source>Switch</source>
+            <translation>बदलें</translation>
+        </message>
+        <message>
             <source>Edit</source>
             <translation>संपादित करें</translation>
         </message>
         <message>
             <source>Delete</source>
             <translation>हटाएं</translation>
+        </message>
+        <message>
+            <source>Add a profile</source>
+            <translation>प्रोफ़ाइल जोड़ें</translation>
+        </message>
+        <message>
+            <source>Ask who is reading at start</source>
+            <translation>शुरू में पूछें कौन पढ़ रहा है</translation>
+        </message>
+        <message>
+            <source>Delete %1?</source>
+            <translation>%1 मिटाएं?</translation>
+        </message>
+        <message>
+            <source>Its library, progress, history and settings go for good. Downloaded files stay.</source>
+            <translation>इसकी लाइब्रेरी, प्रगति, इतिहास और सेटिंग हमेशा के लिए मिट जाती हैं। डाउनलोड की गई फ़ाइलें रहती हैं।</translation>
+        </message>
+        <message>
+            <source>Profile deleted</source>
+            <translation>प्रोफ़ाइल मिटाई गई</translation>
+        </message>
+        <message>
+            <source>%1 added. Switch to it to start their library.</source>
+            <translation>%1 जोड़ी गई। इसकी लाइब्रेरी शुरू करने के लिए इस पर जाएं।</translation>
         </message>
         <message>
             <source>Edit profile</source>
@@ -8585,6 +11284,10 @@
         <message>
             <source>Name</source>
             <translation>नाम</translation>
+        </message>
+        <message>
+            <source>What they can see</source>
+            <translation>वे क्या देख सकते हैं</translation>
         </message>
         <message>
             <source>Lock with a PIN</source>
@@ -8637,28 +11340,124 @@
             <translation>पढ़ना</translation>
         </message>
         <message>
-            <source>Share profile</source>
-            <translation>प्रोफ़ाइल साझा करें</translation>
-        </message>
-        <message>
             <source>Copied</source>
             <translation>कॉपी किया गया</translation>
+        </message>
+        <message>
+            <source>Copy link</source>
+            <translation>लिंक कॉपी करें</translation>
         </message>
         <message>
             <source>Spam</source>
             <translation>स्पैम</translation>
         </message>
         <message>
+            <source>%1 watched</source>
+            <translation>%1 देखे</translation>
+        </message>
+        <message>
+            <source>%1 read</source>
+            <translation>%1 पढ़े</translation>
+        </message>
+        <message>
+            <source>Shared a list, 1 title</source>
+            <translation>सूची साझा की, 1 टाइटल</translation>
+        </message>
+        <message>
+            <source>Shared a list, %1 titles</source>
+            <translation>सूची साझा की, %1 टाइटल</translation>
+        </message>
+        <message>
+            <source>Watched %1 episodes</source>
+            <translation>%1 एपिसोड देखे</translation>
+        </message>
+        <message>
+            <source>Read %1 chapters</source>
+            <translation>%1 चैप्टर पढ़े</translation>
+        </message>
+        <message>
+            <source>Watched %1</source>
+            <translation>%1 देखा</translation>
+        </message>
+        <message>
+            <source>Read %1</source>
+            <translation>%1 पढ़ा</translation>
+        </message>
+        <message>
+            <source>Series</source>
+            <translation>सीरीज़</translation>
+        </message>
+        <message>
+            <source>Chapters</source>
+            <translation>चैप्टर</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 घं</translation>
+        </message>
+        <message>
+            <source>This year</source>
+            <translation>इस साल</translation>
+        </message>
+        <message>
+            <source>Followers</source>
+            <translation>फ़ॉलोअर</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>फ़ॉलो कर रहे हैं</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>प्रोफ़ाइल बदलें</translation>
+        </message>
+        <message>
+            <source>Follow</source>
+            <translation>फ़ॉलो करें</translation>
+        </message>
+        <message>
+            <source>Favourites</source>
+            <translation>पसंदीदा</translation>
+        </message>
+        <message>
+            <source>Change</source>
+            <translation>बदलें</translation>
+        </message>
+        <message>
+            <source>Choose</source>
+            <translation>चुनें</translation>
+        </message>
+        <message>
+            <source>Say something</source>
+            <translation>कुछ कहें</translation>
+        </message>
+        <message>
+            <source>Post</source>
+            <translation>पोस्ट करें</translation>
+        </message>
+        <message>
             <source>More</source>
             <translation>और</translation>
         </message>
         <message>
-            <source>Retry</source>
-            <translation>फिर कोशिश करें</translation>
+            <source>In common</source>
+            <translation>साझा पसंद</translation>
+        </message>
+        <message>
+            <source>Everything else</source>
+            <translation>बाकी सब</translation>
         </message>
         <message>
             <source>Friends</source>
             <translation>दोस्त</translation>
+        </message>
+        <message>
+            <source>Nothing said yet</source>
+            <translation>अभी किसी ने कुछ नहीं कहा</translation>
+        </message>
+        <message>
+            <source>Older comments</source>
+            <translation>पुरानी टिप्पणियां</translation>
         </message>
         <message>
             <source>Nothing yet</source>
@@ -8697,20 +11496,8 @@
             <translation>अनुचित सामग्री</translation>
         </message>
         <message>
-            <source>Profile</source>
-            <translation>प्रोफ़ाइल</translation>
-        </message>
-        <message>
             <source>Profile not found</source>
             <translation>प्रोफ़ाइल नहीं मिली</translation>
-        </message>
-        <message>
-            <source>Joined %1</source>
-            <translation>%1 से सदस्य</translation>
-        </message>
-        <message>
-            <source>%1 series · %2 chapters · %3 h this year</source>
-            <translation>%1 सीरीज़ · %2 अध्याय · इस वर्ष %3 घंटे</translation>
         </message>
         <message>
             <source>Add friend</source>
@@ -8727,14 +11514,6 @@
         <message>
             <source>Decline</source>
             <translation>अस्वीकार करें</translation>
-        </message>
-        <message>
-            <source>Some sections are private.</source>
-            <translation>कुछ हिस्से निजी हैं।</translation>
-        </message>
-        <message>
-            <source>Refresh</source>
-            <translation>रीफ़्रेश करें</translation>
         </message>
         <message>
             <source>Watched</source>
@@ -8840,12 +11619,60 @@
             <translation>यह अब %1 पर नहीं है।</translation>
         </message>
         <message>
+            <source>The add-on could not be reached.</source>
+            <translation>ऐड-ऑन तक पहुंच नहीं हो पाई।</translation>
+        </message>
+        <message>
+            <source>The add-on answered with an error (%1).</source>
+            <translation>ऐड-ऑन ने त्रुटि दी (%1)।</translation>
+        </message>
+        <message>
+            <source>The add-on has no page for this.</source>
+            <translation>ऐड-ऑन के पास इसका पेज नहीं है।</translation>
+        </message>
+        <message>
             <source>%1 cannot do that.</source>
             <translation>%1 यह नहीं कर सकता।</translation>
         </message>
         <message>
+            <source>Catalogue</source>
+            <translation>कैटलॉग</translation>
+        </message>
+        <message>
+            <source>Genre</source>
+            <translation>शैली</translation>
+        </message>
+        <message>
             <source>Any</source>
             <translation>कोई भी</translation>
+        </message>
+        <message>
+            <source>%1 · Season %2</source>
+            <translation>%1 · सीज़न %2</translation>
+        </message>
+        <message>
+            <source>%1 · Specials</source>
+            <translation>%1 · स्पेशल</translation>
+        </message>
+        <message>
+            <source>%1 only offers peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1 सिर्फ़ पीयर-टू-पीयर स्ट्रीम देता है, जिन्हें SCANCORE नहीं चलाता।</translation>
+        </message>
+        <message>
+            <source>%1 has no stream SCANCORE can play for this.</source>
+            <translation>%1 में इसके लिए ऐसी कोई स्ट्रीम नहीं जिसे SCANCORE चला सके।</translation>
+        </message>
+        <message>
+            <source>That address is not an add-on: it should end in manifest.json.</source>
+            <translation>यह पता ऐड-ऑन का नहीं है: इसे manifest.json पर खत्म होना चाहिए।</translation>
+        </message>
+        <message>
+            <source>This add-on only offers peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>यह ऐड-ऑन सिर्फ़ पीयर-टू-पीयर स्ट्रीम देता है, जिन्हें SCANCORE नहीं चलाता।</translation>
+        </message>
+        <message>
+            <source>Set this add-on up first, then paste the address it gives you.</source>
+            <translation>पहले इस ऐड-ऑन को सेट अप करें, फिर इससे मिला पता पेस्ट करें।</translation>
         </message>
         <message>
             <source>%1 has no video file for this.</source>
@@ -8904,12 +11731,816 @@
             <translation>सीज़न %1</translation>
         </message>
         <message>
+            <source>Its folder is not there any more.</source>
+            <translation>इसका फ़ोल्डर अब वहां नहीं है।</translation>
+        </message>
+        <message>
             <source>Episode %1</source>
             <translation>एपिसोड %1</translation>
         </message>
         <message>
+            <source>This file is not there any more.</source>
+            <translation>यह फ़ाइल अब वहां नहीं है।</translation>
+        </message>
+        <message>
+            <source>File</source>
+            <translation>फ़ाइल</translation>
+        </message>
+        <message>
             <source>On this device</source>
             <translation>इस डिवाइस पर</translation>
+        </message>
+        <message>
+            <source>Your %1 session ended. Sign in again.</source>
+            <translation>आपका %1 सेशन खत्म हो गया। फिर से साइन इन करें।</translation>
+        </message>
+        <message>
+            <source>Sign out first.</source>
+            <translation>पहले साइन आउट करें।</translation>
+        </message>
+        <message>
+            <source>Too many attempts. Wait a few minutes and try again.</source>
+            <translation>बहुत ज़्यादा कोशिशें हो गईं। कुछ मिनट रुककर फिर कोशिश करें।</translation>
+        </message>
+        <message>
+            <source>Sign in didn't work. Try again.</source>
+            <translation>साइन इन नहीं हुआ। फिर कोशिश करें।</translation>
+        </message>
+        <message>
+            <source>That sign-in expired. Try again.</source>
+            <translation>वह साइन-इन समाप्त हो गया। फिर कोशिश करें।</translation>
+        </message>
+        <message>
+            <source>At least 8 characters</source>
+            <translation>कम से कम 8 अक्षर</translation>
+        </message>
+        <message>
+            <source>A lowercase letter</source>
+            <translation>एक छोटा अक्षर (a–z)</translation>
+        </message>
+        <message>
+            <source>An uppercase letter</source>
+            <translation>एक बड़ा अक्षर (A–Z)</translation>
+        </message>
+        <message>
+            <source>A number</source>
+            <translation>एक अंक</translation>
+        </message>
+        <message>
+            <source>A symbol</source>
+            <translation>एक चिह्न</translation>
+        </message>
+        <message>
+            <source>At least 3 characters</source>
+            <translation>कम से कम 3 अक्षर</translation>
+        </message>
+        <message>
+            <source>At most 32 characters</source>
+            <translation>ज़्यादा से ज़्यादा 32 अक्षर</translation>
+        </message>
+        <message>
+            <source>Letters, numbers and underscores only</source>
+            <translation>सिर्फ़ अक्षर, अंक और अंडरस्कोर</translation>
+        </message>
+        <message>
+            <source>Not enough space on %1. Need %2 free.</source>
+            <translation>%1 पर पर्याप्त जगह नहीं है। %2 खाली चाहिए।</translation>
+        </message>
+        <message>
+            <source>Could not write to the downloads folder.</source>
+            <translation>डाउनलोड फ़ोल्डर में लिखा नहीं जा सका।</translation>
+        </message>
+        <message>
+            <source>Storage is almost full. Free some space and retry the download.</source>
+            <translation>स्टोरेज लगभग भर गया है। जगह खाली करके फिर डाउनलोड करें।</translation>
+        </message>
+        <message>
+            <source>This source is no longer available.</source>
+            <translation>यह सोर्स अब उपलब्ध नहीं है।</translation>
+        </message>
+        <message>
+            <source>This chapter has no readable pages.</source>
+            <translation>इस चैप्टर में पढ़ने लायक कोई पेज नहीं है।</translation>
+        </message>
+        <message>
+            <source>Page %1 could not be downloaded (HTTP %2).</source>
+            <translation>पेज %1 डाउनलोड नहीं हो सका (HTTP %2)।</translation>
+        </message>
+        <message>
+            <source>The video player could not start.</source>
+            <translation>वीडियो प्लेयर शुरू नहीं हो सका।</translation>
+        </message>
+        <message>
+            <source>This video's address cannot be played.</source>
+            <translation>इस वीडियो का पता चलाया नहीं जा सकता।</translation>
+        </message>
+        <message>
+            <source>The video could not be opened.</source>
+            <translation>वीडियो खुल नहीं सका।</translation>
+        </message>
+        <message>
+            <source>No picture received. Try a different stream.</source>
+            <translation>कोई तस्वीर नहीं मिली। दूसरी स्ट्रीम आज़माएँ।</translation>
+        </message>
+        <message>
+            <source>The video could not be played (%1).</source>
+            <translation>वीडियो नहीं चल सका (%1)।</translation>
+        </message>
+        <message>
+            <source>This build has no video player.</source>
+            <translation>इस वर्शन में वीडियो प्लेयर नहीं है।</translation>
+        </message>
+        <message>
+            <source>Only downloaded subtitles can be matched.</source>
+            <translation>सिर्फ़ डाउनलोड किए गए सबटाइटल मिलाए जा सकते हैं।</translation>
+        </message>
+        <message>
+            <source>The subtitles could not be read.</source>
+            <translation>सबटाइटल पढ़े नहीं जा सके।</translation>
+        </message>
+        <message>
+            <source>No clear match with the speech.</source>
+            <translation>बोली से साफ़ मेल नहीं मिला।</translation>
+        </message>
+        <message>
+            <source>Could not write to the download folder.</source>
+            <translation>डाउनलोड फ़ोल्डर में लिखा नहीं जा सका।</translation>
+        </message>
+        <message>
+            <source>Choose a different download folder.</source>
+            <translation>कोई दूसरा डाउनलोड फ़ोल्डर चुनें।</translation>
+        </message>
+        <message>
+            <source>Could not create CBZ.</source>
+            <translation>CBZ नहीं बन सकी।</translation>
+        </message>
+        <message>
+            <source>Could not add a page to the CBZ.</source>
+            <translation>CBZ में पेज नहीं जोड़ा जा सका।</translation>
+        </message>
+        <message>
+            <source>Could not read a page.</source>
+            <translation>एक पेज पढ़ा नहीं जा सका।</translation>
+        </message>
+        <message>
+            <source>Could not finish CBZ.</source>
+            <translation>CBZ पूरी नहीं हो सकी।</translation>
+        </message>
+        <message>
+            <source>Invalid page count.</source>
+            <translation>पेजों की संख्या अमान्य है।</translation>
+        </message>
+        <message>
+            <source>Unknown image format.</source>
+            <translation>तस्वीर का फ़ॉर्मैट अज्ञात है।</translation>
+        </message>
+        <message>
+            <source>Could not create a copy of this book.</source>
+            <translation>इस किताब की कॉपी नहीं बन सकी।</translation>
+        </message>
+        <message>
+            <source>Could not read the selected book.</source>
+            <translation>चुनी गई किताब पढ़ी नहीं जा सकी।</translation>
+        </message>
+        <message>
+            <source>Could not copy the book. Check free space.</source>
+            <translation>किताब कॉपी नहीं हो सकी। खाली जगह देखें।</translation>
+        </message>
+        <message>
+            <source>Could not save the book.</source>
+            <translation>किताब सेव नहीं हो सकी।</translation>
+        </message>
+        <message>
+            <source>The selected file is not an EPUB book.</source>
+            <translation>चुनी गई फ़ाइल EPUB किताब नहीं है।</translation>
+        </message>
+        <message>
+            <source>AniList is not answering right now. Try again later.</source>
+            <translation>AniList अभी जवाब नहीं दे रहा। बाद में कोशिश करें।</translation>
+        </message>
+        <message>
+            <source>%1 is busy. Try again in a minute.</source>
+            <translation>%1 व्यस्त है। एक मिनट बाद फिर कोशिश करें।</translation>
+        </message>
+        <message>
+            <source>%1 is unavailable right now (%2).</source>
+            <translation>%1 अभी उपलब्ध नहीं है (%2)।</translation>
+        </message>
+        <message>
+            <source>That anime source is not installed.</source>
+            <translation>वह शो सोर्स इंस्टॉल नहीं है।</translation>
+        </message>
+        <message>
+            <source>That source is switched off.</source>
+            <translation>वह सोर्स बंद है।</translation>
+        </message>
+        <message>
+            <source>No anime source is installed yet. Add one under Extensions.</source>
+            <translation>अभी कोई शो सोर्स इंस्टॉल नहीं है। एक्सटेंशन में जोड़ें।</translation>
+        </message>
+        <message>
+            <source>None of the sources you chose is on. Choose others, or switch them on in Extensions.</source>
+            <translation>आपके चुने सोर्स में से कोई चालू नहीं है। दूसरे चुनें या उन्हें एक्सटेंशन में चालू करें।</translation>
+        </message>
+        <message>
+            <source>Anime sources are unavailable right now. Check your connection and try again.</source>
+            <translation>शो सोर्स अभी उपलब्ध नहीं हैं। कनेक्शन जाँचकर फिर कोशिश करें।</translation>
+        </message>
+        <message>
+            <source>Episode %1 is not on %2 yet.</source>
+            <translation>एपिसोड %1 अभी %2 पर नहीं है।</translation>
+        </message>
+        <message>
+            <source>None of the servers had a video that plays here.</source>
+            <translation>किसी सर्वर पर यहाँ चलने वाला वीडियो नहीं मिला।</translation>
+        </message>
+        <message>
+            <source>Episode %1 is not on %2 any more.</source>
+            <translation>एपिसोड %1 अब %2 पर नहीं है।</translation>
+        </message>
+        <message>
+            <source>None of the servers had a video that can be downloaded.</source>
+            <translation>किसी सर्वर पर डाउनलोड होने वाला वीडियो नहीं मिला।</translation>
+        </message>
+        <message>
+            <source>This video is not available.</source>
+            <translation>यह वीडियो उपलब्ध नहीं है।</translation>
+        </message>
+        <message>
+            <source>in %1m</source>
+            <translation>%1 मिनट में</translation>
+        </message>
+        <message>
+            <source>in %1h</source>
+            <translation>%1 घंटे में</translation>
+        </message>
+        <message>
+            <source>in %1d</source>
+            <translation>%1 दिन में</translation>
+        </message>
+        <message>
+            <source>just now</source>
+            <translation>अभी-अभी</translation>
+        </message>
+        <message>
+            <source>%1m ago</source>
+            <translation>%1 मिनट पहले</translation>
+        </message>
+        <message>
+            <source>%1h ago</source>
+            <translation>%1 घंटे पहले</translation>
+        </message>
+        <message>
+            <source>%1d ago</source>
+            <translation>%1 दिन पहले</translation>
+        </message>
+        <message>
+            <source>Could not open the backup file.</source>
+            <translation>बैकअप फ़ाइल खुल नहीं सकी।</translation>
+        </message>
+        <message>
+            <source>Could not copy the backup. Check free space.</source>
+            <translation>बैकअप कॉपी नहीं हो सका। खाली जगह जाँचें।</translation>
+        </message>
+        <message>
+            <source>Could not save the backup.</source>
+            <translation>बैकअप सेव नहीं हो सका।</translation>
+        </message>
+        <message>
+            <source>Could not open this backup.</source>
+            <translation>यह बैकअप खुल नहीं सका।</translation>
+        </message>
+        <message>
+            <source>This backup is damaged. Choose another copy.</source>
+            <translation>यह बैकअप खराब है। दूसरी कॉपी चुनें।</translation>
+        </message>
+        <message>
+            <source>This is not a SCANCORE backup.</source>
+            <translation>यह SCANCORE बैकअप नहीं है।</translation>
+        </message>
+        <message>
+            <source>Update SCANCORE before restoring this newer backup.</source>
+            <translation>इस नए बैकअप को रीस्टोर करने से पहले SCANCORE अपडेट करें।</translation>
+        </message>
+        <message>
+            <source>That file is not a SCANCORE backup.</source>
+            <translation>यह SCANCORE का बैकअप नहीं है।</translation>
+        </message>
+        <message>
+            <source>Restart SCANCORE to finish restoring the backup.</source>
+            <translation>बैकअप रीस्टोर पूरा करने के लिए SCANCORE फिर से शुरू करें।</translation>
+        </message>
+        <message>
+            <source>The download was damaged. Try again.</source>
+            <translation>डाउनलोड खराब था। फिर कोशिश करें।</translation>
+        </message>
+        <message>
+            <source>This song could not be played (%1).</source>
+            <translation>यह गाना नहीं चल सका (%1)।</translation>
+        </message>
+        <message>
+            <source>The TV did not take the video.</source>
+            <translation>TV ने वीडियो स्वीकार नहीं किया।</translation>
+        </message>
+        <message>
+            <source>Lost the connection to the Chromecast.</source>
+            <translation>Chromecast से कनेक्शन टूट गया।</translation>
+        </message>
+        <message>
+            <source>Something else plays on %1 now.</source>
+            <translation>%1 पर अभी कुछ और चल रहा है।</translation>
+        </message>
+        <message>
+            <source>The Chromecast could not play this video.</source>
+            <translation>Chromecast यह वीडियो नहीं चला सका।</translation>
+        </message>
+        <message>
+            <source>The Roku could not play this video.</source>
+            <translation>Roku यह वीडियो नहीं चला सका।</translation>
+        </message>
+        <message>
+            <source>No speaker or TV answered at %1.</source>
+            <translation>%1 पर किसी स्पीकर या TV ने जवाब नहीं दिया।</translation>
+        </message>
+        <message>
+            <source>Enter a local IPv4 address, for example 192.168.1.20.</source>
+            <translation>लोकल IPv4 पता डालें, जैसे 192.168.1.20।</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not share the video on this network.</source>
+            <translation>SCANCORE इस नेटवर्क पर वीडियो शेयर नहीं कर सका।</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not share the song on this network.</source>
+            <translation>SCANCORE इस नेटवर्क पर गाना शेयर नहीं कर सका।</translation>
+        </message>
+        <message>
+            <source>The comic extension for %1 is missing. Reinstall it in Extensions or migrate this title.</source>
+            <translation>%1 के लिए कॉमिक एक्सटेंशन नहीं है। एक्सटेंशन में फिर से इंस्टॉल करें या इस टाइटल को माइग्रेट करें।</translation>
+        </message>
+        <message>
+            <source>Could not identify the comic source for this title. Check installed extensions or open it from its source.</source>
+            <translation>इस टाइटल का सोर्स पहचाना नहीं जा सका। इंस्टॉल किए एक्सटेंशन जाँचें या इसे इसके सोर्स से खोलें।</translation>
+        </message>
+        <message>
+            <source>Could not identify a unique comic source for %1. Check installed extensions or open this title from its source.</source>
+            <translation>%1 के लिए एक ही सोर्स तय नहीं हो सका। इंस्टॉल किए एक्सटेंशन जाँचें या इस टाइटल को इसके सोर्स से खोलें।</translation>
+        </message>
+        <message>
+            <source>That source is unavailable.</source>
+            <translation>वह सोर्स उपलब्ध नहीं है।</translation>
+        </message>
+        <message>
+            <source>Comic sources are unavailable right now. Check your connection and try again.</source>
+            <translation>कॉमिक सोर्स अभी उपलब्ध नहीं हैं। कनेक्शन जाँचकर फिर कोशिश करें।</translation>
+        </message>
+        <message>
+            <source>This chapter has no readable pages on %1. It may be locked or removed.</source>
+            <translation>%1 पर इस चैप्टर में पढ़ने लायक कोई पेज नहीं है। यह लॉक या हटाया गया हो सकता है।</translation>
+        </message>
+        <message>
+            <source>This chapter is unavailable.</source>
+            <translation>यह चैप्टर उपलब्ध नहीं है।</translation>
+        </message>
+        <message>
+            <source>That source is not installed.</source>
+            <translation>वह सोर्स इंस्टॉल नहीं है।</translation>
+        </message>
+        <message>
+            <source>Could not open that file.</source>
+            <translation>वह फ़ाइल खुल नहीं सकी।</translation>
+        </message>
+        <message>
+            <source>That file is larger than 40 MB.</source>
+            <translation>वह फ़ाइल 40 MB से बड़ी है।</translation>
+        </message>
+        <message>
+            <source>Choose a PNG, JPEG, GIF or WebP image.</source>
+            <translation>PNG, JPEG, GIF या WebP तस्वीर चुनें।</translation>
+        </message>
+        <message>
+            <source>That is not a SCANCORE theme.</source>
+            <translation>यह SCANCORE थीम नहीं है।</translation>
+        </message>
+        <message>
+            <source>Unknown kind of extension.</source>
+            <translation>एक्सटेंशन का प्रकार अज्ञात है।</translation>
+        </message>
+        <message>
+            <source>Needs a torrent client</source>
+            <translation>टोरेंट क्लाइंट चाहिए</translation>
+        </message>
+        <message>
+            <source>Needs a newer SCANCORE</source>
+            <translation>नया SCANCORE चाहिए</translation>
+        </message>
+        <message>
+            <source>Too old for SCANCORE</source>
+            <translation>SCANCORE के लिए बहुत पुराना</translation>
+        </message>
+        <message>
+            <source>Unknown extension version</source>
+            <translation>एक्सटेंशन का वर्शन अज्ञात</translation>
+        </message>
+        <message>
+            <source>This image format could not be read.</source>
+            <translation>यह तस्वीर फ़ॉर्मैट पढ़ा नहीं जा सका।</translation>
+        </message>
+        <message>
+            <source>AniList has no public list by that name.</source>
+            <translation>AniList पर इस नाम की कोई सार्वजनिक सूची नहीं है।</translation>
+        </message>
+        <message>
+            <source>%1 answered %2.</source>
+            <translation>%1 का जवाब: %2।</translation>
+        </message>
+        <message>
+            <source>This is not a MyAnimeList export.</source>
+            <translation>यह MyAnimeList एक्सपोर्ट नहीं है।</translation>
+        </message>
+        <message>
+            <source>Could not open %1.</source>
+            <translation>%1 खुल नहीं सका।</translation>
+        </message>
+        <message>
+            <source>Type your AniList user name.</source>
+            <translation>अपना AniList यूज़रनेम लिखें।</translation>
+        </message>
+        <message>
+            <source>This export has no titles.</source>
+            <translation>इस एक्सपोर्ट में कोई टाइटल नहीं है।</translation>
+        </message>
+        <message>
+            <source>Your %1 library is empty.</source>
+            <translation>आपकी %1 लाइब्रेरी खाली है।</translation>
+        </message>
+        <message>
+            <source>Playing a video</source>
+            <translation>वीडियो चल रहा है</translation>
+        </message>
+        <message>
+            <source>Playing on another device</source>
+            <translation>दूसरे डिवाइस पर चल रहा है</translation>
+        </message>
+        <message>
+            <source>AniList did not answer.</source>
+            <translation>AniList ने जवाब नहीं दिया।</translation>
+        </message>
+        <message>
+            <source>Your session ended. Sign in again.</source>
+            <translation>आपका सेशन खत्म हो गया। फिर से साइन इन करें।</translation>
+        </message>
+        <message>
+            <source>Kitsu did not accept that email and password.</source>
+            <translation>Kitsu ने वह ईमेल और पासवर्ड स्वीकार नहीं किया।</translation>
+        </message>
+        <message>
+            <source>MangaUpdates did not accept that user name and password.</source>
+            <translation>MangaUpdates ने वह यूज़रनेम और पासवर्ड स्वीकार नहीं किया।</translation>
+        </message>
+        <message>
+            <source>Paste the token %1 showed.</source>
+            <translation>%1 का दिखाया टोकन पेस्ट करें।</translation>
+        </message>
+        <message>
+            <source>%1 did not accept that token.</source>
+            <translation>%1 ने वह टोकन स्वीकार नहीं किया।</translation>
+        </message>
+        <message>
+            <source>Enter your user name and password.</source>
+            <translation>अपना यूज़रनेम और पासवर्ड डालें।</translation>
+        </message>
+        <message>
+            <source>NovelList did not accept that sign-in.</source>
+            <translation>NovelList ने वह साइन-इन स्वीकार नहीं किया।</translation>
+        </message>
+        <message>
+            <source>%1 did not accept the sign-in (%2).</source>
+            <translation>%1 ने साइन-इन स्वीकार नहीं किया (%2)।</translation>
+        </message>
+        <message>
+            <source>SCANCORE needs permission to update your %1 library. Connect again and allow it.</source>
+            <translation>आपकी %1 लाइब्रेरी अपडेट करने के लिए SCANCORE को अनुमति चाहिए। फिर से कनेक्ट करके अनुमति दें।</translation>
+        </message>
+        <message>
+            <source>The Simkl code ran out. Connect again.</source>
+            <translation>Simkl कोड की समय-सीमा खत्म हो गई। फिर से कनेक्ट करें।</translation>
+        </message>
+        <message>
+            <source>Connect MangaBaka first.</source>
+            <translation>पहले MangaBaka कनेक्ट करें।</translation>
+        </message>
+        <message>
+            <source>That music extension is not installed or is turned off.</source>
+            <translation>वह म्यूज़िक एक्सटेंशन इंस्टॉल नहीं है या बंद है।</translation>
+        </message>
+        <message>
+            <source>The extension gave no address to play this song from.</source>
+            <translation>एक्सटेंशन ने इस गाने का कोई पता नहीं दिया।</translation>
+        </message>
+        <message>
+            <source>Novel sources are unavailable right now. Check your connection and try again.</source>
+            <translation>नॉवल सोर्स अभी उपलब्ध नहीं हैं। कनेक्शन जाँचकर फिर कोशिश करें।</translation>
+        </message>
+        <message>
+            <source>No chapter text was returned.</source>
+            <translation>चैप्टर का टेक्स्ट नहीं मिला।</translation>
+        </message>
+        <message>
+            <source>The downloaded chapter has no text.</source>
+            <translation>डाउनलोड किए चैप्टर में टेक्स्ट नहीं है।</translation>
+        </message>
+        <message>
+            <source>Downloading ONNX Runtime (about %1 MB)…</source>
+            <translation>ONNX Runtime डाउनलोड हो रहा है (करीब %1 MB)…</translation>
+        </message>
+        <message>
+            <source>Downloading the text reader (%1 MB)…</source>
+            <translation>टेक्स्ट रीडर डाउनलोड हो रहा है (%1 MB)…</translation>
+        </message>
+        <message>
+            <source>Downloading %1 (%2 MB)…</source>
+            <translation>%1 डाउनलोड हो रहा है (%2 MB)…</translation>
+        </message>
+        <message>
+            <source>Download this language in Settings → Reading → Translate on this computer.</source>
+            <translation>यह भाषा सेटिंग → पढ़ना → इस कंप्यूटर पर अनुवाद करें में डाउनलोड करें।</translation>
+        </message>
+        <message>
+            <source>This language cannot be translated on the computer yet.</source>
+            <translation>इस भाषा का कंप्यूटर पर अनुवाद अभी नहीं हो सकता।</translation>
+        </message>
+        <message>
+            <source>Downloading the upscaler (%1 MB)…</source>
+            <translation>इमेज एन्हांसर डाउनलोड हो रहा है (%1 MB)…</translation>
+        </message>
+        <message>
+            <source>Downloading the voice program…</source>
+            <translation>वॉइस प्रोग्राम डाउनलोड हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Downloading the voice (%1)…</source>
+            <translation>आवाज़ डाउनलोड हो रही है (%1)…</translation>
+        </message>
+        <message>
+            <source>This neural voice is not installed. Download it again in Settings → Reading.</source>
+            <translation>यह न्यूरल आवाज़ इंस्टॉल नहीं है। सेटिंग → पढ़ना में फिर से डाउनलोड करें।</translation>
+        </message>
+        <message>
+            <source>This file has no column of song titles.</source>
+            <translation>इस फ़ाइल में गानों के नाम का कॉलम नहीं है।</translation>
+        </message>
+        <message>
+            <source>That file could not be read.</source>
+            <translation>वह फ़ाइल पढ़ी नहीं जा सकी।</translation>
+        </message>
+        <message>
+            <source>No songs in that file.</source>
+            <translation>उस फ़ाइल में कोई गाना नहीं है।</translation>
+        </message>
+        <message>
+            <source>The sources did not respond. Try again.</source>
+            <translation>सोर्स ने जवाब नहीं दिया। फिर कोशिश करें।</translation>
+        </message>
+        <message>
+            <source>Could not use the folder %1.</source>
+            <translation>फ़ोल्डर %1 इस्तेमाल नहीं हो सका।</translation>
+        </message>
+        <message>
+            <source>The WebDAV server refused the user name or password.</source>
+            <translation>WebDAV सर्वर ने यूज़रनेम या पासवर्ड ठुकरा दिया।</translation>
+        </message>
+        <message>
+            <source>The WebDAV server has no folder at that address.</source>
+            <translation>WebDAV सर्वर पर उस पते पर कोई फ़ोल्डर नहीं है।</translation>
+        </message>
+        <message>
+            <source>The WebDAV server is out of space.</source>
+            <translation>WebDAV सर्वर पर जगह खत्म हो गई है।</translation>
+        </message>
+        <message>
+            <source>Turn off local-only mode before starting sync.</source>
+            <translation>सिंक शुरू करने से पहले सिर्फ़-लोकल मोड बंद करें।</translation>
+        </message>
+        <message>
+            <source>Enter the WebDAV address, starting with https://.</source>
+            <translation>https:// से शुरू होने वाला WebDAV पता डालें।</translation>
+        </message>
+        <message>
+            <source>Choose a folder.</source>
+            <translation>एक फ़ोल्डर चुनें।</translation>
+        </message>
+        <message>
+            <source>%1 signed SCANCORE out. Connect again in Settings → Connections.</source>
+            <translation>%1 ने SCANCORE को साइन आउट कर दिया। सेटिंग → कनेक्शन में फिर से कनेक्ट करें।</translation>
+        </message>
+        <message>
+            <source>Could not reach GitHub to check for updates.</source>
+            <translation>अपडेट जाँचने के लिए GitHub तक नहीं पहुँचा जा सका।</translation>
+        </message>
+        <message>
+            <source>Could not save the update.</source>
+            <translation>अपडेट सेव नहीं हो सका।</translation>
+        </message>
+        <message>
+            <source>The update download did not finish. It will be retried later.</source>
+            <translation>अपडेट का डाउनलोड पूरा नहीं हुआ। बाद में फिर कोशिश होगी।</translation>
+        </message>
+        <message>
+            <source>The update's signature does not match, so it was not installed.</source>
+            <translation>अपडेट का सिग्नेचर मेल नहीं खाया, इसलिए इसे इंस्टॉल नहीं किया गया।</translation>
+        </message>
+        <message>
+            <source>Could not start the installer.</source>
+            <translation>इंस्टॉलर शुरू नहीं हो सका।</translation>
+        </message>
+        <message>
+            <source>YouTube Music didn't answer.</source>
+            <translation>YouTube Music ने जवाब नहीं दिया।</translation>
+        </message>
+        <message>
+            <source>This song can't be played.</source>
+            <translation>यह गाना नहीं चल सकता।</translation>
+        </message>
+        <message>
+            <source>The site asked for a browser check.</source>
+            <translation>साइट ने ब्राउज़र जाँच माँगी।</translation>
+        </message>
+        <message>
+            <source>The site returned a web page instead of data.</source>
+            <translation>साइट ने डेटा की जगह वेब पेज भेजा।</translation>
+        </message>
+        <message>
+            <source>The site returned data SCANCORE could not read.</source>
+            <translation>साइट ने ऐसा डेटा भेजा जिसे SCANCORE पढ़ नहीं सका।</translation>
+        </message>
+        <message>
+            <source>%1 took too long to respond.</source>
+            <translation>%1 ने जवाब देने में बहुत देर लगाई।</translation>
+        </message>
+        <message>
+            <source>Could not resolve %1. Check DNS or try another network.</source>
+            <translation>%1 नहीं मिला। DNS जाँचें या दूसरा नेटवर्क आज़माएँ।</translation>
+        </message>
+        <message>
+            <source>Secure connection to %1 failed.</source>
+            <translation>%1 से सुरक्षित कनेक्शन नहीं हो सका।</translation>
+        </message>
+        <message>
+            <source>Could not reach %1 (%2).</source>
+            <translation>%1 तक नहीं पहुँचा जा सका (%2)।</translation>
+        </message>
+        <message>
+            <source>Image unavailable.</source>
+            <translation>तस्वीर उपलब्ध नहीं है।</translation>
+        </message>
+        <message>
+            <source>The site returned a page instead of an image.</source>
+            <translation>साइट ने तस्वीर की जगह पेज भेजा।</translation>
+        </message>
+        <message>
+            <source>Image unavailable (HTTP %1).</source>
+            <translation>तस्वीर उपलब्ध नहीं है (HTTP %1)।</translation>
+        </message>
+        <message>
+            <source>Pick a different source to move this series to.</source>
+            <translation>इस सीरीज़ को ले जाने के लिए दूसरा सोर्स चुनें।</translation>
+        </message>
+        <message>
+            <source>The new source lists no chapters for this series.</source>
+            <translation>नए स्रोत में इस सीरीज़ के कोई चैप्टर नहीं हैं।</translation>
+        </message>
+        <message>
+            <source>It took too long to answer.</source>
+            <translation>जवाब आने में बहुत देर लगी।</translation>
+        </message>
+        <message>
+            <source>The video server answered %1.</source>
+            <translation>वीडियो सर्वर का जवाब: %1।</translation>
+        </message>
+        <message>
+            <source>Could not write to the downloads folder (is the disk full?).</source>
+            <translation>डाउनलोड फ़ोल्डर में लिखा नहीं जा सका (डिस्क भर गई?)।</translation>
+        </message>
+        <message>
+            <source>The download stopped: %1</source>
+            <translation>डाउनलोड रुक गया: %1</translation>
+        </message>
+        <message>
+            <source>The download stopped before the end; it goes on from there next time.</source>
+            <translation>डाउनलोड पूरा होने से पहले रुक गया; अगली बार वहीं से चलेगा।</translation>
+        </message>
+        <message>
+            <source>The extension for this page is not installed.</source>
+            <translation>इस पेज का एक्सटेंशन इंस्टॉल नहीं है।</translation>
+        </message>
+        <message>
+            <source>This title is restricted.</source>
+            <translation>यह टाइटल प्रतिबंधित है।</translation>
+        </message>
+        <message>
+            <source>Extensions need the Extensions runtime. Install it in Settings → Extensions.</source>
+            <translation>एक्सटेंशन के लिए एक्सटेंशन रनटाइम चाहिए। इसे सेटिंग → एक्सटेंशन में इंस्टॉल करें।</translation>
+        </message>
+        <message>
+            <source>The extension took too long to answer.</source>
+            <translation>एक्सटेंशन ने जवाब देने में बहुत देर लगाई।</translation>
+        </message>
+        <message>
+            <source>There is no repository at %1.</source>
+            <translation>%1 पर कोई रिपॉज़िटरी नहीं है।</translation>
+        </message>
+        <message>
+            <source>Some extension lists could not be refreshed. Saved results are shown where available.</source>
+            <translation>कुछ एक्सटेंशन सूचियाँ रीफ़्रेश नहीं हो सकीं। जहाँ सेव किए नतीजे हैं, वे दिखाए गए हैं।</translation>
+        </message>
+        <message>
+            <source>That link is not an extension or plugin repository.</source>
+            <translation>वह लिंक एक्सटेंशन या प्लगिन रिपॉज़िटरी का नहीं है।</translation>
+        </message>
+        <message>
+            <source>The repository has no signing key, so its extensions cannot be checked.</source>
+            <translation>रिपॉज़िटरी की कोई साइनिंग की नहीं है, इसलिए उसके एक्सटेंशन जाँचे नहीं जा सकते।</translation>
+        </message>
+        <message>
+            <source>That is not a link.</source>
+            <translation>यह लिंक नहीं है।</translation>
+        </message>
+        <message>
+            <source>No extension or plugin repository was found at that link. Paste the repository's page, or the link to its index.min.json, repo.json or plugins.min.json.</source>
+            <translation>उस लिंक पर कोई रिपॉज़िटरी नहीं मिली। रिपॉज़िटरी का पेज या उसके index.min.json, repo.json या plugins.min.json का लिंक पेस्ट करें।</translation>
+        </message>
+        <message>
+            <source>The repository's signing key changed. Remove it and add it again if you trust the new key.</source>
+            <translation>रिपॉज़िटरी की साइनिंग की बदल गई है। नई की पर भरोसा हो तो इसे हटाकर फिर से जोड़ें।</translation>
+        </message>
+        <message>
+            <source>The repository's list could not be read.</source>
+            <translation>रिपॉज़िटरी की सूची पढ़ी नहीं जा सकी।</translation>
+        </message>
+        <message>
+            <source>No repository lists that extension.</source>
+            <translation>किसी रिपॉज़िटरी में वह एक्सटेंशन नहीं है।</translation>
+        </message>
+        <message>
+            <source>This version of %1 is signed with a different key than the one installed. Remove it first if you trust the new key.</source>
+            <translation>%1 का यह वर्शन इंस्टॉल किए वर्शन से अलग की से साइन है। नई की पर भरोसा हो तो पहले उसे हटाएँ।</translation>
+        </message>
+        <message>
+            <source>The extension host stopped.</source>
+            <translation>एक्सटेंशन होस्ट रुक गया।</translation>
+        </message>
+        <message>
+            <source>Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.</source>
+            <translation>एक्सटेंशन के लिए Java रनटाइम चाहिए, जो इस डिवाइस पर नहीं चलता। आपकी अपनी फ़ाइलें और सर्वर फिर भी चलते हैं।</translation>
+        </message>
+        <message>
+            <source>There is no Extensions runtime for this computer.</source>
+            <translation>इस कंप्यूटर के लिए कोई एक्सटेंशन रनटाइम नहीं है।</translation>
+        </message>
+        <message>
+            <source>Checking the download…</source>
+            <translation>डाउनलोड जाँचा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Downloading the Extensions runtime…</source>
+            <translation>एक्सटेंशन रनटाइम डाउनलोड हो रहा है…</translation>
+        </message>
+        <message>
+            <source>The Extensions runtime could not be downloaded (HTTP %1).</source>
+            <translation>एक्सटेंशन रनटाइम डाउनलोड नहीं हो सका (HTTP %1)।</translation>
+        </message>
+        <message>
+            <source>The Extensions runtime could not be installed.</source>
+            <translation>एक्सटेंशन रनटाइम इंस्टॉल नहीं हो सका।</translation>
+        </message>
+        <message>
+            <source>The plugin found no text in this chapter.</source>
+            <translation>प्लगिन को इस चैप्टर में टेक्स्ट नहीं मिला।</translation>
+        </message>
+        <message>
+            <source>The plugin failed.</source>
+            <translation>प्लगिन नहीं चला।</translation>
+        </message>
+        <message>
+            <source>The plugin took too long to answer.</source>
+            <translation>प्लगिन ने जवाब देने में बहुत देर लगाई।</translation>
+        </message>
+        <message>
+            <source>Shows and movies are not available in this build.</source>
+            <translation>इस वर्शन में शो और फ़िल्में उपलब्ध नहीं हैं।</translation>
+        </message>
+        <message>
+            <source>This book is locked to a device (DRM), so SCANCORE cannot open it.</source>
+            <translation>यह किताब एक डिवाइस पर लॉक है (DRM), इसलिए SCANCORE इसे नहीं खोल सकता।</translation>
+        </message>
+        <message>
+            <source>This version of SCANCORE cannot open PDF files.</source>
+            <translation>SCANCORE का यह वर्शन PDF फ़ाइलें नहीं खोल सकता।</translation>
+        </message>
+        <message>
+            <source>SCANCORE cannot open %1 files.</source>
+            <translation>SCANCORE %1 फ़ाइलें नहीं खोल सकता।</translation>
         </message>
     </context>
     <context>
@@ -9019,10 +12650,41 @@
         </message>
     </context>
     <context>
+        <name>ReaderProgress</name>
+        <message>
+            <source>Chapter page</source>
+            <translation>चैप्टर पेज</translation>
+        </message>
+        <message>
+            <source>Page %1 of %2</source>
+            <translation>पेज %1/%2</translation>
+        </message>
+    </context>
+    <context>
         <name>ReadingIndex</name>
+        <message>
+            <source>Title unavailable</source>
+            <translation>टाइटल उपलब्ध नहीं</translation>
+        </message>
+        <message>
+            <source>Chapter unavailable</source>
+            <translation>चैप्टर उपलब्ध नहीं</translation>
+        </message>
+        <message>
+            <source>Choose the chapter in this edition</source>
+            <translation>इस संस्करण का चैप्टर चुनें</translation>
+        </message>
+        <message>
+            <source>Open this edition?</source>
+            <translation>यह संस्करण खोलें?</translation>
+        </message>
         <message>
             <source>Chapter %1</source>
             <translation>चैप्टर %1</translation>
+        </message>
+        <message>
+            <source>Progress stays separate.</source>
+            <translation>प्रगति अलग रहती है।</translation>
         </message>
         <message>
             <source>Open</source>
@@ -9033,8 +12695,24 @@
             <translation>जांचा गया %1</translation>
         </message>
         <message>
+            <source>Notes</source>
+            <translation>नोट्स</translation>
+        </message>
+        <message>
+            <source>Skipped updates</source>
+            <translation>छोड़े गए अपडेट</translation>
+        </message>
+        <message>
+            <source>Other editions</source>
+            <translation>दूसरे संस्करण</translation>
+        </message>
+        <message>
             <source>Search titles</source>
             <translation>टाइटल खोजें</translation>
+        </message>
+        <message>
+            <source>Search notes and bookmarks</source>
+            <translation>नोट्स और बुकमार्क खोजें</translation>
         </message>
         <message>
             <source>Nothing matches</source>
@@ -9045,12 +12723,40 @@
             <translation>यहां अभी कुछ नहीं</translation>
         </message>
         <message>
+            <source>Link another edition</source>
+            <translation>दूसरा संस्करण लिंक करें</translation>
+        </message>
+        <message>
+            <source>No notes yet</source>
+            <translation>अभी कोई नोट नहीं</translation>
+        </message>
+        <message>
             <source>Finished</source>
             <translation>पूरा हुआ</translation>
         </message>
         <message>
+            <source>List excluded</source>
+            <translation>हटाए गए दिखाएं</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>शुरू नहीं</translation>
+        </message>
+        <message>
+            <source>Unread chapters</source>
+            <translation>अपठित चैप्टर</translation>
+        </message>
+        <message>
+            <source>Not due yet</source>
+            <translation>अभी समय नहीं हुआ</translation>
+        </message>
+        <message>
             <source>Link</source>
             <translation>जोड़ें</translation>
+        </message>
+        <message>
+            <source>Check</source>
+            <translation>जांचें</translation>
         </message>
         <message>
             <source>Unlink</source>
@@ -9062,10 +12768,6 @@
         <message>
             <source>Reading</source>
             <translation>पढ़ना</translation>
-        </message>
-        <message>
-            <source>Comic and novel readers</source>
-            <translation>कॉमिक और उपन्यास रीडर</translation>
         </message>
         <message>
             <source>Not read yet</source>
@@ -9102,10 +12804,6 @@
         <message>
             <source>Page direction</source>
             <translation>पेज की दिशा</translation>
-        </message>
-        <message>
-            <source>For the Pages layout.</source>
-            <translation>पेज लेआउट के लिए।</translation>
         </message>
         <message>
             <source>Left to right</source>
@@ -9180,20 +12878,12 @@
             <translation>स्ट्रिप की चौड़ाई</translation>
         </message>
         <message>
-            <source>How wide the vertical strip is on large screens.</source>
-            <translation>बड़ी स्क्रीन पर वर्टिकल स्ट्रिप कितनी चौड़ी हो।</translation>
-        </message>
-        <message>
             <source> px</source>
             <translation> px</translation>
         </message>
         <message>
             <source>Gap between panels</source>
             <translation>पैनल के बीच जगह</translation>
-        </message>
-        <message>
-            <source>Pages not read yet, pages read, and the page you are on.</source>
-            <translation>न पढ़े पेज, पढ़े पेज, और वह पेज जिस पर आप हैं।</translation>
         </message>
         <message>
             <source>Reset colours</source>
@@ -9248,10 +12938,6 @@
             <translation>टेक्स्ट जस्टिफ़ाई करें</translation>
         </message>
         <message>
-            <source>Even right edges, like a printed book.</source>
-            <translation>छपी किताब जैसे बराबर दाएं किनारे।</translation>
-        </message>
-        <message>
             <source>Font weight</source>
             <translation>फ़ॉन्ट वज़न</translation>
         </message>
@@ -9284,20 +12970,12 @@
             <translation>किनारे का मार्जिन</translation>
         </message>
         <message>
-            <source>Space beside the text on narrow screens.</source>
-            <translation>पतली स्क्रीन पर टेक्स्ट के बगल की जगह।</translation>
-        </message>
-        <message>
             <source>Indent paragraphs</source>
             <translation>पैराग्राफ़ इंडेंट करें</translation>
         </message>
         <message>
             <source>Dim the page</source>
             <translation>पेज मंद करें</translation>
-        </message>
-        <message>
-            <source>Darker than the screen goes, for reading in the dark.</source>
-            <translation>स्क्रीन जितना जाती है उससे ज़्यादा गहरा, अंधेरे में पढ़ने के लिए।</translation>
         </message>
         <message>
             <source>Read aloud</source>
@@ -9360,6 +13038,22 @@
             <translation>अध्यायों का लेआउट</translation>
         </message>
         <message>
+            <source>Comic page preloading</source>
+            <translation>कॉमिक पेज पहले से लोड करना</translation>
+        </message>
+        <message>
+            <source>Low</source>
+            <translation>निम्न</translation>
+        </message>
+        <message>
+            <source>Balanced</source>
+            <translation>संतुलित</translation>
+        </message>
+        <message>
+            <source>High</source>
+            <translation>उच्च</translation>
+        </message>
+        <message>
             <source>Rows</source>
             <translation>पंक्तियाँ</translation>
         </message>
@@ -9368,8 +13062,28 @@
             <translation>ग्रिड</translation>
         </message>
         <message>
+            <source>Chapter thumbnails</source>
+            <translation>चैप्टर के थंबनेल</translation>
+        </message>
+        <message>
+            <source>As each comic is made</source>
+            <translation>जैसी हर कॉमिक बनी है</translation>
+        </message>
+        <message>
+            <source>Pages layout</source>
+            <translation>पेज लेआउट</translation>
+        </message>
+        <message>
+            <source>Landscape, Pages layout</source>
+            <translation>आड़ी स्क्रीन, पेज लेआउट</translation>
+        </message>
+        <message>
             <source>Long press to zoom</source>
             <translation>ज़ूम के लिए देर तक दबाएँ</translation>
+        </message>
+        <message>
+            <source>Off: holding opens the page menu</source>
+            <translation>बंद: दबाए रखने पर पेज मेन्यू खुलता है</translation>
         </message>
         <message>
             <source>Long press zoom position</source>
@@ -9386,6 +13100,22 @@
         <message>
             <source>Double tap to zoom</source>
             <translation>ज़ूम के लिए दो बार टैप करें</translation>
+        </message>
+        <message>
+            <source>Zoom out in the vertical strip</source>
+            <translation>खड़ी स्ट्रिप में ज़ूम आउट करें</translation>
+        </message>
+        <message>
+            <source>Fit strip to window</source>
+            <translation>स्ट्रिप विंडो में फ़िट करें</translation>
+        </message>
+        <message>
+            <source>Pick one to show it again.</source>
+            <translation>फिर दिखाने के लिए एक चुनें।</translation>
+        </message>
+        <message>
+            <source>Hide ads from a page's menu.</source>
+            <translation>पेज के मेन्यू से विज्ञापन छिपाएं।</translation>
         </message>
         <message>
             <source>Grey</source>
@@ -9456,10 +13186,6 @@
             <translation>तीव्रता</translation>
         </message>
         <message>
-            <source>Lower lets the page show through.</source>
-            <translation>कम करने पर पेज आर-पार दिखता है।</translation>
-        </message>
-        <message>
             <source>Colours</source>
             <translation>रंग</translation>
         </message>
@@ -9484,20 +13210,12 @@
             <translation>पेज का टेक्स्ट इससे पढ़ें</translation>
         </message>
         <message>
-            <source>Finds the text in a comic's pages.</source>
-            <translation>कॉमिक के पेजों में लिखा टेक्स्ट ढूँढता है।</translation>
-        </message>
-        <message>
             <source>Translate with</source>
             <translation>इससे अनुवाद करें</translation>
         </message>
         <message>
             <source>DeepL key</source>
             <translation>DeepL कुंजी</translation>
-        </message>
-        <message>
-            <source>From your DeepL account (free keys end in :fx).</source>
-            <translation>आपके DeepL खाते से (मुफ़्त कुंजियाँ :fx पर खत्म होती हैं)।</translation>
         </message>
         <message>
             <source>Not set</source>
@@ -9524,10 +13242,6 @@
             <translation>अनुवाद भूल जाएँ</translation>
         </message>
         <message>
-            <source>Pages and chapters are translated again the next time.</source>
-            <translation>पेज और चैप्टर अगली बार फिर से अनुवादित होंगे।</translation>
-        </message>
-        <message>
             <source>Forget</source>
             <translation>भूल जाएं</translation>
         </message>
@@ -9552,10 +13266,6 @@
             <translation>किसी भाषा की आवाज़</translation>
         </message>
         <message>
-            <source>Books in this language are read with this voice.</source>
-            <translation>इस भाषा की किताबें इस आवाज़ में पढ़ी जाती हैं।</translation>
-        </message>
-        <message>
             <source>The voice above</source>
             <translation>ऊपर वाली आवाज़</translation>
         </message>
@@ -9564,8 +13274,20 @@
             <translation>मॉडल को पेज दिखाएँ</translation>
         </message>
         <message>
+            <source>Keys stay on this device</source>
+            <translation>कुंजियां इसी डिवाइस पर रहती हैं</translation>
+        </message>
+        <message>
             <source>Translate on this computer</source>
             <translation>इस कंप्यूटर पर अनुवाद करें</translation>
+        </message>
+        <message>
+            <source>Offline. Add or remove languages.</source>
+            <translation>ऑफ़लाइन। भाषाएं जोड़ें या हटाएं।</translation>
+        </message>
+        <message>
+            <source>Download a language to translate offline.</source>
+            <translation>ऑफ़लाइन अनुवाद के लिए भाषा डाउनलोड करें।</translation>
         </message>
         <message>
             <source>Languages…</source>
@@ -9574,6 +13296,26 @@
         <message>
             <source>Translate novels in other languages</source>
             <translation>दूसरी भाषाओं के उपन्यासों का अनुवाद करें</translation>
+        </message>
+        <message>
+            <source>Free keys end in :fx</source>
+            <translation>मुफ़्त कुंजियां :fx पर खत्म होती हैं</translation>
+        </message>
+        <message>
+            <source>Translation and Vision APIs on</source>
+            <translation>Translation और Vision API चालू</translation>
+        </message>
+        <message>
+            <source>OpenAI-compatible, address up to /v1</source>
+            <translation>OpenAI-संगत, /v1 तक का पता</translation>
+        </message>
+        <message>
+            <source>Needs a vision model; costs more</source>
+            <translation>विज़न मॉडल चाहिए; ज़्यादा खर्च होता है</translation>
+        </message>
+        <message>
+            <source>Download one below</source>
+            <translation>नीचे से एक डाउनलोड करें</translation>
         </message>
         <message>
             <source>Neural voices</source>
@@ -9624,8 +13366,23 @@
             <translation>पूरा दिखाएँ</translation>
         </message>
         <message>
-            <source>Keep scrolling to go on reading, no button to press.</source>
-            <translation>पढ़ते रहने के लिए बस स्क्रॉल करते रहें, कोई बटन नहीं दबाना।</translation>
+            <source>Reading mode</source>
+            <translation>पढ़ने का मोड</translation>
+        </message>
+    </context>
+    <context>
+        <name>ReadingTools</name>
+        <message>
+            <source>%1 bookmarks without a unique match</source>
+            <translation>%1 बुकमार्क का एकमात्र मेल नहीं मिला</translation>
+        </message>
+        <message>
+            <source>Last chapter has no unique match</source>
+            <translation>आखिरी चैप्टर का एकमात्र मेल नहीं मिला</translation>
+        </message>
+        <message>
+            <source>Retry %1 failed</source>
+            <translation>असफल %1 फिर आज़माएं</translation>
         </message>
     </context>
     <context>
@@ -9640,7 +13397,62 @@
         </message>
     </context>
     <context>
+        <name>RecommendSheet</name>
+        <message>
+            <source>Recommend</source>
+            <translation>सुझाएं</translation>
+        </message>
+        <message>
+            <source>Sent to %1</source>
+            <translation>%1 को भेजा गया</translation>
+        </message>
+        <message>
+            <source>Sent to %1 friends</source>
+            <translation>%1 दोस्तों को भेजा गया</translation>
+        </message>
+        <message>
+            <source>Search friends</source>
+            <translation>दोस्त खोजें</translation>
+        </message>
+        <message>
+            <source>No friends yet</source>
+            <translation>अभी कोई दोस्त नहीं</translation>
+        </message>
+        <message>
+            <source>Add a friend</source>
+            <translation>दोस्त जोड़ें</translation>
+        </message>
+        <message>
+            <source>Say something</source>
+            <translation>कुछ कहें</translation>
+        </message>
+        <message>
+            <source>Send to %1</source>
+            <translation>%1 को भेजें</translation>
+        </message>
+        <message>
+            <source>Send</source>
+            <translation>भेजें</translation>
+        </message>
+    </context>
+    <context>
         <name>RemoveDownloadsDialog</name>
+        <message>
+            <source>Remove %1 downloads?</source>
+            <translation>%1 डाउनलोड हटाएं?</translation>
+        </message>
+        <message>
+            <source>Remove download?</source>
+            <translation>डाउनलोड हटाएं?</translation>
+        </message>
+        <message>
+            <source>This removes the offline copies from this device. Your progress stays saved.</source>
+            <translation>इससे इस डिवाइस से ऑफ़लाइन कॉपियां हट जाती हैं। आपकी प्रगति सेव रहती है।</translation>
+        </message>
+        <message>
+            <source>This removes the offline copy from this device. Your progress stays saved.</source>
+            <translation>इससे इस डिवाइस से ऑफ़लाइन कॉपी हट जाती है। आपकी प्रगति सेव रहती है।</translation>
+        </message>
         <message>
             <source>Remove downloads</source>
             <translation>डाउनलोड हटाएं</translation>
@@ -9648,6 +13460,49 @@
         <message>
             <source>Remove download</source>
             <translation>डाउनलोड हटाएँ</translation>
+        </message>
+    </context>
+    <context>
+        <name>RepositoriesSheet</name>
+        <message>
+            <source>Repositories</source>
+            <translation>रिपॉज़िटरी</translation>
+        </message>
+        <message>
+            <source>No repositories yet</source>
+            <translation>अभी कोई रिपॉज़िटरी नहीं</translation>
+        </message>
+        <message>
+            <source>1 extension</source>
+            <translation>1 एक्सटेंशन</translation>
+        </message>
+        <message>
+            <source>%1 extensions</source>
+            <translation>%1 एक्सटेंशन</translation>
+        </message>
+        <message>
+            <source>Copy link</source>
+            <translation>लिंक कॉपी करें</translation>
+        </message>
+        <message>
+            <source>Link copied</source>
+            <translation>लिंक कॉपी हुआ</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>हटाएं</translation>
+        </message>
+        <message>
+            <source>Remove “%1”?</source>
+            <translation>“%1” हटाएं?</translation>
+        </message>
+        <message>
+            <source>Its extensions stay but stop updating.</source>
+            <translation>इसके एक्सटेंशन रहेंगे, पर अपडेट नहीं होंगे।</translation>
+        </message>
+        <message>
+            <source>Add repository</source>
+            <translation>रिपॉज़िटरी जोड़ें</translation>
         </message>
     </context>
     <context>
@@ -9661,20 +13516,8 @@
             <translation>पढ़ना जारी रखें</translation>
         </message>
         <message>
-            <source>Finished</source>
-            <translation>पूरा हुआ</translation>
-        </message>
-        <message>
-            <source>Details</source>
-            <translation>विवरण</translation>
-        </message>
-        <message>
             <source>Continue</source>
             <translation>जारी रखें</translation>
-        </message>
-        <message>
-            <source>Up next: episode %1</source>
-            <translation>आगे: एपिसोड %1</translation>
         </message>
     </context>
     <context>
@@ -9942,6 +13785,10 @@
             <translation>उपन्यास</translation>
         </message>
         <message>
+            <source>all shows</source>
+            <translation>सभी शो</translation>
+        </message>
+        <message>
             <source>schedule</source>
             <translation>शेड्यूल</translation>
         </message>
@@ -9960,6 +13807,10 @@
         <message>
             <source>now playing</source>
             <translation>अभी चल रहा है</translation>
+        </message>
+        <message>
+            <source>Saved songs</source>
+            <translation>सेव किए गाने</translation>
         </message>
     </context>
     <context>
@@ -10001,8 +13852,16 @@
             <translation>रेडियो</translation>
         </message>
         <message>
+            <source>playlists</source>
+            <translation>प्लेलिस्ट</translation>
+        </message>
+        <message>
             <source>saved</source>
             <translation>सहेजे गए</translation>
+        </message>
+        <message>
+            <source>Add music folders on the music page.</source>
+            <translation>संगीत पेज पर संगीत के फ़ोल्डर जोड़ें।</translation>
         </message>
         <message>
             <source>shuffle my music</source>
@@ -10028,6 +13887,10 @@
             <translation>यहाँ अपना संगीत देखने के लिए पूरे संगीत पेज पर अपने संगीत फ़ोल्डर जोड़ें।</translation>
         </message>
         <message>
+            <source>New</source>
+            <translation>नए</translation>
+        </message>
+        <message>
             <source>Shuffle</source>
             <translation>शफ़ल</translation>
         </message>
@@ -10042,6 +13905,10 @@
         <message>
             <source>artists</source>
             <translation>कलाकार</translation>
+        </message>
+        <message>
+            <source>playlists</source>
+            <translation>प्लेलिस्ट</translation>
         </message>
         <message>
             <source>saved</source>
@@ -10119,6 +13986,10 @@
             <translation>वीडियो</translation>
         </message>
         <message>
+            <source>play on</source>
+            <translation>इस पर चलाएं</translation>
+        </message>
+        <message>
             <source>up next: %1</source>
             <translation>अगला: %1</translation>
         </message>
@@ -10130,40 +14001,44 @@
             <translation>रिव्यू सहेजा गया</translation>
         </message>
         <message>
-            <source> rating</source>
-            <translation> रेटिंग</translation>
+            <source>Reviews</source>
+            <translation>रिव्यू</translation>
         </message>
         <message>
-            <source> ratings</source>
-            <translation> रेटिंग</translation>
+            <source>Sign in to write one</source>
+            <translation>लिखने के लिए साइन इन करें</translation>
         </message>
         <message>
-            <source>Your rating</source>
-            <translation>आपकी रेटिंग</translation>
+            <source>Close</source>
+            <translation>बंद करें</translation>
         </message>
         <message>
-            <source> star</source>
-            <translation> स्टार</translation>
+            <source>Edit yours</source>
+            <translation>अपनी बदलें</translation>
         </message>
         <message>
-            <source> stars</source>
-            <translation> स्टार</translation>
+            <source>Write one</source>
+            <translation>समीक्षा लिखें</translation>
         </message>
         <message>
-            <source>What did you think? At least 10 characters.</source>
-            <translation>आपको कैसा लगा? कम से कम 10 अक्षर।</translation>
+            <source>1 star</source>
+            <translation>1 स्टार</translation>
         </message>
         <message>
-            <source>Save review</source>
-            <translation>रिव्यू सहेजें</translation>
+            <source>%1 stars</source>
+            <translation>%1 स्टार</translation>
         </message>
         <message>
-            <source>Sign in to your account in Settings → Sync to write a review.</source>
-            <translation>रिव्यू लिखने के लिए सेटिंग → सिंक में अपने खाते में साइन इन करें।</translation>
+            <source>What did you think?</source>
+            <translation>आपको कैसा लगा?</translation>
         </message>
         <message>
-            <source>Loading reviews…</source>
-            <translation>रिव्यू लोड हो रहे हैं…</translation>
+            <source>Save</source>
+            <translation>सहेजें</translation>
+        </message>
+        <message>
+            <source>Post</source>
+            <translation>पोस्ट करें</translation>
         </message>
         <message>
             <source>This server has no reviews. They are on scancore.onl.</source>
@@ -10174,8 +14049,12 @@
             <translation>रिव्यू लोड नहीं हो सके। </translation>
         </message>
         <message>
-            <source>No reviews yet.</source>
-            <translation>अभी कोई रिव्यू नहीं।</translation>
+            <source>No reviews yet</source>
+            <translation>अभी कोई समीक्षा नहीं</translation>
+        </message>
+        <message>
+            <source>All %1 reviews</source>
+            <translation>सभी %1 समीक्षाएं</translation>
         </message>
         <message>
             <source>Show more reviews (%1)</source>
@@ -10184,14 +14063,6 @@
         <message>
             <source>Review updated</source>
             <translation>रिव्यू अपडेट किया गया</translation>
-        </message>
-        <message>
-            <source>Your review</source>
-            <translation>आपका रिव्यू</translation>
-        </message>
-        <message>
-            <source>Update review</source>
-            <translation>रिव्यू अपडेट करें</translation>
         </message>
     </context>
     <context>
@@ -10261,12 +14132,456 @@
             <translation>टॉप मनह्वा</translation>
         </message>
         <message>
+            <source>Episode %1</source>
+            <translation>एपिसोड %1</translation>
+        </message>
+        <message>
+            <source>Issue %1</source>
+            <translation>अंक %1</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>चैप्टर %1</translation>
+        </message>
+        <message>
+            <source>Airing</source>
+            <translation>प्रसारित हो रहा</translation>
+        </message>
+        <message>
+            <source>Upcoming</source>
+            <translation>आने वाला</translation>
+        </message>
+        <message>
+            <source>Cancelled</source>
+            <translation>रद्द</translation>
+        </message>
+        <message>
+            <source>On hiatus</source>
+            <translation>विराम पर</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>फ़िल्म</translation>
+        </message>
+        <message>
+            <source>Special</source>
+            <translation>स्पेशल</translation>
+        </message>
+        <message>
+            <source>TV Short</source>
+            <translation>छोटा टीवी</translation>
+        </message>
+        <message>
+            <source>TV special</source>
+            <translation>TV स्पेशल</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>संगीत</translation>
+        </message>
+        <message>
+            <source>Novel</source>
+            <translation>उपन्यास</translation>
+        </message>
+        <message>
+            <source>Comic</source>
+            <translation>कॉमिक</translation>
+        </message>
+        <message>
+            <source>One shot</source>
+            <translation>वन-शॉट</translation>
+        </message>
+        <message>
+            <source>Sequel</source>
+            <translation>सीक्वल</translation>
+        </message>
+        <message>
+            <source>Prequel</source>
+            <translation>प्रीक्वल</translation>
+        </message>
+        <message>
+            <source>Side story</source>
+            <translation>साइड स्टोरी</translation>
+        </message>
+        <message>
+            <source>Alternative version</source>
+            <translation>दूसरा वर्शन</translation>
+        </message>
+        <message>
+            <source>Spin-off</source>
+            <translation>स्पिन-ऑफ़</translation>
+        </message>
+        <message>
+            <source>Summary</source>
+            <translation>सारांश</translation>
+        </message>
+        <message>
+            <source>Main story</source>
+            <translation>मुख्य कहानी</translation>
+        </message>
+        <message>
+            <source>Action</source>
+            <translation>एक्शन</translation>
+        </message>
+        <message>
+            <source>Adventure</source>
+            <translation>रोमांच</translation>
+        </message>
+        <message>
+            <source>Comedy</source>
+            <translation>कॉमेडी</translation>
+        </message>
+        <message>
+            <source>Drama</source>
+            <translation>ड्रामा</translation>
+        </message>
+        <message>
+            <source>Fantasy</source>
+            <translation>फ़ैंटेसी</translation>
+        </message>
+        <message>
+            <source>Horror</source>
+            <translation>हॉरर</translation>
+        </message>
+        <message>
+            <source>Isekai</source>
+            <translation>इसेकाई</translation>
+        </message>
+        <message>
+            <source>Martial arts</source>
+            <translation>मार्शल आर्ट</translation>
+        </message>
+        <message>
+            <source>Mystery</source>
+            <translation>रहस्य</translation>
+        </message>
+        <message>
+            <source>Psychological</source>
+            <translation>मनोवैज्ञानिक</translation>
+        </message>
+        <message>
+            <source>Romance</source>
+            <translation>रोमांस</translation>
+        </message>
+        <message>
+            <source>Sci-Fi</source>
+            <translation>साइ-फ़ाई</translation>
+        </message>
+        <message>
+            <source>Slice of life</source>
+            <translation>रोज़मर्रा की ज़िंदगी</translation>
+        </message>
+        <message>
+            <source>Sports</source>
+            <translation>खेल</translation>
+        </message>
+        <message>
+            <source>Supernatural</source>
+            <translation>अलौकिक</translation>
+        </message>
+        <message>
+            <source>Thriller</source>
+            <translation>थ्रिलर</translation>
+        </message>
+        <message>
+            <source>School life</source>
+            <translation>स्कूल लाइफ़</translation>
+        </message>
+        <message>
+            <source>Historical</source>
+            <translation>ऐतिहासिक</translation>
+        </message>
+        <message>
+            <source>Tragedy</source>
+            <translation>त्रासदी</translation>
+        </message>
+        <message>
+            <source>Magic</source>
+            <translation>जादू</translation>
+        </message>
+        <message>
+            <source>Family</source>
+            <translation>परिवार</translation>
+        </message>
+        <message>
+            <source>War</source>
+            <translation>युद्ध</translation>
+        </message>
+        <message>
+            <source>Crime</source>
+            <translation>अपराध</translation>
+        </message>
+        <message>
+            <source>Documentary</source>
+            <translation>डॉक्यूमेंट्री</translation>
+        </message>
+        <message>
+            <source>Animation</source>
+            <translation>ऐनिमेशन</translation>
+        </message>
+        <message>
+            <source>Mono</source>
+            <translation>मोनो</translation>
+        </message>
+        <message>
+            <source>Violet</source>
+            <translation>बैंगनी</translation>
+        </message>
+        <message>
+            <source>Indigo</source>
+            <translation>इंडिगो</translation>
+        </message>
+        <message>
+            <source>Sky</source>
+            <translation>आसमानी</translation>
+        </message>
+        <message>
+            <source>Emerald</source>
+            <translation>पन्ना</translation>
+        </message>
+        <message>
+            <source>Amber</source>
+            <translation>एंबर</translation>
+        </message>
+        <message>
+            <source>Ember</source>
+            <translation>अंगार</translation>
+        </message>
+        <message>
+            <source>Rose</source>
+            <translation>गुलाबी</translation>
+        </message>
+        <message>
+            <source>Lime</source>
+            <translation>लाइम</translation>
+        </message>
+        <message>
+            <source>Green</source>
+            <translation>हरा</translation>
+        </message>
+        <message>
+            <source>Teal</source>
+            <translation>टील</translation>
+        </message>
+        <message>
+            <source>Cyan</source>
+            <translation>सियान</translation>
+        </message>
+        <message>
+            <source>Cobalt</source>
+            <translation>कोबाल्ट</translation>
+        </message>
+        <message>
+            <source>Pink</source>
+            <translation>पिंक</translation>
+        </message>
+        <message>
+            <source>Magenta</source>
+            <translation>मैजेंटा</translation>
+        </message>
+        <message>
+            <source>Crimson</source>
+            <translation>क्रिमसन</translation>
+        </message>
+        <message>
+            <source>Red</source>
+            <translation>लाल</translation>
+        </message>
+        <message>
+            <source>Orange</source>
+            <translation>नारंगी</translation>
+        </message>
+        <message>
+            <source>Yellow</source>
+            <translation>पीला</translation>
+        </message>
+        <message>
+            <source>Brown</source>
+            <translation>भूरा</translation>
+        </message>
+        <message>
+            <source>Olive</source>
+            <translation>ऑलिव</translation>
+        </message>
+        <message>
+            <source>Steel</source>
+            <translation>स्टील</translation>
+        </message>
+        <message>
+            <source>Mauve</source>
+            <translation>मोव</translation>
+        </message>
+        <message>
+            <source>Taupe</source>
+            <translation>टॉप</translation>
+        </message>
+        <message>
+            <source>Custom</source>
+            <translation>कस्टम</translation>
+        </message>
+        <message>
+            <source>Ch. %1</source>
+            <translation>चै. %1</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min left</source>
+            <translation>%1 घं %2 मि बाकी</translation>
+        </message>
+        <message>
+            <source>%1 min left</source>
+            <translation>%1 मि बाकी</translation>
+        </message>
+        <message>
+            <source>1 page left</source>
+            <translation>1 पेज बाकी</translation>
+        </message>
+        <message>
+            <source>%1 pages left</source>
+            <translation>%1 पेज बाकी</translation>
+        </message>
+        <message>
+            <source>1 new episode</source>
+            <translation>1 नया एपिसोड</translation>
+        </message>
+        <message>
+            <source>1 new chapter</source>
+            <translation>1 नया चैप्टर</translation>
+        </message>
+        <message>
+            <source>Episodes %1 and %2</source>
+            <translation>एपिसोड %1 और %2</translation>
+        </message>
+        <message>
+            <source>Chapters %1 and %2</source>
+            <translation>चैप्टर %1 और %2</translation>
+        </message>
+        <message>
+            <source>Episodes %1 to %2</source>
+            <translation>एपिसोड %1 से %2</translation>
+        </message>
+        <message>
+            <source>Chapters %1 to %2</source>
+            <translation>चैप्टर %1 से %2</translation>
+        </message>
+        <message>
+            <source>%1 new episodes</source>
+            <translation>%1 नए एपिसोड</translation>
+        </message>
+        <message>
+            <source>%1 new chapters</source>
+            <translation>%1 नए चैप्टर</translation>
+        </message>
+        <message>
+            <source>in %1 min</source>
+            <translation>%1 मि में</translation>
+        </message>
+        <message>
+            <source>in %1 h</source>
+            <translation>%1 घं में</translation>
+        </message>
+        <message>
+            <source>now</source>
+            <translation>अभी</translation>
+        </message>
+        <message>
+            <source>Recommend</source>
+            <translation>सुझाएं</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>दोस्त</translation>
+        </message>
+        <message>
+            <source>%1 marked watched</source>
+            <translation>%1 देखा हुआ किया गया</translation>
+        </message>
+        <message>
+            <source>%1 marked read</source>
+            <translation>%1 पढ़ा हुआ किया गया</translation>
+        </message>
+        <message>
+            <source>%1 marked unwatched</source>
+            <translation>%1 अनदेखा किया गया</translation>
+        </message>
+        <message>
+            <source>%1 marked unread</source>
+            <translation>%1 अपठित किया गया</translation>
+        </message>
+        <message>
+            <source>%1 left your history</source>
+            <translation>%1 आपके इतिहास से हटा</translation>
+        </message>
+        <message>
+            <source>Unmute notifications</source>
+            <translation>सूचनाएं अनम्यूट करें</translation>
+        </message>
+        <message>
+            <source>Mute notifications</source>
+            <translation>सूचनाएं म्यूट करें</translation>
+        </message>
+        <message>
+            <source>WebView unavailable.</source>
+            <translation>WebView उपलब्ध नहीं है।</translation>
+        </message>
+        <message>
+            <source>Recently updated</source>
+            <translation>हाल में अपडेट हुए</translation>
+        </message>
+        <message>
             <source>Top manhua</source>
             <translation>टॉप मनहुआ</translation>
         </message>
         <message>
             <source>Top light novels</source>
             <translation>टॉप लाइट नॉवेल</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>लोकप्रिय</translation>
+        </message>
+        <message>
+            <source>New</source>
+            <translation>नए</translation>
+        </message>
+        <message>
+            <source>Manhwa</source>
+            <translation>मनहवा</translation>
+        </message>
+        <message>
+            <source>Manga</source>
+            <translation>मंगा</translation>
+        </message>
+        <message>
+            <source>Manhua</source>
+            <translation>मनहुआ</translation>
+        </message>
+        <message>
+            <source>Updated</source>
+            <translation>अपडेट हुआ</translation>
+        </message>
+        <message>
+            <source>Added</source>
+            <translation>जोड़ा गया</translation>
+        </message>
+        <message>
+            <source>Ongoing</source>
+            <translation>जारी</translation>
+        </message>
+        <message>
+            <source>Just finished</source>
+            <translation>अभी पूरा हुआ</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>पूरा हुआ</translation>
+        </message>
+        <message>
+            <source>On screen</source>
+            <translation>स्क्रीन पर</translation>
+        </message>
+        <message>
+            <source>Light novels</source>
+            <translation>लाइट नॉवेल</translation>
         </message>
         <message>
             <source>Incognito is on: nothing you read or watch is recorded</source>
@@ -10322,10 +14637,37 @@
         </message>
     </context>
     <context>
+        <name>RowsComing</name>
+        <message>
+            <source>Loading</source>
+            <translation>लोड हो रहा है</translation>
+        </message>
+    </context>
+    <context>
         <name>SavedQueries</name>
+        <message>
+            <source>Save this search</source>
+            <translation>यह खोज सेव करें</translation>
+        </message>
+        <message>
+            <source>Search saved</source>
+            <translation>खोज सेव हुई</translation>
+        </message>
+        <message>
+            <source>Saved searches</source>
+            <translation>सेव की गई खोजें</translation>
+        </message>
         <message>
             <source>Filters</source>
             <translation>फ़िल्टर</translation>
+        </message>
+        <message>
+            <source>Run search</source>
+            <translation>खोज चलाएं</translation>
+        </message>
+        <message>
+            <source>Select the original source first</source>
+            <translation>पहले मूल स्रोत चुनें</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -10353,6 +14695,17 @@
         <message>
             <source>Edit</source>
             <translation>संपादित करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>SearchTabs</name>
+        <message>
+            <source>Search results</source>
+            <translation>खोज के नतीजे</translation>
+        </message>
+        <message>
+            <source>Close %1</source>
+            <translation>%1 बंद करें</translation>
         </message>
     </context>
     <context>
@@ -10405,6 +14758,10 @@
             <translation>विवरण</translation>
         </message>
         <message>
+            <source>Open in new tab</source>
+            <translation>नए टैब में खोलें</translation>
+        </message>
+        <message>
             <source>Continue watching</source>
             <translation>देखना जारी रखें</translation>
         </message>
@@ -10415,6 +14772,10 @@
         <message>
             <source>Add to library</source>
             <translation>लाइब्रेरी में जोड़ें</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>सूचियां</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -10436,6 +14797,18 @@
     <context>
         <name>SeriesNotes</name>
         <message>
+            <source>That chapter is not on this source any more</source>
+            <translation>वह चैप्टर अब इस स्रोत पर नहीं है</translation>
+        </message>
+        <message>
+            <source>Paragraph %1</source>
+            <translation>अनुच्छेद %1</translation>
+        </message>
+        <message>
+            <source>Page %1</source>
+            <translation>पेज %1</translation>
+        </message>
+        <message>
             <source>Chapter %1</source>
             <translation>चैप्टर %1</translation>
         </message>
@@ -10450,6 +14823,42 @@
         <message>
             <source> days ago</source>
             <translation> दिन पहले</translation>
+        </message>
+        <message>
+            <source>Your notes</source>
+            <translation>आपके नोट्स</translation>
+        </message>
+        <message>
+            <source>Anything to remember about this series</source>
+            <translation>इस सीरीज़ के बारे में याद रखने लायक कुछ भी</translation>
+        </message>
+        <message>
+            <source>Bookmarks (%1)</source>
+            <translation>बुकमार्क (%1)</translation>
+        </message>
+        <message>
+            <source>Bookmarks</source>
+            <translation>बुकमार्क</translation>
+        </message>
+        <message>
+            <source>Bookmarks show up here.</source>
+            <translation>बुकमार्क यहां दिखते हैं।</translation>
+        </message>
+        <message>
+            <source>A note on this place</source>
+            <translation>इस जगह पर नोट</translation>
+        </message>
+        <message>
+            <source>Save note</source>
+            <translation>नोट सेव करें</translation>
+        </message>
+        <message>
+            <source>Edit note</source>
+            <translation>नोट बदलें</translation>
+        </message>
+        <message>
+            <source>Add a note</source>
+            <translation>नोट जोड़ें</translation>
         </message>
         <message>
             <source>Remove bookmark</source>
@@ -10467,16 +14876,8 @@
             <translation>जारी रखें</translation>
         </message>
         <message>
-            <source>Next: </source>
-            <translation>अगला: </translation>
-        </message>
-        <message>
             <source>Read again</source>
             <translation>फिर से पढ़ें</translation>
-        </message>
-        <message>
-            <source>You finished </source>
-            <translation>आपने पूरा किया </translation>
         </message>
         <message>
             <source>Added to your library</source>
@@ -10489,6 +14890,74 @@
         <message>
             <source>Remove bookmark</source>
             <translation>बुकमार्क हटाएं</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>परिचय</translation>
+        </message>
+        <message>
+            <source>Author</source>
+            <translation>लेखक</translation>
+        </message>
+        <message>
+            <source>Year</source>
+            <translation>साल</translation>
+        </message>
+        <message>
+            <source>Status</source>
+            <translation>स्थिति</translation>
+        </message>
+        <message>
+            <source>Rating</source>
+            <translation>रेटिंग</translation>
+        </message>
+        <message>
+            <source>Type</source>
+            <translation>प्रकार</translation>
+        </message>
+        <message>
+            <source>Left to read</source>
+            <translation>पढ़ने बाकी</translation>
+        </message>
+        <message>
+            <source>Time read</source>
+            <translation>पढ़ने का समय</translation>
+        </message>
+        <message>
+            <source>Source</source>
+            <translation>स्रोत</translation>
+        </message>
+        <message>
+            <source>Edit details</source>
+            <translation>विवरण बदलें</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>लाइब्रेरी से हटाएँ</translation>
+        </message>
+        <message>
+            <source>Page %1 of %2</source>
+            <translation>पेज %1/%2</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>चैप्टर %1</translation>
+        </message>
+        <message>
+            <source>Read chapter %1</source>
+            <translation>चैप्टर %1 पढ़ें</translation>
+        </message>
+        <message>
+            <source>Continue chapter %1</source>
+            <translation>चैप्टर %1 जारी रखें</translation>
+        </message>
+        <message>
+            <source>Chapters %1 to %2</source>
+            <translation>चैप्टर %1 से %2</translation>
+        </message>
+        <message>
+            <source>%1 chapters read</source>
+            <translation>%1 अध्याय पढ़े</translation>
         </message>
         <message>
             <source>Bookmark</source>
@@ -10523,48 +14992,8 @@
             <translation>यहां से आगे डाउनलोड करें</translation>
         </message>
         <message>
-            <source>Downloading </source>
-            <translation>डाउनलोड हो रहा है </translation>
-        </message>
-        <message>
-            <source> chapter</source>
-            <translation> चैप्टर</translation>
-        </message>
-        <message>
-            <source> chapters</source>
-            <translation> चैप्टर</translation>
-        </message>
-        <message>
-            <source>Unread only</source>
-            <translation>सिर्फ़ न पढ़े</translation>
-        </message>
-        <message>
-            <source>Downloaded only</source>
-            <translation>सिर्फ़ डाउनलोड किए</translation>
-        </message>
-        <message>
-            <source>Bookmarked only</source>
-            <translation>सिर्फ़ बुकमार्क किए</translation>
-        </message>
-        <message>
-            <source>Translated by</source>
-            <translation>अनुवादक</translation>
-        </message>
-        <message>
-            <source>Every group</source>
-            <translation>हर ग्रुप</translation>
-        </message>
-        <message>
             <source>Clear filters</source>
             <translation>फ़िल्टर साफ़ करें</translation>
-        </message>
-        <message>
-            <source> · Novel</source>
-            <translation> · उपन्यास</translation>
-        </message>
-        <message>
-            <source> · Comic</source>
-            <translation> · कॉमिक</translation>
         </message>
         <message>
             <source>Offline copy</source>
@@ -10591,24 +15020,24 @@
             <translation>रीफ़्रेश करें</translation>
         </message>
         <message>
+            <source>Other editions</source>
+            <translation>दूसरे संस्करण</translation>
+        </message>
+        <message>
+            <source>Downloading 1 chapter</source>
+            <translation>1 चैप्टर डाउनलोड हो रहा है</translation>
+        </message>
+        <message>
+            <source>Downloading %1 chapters</source>
+            <translation>%1 चैप्टर डाउनलोड हो रहे हैं</translation>
+        </message>
+        <message>
             <source>Comick</source>
             <translation>Comick</translation>
         </message>
         <message>
-            <source>%1 could not find this by its title, so progress is not sent there.</source>
-            <translation>%1 इसे टाइटल से नहीं ढूंढ सका, इसलिए प्रगति वहां नहीं भेजी जाती।</translation>
-        </message>
-        <message>
-            <source>Pick the entry</source>
-            <translation>एंट्री चुनें</translation>
-        </message>
-        <message>
             <source>Chapters</source>
             <translation>चैप्टर</translation>
-        </message>
-        <message>
-            <source>Reviews</source>
-            <translation>रिव्यू</translation>
         </message>
         <message>
             <source>Discussion</source>
@@ -10619,40 +15048,8 @@
             <translation>चैप्टर खोजें</translation>
         </message>
         <message>
-            <source>Filters (%1 on)</source>
-            <translation>फ़िल्टर (%1 चालू)</translation>
-        </message>
-        <message>
-            <source>Filter chapters</source>
-            <translation>चैप्टर फ़िल्टर करें</translation>
-        </message>
-        <message>
             <source>Cancel</source>
             <translation>रद्द करें</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>और</translation>
-        </message>
-        <message>
-            <source>Select chapters</source>
-            <translation>चैप्टर चुनें</translation>
-        </message>
-        <message>
-            <source>Mark all as read</source>
-            <translation>सबको पढ़ा हुआ मार्क करें</translation>
-        </message>
-        <message>
-            <source>Newest first</source>
-            <translation>नए पहले</translation>
-        </message>
-        <message>
-            <source>Oldest first</source>
-            <translation>पुराने पहले</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>%1 चुने गए</translation>
         </message>
         <message>
             <source>All</source>
@@ -10663,12 +15060,40 @@
             <translation>न पढ़े</translation>
         </message>
         <message>
+            <source>Your filters hide every chapter.</source>
+            <translation>आपके फ़िल्टर हर चैप्टर छिपा रहे हैं।</translation>
+        </message>
+        <message>
+            <source>Chapter list</source>
+            <translation>चैप्टर सूची</translation>
+        </message>
+        <message>
             <source>Remove downloads</source>
             <translation>डाउनलोड हटाएं</translation>
         </message>
         <message>
             <source>Extensions</source>
             <translation>एक्सटेंशन</translation>
+        </message>
+        <message>
+            <source>Not found on %1</source>
+            <translation>%1 पर नहीं मिला</translation>
+        </message>
+        <message>
+            <source>Pick it</source>
+            <translation>इसे चुनें</translation>
+        </message>
+        <message>
+            <source>The chapters saved last time</source>
+            <translation>पिछली बार सेव हुए चैप्टर</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>फिर कोशिश करें</translation>
+        </message>
+        <message>
+            <source>Possible gap between chapters %1 and %2</source>
+            <translation>चैप्टर %1 और %2 के बीच कुछ छूटा हो सकता है</translation>
         </message>
         <message>
             <source>No chapters match</source>
@@ -10679,20 +15104,12 @@
             <translation>कोई चैप्टर उपलब्ध नहीं</translation>
         </message>
         <message>
-            <source>Your filters hide every chapter. Clear them with the funnel above.</source>
-            <translation>आपके फ़िल्टर हर चैप्टर छिपा रहे हैं। ऊपर फ़नल से उन्हें साफ़ करें।</translation>
-        </message>
-        <message>
             <source>Nothing matches that search.</source>
             <translation>उस खोज से कुछ मेल नहीं खाता।</translation>
         </message>
         <message>
             <source>This source has not published readable chapters for this title.</source>
             <translation>इस स्रोत ने इस टाइटल के पढ़ने लायक चैप्टर प्रकाशित नहीं किए हैं।</translation>
-        </message>
-        <message>
-            <source>Showing the saved chapter list. </source>
-            <translation>सहेजी चैप्टर सूची दिखाई जा रही है। </translation>
         </message>
         <message>
             <source>Previous page</source>
@@ -10717,18 +15134,6 @@
         <message>
             <source>Extras</source>
             <translation>अतिरिक्त</translation>
-        </message>
-        <message>
-            <source>Hide groups</source>
-            <translation>समूह छिपाएँ</translation>
-        </message>
-        <message>
-            <source>Show as rows</source>
-            <translation>पंक्तियों में दिखाएँ</translation>
-        </message>
-        <message>
-            <source>Show as a grid</source>
-            <translation>ग्रिड में दिखाएँ</translation>
         </message>
         <message>
             <source>Saved %1 chapters as %2</source>
@@ -10779,28 +15184,8 @@
             <translation>हब पर पिन करें</translation>
         </message>
         <message>
-            <source>1 chapter</source>
-            <translation>1 चैप्टर</translation>
-        </message>
-        <message>
-            <source>%1 chapters</source>
-            <translation>%1 चैप्टर</translation>
-        </message>
-        <message>
             <source>View</source>
             <translation>देखें</translation>
-        </message>
-        <message>
-            <source>You might also like</source>
-            <translation>आपको यह भी पसंद आ सकता है</translation>
-        </message>
-        <message>
-            <source>Download chapters</source>
-            <translation>चैप्टर डाउनलोड करें</translation>
-        </message>
-        <message>
-            <source>Tap to pick · hold for a range</source>
-            <translation>चुनने के लिए टैप करें · रेंज के लिए दबाकर रखें</translation>
         </message>
         <message>
             <source>Not downloaded</source>
@@ -10823,34 +15208,6 @@
             <translation>%1 मि</translation>
         </message>
         <message>
-            <source>Read for %1</source>
-            <translation>%1 पढ़ा</translation>
-        </message>
-        <message>
-            <source>about %1 a chapter</source>
-            <translation>हर चैप्टर लगभग %1</translation>
-        </message>
-        <message>
-            <source>%1 to catch up</source>
-            <translation>बराबरी पर आने में %1</translation>
-        </message>
-        <message>
-            <source>Next %1 unread</source>
-            <translation>अगले %1 बिना पढ़े</translation>
-        </message>
-        <message>
-            <source>All %1 unread</source>
-            <translation>सभी %1 बिना पढ़े</translation>
-        </message>
-        <message>
-            <source>Everything not downloaded (%1)</source>
-            <translation>जो डाउनलोड नहीं हुए वे सब (%1)</translation>
-        </message>
-        <message>
-            <source>Choose chapters…</source>
-            <translation>चैप्टर चुनें…</translation>
-        </message>
-        <message>
             <source>Pick from here</source>
             <translation>यहाँ से चुनें</translation>
         </message>
@@ -10860,6 +15217,10 @@
         <message>
             <source>Trying it…</source>
             <translation>आज़मा रहे हैं…</translation>
+        </message>
+        <message>
+            <source>Connected: %1.</source>
+            <translation>कनेक्ट हुआ: %1।</translation>
         </message>
         <message>
             <source>Connected: 1 series found.</source>
@@ -10876,6 +15237,26 @@
         <message>
             <source>Add your server</source>
             <translation>अपना सर्वर जोड़ें</translation>
+        </message>
+        <message>
+            <source>Paste an OPDS address.</source>
+            <translation>OPDS पता पेस्ट करें।</translation>
+        </message>
+        <message>
+            <source>Paste an add-on address (manifest.json).</source>
+            <translation>ऐड-ऑन का पता पेस्ट करें (manifest.json)।</translation>
+        </message>
+        <message>
+            <source>Your Jellyfin shows and films.</source>
+            <translation>आपके Jellyfin शो और फ़िल्में।</translation>
+        </message>
+        <message>
+            <source>Your Komga, Kavita or Suwayomi comics.</source>
+            <translation>आपकी Komga, Kavita या Suwayomi कॉमिक्स।</translation>
+        </message>
+        <message>
+            <source>Add-on</source>
+            <translation>ऐड-ऑन</translation>
         </message>
         <message>
             <source>Name (optional)</source>
@@ -10910,6 +15291,14 @@
             <translation>या लॉगिन की जगह API कुंजी</translation>
         </message>
         <message>
+            <source>Set it up</source>
+            <translation>इसे सेट अप करें</translation>
+        </message>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>इस ऐड-ऑन को बताएं कि आप क्या देखते और सेव करते हैं</translation>
+        </message>
+        <message>
             <source>Close</source>
             <translation>बंद करें</translation>
         </message>
@@ -10938,13 +15327,6 @@
         </message>
     </context>
     <context>
-        <name>SettingsDetail</name>
-        <message>
-            <source>Back</source>
-            <translation>पीछे</translation>
-        </message>
-    </context>
-    <context>
         <name>SettingsJournal</name>
         <message>
             <source>Off</source>
@@ -10970,12 +15352,48 @@
             <source>Custom</source>
             <translation>कस्टम</translation>
         </message>
+        <message>
+            <source>On</source>
+            <translation>चालू</translation>
+        </message>
+        <message>
+            <source>Changed</source>
+            <translation>बदला गया</translation>
+        </message>
     </context>
     <context>
         <name>SettingsPage</name>
         <message>
             <source>Sync</source>
             <translation>सिंक</translation>
+        </message>
+        <message>
+            <source>Cache</source>
+            <translation>कैश</translation>
+        </message>
+        <message>
+            <source>Downloads </source>
+            <translation>डाउनलोड </translation>
+        </message>
+        <message>
+            <source>Clear cache</source>
+            <translation>कैश मिटाएं</translation>
+        </message>
+        <message>
+            <source>%1 profiles</source>
+            <translation>%1 प्रोफ़ाइल</translation>
+        </message>
+        <message>
+            <source>Just you</source>
+            <translation>सिर्फ़ आप</translation>
+        </message>
+        <message>
+            <source>Locked with a PIN</source>
+            <translation>पिन से लॉक है</translation>
+        </message>
+        <message>
+            <source>No app lock</source>
+            <translation>ऐप लॉक नहीं</translation>
         </message>
         <message>
             <source>scancore.onl, your server, WebDAV or a folder</source>
@@ -10986,52 +15404,24 @@
             <translation>कनेक्शन</translation>
         </message>
         <message>
-            <source>AniList, MyAnimeList, Comick and imports</source>
-            <translation>AniList, MyAnimeList, Comick और इंपोर्ट</translation>
-        </message>
-        <message>
             <source>Theme</source>
             <translation>थीम</translation>
-        </message>
-        <message>
-            <source>Colours, background and transparency</source>
-            <translation>रंग, बैकग्राउंड और पारदर्शिता</translation>
         </message>
         <message>
             <source>Interface</source>
             <translation>इंटरफ़ेस</translation>
         </message>
         <message>
-            <source>Navigation, size and motion</source>
-            <translation>नेविगेशन, आकार और मोशन</translation>
-        </message>
-        <message>
             <source>Keyboard</source>
             <translation>कीबोर्ड</translation>
-        </message>
-        <message>
-            <source>Shortcuts</source>
-            <translation>शॉर्टकट</translation>
         </message>
         <message>
             <source>Reading</source>
             <translation>पढ़ना</translation>
         </message>
         <message>
-            <source>Comic and novel readers</source>
-            <translation>कॉमिक और उपन्यास रीडर</translation>
-        </message>
-        <message>
-            <source>Playback and skipping</source>
-            <translation>प्लेबैक और स्किप</translation>
-        </message>
-        <message>
             <source>Library</source>
             <translation>लाइब्रेरी</translation>
-        </message>
-        <message>
-            <source>New chapters and notifications</source>
-            <translation>नए चैप्टर और सूचनाएं</translation>
         </message>
         <message>
             <source>Privacy</source>
@@ -11042,24 +15432,12 @@
             <translation>स्रोत</translation>
         </message>
         <message>
-            <source>The sites SCANCORE reads from</source>
-            <translation>वे साइटें जिनसे SCANCORE पढ़ता है</translation>
-        </message>
-        <message>
             <source>Storage</source>
             <translation>स्टोरेज</translation>
         </message>
         <message>
-            <source>Cache, downloads and backups</source>
-            <translation>कैश, डाउनलोड और बैकअप</translation>
-        </message>
-        <message>
             <source>About</source>
             <translation>परिचय</translation>
-        </message>
-        <message>
-            <source>Version, updates and help</source>
-            <translation>संस्करण, अपडेट और मदद</translation>
         </message>
         <message>
             <source>System</source>
@@ -11082,14 +15460,6 @@
             <translation>कस्टम</translation>
         </message>
         <message>
-            <source> theme · </source>
-            <translation> थीम · </translation>
-        </message>
-        <message>
-            <source> accent</source>
-            <translation> एक्सेंट</translation>
-        </message>
-        <message>
             <source>Sidebar</source>
             <translation>साइडबार</translation>
         </message>
@@ -11106,24 +15476,24 @@
             <translation>डॉक</translation>
         </message>
         <message>
-            <source> motion</source>
-            <translation> मोशन</translation>
+            <source>Profiles</source>
+            <translation>प्रोफ़ाइल</translation>
         </message>
         <message>
             <source>You</source>
             <translation>आप</translation>
         </message>
         <message>
+            <source>Look and feel</source>
+            <translation>रंग-रूप</translation>
+        </message>
+        <message>
             <source>Reading and watching</source>
             <translation>पढ़ना और देखना</translation>
         </message>
         <message>
-            <source> shortcut changed</source>
-            <translation> शॉर्टकट बदला</translation>
-        </message>
-        <message>
-            <source> shortcuts changed</source>
-            <translation> शॉर्टकट बदले</translation>
+            <source>Sources and data</source>
+            <translation>स्रोत और डेटा</translation>
         </message>
         <message>
             <source>Default shortcuts</source>
@@ -11150,18 +15520,6 @@
             <translation>Grotesk</translation>
         </message>
         <message>
-            <source> text</source>
-            <translation> टेक्स्ट</translation>
-        </message>
-        <message>
-            <source>Auto-next </source>
-            <translation>ऑटो-नेक्स्ट </translation>
-        </message>
-        <message>
-            <source> · Auto-skip </source>
-            <translation> · ऑटो-स्किप </translation>
-        </message>
-        <message>
             <source>Incognito on</source>
             <translation>इनकॉग्निटो चालू</translation>
         </message>
@@ -11178,12 +15536,124 @@
             <translation>कोई ऐप लॉक नहीं</translation>
         </message>
         <message>
+            <source>Checks every %1 h</source>
+            <translation>हर %1 घं में जांच</translation>
+        </message>
+        <message>
+            <source>Dark theme</source>
+            <translation>गहरी थीम</translation>
+        </message>
+        <message>
+            <source>Auto-next</source>
+            <translation>अपने आप अगला</translation>
+        </message>
+        <message>
+            <source>Reduced motion</source>
+            <translation>कम मोशन</translation>
+        </message>
+        <message>
+            <source>Relaxed motion</source>
+            <translation>आरामदायक मोशन</translation>
+        </message>
+        <message>
+            <source>Snappy motion</source>
+            <translation>तेज़ मोशन</translation>
+        </message>
+        <message>
+            <source>Default motion</source>
+            <translation>डिफ़ॉल्ट मोशन</translation>
+        </message>
+        <message>
+            <source>1 shortcut changed</source>
+            <translation>1 शॉर्टकट बदला</translation>
+        </message>
+        <message>
+            <source>%1 shortcuts changed</source>
+            <translation>%1 शॉर्टकट बदले</translation>
+        </message>
+        <message>
+            <source>Playback</source>
+            <translation>प्लेबैक</translation>
+        </message>
+        <message>
+            <source>Find any setting</source>
+            <translation>कोई भी सेटिंग खोजें</translation>
+        </message>
+        <message>
+            <source>%1 settings match “%2”</source>
+            <translation>“%2” से मेल खाती %1 सेटिंग</translation>
+        </message>
+        <message>
+            <source>Nothing matches “%1”</source>
+            <translation>“%1” से कुछ मेल नहीं खाता</translation>
+        </message>
+        <message>
+            <source>Quick</source>
+            <translation>झटपट</translation>
+        </message>
+        <message>
+            <source>Recently changed</source>
+            <translation>हाल में बदली गईं</translation>
+        </message>
+        <message>
+            <source>Skip intros</source>
+            <translation>इंट्रो छोड़ें</translation>
+        </message>
+        <message>
+            <source>Wi-Fi</source>
+            <translation>वाई-फ़ाई</translation>
+        </message>
+        <message>
+            <source>Lock</source>
+            <translation>लॉक</translation>
+        </message>
+        <message>
+            <source>1 setting</source>
+            <translation>1 सेटिंग</translation>
+        </message>
+        <message>
+            <source>%1 settings</source>
+            <translation>%1 सेटिंग</translation>
+        </message>
+        <message>
             <source>Sync now</source>
             <translation>अभी सिंक करें</translation>
         </message>
         <message>
+            <source>Smaller text</source>
+            <translation>छोटा टेक्स्ट</translation>
+        </message>
+        <message>
+            <source>Larger text</source>
+            <translation>बड़ा टेक्स्ट</translation>
+        </message>
+        <message>
+            <source>Strip</source>
+            <translation>स्ट्रिप</translation>
+        </message>
+        <message>
+            <source>Auto-skip</source>
+            <translation>अपने आप छोड़ें</translation>
+        </message>
+        <message>
+            <source>%1 with new chapters</source>
+            <translation>%1 में नए चैप्टर</translation>
+        </message>
+        <message>
+            <source>%1 connected</source>
+            <translation>%1 कनेक्ट हैं</translation>
+        </message>
+        <message>
             <source>extensions</source>
             <translation>एक्सटेंशन</translation>
+        </message>
+        <message>
+            <source>1 update</source>
+            <translation>1 अपडेट</translation>
+        </message>
+        <message>
+            <source>%1 updates</source>
+            <translation>%1 अपडेट</translation>
         </message>
         <message>
             <source> of </source>
@@ -11194,8 +15664,8 @@
             <translation>माप हो रहा है…</translation>
         </message>
         <message>
-            <source> hours</source>
-            <translation> घंटे</translation>
+            <source>SCANCORE %1 · About and help</source>
+            <translation>SCANCORE %1 · परिचय और मदद</translation>
         </message>
         <message>
             <source>Update checks off</source>
@@ -11208,14 +15678,6 @@
         <message>
             <source>Discord</source>
             <translation>Discord</translation>
-        </message>
-        <message>
-            <source> connected</source>
-            <translation> जुड़े</translation>
-        </message>
-        <message>
-            <source>day</source>
-            <translation>दिन</translation>
         </message>
         <message>
             <source>Tracking and imports</source>
@@ -11258,10 +15720,6 @@
             <translation>सेटिंग</translation>
         </message>
         <message>
-            <source>Stored on this computer</source>
-            <translation>इस कंप्यूटर पर सहेजा गया</translation>
-        </message>
-        <message>
             <source>Syncing with WebDAV</source>
             <translation>WebDAV से सिंक हो रहा है</translation>
         </message>
@@ -11301,16 +15759,20 @@
             <source>Account</source>
             <translation>खाता</translation>
         </message>
-        <message>
-            <source>Profile, privacy and security</source>
-            <translation>प्रोफ़ाइल, निजता और सुरक्षा</translation>
-        </message>
     </context>
     <context>
         <name>SettingsPreview</name>
         <message>
+            <source>Episode 4 · 1:12</source>
+            <translation>एपिसोड 4 · 1:12</translation>
+        </message>
+        <message>
             <source>Skip intro</source>
-            <translation>परिचय छोड़ें</translation>
+            <translation>इंट्रो छोड़ें</translation>
+        </message>
+        <message>
+            <source>Skipping intro…</source>
+            <translation>इंट्रो छोड़ा जा रहा है…</translation>
         </message>
     </context>
     <context>
@@ -11321,10 +15783,59 @@
         </message>
     </context>
     <context>
+        <name>SharedListPage</name>
+        <message>
+            <source>%1 added to your library; %2 could not be found on your sources.</source>
+            <translation>%1 आपकी लाइब्रेरी में जोड़ी गईं; %2 आपके स्रोतों पर नहीं मिलीं।</translation>
+        </message>
+        <message>
+            <source>All of it is in your library already.</source>
+            <translation>सब कुछ पहले से आपकी लाइब्रेरी में है।</translation>
+        </message>
+        <message>
+            <source>%1 added to your library.</source>
+            <translation>%1 आपकी लाइब्रेरी में जोड़ी गईं।</translation>
+        </message>
+        <message>
+            <source>Add all to my library</source>
+            <translation>सब मेरी लाइब्रेरी में जोड़ें</translation>
+        </message>
+        <message>
+            <source>Copy link</source>
+            <translation>लिंक कॉपी करें</translation>
+        </message>
+        <message>
+            <source>Link copied</source>
+            <translation>लिंक कॉपी हुआ</translation>
+        </message>
+        <message>
+            <source>Stop sharing</source>
+            <translation>साझा करना बंद करें</translation>
+        </message>
+        <message>
+            <source>Not shared any more</source>
+            <translation>अब साझा नहीं है</translation>
+        </message>
+    </context>
+    <context>
         <name>SheetDialog</name>
         <message>
             <source>Close</source>
             <translation>बंद करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>Shelf</name>
+        <message>
+            <source>Showing saved results</source>
+            <translation>सेव किए नतीजे दिखाए जा रहे हैं</translation>
+        </message>
+    </context>
+    <context>
+        <name>ShelfHead</name>
+        <message>
+            <source>Refresh</source>
+            <translation>रीफ़्रेश करें</translation>
         </message>
     </context>
     <context>
@@ -11357,47 +15868,139 @@
     <context>
         <name>ShowDetails</name>
         <message>
-            <source>Movie</source>
-            <translation>फ़िल्म</translation>
+            <source>Trailer</source>
+            <translation>ट्रेलर</translation>
+        </message>
+        <message>
+            <source>Open on TMDB</source>
+            <translation>TMDB पर खोलें</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>रीफ़्रेश करें</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>देखें</translation>
+        </message>
+        <message>
+            <source>Pictures</source>
+            <translation>तस्वीरें</translation>
+        </message>
+        <message>
+            <source>Numbers</source>
+            <translation>नंबर</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>परिचय</translation>
+        </message>
+        <message>
+            <source>S%1</source>
+            <translation>S%1</translation>
+        </message>
+        <message>
+            <source>Episode list</source>
+            <translation>एपिसोड सूची</translation>
         </message>
         <message>
             <source>%1 min</source>
             <translation>%1 मि</translation>
         </message>
         <message>
+            <source>1 season</source>
+            <translation>1 सीज़न</translation>
+        </message>
+        <message>
+            <source>%1 seasons</source>
+            <translation>%1 सीज़न</translation>
+        </message>
+        <message>
+            <source>Ep %1 %2</source>
+            <translation>एपि. %1 %2</translation>
+        </message>
+        <message>
+            <source>Watch</source>
+            <translation>देखें</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>और</translation>
+        </message>
+        <message>
             <source>Watch from</source>
             <translation>यहां से देखें</translation>
         </message>
         <message>
-            <source>Seasons</source>
-            <translation>सीज़न</translation>
+            <source>No episodes yet</source>
+            <translation>अभी कोई एपिसोड नहीं</translation>
+        </message>
+        <message>
+            <source>Studio</source>
+            <translation>स्टूडियो</translation>
+        </message>
+        <message>
+            <source>Made by</source>
+            <translation>निर्माता</translation>
+        </message>
+        <message>
+            <source>Year</source>
+            <translation>साल</translation>
+        </message>
+        <message>
+            <source>Status</source>
+            <translation>स्थिति</translation>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation>लंबाई</translation>
+        </message>
+        <message>
+            <source>%1 min each</source>
+            <translation>हर एक %1 मि</translation>
+        </message>
+        <message>
+            <source>Next episode</source>
+            <translation>अगला एपिसोड</translation>
+        </message>
+        <message>
+            <source>Rating</source>
+            <translation>रेटिंग</translation>
+        </message>
+        <message>
+            <source>Age rating</source>
+            <translation>आयु रेटिंग</translation>
+        </message>
+        <message>
+            <source>Cast</source>
+            <translation>कलाकार</translation>
         </message>
         <message>
             <source>Season %1</source>
             <translation>सीज़न %1</translation>
         </message>
         <message>
-            <source>1 episode</source>
-            <translation>1 एपिसोड</translation>
-        </message>
-        <message>
-            <source>%1 episodes</source>
-            <translation>%1 एपिसोड</translation>
-        </message>
-        <message>
             <source>Episodes</source>
             <translation>एपिसोड</translation>
         </message>
+        <message>
+            <source>More like this</source>
+            <translation>इसी तरह के और</translation>
+        </message>
     </context>
     <context>
-        <name>ShowSpotlight</name>
+        <name>ShowsHead</name>
         <message>
-            <source>Watch</source>
-            <translation>देखें</translation>
+            <source>Everything</source>
+            <translation>सब</translation>
         </message>
         <message>
-            <source>Details</source>
-            <translation>विवरण</translation>
+            <source>Watch together</source>
+            <translation>साथ देखें</translation>
+        </message>
+        <message>
+            <source>Calendar</source>
+            <translation>कैलेंडर</translation>
         </message>
     </context>
     <context>
@@ -11431,12 +16034,136 @@
             <translation>सबसे ऊंची रेटिंग</translation>
         </message>
         <message>
+            <source>Trending</source>
+            <translation>ट्रेंडिंग</translation>
+        </message>
+        <message>
+            <source>Anime movies</source>
+            <translation>ऐनिमे फ़िल्में</translation>
+        </message>
+        <message>
+            <source>Trending movies</source>
+            <translation>ट्रेंडिंग फ़िल्में</translation>
+        </message>
+        <message>
+            <source>Popular movies</source>
+            <translation>लोकप्रिय फ़िल्में</translation>
+        </message>
+        <message>
+            <source>Top rated movies</source>
+            <translation>टॉप रेटेड फ़िल्में</translation>
+        </message>
+        <message>
+            <source>In cinemas</source>
+            <translation>सिनेमाघरों में</translation>
+        </message>
+        <message>
+            <source>Coming soon</source>
+            <translation>जल्द आ रहे हैं</translation>
+        </message>
+        <message>
+            <source>Action</source>
+            <translation>एक्शन</translation>
+        </message>
+        <message>
+            <source>Comedy</source>
+            <translation>कॉमेडी</translation>
+        </message>
+        <message>
+            <source>Science fiction</source>
+            <translation>साइंस फ़िक्शन</translation>
+        </message>
+        <message>
+            <source>Horror</source>
+            <translation>हॉरर</translation>
+        </message>
+        <message>
+            <source>Animation</source>
+            <translation>ऐनिमेशन</translation>
+        </message>
+        <message>
+            <source>Romance</source>
+            <translation>रोमांस</translation>
+        </message>
+        <message>
+            <source>Documentary</source>
+            <translation>डॉक्यूमेंट्री</translation>
+        </message>
+        <message>
+            <source>Trending series</source>
+            <translation>ट्रेंडिंग सीरीज़</translation>
+        </message>
+        <message>
+            <source>Popular series</source>
+            <translation>लोकप्रिय सीरीज़</translation>
+        </message>
+        <message>
+            <source>Top rated series</source>
+            <translation>टॉप रेटेड सीरीज़</translation>
+        </message>
+        <message>
+            <source>On the air</source>
+            <translation>प्रसारित हो रहे</translation>
+        </message>
+        <message>
+            <source>Drama</source>
+            <translation>ड्रामा</translation>
+        </message>
+        <message>
+            <source>Crime</source>
+            <translation>अपराध</translation>
+        </message>
+        <message>
+            <source>Sci-fi and fantasy</source>
+            <translation>साइ-फ़ाई और फ़ैंटेसी</translation>
+        </message>
+        <message>
+            <source>Mystery</source>
+            <translation>रहस्य</translation>
+        </message>
+        <message>
             <source>Trending now</source>
             <translation>अभी ट्रेंडिंग</translation>
         </message>
         <message>
+            <source>%1 episodes</source>
+            <translation>%1 एपिसोड</translation>
+        </message>
+        <message>
             <source>Movie</source>
             <translation>फ़िल्म</translation>
+        </message>
+        <message>
+            <source>Next: episode %1</source>
+            <translation>अगला: एपिसोड %1</translation>
+        </message>
+        <message>
+            <source>Places</source>
+            <translation>रैंकिंग</translation>
+        </message>
+        <message>
+            <source>Ep </source>
+            <translation>एपि. </translation>
+        </message>
+        <message>
+            <source>History</source>
+            <translation>इतिहास</translation>
+        </message>
+        <message>
+            <source>Pictures</source>
+            <translation>तस्वीरें</translation>
+        </message>
+        <message>
+            <source>Today</source>
+            <translation>आज</translation>
+        </message>
+        <message>
+            <source>Calendar</source>
+            <translation>कैलेंडर</translation>
+        </message>
+        <message>
+            <source>By the hour</source>
+            <translation>घंटे के हिसाब से</translation>
         </message>
         <message>
             <source>Series</source>
@@ -11445,10 +16172,6 @@
         <message>
             <source>More</source>
             <translation>और</translation>
-        </message>
-        <message>
-            <source>All</source>
-            <translation>सभी</translation>
         </message>
         <message>
             <source>Movies</source>
@@ -11553,8 +16276,16 @@
             <translation>ब्राउज़र जांच: </translation>
         </message>
         <message>
+            <source>Sign in to NovelList</source>
+            <translation>NovelList में साइन इन करें</translation>
+        </message>
+        <message>
             <source>Complete any check the site shows. When its normal page appears, press Done.</source>
             <translation>साइट जो भी जांच दिखाए उसे पूरा करें। जब उसका सामान्य पेज दिखे, हो गया दबाएं।</translation>
+        </message>
+        <message>
+            <source>Press Done after signing in.</source>
+            <translation>साइन इन करने के बाद “हो गया” दबाएं।</translation>
         </message>
         <message>
             <source>Reload</source>
@@ -11574,6 +16305,41 @@
         </message>
     </context>
     <context>
+        <name>Social</name>
+        <message>
+            <source>%1 is at %2</source>
+            <translation>%1 %2 पर हैं</translation>
+        </message>
+        <message>
+            <source>%1 and %2</source>
+            <translation>%1 और %2</translation>
+        </message>
+        <message>
+            <source>%1, %2 and %3 more</source>
+            <translation>%1, %2 और %3 और</translation>
+        </message>
+        <message>
+            <source>now</source>
+            <translation>अभी</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 मि</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 घं</translation>
+        </message>
+        <message>
+            <source>yesterday</source>
+            <translation>कल</translation>
+        </message>
+        <message>
+            <source>%1 days</source>
+            <translation>%1 दिन</translation>
+        </message>
+    </context>
+    <context>
         <name>SongRow</name>
         <message>
             <source>Play next</source>
@@ -11584,8 +16350,32 @@
             <translation>कतार में जोड़ें</translation>
         </message>
         <message>
+            <source>View on SoundCloud</source>
+            <translation>SoundCloud पर देखें</translation>
+        </message>
+        <message>
+            <source>Add to playlist</source>
+            <translation>प्लेलिस्ट में जोड़ें</translation>
+        </message>
+        <message>
             <source>Watch the video</source>
             <translation>वीडियो देखें</translation>
+        </message>
+        <message>
+            <source>Start radio</source>
+            <translation>रेडियो शुरू करें</translation>
+        </message>
+        <message>
+            <source>Play from another source</source>
+            <translation>दूसरे स्रोत से चलाएं</translation>
+        </message>
+        <message>
+            <source>Go to %1</source>
+            <translation>%1 पर जाएं</translation>
+        </message>
+        <message>
+            <source>Go to album</source>
+            <translation>एल्बम पर जाएं</translation>
         </message>
         <message>
             <source>Episodes %1</source>
@@ -11611,6 +16401,46 @@
     <context>
         <name>SoundCloudHub</name>
         <message>
+            <source>Liked tracks</source>
+            <translation>पसंद के ट्रैक</translation>
+        </message>
+        <message>
+            <source>Recently played</source>
+            <translation>हाल में चलाए गए</translation>
+        </message>
+        <message>
+            <source>My public playlists</source>
+            <translation>मेरी सार्वजनिक प्लेलिस्ट</translation>
+        </message>
+        <message>
+            <source>Liked playlists</source>
+            <translation>पसंद की प्लेलिस्ट</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>फ़ॉलो कर रहे हैं</translation>
+        </message>
+        <message>
+            <source>From artists you follow</source>
+            <translation>जिन कलाकारों को आप फ़ॉलो करते हैं</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>प्लेलिस्ट</translation>
+        </message>
+        <message>
+            <source>Track details</source>
+            <translation>ट्रैक का विवरण</translation>
+        </message>
+        <message>
+            <source>Go to artist</source>
+            <translation>कलाकार पर जाएं</translation>
+        </message>
+        <message>
+            <source>Related tracks</source>
+            <translation>मिलते-जुलते ट्रैक</translation>
+        </message>
+        <message>
             <source>Copy link</source>
             <translation>लिंक कॉपी करें</translation>
         </message>
@@ -11623,6 +16453,18 @@
             <translation>नीचे ले जाएं</translation>
         </message>
         <message>
+            <source>Remove from queue</source>
+            <translation>कतार से हटाएं</translation>
+        </message>
+        <message>
+            <source>Unpin search</source>
+            <translation>खोज अनपिन करें</translation>
+        </message>
+        <message>
+            <source>Search tracks, artists and playlists</source>
+            <translation>ट्रैक, कलाकार और प्लेलिस्ट खोजें</translation>
+        </message>
+        <message>
             <source>Back</source>
             <translation>पीछे</translation>
         </message>
@@ -11631,16 +16473,100 @@
             <translation>खाता</translation>
         </message>
         <message>
+            <source>Your SoundCloud library</source>
+            <translation>आपकी SoundCloud लाइब्रेरी</translation>
+        </message>
+        <message>
+            <source>Play queue</source>
+            <translation>कतार चलाएं</translation>
+        </message>
+        <message>
+            <source>Search results</source>
+            <translation>खोज के नतीजे</translation>
+        </message>
+        <message>
+            <source>Session playlists</source>
+            <translation>सत्र प्लेलिस्ट</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>कलाकार</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>प्लेलिस्ट</translation>
+        </message>
+        <message>
+            <source>SoundCloud</source>
+            <translation>SoundCloud</translation>
+        </message>
+        <message>
             <source>Library</source>
             <translation>लाइब्रेरी</translation>
+        </message>
+        <message>
+            <source>Tile colors</source>
+            <translation>टाइल के रंग</translation>
+        </message>
+        <message>
+            <source>Multicolor</source>
+            <translation>बहुरंगी</translation>
+        </message>
+        <message>
+            <source>Cool tones</source>
+            <translation>ठंडे रंग</translation>
+        </message>
+        <message>
+            <source>Warm tones</source>
+            <translation>गर्म रंग</translation>
+        </message>
+        <message>
+            <source>Compact tiles</source>
+            <translation>छोटी टाइल</translation>
         </message>
         <message>
             <source>Genres</source>
             <translation>शैलियाँ</translation>
         </message>
         <message>
+            <source>Moods</source>
+            <translation>मूड</translation>
+        </message>
+        <message>
+            <source>Moods first</source>
+            <translation>पहले मूड</translation>
+        </message>
+        <message>
+            <source>Show artwork</source>
+            <translation>कवर दिखाएं</translation>
+        </message>
+        <message>
+            <source>Reset layout</source>
+            <translation>लेआउट रीसेट करें</translation>
+        </message>
+        <message>
+            <source>Enter the eight digits from your browser. This session ends when you close SCANCORE.</source>
+            <translation>अपने ब्राउज़र के आठ अंक डालें। SCANCORE बंद करने पर यह सत्र खत्म हो जाता है।</translation>
+        </message>
+        <message>
+            <source>Sign in to search public tracks and listen to your SoundCloud likes.</source>
+            <translation>सार्वजनिक ट्रैक खोजने और अपने SoundCloud लाइक सुनने के लिए साइन इन करें।</translation>
+        </message>
+        <message>
             <source>Sign out</source>
             <translation>साइन आउट</translation>
+        </message>
+        <message>
+            <source>Restart sign-in</source>
+            <translation>साइन-इन फिर शुरू करें</translation>
+        </message>
+        <message>
+            <source>Sign in with SoundCloud</source>
+            <translation>SoundCloud से साइन इन करें</translation>
+        </message>
+        <message>
+            <source>8-digit code</source>
+            <translation>8 अंकों का कोड</translation>
         </message>
         <message>
             <source>Connect</source>
@@ -11651,6 +16577,22 @@
             <translation>रद्द करें</translation>
         </message>
         <message>
+            <source>Guest session</source>
+            <translation>मेहमान सत्र</translation>
+        </message>
+        <message>
+            <source>SoundCloud is connected for this session.</source>
+            <translation>SoundCloud इस सत्र के लिए कनेक्ट है।</translation>
+        </message>
+        <message>
+            <source>Browsing public tracks</source>
+            <translation>सार्वजनिक ट्रैक ब्राउज़ हो रहे हैं</translation>
+        </message>
+        <message>
+            <source>Appearance and layout</source>
+            <translation>रूप और लेआउट</translation>
+        </message>
+        <message>
             <source>Sleep timer</source>
             <translation>स्लीप टाइमर</translation>
         </message>
@@ -11659,8 +16601,76 @@
             <translation>बंद</translation>
         </message>
         <message>
+            <source>Set for %1 minutes</source>
+            <translation>%1 मिनट के लिए सेट</translation>
+        </message>
+        <message>
+            <source>%1 minutes</source>
+            <translation>%1 मिनट</translation>
+        </message>
+        <message>
+            <source>Clear recent searches</source>
+            <translation>हाल की खोजें मिटाएं</translation>
+        </message>
+        <message>
+            <source>Playlists and recent searches last for this session. Pinned searches stay on this device.</source>
+            <translation>प्लेलिस्ट और हाल की खोजें इसी सत्र तक रहती हैं। पिन की गई खोजें इस डिवाइस पर रहती हैं।</translation>
+        </message>
+        <message>
+            <source>New playlist name</source>
+            <translation>नई प्लेलिस्ट का नाम</translation>
+        </message>
+        <message>
+            <source>Create</source>
+            <translation>बनाएं</translation>
+        </message>
+        <message>
+            <source>Choose a unique name.</source>
+            <translation>कोई अलग नाम चुनें।</translation>
+        </message>
+        <message>
+            <source>%1 tracks</source>
+            <translation>%1 ट्रैक</translation>
+        </message>
+        <message>
+            <source>Use the track menu to move or remove upcoming songs.</source>
+            <translation>आने वाले गाने आगे-पीछे करने या हटाने के लिए ट्रैक मेन्यू इस्तेमाल करें।</translation>
+        </message>
+        <message>
+            <source>Clear queue after current track</source>
+            <translation>मौजूदा ट्रैक के बाद कतार खाली करें</translation>
+        </message>
+        <message>
+            <source>Tracks</source>
+            <translation>ट्रैक</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>कलाकार</translation>
+        </message>
+        <message>
+            <source>Playlists &amp; albums</source>
+            <translation>प्लेलिस्ट और एल्बम</translation>
+        </message>
+        <message>
+            <source>Releases</source>
+            <translation>रिलीज़</translation>
+        </message>
+        <message>
+            <source>Session playlist</source>
+            <translation>सत्र प्लेलिस्ट</translation>
+        </message>
+        <message>
+            <source>Album</source>
+            <translation>एल्बम</translation>
+        </message>
+        <message>
             <source>Loading…</source>
             <translation>लोड हो रहा है…</translation>
+        </message>
+        <message>
+            <source>%1 results</source>
+            <translation>%1 नतीजे</translation>
         </message>
         <message>
             <source>Play</source>
@@ -11675,8 +16685,96 @@
             <translation>शेयर करें</translation>
         </message>
         <message>
+            <source>Albums only</source>
+            <translation>सिर्फ़ एल्बम</translation>
+        </message>
+        <message>
+            <source>Filter these results</source>
+            <translation>इन नतीजों को फ़िल्टर करें</translation>
+        </message>
+        <message>
             <source>Recent searches</source>
             <translation>हाल की खोजें</translation>
+        </message>
+        <message>
+            <source>Pinned searches</source>
+            <translation>पिन की गई खोजें</translation>
+        </message>
+        <message>
+            <source>Genres and moods</source>
+            <translation>शैलियां और मूड</translation>
+        </message>
+        <message>
+            <source>Choose genres and moods in settings</source>
+            <translation>सेटिंग में शैलियां और मूड चुनें</translation>
+        </message>
+        <message>
+            <source>Session playlists clear on sign-out or exit. Use a track’s menu to add or remove it.</source>
+            <translation>साइन आउट या बंद करने पर सत्र प्लेलिस्ट मिट जाती हैं। जोड़ने या हटाने के लिए ट्रैक का मेन्यू इस्तेमाल करें।</translation>
+        </message>
+        <message>
+            <source>Delete playlist</source>
+            <translation>प्लेलिस्ट मिटाएं</translation>
+        </message>
+        <message>
+            <source>Pin search</source>
+            <translation>खोज पिन करें</translation>
+        </message>
+        <message>
+            <source>Sort and filter</source>
+            <translation>क्रम और फ़िल्टर</translation>
+        </message>
+        <message>
+            <source>Shuffle play</source>
+            <translation>शफ़ल करके चलाएं</translation>
+        </message>
+        <message>
+            <source>Sort tracks</source>
+            <translation>ट्रैक क्रम में लगाएं</translation>
+        </message>
+        <message>
+            <source>Default order</source>
+            <translation>सामान्य क्रम</translation>
+        </message>
+        <message>
+            <source>Track name</source>
+            <translation>ट्रैक का नाम</translation>
+        </message>
+        <message>
+            <source>Shortest first</source>
+            <translation>सबसे छोटे पहले</translation>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation>लंबाई</translation>
+        </message>
+        <message>
+            <source>All lengths</source>
+            <translation>सभी अवधि</translation>
+        </message>
+        <message>
+            <source>Under 4 min</source>
+            <translation>4 मिनट से कम</translation>
+        </message>
+        <message>
+            <source>4 min or more</source>
+            <translation>4 मिनट या ज़्यादा</translation>
+        </message>
+        <message>
+            <source>No matches for these filters</source>
+            <translation>इन फ़िल्टर से कुछ नहीं मिला</translation>
+        </message>
+        <message>
+            <source>No results</source>
+            <translation>कोई नतीजा नहीं</translation>
+        </message>
+        <message>
+            <source>No playable tracks here</source>
+            <translation>यहां चलाने लायक कोई ट्रैक नहीं</translation>
+        </message>
+        <message>
+            <source>%1 followers</source>
+            <translation>%1 फ़ॉलोअर</translation>
         </message>
     </context>
     <context>
@@ -11684,6 +16782,13 @@
         <message>
             <source>All sources</source>
             <translation>सभी स्रोत</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceFeed</name>
+        <message>
+            <source>%1 timed out. Retry or search.</source>
+            <translation>%1 का समय समाप्त हुआ। फिर कोशिश करें या खोजें।</translation>
         </message>
     </context>
     <context>
@@ -11697,8 +16802,24 @@
             <translation>अनपिन करें</translation>
         </message>
         <message>
+            <source>Pin</source>
+            <translation>पिन करें</translation>
+        </message>
+        <message>
+            <source>Hide source</source>
+            <translation>स्रोत छिपाएं</translation>
+        </message>
+        <message>
+            <source>Open in WebView</source>
+            <translation>WebView में खोलें</translation>
+        </message>
+        <message>
             <source>Open in browser</source>
             <translation>ब्राउज़र में खोलें</translation>
+        </message>
+        <message>
+            <source>Search WTR-LAB</source>
+            <translation>WTR-LAB खोजें</translation>
         </message>
         <message>
             <source>Popular</source>
@@ -11719,6 +16840,22 @@
         <message>
             <source>Filters</source>
             <translation>फ़िल्टर</translation>
+        </message>
+        <message>
+            <source>Showing saved results while refreshing…</source>
+            <translation>रीफ़्रेश होने तक सेव किए नतीजे दिखाए जा रहे हैं…</translation>
+        </message>
+        <message>
+            <source>Showing saved results. %1</source>
+            <translation>सेव किए नतीजे दिखाए जा रहे हैं। %1</translation>
+        </message>
+        <message>
+            <source>Choose another section</source>
+            <translation>दूसरा सेक्शन चुनें</translation>
+        </message>
+        <message>
+            <source>Try another source</source>
+            <translation>दूसरा स्रोत आज़माएं</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -11815,6 +16952,10 @@
             <translation>और</translation>
         </message>
         <message>
+            <source>Retry %1</source>
+            <translation>%1 फिर आज़माएं</translation>
+        </message>
+        <message>
             <source>unavailable</source>
             <translation>उपलब्ध नहीं</translation>
         </message>
@@ -11853,8 +16994,28 @@
             <translation>नए चैप्टर</translation>
         </message>
         <message>
+            <source>Recently updated</source>
+            <translation>हाल में अपडेट हुए</translation>
+        </message>
+        <message>
+            <source>No source listings available</source>
+            <translation>स्रोत की कोई सूची उपलब्ध नहीं</translation>
+        </message>
+        <message>
+            <source>Try a search or enable more sources.</source>
+            <translation>खोज करें या और स्रोत चालू करें।</translation>
+        </message>
+        <message>
+            <source>Try a search or select other sources.</source>
+            <translation>खोज करें या दूसरे स्रोत चुनें।</translation>
+        </message>
+        <message>
             <source>Refresh</source>
             <translation>रीफ़्रेश करें</translation>
+        </message>
+        <message>
+            <source>More sources</source>
+            <translation>और स्रोत</translation>
         </message>
     </context>
     <context>
@@ -11862,10 +17023,6 @@
         <message>
             <source>Sources</source>
             <translation>स्रोत</translation>
-        </message>
-        <message>
-            <source>The sites SCANCORE reads from</source>
-            <translation>वे साइटें जिनसे SCANCORE पढ़ता है</translation>
         </message>
         <message>
             <source>Extensions</source>
@@ -11896,8 +17053,24 @@
             <translation>जोड़ें</translation>
         </message>
         <message>
+            <source>English only</source>
+            <translation>सिर्फ़ अंग्रेज़ी</translation>
+        </message>
+        <message>
+            <source>Add-on</source>
+            <translation>ऐड-ऑन</translation>
+        </message>
+        <message>
             <source>Update extensions automatically</source>
             <translation>एक्सटेंशन अपने आप अपडेट करें</translation>
+        </message>
+        <message>
+            <source>Hidden sources</source>
+            <translation>छिपे स्रोत</translation>
+        </message>
+        <message>
+            <source>Unhide</source>
+            <translation>दिखाएं</translation>
         </message>
         <message>
             <source>On this device</source>
@@ -11924,6 +17097,10 @@
             <translation>फ़ाइल खोलें</translation>
         </message>
         <message>
+            <source>Your videos</source>
+            <translation>आपके वीडियो</translation>
+        </message>
+        <message>
             <source>All files (*)</source>
             <translation>सभी फ़ाइलें (*)</translation>
         </message>
@@ -11940,8 +17117,16 @@
             <translation>वयस्क स्रोत दिखाएं</translation>
         </message>
         <message>
+            <source>Videos (*.mkv *.mp4 *.m4v *.webm *.avi *.mov *.ts *.m2ts *.mpg *.mpeg *.wmv *.flv *.ogv *.3gp)</source>
+            <translation>वीडियो (*.mkv *.mp4 *.m4v *.webm *.avi *.mov *.ts *.m2ts *.mpg *.mpeg *.wmv *.flv *.ogv *.3gp)</translation>
+        </message>
+        <message>
             <source>Extensions runtime</source>
             <translation>Extensions रनटाइम</translation>
+        </message>
+        <message>
+            <source>About 100 MB</source>
+            <translation>लगभग 100 MB</translation>
         </message>
         <message>
             <source>Install</source>
@@ -11970,6 +17155,10 @@
         <message>
             <source>Installed</source>
             <translation>इंस्टॉल किए गए</translation>
+        </message>
+        <message>
+            <source>Progress is kept. Move them to keep reading.</source>
+            <translation>प्रगति रहती है। पढ़ना जारी रखने के लिए इन्हें दूसरे स्रोत पर ले जाएं।</translation>
         </message>
         <message>
             <source>1 series</source>
@@ -12076,6 +17265,44 @@
         </message>
     </context>
     <context>
+        <name>Spotlight</name>
+        <message>
+            <source>Number %1</source>
+            <translation>नंबर %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>SpotlightFace</name>
+        <message>
+            <source>Continue</source>
+            <translation>जारी रखें</translation>
+        </message>
+        <message>
+            <source>Continue episode %1</source>
+            <translation>एपिसोड %1 जारी रखें</translation>
+        </message>
+        <message>
+            <source>Start episode %1</source>
+            <translation>एपिसोड %1 से शुरू करें</translation>
+        </message>
+        <message>
+            <source>Watch</source>
+            <translation>देखें</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>विवरण</translation>
+        </message>
+        <message>
+            <source>In library</source>
+            <translation>लाइब्रेरी में</translation>
+        </message>
+        <message>
+            <source>Add to library</source>
+            <translation>लाइब्रेरी में जोड़ें</translation>
+        </message>
+    </context>
+    <context>
         <name>StateView</name>
         <message>
             <source>Nothing here yet</source>
@@ -12095,14 +17322,21 @@
         </message>
     </context>
     <context>
+        <name>StorageMeter</name>
+        <message>
+            <source>Sync storage</source>
+            <translation>सिंक स्टोरेज</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%2 में से %1</translation>
+        </message>
+    </context>
+    <context>
         <name>StorageSettings</name>
         <message>
             <source>Storage</source>
             <translation>स्टोरेज</translation>
-        </message>
-        <message>
-            <source>Cache, downloads and backups</source>
-            <translation>कैश, डाउनलोड और बैकअप</translation>
         </message>
         <message>
             <source>Reset</source>
@@ -12113,8 +17347,16 @@
             <translation>चुनें</translation>
         </message>
         <message>
+            <source>Comic downloads</source>
+            <translation>कॉमिक डाउनलोड</translation>
+        </message>
+        <message>
             <source>Format</source>
             <translation>फ़ॉर्मैट</translation>
+        </message>
+        <message>
+            <source>Images</source>
+            <translation>तस्वीरें</translation>
         </message>
         <message>
             <source>On this device</source>
@@ -12173,6 +17415,38 @@
             <translation>ऐप डेटा</translation>
         </message>
         <message>
+            <source>Backed up %1 titles</source>
+            <translation>%1 टाइटल का बैकअप हुआ</translation>
+        </message>
+        <message>
+            <source>Choose a local folder</source>
+            <translation>लोकल फ़ोल्डर चुनें</translation>
+        </message>
+        <message>
+            <source>Library recovery</source>
+            <translation>लाइब्रेरी रिकवरी</translation>
+        </message>
+        <message>
+            <source>Three daily copies</source>
+            <translation>रोज़ाना की तीन कॉपियां</translation>
+        </message>
+        <message>
+            <source>Daily library copies</source>
+            <translation>लाइब्रेरी की रोज़ाना कॉपियां</translation>
+        </message>
+        <message>
+            <source>On this device. Uninstalling may erase copies.</source>
+            <translation>इस डिवाइस पर। अनइंस्टॉल करने पर कॉपियां मिट सकती हैं।</translation>
+        </message>
+        <message>
+            <source>Choose a private folder.</source>
+            <translation>निजी फ़ोल्डर चुनें।</translation>
+        </message>
+        <message>
+            <source>Save a copy now</source>
+            <translation>अभी कॉपी सेव करें</translation>
+        </message>
+        <message>
             <source>Save</source>
             <translation>सहेजें</translation>
         </message>
@@ -12189,8 +17463,56 @@
             <translation>एक्सपोर्ट करें</translation>
         </message>
         <message>
+            <source>SCANCORE backup (*.scancore *.json)</source>
+            <translation>SCANCORE बैकअप (*.scancore *.json)</translation>
+        </message>
+        <message>
+            <source>%1 library entries and %2 progress records. Newer changes here stay.</source>
+            <translation>%1 लाइब्रेरी एंट्री और %2 प्रगति रिकॉर्ड। यहां के नए बदलाव रहते हैं।</translation>
+        </message>
+        <message>
+            <source>Merge library entries, progress, bookmarks and notes? Newer changes and removals win. Local books and sign-ins stay on this device.</source>
+            <translation>लाइब्रेरी एंट्री, प्रगति, बुकमार्क और नोट्स मिलाएं? नए बदलाव और हटाई गई चीज़ें मान्य रहेंगी। लोकल किताबें और साइन-इन इस डिवाइस पर रहेंगे।</translation>
+        </message>
+        <message>
+            <source>This backup contains %1 library entries and %2 progress records. Restoring replaces all data in this profile, including settings and sign-ins, at the next start.</source>
+            <translation>इस बैकअप में %1 लाइब्रेरी एंट्री और %2 प्रगति रिकॉर्ड हैं। बहाल करने पर अगली शुरुआत में इस प्रोफ़ाइल का सारा डेटा बदल जाता है, सेटिंग और साइन-इन भी।</translation>
+        </message>
+        <message>
+            <source>Merge reading data?</source>
+            <translation>पढ़ने का डेटा मिलाएं?</translation>
+        </message>
+        <message>
+            <source>Restore this library?</source>
+            <translation>यह लाइब्रेरी बहाल करें?</translation>
+        </message>
+        <message>
             <source>Restore</source>
             <translation>रिस्टोर करें</translation>
+        </message>
+        <message>
+            <source>Anime downloads</source>
+            <translation>ऐनिमे डाउनलोड</translation>
+        </message>
+        <message>
+            <source>Download folder</source>
+            <translation>डाउनलोड फ़ोल्डर</translation>
+        </message>
+        <message>
+            <source>Install FFmpeg for MKV files</source>
+            <translation>MKV फ़ाइलों के लिए FFmpeg इंस्टॉल करें</translation>
+        </message>
+        <message>
+            <source>App storage</source>
+            <translation>ऐप स्टोरेज</translation>
+        </message>
+        <message>
+            <source>Merge reading data</source>
+            <translation>पढ़ने का डेटा मिलाएं</translation>
+        </message>
+        <message>
+            <source>Keep newer changes and sign-ins</source>
+            <translation>नए बदलाव और साइन-इन रखें</translation>
         </message>
         <message>
             <source>Merge</source>
@@ -12258,6 +17580,10 @@
         <message>
             <source>You are at chapter %1</source>
             <translation>आप चैप्टर %1 पर हैं</translation>
+        </message>
+        <message>
+            <source>Start reading</source>
+            <translation>पढ़ना शुरू करें</translation>
         </message>
         <message>
             <source>Not now</source>
@@ -12367,6 +17693,10 @@
             <translation>यह कहां खत्म होता है, सुझाने के लिए साइन इन करें</translation>
         </message>
         <message>
+            <source>Know where it continues? Suggest it.</source>
+            <translation>पता है यह आगे कहां जारी है? सुझाएं।</translation>
+        </message>
+        <message>
             <source>%1 continues from %2</source>
             <translation>%1 %2 से आगे बढ़ता है</translation>
         </message>
@@ -12397,6 +17727,17 @@
         <message>
             <source>Add</source>
             <translation>जोड़ें</translation>
+        </message>
+    </context>
+    <context>
+        <name>SyncedDownload</name>
+        <message>
+            <source>Synced data (*.json)</source>
+            <translation>सिंक किया गया डेटा (*.json)</translation>
+        </message>
+        <message>
+            <source>Saved · %1</source>
+            <translation>सेव · %1</translation>
         </message>
     </context>
     <context>
@@ -12438,12 +17779,32 @@
             <translation>डाउनलोड</translation>
         </message>
         <message>
+            <source>Search comics for “%1”</source>
+            <translation>“%1” के लिए कॉमिक्स खोजें</translation>
+        </message>
+        <message>
+            <source>Search novels for “%1”</source>
+            <translation>“%1” के लिए उपन्यास खोजें</translation>
+        </message>
+        <message>
+            <source>Search shows for “%1”</source>
+            <translation>“%1” के लिए शो खोजें</translation>
+        </message>
+        <message>
             <source>Settings</source>
             <translation>सेटिंग</translation>
         </message>
         <message>
             <source>Recent</source>
             <translation>हाल का</translation>
+        </message>
+        <message>
+            <source>Results</source>
+            <translation>नतीजे</translation>
+        </message>
+        <message>
+            <source>Jump to</source>
+            <translation>यहां जाएं</translation>
         </message>
         <message>
             <source>Now playing: %1</source>
@@ -12470,12 +17831,24 @@
             <translation>रोकें</translation>
         </message>
         <message>
+            <source>Open Now Playing</source>
+            <translation>“अभी चल रहा है” खोलें</translation>
+        </message>
+        <message>
             <source>Previous</source>
             <translation>पिछला</translation>
         </message>
         <message>
+            <source>Show the tabs</source>
+            <translation>टैब दिखाएं</translation>
+        </message>
+        <message>
             <source>Search everything</source>
             <translation>सब कुछ खोजें</translation>
+        </message>
+        <message>
+            <source>Close search</source>
+            <translation>खोज बंद करें</translation>
         </message>
         <message>
             <source>Music</source>
@@ -12488,6 +17861,21 @@
         <message>
             <source>Feed</source>
             <translation>फ़ीड</translation>
+        </message>
+    </context>
+    <context>
+        <name>TabHead</name>
+        <message>
+            <source>Back</source>
+            <translation>पीछे</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>और</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>साफ़ करें</translation>
         </message>
     </context>
     <context>
@@ -12522,10 +17910,6 @@
         <message>
             <source>Theme</source>
             <translation>थीम</translation>
-        </message>
-        <message>
-            <source>Colours, background and transparency</source>
-            <translation>रंग, बैकग्राउंड और पारदर्शिता</translation>
         </message>
         <message>
             <source>Midnight</source>
@@ -12650,6 +18034,10 @@
         <message>
             <source>Background</source>
             <translation>बैकग्राउंड</translation>
+        </message>
+        <message>
+            <source>Up to 40 MB</source>
+            <translation>40 MB तक</translation>
         </message>
         <message>
             <source>Background picture</source>
@@ -12867,6 +18255,14 @@
             <translation>हो गया</translation>
         </message>
         <message>
+            <source>Sign in to NovelList, then press Done.</source>
+            <translation>NovelList में साइन इन करें, फिर “हो गया” दबाएं।</translation>
+        </message>
+        <message>
+            <source>Browser</source>
+            <translation>ब्राउज़र</translation>
+        </message>
+        <message>
             <source>Email</source>
             <translation>ईमेल</translation>
         </message>
@@ -12913,24 +18309,36 @@
             <translation>बंद करें</translation>
         </message>
         <message>
+            <source>Connect a tracker in Settings → Connections.</source>
+            <translation>सेटिंग → कनेक्शन में ट्रैकर कनेक्ट करें।</translation>
+        </message>
+        <message>
             <source>Open Connections</source>
             <translation>कनेक्शन खोलें</translation>
+        </message>
+        <message>
+            <source>Not tracked</source>
+            <translation>ट्रैक नहीं हो रहा</translation>
         </message>
         <message>
             <source>Entry </source>
             <translation>एंट्री </translation>
         </message>
         <message>
+            <source> · from this show</source>
+            <translation> · इस शो से</translation>
+        </message>
+        <message>
             <source>Not found by its title; pick the entry</source>
             <translation>टाइटल से नहीं मिला; एंट्री चुनें</translation>
         </message>
         <message>
-            <source>Linked when you finish an episode</source>
-            <translation>एपिसोड पूरा करने पर जुड़ता है</translation>
+            <source>Links as you watch</source>
+            <translation>देखते समय लिंक होता है</translation>
         </message>
         <message>
-            <source>Found by title when you finish a chapter</source>
-            <translation>चैप्टर पूरा करने पर टाइटल से खोजा जाता है</translation>
+            <source>Links as you read</source>
+            <translation>पढ़ते समय लिंक होता है</translation>
         </message>
         <message>
             <source>Open on </source>
@@ -12947,6 +18355,10 @@
         <message>
             <source>Unlink</source>
             <translation>अलग करें</translation>
+        </message>
+        <message>
+            <source>Don’t track</source>
+            <translation>ट्रैक न करें</translation>
         </message>
         <message>
             <source>Title</source>
@@ -13018,12 +18430,20 @@
             <translation>अभी जांचें</translation>
         </message>
         <message>
+            <source>Install update</source>
+            <translation>अपडेट इंस्टॉल करें</translation>
+        </message>
+        <message>
             <source>Check for app updates</source>
             <translation>ऐप अपडेट खोजें</translation>
         </message>
         <message>
             <source>Install updates automatically</source>
             <translation>अपडेट अपने आप इंस्टॉल करें</translation>
+        </message>
+        <message>
+            <source>This copy cannot update itself.</source>
+            <translation>यह कॉपी खुद को अपडेट नहीं कर सकती।</translation>
         </message>
         <message>
             <source>Help and community</source>
@@ -13050,8 +18470,20 @@
             <translation>लाइसेंस</translation>
         </message>
         <message>
+            <source>Show and film data</source>
+            <translation>शो और फ़िल्मों का डेटा</translation>
+        </message>
+        <message>
+            <source>This product uses the TMDB API but is not endorsed or certified by TMDB.</source>
+            <translation>यह उत्पाद TMDB API का उपयोग करता है, लेकिन TMDB द्वारा समर्थित या प्रमाणित नहीं है।</translation>
+        </message>
+        <message>
             <source>Diagnostics</source>
             <translation>जाँच</translation>
+        </message>
+        <message>
+            <source>Crash reports</source>
+            <translation>क्रैश रिपोर्ट</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -13081,12 +18513,24 @@
             <translation>कोई नहीं</translation>
         </message>
         <message>
+            <source>Sign in with your phone</source>
+            <translation>अपने फ़ोन से साइन इन करें</translation>
+        </message>
+        <message>
+            <source>Sign in with email</source>
+            <translation>ईमेल से साइन इन करें</translation>
+        </message>
+        <message>
             <source>Create account</source>
             <translation>खाता बनाएं</translation>
         </message>
         <message>
             <source>Edit profile</source>
             <translation>प्रोफ़ाइल बदलें</translation>
+        </message>
+        <message>
+            <source>Who can see</source>
+            <translation>कौन देख सकता है</translation>
         </message>
         <message>
             <source>Profile</source>
@@ -13101,8 +18545,16 @@
             <translation>लाइब्रेरी</translation>
         </message>
         <message>
+            <source>Friend requests</source>
+            <translation>दोस्ती के अनुरोध</translation>
+        </message>
+        <message>
             <source>Blocked people</source>
             <translation>ब्लॉक किए गए लोग</translation>
+        </message>
+        <message>
+            <source>Sign-in</source>
+            <translation>साइन-इन</translation>
         </message>
         <message>
             <source>Email</source>
@@ -13113,8 +18565,20 @@
             <translation>पासवर्ड बदलें</translation>
         </message>
         <message>
+            <source>Set a password</source>
+            <translation>पासवर्ड सेट करें</translation>
+        </message>
+        <message>
             <source>Google</source>
             <translation>Google</translation>
+        </message>
+        <message>
+            <source>Linked</source>
+            <translation>लिंक है</translation>
+        </message>
+        <message>
+            <source>Not linked</source>
+            <translation>लिंक नहीं है</translation>
         </message>
         <message>
             <source>Unlink</source>
@@ -13129,6 +18593,10 @@
             <translation>यही रखें</translation>
         </message>
         <message>
+            <source>Unlink Google?</source>
+            <translation>Google को अनलिंक करें?</translation>
+        </message>
+        <message>
             <source>Signed-in devices</source>
             <translation>साइन इन किए गए डिवाइस</translation>
         </message>
@@ -13141,12 +18609,44 @@
             <translation>मुफ़्त</translation>
         </message>
         <message>
+            <source>Until %1</source>
+            <translation>%1 तक</translation>
+        </message>
+        <message>
+            <source>On</source>
+            <translation>चालू</translation>
+        </message>
+        <message>
             <source>Sign out</source>
             <translation>साइन आउट</translation>
         </message>
         <message>
+            <source>Signing out…</source>
+            <translation>साइन आउट हो रहा है…</translation>
+        </message>
+        <message>
             <source>Delete account</source>
             <translation>खाता हटाएँ</translation>
+        </message>
+        <message>
+            <source>Sign out of %1?</source>
+            <translation>%1 से साइन आउट करें?</translation>
+        </message>
+        <message>
+            <source>Your local library stays on this device. Nothing will be synced.</source>
+            <translation>आपकी लोकल लाइब्रेरी इस डिवाइस पर रहती है। कुछ भी सिंक नहीं होगा।</translation>
+        </message>
+        <message>
+            <source>Your library stays in your account and leaves this TV, unless you keep it here.</source>
+            <translation>आपकी लाइब्रेरी खाते में रहती है और इस टीवी से हट जाती है, जब तक आप उसे यहां न रखें।</translation>
+        </message>
+        <message>
+            <source>Sign out, keep the library here</source>
+            <translation>साइन आउट करें, लाइब्रेरी यहीं रखें</translation>
+        </message>
+        <message>
+            <source>Stay signed in</source>
+            <translation>साइन इन रहें</translation>
         </message>
         <message>
             <source>Some changes have not reached your account</source>
@@ -13177,16 +18677,44 @@
             <translation>पासवर्ड</translation>
         </message>
         <message>
+            <source>8 or more, with a capital, a number and a symbol</source>
+            <translation>8 या ज़्यादा, एक बड़े अक्षर, एक अंक और एक चिह्न के साथ</translation>
+        </message>
+        <message>
             <source>Access code</source>
             <translation>एक्सेस कोड</translation>
+        </message>
+        <message>
+            <source>Forgot password</source>
+            <translation>पासवर्ड भूल गए</translation>
         </message>
         <message>
             <source>Enter a valid email address</source>
             <translation>सही ईमेल पता डालें</translation>
         </message>
         <message>
+            <source>Enter your password</source>
+            <translation>अपना पासवर्ड डालें</translation>
+        </message>
+        <message>
+            <source>At least 3 characters</source>
+            <translation>कम से कम 3 अक्षर</translation>
+        </message>
+        <message>
+            <source>Enter your access code</source>
+            <translation>अपना एक्सेस कोड डालें</translation>
+        </message>
+        <message>
             <source>Check your email</source>
             <translation>अपना ईमेल देखें</translation>
+        </message>
+        <message>
+            <source>Six digits are on their way to %1.</source>
+            <translation>छह अंक %1 पर भेजे जा रहे हैं।</translation>
+        </message>
+        <message>
+            <source>Enter your email first</source>
+            <translation>पहले अपना ईमेल डालें</translation>
         </message>
         <message>
             <source>Choose a new password</source>
@@ -13195,6 +18723,10 @@
         <message>
             <source>New password</source>
             <translation>नया पासवर्ड</translation>
+        </message>
+        <message>
+            <source>Every device signs out once it is saved</source>
+            <translation>सेव होते ही हर डिवाइस साइन आउट हो जाता है</translation>
         </message>
         <message>
             <source>Save</source>
@@ -13225,6 +18757,10 @@
             <translation>परिचय</translation>
         </message>
         <message>
+            <source>Links</source>
+            <translation>लिंक</translation>
+        </message>
+        <message>
             <source>Banner</source>
             <translation>बैनर</translation>
         </message>
@@ -13237,12 +18773,24 @@
             <translation>अनब्लॉक करें</translation>
         </message>
         <message>
+            <source>Unblock @%1?</source>
+            <translation>@%1 को अनब्लॉक करें?</translation>
+        </message>
+        <message>
             <source>Website</source>
             <translation>वेबसाइट</translation>
         </message>
         <message>
             <source>App</source>
             <translation>ऐप</translation>
+        </message>
+        <message>
+            <source>This TV</source>
+            <translation>यह टीवी</translation>
+        </message>
+        <message>
+            <source>Sign out this device?</source>
+            <translation>इस डिवाइस को साइन आउट करें?</translation>
         </message>
         <message>
             <source>Delete your account on %1?</source>
@@ -13253,8 +18801,23 @@
             <translation>आपका खाता और लाइब्रेरी हमेशा के लिए मिट जाएँगे।</translation>
         </message>
         <message>
+            <source>This permanently deletes your account and cloud library. Your local library stays on this device.</source>
+            <translation>इससे आपका खाता और क्लाउड लाइब्रेरी हमेशा के लिए मिट जाते हैं। आपकी लोकल लाइब्रेरी इस डिवाइस पर रहती है।</translation>
+        </message>
+        <message>
             <source>Your account is deleted.</source>
             <translation>आपका खाता हटा दिया गया।</translation>
+        </message>
+        <message>
+            <source>Keep it</source>
+            <translation>रहने दें</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvAvatar</name>
+        <message>
+            <source>Main</source>
+            <translation>मुख्य</translation>
         </message>
     </context>
     <context>
@@ -13276,12 +18839,24 @@
             <translation>पढ़ना शुरू करें</translation>
         </message>
         <message>
+            <source>Ch. %1</source>
+            <translation>चै. %1</translation>
+        </message>
+        <message>
             <source>Continue</source>
             <translation>जारी रखें</translation>
         </message>
         <message>
             <source>Read again</source>
             <translation>फिर से पढ़ें</translation>
+        </message>
+        <message>
+            <source>Downloading 1 chapter</source>
+            <translation>1 चैप्टर डाउनलोड हो रहा है</translation>
+        </message>
+        <message>
+            <source>Downloading %1 chapters</source>
+            <translation>%1 चैप्टर डाउनलोड हो रहे हैं</translation>
         </message>
         <message>
             <source>Chapter %1</source>
@@ -13324,6 +18899,10 @@
             <translation>पुराने पहले</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>क्रम</translation>
+        </message>
+        <message>
             <source>Show</source>
             <translation>दिखाएं</translation>
         </message>
@@ -13356,8 +18935,16 @@
             <translation>सबको पढ़ा हुआ मार्क करें</translation>
         </message>
         <message>
+            <source>Mark all as unread</source>
+            <translation>सब अपठित करें</translation>
+        </message>
+        <message>
             <source>Open on the website</source>
             <translation>वेबसाइट पर खोलें</translation>
+        </message>
+        <message>
+            <source>Everything else</source>
+            <translation>बाकी सब</translation>
         </message>
         <message>
             <source>Next %1 unread</source>
@@ -13400,8 +18987,19 @@
             <translation>कोई चैप्टर उपलब्ध नहीं</translation>
         </message>
         <message>
+            <source>More like this</source>
+            <translation>इसी तरह के और</translation>
+        </message>
+        <message>
             <source>No chapters match</source>
             <translation>कोई चैप्टर मेल नहीं खाता</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvCard</name>
+        <message>
+            <source>Filler</source>
+            <translation>फ़िलर</translation>
         </message>
     </context>
     <context>
@@ -13434,6 +19032,10 @@
             <translation>हो गया</translation>
         </message>
         <message>
+            <source>Sign in to NovelList, then press Done.</source>
+            <translation>NovelList में साइन इन करें, फिर “हो गया” दबाएं।</translation>
+        </message>
+        <message>
             <source>Your server</source>
             <translation>आपका सर्वर</translation>
         </message>
@@ -13444,6 +19046,10 @@
         <message>
             <source>Keep</source>
             <translation>यही रखें</translation>
+        </message>
+        <message>
+            <source>Disconnect %1?</source>
+            <translation>%1 डिस्कनेक्ट करें?</translation>
         </message>
         <message>
             <source>Connect again</source>
@@ -13458,6 +19064,10 @@
             <translation>खुले हुए पेज पर %1 डालें।</translation>
         </message>
         <message>
+            <source>Waiting for you to sign in…</source>
+            <translation>आपके साइन इन का इंतज़ार…</translation>
+        </message>
+        <message>
             <source>1 series added</source>
             <translation>1 सीरीज़ जोड़ी गई</translation>
         </message>
@@ -13468,6 +19078,10 @@
         <message>
             <source> waiting to be found</source>
             <translation> मिलने का इंतज़ार</translation>
+        </message>
+        <message>
+            <source>Catalogues</source>
+            <translation>कैटलॉग</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -13490,6 +19104,10 @@
             <translation>अपनी लाइब्रेरी लाएं</translation>
         </message>
         <message>
+            <source>Waiting to be found</source>
+            <translation>खोजे जाने का इंतज़ार</translation>
+        </message>
+        <message>
             <source>Email</source>
             <translation>ईमेल</translation>
         </message>
@@ -13502,8 +19120,20 @@
             <translation>पासवर्ड</translation>
         </message>
         <message>
+            <source>Goes only to %1</source>
+            <translation>सिर्फ़ %1 को जाता है</translation>
+        </message>
+        <message>
             <source>Sign in</source>
             <translation>साइन इन करें</translation>
+        </message>
+        <message>
+            <source>Get a token with your phone</source>
+            <translation>अपने फ़ोन से टोकन लें</translation>
+        </message>
+        <message>
+            <source>Token</source>
+            <translation>टोकन</translation>
         </message>
         <message>
             <source>Use token</source>
@@ -13512,6 +19142,10 @@
         <message>
             <source>Import</source>
             <translation>इंपोर्ट करें</translation>
+        </message>
+        <message>
+            <source>Nothing is waiting</source>
+            <translation>कुछ बाकी नहीं है</translation>
         </message>
         <message>
             <source>Found </source>
@@ -13542,6 +19176,10 @@
             <translation>भूल जाएं</translation>
         </message>
         <message>
+            <source>Forget %1?</source>
+            <translation>%1 को भूल जाएं?</translation>
+        </message>
+        <message>
             <source>Show more</source>
             <translation>और दिखाएं</translation>
         </message>
@@ -13555,6 +19193,26 @@
         <message>
             <source>Play</source>
             <translation>चलाएं</translation>
+        </message>
+        <message>
+            <source>Resume</source>
+            <translation>फिर शुरू करें</translation>
+        </message>
+        <message>
+            <source>Play E%1</source>
+            <translation>E%1 चलाएं</translation>
+        </message>
+        <message>
+            <source>Play S%1 E%2</source>
+            <translation>S%1 E%2 चलाएं</translation>
+        </message>
+        <message>
+            <source>Resume E%1</source>
+            <translation>E%1 फिर शुरू करें</translation>
+        </message>
+        <message>
+            <source>Resume S%1 E%2</source>
+            <translation>S%1 E%2 फिर शुरू करें</translation>
         </message>
         <message>
             <source>Movie</source>
@@ -13597,6 +19255,10 @@
             <translation>एपिसोड %1</translation>
         </message>
         <message>
+            <source>%1 min left</source>
+            <translation>%1 मि बाकी</translation>
+        </message>
+        <message>
             <source>Mark unwatched</source>
             <translation>अनदेखा चिह्नित करें</translation>
         </message>
@@ -13617,12 +19279,36 @@
             <translation>लाइब्रेरी में जोड़ें</translation>
         </message>
         <message>
+            <source>Trailer</source>
+            <translation>ट्रेलर</translation>
+        </message>
+        <message>
             <source>Watch from</source>
             <translation>यहां से देखें</translation>
         </message>
         <message>
+            <source>Mark season %1 watched</source>
+            <translation>सीज़न %1 देखा हुआ करें</translation>
+        </message>
+        <message>
             <source>Mark all as watched</source>
             <translation>सबको देखा हुआ मार्क करें</translation>
+        </message>
+        <message>
+            <source>Mark all as unwatched</source>
+            <translation>सब अनदेखे करें</translation>
+        </message>
+        <message>
+            <source>Show fillers</source>
+            <translation>फ़िलर दिखाएं</translation>
+        </message>
+        <message>
+            <source>Leave out fillers</source>
+            <translation>फ़िलर छोड़ दें</translation>
+        </message>
+        <message>
+            <source>Everything else</source>
+            <translation>बाकी सब</translation>
         </message>
         <message>
             <source>In library</source>
@@ -13631,6 +19317,10 @@
         <message>
             <source>Episodes</source>
             <translation>एपिसोड</translation>
+        </message>
+        <message>
+            <source>More like this</source>
+            <translation>इसी तरह के और</translation>
         </message>
     </context>
     <context>
@@ -13656,8 +19346,32 @@
             <translation>इंस्टॉल किए गए</translation>
         </message>
         <message>
+            <source>Not installed</source>
+            <translation>इंस्टॉल नहीं है</translation>
+        </message>
+        <message>
+            <source>Not for this system</source>
+            <translation>इस सिस्टम के लिए नहीं</translation>
+        </message>
+        <message>
             <source>Host %1 answered in %2 ms</source>
             <translation>रनटाइम %1 ने %2 ms में जवाब दिया</translation>
+        </message>
+        <message>
+            <source>Database</source>
+            <translation>डेटाबेस</translation>
+        </message>
+        <message>
+            <source>OK</source>
+            <translation>ठीक है</translation>
+        </message>
+        <message>
+            <source>Free space</source>
+            <translation>खाली जगह</translation>
+        </message>
+        <message>
+            <source>%1 MiB</source>
+            <translation>%1 MiB</translation>
         </message>
         <message>
             <source>System</source>
@@ -13675,16 +19389,72 @@
             <source>Test</source>
             <translation>आज़माएँ</translation>
         </message>
+        <message>
+            <source>Sites contacted</source>
+            <translation>जिन साइटों से संपर्क हुआ</translation>
+        </message>
     </context>
     <context>
         <name>TvExtensionSetup</name>
+        <message>
+            <source>Some extensions are no longer available.</source>
+            <translation>कुछ एक्सटेंशन अब उपलब्ध नहीं हैं।</translation>
+        </message>
+        <message>
+            <source>Installing extensions in the background</source>
+            <translation>एक्सटेंशन बैकग्राउंड में इंस्टॉल हो रहे हैं</translation>
+        </message>
+        <message>
+            <source>Repositories added</source>
+            <translation>रिपॉज़िटरी जोड़ी गईं</translation>
+        </message>
+        <message>
+            <source>Set up your extensions?</source>
+            <translation>अपने एक्सटेंशन सेट अप करें?</translation>
+        </message>
         <message>
             <source>%1 extensions</source>
             <translation>%1 एक्सटेंशन</translation>
         </message>
         <message>
+            <source>1 extension</source>
+            <translation>1 एक्सटेंशन</translation>
+        </message>
+        <message>
+            <source>1 repository</source>
+            <translation>1 रिपॉज़िटरी</translation>
+        </message>
+        <message>
+            <source>%1 repositories</source>
+            <translation>%1 रिपॉज़िटरी</translation>
+        </message>
+        <message>
+            <source> and </source>
+            <translation> और </translation>
+        </message>
+        <message>
+            <source>%1 from your other devices</source>
+            <translation>आपके दूसरे डिवाइस से %1</translation>
+        </message>
+        <message>
+            <source>Extensions run other people’s code. Only install ones you trust.</source>
+            <translation>एक्सटेंशन दूसरों का कोड चलाते हैं। सिर्फ़ भरोसेमंद एक्सटेंशन इंस्टॉल करें।</translation>
+        </message>
+        <message>
+            <source>Dismiss</source>
+            <translation>हटा दें</translation>
+        </message>
+        <message>
             <source>Add</source>
             <translation>जोड़ें</translation>
+        </message>
+        <message>
+            <source>Installing…</source>
+            <translation>इंस्टॉल हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Install all</source>
+            <translation>सब इंस्टॉल करें</translation>
         </message>
     </context>
     <context>
@@ -13718,6 +19488,14 @@
             <translation>त्रुटि</translation>
         </message>
         <message>
+            <source>Installing…</source>
+            <translation>इंस्टॉल हो रहा है…</translation>
+        </message>
+        <message>
+            <source>%1 installed</source>
+            <translation>%1 इंस्टॉल हैं</translation>
+        </message>
+        <message>
             <source>1 update ready</source>
             <translation>1 अपडेट तैयार</translation>
         </message>
@@ -13730,8 +19508,36 @@
             <translation>सब कुछ अप टू डेट है</translation>
         </message>
         <message>
+            <source>1 extension updated</source>
+            <translation>1 एक्सटेंशन अपडेट हुआ</translation>
+        </message>
+        <message>
+            <source>%1 extensions updated</source>
+            <translation>%1 एक्सटेंशन अपडेट हुए</translation>
+        </message>
+        <message>
+            <source>Nothing installed yet.</source>
+            <translation>अभी कुछ इंस्टॉल नहीं है।</translation>
+        </message>
+        <message>
+            <source>1 extension to set up</source>
+            <translation>1 एक्सटेंशन सेट अप करना है</translation>
+        </message>
+        <message>
+            <source>%1 extensions to set up</source>
+            <translation>%1 एक्सटेंशन सेट अप करने हैं</translation>
+        </message>
+        <message>
             <source>From %1</source>
             <translation>%1 से</translation>
+        </message>
+        <message>
+            <source>Install the Extensions runtime</source>
+            <translation>एक्सटेंशन रनटाइम इंस्टॉल करें</translation>
+        </message>
+        <message>
+            <source>About 100 MB</source>
+            <translation>लगभग 100 MB</translation>
         </message>
         <message>
             <source>Installing %1 of %2</source>
@@ -13754,12 +19560,24 @@
             <translation>जांचा गया %1</translation>
         </message>
         <message>
+            <source>Add extensions</source>
+            <translation>एक्सटेंशन जोड़ें</translation>
+        </message>
+        <message>
             <source>Repositories</source>
             <translation>रिपॉज़िटरी</translation>
         </message>
         <message>
+            <source>Set up another device</source>
+            <translation>दूसरा डिवाइस सेट अप करें</translation>
+        </message>
+        <message>
             <source>Find</source>
             <translation>खोजें</translation>
+        </message>
+        <message>
+            <source>Extension or site</source>
+            <translation>एक्सटेंशन या साइट</translation>
         </message>
         <message>
             <source>%1 sources</source>
@@ -13774,8 +19592,36 @@
             <translation>हटाएं</translation>
         </message>
         <message>
+            <source>Remove %1?</source>
+            <translation>%1 हटाएं?</translation>
+        </message>
+        <message>
+            <source>Its sources go. Your series stay.</source>
+            <translation>इसके स्रोत हट जाएंगे। आपकी सीरीज़ रहेंगी।</translation>
+        </message>
+        <message>
+            <source>Trust %1?</source>
+            <translation>%1 पर भरोसा करें?</translation>
+        </message>
+        <message>
+            <source>It is not signed by a repository you added (key %1…). Extensions run code from the internet on this device; trust only ones you know.</source>
+            <translation>यह आपकी जोड़ी किसी रिपॉज़िटरी से साइन नहीं है (कुंजी %1…)। एक्सटेंशन इस डिवाइस पर इंटरनेट का कोड चलाते हैं; सिर्फ़ जाने-पहचाने पर भरोसा करें।</translation>
+        </message>
+        <message>
             <source>Trust</source>
             <translation>भरोसा करें</translation>
+        </message>
+        <message>
+            <source>Not signed by a repository you added</source>
+            <translation>आपकी जोड़ी किसी रिपॉज़िटरी से साइन नहीं है</translation>
+        </message>
+        <message>
+            <source>Pin</source>
+            <translation>पिन करें</translation>
+        </message>
+        <message>
+            <source>Its sources come first</source>
+            <translation>इसके स्रोत सबसे पहले आते हैं</translation>
         </message>
         <message>
             <source>Sources</source>
@@ -13790,20 +19636,48 @@
             <translation>पिन किए गए</translation>
         </message>
         <message>
+            <source>Version</source>
+            <translation>वर्शन</translation>
+        </message>
+        <message>
             <source>Browse</source>
             <translation>ब्राउज़ करें</translation>
+        </message>
+        <message>
+            <source>Turned on</source>
+            <translation>चालू है</translation>
+        </message>
+        <message>
+            <source>It comes first</source>
+            <translation>यह सबसे पहले आता है</translation>
         </message>
         <message>
             <source>Source settings</source>
             <translation>स्रोत सेटिंग</translation>
         </message>
         <message>
+            <source>Open the site</source>
+            <translation>साइट खोलें</translation>
+        </message>
+        <message>
+            <source>Browser check, sign in</source>
+            <translation>ब्राउज़र जांच, साइन इन</translation>
+        </message>
+        <message>
             <source>No extension matches.</source>
             <translation>कोई एक्सटेंशन मेल नहीं खाता।</translation>
         </message>
         <message>
+            <source>Everything offered is installed.</source>
+            <translation>जो भी उपलब्ध है, सब इंस्टॉल है।</translation>
+        </message>
+        <message>
             <source>Install</source>
             <translation>इंस्टॉल करें</translation>
+        </message>
+        <message>
+            <source>Kind</source>
+            <translation>प्रकार</translation>
         </message>
         <message>
             <source>All kinds</source>
@@ -13818,8 +19692,20 @@
             <translation>सभी भाषाएं</translation>
         </message>
         <message>
+            <source>See its extensions</source>
+            <translation>इसके एक्सटेंशन देखें</translation>
+        </message>
+        <message>
+            <source>Its extensions stay but stop updating.</source>
+            <translation>इसके एक्सटेंशन रहेंगे, पर अपडेट नहीं होंगे।</translation>
+        </message>
+        <message>
             <source>Add a repository</source>
             <translation>रिपॉज़िटरी जोड़ें</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>पता</translation>
         </message>
     </context>
     <context>
@@ -13841,6 +19727,10 @@
             <translation>चैप्टर %1</translation>
         </message>
         <message>
+            <source>Film</source>
+            <translation>फ़िल्म</translation>
+        </message>
+        <message>
             <source>Novel</source>
             <translation>उपन्यास</translation>
         </message>
@@ -13857,6 +19747,14 @@
             <translation>अभी ट्रेंडिंग</translation>
         </message>
         <message>
+            <source>Popular movies</source>
+            <translation>लोकप्रिय फ़िल्में</translation>
+        </message>
+        <message>
+            <source>Popular series</source>
+            <translation>लोकप्रिय सीरीज़</translation>
+        </message>
+        <message>
             <source>Trending anime</source>
             <translation>ट्रेंडिंग एनीमे</translation>
         </message>
@@ -13865,12 +19763,44 @@
             <translation>यह सीज़न</translation>
         </message>
         <message>
+            <source>In cinemas</source>
+            <translation>सिनेमाघरों में</translation>
+        </message>
+        <message>
+            <source>Top rated series</source>
+            <translation>टॉप रेटेड सीरीज़</translation>
+        </message>
+        <message>
+            <source>Top rated movies</source>
+            <translation>टॉप रेटेड फ़िल्में</translation>
+        </message>
+        <message>
+            <source>On the air</source>
+            <translation>प्रसारित हो रहे</translation>
+        </message>
+        <message>
             <source>All-time popular</source>
             <translation>हर समय के लोकप्रिय</translation>
         </message>
         <message>
+            <source>Top rated anime</source>
+            <translation>टॉप रेटेड ऐनिमे</translation>
+        </message>
+        <message>
             <source>Continue reading</source>
             <translation>पढ़ना जारी रखें</translation>
+        </message>
+        <message>
+            <source>Novels you’re reading</source>
+            <translation>उपन्यास जो आप पढ़ रहे हैं</translation>
+        </message>
+        <message>
+            <source>#%1 this week</source>
+            <translation>इस हफ़्ते #%1</translation>
+        </message>
+        <message>
+            <source>#%1 in anime</source>
+            <translation>ऐनिमे में #%1</translation>
         </message>
         <message>
             <source>Watch</source>
@@ -13887,12 +19817,20 @@
             <source>Done</source>
             <translation>हो गया</translation>
         </message>
+        <message>
+            <source>Space</source>
+            <translation>स्पेस</translation>
+        </message>
     </context>
     <context>
         <name>TvKeypad</name>
         <message>
             <source>Search</source>
             <translation>खोजें</translation>
+        </message>
+        <message>
+            <source>Space</source>
+            <translation>स्पेस</translation>
         </message>
         <message>
             <source>Recent</source>
@@ -13914,8 +19852,16 @@
             <translation>आखिरी बार पढ़ा</translation>
         </message>
         <message>
+            <source>Last watched</source>
+            <translation>पिछली बार देखे गए</translation>
+        </message>
+        <message>
             <source>New chapters first</source>
             <translation>नए चैप्टर पहले</translation>
+        </message>
+        <message>
+            <source>New episodes first</source>
+            <translation>नए एपिसोड पहले</translation>
         </message>
         <message>
             <source>Recently added</source>
@@ -13946,6 +19892,10 @@
             <translation>पूरा हुआ</translation>
         </message>
         <message>
+            <source>%1 of %2</source>
+            <translation>%2 में से %1</translation>
+        </message>
+        <message>
             <source>Library</source>
             <translation>लाइब्रेरी</translation>
         </message>
@@ -13956,6 +19906,10 @@
         <message>
             <source>Nothing saved here yet</source>
             <translation>यहां अभी कुछ सहेजा नहीं गया</translation>
+        </message>
+        <message>
+            <source>Nothing in this list</source>
+            <translation>इस सूची में कुछ नहीं</translation>
         </message>
     </context>
     <context>
@@ -14003,6 +19957,10 @@
         <message>
             <source>None</source>
             <translation>कोई नहीं</translation>
+        </message>
+        <message>
+            <source>Lists checked</source>
+            <translation>कौन सी सूचियां जांची जाती हैं</translation>
         </message>
         <message>
             <source>Skip finished series</source>
@@ -14053,12 +20011,8 @@
             <translation>सूची %1 हटाएँ?</translation>
         </message>
         <message>
-            <source>Its series move to %1; nothing is removed from your library.</source>
-            <translation>इसकी सीरीज़ %1 में चली जाती हैं; आपकी लाइब्रेरी से कुछ नहीं हटता।</translation>
-        </message>
-        <message>
-            <source>Reading</source>
-            <translation>पढ़ना</translation>
+            <source>Its series stay in your library.</source>
+            <translation>इसकी सीरीज़ आपकी लाइब्रेरी में रहेंगी।</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -14161,7 +20115,38 @@
         </message>
     </context>
     <context>
+        <name>TvLyrics</name>
+        <message>
+            <source>Instrumental</source>
+            <translation>वाद्य संगीत</translation>
+        </message>
+        <message>
+            <source>No lyrics</source>
+            <translation>बोल नहीं हैं</translation>
+        </message>
+    </context>
+    <context>
         <name>TvMusic</name>
+        <message>
+            <source>Album</source>
+            <translation>एल्बम</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>कलाकार</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>प्लेलिस्ट</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>रेडियो</translation>
+        </message>
+        <message>
+            <source>Moods and genres</source>
+            <translation>मूड और शैलियां</translation>
+        </message>
         <message>
             <source>More</source>
             <translation>और</translation>
@@ -14171,24 +20156,108 @@
             <translation>गाने</translation>
         </message>
         <message>
+            <source>Albums</source>
+            <translation>एल्बम</translation>
+        </message>
+        <message>
             <source>History</source>
             <translation>इतिहास</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>कलाकार</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>प्लेलिस्ट</translation>
+        </message>
+        <message>
+            <source>Quick picks</source>
+            <translation>झटपट पसंद</translation>
+        </message>
+        <message>
+            <source>Popular on %1</source>
+            <translation>%1 पर लोकप्रिय</translation>
+        </message>
+        <message>
+            <source>Your albums</source>
+            <translation>आपके एल्बम</translation>
+        </message>
+        <message>
+            <source>Speed dial</source>
+            <translation>स्पीड डायल</translation>
+        </message>
+        <message>
+            <source>Forgotten favourites</source>
+            <translation>भूले-बिसरे पसंदीदा</translation>
+        </message>
+        <message>
+            <source>Liked tracks</source>
+            <translation>पसंद के ट्रैक</translation>
+        </message>
+        <message>
+            <source>Recently played</source>
+            <translation>हाल में चलाए गए</translation>
+        </message>
+        <message>
+            <source>From artists you follow</source>
+            <translation>जिन कलाकारों को आप फ़ॉलो करते हैं</translation>
+        </message>
+        <message>
+            <source>My public playlists</source>
+            <translation>मेरी सार्वजनिक प्लेलिस्ट</translation>
+        </message>
+        <message>
+            <source>Liked playlists</source>
+            <translation>पसंद की प्लेलिस्ट</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>फ़ॉलो कर रहे हैं</translation>
         </message>
         <message>
             <source>Genres</source>
             <translation>शैलियाँ</translation>
         </message>
         <message>
+            <source>Moods</source>
+            <translation>मूड</translation>
+        </message>
+        <message>
             <source>Sources</source>
             <translation>स्रोत</translation>
+        </message>
+        <message>
+            <source>Nothing played yet</source>
+            <translation>अभी कुछ नहीं चलाया गया</translation>
+        </message>
+        <message>
+            <source>Nothing saved yet</source>
+            <translation>अभी कुछ सेव नहीं</translation>
         </message>
         <message>
             <source>Try again</source>
             <translation>फिर कोशिश करें</translation>
         </message>
         <message>
+            <source>YouTube Music didn't answer</source>
+            <translation>YouTube Music ने जवाब नहीं दिया</translation>
+        </message>
+        <message>
             <source>Sign in</source>
             <translation>साइन इन करें</translation>
+        </message>
+        <message>
+            <source>Sign in to SoundCloud</source>
+            <translation>SoundCloud में साइन इन करें</translation>
+        </message>
+        <message>
+            <source>%1 didn't answer</source>
+            <translation>%1 ने जवाब नहीं दिया</translation>
+        </message>
+        <message>
+            <source>No music yet</source>
+            <translation>अभी कोई संगीत नहीं</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -14213,6 +20282,10 @@
         <message>
             <source>Search</source>
             <translation>खोजें</translation>
+        </message>
+        <message>
+            <source>Music sources</source>
+            <translation>संगीत के स्रोत</translation>
         </message>
         <message>
             <source>Open</source>
@@ -14262,12 +20335,28 @@
             <translation>आपकी लाइब्रेरी में सेव हुआ</translation>
         </message>
         <message>
+            <source>Following</source>
+            <translation>फ़ॉलो कर रहे हैं</translation>
+        </message>
+        <message>
+            <source>Unfollowed</source>
+            <translation>अनफ़ॉलो किया</translation>
+        </message>
+        <message>
+            <source>Removed from library</source>
+            <translation>लाइब्रेरी से हटाया गया</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>चलाएं</translation>
         </message>
         <message>
             <source>Shuffle</source>
             <translation>शफ़ल</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>रेडियो</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -14282,6 +20371,10 @@
             <translation>यहां कुछ नहीं</translation>
         </message>
         <message>
+            <source>That didn't load</source>
+            <translation>वह लोड नहीं हुआ</translation>
+        </message>
+        <message>
             <source>Try again</source>
             <translation>फिर कोशिश करें</translation>
         </message>
@@ -14293,8 +20386,24 @@
             <translation>बंद करें</translation>
         </message>
         <message>
+            <source>Turn on</source>
+            <translation>चालू करें</translation>
+        </message>
+        <message>
             <source>Move</source>
             <translation>ले जाएं</translation>
+        </message>
+        <message>
+            <source>Show its own home</source>
+            <translation>इसका अपना होम दिखाएं</translation>
+        </message>
+        <message>
+            <source>Show as a list of songs</source>
+            <translation>गानों की सूची के रूप में दिखाएं</translation>
+        </message>
+        <message>
+            <source>Extension settings</source>
+            <translation>एक्सटेंशन सेटिंग</translation>
         </message>
         <message>
             <source>Music</source>
@@ -14305,8 +20414,24 @@
             <translation>स्रोत</translation>
         </message>
         <message>
+            <source>Music from</source>
+            <translation>संगीत का स्रोत</translation>
+        </message>
+        <message>
+            <source>Go on with similar songs</source>
+            <translation>मिलते-जुलते गानों के साथ जारी रखें</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>बंद</translation>
+        </message>
+        <message>
+            <source>No folders</source>
+            <translation>कोई फ़ोल्डर नहीं</translation>
+        </message>
+        <message>
+            <source>Add a source</source>
+            <translation>स्रोत जोड़ें</translation>
         </message>
     </context>
     <context>
@@ -14314,6 +20439,14 @@
         <message>
             <source>All</source>
             <translation>सभी</translation>
+        </message>
+        <message>
+            <source>Songs, artists, albums</source>
+            <translation>गाने, कलाकार, एल्बम</translation>
+        </message>
+        <message>
+            <source>No matches</source>
+            <translation>कोई मेल नहीं</translation>
         </message>
     </context>
     <context>
@@ -14323,8 +20456,20 @@
             <translation>संबंधित</translation>
         </message>
         <message>
+            <source>Up next</source>
+            <translation>आगे</translation>
+        </message>
+        <message>
             <source>Move</source>
             <translation>ले जाएं</translation>
+        </message>
+        <message>
+            <source>Remove from queue</source>
+            <translation>कतार से हटाएं</translation>
+        </message>
+        <message>
+            <source>Nothing next</source>
+            <translation>आगे कुछ नहीं</translation>
         </message>
         <message>
             <source>Position</source>
@@ -14333,6 +20478,10 @@
         <message>
             <source>Shuffle</source>
             <translation>शफ़ल</translation>
+        </message>
+        <message>
+            <source>Repeat</source>
+            <translation>दोहराएं</translation>
         </message>
         <message>
             <source>Previous</source>
@@ -14375,6 +20524,22 @@
             <translation>वीडियो देखें</translation>
         </message>
         <message>
+            <source>Play from another source</source>
+            <translation>दूसरे स्रोत से चलाएं</translation>
+        </message>
+        <message>
+            <source>No other source</source>
+            <translation>कोई दूसरा स्रोत नहीं</translation>
+        </message>
+        <message>
+            <source>Looking on your other sources…</source>
+            <translation>आपके दूसरे स्रोतों पर खोजा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Not found on another source</source>
+            <translation>दूसरे स्रोत पर नहीं मिला</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>यहां से चलाएं</translation>
         </message>
@@ -14393,6 +20558,22 @@
     <context>
         <name>TvPinPad</name>
         <message>
+            <source>%1’s profile is locked</source>
+            <translation>%1 की प्रोफ़ाइल लॉक है</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>मुख्य</translation>
+        </message>
+        <message>
+            <source>Profile lock</source>
+            <translation>प्रोफ़ाइल लॉक</translation>
+        </message>
+        <message>
+            <source>Profiles</source>
+            <translation>प्रोफ़ाइल</translation>
+        </message>
+        <message>
             <source>Enter it again</source>
             <translation>फिर से डालें</translation>
         </message>
@@ -14401,8 +20582,24 @@
             <translation>PIN चुनें</translation>
         </message>
         <message>
+            <source>Enter a parent PIN</source>
+            <translation>अभिभावक का पिन डालें</translation>
+        </message>
+        <message>
+            <source>Enter PIN</source>
+            <translation>पिन डालें</translation>
+        </message>
+        <message>
             <source>Wrong PIN</source>
             <translation>गलत PIN</translation>
+        </message>
+        <message>
+            <source>Those didn’t match</source>
+            <translation>दोनों मेल नहीं खाए</translation>
+        </message>
+        <message>
+            <source>Wrong code</source>
+            <translation>गलत कोड</translation>
         </message>
     </context>
     <context>
@@ -14412,12 +20609,24 @@
             <translation>देख रहे हैं</translation>
         </message>
         <message>
+            <source>Audio and subtitles</source>
+            <translation>ऑडियो और सबटाइटल</translation>
+        </message>
+        <message>
+            <source>Playback</source>
+            <translation>प्लेबैक</translation>
+        </message>
+        <message>
             <source>Episode %1</source>
             <translation>एपिसोड %1</translation>
         </message>
         <message>
             <source>Playing</source>
             <translation>चल रहा है</translation>
+        </message>
+        <message>
+            <source>Ends at %1</source>
+            <translation>%1 पर खत्म</translation>
         </message>
         <message>
             <source>Play next</source>
@@ -14475,6 +20684,18 @@
             <translation>इनकॉग्निटो मोड</translation>
         </message>
         <message>
+            <source>No history or progress</source>
+            <translation>कोई इतिहास या प्रगति नहीं</translation>
+        </message>
+        <message>
+            <source>Anonymous by default</source>
+            <translation>डिफ़ॉल्ट रूप से गुमनाम</translation>
+        </message>
+        <message>
+            <source>Hides your name on new posts</source>
+            <translation>नई पोस्ट पर आपका नाम छिपाता है</translation>
+        </message>
+        <message>
             <source>Lock with a PIN</source>
             <translation>PIN से लॉक करें</translation>
         </message>
@@ -14498,12 +20719,36 @@
     <context>
         <name>TvProfileEdit</name>
         <message>
+            <source>All titles</source>
+            <translation>सभी टाइटल</translation>
+        </message>
+        <message>
+            <source>No 18+</source>
+            <translation>18+ नहीं</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>बच्चे</translation>
+        </message>
+        <message>
             <source>New profile</source>
             <translation>नई प्रोफ़ाइल</translation>
         </message>
         <message>
             <source>Edit profile</source>
             <translation>प्रोफ़ाइल बदलें</translation>
+        </message>
+        <message>
+            <source>Add profile</source>
+            <translation>प्रोफ़ाइल जोड़ें</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>मुख्य</translation>
+        </message>
+        <message>
+            <source>Locked</source>
+            <translation>लॉक है</translation>
         </message>
         <message>
             <source>Profile</source>
@@ -14518,12 +20763,40 @@
             <translation>रंग</translation>
         </message>
         <message>
+            <source>What %1 can watch</source>
+            <translation>%1 क्या देख सके</translation>
+        </message>
+        <message>
+            <source>they</source>
+            <translation>यह प्रोफ़ाइल</translation>
+        </message>
+        <message>
+            <source>Maturity</source>
+            <translation>आयु सीमा</translation>
+        </message>
+        <message>
+            <source>Lock</source>
+            <translation>लॉक</translation>
+        </message>
+        <message>
+            <source>Profile lock</source>
+            <translation>प्रोफ़ाइल लॉक</translation>
+        </message>
+        <message>
             <source>Change PIN</source>
             <translation>PIN बदलें</translation>
         </message>
         <message>
             <source>Save</source>
             <translation>सहेजें</translation>
+        </message>
+        <message>
+            <source>Delete profile</source>
+            <translation>प्रोफ़ाइल मिटाएं</translation>
+        </message>
+        <message>
+            <source>Delete this profile?</source>
+            <translation>यह प्रोफ़ाइल मिटाएं?</translation>
         </message>
         <message>
             <source>Delete</source>
@@ -14549,8 +20822,36 @@
             <translation>शुभ संध्या</translation>
         </message>
         <message>
+            <source>Good night</source>
+            <translation>शुभ रात्रि</translation>
+        </message>
+        <message>
             <source>Ch. </source>
             <translation>चै. </translation>
+        </message>
+        <message>
+            <source>Profiles</source>
+            <translation>प्रोफ़ाइल</translation>
+        </message>
+        <message>
+            <source>Manage profiles</source>
+            <translation>प्रोफ़ाइल प्रबंधित करें</translation>
+        </message>
+        <message>
+            <source>Who’s watching?</source>
+            <translation>कौन देख रहा है?</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>मुख्य</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>बच्चे</translation>
+        </message>
+        <message>
+            <source>Add profile</source>
+            <translation>प्रोफ़ाइल जोड़ें</translation>
         </message>
         <message>
             <source>Done</source>
@@ -14558,7 +20859,50 @@
         </message>
     </context>
     <context>
+        <name>TvProfilesPage</name>
+        <message>
+            <source>All titles</source>
+            <translation>सभी टाइटल</translation>
+        </message>
+        <message>
+            <source>No 18+</source>
+            <translation>18+ नहीं</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>बच्चे</translation>
+        </message>
+        <message>
+            <source>Who watches here</source>
+            <translation>यहां कौन देखता है</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>मुख्य</translation>
+        </message>
+        <message>
+            <source>In use</source>
+            <translation>इस्तेमाल में</translation>
+        </message>
+        <message>
+            <source>Add a profile</source>
+            <translation>प्रोफ़ाइल जोड़ें</translation>
+        </message>
+        <message>
+            <source>At start</source>
+            <translation>शुरू में</translation>
+        </message>
+        <message>
+            <source>Ask who’s watching</source>
+            <translation>पूछें कौन देख रहा है</translation>
+        </message>
+    </context>
+    <context>
         <name>TvReadFrom</name>
+        <message>
+            <source>Read from</source>
+            <translation>यहां से पढ़ें</translation>
+        </message>
         <message>
             <source>No extension for this is installed and on.</source>
             <translation>इसके लिए कोई एक्सटेंशन इंस्टॉल और चालू नहीं है।</translation>
@@ -14576,8 +20920,20 @@
             <translation>आपके किसी स्रोत में यह अभी नहीं है।</translation>
         </message>
         <message>
+            <source>Looking on %1…</source>
+            <translation>%1 पर खोजा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Looking on your sources…</source>
+            <translation>आपके स्रोतों पर खोजा जा रहा है…</translation>
+        </message>
+        <message>
             <source>My extensions</source>
             <translation>मेरे एक्सटेंशन</translation>
+        </message>
+        <message>
+            <source>Look in another language</source>
+            <translation>दूसरी भाषा में खोजें</translation>
         </message>
     </context>
     <context>
@@ -14599,8 +20955,20 @@
             <translation>संगीत</translation>
         </message>
         <message>
+            <source>%1 added; installing %2 in the background</source>
+            <translation>%1 जोड़ी गई; %2 बैकग्राउंड में इंस्टॉल हो रहे हैं</translation>
+        </message>
+        <message>
+            <source>%1 added</source>
+            <translation>%1 जोड़ी गई</translation>
+        </message>
+        <message>
             <source>Extensions are other people's code. Add repositories you trust.</source>
             <translation>एक्सटेंशन दूसरों का कोड हैं। सिर्फ़ भरोसेमंद रिपॉज़िटरी जोड़ें।</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>पता</translation>
         </message>
         <message>
             <source>Reading the repository…</source>
@@ -14615,8 +20983,16 @@
             <translation>एक्सटेंशन</translation>
         </message>
         <message>
+            <source>%1 languages</source>
+            <translation>%1 भाषाएं</translation>
+        </message>
+        <message>
             <source>Add and install %1</source>
             <translation>जोड़ें और %1 इंस्टॉल करें</translation>
+        </message>
+        <message>
+            <source>In %1</source>
+            <translation>%1 में</translation>
         </message>
         <message>
             <source>Add only</source>
@@ -14626,12 +21002,24 @@
             <source>Add</source>
             <translation>जोड़ें</translation>
         </message>
+        <message>
+            <source>Read it again</source>
+            <translation>इसे फिर पढ़ें</translation>
+        </message>
+        <message>
+            <source>Already added</source>
+            <translation>पहले से जोड़ी गई</translation>
+        </message>
     </context>
     <context>
         <name>TvRows</name>
         <message>
             <source>Off</source>
             <translation>बंद</translation>
+        </message>
+        <message>
+            <source>On</source>
+            <translation>चालू</translation>
         </message>
         <message>
             <source>None</source>
@@ -14676,9 +21064,21 @@
             <source>Search everything</source>
             <translation>सब कुछ खोजें</translation>
         </message>
+        <message>
+            <source>No matches</source>
+            <translation>कोई मेल नहीं</translation>
+        </message>
+        <message>
+            <source>Shows, anime, comics and novels</source>
+            <translation>शो, ऐनिमे, कॉमिक्स और उपन्यास</translation>
+        </message>
     </context>
     <context>
         <name>TvSettings</name>
+        <message>
+            <source>Profiles</source>
+            <translation>प्रोफ़ाइल</translation>
+        </message>
         <message>
             <source>Account</source>
             <translation>खाता</translation>
@@ -14722,6 +21122,10 @@
         <message>
             <source>Settings</source>
             <translation>सेटिंग</translation>
+        </message>
+        <message>
+            <source>I'll have the medicine ready by dawn.</source>
+            <translation>सुबह होने तक दवा तैयार हो जाएगी।</translation>
         </message>
     </context>
     <context>
@@ -14770,12 +21174,32 @@
             <translation>कतार में जोड़ें</translation>
         </message>
         <message>
+            <source>Go to artist</source>
+            <translation>कलाकार पर जाएं</translation>
+        </message>
+        <message>
+            <source>Related tracks</source>
+            <translation>मिलते-जुलते ट्रैक</translation>
+        </message>
+        <message>
             <source>Remove from library</source>
             <translation>लाइब्रेरी से हटाएँ</translation>
         </message>
         <message>
             <source>Save to library</source>
             <translation>लाइब्रेरी में सेव करें</translation>
+        </message>
+        <message>
+            <source>Start radio</source>
+            <translation>रेडियो शुरू करें</translation>
+        </message>
+        <message>
+            <source>Go to %1</source>
+            <translation>%1 पर जाएं</translation>
+        </message>
+        <message>
+            <source>Go to album</source>
+            <translation>एल्बम पर जाएं</translation>
         </message>
         <message>
             <source>Watch the video</source>
@@ -14790,8 +21214,12 @@
             <translation>लाइब्रेरी में जोड़ें</translation>
         </message>
         <message>
-            <source>List</source>
-            <translation>सूची</translation>
+            <source>Lists</source>
+            <translation>सूचियां</translation>
+        </message>
+        <message>
+            <source>Exit</source>
+            <translation>बाहर निकलें</translation>
         </message>
         <message>
             <source>Remove from favourites</source>
@@ -14806,12 +21234,20 @@
             <translation>आपकी लाइब्रेरी में जोड़ा गया</translation>
         </message>
         <message>
+            <source>Main</source>
+            <translation>मुख्य</translation>
+        </message>
+        <message>
             <source>Profile</source>
             <translation>प्रोफ़ाइल</translation>
         </message>
         <message>
             <source>Now playing</source>
             <translation>अभी चल रहा है</translation>
+        </message>
+        <message>
+            <source>Switch profile</source>
+            <translation>प्रोफ़ाइल बदलें</translation>
         </message>
         <message>
             <source>Settings</source>
@@ -14821,8 +21257,32 @@
     <context>
         <name>TvShowsPage</name>
         <message>
+            <source>Playback</source>
+            <translation>प्लेबैक</translation>
+        </message>
+        <message>
             <source>Next episode</source>
             <translation>अगला एपिसोड</translation>
+        </message>
+        <message>
+            <source>Countdown</source>
+            <translation>उलटी गिनती</translation>
+        </message>
+        <message>
+            <source>%1s</source>
+            <translation>%1से</translation>
+        </message>
+        <message>
+            <source>Skip intros</source>
+            <translation>इंट्रो छोड़ें</translation>
+        </message>
+        <message>
+            <source>Skip endings</source>
+            <translation>एंडिंग छोड़ें</translation>
+        </message>
+        <message>
+            <source>Skip fillers</source>
+            <translation>फ़िलर छोड़ें</translation>
         </message>
         <message>
             <source>Quality</source>
@@ -14831,6 +21291,30 @@
         <message>
             <source>Audio</source>
             <translation>ऑडियो</translation>
+        </message>
+        <message>
+            <source>On the TV's home screen</source>
+            <translation>टीवी की होम स्क्रीन पर</translation>
+        </message>
+        <message>
+            <source>Servers</source>
+            <translation>सर्वर</translation>
+        </message>
+        <message>
+            <source>Pick a server myself</source>
+            <translation>सर्वर खुद चुनूं</translation>
+        </message>
+        <message>
+            <source>Wait for more servers</source>
+            <translation>और सर्वर का इंतज़ार करें</translation>
+        </message>
+        <message>
+            <source>Prefer</source>
+            <translation>प्राथमिकता</translation>
+        </message>
+        <message>
+            <source>Avoid</source>
+            <translation>टालें</translation>
         </message>
         <message>
             <source>Subtitles</source>
@@ -14917,6 +21401,10 @@
             <translation>तेज़</translation>
         </message>
         <message>
+            <source>Sharpen</source>
+            <translation>शार्प करें</translation>
+        </message>
+        <message>
             <source>Video decoding</source>
             <translation>वीडियो डिकोडिंग</translation>
         </message>
@@ -14931,6 +21419,14 @@
         <message>
             <source>Software</source>
             <translation>सॉफ़्टवेयर</translation>
+        </message>
+        <message>
+            <source>Match the TV to the video</source>
+            <translation>टीवी को वीडियो से मिलाएं</translation>
+        </message>
+        <message>
+            <source>Sound straight to the receiver</source>
+            <translation>आवाज़ सीधे रिसीवर को</translation>
         </message>
         <message>
             <source>Anime from AniList and MyAnimeList</source>
@@ -14956,12 +21452,52 @@
             <source>All</source>
             <translation>सभी</translation>
         </message>
+        <message>
+            <source>Shows from extensions</source>
+            <translation>एक्सटेंशन वाले शो</translation>
+        </message>
+        <message>
+            <source>Episode names and pictures</source>
+            <translation>एपिसोड के नाम और तस्वीरें</translation>
+        </message>
+        <message>
+            <source>The extension</source>
+            <translation>एक्सटेंशन</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
         <message>
             <source>Signed in</source>
             <translation>साइन इन है</translation>
+        </message>
+        <message>
+            <source>That code ran out</source>
+            <translation>वह कोड समाप्त हो गया</translation>
+        </message>
+        <message>
+            <source>That did not work</source>
+            <translation>वह नहीं हुआ</translation>
+        </message>
+        <message>
+            <source>Sign in with your phone</source>
+            <translation>अपने फ़ोन से साइन इन करें</translation>
+        </message>
+        <message>
+            <source>Your library is on its way.</source>
+            <translation>आपकी लाइब्रेरी आ रही है।</translation>
+        </message>
+        <message>
+            <source>Get a new one to go on.</source>
+            <translation>आगे बढ़ने के लिए नया कोड लें।</translation>
+        </message>
+        <message>
+            <source>Scan the code, then continue only if the letters match.</source>
+            <translation>कोड स्कैन करें, फिर अक्षर मिलें तभी आगे बढ़ें।</translation>
+        </message>
+        <message>
+            <source>Waiting for your phone</source>
+            <translation>आपके फ़ोन का इंतज़ार</translation>
         </message>
         <message>
             <source>Done</source>
@@ -14972,8 +21508,27 @@
             <translation>फिर कोशिश करें</translation>
         </message>
         <message>
+            <source>New code</source>
+            <translation>नया कोड</translation>
+        </message>
+        <message>
             <source>Cancel</source>
             <translation>रद्द करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvSongs</name>
+        <message>
+            <source>Album</source>
+            <translation>एल्बम</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>कलाकार</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>प्लेलिस्ट</translation>
         </message>
     </context>
     <context>
@@ -14987,6 +21542,10 @@
             <translation>ताज़ा</translation>
         </message>
         <message>
+            <source>Filtered</source>
+            <translation>फ़िल्टर किया गया</translation>
+        </message>
+        <message>
             <source>Source</source>
             <translation>स्रोत</translation>
         </message>
@@ -14995,8 +21554,24 @@
             <translation>अनपिन करें</translation>
         </message>
         <message>
+            <source>Pin</source>
+            <translation>पिन करें</translation>
+        </message>
+        <message>
             <source>Source settings</source>
             <translation>स्रोत सेटिंग</translation>
+        </message>
+        <message>
+            <source>Open the site</source>
+            <translation>साइट खोलें</translation>
+        </message>
+        <message>
+            <source>Open on a phone</source>
+            <translation>फ़ोन पर खोलें</translation>
+        </message>
+        <message>
+            <source>Hide source</source>
+            <translation>स्रोत छिपाएं</translation>
         </message>
         <message>
             <source>Filters</source>
@@ -15023,6 +21598,14 @@
             <translation>बढ़ते क्रम में</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>क्रम</translation>
+        </message>
+        <message>
+            <source>Show results</source>
+            <translation>नतीजे दिखाएं</translation>
+        </message>
+        <message>
             <source>Reset</source>
             <translation>रीसेट करें</translation>
         </message>
@@ -15043,8 +21626,20 @@
             <translation>यहां कुछ नहीं</translation>
         </message>
         <message>
+            <source>No matches</source>
+            <translation>कोई मेल नहीं</translation>
+        </message>
+        <message>
             <source>Try again</source>
             <translation>फिर कोशिश करें</translation>
+        </message>
+        <message>
+            <source>Choose another section</source>
+            <translation>दूसरा सेक्शन चुनें</translation>
+        </message>
+        <message>
+            <source>Try another source</source>
+            <translation>दूसरा स्रोत आज़माएं</translation>
         </message>
         <message>
             <source>Search %1</source>
@@ -15069,6 +21664,18 @@
             <translation>सभी भाषाएं</translation>
         </message>
         <message>
+            <source>Add-on</source>
+            <translation>ऐड-ऑन</translation>
+        </message>
+        <message>
+            <source>English only</source>
+            <translation>सिर्फ़ अंग्रेज़ी</translation>
+        </message>
+        <message>
+            <source>Languages</source>
+            <translation>भाषाएं</translation>
+        </message>
+        <message>
             <source>Show adult sources</source>
             <translation>वयस्क स्रोत दिखाएं</translation>
         </message>
@@ -15089,8 +21696,16 @@
             <translation>रिपॉज़िटरी जोड़ें</translation>
         </message>
         <message>
+            <source>Address</source>
+            <translation>पता</translation>
+        </message>
+        <message>
             <source>Update extensions automatically</source>
             <translation>एक्सटेंशन अपने आप अपडेट करें</translation>
+        </message>
+        <message>
+            <source>Hidden sources</source>
+            <translation>छिपे स्रोत</translation>
         </message>
         <message>
             <source>Diagnostics</source>
@@ -15117,8 +21732,16 @@
             <translation>कोई नहीं</translation>
         </message>
         <message>
+            <source>Unhide</source>
+            <translation>दिखाएं</translation>
+        </message>
+        <message>
             <source>Trying it…</source>
             <translation>आज़मा रहे हैं…</translation>
+        </message>
+        <message>
+            <source>Connected: %1.</source>
+            <translation>कनेक्ट हुआ: %1।</translation>
         </message>
         <message>
             <source>Connected: %1 shows and films found.</source>
@@ -15157,6 +21780,10 @@
             <translation>सहेजा गया</translation>
         </message>
         <message>
+            <source>API key</source>
+            <translation>API कुंजी</translation>
+        </message>
+        <message>
             <source>Save and try</source>
             <translation>सहेजें और आज़माएँ</translation>
         </message>
@@ -15164,8 +21791,24 @@
     <context>
         <name>TvStoragePage</name>
         <message>
+            <source>Backed up %1 titles</source>
+            <translation>%1 टाइटल का बैकअप हुआ</translation>
+        </message>
+        <message>
+            <source>Restore this library?</source>
+            <translation>यह लाइब्रेरी बहाल करें?</translation>
+        </message>
+        <message>
+            <source>This backup contains %1 library entries and %2 progress records. Restoring replaces all data in this profile, including settings and sign-ins, at the next start.</source>
+            <translation>इस बैकअप में %1 लाइब्रेरी एंट्री और %2 प्रगति रिकॉर्ड हैं। बहाल करने पर अगली शुरुआत में इस प्रोफ़ाइल का सारा डेटा बदल जाता है, सेटिंग और साइन-इन भी।</translation>
+        </message>
+        <message>
             <source>Restore</source>
             <translation>रिस्टोर करें</translation>
+        </message>
+        <message>
+            <source>Keep what is here</source>
+            <translation>जो यहां है वह रखें</translation>
         </message>
         <message>
             <source>On this device</source>
@@ -15192,6 +21835,10 @@
             <translation>1 GB</translation>
         </message>
         <message>
+            <source>Cache limit</source>
+            <translation>कैश सीमा</translation>
+        </message>
+        <message>
             <source>2 GB</source>
             <translation>2 GB</translation>
         </message>
@@ -15204,8 +21851,28 @@
             <translation>कैश साफ़ हुआ</translation>
         </message>
         <message>
+            <source>Clear image cache</source>
+            <translation>तस्वीरों का कैश मिटाएं</translation>
+        </message>
+        <message>
             <source>Downloaded chapters</source>
             <translation>डाउनलोड किए चैप्टर</translation>
+        </message>
+        <message>
+            <source>Library copies</source>
+            <translation>लाइब्रेरी की कॉपियां</translation>
+        </message>
+        <message>
+            <source>Daily library copies</source>
+            <translation>लाइब्रेरी की रोज़ाना कॉपियां</translation>
+        </message>
+        <message>
+            <source>Keeps the last three</source>
+            <translation>पिछली तीन रखता है</translation>
+        </message>
+        <message>
+            <source>Save a copy now</source>
+            <translation>अभी कॉपी सेव करें</translation>
         </message>
     </context>
     <context>
@@ -15217,6 +21884,26 @@
         <message>
             <source>Stop syncing</source>
             <translation>सिंक बंद करें</translation>
+        </message>
+        <message>
+            <source>What is there stays, so other devices keep their copy.</source>
+            <translation>जो वहां है वह रहता है, इसलिए दूसरे डिवाइस की कॉपी बनी रहती है।</translation>
+        </message>
+        <message>
+            <source>Keep syncing</source>
+            <translation>सिंक जारी रखें</translation>
+        </message>
+        <message>
+            <source>Sign out of %1 first</source>
+            <translation>पहले %1 से साइन आउट करें</translation>
+        </message>
+        <message>
+            <source>Synced</source>
+            <translation>सिंक हुआ</translation>
+        </message>
+        <message>
+            <source>Sync with</source>
+            <translation>सिंक का तरीका</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -15243,8 +21930,36 @@
             <translation>अभी सिंक नहीं हुआ</translation>
         </message>
         <message>
+            <source>Local-only library</source>
+            <translation>सिर्फ़ लोकल लाइब्रेरी</translation>
+        </message>
+        <message>
+            <source>Pauses sync</source>
+            <translation>सिंक रोकता है</translation>
+        </message>
+        <message>
+            <source>Allow sync again?</source>
+            <translation>फिर से सिंक की अनुमति दें?</translation>
+        </message>
+        <message>
+            <source>When signed in, this device can upload local changes and merge them with your cloud library, including activity saved while sync was off.</source>
+            <translation>साइन इन रहने पर यह डिवाइस लोकल बदलाव अपलोड करके उन्हें आपकी क्लाउड लाइब्रेरी में मिला सकता है, इसमें सिंक बंद रहते सेव हुई गतिविधि भी शामिल है।</translation>
+        </message>
+        <message>
+            <source>Allow sync</source>
+            <translation>सिंक की अनुमति दें</translation>
+        </message>
+        <message>
             <source>Devices</source>
             <translation>डिवाइस</translation>
+        </message>
+        <message>
+            <source>This TV</source>
+            <translation>यह टीवी</translation>
+        </message>
+        <message>
+            <source>Open now</source>
+            <translation>अभी खोलें</translation>
         </message>
         <message>
             <source>Server address</source>
@@ -15257,6 +21972,10 @@
         <message>
             <source>Sign in to </source>
             <translation>साइन इन करें: </translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>पता</translation>
         </message>
         <message>
             <source>User name</source>
@@ -15309,6 +22028,18 @@
             <translation>यहां से देखें</translation>
         </message>
         <message>
+            <source>None of your show sources has it yet.</source>
+            <translation>यह अभी आपके किसी शो स्रोत पर नहीं है।</translation>
+        </message>
+        <message>
+            <source>Looking for its seasons…</source>
+            <translation>इसके सीज़न खोजे जा रहे हैं…</translation>
+        </message>
+        <message>
+            <source>Looking on your show sources…</source>
+            <translation>आपके शो स्रोतों पर खोजा जा रहा है…</translation>
+        </message>
+        <message>
             <source>Season %1</source>
             <translation>सीज़न %1</translation>
         </message>
@@ -15317,8 +22048,16 @@
             <translation>सीज़न में</translation>
         </message>
         <message>
+            <source>Last used</source>
+            <translation>पिछली बार इस्तेमाल किया</translation>
+        </message>
+        <message>
             <source>All extensions</source>
             <translation>सभी एक्सटेंशन</translation>
+        </message>
+        <message>
+            <source>Look in</source>
+            <translation>यहां खोजें</translation>
         </message>
         <message>
             <source>Extensions</source>
@@ -15326,14 +22065,169 @@
         </message>
     </context>
     <context>
-        <name>UnitRow</name>
+        <name>TwoStepSheet</name>
         <message>
-            <source>Chapter </source>
-            <translation>चैप्टर </translation>
+            <source>Save your recovery codes</source>
+            <translation>अपने रिकवरी कोड सेव करें</translation>
         </message>
+        <message>
+            <source>Authenticator app</source>
+            <translation>ऑथेंटिकेटर ऐप</translation>
+        </message>
+        <message>
+            <source>Codes by email</source>
+            <translation>ईमेल से कोड</translation>
+        </message>
+        <message>
+            <source>Turn off two-step sign-in</source>
+            <translation>दो-चरणीय साइन-इन बंद करें</translation>
+        </message>
+        <message>
+            <source>New recovery codes</source>
+            <translation>नए रिकवरी कोड</translation>
+        </message>
+        <message>
+            <source>Two-step sign-in</source>
+            <translation>दो-चरणीय साइन-इन</translation>
+        </message>
+        <message>
+            <source>Two-step sign-in is on</source>
+            <translation>दो-चरणीय साइन-इन चालू है</translation>
+        </message>
+        <message>
+            <source>Two-step sign-in is off</source>
+            <translation>दो-चरणीय साइन-इन बंद है</translation>
+        </message>
+        <message>
+            <source>On, but this server sends no codes by email now.</source>
+            <translation>चालू है, पर यह सर्वर अभी ईमेल से कोड नहीं भेजता।</translation>
+        </message>
+        <message>
+            <source>On. Codes go to %1.</source>
+            <translation>चालू है। कोड %1 पर जाते हैं।</translation>
+        </message>
+        <message>
+            <source>On, with your authenticator app.</source>
+            <translation>चालू है, आपके ऑथेंटिकेटर ऐप के साथ।</translation>
+        </message>
+        <message>
+            <source>Signing in asks for a code too.</source>
+            <translation>साइन इन करने पर कोड भी मांगा जाता है।</translation>
+        </message>
+        <message>
+            <source>%1 left</source>
+            <translation>%1 बाकी</translation>
+        </message>
+        <message>
+            <source>Turn off</source>
+            <translation>बंद करें</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>पासवर्ड</translation>
+        </message>
+        <message>
+            <source>Your password</source>
+            <translation>आपका पासवर्ड</translation>
+        </message>
+        <message>
+            <source>Scan it with your app, or add this key:</source>
+            <translation>इसे अपने ऐप से स्कैन करें, या यह कुंजी जोड़ें:</translation>
+        </message>
+        <message>
+            <source>Add SCANCORE to your app, or paste this key:</source>
+            <translation>अपने ऐप में SCANCORE जोड़ें, या यह कुंजी पेस्ट करें:</translation>
+        </message>
+        <message>
+            <source>Open authenticator</source>
+            <translation>ऑथेंटिकेटर खोलें</translation>
+        </message>
+        <message>
+            <source>No authenticator app here. Copy the key instead.</source>
+            <translation>यहां कोई ऑथेंटिकेटर ऐप नहीं है। इसके बजाय कुंजी कॉपी करें।</translation>
+        </message>
+        <message>
+            <source>Copy key</source>
+            <translation>कुंजी कॉपी करें</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>कॉपी किया गया</translation>
+        </message>
+        <message>
+            <source>One of the ten you saved. Each works once.</source>
+            <translation>आपके सेव किए दस में से एक। हर एक एक बार चलता है।</translation>
+        </message>
+        <message>
+            <source>Enter the code we sent to %1.</source>
+            <translation>%1 पर भेजा गया कोड डालें।</translation>
+        </message>
+        <message>
+            <source>Then enter the code it shows.</source>
+            <translation>फिर उसमें दिख रहा कोड डालें।</translation>
+        </message>
+        <message>
+            <source>Enter the code your authenticator app shows.</source>
+            <translation>ऑथेंटिकेटर ऐप में दिख रहा कोड डालें।</translation>
+        </message>
+        <message>
+            <source>6-digit code</source>
+            <translation>6 अंकों का कोड</translation>
+        </message>
+        <message>
+            <source>Recovery code</source>
+            <translation>रिकवरी कोड</translation>
+        </message>
+        <message>
+            <source>Send again in %1 s</source>
+            <translation>%1 s में फिर से भेजें</translation>
+        </message>
+        <message>
+            <source>Send a new code</source>
+            <translation>नया कोड भेजें</translation>
+        </message>
+        <message>
+            <source>Use a code instead</source>
+            <translation>इसके बजाय कोड इस्तेमाल करें</translation>
+        </message>
+        <message>
+            <source>Use a recovery code</source>
+            <translation>रिकवरी कोड इस्तेमाल करें</translation>
+        </message>
+        <message>
+            <source>One of these signs you in when you can't get a code. Each works once.</source>
+            <translation>कोड न मिलने पर इनमें से एक से साइन इन होता है। हर एक एक बार चलता है।</translation>
+        </message>
+        <message>
+            <source>Copy</source>
+            <translation>कॉपी करें</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>हो गया</translation>
+        </message>
+        <message>
+            <source>Continue</source>
+            <translation>जारी रखें</translation>
+        </message>
+        <message>
+            <source>Make new codes</source>
+            <translation>नए कोड बनाएं</translation>
+        </message>
+        <message>
+            <source>Turn on</source>
+            <translation>चालू करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>UnitRow</name>
         <message>
             <source>Read</source>
             <translation>पढ़ा हुआ</translation>
+        </message>
+        <message>
+            <source>Downloaded · manage download</source>
+            <translation>डाउनलोड हुआ · डाउनलोड प्रबंधित करें</translation>
         </message>
         <message>
             <source>Download failed · click to retry</source>
@@ -15344,12 +22238,40 @@
             <translation>डाउनलोड करें</translation>
         </message>
         <message>
+            <source>Ch. %1 missing from source</source>
+            <translation>चै. %1 स्रोत में नहीं है</translation>
+        </message>
+        <message>
+            <source>%1 missing from source (Ch. %2–%3)</source>
+            <translation>स्रोत में %1 नहीं हैं (चै. %2–%3)</translation>
+        </message>
+        <message>
+            <source>Chapter</source>
+            <translation>चैप्टर</translation>
+        </message>
+        <message>
+            <source>Removed from source</source>
+            <translation>स्रोत से हटाया गया</translation>
+        </message>
+        <message>
+            <source>Vol. %1</source>
+            <translation>वॉल्यूम %1</translation>
+        </message>
+        <message>
             <source>Mark unread</source>
             <translation>न पढ़ा मार्क करें</translation>
         </message>
         <message>
             <source>Mark read</source>
             <translation>पढ़ा मार्क करें</translation>
+        </message>
+        <message>
+            <source>Downloading: stop</source>
+            <translation>डाउनलोड हो रहा है: रोकें</translation>
+        </message>
+        <message>
+            <source>Waiting: stop</source>
+            <translation>इंतज़ार में: रोकें</translation>
         </message>
     </context>
     <context>
@@ -15379,27 +22301,6 @@
             <translation>अगला चैप्टर</translation>
         </message>
         <message>
-            <source>due, a little late</source>
-            <translation>आना था, थोड़ी देर है</translation>
-        </message>
-        <message>
-            <source>usually weekly</source>
-            <translation>आमतौर पर हर हफ़्ते</translation>
-        </message>
-        <message>
-            <source>usually daily</source>
-            <translation>आमतौर पर रोज़</translation>
-        </message>
-        <message>
-            <source>usually every %1 days</source>
-            <translation>आमतौर पर हर %1 दिन</translation>
-        </message>
-        <message>
-            <source>Upcoming</source>
-            <comment>release radar</comment>
-            <translation>आने वाला</translation>
-        </message>
-        <message>
             <source>Everything</source>
             <translation>सब</translation>
         </message>
@@ -15408,12 +22309,96 @@
             <translation>कॉमिक्स</translation>
         </message>
         <message>
+            <source>S%1 E%2</source>
+            <translation>S%1 E%2</translation>
+        </message>
+        <message>
+            <source>Episodes %1–%2</source>
+            <translation>एपिसोड %1–%2</translation>
+        </message>
+        <message>
+            <source> of </source>
+            <translation> में से </translation>
+        </message>
+        <message>
+            <source>due</source>
+            <translation>अपेक्षित</translation>
+        </message>
+        <message>
+            <source>about</source>
+            <translation>लगभग</translation>
+        </message>
+        <message>
+            <source>out now</source>
+            <translation>आ गया</translation>
+        </message>
+        <message>
+            <source>in %1 min</source>
+            <translation>%1 मि में</translation>
+        </message>
+        <message>
+            <source>in %1 h</source>
+            <translation>%1 घं में</translation>
+        </message>
+        <message>
+            <source>any time</source>
+            <translation>किसी भी समय</translation>
+        </message>
+        <message>
+            <source>night</source>
+            <translation>रात</translation>
+        </message>
+        <message>
+            <source>morning</source>
+            <translation>सुबह</translation>
+        </message>
+        <message>
+            <source>noon</source>
+            <translation>दोपहर</translation>
+        </message>
+        <message>
+            <source>afternoon</source>
+            <translation>दोपहर बाद</translation>
+        </message>
+        <message>
+            <source>evening</source>
+            <translation>शाम</translation>
+        </message>
+        <message>
+            <source>Unmute notifications</source>
+            <translation>सूचनाएं अनम्यूट करें</translation>
+        </message>
+        <message>
+            <source>Mute notifications</source>
+            <translation>सूचनाएं म्यूट करें</translation>
+        </message>
+        <message>
+            <source>Coming up</source>
+            <translation>आने वाले</translation>
+        </message>
+        <message>
             <source>Novels</source>
             <translation>उपन्यास</translation>
         </message>
         <message>
-            <source>Comic and novel dates are guesses from when their last chapters came out.</source>
-            <translation>कॉमिक और उपन्यास की तारीखें उनके पिछले चैप्टर कब आए, इससे अनुमानित हैं।</translation>
+            <source>All</source>
+            <translation>सभी</translation>
+        </message>
+        <message>
+            <source>Week before</source>
+            <translation>पिछला हफ़्ता</translation>
+        </message>
+        <message>
+            <source>Week after</source>
+            <translation>अगला हफ़्ता</translation>
+        </message>
+        <message>
+            <source>Yours</source>
+            <translation>आपका</translation>
+        </message>
+        <message>
+            <source>Nothing on this day</source>
+            <translation>इस दिन कुछ नहीं</translation>
         </message>
         <message>
             <source>Nothing expected soon</source>
@@ -15437,6 +22422,10 @@
         <message>
             <source> is out</source>
             <translation> आ गया है</translation>
+        </message>
+        <message>
+            <source>Ready to install.</source>
+            <translation>इंस्टॉल के लिए तैयार।</translation>
         </message>
         <message>
             <source>Restart to finish updating.</source>
@@ -15514,6 +22503,30 @@
             <translation>अनदेखा चिह्नित करें</translation>
         </message>
         <message>
+            <source>Episodes %1 and %2</source>
+            <translation>एपिसोड %1 और %2</translation>
+        </message>
+        <message>
+            <source>Chapters %1 and %2</source>
+            <translation>चैप्टर %1 और %2</translation>
+        </message>
+        <message>
+            <source>Episodes %1 to %2</source>
+            <translation>एपिसोड %1 से %2</translation>
+        </message>
+        <message>
+            <source>Chapters %1 to %2</source>
+            <translation>चैप्टर %1 से %2</translation>
+        </message>
+        <message>
+            <source>Downloading 1 chapter</source>
+            <translation>1 चैप्टर डाउनलोड हो रहा है</translation>
+        </message>
+        <message>
+            <source>Downloading %1 chapters</source>
+            <translation>%1 चैप्टर डाउनलोड हो रहे हैं</translation>
+        </message>
+        <message>
             <source>Mark watched</source>
             <translation>देखा हुआ चिह्नित करें</translation>
         </message>
@@ -15524,6 +22537,10 @@
         <message>
             <source>Mark read</source>
             <translation>पढ़ा मार्क करें</translation>
+        </message>
+        <message>
+            <source>Downloaded</source>
+            <translation>डाउनलोड किए गए</translation>
         </message>
         <message>
             <source>Updates</source>
@@ -15554,6 +22571,18 @@
             <translation>उपन्यास</translation>
         </message>
         <message>
+            <source>Nothing new yet</source>
+            <translation>अभी कुछ नया नहीं</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>विवरण</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>और</translation>
+        </message>
+        <message>
             <source>%1 new episodes</source>
             <translation>%1 नए एपिसोड</translation>
         </message>
@@ -15571,6 +22600,18 @@
         <message>
             <source>Watched</source>
             <translation>देखा गया</translation>
+        </message>
+        <message>
+            <source>Film</source>
+            <translation>फ़िल्म</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min left</source>
+            <translation>%1 घं %2 मि बाकी</translation>
+        </message>
+        <message>
+            <source>%1 min left</source>
+            <translation>%1 मि बाकी</translation>
         </message>
         <message>
             <source>As the source plays it</source>
@@ -15624,6 +22665,14 @@
             <translation>यहां से देखें</translation>
         </message>
         <message>
+            <source>Looking for %1 on your show sources…</source>
+            <translation>आपके शो स्रोतों पर %1 खोजा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>None of your show sources has %1 yet.</source>
+            <translation>%1 अभी आपके किसी शो स्रोत पर नहीं है।</translation>
+        </message>
+        <message>
             <source>All extensions</source>
             <translation>सभी एक्सटेंशन</translation>
         </message>
@@ -15641,10 +22690,89 @@
         </message>
     </context>
     <context>
+        <name>WatchList</name>
+        <message>
+            <source>Episodes</source>
+            <translation>एपिसोड</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>परिचय</translation>
+        </message>
+        <message>
+            <source>Discussion</source>
+            <translation>चर्चा</translation>
+        </message>
+        <message>
+            <source>With pictures</source>
+            <translation>तस्वीरों के साथ</translation>
+        </message>
+        <message>
+            <source>As numbers</source>
+            <translation>नंबर के रूप में</translation>
+        </message>
+        <message>
+            <source>Downloading…</source>
+            <translation>डाउनलोड हो रहा है…</translation>
+        </message>
+        <message>
+            <source>Download this episode</source>
+            <translation>यह एपिसोड डाउनलोड करें</translation>
+        </message>
+        <message>
+            <source>Watch party (%1)</source>
+            <translation>वॉच पार्टी (%1)</translation>
+        </message>
+        <message>
+            <source>Watch together</source>
+            <translation>साथ देखें</translation>
+        </message>
+        <message>
+            <source>Previous episode</source>
+            <translation>पिछला एपिसोड</translation>
+        </message>
+        <message>
+            <source>Next episode</source>
+            <translation>अगला एपिसोड</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>सेटिंग</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>चलाएं</translation>
+        </message>
+        <message>
+            <source>Mark unwatched</source>
+            <translation>अनदेखा चिह्नित करें</translation>
+        </message>
+        <message>
+            <source>Mark watched</source>
+            <translation>देखा हुआ चिह्नित करें</translation>
+        </message>
+        <message>
+            <source>Earlier ones watched</source>
+            <translation>पिछले देखे गए</translation>
+        </message>
+    </context>
+    <context>
         <name>WatchPage</name>
         <message>
             <source>Video</source>
             <translation>वीडियो</translation>
+        </message>
+        <message>
+            <source>Downloaded</source>
+            <translation>डाउनलोड किए गए</translation>
+        </message>
+        <message>
+            <source>Looking…</source>
+            <translation>खोजा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Not working</source>
+            <translation>काम नहीं कर रहा</translation>
         </message>
         <message>
             <source>Skip ending</source>
@@ -15656,7 +22784,11 @@
         </message>
         <message>
             <source>Skip intro</source>
-            <translation>परिचय छोड़ें</translation>
+            <translation>इंट्रो छोड़ें</translation>
+        </message>
+        <message>
+            <source>Undo skip</source>
+            <translation>छोड़ना पलटें</translation>
         </message>
         <message>
             <source>Episode </source>
@@ -15669,6 +22801,18 @@
         <message>
             <source> · Incognito</source>
             <translation> · इनकॉग्निटो</translation>
+        </message>
+        <message>
+            <source>Empty video address</source>
+            <translation>वीडियो का पता खाली है</translation>
+        </message>
+        <message>
+            <source>The stream did not start.</source>
+            <translation>स्ट्रीम शुरू नहीं हुई।</translation>
+        </message>
+        <message>
+            <source>Refreshing the stream…</source>
+            <translation>स्ट्रीम ताज़ा हो रही है…</translation>
         </message>
         <message>
             <source>Trying another server: </source>
@@ -15715,6 +22859,14 @@
             <translation>दूसरे ऐप में खोलें</translation>
         </message>
         <message>
+            <source>Picture in picture</source>
+            <translation>पिक्चर इन पिक्चर</translation>
+        </message>
+        <message>
+            <source>Return video to player</source>
+            <translation>वीडियो को प्लेयर में लौटाएं</translation>
+        </message>
+        <message>
             <source>Comments</source>
             <translation>टिप्पणियां</translation>
         </message>
@@ -15723,12 +22875,40 @@
             <translation>यहां से जारी: </translation>
         </message>
         <message>
+            <source>Stopped by the sleep timer</source>
+            <translation>स्लीप टाइमर ने बंद किया</translation>
+        </message>
+        <message>
+            <source>Paused by the sleep timer</source>
+            <translation>स्लीप टाइमर ने रोका</translation>
+        </message>
+        <message>
             <source>Play next</source>
             <translation>इसके बाद चलाएँ</translation>
         </message>
         <message>
+            <source>Intro jump</source>
+            <translation>इंट्रो की छलांग</translation>
+        </message>
+        <message>
             <source>Source</source>
             <translation>स्रोत</translation>
+        </message>
+        <message>
+            <source>Playing</source>
+            <translation>चल रहा है</translation>
+        </message>
+        <message>
+            <source>All sources</source>
+            <translation>सभी स्रोत</translation>
+        </message>
+        <message>
+            <source>Playing from</source>
+            <translation>यहां से चल रहा है</translation>
+        </message>
+        <message>
+            <source>Filler</source>
+            <translation>फ़िलर</translation>
         </message>
         <message>
             <source>Sleep timer</source>
@@ -15737,6 +22917,30 @@
         <message>
             <source>Off</source>
             <translation>बंद</translation>
+        </message>
+        <message>
+            <source>End of the episode</source>
+            <translation>एपिसोड का अंत</translation>
+        </message>
+        <message>
+            <source>%1 min left</source>
+            <translation>%1 मि बाकी</translation>
+        </message>
+        <message>
+            <source>%1 minutes</source>
+            <translation>%1 मिनट</translation>
+        </message>
+        <message>
+            <source>Jump ahead %1 s</source>
+            <translation>%1 से आगे जाएं</translation>
+        </message>
+        <message>
+            <source>Save this picture</source>
+            <translation>यह तस्वीर सेव करें</translation>
+        </message>
+        <message>
+            <source>Lock controls</source>
+            <translation>कंट्रोल लॉक करें</translation>
         </message>
         <message>
             <source>This copy of SCANCORE cannot play this video</source>
@@ -15759,16 +22963,20 @@
             <translation>SCANCORE पाएं</translation>
         </message>
         <message>
+            <source>Rotate the screen</source>
+            <translation>स्क्रीन घुमाएं</translation>
+        </message>
+        <message>
+            <source>Unlock controls</source>
+            <translation>कंट्रोल अनलॉक करें</translation>
+        </message>
+        <message>
             <source>Try again</source>
             <translation>फिर कोशिश करें</translation>
         </message>
         <message>
             <source>Watch from…</source>
             <translation>यहां से देखें…</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>रद्द करें</translation>
         </message>
         <message>
             <source>Close player (Esc)</source>
@@ -15795,14 +23003,6 @@
             <translation>यहां से देखें</translation>
         </message>
         <message>
-            <source>Open in another player</source>
-            <translation>दूसरे प्लेयर में खोलें</translation>
-        </message>
-        <message>
-            <source>Open in your browser</source>
-            <translation>अपने ब्राउज़र में खोलें</translation>
-        </message>
-        <message>
             <source>Exit full screen</source>
             <translation>फ़ुल स्क्रीन से बाहर</translation>
         </message>
@@ -15815,12 +23015,44 @@
             <translation>सर्वर</translation>
         </message>
         <message>
+            <source>More</source>
+            <translation>और</translation>
+        </message>
+        <message>
             <source>Settings</source>
             <translation>सेटिंग</translation>
         </message>
         <message>
             <source>Close player</source>
             <translation>प्लेयर बंद करें</translation>
+        </message>
+        <message>
+            <source>1 filler skipped</source>
+            <translation>1 फ़िलर छोड़ा गया</translation>
+        </message>
+        <message>
+            <source>%1 fillers skipped</source>
+            <translation>%1 फ़िलर छोड़े गए</translation>
+        </message>
+        <message>
+            <source>Looking on your show sources…</source>
+            <translation>आपके शो स्रोतों पर खोजा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Looking for %1 on your show sources…</source>
+            <translation>आपके शो स्रोतों पर %1 खोजा जा रहा है…</translation>
+        </message>
+        <message>
+            <source>Its source is not installed here.</source>
+            <translation>इसका स्रोत यहां इंस्टॉल नहीं है।</translation>
+        </message>
+        <message>
+            <source>Add a show extension to watch.</source>
+            <translation>देखने के लिए शो एक्सटेंशन जोड़ें।</translation>
+        </message>
+        <message>
+            <source>Choose a quality</source>
+            <translation>क्वालिटी चुनें</translation>
         </message>
         <message>
             <source>More…</source>
@@ -15862,47 +23094,82 @@
             <translation>बंद करें</translation>
         </message>
         <message>
+            <source>Book details and library</source>
+            <translation>किताब का विवरण और लाइब्रेरी</translation>
+        </message>
+        <message>
             <source>Remove bookmark</source>
             <translation>बुकमार्क हटाएं</translation>
         </message>
+        <message>
+            <source>Save as WTR-LAB resume page</source>
+            <translation>WTR-LAB के फिर शुरू करने वाले पेज के रूप में सेव करें</translation>
+        </message>
+        <message>
+            <source>Open in browser for WebToEpub</source>
+            <translation>WebToEpub के लिए ब्राउज़र में खोलें</translation>
+        </message>
     </context>
     <context>
-        <name>WelcomePreview</name>
+        <name>WelcomeApp</name>
         <message>
             <source>Preview of the look you picked</source>
             <translation>चुने हुए रूप की झलक</translation>
         </message>
+    </context>
+    <context>
+        <name>WelcomeLibrary</name>
         <message>
-            <source>Home</source>
-            <translation>होम</translation>
+            <source>Close</source>
+            <translation>बंद करें</translation>
         </message>
         <message>
-            <source>Continue reading</source>
-            <translation>पढ़ना जारी रखें</translation>
+            <source>Search</source>
+            <translation>खोजें</translation>
         </message>
         <message>
-            <source>New chapters</source>
-            <translation>नए अध्याय</translation>
+            <source>Search titles</source>
+            <translation>टाइटल खोजें</translation>
         </message>
         <message>
-            <source>Add to library</source>
-            <translation>लाइब्रेरी में जोड़ें</translation>
+            <source>Backup file</source>
+            <translation>बैकअप फ़ाइल</translation>
         </message>
         <message>
-            <source>Download</source>
-            <translation>डाउनलोड करें</translation>
+            <source>Repository</source>
+            <translation>रिपॉज़िटरी</translation>
         </message>
         <message>
-            <source>Share</source>
-            <translation>शेयर करें</translation>
+            <source>Repository link</source>
+            <translation>रिपॉज़िटरी लिंक</translation>
         </message>
         <message>
-            <source>home</source>
-            <translation>होम</translation>
+            <source>AniList user name</source>
+            <translation>AniList यूज़रनेम</translation>
         </message>
         <message>
-            <source>comics</source>
-            <translation>कॉमिक्स</translation>
+            <source>Import</source>
+            <translation>इंपोर्ट करें</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>जोड़ें</translation>
+        </message>
+        <message>
+            <source>%1 picked</source>
+            <translation>%1 चुने गए</translation>
+        </message>
+        <message>
+            <source>Or tap a few you know</source>
+            <translation>या अपने जाने-पहचाने कुछ चुनें</translation>
+        </message>
+        <message>
+            <source>Nothing matches</source>
+            <translation>कुछ मेल नहीं खाता</translation>
+        </message>
+        <message>
+            <source>No connection</source>
+            <translation>कनेक्शन नहीं है</translation>
         </message>
     </context>
     <context>
@@ -16022,6 +23289,10 @@
             <translation>%1 %2</translation>
         </message>
         <message>
+            <source>A show</source>
+            <translation>एक शो</translation>
+        </message>
+        <message>
             <source>SCANCORE Wrapped </source>
             <translation>SCANCORE Wrapped </translation>
         </message>
@@ -16032,6 +23303,14 @@
         <message>
             <source>Nothing yet in </source>
             <translation>अभी कुछ नहीं: </translation>
+        </message>
+        <message>
+            <source>Your year shows up here.</source>
+            <translation>आपका साल यहां दिखेगा।</translation>
+        </message>
+        <message>
+            <source>Your year in comics, novels, shows and music</source>
+            <translation>कॉमिक्स, उपन्यास, शो और संगीत में आपका साल</translation>
         </message>
         <message>
             <source>Tap to begin</source>
@@ -16068,6 +23347,10 @@
         <message>
             <source>novel chapters</source>
             <translation>उपन्यास चैप्टर</translation>
+        </message>
+        <message>
+            <source>show episodes</source>
+            <translation>शो एपिसोड</translation>
         </message>
         <message>
             <source>in one series</source>
@@ -16361,6 +23644,10 @@
             <translation>शीर्षक और कवर छिपाएँ</translation>
         </message>
         <message>
+            <source>For sharing: series show as “A comic”, “A show”.</source>
+            <translation>साझा करने के लिए: सीरीज़ “एक कॉमिक”, “एक शो” के रूप में दिखती हैं।</translation>
+        </message>
+        <message>
             <source>Slides</source>
             <translation>स्लाइड</translation>
         </message>
@@ -16464,93 +23751,40 @@
     <context>
         <name>YearReview</name>
         <message>
-            <source>January</source>
-            <translation>जनवरी</translation>
-        </message>
-        <message>
-            <source>February</source>
-            <translation>फ़रवरी</translation>
-        </message>
-        <message>
-            <source>March</source>
-            <translation>मार्च</translation>
-        </message>
-        <message>
-            <source>April</source>
-            <translation>अप्रैल</translation>
-        </message>
-        <message>
-            <source>May</source>
-            <comment>month</comment>
-            <translation>मई</translation>
-        </message>
-        <message>
-            <source>June</source>
-            <translation>जून</translation>
-        </message>
-        <message>
-            <source>July</source>
-            <translation>जुलाई</translation>
-        </message>
-        <message>
-            <source>August</source>
-            <translation>अगस्त</translation>
-        </message>
-        <message>
-            <source>September</source>
-            <translation>सितंबर</translation>
-        </message>
-        <message>
-            <source>October</source>
-            <translation>अक्टूबर</translation>
-        </message>
-        <message>
-            <source>November</source>
-            <translation>नवंबर</translation>
-        </message>
-        <message>
-            <source>December</source>
-            <translation>दिसंबर</translation>
-        </message>
-        <message>
-            <source>Mondays</source>
-            <translation>सोमवार को</translation>
-        </message>
-        <message>
-            <source>Tuesdays</source>
-            <translation>मंगलवार को</translation>
-        </message>
-        <message>
-            <source>Wednesdays</source>
-            <translation>बुधवार को</translation>
-        </message>
-        <message>
-            <source>Thursdays</source>
-            <translation>गुरुवार को</translation>
-        </message>
-        <message>
-            <source>Fridays</source>
-            <translation>शुक्रवार को</translation>
-        </message>
-        <message>
-            <source>Saturdays</source>
-            <translation>शनिवार को</translation>
-        </message>
-        <message>
-            <source>Sundays</source>
-            <translation>रविवार को</translation>
-        </message>
-        <message>
             <source>Your year</source>
             <translation>आपका साल</translation>
         </message>
         <message>
-            <source>Previous year</source>
-            <translation>पिछला साल</translation>
+            <source>%1 min</source>
+            <translation>%1 मि</translation>
         </message>
         <message>
-            <source>Next year</source>
-            <translation>अगला साल</translation>
+            <source>%1 h</source>
+            <translation>%1 घं</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>संगीत</translation>
+        </message>
+        <message>
+            <source>Days</source>
+            <translation>दिन</translation>
+        </message>
+        <message>
+            <source>Streak</source>
+            <translation>लगातार</translation>
+        </message>
+        <message>
+            <source>1 day</source>
+            <translation>1 दिन</translation>
+        </message>
+        <message>
+            <source>%1 days</source>
+            <translation>%1 दिन</translation>
+        </message>
+        <message>
+            <source>Busiest</source>
+            <translation>सबसे व्यस्त</translation>
         </message>
         <message>
             <source>Wrapped</source>
@@ -16565,22 +23799,6 @@
             <translation>अभी कुछ नहीं: </translation>
         </message>
         <message>
-            <source> in SCANCORE</source>
-            <translation> SCANCORE में</translation>
-        </message>
-        <message>
-            <source>You spent </source>
-            <translation>आपने बिताए </translation>
-        </message>
-        <message>
-            <source> here</source>
-            <translation> यहां</translation>
-        </message>
-        <message>
-            <source>, most of it on </source>
-            <translation>, ज़्यादातर </translation>
-        </message>
-        <message>
             <source>Chapters</source>
             <translation>चैप्टर</translation>
         </message>
@@ -16591,42 +23809,6 @@
         <message>
             <source>Time</source>
             <translation>समय</translation>
-        </message>
-        <message>
-            <source>Days active</source>
-            <translation>सक्रिय दिन</translation>
-        </message>
-        <message>
-            <source>Longest streak</source>
-            <translation>सबसे लंबा सिलसिला</translation>
-        </message>
-        <message>
-            <source>Busiest month</source>
-            <translation>सबसे व्यस्त महीना</translation>
-        </message>
-        <message>
-            <source>Read and watched most</source>
-            <translation>सबसे ज़्यादा पढ़ा और देखा</translation>
-        </message>
-        <message>
-            <source> episode</source>
-            <translation> एपिसोड</translation>
-        </message>
-        <message>
-            <source> episodes</source>
-            <translation> एपिसोड</translation>
-        </message>
-        <message>
-            <source> chapter</source>
-            <translation> चैप्टर</translation>
-        </message>
-        <message>
-            <source> chapters</source>
-            <translation> चैप्टर</translation>
-        </message>
-        <message>
-            <source>You read and watched most on </source>
-            <translation>आपने सबसे ज़्यादा पढ़ा और देखा </translation>
         </message>
         <message>
             <source>PNG picture (*.png)</source>
@@ -16655,8 +23837,32 @@
     <context>
         <name>YtmHub</name>
         <message>
+            <source>Speed dial</source>
+            <translation>स्पीड डायल</translation>
+        </message>
+        <message>
+            <source>Quick picks</source>
+            <translation>झटपट पसंद</translation>
+        </message>
+        <message>
+            <source>Forgotten favourites</source>
+            <translation>भूले-बिसरे पसंदीदा</translation>
+        </message>
+        <message>
             <source>Songs</source>
             <translation>गाने</translation>
+        </message>
+        <message>
+            <source>Albums</source>
+            <translation>एल्बम</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>कलाकार</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>प्लेलिस्ट</translation>
         </message>
         <message>
             <source>History</source>
@@ -16683,8 +23889,39 @@
             <translation>चलाएं</translation>
         </message>
         <message>
+            <source>Nothing played yet</source>
+            <translation>अभी कुछ नहीं चलाया गया</translation>
+        </message>
+        <message>
+            <source>Nothing saved yet</source>
+            <translation>अभी कुछ सेव नहीं</translation>
+        </message>
+        <message>
             <source>Remove from history</source>
             <translation>इतिहास से हटाएं</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmItemRow</name>
+        <message>
+            <source>Album</source>
+            <translation>एल्बम</translation>
+        </message>
+        <message>
+            <source>Single</source>
+            <translation>सिंगल</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>कलाकार</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>प्लेलिस्ट</translation>
+        </message>
+        <message>
+            <source>Mix</source>
+            <translation>मिक्स</translation>
         </message>
     </context>
     <context>
@@ -16692,6 +23929,10 @@
         <message>
             <source>Back</source>
             <translation>पीछे</translation>
+        </message>
+        <message>
+            <source>Songs, albums, artists</source>
+            <translation>गाने, एल्बम, कलाकार</translation>
         </message>
         <message>
             <source>Recent</source>
@@ -16702,6 +23943,10 @@
             <translation>साफ़ करें</translation>
         </message>
         <message>
+            <source>Top result</source>
+            <translation>सबसे अच्छा नतीजा</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>चलाएं</translation>
         </message>
@@ -16710,12 +23955,24 @@
             <translation>खोलें</translation>
         </message>
         <message>
+            <source>Radio</source>
+            <translation>रेडियो</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>कलाकार</translation>
+        </message>
+        <message>
             <source>More</source>
             <translation>और</translation>
         </message>
         <message>
             <source>Edit</source>
             <translation>संपादित करें</translation>
+        </message>
+        <message>
+            <source>Nothing found</source>
+            <translation>कुछ नहीं मिला</translation>
         </message>
     </context>
     <context>
@@ -16739,12 +23996,28 @@
             <source>Could not crop image.</source>
             <translation>तस्वीर काटी नहीं जा सकी।</translation>
         </message>
+        <message>
+            <source>Choose a file to save to.</source>
+            <translation>सेव करने के लिए फ़ाइल चुनें।</translation>
+        </message>
+        <message>
+            <source>Could not save the file: %1</source>
+            <translation>फ़ाइल सेव नहीं हो सकी: %1</translation>
+        </message>
     </context>
     <context>
         <name>sc::Anime</name>
         <message>
+            <source>Web Video Caster</source>
+            <translation>Web Video Caster</translation>
+        </message>
+        <message>
             <source>Another app</source>
             <translation>दूसरा ऐप</translation>
+        </message>
+        <message>
+            <source>Preferred video player</source>
+            <translation>पसंदीदा वीडियो प्लेयर</translation>
         </message>
     </context>
     <context>
@@ -16774,6 +24047,18 @@
             <translation>%1 अपडेट हुआ</translation>
         </message>
         <message>
+            <source>Could not open the selected book. Choose it again.</source>
+            <translation>चुनी गई किताब नहीं खुली। उसे फिर चुनें।</translation>
+        </message>
+        <message>
+            <source>Restart to finish the pending restore first.</source>
+            <translation>बाकी बहाली पूरी करने के लिए पहले ऐप फिर शुरू करें।</translation>
+        </message>
+        <message>
+            <source>Library merged. %1 changes.</source>
+            <translation>लाइब्रेरी मिलाई गई। %1 बदलाव।</translation>
+        </message>
+        <message>
             <source>%1 extensions were updated</source>
             <translation>%1 एक्सटेंशन अपडेट हुए</translation>
         </message>
@@ -16793,12 +24078,48 @@
     <context>
         <name>sc::Comics</name>
         <message>
+            <source>%1 returned no titles.</source>
+            <translation>%1 ने कोई टाइटल नहीं दिया।</translation>
+        </message>
+        <message>
             <source>That server is not saved.</source>
             <translation>वह सर्वर सहेजा नहीं गया है।</translation>
         </message>
     </context>
     <context>
         <name>sc::Downloads</name>
+        <message>
+            <source>Folder access denied.</source>
+            <translation>फ़ोल्डर की अनुमति नहीं मिली।</translation>
+        </message>
+        <message>
+            <source>%1 left</source>
+            <translation>%1 बाकी</translation>
+        </message>
+        <message>
+            <source>Folder unavailable. Using app storage.</source>
+            <translation>फ़ोल्डर उपलब्ध नहीं है। ऐप स्टोरेज इस्तेमाल हो रहा है।</translation>
+        </message>
+        <message>
+            <source>Install FFmpeg or choose app storage.</source>
+            <translation>FFmpeg इंस्टॉल करें या ऐप स्टोरेज चुनें।</translation>
+        </message>
+        <message>
+            <source>Anime download folder unavailable.</source>
+            <translation>ऐनिमे डाउनलोड फ़ोल्डर उपलब्ध नहीं है।</translation>
+        </message>
+        <message>
+            <source>Cannot write to the anime download folder.</source>
+            <translation>ऐनिमे डाउनलोड फ़ोल्डर में लिखा नहीं जा सकता।</translation>
+        </message>
+        <message>
+            <source>Could not delete the episode. Check folder access.</source>
+            <translation>एपिसोड नहीं मिट सका। फ़ोल्डर की अनुमति देखें।</translation>
+        </message>
+        <message>
+            <source>Could not delete the download. Check folder access.</source>
+            <translation>डाउनलोड नहीं मिट सका। फ़ोल्डर की अनुमति देखें।</translation>
+        </message>
         <message>
             <source>No chapters of this novel are downloaded. Download some first.</source>
             <translation>इस उपन्यास का कोई चैप्टर डाउनलोड नहीं है। पहले कुछ डाउनलोड करें।</translation>
@@ -16887,6 +24208,10 @@
             <source>Music</source>
             <translation>संगीत</translation>
         </message>
+        <message>
+            <source>Playing on a TV</source>
+            <translation>टीवी पर चल रहा है</translation>
+        </message>
     </context>
     <context>
         <name>sc::MpvPlayer</name>
@@ -16912,6 +24237,17 @@
         <message>
             <source>Download</source>
             <translation>डाउनलोड करें</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Novels</name>
+        <message>
+            <source>Popular novels</source>
+            <translation>लोकप्रिय उपन्यास</translation>
+        </message>
+        <message>
+            <source>No installed novel source handles this link. Check Extensions or open an EPUB file.</source>
+            <translation>इंस्टॉल किया गया कोई उपन्यास स्रोत यह लिंक नहीं खोलता। एक्सटेंशन देखें या EPUB फ़ाइल खोलें।</translation>
         </message>
     </context>
     <context>
@@ -16962,6 +24298,18 @@
         <message>
             <source>%1 downvoted your comment</source>
             <translation>%1 ने आपकी टिप्पणी को डाउनवोट किया</translation>
+        </message>
+        <message>
+            <source>%1 wants to be friends</source>
+            <translation>%1 दोस्त बनना चाहते हैं</translation>
+        </message>
+        <message>
+            <source>%1 is your friend now</source>
+            <translation>%1 अब आपके दोस्त हैं</translation>
+        </message>
+        <message>
+            <source>%1 recommends %2</source>
+            <translation>%1 ने %2 सुझाया</translation>
         </message>
     </context>
     <context>
@@ -17026,6 +24374,14 @@
             <translation>कोई भी OpenAI-संगत सेवा, या आपके कंप्यूटर पर चलने वाली सेवा</translation>
         </message>
         <message>
+            <source>To read a page's text on a computer, download a language in Settings → Reading → Translate on this computer, or add a Google Cloud key there.</source>
+            <translation>कंप्यूटर पर पेज का टेक्स्ट पढ़ने के लिए सेटिंग → पढ़ना → इस कंप्यूटर पर अनुवाद करें में भाषा डाउनलोड करें, या वहां Google Cloud कुंजी जोड़ें।</translation>
+        </message>
+        <message>
+            <source>To read a page's text on a computer, add a Google Cloud key in Settings → Reading → Translate.</source>
+            <translation>कंप्यूटर पर पेज का टेक्स्ट पढ़ने के लिए सेटिंग → पढ़ना → अनुवाद करें में Google Cloud कुंजी जोड़ें।</translation>
+        </message>
+        <message>
             <source>To translate pages on a computer, download a language in Settings → Reading → Translate on this computer, or add a Google Cloud key there.</source>
             <translation>कंप्यूटर पर पन्नों का अनुवाद करने के लिए, सेटिंग → पढ़ना → इस कंप्यूटर पर अनुवाद करें में एक भाषा डाउनलोड करें, या वहाँ Google Cloud कुंजी जोड़ें।</translation>
         </message>
@@ -17052,6 +24408,17 @@
         <message>
             <source>Downloaded once; nothing leaves the device</source>
             <translation>एक बार डाउनलोड; कुछ भी डिवाइस से बाहर नहीं जाता</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Updater</name>
+        <message>
+            <source>Incompatible app signature. Keep this copy and back up your library.</source>
+            <translation>ऐप का सिग्नेचर मेल नहीं खाता। यह कॉपी रखें और अपनी लाइब्रेरी का बैकअप लें।</translation>
+        </message>
+        <message>
+            <source>Allow SCANCORE to install apps on the active profile, then retry.</source>
+            <translation>SCANCORE को सक्रिय प्रोफ़ाइल पर ऐप इंस्टॉल करने की अनुमति दें, फिर कोशिश करें।</translation>
         </message>
     </context>
 </TS>

@@ -5,6 +5,7 @@
 #include "core/Ed25519.h"
 #include "core/Http.h"
 
+#include <QObject>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -281,7 +282,7 @@ void Updater::check(bool quiet) {
         reply->deleteLater();
         if (reply->error() != QNetworkReply::NoError) {
             setState(m_quiet ? QStringLiteral("idle") : QStringLiteral("error"),
-                     QStringLiteral("Could not reach GitHub to check for updates."));
+                     QObject::tr("Could not reach GitHub to check for updates."));
             return;
         }
         const auto release = QJsonDocument::fromJson(reply->readAll()).object();
@@ -351,7 +352,7 @@ void Updater::download() {
     }
     m_file = new QFile(path + QStringLiteral(".part"));
     if (!m_file->open(QIODevice::WriteOnly)) {
-        setState(QStringLiteral("error"), QStringLiteral("Could not save the update."));
+        setState(QStringLiteral("error"), QObject::tr("Could not save the update."));
         return;
     }
     m_progress = 0;
@@ -384,7 +385,7 @@ void Updater::download() {
             return ok;
         }, [this, path](bool ok) {
             if (!ok) {
-                setState(QStringLiteral("error"), QStringLiteral("The update download did not finish. It will be retried later."));
+                setState(QStringLiteral("error"), QObject::tr("The update download did not finish. It will be retried later."));
                 return;
             }
             checkSignature(path, [this] { setState(QStringLiteral("ready")); });
@@ -411,7 +412,7 @@ void Updater::checkSignature(const QString &path, const std::function<void()> &r
         }, [this, fetched, ready](bool good) {
             if (!good) {
                 setState(QStringLiteral("error"),
-                         fetched ? QStringLiteral("The update's signature does not match, so it was not installed.")
+                         fetched ? QObject::tr("The update's signature does not match, so it was not installed.")
                                  : QStringLiteral("Could not check the update's signature. It will be retried later."));
                 return;
             }
@@ -475,7 +476,7 @@ void Updater::install() {
                      if (started)
                          QCoreApplication::quit();
                      else
-                         setState(QStringLiteral("error"), QStringLiteral("Could not start the installer."));
+                         setState(QStringLiteral("error"), QObject::tr("Could not start the installer."));
                  });
 #elif defined(Q_OS_MACOS)
     // Replace the bundle once this process has exited, then reopen it.

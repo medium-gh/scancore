@@ -18,7 +18,7 @@ SheetDialog {
     readonly property var found: {
         const list = titles && titles.ok ? Array.from(titles.result.results || []).slice(0, 8).map(t => ({
             anilistId: t.anilistId, title: t.title, cover: t.cover || "",
-            detail: [t.format, t.year, t.episodes ? qsTr("%1 episodes").arg(t.episodes) : ""].filter(Boolean).join(" · ") })) : []
+            detail: [Router.word(t.format), t.year, t.episodes ? qsTr("%1 episodes").arg(t.episodes) : ""].filter(Boolean).join(" · ") })) : []
         return list.concat(others && others.ok ? Array.from(others.result.results || []).slice(0, 6).map(t => ({
             tmdbId: t.tmdbId, title: t.title, cover: t.cover || "", detail: [qsTr("Series"), t.year].filter(Boolean).join(" · ") })) : [])
     }

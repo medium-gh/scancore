@@ -1,6 +1,7 @@
 #include "AudioPlayer.h"
 
 #ifdef Q_OS_ANDROID
+#include <QObject>
 #include <QCoreApplication>
 #include <QJniObject>
 #endif
@@ -960,7 +961,7 @@ void AudioPlayer::drain(const std::shared_ptr<AudioCore> &core) {
                     lineUp({});
                 emit loadingChanged();
                 emit pausedChanged();
-                setError(QStringLiteral("This song could not be played (%1).").arg(QString::fromUtf8(mpv_error_string(end->error))));
+                setError(QObject::tr("This song could not be played (%1).").arg(QString::fromUtf8(mpv_error_string(end->error))));
                 emit failed(m_heard);
             } else if (end->reason == MPV_END_FILE_REASON_EOF && !m_source.isEmpty() && !m_ended) {
                 ranOut();

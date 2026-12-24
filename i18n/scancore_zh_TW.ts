@@ -8,10 +8,6 @@
             <translation>關於</translation>
         </message>
         <message>
-            <source>Version, updates and help</source>
-            <translation>版本、更新和幫助</translation>
-        </message>
-        <message>
             <source>Updates come through Flatpak.</source>
             <translation>更新通過 Flatpak 提供。</translation>
         </message>
@@ -38,10 +34,6 @@
         <message>
             <source> is ready to install.</source>
             <translation> 已可安裝。</translation>
-        </message>
-        <message>
-            <source>Free and open source, by Medium Dev.</source>
-            <translation>由 Medium Dev 開發的免費開源應用。</translation>
         </message>
         <message>
             <source>Restart to update</source>
@@ -76,40 +68,40 @@
             <translation>幫助與社群</translation>
         </message>
         <message>
-            <source>The SCANCORE website</source>
-            <translation>SCANCORE 網站</translation>
-        </message>
-        <message>
             <source>Discord</source>
             <translation>Discord</translation>
-        </message>
-        <message>
-            <source>Questions, feedback and updates</source>
-            <translation>提問、反饋和動態</translation>
         </message>
         <message>
             <source>Report a problem</source>
             <translation>報告問題</translation>
         </message>
         <message>
-            <source>Opens GitHub Issues</source>
-            <translation>開啟 GitHub Issues</translation>
-        </message>
-        <message>
             <source>Welcome tour</source>
             <translation>歡迎導覽</translation>
-        </message>
-        <message>
-            <source>See the introduction again</source>
-            <translation>再看一次介紹</translation>
         </message>
         <message>
             <source>Licences</source>
             <translation>授權條款</translation>
         </message>
         <message>
-            <source>The open-source software inside SCANCORE</source>
-            <translation>SCANCORE 內含的開源軟體</translation>
+            <source>By MEDIUM</source>
+            <translation>由 MEDIUM 製作</translation>
+        </message>
+        <message>
+            <source>Install update</source>
+            <translation>安裝更新</translation>
+        </message>
+        <message>
+            <source>This copy cannot update itself.</source>
+            <translation>此副本無法自行更新。</translation>
+        </message>
+        <message>
+            <source>Show and film data</source>
+            <translation>影視資料</translation>
+        </message>
+        <message>
+            <source>This product uses the TMDB API but is not endorsed or certified by TMDB.</source>
+            <translation>本產品使用 TMDB API，但未獲得 TMDB 的認可或認證。</translation>
         </message>
         <message>
             <source>Keyboard shortcuts</source>
@@ -159,9 +151,44 @@
             <source>Crash reports and diagnostics</source>
             <translation>當機報告與診斷資訊</translation>
         </message>
+    </context>
+    <context>
+        <name>AccountPrivacy</name>
         <message>
-            <source>To send to the developer when something goes wrong</source>
-            <translation>出問題時寄給開發者</translation>
+            <source>All accounts on this device</source>
+            <translation>此裝置上的所有帳號</translation>
+        </message>
+        <message>
+            <source>Local-only library</source>
+            <translation>僅本地書庫</translation>
+        </message>
+        <message>
+            <source>Disconnect folder or WebDAV sync first.</source>
+            <translation>請先斷開資料夾或 WebDAV 同步。</translation>
+        </message>
+        <message>
+            <source>Pause sync. Existing cloud data stays online.</source>
+            <translation>暫停同步。已在雲端的資料會保留。</translation>
+        </message>
+        <message>
+            <source>Allow sync again?</source>
+            <translation>要再次允許同步嗎？</translation>
+        </message>
+        <message>
+            <source>When signed in, this device can upload local changes and merge them with your cloud library, including activity saved while sync was off.</source>
+            <translation>登入後，此裝置可以上傳本地更改並與雲端書庫合併，包括同步關閉期間儲存的活動。</translation>
+        </message>
+        <message>
+            <source>Allow sync</source>
+            <translation>允許同步</translation>
+        </message>
+        <message>
+            <source>Anonymous by default</source>
+            <translation>預設匿名</translation>
+        </message>
+        <message>
+            <source>Hide your name on new posts. Moderators can identify you.</source>
+            <translation>在新貼文中隱藏你的名字。管理員仍可識別你。</translation>
         </message>
     </context>
     <context>
@@ -169,10 +196,6 @@
         <message>
             <source>Sync</source>
             <translation>同步</translation>
-        </message>
-        <message>
-            <source>Your library, progress and activity on every device</source>
-            <translation>在每台裝置上同步書庫、進度和動態</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -185,6 +208,10 @@
         <message>
             <source>Syncing…</source>
             <translation>正在同步…</translation>
+        </message>
+        <message>
+            <source>Local only</source>
+            <translation>僅本地</translation>
         </message>
         <message>
             <source>Synced </source>
@@ -237,6 +264,14 @@
         <message>
             <source>Sync now</source>
             <translation>立即同步</translation>
+        </message>
+        <message>
+            <source>Download data</source>
+            <translation>下載資料</translation>
+        </message>
+        <message>
+            <source>Run your own sync server, then sign in here.</source>
+            <translation>執行自己的同步伺服器，然後在此登入。</translation>
         </message>
         <message>
             <source>Server address</source>
@@ -303,6 +338,10 @@
             <translation>。裡面的內容會保留，其他裝置仍有各自的副本。</translation>
         </message>
         <message>
+            <source>Sync through any WebDAV server.</source>
+            <translation>透過任意 WebDAV 伺服器同步。</translation>
+        </message>
+        <message>
             <source>WebDAV address</source>
             <translation>WebDAV 地址</translation>
         </message>
@@ -329,6 +368,10 @@
         <message>
             <source>Syncing with WebDAV</source>
             <translation>正在通過 WebDAV 同步</translation>
+        </message>
+        <message>
+            <source>Sync through a shared folder.</source>
+            <translation>透過共用資料夾同步。</translation>
         </message>
         <message>
             <source>Choose folder</source>
@@ -370,24 +413,132 @@
             <translation>小說</translation>
         </message>
         <message>
-            <source>Browsing</source>
-            <translation>瀏覽</translation>
+            <source>Music</source>
+            <translation>音樂</translation>
         </message>
         <message>
-            <source> chapter</source>
-            <translation> 章</translation>
+            <source>%1 h</source>
+            <translation>%1 小時</translation>
         </message>
         <message>
-            <source> chapters</source>
-            <translation> 章</translation>
+            <source>%1 h %2 m</source>
+            <translation>%1 小時 %2 分</translation>
         </message>
         <message>
-            <source> episode</source>
-            <translation> 集</translation>
+            <source>%1 m</source>
+            <translation>%1 分</translation>
         </message>
         <message>
-            <source> episodes</source>
-            <translation> 集</translation>
+            <source>1 chapter</source>
+            <translation>1 章</translation>
+        </message>
+        <message>
+            <source>%1 chapters</source>
+            <translation>%1 章</translation>
+        </message>
+        <message>
+            <source>1 episode</source>
+            <translation>1 集</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1 集</translation>
+        </message>
+        <message>
+            <source>1 song</source>
+            <translation>1 首歌曲</translation>
+        </message>
+        <message>
+            <source>%1 songs</source>
+            <translation>%1 首歌曲</translation>
+        </message>
+        <message>
+            <source>Nothing that day</source>
+            <translation>這一天沒有記錄</translation>
+        </message>
+        <message>
+            <source>1 day</source>
+            <translation>1 天</translation>
+        </message>
+        <message>
+            <source>%1 days</source>
+            <translation>%1 天</translation>
+        </message>
+        <message>
+            <source>%1 more than last week</source>
+            <translation>比上週多 %1</translation>
+        </message>
+        <message>
+            <source>%1 less than last week</source>
+            <translation>比上週少 %1</translation>
+        </message>
+        <message>
+            <source>%1 more than the week before</source>
+            <translation>比前一週多 %1</translation>
+        </message>
+        <message>
+            <source>%1 less than the week before</source>
+            <translation>比前一週少 %1</translation>
+        </message>
+        <message>
+            <source>%1 more than %2</source>
+            <translation>比 %2 多 %1</translation>
+        </message>
+        <message>
+            <source>%1 less than %2</source>
+            <translation>比 %2 少 %1</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>暫無</translation>
+        </message>
+        <message>
+            <source>Week</source>
+            <translation>週</translation>
+        </message>
+        <message>
+            <source>Month</source>
+            <translation>月</translation>
+        </message>
+        <message>
+            <source>Year</source>
+            <translation>年</translation>
+        </message>
+        <message>
+            <source>Earlier</source>
+            <translation>更早</translation>
+        </message>
+        <message>
+            <source>Later</source>
+            <translation>稍後</translation>
+        </message>
+        <message>
+            <source>Most played</source>
+            <translation>播放最多</translation>
+        </message>
+        <message>
+            <source>Most time on</source>
+            <translation>花時間最多</translation>
+        </message>
+        <message>
+            <source>Most of</source>
+            <translation>最多的類型</translation>
+        </message>
+        <message>
+            <source>Show all</source>
+            <translation>顯示全部</translation>
+        </message>
+        <message>
+            <source>Longest</source>
+            <translation>最長</translation>
+        </message>
+        <message>
+            <source>Since %1</source>
+            <translation>自 %1 起</translation>
+        </message>
+        <message>
+            <source>%1 looking around</source>
+            <translation>隨便看看用了 %1</translation>
         </message>
         <message>
             <source>Activity</source>
@@ -402,92 +553,16 @@
             <translation>今天</translation>
         </message>
         <message>
-            <source>This week</source>
-            <translation>本週</translation>
-        </message>
-        <message>
-            <source>This month</source>
-            <translation>本月</translation>
-        </message>
-        <message>
-            <source>All time</source>
-            <translation>全部時間</translation>
-        </message>
-        <message>
             <source>Streak</source>
             <translation>連續天數</translation>
-        </message>
-        <message>
-            <source> day</source>
-            <translation> 天</translation>
-        </message>
-        <message>
-            <source> days</source>
-            <translation> 天</translation>
-        </message>
-        <message>
-            <source>Longest </source>
-            <translation>最長 </translation>
-        </message>
-        <message>
-            <source>The last year</source>
-            <translation>過去一年</translation>
         </message>
         <message>
             <source>Time</source>
             <translation>時間</translation>
         </message>
         <message>
-            <source>Chapters &amp; episodes</source>
-            <translation>章節和劇集</translation>
-        </message>
-        <message>
-            <source>All</source>
-            <translation>全部</translation>
-        </message>
-        <message>
-            <source>Mon</source>
-            <translation>一</translation>
-        </message>
-        <message>
-            <source>Wed</source>
-            <translation>三</translation>
-        </message>
-        <message>
-            <source>Fri</source>
-            <translation>五</translation>
-        </message>
-        <message>
-            <source>Browsing </source>
-            <translation>瀏覽 </translation>
-        </message>
-        <message>
-            <source>Nothing</source>
-            <translation>無</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>更多</translation>
-        </message>
-        <message>
-            <source>Time spent</source>
-            <translation>使用時間</translation>
-        </message>
-        <message>
             <source>Chapters and episodes</source>
             <translation>章節和劇集</translation>
-        </message>
-        <message>
-            <source>30 days</source>
-            <translation>30 天</translation>
-        </message>
-        <message>
-            <source>12 weeks</source>
-            <translation>12 周</translation>
-        </message>
-        <message>
-            <source>12 months</source>
-            <translation>12 個月</translation>
         </message>
         <message>
             <source>Friends</source>
@@ -499,6 +574,14 @@
         <message>
             <source>That is not a repository link.</source>
             <translation>這不是儲存庫連結。</translation>
+        </message>
+        <message>
+            <source>show extension</source>
+            <translation>影視擴充功能</translation>
+        </message>
+        <message>
+            <source>show extensions</source>
+            <translation>影視擴充功能</translation>
         </message>
         <message>
             <source>novel plugin</source>
@@ -555,6 +638,10 @@
         <message>
             <source>It is already added. Adding it again reads it afresh.</source>
             <translation>已經新增過了。再次新增會重新讀取。</translation>
+        </message>
+        <message>
+            <source>Install the %1 in %2 now, or pick later.</source>
+            <translation>現在在%2中安裝%1，或稍後選擇。</translation>
         </message>
         <message>
             <source>Add only</source>
@@ -624,6 +711,14 @@
             <translation>熱門</translation>
         </message>
         <message>
+            <source>Trending TV shows</source>
+            <translation>熱門劇集</translation>
+        </message>
+        <message>
+            <source>Trending movies</source>
+            <translation>熱門電影</translation>
+        </message>
+        <message>
             <source>Add a section</source>
             <translation>新增欄目</translation>
         </message>
@@ -638,6 +733,10 @@
         <message>
             <source>From your extensions</source>
             <translation>來自你的擴充功能</translation>
+        </message>
+        <message>
+            <source>Install an extension first.</source>
+            <translation>請先安裝一個擴充功能。</translation>
         </message>
         <message>
             <source>Novels</source>
@@ -758,6 +857,18 @@
             <translation>狀態</translation>
         </message>
         <message>
+            <source>From</source>
+            <translation>從</translation>
+        </message>
+        <message>
+            <source>To</source>
+            <translation>到</translation>
+        </message>
+        <message>
+            <source>Browse shows</source>
+            <translation>瀏覽影視</translation>
+        </message>
+        <message>
             <source>All</source>
             <translation>全部</translation>
         </message>
@@ -772,6 +883,14 @@
         <message>
             <source>Anime</source>
             <translation>動畫</translation>
+        </message>
+        <message>
+            <source>Search TV shows</source>
+            <translation>搜尋劇集</translation>
+        </message>
+        <message>
+            <source>Search movies</source>
+            <translation>搜尋電影</translation>
         </message>
         <message>
             <source>Filters</source>
@@ -794,8 +913,16 @@
             <translation>任意年份止</translation>
         </message>
         <message>
+            <source>No show sources yet</source>
+            <translation>還沒有影視來源</translation>
+        </message>
+        <message>
             <source>Load more</source>
             <translation>載入更多</translation>
+        </message>
+        <message>
+            <source>No shows match these filters</source>
+            <translation>沒有符合這些篩選條件的影視</translation>
         </message>
         <message>
             <source>Any genre</source>
@@ -837,34 +964,6 @@
             <translation>觀看</translation>
         </message>
         <message>
-            <source>Watch episode </source>
-            <translation>觀看劇集 </translation>
-        </message>
-        <message>
-            <source>Continue episode </source>
-            <translation>繼續劇集 </translation>
-        </message>
-        <message>
-            <source>% watched</source>
-            <translation>% 已觀看</translation>
-        </message>
-        <message>
-            <source>Watch episode 1</source>
-            <translation>觀看第 1 集</translation>
-        </message>
-        <message>
-            <source> episodes so far</source>
-            <translation> 集已播出</translation>
-        </message>
-        <message>
-            <source> min</source>
-            <translation> 分鐘</translation>
-        </message>
-        <message>
-            <source>Ep </source>
-            <translation>EP </translation>
-        </message>
-        <message>
             <source>Added to your library</source>
             <translation>已加入書庫</translation>
         </message>
@@ -889,10 +988,6 @@
             <translation>劇集</translation>
         </message>
         <message>
-            <source>Reviews</source>
-            <translation>評價</translation>
-        </message>
-        <message>
             <source>Discussion</source>
             <translation>討論</translation>
         </message>
@@ -907,10 +1002,6 @@
         <message>
             <source>Oldest first</source>
             <translation>最早在前</translation>
-        </message>
-        <message>
-            <source>Filler</source>
-            <translation>填充集</translation>
         </message>
         <message>
             <source>No episodes yet</source>
@@ -941,10 +1032,6 @@
             <translation>相關作品</translation>
         </message>
         <message>
-            <source>You might also like</source>
-            <translation>你可能也喜歡</translation>
-        </message>
-        <message>
             <source>Downloading episode %1</source>
             <translation>正在下載第 %1 集</translation>
         </message>
@@ -953,32 +1040,8 @@
             <translation>正在下載 %1 集</translation>
         </message>
         <message>
-            <source>Download episodes</source>
-            <translation>下載劇集</translation>
-        </message>
-        <message>
-            <source>Next %1 unwatched</source>
-            <translation>接下來 %1 集未看</translation>
-        </message>
-        <message>
-            <source>All %1 unwatched</source>
-            <translation>全部 %1 集未看</translation>
-        </message>
-        <message>
             <source>Download</source>
             <translation>下載</translation>
-        </message>
-        <message>
-            <source>Download failed: try again</source>
-            <translation>下載失敗：重試</translation>
-        </message>
-        <message>
-            <source>: stop</source>
-            <translation>：停止</translation>
-        </message>
-        <message>
-            <source>Waiting: stop</source>
-            <translation>等待中：停止</translation>
         </message>
         <message>
             <source>Unpin from the hub</source>
@@ -995,14 +1058,6 @@
         <message>
             <source>%1 seasons</source>
             <translation>%1 季</translation>
-        </message>
-        <message>
-            <source>1 episode</source>
-            <translation>1 集</translation>
-        </message>
-        <message>
-            <source>%1 episodes</source>
-            <translation>%1 集</translation>
         </message>
         <message>
             <source>Mark unwatched</source>
@@ -1025,16 +1080,8 @@
             <translation>刪除下載</translation>
         </message>
         <message>
-            <source>Watched: mark unwatched</source>
-            <translation>已看：標為未看</translation>
-        </message>
-        <message>
             <source>View</source>
             <translation>查看</translation>
-        </message>
-        <message>
-            <source>Mark as watched</source>
-            <translation>標記為已看</translation>
         </message>
         <message>
             <source>%1 h</source>
@@ -1049,28 +1096,12 @@
             <translation>%1 分鐘</translation>
         </message>
         <message>
-            <source>Watched for %1</source>
-            <translation>已觀看 %1</translation>
-        </message>
-        <message>
-            <source>%1 to catch up</source>
-            <translation>還要 %1 才能追上</translation>
-        </message>
-        <message>
             <source>Off</source>
             <translation>關閉</translation>
         </message>
         <message>
             <source>Pick from here</source>
             <translation>從這裡開始選</translation>
-        </message>
-        <message>
-            <source>Everything not downloaded (%1)</source>
-            <translation>所有未下載的 (%1)</translation>
-        </message>
-        <message>
-            <source>Choose episodes…</source>
-            <translation>選擇集數…</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -1085,14 +1116,6 @@
             <translation>選擇集數</translation>
         </message>
         <message>
-            <source>Tap to pick · hold for a range</source>
-            <translation>點按選取 · 長按選取範圍</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>已選 %1 個</translation>
-        </message>
-        <message>
             <source>All</source>
             <translation>全部</translation>
         </message>
@@ -1101,12 +1124,196 @@
             <translation>未觀看</translation>
         </message>
         <message>
+            <source>%1 min left</source>
+            <translation>剩餘 %1 分鐘</translation>
+        </message>
+        <message>
+            <source>Watch episode %1</source>
+            <translation>觀看第 %1 集</translation>
+        </message>
+        <message>
+            <source>Watch S%1 E%2</source>
+            <translation>觀看 S%1 E%2</translation>
+        </message>
+        <message>
+            <source>Watch episode %1 again</source>
+            <translation>重看第 %1 集</translation>
+        </message>
+        <message>
+            <source>Watch S%1 E%2 again</source>
+            <translation>重看 S%1 E%2</translation>
+        </message>
+        <message>
+            <source>Episode %1</source>
+            <translation>第%1集</translation>
+        </message>
+        <message>
+            <source>Continue episode %1</source>
+            <translation>繼續看第 %1 集</translation>
+        </message>
+        <message>
+            <source>Continue S%1 E%2</source>
+            <translation>繼續 S%1 E%2</translation>
+        </message>
+        <message>
+            <source>Downloads come from a show extension. Pick one to download from.</source>
+            <translation>下載來自影視擴充功能。請選擇一個用於下載。</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>關於</translation>
+        </message>
+        <message>
+            <source>The source</source>
+            <translation>來源</translation>
+        </message>
+        <message>
+            <source>Episode names</source>
+            <translation>每集標題</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>重新整理</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>從書庫移除</translation>
+        </message>
+        <message>
+            <source>Still looking this show up. Try again in a moment.</source>
+            <translation>仍在尋找這部作品。請稍後再試。</translation>
+        </message>
+        <message>
+            <source>AniList has no entry for this show yet, so it cannot be saved.</source>
+            <translation>AniList 還沒有這部作品的條目，因此無法儲存。</translation>
+        </message>
+        <message>
+            <source>Pictures</source>
+            <translation>圖片</translation>
+        </message>
+        <message>
+            <source>Numbers</source>
+            <translation>數字</translation>
+        </message>
+        <message>
+            <source>Order</source>
+            <translation>排序</translation>
+        </message>
+        <message>
+            <source>Show only</source>
+            <translation>僅顯示</translation>
+        </message>
+        <message>
+            <source>No filler</source>
+            <translation>不含填充集</translation>
+        </message>
+        <message>
+            <source>Retry %1 failed</source>
+            <translation>重試 %1 個失敗項</translation>
+        </message>
+        <message>
+            <source>Next %1</source>
+            <translation>後面 %1 集</translation>
+        </message>
+        <message>
+            <source>All unwatched, %1</source>
+            <translation>全部未看，%1</translation>
+        </message>
+        <message>
+            <source>Everything, %1</source>
+            <translation>全部，%1</translation>
+        </message>
+        <message>
+            <source>Keep the next ones downloaded</source>
+            <translation>保持下載後面幾集</translation>
+        </message>
+        <message>
+            <source>Next %1 on Wi-Fi</source>
+            <translation>Wi-Fi 下後面 %1 集</translation>
+        </message>
+        <message>
+            <source>Episode list</source>
+            <translation>劇集清單</translation>
+        </message>
+        <message>
+            <source>Ep %1 %2</source>
+            <translation>第 %1 集 %2</translation>
+        </message>
+        <message>
             <source>Not downloaded</source>
             <translation>未下載</translation>
         </message>
         <message>
             <source>None</source>
             <translation>無</translation>
+        </message>
+        <message>
+            <source>Nothing left to show</source>
+            <translation>沒有更多內容了</translation>
+        </message>
+        <message>
+            <source>This show has not aired yet.</source>
+            <translation>這部作品尚未播出。</translation>
+        </message>
+        <message>
+            <source>Studio</source>
+            <translation>製作公司</translation>
+        </message>
+        <message>
+            <source>Year</source>
+            <translation>年</translation>
+        </message>
+        <message>
+            <source>Status</source>
+            <translation>狀態</translation>
+        </message>
+        <message>
+            <source>Type</source>
+            <translation>種類</translation>
+        </message>
+        <message>
+            <source>%1 so far</source>
+            <translation>目前 %1</translation>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation>時長</translation>
+        </message>
+        <message>
+            <source>%1 min each</source>
+            <translation>每集 %1 分鐘</translation>
+        </message>
+        <message>
+            <source>Rating</source>
+            <translation>評分</translation>
+        </message>
+        <message>
+            <source>Next episode</source>
+            <translation>下一集</translation>
+        </message>
+        <message>
+            <source>Time watched</source>
+            <translation>觀看時長</translation>
+        </message>
+        <message>
+            <source>Left to watch</source>
+            <translation>待看</translation>
+        </message>
+        <message>
+            <source>Source</source>
+            <translation>來源</translation>
+        </message>
+        <message>
+            <source>Trailer</source>
+            <translation>預告片</translation>
+        </message>
+        <message>
+            <source>New episode alerts</source>
+            <translation>新劇集提醒</translation>
+        </message>
+        <message>
+            <source>On</source>
+            <translation>開</translation>
         </message>
         <message>
             <source>Remove downloads</source>
@@ -1120,16 +1327,12 @@
             <translation>瀏覽</translation>
         </message>
         <message>
-            <source>Schedule</source>
-            <translation>時間表</translation>
+            <source>Done editing</source>
+            <translation>完成編輯</translation>
         </message>
         <message>
             <source>Extensions</source>
             <translation>擴充功能</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>更多</translation>
         </message>
         <message>
             <source>Edit page</source>
@@ -1140,26 +1343,6 @@
             <translation>焦點</translation>
         </message>
         <message>
-            <source> trending</source>
-            <translation> 熱門</translation>
-        </message>
-        <message>
-            <source> episodes</source>
-            <translation> 集</translation>
-        </message>
-        <message>
-            <source>Watch now</source>
-            <translation>立即觀看</translation>
-        </message>
-        <message>
-            <source>In library</source>
-            <translation>已在書庫</translation>
-        </message>
-        <message>
-            <source>Add to library</source>
-            <translation>加入書庫</translation>
-        </message>
-        <message>
             <source>Continue watching</source>
             <translation>繼續觀看</translation>
         </message>
@@ -1168,12 +1351,8 @@
             <translation>今日播出</translation>
         </message>
         <message>
-            <source>Full schedule</source>
-            <translation>完整時間表</translation>
-        </message>
-        <message>
-            <source>Ep </source>
-            <translation>EP </translation>
+            <source>Your show sources</source>
+            <translation>你的影視來源</translation>
         </message>
         <message>
             <source>Top airing</source>
@@ -1184,20 +1363,8 @@
             <translation>當前熱門</translation>
         </message>
         <message>
-            <source>This season</source>
-            <translation>本季</translation>
-        </message>
-        <message>
             <source>Most popular</source>
             <translation>最受歡迎</translation>
-        </message>
-        <message>
-            <source>All-time popular</source>
-            <translation>歷來最受歡迎</translation>
-        </message>
-        <message>
-            <source>Top rated</source>
-            <translation>評分最高</translation>
         </message>
         <message>
             <source>Show fewer</source>
@@ -1212,67 +1379,12 @@
             <translation>派對 %1</translation>
         </message>
         <message>
-            <source>Watch party</source>
-            <translation>觀影派對</translation>
-        </message>
-        <message>
             <source>Search shows</source>
             <translation>搜尋影視</translation>
         </message>
     </context>
     <context>
-        <name>AnimeSchedule</name>
-        <message>
-            <source>Schedule</source>
-            <translation>時間表</translation>
-        </message>
-        <message>
-            <source>Today</source>
-            <translation>今天</translation>
-        </message>
-        <message>
-            <source>Tomorrow</source>
-            <translation>明天</translation>
-        </message>
-        <message>
-            <source>Yesterday</source>
-            <translation>昨天</translation>
-        </message>
-        <message>
-            <source>Anime</source>
-            <translation>動畫</translation>
-        </message>
-        <message>
-            <source>Episodes </source>
-            <translation>劇集 </translation>
-        </message>
-        <message>
-            <source>Episode </source>
-            <translation>劇集 </translation>
-        </message>
-        <message>
-            <source> of </source>
-            <translation> / </translation>
-        </message>
-        <message>
-            <source>aired </source>
-            <translation>已播出 </translation>
-        </message>
-        <message>
-            <source>airs </source>
-            <translation>播出 </translation>
-        </message>
-        <message>
-            <source>Nothing airs this day</source>
-            <translation>這一天沒有播出</translation>
-        </message>
-    </context>
-    <context>
         <name>AnimeSettings</name>
-        <message>
-            <source>Playback and skipping</source>
-            <translation>播放與跳過</translation>
-        </message>
         <message>
             <source>Open in another app</source>
             <translation>用其他應用程式開啟</translation>
@@ -1288,10 +1400,6 @@
         <message>
             <source>Play the next episode automatically</source>
             <translation>自動播放下一集</translation>
-        </message>
-        <message>
-            <source>Starts after a short countdown you can cancel.</source>
-            <translation>在可取消的短暫倒計時後開始。</translation>
         </message>
         <message>
             <source>Countdown before the next episode</source>
@@ -1362,10 +1470,6 @@
             <translation>文字後方的深色底框</translation>
         </message>
         <message>
-            <source>Easier to read over bright scenes.</source>
-            <translation>在明亮畫面中更易閱讀。</translation>
-        </message>
-        <message>
             <source>Picture</source>
             <translation>圖片</translation>
         </message>
@@ -1418,16 +1522,20 @@
             <translation>手勢</translation>
         </message>
         <message>
+            <source>Picture in picture when you leave</source>
+            <translation>離開時使用畫中畫</translation>
+        </message>
+        <message>
             <source>Swipe for brightness, volume and seeking</source>
             <translation>滑動調整亮度、音量和進度</translation>
         </message>
         <message>
-            <source>Double tap the sides to skip 10 seconds</source>
-            <translation>點兩下兩側快轉/倒轉 10 秒</translation>
+            <source>Hold before seeking</source>
+            <translation>長按後才能快進</translation>
         </message>
         <message>
-            <source>A double tap in the middle pauses either way.</source>
-            <translation>無論如何，點兩下中間都會暫停。</translation>
+            <source>Double tap the sides to skip 10 seconds</source>
+            <translation>點兩下兩側快轉/倒轉 10 秒</translation>
         </message>
         <message>
             <source>Hold for 2× speed</source>
@@ -1438,8 +1546,60 @@
             <translation>來自 AniList 和 MyAnimeList 的動畫</translation>
         </message>
         <message>
+            <source>Show covers</source>
+            <translation>顯示封面</translation>
+        </message>
+        <message>
+            <source>Show watch status</source>
+            <translation>顯示觀看狀態</translation>
+        </message>
+        <message>
+            <source>Choose a video player</source>
+            <translation>選擇影片播放器</translation>
+        </message>
+        <message>
+            <source>Windows applications (*.exe)</source>
+            <translation>Windows 應用程式程式 (*.exe)</translation>
+        </message>
+        <message>
+            <source>External video player</source>
+            <translation>外部影片播放器</translation>
+        </message>
+        <message>
+            <source>Windows default for MP4 videos</source>
+            <translation>Windows 預設的 MP4 播放器</translation>
+        </message>
+        <message>
+            <source>Choose player</source>
+            <translation>選擇播放器</translation>
+        </message>
+        <message>
+            <source>Use default</source>
+            <translation>使用預設</translation>
+        </message>
+        <message>
+            <source>Launch arguments</source>
+            <translation>啟動參數</translation>
+        </message>
+        <message>
+            <source>All shows</source>
+            <translation>所有影視</translation>
+        </message>
+        <message>
+            <source>Skip filler episodes automatically</source>
+            <translation>自動跳過填充集</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>播放來源</translation>
+        </message>
+        <message>
+            <source>Your extensions, or you choose</source>
+            <translation>由擴充功能決定，或由你選擇</translation>
+        </message>
+        <message>
+            <source>Asks the first time each show plays.</source>
+            <translation>每部作品首次播放時詢問。</translation>
         </message>
         <message>
             <source>Extensions</source>
@@ -1466,8 +1626,56 @@
             <translation>全部擴充功能</translation>
         </message>
         <message>
+            <source>Shows from extensions</source>
+            <translation>來自擴充功能的影視</translation>
+        </message>
+        <message>
+            <source>Episode names and pictures</source>
+            <translation>每集標題和圖片</translation>
+        </message>
+        <message>
+            <source>The extension</source>
+            <translation>由擴充功能決定</translation>
+        </message>
+        <message>
+            <source>Prefer</source>
+            <translation>優先</translation>
+        </message>
+        <message>
+            <source>hevc, web-dl</source>
+            <translation>hevc, web-dl</translation>
+        </message>
+        <message>
+            <source>Avoid</source>
+            <translation>避免</translation>
+        </message>
+        <message>
+            <source>cam, hdcam</source>
+            <translation>cam, hdcam</translation>
+        </message>
+        <message>
+            <source>Wait for more servers</source>
+            <translation>等待更多伺服器</translation>
+        </message>
+        <message>
+            <source>Pick a server myself</source>
+            <translation>自己選擇伺服器</translation>
+        </message>
+        <message>
+            <source>Sharper low-resolution video.</source>
+            <translation>讓低解析度影片更清晰。</translation>
+        </message>
+        <message>
+            <source>Sharper low-resolution video. Best needs a strong GPU.</source>
+            <translation>讓低解析度影片更清晰。“最佳”需要性能強的顯示卡。</translation>
+        </message>
+        <message>
             <source>Video decoding</source>
             <translation>影片解碼</translation>
+        </message>
+        <message>
+            <source>From the next video</source>
+            <translation>從下一個影片開始</translation>
         </message>
         <message>
             <source>Hardware (steady)</source>
@@ -1549,8 +1757,24 @@
             <translation>該重設已過期。請重新申請郵件。</translation>
         </message>
         <message>
+            <source>The email couldn't be sent. Send it again.</source>
+            <translation>無法傳送電子郵件。請重新傳送。</translation>
+        </message>
+        <message>
             <source>Check your email</source>
             <translation>查看你的郵箱</translation>
+        </message>
+        <message>
+            <source>Finish in your browser</source>
+            <translation>請在瀏覽器中完成</translation>
+        </message>
+        <message>
+            <source>Use a recovery code</source>
+            <translation>使用復原碼</translation>
+        </message>
+        <message>
+            <source>Enter your code</source>
+            <translation>輸入驗證碼</translation>
         </message>
         <message>
             <source>Choose a new password</source>
@@ -1565,12 +1789,52 @@
             <translation>重設密碼</translation>
         </message>
         <message>
+            <source>Check %1 for a 6-digit code.</source>
+            <translation>請在 %1 查收 6 位驗證碼。</translation>
+        </message>
+        <message>
+            <source>We sent a 6-digit code to %1. Enter it to create your account.</source>
+            <translation>我們已向 %1 傳送 6 位驗證碼。輸入它以建立帳號。</translation>
+        </message>
+        <message>
+            <source>Starting sign-in…</source>
+            <translation>正在開始登入…</translation>
+        </message>
+        <message>
+            <source>Couldn’t open the browser. Copy the link and open it in your browser.</source>
+            <translation>無法開啟瀏覽器。請複製連結並在瀏覽器中開啟。</translation>
+        </message>
+        <message>
+            <source>Continue only if the letters match.</source>
+            <translation>僅在字母一致時繼續。</translation>
+        </message>
+        <message>
+            <source>One of the ten you saved. Each works once.</source>
+            <translation>你儲存的十個之一。每個只能用一次。</translation>
+        </message>
+        <message>
+            <source>Your authenticator app shows it.</source>
+            <translation>在你的驗證器應用程式中檢視。</translation>
+        </message>
+        <message>
             <source>Use at least 8 characters. Every device signs out once it's saved.</source>
             <translation>至少 8 個字元。儲存後，所有裝置都會登出。</translation>
         </message>
         <message>
             <source>Your new password is set, and every device was signed out. Sign in with it now.</source>
             <translation>新密碼已設定，所有裝置均已登出。現在用新密碼登入吧。</translation>
+        </message>
+        <message>
+            <source>We'll email you a code.</source>
+            <translation>我們會透過電子郵件傳送驗證碼。</translation>
+        </message>
+        <message>
+            <source>Continue with Google</source>
+            <translation>使用 Google 繼續</translation>
+        </message>
+        <message>
+            <source>or with email</source>
+            <translation>或使用電子郵件</translation>
         </message>
         <message>
             <source>Forgot password?</source>
@@ -1589,12 +1853,32 @@
             <translation>郵件中的 6 位驗證碼</translation>
         </message>
         <message>
+            <source>6-digit code</source>
+            <translation>6 位驗證碼</translation>
+        </message>
+        <message>
+            <source>Recovery code</source>
+            <translation>復原碼</translation>
+        </message>
+        <message>
+            <source>Scan, match the letters and sign in on your phone.</source>
+            <translation>掃描、核對字母，然後在手機上登入。</translation>
+        </message>
+        <message>
             <source>Cancel</source>
             <translation>取消</translation>
         </message>
         <message>
             <source>Connecting…</source>
             <translation>正在連線…</translation>
+        </message>
+        <message>
+            <source>Waiting for sign-in…</source>
+            <translation>正在等待登入…</translation>
+        </message>
+        <message>
+            <source>Open browser</source>
+            <translation>開啟瀏覽器</translation>
         </message>
         <message>
             <source>Copy link</source>
@@ -1621,6 +1905,10 @@
             <translation>強</translation>
         </message>
         <message>
+            <source>Breached passwords are refused.</source>
+            <translation>已洩露的密碼不能使用。</translation>
+        </message>
+        <message>
             <source>%1 doesn't send password emails. Ask whoever runs it to reset your password.</source>
             <translation>%1 不傳送密碼郵件。請讓伺服器的管理者為你重設密碼。</translation>
         </message>
@@ -1637,6 +1925,14 @@
             <translation>儲存新密碼</translation>
         </message>
         <message>
+            <source>The code expires in 15 minutes. Nothing there? Look in spam, or send it again.</source>
+            <translation>驗證碼 15 分鐘後失效。沒收到？看看垃圾電子郵件，或重新傳送。</translation>
+        </message>
+        <message>
+            <source>Expires in 30 minutes. Check spam.</source>
+            <translation>30 分鐘後失效。請檢查垃圾電子郵件。</translation>
+        </message>
+        <message>
             <source>Send again in %1 s</source>
             <translation>%1 秒後可重新傳送</translation>
         </message>
@@ -1649,6 +1945,10 @@
             <translation>使用其他郵箱</translation>
         </message>
         <message>
+            <source>Use a code instead</source>
+            <translation>改用驗證碼</translation>
+        </message>
+        <message>
             <source>Back to sign in</source>
             <translation>返回登入</translation>
         </message>
@@ -1658,6 +1958,50 @@
         <message>
             <source>Back to top</source>
             <translation>回到頂部</translation>
+        </message>
+    </context>
+    <context>
+        <name>Backups</name>
+        <message>
+            <source>That file is incomplete. Download it again.</source>
+            <translation>該檔案不完整。請重新下載。</translation>
+        </message>
+        <message>
+            <source>That file is not a SCANCORE backup.</source>
+            <translation>該檔案不是 SCANCORE 備份。</translation>
+        </message>
+    </context>
+    <context>
+        <name>BigTile</name>
+        <message>
+            <source>Episode %1</source>
+            <translation>第%1集</translation>
+        </message>
+        <message>
+            <source>Continue</source>
+            <translation>繼續</translation>
+        </message>
+        <message>
+            <source>Episodes</source>
+            <translation>劇集</translation>
+        </message>
+        <message>
+            <source>Chapters</source>
+            <translation>章節</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookActions</name>
+        <message>
+            <source>More</source>
+            <translation>更多</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookSide</name>
+        <message>
+            <source>Back</source>
+            <translation>返回</translation>
         </message>
     </context>
     <context>
@@ -1691,6 +2035,10 @@
             <translation>正在 %1 上播放</translation>
         </message>
         <message>
+            <source>Subtitles sent — press * on your Roku remote if Closed Captions are off</source>
+            <translation>字幕已傳送 — 如果字幕已關閉，請按 Roku 遙控器上的 *</translation>
+        </message>
+        <message>
             <source>Back 10 seconds</source>
             <translation>後退 10 秒</translation>
         </message>
@@ -1718,6 +2066,10 @@
             <translation>Chromecast</translation>
         </message>
         <message>
+            <source>Roku TV</source>
+            <translation>Roku TV</translation>
+        </message>
+        <message>
             <source>TV (DLNA)</source>
             <translation>電視 (DLNA)</translation>
         </message>
@@ -1726,8 +2078,24 @@
             <translation>正在此網路中尋找…</translation>
         </message>
         <message>
+            <source>Nothing found on this Wi-Fi. Check that the TV is on the same network or enter its IP below.</source>
+            <translation>此 Wi-Fi 上未找到裝置。請確認電視在同一網路，或在下方輸入其 IP。</translation>
+        </message>
+        <message>
+            <source>IP address</source>
+            <translation>IP 位址</translation>
+        </message>
+        <message>
+            <source>e.g. 192.168.1.20</source>
+            <translation>例如 192.168.1.20</translation>
+        </message>
+        <message>
             <source>Add</source>
             <translation>新增</translation>
+        </message>
+        <message>
+            <source>On Roku, enable Control by mobile apps. If Play on Roku is unavailable, try installing Media Assistant.</source>
+            <translation>在 Roku 上啟用移動應用程式控制。如果 Play on Roku 不可用，請嘗試安裝 Media Assistant。</translation>
         </message>
         <message>
             <source>Look again</source>
@@ -2016,10 +2384,6 @@
     <context>
         <name>CatalogueList</name>
         <message>
-            <source>From %1's catalogue</source>
-            <translation>來自 %1 的目錄</translation>
-        </message>
-        <message>
             <source>This week</source>
             <translation>本週</translation>
         </message>
@@ -2032,8 +2396,8 @@
             <translation>最近 3 個月</translation>
         </message>
         <message>
-            <source>Ch. </source>
-            <translation>Ch. </translation>
+            <source>Ch. %1</source>
+            <translation>第 %1 章</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -2060,6 +2424,137 @@
         </message>
     </context>
     <context>
+        <name>ChapterSheet</name>
+        <message>
+            <source>Chapters</source>
+            <translation>章節</translation>
+        </message>
+        <message>
+            <source>List</source>
+            <translation>清單</translation>
+        </message>
+        <message>
+            <source>Order</source>
+            <translation>排序</translation>
+        </message>
+        <message>
+            <source>Newest first</source>
+            <translation>最新在前</translation>
+        </message>
+        <message>
+            <source>Oldest first</source>
+            <translation>最早在前</translation>
+        </message>
+        <message>
+            <source>Show only</source>
+            <translation>僅顯示</translation>
+        </message>
+        <message>
+            <source>Unread</source>
+            <translation>未讀</translation>
+        </message>
+        <message>
+            <source>Downloaded</source>
+            <translation>已下載</translation>
+        </message>
+        <message>
+            <source>Bookmarked</source>
+            <translation>已加書籤</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>下載</translation>
+        </message>
+        <message>
+            <source>Retry %1 failed</source>
+            <translation>重試 %1 個失敗項</translation>
+        </message>
+        <message>
+            <source>Next %1</source>
+            <translation>後面 %1 集</translation>
+        </message>
+        <message>
+            <source>All unread, %1</source>
+            <translation>全部未讀，%1</translation>
+        </message>
+        <message>
+            <source>Everything, %1</source>
+            <translation>全部，%1</translation>
+        </message>
+        <message>
+            <source>Download ahead</source>
+            <translation>提前下載</translation>
+        </message>
+        <message>
+            <source>%1 max</source>
+            <translation>最多 %1</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>關閉</translation>
+        </message>
+        <message>
+            <source>Next 2 on Wi-Fi · %1 max</source>
+            <translation>Wi-Fi 下後面 2 章 · 最多 %1</translation>
+        </message>
+        <message>
+            <source>Translated by</source>
+            <translation>翻譯組</translation>
+        </message>
+        <message>
+            <source>Every group</source>
+            <translation>所有組</translation>
+        </message>
+        <message>
+            <source>Fill gaps from other sources</source>
+            <translation>用其他來源填補空缺</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>正在檢查…</translation>
+        </message>
+        <message>
+            <source>None found</source>
+            <translation>未找到</translation>
+        </message>
+        <message>
+            <source>Mark other translations read</source>
+            <translation>將其他譯本標為已讀</translation>
+        </message>
+        <message>
+            <source>Hide groups</source>
+            <translation>隱藏翻譯組</translation>
+        </message>
+        <message>
+            <source>Preferred groups</source>
+            <translation>偏好翻譯組</translation>
+        </message>
+        <message>
+            <source>Higher</source>
+            <translation>更高</translation>
+        </message>
+        <message>
+            <source>Lower</source>
+            <translation>更低</translation>
+        </message>
+        <message>
+            <source>Show as a grid</source>
+            <translation>以格狀顯示</translation>
+        </message>
+        <message>
+            <source>Select chapters</source>
+            <translation>選取章節</translation>
+        </message>
+        <message>
+            <source>Mark all as read</source>
+            <translation>全部標為已讀</translation>
+        </message>
+        <message>
+            <source>Clear filters</source>
+            <translation>清除篩選</translation>
+        </message>
+    </context>
+    <context>
         <name>CodeBoxes</name>
         <message>
             <source>Access code</source>
@@ -2079,6 +2574,14 @@
         <message>
             <source>Brightness</source>
             <translation>亮度</translation>
+        </message>
+        <message>
+            <source>Dark</source>
+            <translation>深色</translation>
+        </message>
+        <message>
+            <source>Light</source>
+            <translation>細</translation>
         </message>
         <message>
             <source>Revert</source>
@@ -2184,6 +2687,50 @@
             <translation>閱讀器設定</translation>
         </message>
         <message>
+            <source>The source returned a web page instead of an image for page %1.</source>
+            <translation>來源為第 %1 頁返回了網頁而不是圖片。</translation>
+        </message>
+        <message>
+            <source>Page %1 did not load</source>
+            <translation>第 %1 頁未能載入</translation>
+        </message>
+        <message>
+            <source>Text on this page</source>
+            <translation>此頁上的文字</translation>
+        </message>
+        <message>
+            <source>Remove page bookmark</source>
+            <translation>移除頁面書籤</translation>
+        </message>
+        <message>
+            <source>Bookmark this page</source>
+            <translation>為此頁新增書籤</translation>
+        </message>
+        <message>
+            <source>Use as cover</source>
+            <translation>用作封面</translation>
+        </message>
+        <message>
+            <source>Page bookmark removed</source>
+            <translation>已移除頁面書籤</translation>
+        </message>
+        <message>
+            <source>Page bookmarked. Find it under Notes on the series' page.</source>
+            <translation>已為此頁新增書籤。可在作品頁面的“筆記”中找到。</translation>
+        </message>
+        <message>
+            <source>Cover changed</source>
+            <translation>封面已更改</translation>
+        </message>
+        <message>
+            <source>That picture could not be read</source>
+            <translation>無法識別該圖片</translation>
+        </message>
+        <message>
+            <source>Reading a backup copy from %1</source>
+            <translation>正在閱讀來自 %1 的備用副本</translation>
+        </message>
+        <message>
             <source>Full screen</source>
             <translation>全屏</translation>
         </message>
@@ -2226,6 +2773,18 @@
         <message>
             <source>Split wide pages in two</source>
             <translation>把寬頁面分成兩半</translation>
+        </message>
+        <message>
+            <source>Panel by panel</source>
+            <translation>逐格閱讀</translation>
+        </message>
+        <message>
+            <source>Width · %1% · %2 px</source>
+            <translation>寬度 · %1% · %2 px</translation>
+        </message>
+        <message>
+            <source>Fixed</source>
+            <translation>固定</translation>
         </message>
         <message>
             <source>Gap between panels · %1 px</source>
@@ -2555,10 +3114,6 @@
             <translation>擴充功能</translation>
         </message>
         <message>
-            <source>Search bar</source>
-            <translation>搜尋欄</translation>
-        </message>
-        <message>
             <source>%1 titles for “%2” from %3's catalogue</source>
             <translation>%3 目錄中“%2”的 %1 個結果</translation>
         </message>
@@ -2591,10 +3146,6 @@
             <translation>通過 %1 的瀏覽器驗證</translation>
         </message>
         <message>
-            <source>Ch. </source>
-            <translation>Ch. </translation>
-        </message>
-        <message>
             <source>No comics on this device yet</source>
             <translation>本裝置上還沒有漫畫</translation>
         </message>
@@ -2619,10 +3170,6 @@
             <translation>繼續閱讀</translation>
         </message>
         <message>
-            <source>Trending this week</source>
-            <translation>本週熱門</translation>
-        </message>
-        <message>
             <source>Show more</source>
             <translation>顯示更多</translation>
         </message>
@@ -2637,6 +3184,70 @@
         <message>
             <source>Search filters</source>
             <translation>搜尋篩選</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>此裝置</translation>
+        </message>
+        <message>
+            <source>Every source</source>
+            <translation>所有來源</translation>
+        </message>
+        <message>
+            <source>My sources</source>
+            <translation>我的來源</translation>
+        </message>
+        <message>
+            <source>Done editing</source>
+            <translation>完成編輯</translation>
+        </message>
+        <message>
+            <source>Action</source>
+            <translation>動作</translation>
+        </message>
+        <message>
+            <source>Romance</source>
+            <translation>愛情</translation>
+        </message>
+        <message>
+            <source>Fantasy</source>
+            <translation>奇幻</translation>
+        </message>
+        <message>
+            <source>Comedy</source>
+            <translation>喜劇</translation>
+        </message>
+        <message>
+            <source>Drama</source>
+            <translation>劇情</translation>
+        </message>
+        <message>
+            <source>Martial arts</source>
+            <translation>武術</translation>
+        </message>
+        <message>
+            <source>Mystery</source>
+            <translation>懸疑</translation>
+        </message>
+        <message>
+            <source>Sports</source>
+            <translation>體育</translation>
+        </message>
+        <message>
+            <source>Slice of life</source>
+            <translation>日常</translation>
+        </message>
+        <message>
+            <source>Horror</source>
+            <translation>恐怖</translation>
+        </message>
+        <message>
+            <source>Isekai</source>
+            <translation>異世界</translation>
+        </message>
+        <message>
+            <source>Psychological</source>
+            <translation>心理</translation>
         </message>
         <message>
             <source>1 filter on</source>
@@ -2663,8 +3274,28 @@
             <translation>最新</translation>
         </message>
         <message>
+            <source>Ch. %1</source>
+            <translation>第 %1 章</translation>
+        </message>
+        <message>
+            <source>Tiles</source>
+            <translation>圖磚</translation>
+        </message>
+        <message>
+            <source>No titles returned by %1.</source>
+            <translation>%1 沒有返回任何作品。</translation>
+        </message>
+        <message>
             <source>See all</source>
             <translation>查看全部</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>類型</translation>
+        </message>
+        <message>
+            <source>Source listings</source>
+            <translation>來源排行榜</translation>
         </message>
         <message>
             <source>Search %1</source>
@@ -2683,16 +3314,16 @@
             <translation>在所有來源中搜尋</translation>
         </message>
         <message>
-            <source>Where to search</source>
-            <translation>搜尋範圍</translation>
-        </message>
-        <message>
             <source>For you</source>
             <translation>為你推薦</translation>
         </message>
         <message>
-            <source>Like %1</source>
-            <translation>類似 %1</translation>
+            <source>%1 updates</source>
+            <translation>%1 個更新</translation>
+        </message>
+        <message>
+            <source>1 update</source>
+            <translation>1 個更新</translation>
         </message>
     </context>
     <context>
@@ -2708,6 +3339,10 @@
         <message>
             <source>Search novels for “</source>
             <translation>在小說中搜索“</translation>
+        </message>
+        <message>
+            <source>Search shows for “</source>
+            <translation>搜尋影視：“</translation>
         </message>
         <message>
             <source>Recent</source>
@@ -2806,12 +3441,129 @@
             <translation>一切都是最新的</translation>
         </message>
         <message>
+            <source>Search comics, novels and shows or jump to a page</source>
+            <translation>搜尋漫畫、小說和影視，或跳轉到頁面</translation>
+        </message>
+        <message>
             <source>Latest</source>
             <translation>最新</translation>
         </message>
         <message>
+            <source>Yours</source>
+            <translation>你的</translation>
+        </message>
+        <message>
             <source>Feed</source>
             <translation>動態</translation>
+        </message>
+    </context>
+    <context>
+        <name>CommentBox</name>
+        <message>
+            <source>Post</source>
+            <translation>釋出</translation>
+        </message>
+        <message>
+            <source>Anonymous</source>
+            <translation>匿名</translation>
+        </message>
+        <message>
+            <source>Post as Anonymous</source>
+            <translation>匿名發布</translation>
+        </message>
+        <message>
+            <source>Post as %1</source>
+            <translation>以 %1 的身分發布</translation>
+        </message>
+        <message>
+            <source>Spoiler</source>
+            <translation>劇透</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>Your account stays linked privately.</source>
+            <translation>你的帳號仍會私下關聯。</translation>
+        </message>
+    </context>
+    <context>
+        <name>CommentText</name>
+        <message>
+            <source>Spoiler</source>
+            <translation>劇透</translation>
+        </message>
+        <message>
+            <source>Picture</source>
+            <translation>圖片</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>更多</translation>
+        </message>
+    </context>
+    <context>
+        <name>CommentThread</name>
+        <message>
+            <source>Deleted comment</source>
+            <translation>已刪除的評論</translation>
+        </message>
+        <message>
+            <source>to %1</source>
+            <translation>回覆 %1</translation>
+        </message>
+        <message>
+            <source>edited</source>
+            <translation>已編輯</translation>
+        </message>
+        <message>
+            <source>pinned</source>
+            <translation>已置頂</translation>
+        </message>
+        <message>
+            <source>1 reply</source>
+            <translation>1 則回覆</translation>
+        </message>
+        <message>
+            <source>%1 replies</source>
+            <translation>%1 則回覆</translation>
+        </message>
+        <message>
+            <source>This comment is hidden.</source>
+            <translation>這條評論已被隱藏。</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>儲存</translation>
+        </message>
+        <message>
+            <source>Reply</source>
+            <translation>回覆</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>更多</translation>
+        </message>
+        <message>
+            <source>Fold the replies</source>
+            <translation>收合回覆</translation>
+        </message>
+        <message>
+            <source>Reply to %1</source>
+            <translation>回覆 %1</translation>
+        </message>
+        <message>
+            <source>%1 more replies</source>
+            <translation>還有 %1 則回覆</translation>
+        </message>
+        <message>
+            <source>Upvote</source>
+            <translation>贊</translation>
+        </message>
+        <message>
+            <source>Downvote</source>
+            <translation>踩</translation>
         </message>
     </context>
     <context>
@@ -2833,10 +3585,6 @@
         <message>
             <source>Connections</source>
             <translation>連線</translation>
-        </message>
-        <message>
-            <source>Tracking and imports</source>
-            <translation>追蹤與匯入</translation>
         </message>
         <message>
             <source>1 series added</source>
@@ -2883,8 +3631,28 @@
             <translation>Comick</translation>
         </message>
         <message>
+            <source>Update trackers with</source>
+            <translation>更新追蹤器的方式</translation>
+        </message>
+        <message>
+            <source>Everything</source>
+            <translation>全部</translation>
+        </message>
+        <message>
+            <source>Only what I link</source>
+            <translation>僅我關聯的作品</translation>
+        </message>
+        <message>
+            <source>Nothing</source>
+            <translation>無</translation>
+        </message>
+        <message>
             <source>Discord</source>
             <translation>Discord</translation>
+        </message>
+        <message>
+            <source>Needs the Discord app</source>
+            <translation>需要 Discord 應用程式</translation>
         </message>
         <message>
             <source>Show what you read and watch on Discord</source>
@@ -2907,10 +3675,6 @@
             <translation>不顯示標題</translation>
         </message>
         <message>
-            <source>Shows “Reading a comic” without saying which.</source>
-            <translation>只顯示“正在閱讀漫畫”，不說是哪一部。</translation>
-        </message>
-        <message>
             <source>Bring your library</source>
             <translation>匯入你的書庫</translation>
         </message>
@@ -2921,10 +3685,6 @@
         <message>
             <source>Save file</source>
             <translation>儲存檔案</translation>
-        </message>
-        <message>
-            <source>Anime, comics and novels from a public AniList list.</source>
-            <translation>來自公開 AniList 列表的動畫、漫畫和小說。</translation>
         </message>
         <message>
             <source>User name</source>
@@ -2945,6 +3705,18 @@
         <message>
             <source>Connect Comick above to bring in what you follow there.</source>
             <translation>在上方連線 Comick，即可匯入你在那裡關注的內容。</translation>
+        </message>
+        <message>
+            <source>Your MangaBaka library</source>
+            <translation>你的 MangaBaka 書庫</translation>
+        </message>
+        <message>
+            <source>Connect MangaBaka above first</source>
+            <translation>請先在上方連線 MangaBaka</translation>
+        </message>
+        <message>
+            <source>From MyAnimeList's export page</source>
+            <translation>來自 MyAnimeList 的匯出頁面</translation>
         </message>
         <message>
             <source>Export page</source>
@@ -3035,10 +3807,6 @@
             <translation>已安裝 %1 個擴充功能</translation>
         </message>
         <message>
-            <source>%1 were in several lists and are in the first</source>
-            <translation>%1 部在多個清單中，已放入第一個</translation>
-        </message>
-        <message>
             <source>%1 hidden lists stay hidden</source>
             <translation>%1 個隱藏清單維持隱藏</translation>
         </message>
@@ -3063,6 +3831,10 @@
             <translation>你的伺服器</translation>
         </message>
         <message>
+            <source>“Reading a comic”</source>
+            <translation>“正在看漫畫”</translation>
+        </message>
+        <message>
             <source>Look again</source>
             <translation>重新尋找</translation>
         </message>
@@ -3085,14 +3857,6 @@
         <message>
             <source>%1 downloaded chapters linked</source>
             <translation>已連結 %1 個已下載章節</translation>
-        </message>
-        <message>
-            <source>Choose a .tachibk or .proto.gz file.</source>
-            <translation>選擇 .tachibk 或 .proto.gz 檔案。</translation>
-        </message>
-        <message>
-            <source>Choose a .zip backup.</source>
-            <translation>選擇 .zip 備份。</translation>
         </message>
         <message>
             <source>Comic and anime backup</source>
@@ -3121,10 +3885,6 @@
         <message>
             <source>Novel backup (*.zip)</source>
             <translation>小說備份 (*.zip)</translation>
-        </message>
-        <message>
-            <source>Save comics from extensions as a .tachibk file.</source>
-            <translation>將擴充功能的漫畫儲存為 .tachibk 檔案。</translation>
         </message>
     </context>
     <context>
@@ -3157,6 +3917,10 @@
             <translation>已棄</translation>
         </message>
         <message>
+            <source>Ep %1</source>
+            <translation>第 %1 集</translation>
+        </message>
+        <message>
             <source>Watching</source>
             <translation>在看</translation>
         </message>
@@ -3176,8 +3940,20 @@
             <translation>當機報告</translation>
         </message>
         <message>
+            <source>SCANCORE stopped answering for a while</source>
+            <translation>SCANCORE 曾有一段時間沒有響應</translation>
+        </message>
+        <message>
             <source>Crash reports and diagnostics</source>
             <translation>當機報告與診斷資訊</translation>
+        </message>
+        <message>
+            <source>Review the text below before sharing it.</source>
+            <translation>分享前請檢查下方內容。</translation>
+        </message>
+        <message>
+            <source>Crashes and recent logs.</source>
+            <translation>當機和近期記錄。</translation>
         </message>
         <message>
             <source>No crash reports. Good news.</source>
@@ -3200,6 +3976,10 @@
             <translation>SCANCORE 當機報告</translation>
         </message>
         <message>
+            <source>View diagnostics</source>
+            <translation>檢視診斷</translation>
+        </message>
+        <message>
             <source>Report on GitHub</source>
             <translation>在 GitHub 上回報</translation>
         </message>
@@ -3217,38 +3997,51 @@
         </message>
     </context>
     <context>
-        <name>DetailsHeader</name>
+        <name>DayStrip</name>
         <message>
-            <source>Start reading</source>
-            <translation>開始閱讀</translation>
+            <source>out</source>
+            <translation>已發布</translation>
         </message>
+        <message>
+            <source>Today</source>
+            <translation>今天</translation>
+        </message>
+        <message>
+            <source>Tomorrow</source>
+            <translation>明天</translation>
+        </message>
+        <message>
+            <source>Episode %1</source>
+            <translation>第%1集</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>第%1章</translation>
+        </message>
+    </context>
+    <context>
+        <name>DayTile</name>
+        <message>
+            <source>Episode %1</source>
+            <translation>第%1集</translation>
+        </message>
+        <message>
+            <source>%1 more today</source>
+            <translation>今天還有 %1 個</translation>
+        </message>
+    </context>
+    <context>
+        <name>DeckRow</name>
+        <message>
+            <source>Because you read %1</source>
+            <translation>因為你看過 %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>DetailsBar</name>
         <message>
             <source>Back</source>
             <translation>返回</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>新增</translation>
-        </message>
-        <message>
-            <source>In library</source>
-            <translation>已在書庫</translation>
-        </message>
-        <message>
-            <source>Add to library</source>
-            <translation>加入書庫</translation>
-        </message>
-        <message>
-            <source>Remove from favourites</source>
-            <translation>取消收藏</translation>
-        </message>
-        <message>
-            <source>Add to favourites</source>
-            <translation>加入收藏</translation>
-        </message>
-        <message>
-            <source>Remove from library</source>
-            <translation>從書庫移除</translation>
         </message>
         <message>
             <source>More</source>
@@ -3262,64 +4055,8 @@
             <translation>登入後才能投票</translation>
         </message>
         <message>
-            <source> min ago</source>
-            <translation> 分鐘前</translation>
-        </message>
-        <message>
-            <source> h ago</source>
-            <translation> 小時前</translation>
-        </message>
-        <message>
-            <source> days ago</source>
-            <translation> 天前</translation>
-        </message>
-        <message>
-            <source> comment</source>
-            <translation> 條評論</translation>
-        </message>
-        <message>
-            <source> comments</source>
-            <translation> 條評論</translation>
-        </message>
-        <message>
-            <source>Comments</source>
-            <translation>評論</translation>
-        </message>
-        <message>
             <source>Top</source>
             <translation>熱門</translation>
-        </message>
-        <message>
-            <source>Newest</source>
-            <translation>最新</translation>
-        </message>
-        <message>
-            <source>Sign in to your account in Settings → Sync to comment.</source>
-            <translation>在“設定 → 同步”中登入賬號即可評論。</translation>
-        </message>
-        <message>
-            <source>Write a reply</source>
-            <translation>寫回復</translation>
-        </message>
-        <message>
-            <source>Share your thoughts (no spoilers without a warning)</source>
-            <translation>分享你的想法（劇透請先提醒）</translation>
-        </message>
-        <message>
-            <source>Reply</source>
-            <translation>回覆</translation>
-        </message>
-        <message>
-            <source>Post</source>
-            <translation>釋出</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>取消</translation>
-        </message>
-        <message>
-            <source>Loading comments…</source>
-            <translation>正在載入評論…</translation>
         </message>
         <message>
             <source>This server has no comments. They are on scancore.onl.</source>
@@ -3330,32 +4067,20 @@
             <translation>無法載入評論。 </translation>
         </message>
         <message>
-            <source>No comments yet. Be the first.</source>
-            <translation>還沒有評論，來搶沙發吧。</translation>
-        </message>
-        <message>
-            <source> · edited</source>
-            <translation> · 已編輯</translation>
-        </message>
-        <message>
-            <source>This comment is hidden.</source>
-            <translation>這條評論已被隱藏。</translation>
-        </message>
-        <message>
-            <source>Upvote</source>
-            <translation>贊</translation>
-        </message>
-        <message>
-            <source>Downvote</source>
-            <translation>踩</translation>
-        </message>
-        <message>
             <source>Show more comments (%1)</source>
             <translation>顯示更多留言（%1）</translation>
         </message>
         <message>
             <source>Comment deleted</source>
             <translation>留言已刪除</translation>
+        </message>
+        <message>
+            <source>Discussion</source>
+            <translation>討論</translation>
+        </message>
+        <message>
+            <source>Sign in to reply</source>
+            <translation>登入後回覆</translation>
         </message>
         <message>
             <source>Reported. Thank you.</source>
@@ -3398,12 +4123,32 @@
             <translation>檢舉這則留言的原因</translation>
         </message>
         <message>
-            <source>Save</source>
-            <translation>儲存</translation>
+            <source>%1 comments</source>
+            <translation>%1 條評論</translation>
         </message>
         <message>
-            <source>More</source>
-            <translation>更多</translation>
+            <source>New</source>
+            <translation>最新</translation>
+        </message>
+        <message>
+            <source>Controversial</source>
+            <translation>有爭議</translation>
+        </message>
+        <message>
+            <source>Add a comment</source>
+            <translation>新增評論</translation>
+        </message>
+        <message>
+            <source>Be the first to comment</source>
+            <translation>來寫第一條評論</translation>
+        </message>
+        <message>
+            <source>Sign in to comment</source>
+            <translation>登入後評論</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>重試</translation>
         </message>
         <message>
             <source>Give a title or frame…</source>
@@ -3472,6 +4217,62 @@
             <translation>重試失敗項</translation>
         </message>
         <message>
+            <source>Merging</source>
+            <translation>正在合併</translation>
+        </message>
+        <message>
+            <source>Wi-Fi or Ethernet</source>
+            <translation>Wi-Fi 或以太網</translation>
+        </message>
+        <message>
+            <source>Any network</source>
+            <translation>任何網路</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>漫畫</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>小說</translation>
+        </message>
+        <message>
+            <source>Other</source>
+            <translation>其他</translation>
+        </message>
+        <message>
+            <source>%1 free</source>
+            <translation>剩餘 %1</translation>
+        </message>
+        <message>
+            <source>Waiting for unmetered Wi-Fi or Ethernet</source>
+            <translation>正在等待不限流量的 Wi-Fi 或以太網</translation>
+        </message>
+        <message>
+            <source>Waiting for network</source>
+            <translation>正在等待網路</translation>
+        </message>
+        <message>
+            <source>%1 more</source>
+            <translation>還有 %1 個</translation>
+        </message>
+        <message>
+            <source>Resume queue</source>
+            <translation>繼續佇列</translation>
+        </message>
+        <message>
+            <source>Pause queue</source>
+            <translation>暫停佇列</translation>
+        </message>
+        <message>
+            <source>Download next</source>
+            <translation>接著下載</translation>
+        </message>
+        <message>
+            <source>Show all %1</source>
+            <translation>顯示全部 %1</translation>
+        </message>
+        <message>
             <source>Clear failed</source>
             <translation>清除失敗項</translation>
         </message>
@@ -3482,6 +4283,10 @@
         <message>
             <source>No downloads yet</source>
             <translation>還沒有下載</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>取消關聯</translation>
         </message>
         <message>
             <source> of </source>
@@ -3502,10 +4307,6 @@
         <message>
             <source>Failed</source>
             <translation>失敗</translation>
-        </message>
-        <message>
-            <source>Saved </source>
-            <translation>已儲存 </translation>
         </message>
         <message>
             <source>Retry</source>
@@ -3552,20 +4353,12 @@
             <translation>1 章</translation>
         </message>
         <message>
-            <source>%1 downloading</source>
-            <translation>%1 個下載中</translation>
-        </message>
-        <message>
             <source>%1 failed</source>
             <translation>%1 個失敗</translation>
         </message>
         <message>
             <source>Delete all</source>
             <translation>全部刪除</translation>
-        </message>
-        <message>
-            <source>%1 linked</source>
-            <translation>已連結 %1 項</translation>
         </message>
         <message>
             <source>Linked folder</source>
@@ -3583,6 +4376,30 @@
     <context>
         <name>EditDetailsDialog</name>
         <message>
+            <source>Details saved</source>
+            <translation>詳情已儲存</translation>
+        </message>
+        <message>
+            <source>Edit details</source>
+            <translation>編輯詳情</translation>
+        </message>
+        <message>
+            <source>Empty fields keep the source's.</source>
+            <translation>留空則使用來源的內容。</translation>
+        </message>
+        <message>
+            <source>Choose a picture…</source>
+            <translation>選擇圖片…</translation>
+        </message>
+        <message>
+            <source>Or a link to a picture</source>
+            <translation>或圖片連結</translation>
+        </message>
+        <message>
+            <source>Use the source's cover</source>
+            <translation>使用來源的封面</translation>
+        </message>
+        <message>
             <source>Title</source>
             <translation>標題</translation>
         </message>
@@ -3599,8 +4416,24 @@
             <translation>類型</translation>
         </message>
         <message>
+            <source>Separated by commas</source>
+            <translation>用逗號分隔</translation>
+        </message>
+        <message>
+            <source>Description</source>
+            <translation>簡介</translation>
+        </message>
+        <message>
+            <source>No description</source>
+            <translation>沒有簡介</translation>
+        </message>
+        <message>
             <source>Reset all</source>
             <translation>全部重置</translation>
+        </message>
+        <message>
+            <source>Back to the source's details</source>
+            <translation>還原來源的詳情</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -3609,6 +4442,14 @@
         <message>
             <source>Save</source>
             <translation>儲存</translation>
+        </message>
+        <message>
+            <source>Pictures (*.jpg *.jpeg *.png *.webp *.gif *.avif *.bmp)</source>
+            <translation>圖片 (*.jpg *.jpeg *.png *.webp *.gif *.avif *.bmp)</translation>
+        </message>
+        <message>
+            <source>That picture could not be read</source>
+            <translation>無法識別該圖片</translation>
         </message>
     </context>
     <context>
@@ -3635,10 +4476,229 @@
         </message>
     </context>
     <context>
+        <name>EditPill</name>
+        <message>
+            <source>Edit page</source>
+            <translation>編輯頁面</translation>
+        </message>
+    </context>
+    <context>
+        <name>EpisodeBox</name>
+        <message>
+            <source>Episode %1</source>
+            <translation>第%1集</translation>
+        </message>
+        <message>
+            <source>Filler</source>
+            <translation>填充集</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>已觀看</translation>
+        </message>
+    </context>
+    <context>
+        <name>EpisodeShelf</name>
+        <message>
+            <source>Others</source>
+            <translation>其他</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>第 %1 季</translation>
+        </message>
+        <message>
+            <source>Episodes %1 to %2</source>
+            <translation>第 %1 至 %2 集</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>全部</translation>
+        </message>
+        <message>
+            <source>S%1</source>
+            <translation>S%1</translation>
+        </message>
+    </context>
+    <context>
+        <name>EpisodeTile</name>
+        <message>
+            <source>Episode %1</source>
+            <translation>第%1集</translation>
+        </message>
+        <message>
+            <source>Episode</source>
+            <translation>劇集</translation>
+        </message>
+        <message>
+            <source>Playing</source>
+            <translation>正在播放</translation>
+        </message>
+        <message>
+            <source>Recap</source>
+            <translation>回顧</translation>
+        </message>
+        <message>
+            <source>%1 min left</source>
+            <translation>剩餘 %1 分鐘</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 分鐘</translation>
+        </message>
+        <message>
+            <source>Filler</source>
+            <translation>填充集</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>已觀看</translation>
+        </message>
+        <message>
+            <source>Mark unwatched</source>
+            <translation>標為未看</translation>
+        </message>
+        <message>
+            <source>Mark watched</source>
+            <translation>標為已看</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>下載</translation>
+        </message>
+        <message>
+            <source>Downloaded · manage download</source>
+            <translation>已下載 · 管理下載</translation>
+        </message>
+        <message>
+            <source>Download failed: try again</source>
+            <translation>下載失敗：重試</translation>
+        </message>
+        <message>
+            <source>: stop</source>
+            <translation>：停止</translation>
+        </message>
+        <message>
+            <source>Waiting: stop</source>
+            <translation>等待中：停止</translation>
+        </message>
+    </context>
+    <context>
+        <name>ExtensionRow</name>
+        <message>
+            <source>Updates</source>
+            <translation>更新</translation>
+        </message>
+        <message>
+            <source>Not trusted</source>
+            <translation>未信任</translation>
+        </message>
+        <message>
+            <source>Errors</source>
+            <translation>錯誤</translation>
+        </message>
+        <message>
+            <source>Installed</source>
+            <translation>已安裝</translation>
+        </message>
+        <message>
+            <source>Several languages</source>
+            <translation>多種語言</translation>
+        </message>
+        <message>
+            <source>Update all</source>
+            <translation>全部更新</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 個來源</translation>
+        </message>
+        <message>
+            <source>Trust</source>
+            <translation>信任</translation>
+        </message>
+        <message>
+            <source>Update</source>
+            <translation>更新</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>安裝</translation>
+        </message>
+    </context>
+    <context>
         <name>ExtensionSetupDialog</name>
+        <message>
+            <source>Nothing to install: everything is here already.</source>
+            <translation>無需安裝：這裡已經全部都有。</translation>
+        </message>
+        <message>
+            <source>1 repository added</source>
+            <translation>已新增 1 個儲存庫</translation>
+        </message>
+        <message>
+            <source>%1 repositories added</source>
+            <translation>已新增 %1 個儲存庫</translation>
+        </message>
+        <message>
+            <source>Installing 1 extension in the background</source>
+            <translation>正在背景安裝 1 個擴充功能</translation>
+        </message>
+        <message>
+            <source>Installing %1 extensions in the background</source>
+            <translation>正在背景安裝 %1 個擴充功能</translation>
+        </message>
+        <message>
+            <source>Add this setup?</source>
+            <translation>要新增這套設定嗎？</translation>
+        </message>
+        <message>
+            <source>Set up your extensions?</source>
+            <translation>要設定你的擴充功能嗎？</translation>
+        </message>
+        <message>
+            <source>Someone shared their extensions with you.</source>
+            <translation>有人與你分享了擴充功能。</translation>
+        </message>
+        <message>
+            <source>From %1.</source>
+            <translation>來自 %1。</translation>
+        </message>
+        <message>
+            <source>1 series in your library needs one of these.</source>
+            <translation>你書庫中的 1 部作品需要其中之一。</translation>
+        </message>
+        <message>
+            <source>%1 series in your library need these.</source>
+            <translation>你書庫中的 %1 部作品需要它們。</translation>
+        </message>
+        <message>
+            <source>1 repository</source>
+            <translation>1 個儲存庫</translation>
+        </message>
+        <message>
+            <source>%1 repositories</source>
+            <translation>%1 個儲存庫</translation>
+        </message>
         <message>
             <source>%1 extensions</source>
             <translation>%1 個擴充功能</translation>
+        </message>
+        <message>
+            <source>1 extension</source>
+            <translation>1 個擴充功能</translation>
+        </message>
+        <message>
+            <source> and </source>
+            <translation> 和 </translation>
+        </message>
+        <message>
+            <source>and %1 more</source>
+            <translation>以及另外 %1 個</translation>
+        </message>
+        <message>
+            <source>Extensions are other people's code. Add setups you trust.</source>
+            <translation>擴充功能是他人編寫的程式碼。請只新增你信任的設定。</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -3651,6 +4711,69 @@
         <message>
             <source>Add</source>
             <translation>新增</translation>
+        </message>
+        <message>
+            <source>Install all</source>
+            <translation>全部安裝</translation>
+        </message>
+    </context>
+    <context>
+        <name>ExtensionSheet</name>
+        <message>
+            <source>Several languages</source>
+            <translation>多種語言</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>安裝</translation>
+        </message>
+        <message>
+            <source>Trust</source>
+            <translation>信任</translation>
+        </message>
+        <message>
+            <source>Update</source>
+            <translation>更新</translation>
+        </message>
+        <message>
+            <source>Browse</source>
+            <translation>瀏覽</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>更多</translation>
+        </message>
+        <message>
+            <source>Show all %1</source>
+            <translation>顯示全部 %1</translation>
+        </message>
+        <message>
+            <source>Source settings</source>
+            <translation>來源設定</translation>
+        </message>
+        <message>
+            <source>Unpin</source>
+            <translation>取消固定</translation>
+        </message>
+        <message>
+            <source>Pin</source>
+            <translation>固定</translation>
+        </message>
+        <message>
+            <source>Open the site</source>
+            <translation>開啟網站</translation>
+        </message>
+        <message>
+            <source>Turned on</source>
+            <translation>已開啟</translation>
+        </message>
+        <message>
+            <source>Pinned to the top</source>
+            <translation>已釘選在最上方</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>移除</translation>
         </message>
     </context>
     <context>
@@ -3666,6 +4789,10 @@
         <message>
             <source>Diagnostics</source>
             <translation>診斷</translation>
+        </message>
+        <message>
+            <source>Preview report</source>
+            <translation>預覽報告</translation>
         </message>
         <message>
             <source>Refresh</source>
@@ -3700,8 +4827,40 @@
             <translation>支援的擴充套件庫</translation>
         </message>
         <message>
+            <source>Comics %1 · Shows %2</source>
+            <translation>漫畫 %1 · 影視 %2</translation>
+        </message>
+        <message>
             <source>This device</source>
             <translation>此裝置</translation>
+        </message>
+        <message>
+            <source>Library database</source>
+            <translation>書庫資料庫</translation>
+        </message>
+        <message>
+            <source>Integrity check passed · schema %1</source>
+            <translation>完整性檢查通過 · 結構描述 %1</translation>
+        </message>
+        <message>
+            <source>Integrity check failed. Restore a known good backup from Storage settings.</source>
+            <translation>完整性檢查失敗。請在儲存設定中還原一份完好的備份。</translation>
+        </message>
+        <message>
+            <source>Cache storage</source>
+            <translation>快取空間</translation>
+        </message>
+        <message>
+            <source>The cache folder is unavailable. Check storage permissions and free space.</source>
+            <translation>快取資料夾不可用。請檢查儲存權限和可用空間。</translation>
+        </message>
+        <message>
+            <source>%1 MiB available</source>
+            <translation>可用 %1 MiB</translation>
+        </message>
+        <message>
+            <source>Writable</source>
+            <translation>可寫入</translation>
         </message>
         <message>
             <source>Test a source</source>
@@ -3726,6 +4885,10 @@
         <message>
             <source>Sites the extensions contacted</source>
             <translation>擴充套件訪問過的網站</translation>
+        </message>
+        <message>
+            <source>This session only.</source>
+            <translation>僅本次會話。</translation>
         </message>
         <message>
             <source>Nothing yet</source>
@@ -3755,52 +4918,12 @@
             <translation>所有語言</translation>
         </message>
         <message>
-            <source>Remove </source>
-            <translation>移除 </translation>
-        </message>
-        <message>
             <source>Remove</source>
             <translation>移除</translation>
         </message>
         <message>
-            <source>Remove “</source>
-            <translation>移除“</translation>
-        </message>
-        <message>
-            <source>”?</source>
-            <translation>”？</translation>
-        </message>
-        <message>
-            <source>Trust </source>
-            <translation>信任 </translation>
-        </message>
-        <message>
-            <source>It is not signed by a repository you added (key </source>
-            <translation>它不是由你新增的儲存庫簽名的（金鑰 </translation>
-        </message>
-        <message>
-            <source>…). Extensions run code from the internet on this device; trust only ones you know.</source>
-            <translation>…）。擴充功能會在此裝置上執行來自網路的程式碼；只信任你瞭解的擴充功能。</translation>
-        </message>
-        <message>
             <source>Trust</source>
             <translation>信任</translation>
-        </message>
-        <message>
-            <source> extension updated</source>
-            <translation> 個擴充功能已更新</translation>
-        </message>
-        <message>
-            <source> extensions updated</source>
-            <translation> 個擴充功能已更新</translation>
-        </message>
-        <message>
-            <source> update available</source>
-            <translation> 個更新可用</translation>
-        </message>
-        <message>
-            <source> updates available</source>
-            <translation> 個更新可用</translation>
         </message>
         <message>
             <source>Everything is up to date</source>
@@ -3811,12 +4934,16 @@
             <translation>擴充功能</translation>
         </message>
         <message>
-            <source>Add repository</source>
-            <translation>新增儲存庫</translation>
+            <source>Share this setup</source>
+            <translation>分享這套設定</translation>
         </message>
         <message>
-            <source>Extensions run in the Extensions runtime, a separate download of about 100 MB.</source>
-            <translation>擴充功能在擴充功能執行環境中執行，需要另外下載約 100 MB。</translation>
+            <source>Add-ons and servers</source>
+            <translation>附加元件和伺服器</translation>
+        </message>
+        <message>
+            <source>Add repository</source>
+            <translation>新增儲存庫</translation>
         </message>
         <message>
             <source>Install</source>
@@ -3827,20 +4954,102 @@
             <translation>已安裝</translation>
         </message>
         <message>
+            <source>My SCANCORE extensions</source>
+            <translation>我的 SCANCORE 擴充功能</translation>
+        </message>
+        <message>
+            <source>Setup link copied. Opening it adds your repositories and extensions.</source>
+            <translation>連結已複製。開啟後會新增你的儲存庫和擴充功能。</translation>
+        </message>
+        <message>
+            <source>1 extension updated</source>
+            <translation>已更新 1 個擴充功能</translation>
+        </message>
+        <message>
+            <source>%1 extensions updated</source>
+            <translation>已更新 %1 個擴充功能</translation>
+        </message>
+        <message>
+            <source>%1 installed, under %2 → Sources</source>
+            <translation>%1 已安裝，位於 %2 → 來源</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>要移除 %1 嗎？</translation>
+        </message>
+        <message>
+            <source>Its sources go. Your series stay.</source>
+            <translation>它的來源會被移除，你的作品會保留。</translation>
+        </message>
+        <message>
+            <source>Trust %1?</source>
+            <translation>要信任 %1 嗎？</translation>
+        </message>
+        <message>
+            <source>It is not signed by a repository you added (key %1…). Extensions run code from the internet on this device; trust only ones you know.</source>
+            <translation>它沒有你所新增儲存庫的簽名（金鑰 %1…）。擴充功能會在此裝置上執行來自網際網路的程式碼；請只信任你了解的擴充功能。</translation>
+        </message>
+        <message>
             <source>Available</source>
             <translation>可用</translation>
         </message>
         <message>
+            <source>Repositories from your other devices</source>
+            <translation>來自你其他裝置的儲存庫</translation>
+        </message>
+        <message>
+            <source>1 extension to set up</source>
+            <translation>1 個擴充功能待設定</translation>
+        </message>
+        <message>
+            <source>%1 extensions to set up</source>
+            <translation>%1 個擴充功能待設定</translation>
+        </message>
+        <message numerus="yes">
+            <source>for %n series in your library</source>
+            <translation>
+                <numerusform>用於你書庫中的 %n 部作品</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Extensions runtime</source>
+            <translation>擴充功能執行環境</translation>
+        </message>
+        <message>
+            <source>About 100 MB</source>
+            <translation>約 100 MB</translation>
+        </message>
+        <message>
+            <source>%1 can't be reached</source>
+            <translation>無法連線到 %1</translation>
+        </message>
+        <message>
+            <source>%1 repositories can't be reached</source>
+            <translation>%1 個儲存庫無法連線</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>重試</translation>
+        </message>
+        <message>
+            <source>Nothing installed yet.</source>
+            <translation>還沒有安裝任何內容。</translation>
+        </message>
+        <message>
+            <source>Nothing here in %1</source>
+            <translation>這裡沒有%1內容</translation>
+        </message>
+        <message>
+            <source>Every extension is installed.</source>
+            <translation>所有擴充功能均已安裝。</translation>
+        </message>
+        <message>
+            <source>Find an extension or site</source>
+            <translation>尋找擴充功能或網站</translation>
+        </message>
+        <message>
             <source>Repositories</source>
             <translation>儲存庫</translation>
-        </message>
-        <message>
-            <source>Find an extension</source>
-            <translation>查詢擴充功能</translation>
-        </message>
-        <message>
-            <source>Find an installed extension or site</source>
-            <translation>尋找已安裝的擴充功能或網站</translation>
         </message>
         <message>
             <source>Installing %1 of %2</source>
@@ -3863,20 +5072,8 @@
             <translation>新增</translation>
         </message>
         <message>
-            <source>Nothing installed yet. Pick extensions under Available.</source>
-            <translation>還沒有安裝任何擴充功能。請在“可用”中挑選。</translation>
-        </message>
-        <message>
             <source>No extension matches.</source>
             <translation>沒有匹配的擴充功能。</translation>
-        </message>
-        <message>
-            <source>Every extension the repositories list is installed.</source>
-            <translation>儲存庫中的所有擴充功能都已安裝。</translation>
-        </message>
-        <message>
-            <source>Not trusted</source>
-            <translation>未信任</translation>
         </message>
         <message>
             <source>From %1</source>
@@ -3887,88 +5084,12 @@
             <translation>查看</translation>
         </message>
         <message>
-            <source>Error</source>
-            <translation>錯誤</translation>
-        </message>
-        <message>
-            <source> sources</source>
-            <translation> 個來源</translation>
-        </message>
-        <message>
-            <source>Update</source>
-            <translation>更新</translation>
-        </message>
-        <message>
-            <source>Hide sources</source>
-            <translation>隱藏來源</translation>
-        </message>
-        <message>
-            <source>Show sources</source>
-            <translation>顯示來源</translation>
-        </message>
-        <message>
-            <source>Open the site (browser check, sign in)</source>
-            <translation>開啟網站（瀏覽器驗證、登入）</translation>
-        </message>
-        <message>
-            <source>Browse this source</source>
-            <translation>瀏覽此來源</translation>
-        </message>
-        <message>
-            <source>Source settings</source>
-            <translation>來源設定</translation>
-        </message>
-        <message>
-            <source> extension</source>
-            <translation> 個擴充功能</translation>
-        </message>
-        <message>
-            <source> extensions</source>
-            <translation> 個擴充功能</translation>
-        </message>
-        <message>
-            <source>Copy link</source>
-            <translation>複製連結</translation>
-        </message>
-        <message>
-            <source>Link copied</source>
-            <translation>已複製連結</translation>
-        </message>
-        <message>
-            <source>All repositories</source>
-            <translation>全部儲存庫</translation>
-        </message>
-        <message>
             <source>1 update ready</source>
             <translation>1 個更新可用</translation>
         </message>
         <message>
             <source>%1 updates ready</source>
             <translation>%1 個更新可用</translation>
-        </message>
-        <message>
-            <source>Extensions are up to date</source>
-            <translation>擴充功能已是最新</translation>
-        </message>
-        <message>
-            <source>Checking the repositories…</source>
-            <translation>正在檢查儲存庫…</translation>
-        </message>
-        <message>
-            <source>Checked %1</source>
-            <translation>已檢查 %1</translation>
-        </message>
-        <message>
-            <source>Not checked yet</source>
-            <translation>尚未檢查</translation>
-        </message>
-        <message>
-            <source>trusted ones update by themselves</source>
-            <translation>受信任的擴充功能會自動更新</translation>
-        </message>
-        <message>
-            <source>Update all</source>
-            <translation>全部更新</translation>
         </message>
         <message>
             <source>Check for updates</source>
@@ -3987,16 +5108,8 @@
             <translation>小說</translation>
         </message>
         <message>
-            <source>Repository</source>
-            <translation>儲存庫</translation>
-        </message>
-        <message>
             <source>18+</source>
             <translation>18+</translation>
-        </message>
-        <message>
-            <source>Its extensions</source>
-            <translation>此儲存庫的擴充功能</translation>
         </message>
         <message>
             <source>Diagnostics</source>
@@ -4007,36 +5120,31 @@
             <translation>音樂</translation>
         </message>
         <message>
-            <source>Show all %1 sources</source>
-            <translation>顯示全部 %1 個來源</translation>
-        </message>
-        <message>
-            <source>Pin: it comes first</source>
-            <translation>固定：排在最前</translation>
-        </message>
-        <message>
-            <source>Pin: its sources come first</source>
-            <translation>固定：它的來源排在最前</translation>
-        </message>
-        <message>
-            <source>Unpin</source>
-            <translation>取消固定</translation>
-        </message>
-        <message>
-            <source>%1 installed. Its titles are in %2 under Sources, and in every search.</source>
-            <translation>已安裝 %1。其作品在 %2 的來源中，也會出現在每次搜尋裡。</translation>
-        </message>
-        <message>
             <source>Browse</source>
             <translation>瀏覽</translation>
         </message>
+    </context>
+    <context>
+        <name>FavouritesSheet</name>
         <message>
-            <source>Updates</source>
-            <translation>更新</translation>
+            <source>Favourites</source>
+            <translation>收藏</translation>
         </message>
         <message>
-            <source>Errors</source>
-            <translation>錯誤</translation>
+            <source>Six at most</source>
+            <translation>最多六個</translation>
+        </message>
+        <message>
+            <source>Search your library</source>
+            <translation>搜尋你的書庫</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>沒有這個名稱</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>儲存</translation>
         </message>
     </context>
     <context>
@@ -4048,14 +5156,6 @@
         <message>
             <source>Feed</source>
             <translation>動態</translation>
-        </message>
-        <message>
-            <source>The newest from each of your extensions</source>
-            <translation>你每個擴充功能的最新內容</translation>
-        </message>
-        <message>
-            <source>New releases from your extensions, in one place</source>
-            <translation>擴充功能的新作，集中在一處</translation>
         </message>
         <message>
             <source>Refresh</source>
@@ -4088,6 +5188,13 @@
         <message>
             <source>Open Extensions</source>
             <translation>開啟擴充功能</translation>
+        </message>
+    </context>
+    <context>
+        <name>FillerMark</name>
+        <message>
+            <source>Filler</source>
+            <translation>填充集</translation>
         </message>
     </context>
     <context>
@@ -4130,6 +5237,32 @@
         </message>
     </context>
     <context>
+        <name>FindBar</name>
+        <message>
+            <source>Close</source>
+            <translation>關閉</translation>
+        </message>
+    </context>
+    <context>
+        <name>ForYouShelf</name>
+        <message>
+            <source>For you</source>
+            <translation>為你推薦</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>類似 %1</translation>
+        </message>
+        <message>
+            <source>Other picks</source>
+            <translation>其他推薦</translation>
+        </message>
+        <message>
+            <source>Cards</source>
+            <translation>卡片</translation>
+        </message>
+    </context>
+    <context>
         <name>FormField</name>
         <message>
             <source>Hide password</source>
@@ -4143,48 +5276,12 @@
     <context>
         <name>FriendsPage</name>
         <message>
-            <source>just now</source>
-            <translation>剛剛</translation>
-        </message>
-        <message>
-            <source>%1 min ago</source>
-            <translation>%1 分鐘前</translation>
-        </message>
-        <message>
-            <source>%1 h ago</source>
-            <translation>%1 小時前</translation>
-        </message>
-        <message>
-            <source>%1 days ago</source>
-            <translation>%1 天前</translation>
-        </message>
-        <message>
             <source>That list is empty.</source>
             <translation>這份清單是空的。</translation>
         </message>
         <message>
-            <source>Shared. The link is copied: %1</source>
-            <translation>已分享。連結已複製：%1</translation>
-        </message>
-        <message>
-            <source>%1 added to your library; %2 could not be found on your sources.</source>
-            <translation>已將 %1 部加入書庫；%2 部在你的來源中找不到。</translation>
-        </message>
-        <message>
-            <source>All of it is in your library already.</source>
-            <translation>全部已在你的書庫中。</translation>
-        </message>
-        <message>
-            <source>%1 added to your library.</source>
-            <translation>已將 %1 部加入書庫。</translation>
-        </message>
-        <message>
             <source>Friends</source>
             <translation>好友</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>取消</translation>
         </message>
         <message>
             <source>Open</source>
@@ -4195,40 +5292,8 @@
             <translation>分享的清單</translation>
         </message>
         <message>
-            <source>Share a list from your library</source>
-            <translation>從書庫分享一份清單</translation>
-        </message>
-        <message>
-            <source>Anyone with the link sees it, and can add it all to their library in SCANCORE.</source>
-            <translation>任何拿到連結的人都能看到它，並可在 SCANCORE 中將其全部加入自己的書庫。</translation>
-        </message>
-        <message>
-            <source>Share</source>
-            <translation>分享</translation>
-        </message>
-        <message>
             <source>Open a shared list</source>
             <translation>開啟分享的清單</translation>
-        </message>
-        <message>
-            <source>Its link or code.</source>
-            <translation>它的連結或代碼。</translation>
-        </message>
-        <message>
-            <source>link or code</source>
-            <translation>連結或代碼</translation>
-        </message>
-        <message>
-            <source>%1 series from @%2: %3</source>
-            <translation>來自 @%2 的 %1 部作品：%3</translation>
-        </message>
-        <message>
-            <source>Add all to my library</source>
-            <translation>全部加入我的書庫</translation>
-        </message>
-        <message>
-            <source>%1 series · shared %2</source>
-            <translation>%1 部作品 · 分享於 %2</translation>
         </message>
         <message>
             <source>Copy link</source>
@@ -4239,83 +5304,40 @@
             <translation>已複製連結</translation>
         </message>
         <message>
-            <source>Stop sharing</source>
-            <translation>停止分享</translation>
+            <source>Shared a list, 1 title</source>
+            <translation>分享了一個清單，1 部作品</translation>
         </message>
         <message>
-            <source>Sign in</source>
-            <translation>登入</translation>
+            <source>Shared a list, %1 titles</source>
+            <translation>分享了一個清單，%1 部作品</translation>
         </message>
         <message>
-            <source>Refresh</source>
-            <translation>重新整理</translation>
+            <source>Watched %1 episodes</source>
+            <translation>看了 %1 集</translation>
         </message>
         <message>
-            <source>Find</source>
-            <translation>尋找</translation>
+            <source>Read %1 chapters</source>
+            <translation>讀了 %1 章</translation>
         </message>
         <message>
-            <source>Username</source>
-            <translation>使用者名稱</translation>
+            <source>Watched %1</source>
+            <translation>看了 %1</translation>
         </message>
         <message>
-            <source>Search</source>
-            <translation>搜尋</translation>
+            <source>Watched</source>
+            <translation>已觀看</translation>
         </message>
         <message>
-            <source>Accept</source>
-            <translation>接受</translation>
+            <source>Read %1</source>
+            <translation>讀了 %1</translation>
         </message>
         <message>
-            <source>Add friend</source>
-            <translation>加入好友</translation>
+            <source>Read</source>
+            <translation>已讀</translation>
         </message>
         <message>
-            <source>Decline</source>
-            <translation>拒絕</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>更多</translation>
-        </message>
-        <message>
-            <source>Unfriend</source>
-            <translation>刪除好友</translation>
-        </message>
-        <message>
-            <source>Activity</source>
-            <translation>動態</translation>
-        </message>
-        <message>
-            <source>Nothing yet</source>
-            <translation>暫無</translation>
-        </message>
-        <message>
-            <source>Requests</source>
-            <translation>邀請</translation>
-        </message>
-        <message>
-            <source>Sent</source>
-            <translation>已送出</translation>
-        </message>
-        <message>
-            <source>Search by username</source>
-            <translation>依使用者名稱搜尋</translation>
-        </message>
-        <message>
-            <source>%1 chapters read</source>
-            <translation>已讀 %1 章</translation>
-        </message>
-        <message>
-            <source>%1 episodes watched</source>
-            <translation>已看 %1 集</translation>
-        </message>
-    </context>
-    <context>
-        <name>GlassTabBar</name>
-        <message>
-            <source>Home</source>
-            <translation>首頁</translation>
+            <source>today</source>
+            <translation>今天</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -4326,12 +5348,121 @@
             <translation>小說</translation>
         </message>
         <message>
-            <source>Music</source>
-            <translation>音樂</translation>
+            <source>Shows</source>
+            <translation>影視</translation>
         </message>
         <message>
-            <source>Library</source>
-            <translation>書庫</translation>
+            <source>Stop sharing</source>
+            <translation>停止分享</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>關聯</translation>
+        </message>
+        <message>
+            <source>Requests you sent</source>
+            <translation>你發出的請求</translation>
+        </message>
+        <message>
+            <source>Followers</source>
+            <translation>粉絲</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>追蹤中</translation>
+        </message>
+        <message>
+            <source>Blocked</source>
+            <translation>已封鎖</translation>
+        </message>
+        <message>
+            <source>Share what I read</source>
+            <translation>分享我讀的內容</translation>
+        </message>
+        <message>
+            <source>wants to be friends</source>
+            <translation>想加你為好友</translation>
+        </message>
+        <message>
+            <source>Share a list</source>
+            <translation>分享清單</translation>
+        </message>
+        <message>
+            <source>Add a friend</source>
+            <translation>新增好友</translation>
+        </message>
+        <message>
+            <source>Friends are on your account</source>
+            <translation>好友儲存在你的帳號中</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>登入</translation>
+        </message>
+        <message>
+            <source>No friends yet</source>
+            <translation>還沒有好友</translation>
+        </message>
+        <message>
+            <source>Sent to you</source>
+            <translation>發給你的</translation>
+        </message>
+        <message>
+            <source>Nothing from them yet</source>
+            <translation>他們還沒有動態</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>重新整理</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>接受</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>拒絕</translation>
+        </message>
+    </context>
+    <context>
+        <name>GiftCard</name>
+        <message>
+            <source>Open</source>
+            <translation>開啟</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>移除</translation>
+        </message>
+        <message>
+            <source>from %1</source>
+            <translation>來自 %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>HeartButton</name>
+        <message>
+            <source>Remove from favourites</source>
+            <translation>取消收藏</translation>
+        </message>
+        <message>
+            <source>Add to favourites</source>
+            <translation>加入收藏</translation>
+        </message>
+    </context>
+    <context>
+        <name>HeartWord</name>
+        <message>
+            <source>%1 hearts</source>
+            <translation>%1 個喜歡</translation>
+        </message>
+        <message>
+            <source>Remove heart</source>
+            <translation>取消喜歡</translation>
+        </message>
+        <message>
+            <source>Heart</source>
+            <translation>喜歡</translation>
         </message>
     </context>
     <context>
@@ -4356,12 +5487,24 @@
             <translation>昨天</translation>
         </message>
         <message>
+            <source>finished</source>
+            <translation>已讀完</translation>
+        </message>
+        <message>
             <source>History</source>
             <translation>歷史</translation>
         </message>
         <message>
             <source>Clear history</source>
             <translation>清除歷史</translation>
+        </message>
+        <message>
+            <source>Clear history?</source>
+            <translation>要清除歷史嗎？</translation>
+        </message>
+        <message>
+            <source>Clears your place in every series. Library and downloads stay.</source>
+            <translation>清除你在每部作品中的位置。書庫和下載會保留。</translation>
         </message>
         <message>
             <source>All</source>
@@ -4396,24 +5539,12 @@
             <translation>從歷史中移除</translation>
         </message>
         <message>
-            <source>Clear </source>
-            <translation>清除 </translation>
-        </message>
-        <message>
-            <source>history?</source>
-            <translation> 歷史？</translation>
-        </message>
-        <message>
             <source>Clear</source>
             <translation>清除</translation>
         </message>
     </context>
     <context>
         <name>HomePage</name>
-        <message>
-            <source>Clear</source>
-            <translation>清除</translation>
-        </message>
         <message>
             <source>Up late</source>
             <translation>夜深了</translation>
@@ -4423,8 +5554,24 @@
             <translation>發現</translation>
         </message>
         <message>
+            <source>My library</source>
+            <translation>我的書庫</translation>
+        </message>
+        <message>
             <source>Trending now</source>
             <translation>當前熱門</translation>
+        </message>
+        <message>
+            <source>Ch. %1</source>
+            <translation>第 %1 章</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>賬戶</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>登入</translation>
         </message>
         <message>
             <source>Good morning</source>
@@ -4437,6 +5584,42 @@
         <message>
             <source>Good evening</source>
             <translation>晚上好</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>設定</translation>
+        </message>
+        <message>
+            <source>Your year in comics, novels, shows and music</source>
+            <translation>你在漫畫、小說、影視和音樂中的一年</translation>
+        </message>
+        <message>
+            <source>Pick up again</source>
+            <translation>繼續之前的</translation>
+        </message>
+        <message>
+            <source>History</source>
+            <translation>歷史</translation>
+        </message>
+        <message>
+            <source>Tiles</source>
+            <translation>圖磚</translation>
+        </message>
+        <message>
+            <source>Out today</source>
+            <translation>今日發布</translation>
+        </message>
+        <message>
+            <source>Coming up</source>
+            <translation>即將發布</translation>
+        </message>
+        <message>
+            <source>Calendar</source>
+            <translation>日歷</translation>
+        </message>
+        <message>
+            <source>Recently downloaded</source>
+            <translation>最近下載</translation>
         </message>
         <message>
             <source>Downloads</source>
@@ -4471,6 +5654,14 @@
             <translation>書庫新動態</translation>
         </message>
         <message>
+            <source>Available offline</source>
+            <translation>可離線使用</translation>
+        </message>
+        <message>
+            <source>%1 saved</source>
+            <translation>已儲存 %1 個</translation>
+        </message>
+        <message>
             <source>More</source>
             <translation>更多</translation>
         </message>
@@ -4498,6 +5689,10 @@
     <context>
         <name>HomeWidget</name>
         <message>
+            <source>Film</source>
+            <translation>電影</translation>
+        </message>
+        <message>
             <source>Episode %1</source>
             <translation>第%1集</translation>
         </message>
@@ -4524,10 +5719,6 @@
             <translation>介面</translation>
         </message>
         <message>
-            <source>Navigation, size and motion</source>
-            <translation>導航、大小和動態效果</translation>
-        </message>
-        <message>
             <source>Language</source>
             <translation>語言</translation>
         </message>
@@ -4538,10 +5729,6 @@
         <message>
             <source>Navigation</source>
             <translation>導航</translation>
-        </message>
-        <message>
-            <source>Narrow windows and phones always use tabs along the bottom.</source>
-            <translation>窄視窗和手機始終使用底部標籤欄。</translation>
         </message>
         <message>
             <source>Sidebar</source>
@@ -4608,10 +5795,6 @@
             <translation>文字大小</translation>
         </message>
         <message>
-            <source>Titles, labels and descriptions throughout the app.</source>
-            <translation>整個應用中的標題、標籤和說明。</translation>
-        </message>
-        <message>
             <source>Small</source>
             <translation>小</translation>
         </message>
@@ -4640,10 +5823,6 @@
             <translation>間距</translation>
         </message>
         <message>
-            <source>The room between a page's sections.</source>
-            <translation>頁面各板塊之間的空間。</translation>
-        </message>
-        <message>
             <source>Compact</source>
             <translation>緊湊</translation>
         </message>
@@ -4658,10 +5837,6 @@
         <message>
             <source>Corners</source>
             <translation>圓角</translation>
-        </message>
-        <message>
-            <source>How round covers, cards, buttons and panels are.</source>
-            <translation>封面、卡片、按鈕和麵板有多圓。</translation>
         </message>
         <message>
             <source>Square</source>
@@ -4692,10 +5867,6 @@
             <translation>動畫速度</translation>
         </message>
         <message>
-            <source>How quickly pages, menus and covers move.</source>
-            <translation>頁面、選單和封面移動的快慢。</translation>
-        </message>
-        <message>
             <source>Relaxed</source>
             <translation>舒緩</translation>
         </message>
@@ -4706,10 +5877,6 @@
         <message>
             <source>Scroll speed</source>
             <translation>滾動速度</translation>
-        </message>
-        <message>
-            <source>How far the mouse wheel and touchpad move pages.</source>
-            <translation>滑鼠滾輪和觸控板滾動頁面的距離。</translation>
         </message>
         <message>
             <source>Slow</source>
@@ -4728,6 +5895,14 @@
             <translation>減少動態效果</translation>
         </message>
         <message>
+            <source>For e-paper devices</source>
+            <translation>適合電子墨水裝置</translation>
+        </message>
+        <message>
+            <source>Clears ghosting</source>
+            <translation>清除殘影</translation>
+        </message>
+        <message>
             <source>Start</source>
             <translation>啟動</translation>
         </message>
@@ -4736,16 +5911,16 @@
             <translation>SCANCORE 啟動時開啟</translation>
         </message>
         <message>
-            <source>The page you see when the app starts.</source>
-            <translation>應用啟動時看到的頁面。</translation>
-        </message>
-        <message>
             <source>Comics</source>
             <translation>漫畫</translation>
         </message>
         <message>
             <source>Novels</source>
             <translation>小說</translation>
+        </message>
+        <message>
+            <source>Home</source>
+            <translation>首頁</translation>
         </message>
         <message>
             <source>Library</source>
@@ -4766,6 +5941,50 @@
         <message>
             <source>Highest refresh rate</source>
             <translation>最高更新率</translation>
+        </message>
+        <message>
+            <source>Music from</source>
+            <translation>音樂來自</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>音量均衡</translation>
+        </message>
+        <message>
+            <source>Fade between songs</source>
+            <translation>歌曲間淡入淡出</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>關閉</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1 秒</translation>
+        </message>
+        <message>
+            <source>{time} and {name} work here</source>
+            <translation>此處可用 {time} 和 {name}</translation>
+        </message>
+        <message>
+            <source>Space above the Home greeting</source>
+            <translation>首頁問候語上方的間距</translation>
+        </message>
+        <message>
+            <source>Balanced</source>
+            <translation>均衡</translation>
+        </message>
+        <message>
+            <source>Tab bar corners</source>
+            <translation>分頁列圓角</translation>
+        </message>
+        <message>
+            <source>Match corners</source>
+            <translation>圓角一致</translation>
+        </message>
+        <message>
+            <source>Uses a little more battery</source>
+            <translation>會稍微多耗一些電</translation>
         </message>
         <message>
             <source>Fling glide</source>
@@ -4796,10 +6015,6 @@
             <translation>中心頁標題</translation>
         </message>
         <message>
-            <source>The big word across the top of the hub.</source>
-            <translation>中心頁頂部的大字。</translation>
-        </message>
-        <message>
             <source>Title colour</source>
             <translation>標題顏色</translation>
         </message>
@@ -4814,10 +6029,6 @@
         <message>
             <source>Background</source>
             <translation>後臺</translation>
-        </message>
-        <message>
-            <source>Behind the hub, moving slower than the tiles.</source>
-            <translation>在中心頁後方，比磁貼移動得慢。</translation>
         </message>
         <message>
             <source>Last read</source>
@@ -4880,10 +6091,6 @@
             <translation>首頁上的名字</translation>
         </message>
         <message>
-            <source>Said after the greeting: “Good evening, Sam”.</source>
-            <translation>接在問候語之後：「晚安，Sam」。</translation>
-        </message>
-        <message>
             <source>No name</source>
             <translation>無名字</translation>
         </message>
@@ -4926,10 +6133,6 @@
             <translation>鍵盤</translation>
         </message>
         <message>
-            <source>Shortcuts for the app, readers and player</source>
-            <translation>應用、閱讀器和播放器的快捷鍵</translation>
-        </message>
-        <message>
             <source> moved from “</source>
             <translation> 已從“</translation>
         </message>
@@ -4968,6 +6171,10 @@
         <message>
             <source>Everyday: </source>
             <translation>日常： </translation>
+        </message>
+        <message>
+            <source>Click one, press new keys</source>
+            <translation>按一下一項，然後按下新按鍵</translation>
         </message>
         <message>
             <source>none</source>
@@ -5053,6 +6260,10 @@
             <translation>前往小說</translation>
         </message>
         <message>
+            <source>Go to Shows</source>
+            <translation>前往影視</translation>
+        </message>
+        <message>
             <source>Go to Library</source>
             <translation>前往書庫</translation>
         </message>
@@ -5091,6 +6302,10 @@
         <message>
             <source>Switch between strip and pages</source>
             <translation>在條漫和分頁之間切換</translation>
+        </message>
+        <message>
+            <source>Panel by panel on or off</source>
+            <translation>開啟或關閉逐格閱讀</translation>
         </message>
         <message>
             <source>Wider strip, larger text</source>
@@ -5157,6 +6372,10 @@
             <translation>靜音</translation>
         </message>
         <message>
+            <source>Subtitles on or off</source>
+            <translation>開啟或關閉字幕</translation>
+        </message>
+        <message>
             <source>Slower</source>
             <translation>更慢</translation>
         </message>
@@ -5165,12 +6384,28 @@
             <translation>更快</translation>
         </message>
         <message>
+            <source>One frame back</source>
+            <translation>後退一幀</translation>
+        </message>
+        <message>
+            <source>One frame on</source>
+            <translation>前進一幀</translation>
+        </message>
+        <message>
+            <source>Save the picture</source>
+            <translation>儲存圖片</translation>
+        </message>
+        <message>
             <source>Anywhere</source>
             <translation>任意位置</translation>
         </message>
         <message>
             <source>Comic and novel readers</source>
             <translation>漫畫和小說閱讀器</translation>
+        </message>
+        <message>
+            <source>Video player</source>
+            <translation>影片播放器</translation>
         </message>
         <message>
             <source>Magnifying lens under the mouse</source>
@@ -5203,10 +6438,6 @@
             <translation>最新</translation>
         </message>
         <message>
-            <source>What people on %1 read and watch this week</source>
-            <translation>本週 %1 上的大家在看什麼</translation>
-        </message>
-        <message>
             <source>Refresh</source>
             <translation>重新整理</translation>
         </message>
@@ -5221,10 +6452,6 @@
         <message>
             <source>Your sync server has no Latest page. It is on scancore.onl.</source>
             <translation>你的同步伺服器沒有最新頁面，它在 scancore.onl 上。</translation>
-        </message>
-        <message>
-            <source>Trending comics</source>
-            <translation>熱門漫畫</translation>
         </message>
         <message>
             <source>1 reading</source>
@@ -5243,10 +6470,6 @@
             <translation>%1 人在看</translation>
         </message>
         <message>
-            <source>Trending novels</source>
-            <translation>熱門小說</translation>
-        </message>
-        <message>
             <source>Comments and reviews</source>
             <translation>評論和評價</translation>
         </message>
@@ -5263,8 +6486,47 @@
             <translation>顯示留言與評論</translation>
         </message>
         <message>
+            <source>Comics this week</source>
+            <translation>本週漫畫</translation>
+        </message>
+        <message>
+            <source>Shows this week</source>
+            <translation>本週影視</translation>
+        </message>
+        <message>
+            <source>Novels this week</source>
+            <translation>本週小說</translation>
+        </message>
+        <message>
             <source>Hide comments and reviews</source>
             <translation>隱藏留言與評論</translation>
+        </message>
+    </context>
+    <context>
+        <name>LibraryButton</name>
+        <message>
+            <source>In library</source>
+            <translation>已在書庫</translation>
+        </message>
+        <message>
+            <source>Add to library</source>
+            <translation>加入書庫</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>新增</translation>
+        </message>
+        <message>
+            <source>Remove from favourites</source>
+            <translation>取消收藏</translation>
+        </message>
+        <message>
+            <source>Add to favourites</source>
+            <translation>加入收藏</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>從書庫移除</translation>
         </message>
     </context>
     <context>
@@ -5276,6 +6538,22 @@
         <message>
             <source>Library health</source>
             <translation>書庫狀態</translation>
+        </message>
+        <message>
+            <source>Position changed</source>
+            <translation>位置已改變</translation>
+        </message>
+        <message>
+            <source>Restore %1%</source>
+            <translation>還原到 %1%</translation>
+        </message>
+        <message>
+            <source>Keep synced %1%</source>
+            <translation>保留已同步的 %1%</translation>
+        </message>
+        <message>
+            <source>%1 · Offline gap %2–%3</source>
+            <translation>%1 · 離線空缺 %2–%3</translation>
         </message>
         <message>
             <source>%1 has not answered for %2 days</source>
@@ -5318,6 +6596,10 @@
             <translation>已停止更新</translation>
         </message>
         <message>
+            <source>No new chapters for months. Another source may be ahead.</source>
+            <translation>已有數月沒有新章節。其他來源可能更新更快。</translation>
+        </message>
+        <message>
             <source>Look elsewhere</source>
             <translation>去別處找</translation>
         </message>
@@ -5328,6 +6610,10 @@
         <message>
             <source>Saved twice</source>
             <translation>重複儲存</translation>
+        </message>
+        <message>
+            <source>The same series on several sources. Merge keeps all progress.</source>
+            <translation>同一作品出現在多個來源。合併會保留所有進度。</translation>
         </message>
         <message>
             <source>%1 of %2 read</source>
@@ -5361,8 +6647,8 @@
     <context>
         <name>LibraryFilters</name>
         <message>
-            <source>Filters</source>
-            <translation>篩選</translation>
+            <source>Sort and filter</source>
+            <translation>排序和篩選</translation>
         </message>
         <message>
             <source>Any</source>
@@ -5381,12 +6667,24 @@
             <translation>顯示</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>已下載</translation>
+        </message>
+        <message>
             <source>Unwatched</source>
             <translation>未觀看</translation>
         </message>
         <message>
             <source>Unread</source>
             <translation>未讀</translation>
+        </message>
+        <message>
+            <source>Started</source>
+            <translation>已開始</translation>
+        </message>
+        <message>
+            <source>Tracked</source>
+            <translation>已追蹤</translation>
         </message>
         <message>
             <source>Status</source>
@@ -5428,14 +6726,6 @@
             <translation>收藏</translation>
         </message>
         <message>
-            <source>Novel</source>
-            <translation>小說</translation>
-        </message>
-        <message>
-            <source>Comic</source>
-            <translation>漫畫</translation>
-        </message>
-        <message>
             <source> new chapters found</source>
             <translation> 個新章節已找到</translation>
         </message>
@@ -5464,16 +6754,32 @@
             <translation>小說</translation>
         </message>
         <message>
-            <source>Filter library</source>
-            <translation>篩選書庫</translation>
-        </message>
-        <message>
             <source>New chapters first</source>
             <translation>新章節優先</translation>
         </message>
         <message>
             <source>Ongoing</source>
             <translation>連載中</translation>
+        </message>
+        <message>
+            <source>Use interface size</source>
+            <translation>使用介面大小</translation>
+        </message>
+        <message>
+            <source>Small covers</source>
+            <translation>小封面</translation>
+        </message>
+        <message>
+            <source>Default covers</source>
+            <translation>預設封面</translation>
+        </message>
+        <message>
+            <source>Large covers</source>
+            <translation>大封面</translation>
+        </message>
+        <message>
+            <source>Extra large covers</source>
+            <translation>特大封面</translation>
         </message>
         <message>
             <source>Finished</source>
@@ -5488,12 +6794,36 @@
             <translation>已腰斬</translation>
         </message>
         <message>
+            <source>Unknown</source>
+            <translation>未知</translation>
+        </message>
+        <message>
+            <source>Downloaded</source>
+            <translation>已下載</translation>
+        </message>
+        <message>
             <source>Unwatched</source>
             <translation>未觀看</translation>
         </message>
         <message>
             <source>Unread</source>
             <translation>未讀</translation>
+        </message>
+        <message>
+            <source>Started</source>
+            <translation>已開始</translation>
+        </message>
+        <message>
+            <source>Tracked</source>
+            <translation>已追蹤</translation>
+        </message>
+        <message>
+            <source>%1 removed</source>
+            <translation>已移除 %1</translation>
+        </message>
+        <message>
+            <source>New</source>
+            <translation>最新</translation>
         </message>
         <message>
             <source>Recently watched</source>
@@ -5528,6 +6858,14 @@
             <translation>此裝置上的檔案會留在原處。</translation>
         </message>
         <message>
+            <source>Surprise me</source>
+            <translation>隨便來一部</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>清單</translation>
+        </message>
+        <message>
             <source>Remove</source>
             <translation>移除</translation>
         </message>
@@ -5538,6 +6876,30 @@
         <message>
             <source>Select</source>
             <translation>選取</translation>
+        </message>
+        <message>
+            <source>%1 is hidden.</source>
+            <translation>%1 已隱藏。</translation>
+        </message>
+        <message>
+            <source>1 series left your library</source>
+            <translation>1 部作品已移出書庫</translation>
+        </message>
+        <message>
+            <source>%1 series left your library</source>
+            <translation>%1 部作品已移出書庫</translation>
+        </message>
+        <message>
+            <source>Filter</source>
+            <translation>篩選</translation>
+        </message>
+        <message>
+            <source>Sort and filter</source>
+            <translation>排序和篩選</translation>
+        </message>
+        <message>
+            <source>How covers look</source>
+            <translation>封面外觀</translation>
         </message>
         <message>
             <source>All</source>
@@ -5556,16 +6918,12 @@
             <translation>遷移到其他來源</translation>
         </message>
         <message>
-            <source>Move to list…</source>
-            <translation>移到清單…</translation>
-        </message>
-        <message>
-            <source>Moved to %1</source>
-            <translation>已移到%1</translation>
-        </message>
-        <message>
             <source>Nothing matches</source>
             <translation>沒有匹配項</translation>
+        </message>
+        <message>
+            <source>Waiting for a source</source>
+            <translation>等待來源</translation>
         </message>
         <message>
             <source>Your library is empty</source>
@@ -5593,10 +6951,6 @@
             <translation>即將更新</translation>
         </message>
         <message>
-            <source>Review</source>
-            <translation>查看</translation>
-        </message>
-        <message>
             <source>Rename list</source>
             <translation>重新命名清單</translation>
         </message>
@@ -5613,12 +6967,52 @@
             <translation>重新命名</translation>
         </message>
         <message>
+            <source>On hold</source>
+            <translation>擱置</translation>
+        </message>
+        <message>
+            <source>Dropped</source>
+            <translation>已棄</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>未開始</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>已觀看</translation>
+        </message>
+        <message>
+            <source>Up to date</source>
+            <translation>已是最新</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 / %2</translation>
+        </message>
+        <message>
+            <source>Notes</source>
+            <translation>筆記</translation>
+        </message>
+        <message>
+            <source>%1 skipped</source>
+            <translation>已跳過 %1 個</translation>
+        </message>
+        <message>
+            <source>Save these filters</source>
+            <translation>儲存這些篩選條件</translation>
+        </message>
+        <message>
             <source>Add</source>
             <translation>新增</translation>
         </message>
         <message>
             <source>Remove the list %1?</source>
             <translation>移除清單 %1？</translation>
+        </message>
+        <message>
+            <source>Its series stay in your library.</source>
+            <translation>其中的作品會留在書庫中。</translation>
         </message>
         <message>
             <source>Move left</source>
@@ -5629,16 +7023,16 @@
             <translation>右移</translation>
         </message>
         <message>
+            <source>Show in All</source>
+            <translation>在“全部”中顯示</translation>
+        </message>
+        <message>
+            <source>Keep out of All</source>
+            <translation>不在“全部”中顯示</translation>
+        </message>
+        <message>
             <source>Remove list</source>
             <translation>移除清單</translation>
-        </message>
-        <message>
-            <source>Its series move to %1; nothing is removed from your library.</source>
-            <translation>其中作品將移到 %1；不會從書庫移除任何內容。</translation>
-        </message>
-        <message>
-            <source>Reading</source>
-            <translation>閱讀</translation>
         </message>
         <message>
             <source>Use the name %1</source>
@@ -5661,10 +7055,6 @@
             <translation>未讀最多</translation>
         </message>
         <message>
-            <source>Hide until there is something new</source>
-            <translation>隱藏，直到有新內容</translation>
-        </message>
-        <message>
             <source>Music</source>
             <translation>音樂</translation>
         </message>
@@ -5677,16 +7067,8 @@
             <translation>儲存</translation>
         </message>
         <message>
-            <source>%1 new</source>
-            <translation>%1 個新</translation>
-        </message>
-        <message>
             <source>Updates</source>
             <translation>更新</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>更多</translation>
         </message>
         <message>
             <source>Library health</source>
@@ -5695,14 +7077,6 @@
         <message>
             <source>Filter songs</source>
             <translation>篩選歌曲</translation>
-        </message>
-        <message>
-            <source>Cover size</source>
-            <translation>封面大小</translation>
-        </message>
-        <message>
-            <source>Filters</source>
-            <translation>篩選</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -5730,10 +7104,6 @@
         <message>
             <source>Library</source>
             <translation>書庫</translation>
-        </message>
-        <message>
-            <source>New chapters, notifications and background work</source>
-            <translation>新章節、通知和後臺任務</translation>
         </message>
         <message>
             <source>Updates</source>
@@ -5772,6 +7142,14 @@
             <translation>清單</translation>
         </message>
         <message>
+            <source>Allow them in Android's settings</source>
+            <translation>請在 Android 設定中允許</translation>
+        </message>
+        <message>
+            <source>Its series stay in your library.</source>
+            <translation>其中的作品會留在書庫中。</translation>
+        </message>
+        <message>
             <source>Skip finished series</source>
             <translation>略過已完結的系列</translation>
         </message>
@@ -5804,6 +7182,14 @@
             <translation>讀完後刪除章節</translation>
         </message>
         <message>
+            <source>Room for episodes kept downloaded</source>
+            <translation>為保持下載的劇集預留的空間</translation>
+        </message>
+        <message>
+            <source>%1 GB</source>
+            <translation>%1 GB</translation>
+        </message>
+        <message>
             <source>Background</source>
             <translation>後臺</translation>
         </message>
@@ -5818,6 +7204,10 @@
         <message>
             <source>SCANCORE can run in the background</source>
             <translation>SCANCORE 可以在後臺執行</translation>
+        </message>
+        <message>
+            <source>Android stops it soon after you leave.</source>
+            <translation>你離開後不久 Android 就會停止它們。</translation>
         </message>
         <message>
             <source>Update checks, downloads and reading aloud carry on when you leave the app.</source>
@@ -5880,10 +7270,6 @@
             <translation>新增清單</translation>
         </message>
         <message>
-            <source>Its series move to %1; nothing is removed from your library.</source>
-            <translation>其中作品將移到 %1；不會從書庫移除任何內容。</translation>
-        </message>
-        <message>
             <source>Comics</source>
             <translation>漫畫</translation>
         </message>
@@ -5894,10 +7280,6 @@
         <message>
             <source>Music</source>
             <translation>音樂</translation>
-        </message>
-        <message>
-            <source>Reading</source>
-            <translation>閱讀</translation>
         </message>
         <message>
             <source>Add new series to</source>
@@ -5954,6 +7336,52 @@
             <source>Close</source>
             <translation>關閉</translation>
         </message>
+        <message>
+            <source>Open-source software in SCANCORE.</source>
+            <translation>SCANCORE 中的開源軟體。</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListMenu</name>
+        <message>
+            <source>New list</source>
+            <translation>新增清單</translation>
+        </message>
+        <message>
+            <source>Lists changed</source>
+            <translation>清單已更改</translation>
+        </message>
+        <message>
+            <source>Moved to %1</source>
+            <translation>已移到%1</translation>
+        </message>
+        <message>
+            <source>Undo</source>
+            <translation>復原</translation>
+        </message>
+        <message>
+            <source>Name, like Isekai or Weekly</source>
+            <translation>名稱，例如 異世界 或 週更</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>新增</translation>
+        </message>
+        <message>
+            <source>Added to %1</source>
+            <translation>已新增到 %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListTile</name>
+        <message>
+            <source>1 title</source>
+            <translation>1 部作品</translation>
+        </message>
+        <message>
+            <source>%1 titles</source>
+            <translation>%1 部作品</translation>
+        </message>
     </context>
     <context>
         <name>LockScreen</name>
@@ -5996,20 +7424,20 @@
     <context>
         <name>Main</name>
         <message>
-            <source> new chapter</source>
-            <translation> 個新章節</translation>
-        </message>
-        <message>
-            <source> in your library</source>
-            <translation> 在你的書庫中</translation>
-        </message>
-        <message>
             <source>Downloaded </source>
             <translation>已下載 </translation>
         </message>
         <message>
             <source>Browser check done for %1</source>
             <translation>%1 的瀏覽器驗證已完成</translation>
+        </message>
+        <message>
+            <source>1 extension from your other devices is not here</source>
+            <translation>你其他裝置上的 1 個擴充功能不在這裡</translation>
+        </message>
+        <message>
+            <source>%1 extensions from your other devices are not here</source>
+            <translation>你其他裝置上的 %1 個擴充功能不在這裡</translation>
         </message>
         <message>
             <source>Review</source>
@@ -6026,6 +7454,18 @@
         <message>
             <source>%1 extensions could not be installed: %2</source>
             <translation>%1 個擴充功能無法安裝：%2</translation>
+        </message>
+        <message>
+            <source>This section couldn’t open.</source>
+            <translation>無法開啟此部分。</translation>
+        </message>
+        <message>
+            <source>1 title you picked is in your library</source>
+            <translation>你選的 1 部作品已在書庫中</translation>
+        </message>
+        <message>
+            <source>%1 titles you picked are in your library</source>
+            <translation>你選的 %1 部作品已在書庫中</translation>
         </message>
         <message>
             <source>Incognito is on. Turn it off</source>
@@ -6056,6 +7496,10 @@
             <translation>讓 SCANCORE 在後臺執行？</translation>
         </message>
         <message>
+            <source>Otherwise Android may stop library checks and reading aloud soon after you leave.</source>
+            <translation>否則 Android 可能會在你離開後不久停止書庫檢查和朗讀。</translation>
+        </message>
+        <message>
             <source>Allow</source>
             <translation>允許</translation>
         </message>
@@ -6070,6 +7514,14 @@
         <message>
             <source>The host moved on to %1</source>
             <translation>房主已切換到 %1</translation>
+        </message>
+        <message>
+            <source>1 new chapter in your library</source>
+            <translation>書庫中有 1 個新章節</translation>
+        </message>
+        <message>
+            <source>%1 new chapters in your library</source>
+            <translation>書庫中有 %1 個新章節</translation>
         </message>
         <message>
             <source>Open</source>
@@ -6093,6 +7545,37 @@
         </message>
     </context>
     <context>
+        <name>MatchSheet</name>
+        <message>
+            <source>Episode names from</source>
+            <translation>每集標題來自</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1 集</translation>
+        </message>
+        <message>
+            <source>Series</source>
+            <translation>系列</translation>
+        </message>
+        <message>
+            <source>Automatic</source>
+            <translation>自動</translation>
+        </message>
+        <message>
+            <source>The source</source>
+            <translation>來源</translation>
+        </message>
+        <message>
+            <source>Title</source>
+            <translation>標題</translation>
+        </message>
+        <message>
+            <source>Nothing by that title</source>
+            <translation>沒有這個標題的條目</translation>
+        </message>
+    </context>
+    <context>
         <name>MigrateDialog</name>
         <message>
             <source>The new source lists no chapters for this series.</source>
@@ -6113,6 +7596,10 @@
         <message>
             <source>Move to another source</source>
             <translation>遷移到其他來源</translation>
+        </message>
+        <message>
+            <source>Change any match before moving.</source>
+            <translation>移動前可更改任何配對。</translation>
         </message>
         <message>
             <source>Your progress, library list and tracking go with it.</source>
@@ -6214,6 +7701,10 @@
             <translation>可離線閱讀 %2 部作品的 %1 個章節</translation>
         </message>
         <message>
+            <source>Read downloads offline, in place.</source>
+            <translation>原地離線閱讀下載內容。</translation>
+        </message>
+        <message>
             <source>Downloads folder</source>
             <translation>下載資料夾</translation>
         </message>
@@ -6261,6 +7752,18 @@
             <translation>擴充功能在擴充功能執行環境中執行，會先下載（約 100 MB）。</translation>
         </message>
         <message>
+            <source>Read from its folder offline.</source>
+            <translation>從其資料夾離線閱讀。</translation>
+        </message>
+        <message>
+            <source>Choose its storage folder to read offline.</source>
+            <translation>選擇其儲存資料夾以離線閱讀。</translation>
+        </message>
+        <message>
+            <source>%1 series wait below to be found.</source>
+            <translation>下方有 %1 部作品等待尋找。</translation>
+        </message>
+        <message>
             <source>Cancel</source>
             <translation>取消</translation>
         </message>
@@ -6271,6 +7774,10 @@
         <message>
             <source>Looking through the folder…</source>
             <translation>正在查看資料夾…</translation>
+        </message>
+        <message>
+            <source>%1 comics and %2 shows.</source>
+            <translation>%1 部漫畫和 %2 部影視。</translation>
         </message>
         <message>
             <source>Chosen</source>
@@ -6350,6 +7857,18 @@
             <translation>已儲存到你的書庫</translation>
         </message>
         <message>
+            <source>Following</source>
+            <translation>追蹤中</translation>
+        </message>
+        <message>
+            <source>Unfollowed</source>
+            <translation>已取消追蹤</translation>
+        </message>
+        <message>
+            <source>Removed from library</source>
+            <translation>已移出書庫</translation>
+        </message>
+        <message>
             <source>Nothing here</source>
             <translation>這裡什麼也沒有</translation>
         </message>
@@ -6378,12 +7897,24 @@
             <translation>隨機播放</translation>
         </message>
         <message>
+            <source>Radio</source>
+            <translation>電台</translation>
+        </message>
+        <message>
+            <source>Follow</source>
+            <translation>追蹤</translation>
+        </message>
+        <message>
             <source>Remove from library</source>
             <translation>從書庫移除</translation>
         </message>
         <message>
             <source>Save to library</source>
             <translation>儲存到書庫</translation>
+        </message>
+        <message>
+            <source>Add to playlist</source>
+            <translation>新增到播放清單</translation>
         </message>
     </context>
     <context>
@@ -6403,6 +7934,10 @@
         <message>
             <source>Saved</source>
             <translation>已儲存</translation>
+        </message>
+        <message>
+            <source>Feeds</source>
+            <translation>動態</translation>
         </message>
         <message>
             <source>Popular</source>
@@ -6425,6 +7960,22 @@
             <translation>歌曲</translation>
         </message>
         <message>
+            <source>Albums</source>
+            <translation>專輯</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>演出者</translation>
+        </message>
+        <message>
+            <source>Folders</source>
+            <translation>資料夾</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>播放清單</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 首歌曲</translation>
         </message>
@@ -6436,12 +7987,48 @@
             <source>Your songs</source>
             <translation>你的歌曲</translation>
         </message>
+        <message>
+            <source>Quick picks</source>
+            <translation>快速選擇</translation>
+        </message>
+        <message>
+            <source>Saved songs</source>
+            <translation>已儲存的歌曲</translation>
+        </message>
+        <message>
+            <source>Popular on %1</source>
+            <translation>%1 熱門</translation>
+        </message>
+        <message>
+            <source>Other songs</source>
+            <translation>其他歌曲</translation>
+        </message>
+        <message>
+            <source>Shuffling %1 songs</source>
+            <translation>正在隨機播放 %1 首歌曲</translation>
+        </message>
     </context>
     <context>
         <name>MusicPage</name>
         <message>
             <source>Music</source>
             <translation>音樂</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>播放清單</translation>
+        </message>
+        <message>
+            <source>Albums</source>
+            <translation>專輯</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>演出者</translation>
+        </message>
+        <message>
+            <source>Popular on %1</source>
+            <translation>%1 熱門</translation>
         </message>
         <message>
             <source>Stop listing this folder</source>
@@ -6456,24 +8043,84 @@
             <translation>搜尋</translation>
         </message>
         <message>
+            <source>Album</source>
+            <translation>專輯</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>演出者</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>播放清單</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>電台</translation>
+        </message>
+        <message>
+            <source>Still looking through your files</source>
+            <translation>仍在檢視你的檔案</translation>
+        </message>
+        <message>
+            <source>Play next</source>
+            <translation>下一首播放</translation>
+        </message>
+        <message>
+            <source>Add to queue</source>
+            <translation>加入佇列</translation>
+        </message>
+        <message>
+            <source>Remove from here</source>
+            <translation>從這裡移除</translation>
+        </message>
+        <message>
             <source>Search every source</source>
             <translation>在所有來源中搜尋</translation>
+        </message>
+        <message>
+            <source>Music sources</source>
+            <translation>音樂來源</translation>
         </message>
         <message>
             <source>All</source>
             <translation>全部</translation>
         </message>
         <message>
+            <source>Add source</source>
+            <translation>新增來源</translation>
+        </message>
+        <message>
+            <source>Asking %1 again…</source>
+            <translation>正在重新請求 %1…</translation>
+        </message>
+        <message>
+            <source>%1 didn't answer</source>
+            <translation>%1 沒有響應</translation>
+        </message>
+        <message>
             <source>Retry</source>
             <translation>重試</translation>
         </message>
         <message>
-            <source>Shuffle</source>
-            <translation>隨機播放</translation>
+            <source>Nothing saved yet</source>
+            <translation>還沒有儲存任何內容</translation>
         </message>
         <message>
-            <source>From %1</source>
-            <translation>來自 %1</translation>
+            <source>Nothing popular here</source>
+            <translation>這裡沒有熱門內容</translation>
+        </message>
+        <message>
+            <source>No music yet</source>
+            <translation>還沒有音樂</translation>
+        </message>
+        <message>
+            <source>MP3, FLAC, Ogg, Opus and M4A, with covers and .lrc lyrics.</source>
+            <translation>支援 MP3、FLAC、Ogg、Opus 和 M4A，含封面和 .lrc 歌詞。</translation>
+        </message>
+        <message>
+            <source>Shuffle</source>
+            <translation>隨機播放</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -6495,13 +8142,13 @@
             <source>Add a folder with your music</source>
             <translation>新增存放音樂的資料夾</translation>
         </message>
-        <message>
-            <source>Popular</source>
-            <translation>熱門</translation>
-        </message>
     </context>
     <context>
         <name>MusicQueue</name>
+        <message>
+            <source>Favorites</source>
+            <translation>收藏</translation>
+        </message>
         <message>
             <source>%1 min</source>
             <translation>%1 分鐘</translation>
@@ -6518,6 +8165,34 @@
             <source>Anime</source>
             <translation>動畫</translation>
         </message>
+        <message>
+            <source>Keep SoundCloud tracks in a separate queue.</source>
+            <translation>將 SoundCloud 曲目放在單獨的佇列中。</translation>
+        </message>
+        <message>
+            <source>No radio for this song</source>
+            <translation>這首歌沒有電台</translation>
+        </message>
+        <message>
+            <source>No radio for this</source>
+            <translation>沒有對應的電台</translation>
+        </message>
+        <message>
+            <source>%1 is not on your sources</source>
+            <translation>%1 不在你的來源中</translation>
+        </message>
+        <message>
+            <source>%1 can't be played</source>
+            <translation>無法播放 %1</translation>
+        </message>
+        <message>
+            <source>%1 can't play this song</source>
+            <translation>%1 無法播放這首歌</translation>
+        </message>
+        <message>
+            <source>%1 stopped answering</source>
+            <translation>%1 停止響應</translation>
+        </message>
     </context>
     <context>
         <name>MusicSearch</name>
@@ -6526,8 +8201,16 @@
             <translation>返回</translation>
         </message>
         <message>
+            <source>Songs, artists, albums</source>
+            <translation>歌曲、演出者、專輯</translation>
+        </message>
+        <message>
             <source>Recent</source>
             <translation>最近</translation>
+        </message>
+        <message>
+            <source>Top result</source>
+            <translation>最佳結果</translation>
         </message>
         <message>
             <source>Play</source>
@@ -6558,6 +8241,10 @@
             <translation>全部 %1</translation>
         </message>
         <message>
+            <source>Fewer</source>
+            <translation>收合</translation>
+        </message>
+        <message>
             <source>No songs found</source>
             <translation>沒有找到歌曲</translation>
         </message>
@@ -6567,6 +8254,22 @@
         <message>
             <source>More</source>
             <translation>更多</translation>
+        </message>
+        <message>
+            <source>Album</source>
+            <translation>專輯</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>演出者</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>播放清單</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>電台</translation>
         </message>
         <message>
             <source>Play all</source>
@@ -6580,6 +8283,10 @@
             <translation>音樂</translation>
         </message>
         <message>
+            <source>Music sources</source>
+            <translation>音樂來源</translation>
+        </message>
+        <message>
             <source>Close</source>
             <translation>關閉</translation>
         </message>
@@ -6588,12 +8295,40 @@
             <translation>來源</translation>
         </message>
         <message>
+            <source>Add a source</source>
+            <translation>新增來源</translation>
+        </message>
+        <message>
+            <source>Streaming extension</source>
+            <translation>串流擴充功能</translation>
+        </message>
+        <message>
+            <source>Folder on this device</source>
+            <translation>此裝置上的資料夾</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>關閉</translation>
         </message>
         <message>
             <source>Not answering</source>
             <translation>沒有回應</translation>
+        </message>
+        <message>
+            <source>Answers first</source>
+            <translation>最先響應</translation>
+        </message>
+        <message>
+            <source>No folders</source>
+            <translation>沒有資料夾</translation>
+        </message>
+        <message>
+            <source>1 folder</source>
+            <translation>1 個資料夾</translation>
+        </message>
+        <message>
+            <source>%1 folders</source>
+            <translation>%1 個資料夾</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -6620,8 +8355,27 @@
             <translation>開啟</translation>
         </message>
         <message>
+            <source>Home view</source>
+            <translation>主頁視圖</translation>
+        </message>
+        <message>
+            <source>Extension settings</source>
+            <translation>擴充功能設定</translation>
+        </message>
+        <message>
             <source>Retry</source>
             <translation>重試</translation>
+        </message>
+    </context>
+    <context>
+        <name>NativeBrowser</name>
+        <message>
+            <source>Microsoft Edge WebView2 is not installed on this PC.</source>
+            <translation>此電腦未安裝 Microsoft Edge WebView2。</translation>
+        </message>
+        <message>
+            <source>The page could not open (%1).</source>
+            <translation>無法開啟頁面（%1）。</translation>
         </message>
     </context>
     <context>
@@ -6687,6 +8441,10 @@
             <translation>劇集</translation>
         </message>
         <message>
+            <source>Rotate the screen</source>
+            <translation>旋轉螢幕</translation>
+        </message>
+        <message>
             <source>Exit full screen</source>
             <translation>退出全屏</translation>
         </message>
@@ -6699,12 +8457,60 @@
             <translation>畫質</translation>
         </message>
         <message>
+            <source>Picture in picture</source>
+            <translation>畫中畫</translation>
+        </message>
+        <message>
+            <source>Back 5 seconds</source>
+            <translation>後退 5 秒</translation>
+        </message>
+        <message>
             <source>Play or pause</source>
             <translation>播放或暫停</translation>
         </message>
         <message>
+            <source>Forward 5 seconds</source>
+            <translation>前進 5 秒</translation>
+        </message>
+        <message>
+            <source>Return to player</source>
+            <translation>返回播放器</translation>
+        </message>
+        <message>
+            <source>Listening…</source>
+            <translation>正在聆聽…</translation>
+        </message>
+        <message>
+            <source>Subtitles already match</source>
+            <translation>字幕已經對齊</translation>
+        </message>
+        <message>
+            <source>Subtitles %1 s later</source>
+            <translation>字幕延後 %1 秒</translation>
+        </message>
+        <message>
+            <source>Subtitles %1 s earlier</source>
+            <translation>字幕提前 %1 秒</translation>
+        </message>
+        <message>
             <source>All files (*)</source>
             <translation>所有檔案 (*)</translation>
+        </message>
+        <message>
+            <source>Subtitles (*.srt *.ass *.ssa *.vtt *.sub)</source>
+            <translation>字幕 (*.srt *.ass *.ssa *.vtt *.sub)</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>這不是字幕檔案。</translation>
+        </message>
+        <message>
+            <source>Volume %1%</source>
+            <translation>音量 %1%</translation>
+        </message>
+        <message>
+            <source>Subtitles off</source>
+            <translation>字幕已關閉</translation>
         </message>
         <message>
             <source>Picture (*.%1)</source>
@@ -6715,8 +8521,52 @@
             <translation>圖片已儲存</translation>
         </message>
         <message>
+            <source>The picture could not be saved</source>
+            <translation>無法儲存圖片</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>音量均衡</translation>
+        </message>
+        <message>
+            <source>On</source>
+            <translation>開</translation>
+        </message>
+        <message>
+            <source>Quiet voices louder</source>
+            <translation>增強輕聲對白</translation>
+        </message>
+        <message>
+            <source>Audio timing</source>
+            <translation>音訊同步</translation>
+        </message>
+        <message>
+            <source>Open a file…</source>
+            <translation>開啟檔案…</translation>
+        </message>
+        <message>
             <source>None</source>
             <translation>無</translation>
+        </message>
+        <message>
+            <source>Second subtitles</source>
+            <translation>第二字幕</translation>
+        </message>
+        <message>
+            <source>Subtitle timing</source>
+            <translation>字幕同步</translation>
+        </message>
+        <message>
+            <source>Match the speech</source>
+            <translation>與語音對齊</translation>
+        </message>
+        <message>
+            <source>Subtitle size</source>
+            <translation>字幕大小</translation>
+        </message>
+        <message>
+            <source>Subtitle height</source>
+            <translation>字幕高度</translation>
         </message>
         <message>
             <source>Fit</source>
@@ -6751,6 +8601,10 @@
             <translation>原始像素</translation>
         </message>
         <message>
+            <source>Rotate</source>
+            <translation>旋轉</translation>
+        </message>
+        <message>
             <source>Previous episode</source>
             <translation>上一集</translation>
         </message>
@@ -6759,8 +8613,28 @@
             <translation>下一集</translation>
         </message>
         <message>
+            <source>This copy of SCANCORE has no video player for shows from extensions.</source>
+            <translation>此 SCANCORE 副本沒有用於擴充功能影視的影片播放器。</translation>
+        </message>
+        <message>
+            <source>Lock controls</source>
+            <translation>鎖定控件</translation>
+        </message>
+        <message>
             <source>Settings</source>
             <translation>設定</translation>
+        </message>
+        <message>
+            <source>Return video to player</source>
+            <translation>將影片移回播放器</translation>
+        </message>
+        <message>
+            <source>Muted</source>
+            <translation>已靜音</translation>
+        </message>
+        <message>
+            <source>Sound on</source>
+            <translation>聲音已開啟</translation>
         </message>
         <message>
             <source>Fast</source>
@@ -6802,6 +8676,10 @@
             <translation>關閉</translation>
         </message>
         <message>
+            <source>Natural voices that work offline.</source>
+            <translation>可離線使用的自然語音。</translation>
+        </message>
+        <message>
             <source>Find a voice or language</source>
             <translation>尋找語音或語言</translation>
         </message>
@@ -6831,14 +8709,64 @@
         </message>
     </context>
     <context>
-        <name>NextChapterCard</name>
+        <name>NewPile</name>
         <message>
-            <source>End of </source>
-            <translation>結束： </translation>
+            <source>%1 and %2</source>
+            <translation>%1 和 %2</translation>
         </message>
+        <message>
+            <source>%1 and %2 more</source>
+            <translation>%1 和另外 %2 個</translation>
+        </message>
+        <message>
+            <source>%1 new</source>
+            <translation>%1 個新</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>清除</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>關閉</translation>
+        </message>
+        <message>
+            <source>%1 more</source>
+            <translation>還有 %1 個</translation>
+        </message>
+    </context>
+    <context>
+        <name>NewsGrid</name>
+        <message>
+            <source>New for you</source>
+            <translation>為你更新</translation>
+        </message>
+        <message>
+            <source>%1 more</source>
+            <translation>還有 %1 個</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>清除</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>更新</translation>
+        </message>
+    </context>
+    <context>
+        <name>NextChapterCard</name>
         <message>
             <source>You're all caught up</source>
             <translation>你已全部追完</translation>
+        </message>
+        <message>
+            <source>End of %1</source>
+            <translation>%1 結束</translation>
+        </message>
+        <message>
+            <source>End of the chapter</source>
+            <translation>本章結束</translation>
         </message>
         <message>
             <source>Next: </source>
@@ -6858,6 +8786,10 @@
         <message>
             <source>Updates and announcements</source>
             <translation>更新和公告</translation>
+        </message>
+        <message>
+            <source>Open</source>
+            <translation>開啟</translation>
         </message>
     </context>
     <context>
@@ -6954,12 +8886,56 @@
             <translation>文字設定</translation>
         </message>
         <message>
+            <source>Could not load the previous chapter.</source>
+            <translation>無法載入上一章。</translation>
+        </message>
+        <message>
             <source>Copy</source>
             <translation>複製</translation>
         </message>
         <message>
+            <source>Look up</source>
+            <translation>查詞</translation>
+        </message>
+        <message>
+            <source>Remove highlight</source>
+            <translation>移除醒目提示</translation>
+        </message>
+        <message>
+            <source>Highlight</source>
+            <translation>醒目提示</translation>
+        </message>
+        <message>
+            <source>Clear selection</source>
+            <translation>清除選擇</translation>
+        </message>
+        <message>
+            <source>Note unavailable</source>
+            <translation>筆記不可用</translation>
+        </message>
+        <message>
+            <source>Back to reading</source>
+            <translation>返回閱讀</translation>
+        </message>
+        <message>
             <source>Loading…</source>
             <translation>正在載入…</translation>
+        </message>
+        <message>
+            <source>Other editions</source>
+            <translation>其他版本</translation>
+        </message>
+        <message>
+            <source>Remove this bookmark</source>
+            <translation>移除此書籤</translation>
+        </message>
+        <message>
+            <source>Bookmark this place</source>
+            <translation>在此處新增書籤</translation>
+        </message>
+        <message>
+            <source>Bookmarked. Find it under Notes on the series' page.</source>
+            <translation>已新增書籤。可在作品頁面的“筆記”中找到。</translation>
         </message>
         <message>
             <source>Full screen</source>
@@ -6980,6 +8956,10 @@
         <message>
             <source>Chapter </source>
             <translation>章節 </translation>
+        </message>
+        <message>
+            <source>Reload from source</source>
+            <translation>從來源重新載入</translation>
         </message>
         <message>
             <source>Page colour</source>
@@ -7060,6 +9040,10 @@
         <message>
             <source>Read aloud</source>
             <translation>朗讀</translation>
+        </message>
+        <message>
+            <source>No voices installed.</source>
+            <translation>未安裝語音。</translation>
         </message>
         <message>
             <source>System voice</source>
@@ -7197,12 +9181,48 @@
             <translation>編輯頁面</translation>
         </message>
         <message>
+            <source>This device</source>
+            <translation>此裝置</translation>
+        </message>
+        <message>
+            <source>Every source</source>
+            <translation>所有來源</translation>
+        </message>
+        <message>
+            <source>My sources</source>
+            <translation>我的來源</translation>
+        </message>
+        <message>
+            <source>Open a book file</source>
+            <translation>開啟圖書檔案</translation>
+        </message>
+        <message>
             <source>Extensions</source>
             <translation>擴充功能</translation>
         </message>
         <message>
-            <source>Search bar</source>
-            <translation>搜尋欄</translation>
+            <source>%1 updates</source>
+            <translation>%1 個更新</translation>
+        </message>
+        <message>
+            <source>1 update</source>
+            <translation>1 個更新</translation>
+        </message>
+        <message>
+            <source>Done editing</source>
+            <translation>完成編輯</translation>
+        </message>
+        <message>
+            <source>Search WTR-LAB</source>
+            <translation>搜尋 WTR-LAB</translation>
+        </message>
+        <message>
+            <source>Resume WTR-LAB</source>
+            <translation>繼續 WTR-LAB</translation>
+        </message>
+        <message>
+            <source>Search %1, or paste a link</source>
+            <translation>搜尋 %1，或貼上連結</translation>
         </message>
         <message>
             <source>%1 titles for “%2” from %3's catalogue</source>
@@ -7229,6 +9249,14 @@
             <translation>通過 %1 的瀏覽器驗證</translation>
         </message>
         <message>
+            <source>Read on WTR-LAB</source>
+            <translation>在 WTR-LAB 上閱讀</translation>
+        </message>
+        <message>
+            <source>Open EPUB</source>
+            <translation>開啟 EPUB</translation>
+        </message>
+        <message>
             <source>No books on this device yet</source>
             <translation>本裝置上還沒有書</translation>
         </message>
@@ -7253,12 +9281,32 @@
             <translation>繼續閱讀</translation>
         </message>
         <message>
+            <source>Tiles</source>
+            <translation>圖磚</translation>
+        </message>
+        <message>
             <source>Saved novels</source>
             <translation>已儲存的小說</translation>
         </message>
         <message>
-            <source>Trending this week</source>
-            <translation>本週熱門</translation>
+            <source>Saved</source>
+            <translation>已儲存</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>書庫</translation>
+        </message>
+        <message>
+            <source>No titles returned by %1.</source>
+            <translation>%1 沒有返回任何作品。</translation>
+        </message>
+        <message>
+            <source>Switch to %1</source>
+            <translation>切換到 %1</translation>
+        </message>
+        <message>
+            <source>Source listings</source>
+            <translation>來源排行榜</translation>
         </message>
         <message>
             <source>All files (*)</source>
@@ -7273,14 +9321,6 @@
             <translation>查看全部</translation>
         </message>
         <message>
-            <source>More</source>
-            <translation>更多</translation>
-        </message>
-        <message>
-            <source>Search %1, or paste a book link</source>
-            <translation>在 %1 中搜尋，或貼上書籍連結</translation>
-        </message>
-        <message>
             <source>Search this device</source>
             <translation>在此裝置上搜尋</translation>
         </message>
@@ -7293,16 +9333,8 @@
             <translation>在所有來源中搜尋</translation>
         </message>
         <message>
-            <source>Where to search</source>
-            <translation>搜尋範圍</translation>
-        </message>
-        <message>
             <source>For you</source>
             <translation>為你推薦</translation>
-        </message>
-        <message>
-            <source>Like %1</source>
-            <translation>類似 %1</translation>
         </message>
     </context>
     <context>
@@ -7318,6 +9350,10 @@
         <message>
             <source>Watch the video</source>
             <translation>觀看影片</translation>
+        </message>
+        <message>
+            <source>Play on a speaker or TV</source>
+            <translation>在喇叭或電視上播放</translation>
         </message>
         <message>
             <source>Position</source>
@@ -7364,6 +9400,10 @@
             <translation>歌曲</translation>
         </message>
         <message>
+            <source>Up next</source>
+            <translation>接下來</translation>
+        </message>
+        <message>
             <source>Lyrics</source>
             <translation>歌詞</translation>
         </message>
@@ -7380,6 +9420,10 @@
             <translation>下移</translation>
         </message>
         <message>
+            <source>Remove from queue</source>
+            <translation>從佇列中移除</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>播放來源</translation>
         </message>
@@ -7392,8 +9436,28 @@
             <translation>沒有回應</translation>
         </message>
         <message>
+            <source>Not found</source>
+            <translation>未找到</translation>
+        </message>
+        <message>
+            <source>Same song</source>
+            <translation>同一首歌</translation>
+        </message>
+        <message>
+            <source>No other sources</source>
+            <translation>沒有其他來源</translation>
+        </message>
+        <message>
             <source>1 song in the queue</source>
             <translation>佇列中有 1 首歌</translation>
+        </message>
+        <message>
+            <source>Add to playlist</source>
+            <translation>新增到播放清單</translation>
+        </message>
+        <message>
+            <source>View on SoundCloud</source>
+            <translation>在 SoundCloud 上檢視</translation>
         </message>
         <message>
             <source>%1 songs in the queue</source>
@@ -7429,6 +9493,10 @@
         <message>
             <source>Close</source>
             <translation>關閉</translation>
+        </message>
+        <message>
+            <source>Each language is 140 to 300 MB.</source>
+            <translation>每種語言 140 到 300 MB。</translation>
         </message>
         <message>
             <source>Find a language</source>
@@ -7508,14 +9576,6 @@
         <message>
             <source>Novels</source>
             <translation>小說</translation>
-        </message>
-        <message>
-            <source>Extensions</source>
-            <translation>擴充功能</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>新增</translation>
         </message>
         <message>
             <source>Theme</source>
@@ -7622,20 +9682,12 @@
             <translation>從你停下的地方繼續的集數</translation>
         </message>
         <message>
-            <source>I'm new here</source>
-            <translation>我是新使用者</translation>
-        </message>
-        <message>
             <source>Bringing your library over…</source>
             <translation>正在搬移你的書庫…</translation>
         </message>
         <message>
             <source>Reading the backup…</source>
             <translation>正在讀取備份…</translation>
-        </message>
-        <message>
-            <source>Another</source>
-            <translation>換一個</translation>
         </message>
         <message>
             <source>Downloads folder</source>
@@ -7682,11 +9734,23 @@
             <translation>賬戶</translation>
         </message>
         <message>
-            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
-            <translation>漫畫和動畫備份 (*.tachibk *.proto.gz)</translation>
+            <source>Backups (*.tachibk *.proto.gz *.zip *.xml *.xml.gz)</source>
+            <translation>備份 (*.tachibk *.proto.gz *.zip *.xml *.xml.gz)</translation>
+        </message>
+        <message>
+            <source>Step %1 of %2: %3</source>
+            <translation>第 %1 步，共 %2 步：%3</translation>
+        </message>
+        <message>
+            <source>get started</source>
+            <translation>開始</translation>
         </message>
         <message>
             <source>Start reading</source>
+            <translation>開始閱讀</translation>
+        </message>
+        <message>
+            <source>start reading</source>
             <translation>開始閱讀</translation>
         </message>
         <message>
@@ -7694,8 +9758,36 @@
             <translation>繼續</translation>
         </message>
         <message>
+            <source>Songs and albums, with lyrics</source>
+            <translation>歌曲和專輯，附歌詞</translation>
+        </message>
+        <message>
+            <source>used scancore before?</source>
+            <translation>以前用過 scancore 嗎？</translation>
+        </message>
+        <message>
+            <source>Used SCANCORE before?</source>
+            <translation>以前用過 SCANCORE 嗎？</translation>
+        </message>
+        <message>
             <source>Sign in</source>
             <translation>登入</translation>
+        </message>
+        <message>
+            <source>sign in</source>
+            <translation>登入</translation>
+        </message>
+        <message>
+            <source>Everything you read, watch and hear.</source>
+            <translation>你讀的、看的、聽的，都在這裡。</translation>
+        </message>
+        <message>
+            <source>Pick what you're into. Change it any time.</source>
+            <translation>選擇你喜歡的內容，隨時可以更改。</translation>
+        </message>
+        <message>
+            <source>Make it yours.</source>
+            <translation>隨你定制。</translation>
         </message>
         <message>
             <source>Style</source>
@@ -7706,20 +9798,24 @@
             <translation>自動</translation>
         </message>
         <message>
-            <source>Novel backup</source>
-            <translation>小說備份</translation>
+            <source>Bring your library.</source>
+            <translation>帶上你的書庫。</translation>
         </message>
         <message>
-            <source>Downloaded chapters</source>
-            <translation>已下載的章節</translation>
+            <source>You're signed in.</source>
+            <translation>你已登入。</translation>
         </message>
         <message>
-            <source>Choose file</source>
-            <translation>選擇檔案</translation>
+            <source>Your shelf, everywhere.</source>
+            <translation>你的書架，隨處可用。</translation>
         </message>
         <message>
-            <source>Continue reading</source>
-            <translation>繼續閱讀</translation>
+            <source>Your library syncs from now on.</source>
+            <translation>從現在起，你的書庫會自動同步。</translation>
+        </message>
+        <message>
+            <source>Pick up on any device. Read with friends.</source>
+            <translation>在任何裝置上繼續。和好友一起看。</translation>
         </message>
         <message>
             <source>Sync</source>
@@ -7730,12 +9826,71 @@
             <translation>評論</translation>
         </message>
         <message>
+            <source>Continue with Google</source>
+            <translation>使用 Google 繼續</translation>
+        </message>
+        <message>
+            <source>Continue with email</source>
+            <translation>使用電子郵件繼續</translation>
+        </message>
+        <message>
+            <source>Other ways</source>
+            <translation>其他方式</translation>
+        </message>
+        <message>
+            <source>Your library stays on this device too.</source>
+            <translation>你的書庫也會保留在此裝置上。</translation>
+        </message>
+        <message>
+            <source>1 title picked</source>
+            <translation>已選 1 部</translation>
+        </message>
+        <message>
+            <source>%1 titles picked</source>
+            <translation>已選 %1 部</translation>
+        </message>
+        <message>
+            <source>Sync on</source>
+            <translation>同步已開啟</translation>
+        </message>
+        <message>
+            <source>Signed in as %1</source>
+            <translation>已登入為 %1</translation>
+        </message>
+        <message>
+            <source>You're all set.</source>
+            <translation>一切就緒。</translation>
+        </message>
+        <message>
+            <source>New chapter alerts</source>
+            <translation>新章節提醒</translation>
+        </message>
+        <message>
+            <source>Connect a tracker</source>
+            <translation>連線追蹤器</translation>
+        </message>
+        <message>
             <source>Sources</source>
             <translation>來源</translation>
         </message>
         <message>
-            <source>Novel backup (*.zip)</source>
-            <translation>小說備份 (*.zip)</translation>
+            <source>YouTube Music</source>
+            <translation>YouTube Music</translation>
+        </message>
+        <message>
+            <source>Music from</source>
+            <translation>音樂來自</translation>
+        </message>
+    </context>
+    <context>
+        <name>OpenBook</name>
+        <message>
+            <source>Continue</source>
+            <translation>繼續</translation>
+        </message>
+        <message>
+            <source>Listen</source>
+            <translation>收聽</translation>
         </message>
     </context>
     <context>
@@ -7776,6 +9931,10 @@
             <translation>隱藏</translation>
         </message>
         <message>
+            <source>What to show</source>
+            <translation>顯示內容</translation>
+        </message>
+        <message>
             <source>Show as</source>
             <translation>顯示為</translation>
         </message>
@@ -7786,6 +9945,10 @@
         <message>
             <source>Grid</source>
             <translation>網格</translation>
+        </message>
+        <message>
+            <source>Chart</source>
+            <translation>排行榜</translation>
         </message>
         <message>
             <source>Card size</source>
@@ -7812,6 +9975,10 @@
             <translation>全部</translation>
         </message>
         <message>
+            <source>Its own row</source>
+            <translation>單獨一行</translation>
+        </message>
+        <message>
             <source>Details under covers</source>
             <translation>封面下方的資訊</translation>
         </message>
@@ -7822,6 +9989,53 @@
         <message>
             <source>Remove</source>
             <translation>移除</translation>
+        </message>
+    </context>
+    <context>
+        <name>PageText</name>
+        <message>
+            <source>The page's text could not be read.</source>
+            <translation>無法識別此頁的文字。</translation>
+        </message>
+        <message>
+            <source>Tap some text</source>
+            <translation>點選文字</translation>
+        </message>
+        <message>
+            <source>Reading the page…</source>
+            <translation>正在識別此頁…</translation>
+        </message>
+        <message>
+            <source>No text found on this page.</source>
+            <translation>此頁沒有找到文字。</translation>
+        </message>
+        <message>
+            <source>Copy all</source>
+            <translation>全部複製</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>已複製</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>重試</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>關閉</translation>
+        </message>
+        <message>
+            <source>Copy</source>
+            <translation>複製</translation>
+        </message>
+        <message>
+            <source>Look up</source>
+            <translation>查詞</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>翻譯</translation>
         </message>
     </context>
     <context>
@@ -7936,6 +10150,99 @@
         </message>
     </context>
     <context>
+        <name>PeopleSheet</name>
+        <message>
+            <source>Add a friend</source>
+            <translation>新增好友</translation>
+        </message>
+        <message>
+            <source>Friend requests</source>
+            <translation>好友請求</translation>
+        </message>
+        <message>
+            <source>Requests you sent</source>
+            <translation>你發出的請求</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>好友</translation>
+        </message>
+        <message>
+            <source>Followers</source>
+            <translation>粉絲</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>追蹤中</translation>
+        </message>
+        <message>
+            <source>Blocked</source>
+            <translation>已封鎖</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>使用者名稱</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>新增</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>接受</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>解除封鎖</translation>
+        </message>
+        <message>
+            <source>Unfollow</source>
+            <translation>取消追蹤</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>拒絕</translation>
+        </message>
+        <message>
+            <source>Nobody by that name</source>
+            <translation>沒有叫這個名字的人</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>不允許任何人</translation>
+        </message>
+    </context>
+    <context>
+        <name>PersonMark</name>
+        <message>
+            <source>Main</source>
+            <translation>主要</translation>
+        </message>
+    </context>
+    <context>
+        <name>PickBar</name>
+        <message>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>%1 picked</source>
+            <translation>已選 %1 個</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>點按選取 · 長按選取範圍</translation>
+        </message>
+        <message>
+            <source>Click to pick · Shift+click for a range</source>
+            <translation>按一下選擇 · Shift+按一下選擇範圍</translation>
+        </message>
+    </context>
+    <context>
         <name>PinDialog</name>
         <message>
             <source>Choose a PIN</source>
@@ -7958,17 +10265,53 @@
         </message>
     </context>
     <context>
-        <name>PlayerEpisode</name>
+        <name>PlayOn</name>
         <message>
-            <source>Episode </source>
-            <translation>劇集 </translation>
+            <source>Play on</source>
+            <translation>播放到</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>此裝置</translation>
+        </message>
+        <message>
+            <source>Volume</source>
+            <translation>卷</translation>
+        </message>
+        <message>
+            <source>Quieter</source>
+            <translation>調低音量</translation>
+        </message>
+        <message>
+            <source>Louder</source>
+            <translation>調高音量</translation>
+        </message>
+        <message>
+            <source>No speakers or TVs found</source>
+            <translation>未找到喇叭或電視</translation>
+        </message>
+        <message>
+            <source>By IP address</source>
+            <translation>透過 IP 位址</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>新增</translation>
         </message>
     </context>
     <context>
         <name>PlayerGestures</name>
         <message>
+            <source>%1 seconds</source>
+            <translation>%1 秒</translation>
+        </message>
+        <message>
             <source>Fit</source>
             <translation>適應</translation>
+        </message>
+        <message>
+            <source>Fills the screen</source>
+            <translation>填滿螢幕</translation>
         </message>
     </context>
     <context>
@@ -7987,6 +10330,13 @@
         </message>
     </context>
     <context>
+        <name>PlayerPill</name>
+        <message>
+            <source>Playing from</source>
+            <translation>正在播放自</translation>
+        </message>
+    </context>
+    <context>
         <name>PlayerPlay</name>
         <message>
             <source>Pause</source>
@@ -8002,6 +10352,10 @@
         <message>
             <source>Next episode</source>
             <translation>下一集</translation>
+        </message>
+        <message>
+            <source>Still watching?</source>
+            <translation>還在看嗎？</translation>
         </message>
         <message>
             <source>Play next</source>
@@ -8023,8 +10377,8 @@
             <translation>關閉播放器</translation>
         </message>
         <message>
-            <source>Episode </source>
-            <translation>劇集 </translation>
+            <source>Downloaded</source>
+            <translation>已下載</translation>
         </message>
         <message>
             <source>Incognito</source>
@@ -8062,6 +10416,10 @@
     <context>
         <name>PlaylistGrid</name>
         <message>
+            <source>New playlist</source>
+            <translation>新建播放清單</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 首歌曲</translation>
         </message>
@@ -8077,6 +10435,14 @@
             <translation>復原</translation>
         </message>
         <message>
+            <source>%1 taken out</source>
+            <translation>已移出 %1</translation>
+        </message>
+        <message>
+            <source>%1 deleted</source>
+            <translation>已刪除 %1</translation>
+        </message>
+        <message>
             <source>Rename</source>
             <translation>重新命名</translation>
         </message>
@@ -8085,12 +10451,20 @@
             <translation>加入佇列</translation>
         </message>
         <message>
+            <source>Save as a file</source>
+            <translation>另存為檔案</translation>
+        </message>
+        <message>
             <source>Delete</source>
             <translation>刪除</translation>
         </message>
         <message>
             <source>Saved</source>
             <translation>已儲存</translation>
+        </message>
+        <message>
+            <source>Could not save there</source>
+            <translation>無法儲存到那裡</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -8113,12 +10487,44 @@
             <translation>完成</translation>
         </message>
         <message>
+            <source>Arrange</source>
+            <translation>整理</translation>
+        </message>
+        <message>
             <source>More</source>
             <translation>更多</translation>
+        </message>
+        <message>
+            <source>No songs yet</source>
+            <translation>還沒有歌曲</translation>
+        </message>
+        <message>
+            <source>Take out of this playlist</source>
+            <translation>從此播放清單移出</translation>
         </message>
     </context>
     <context>
         <name>PlaylistPicker</name>
+        <message>
+            <source>Added to %1</source>
+            <translation>已新增到 %1</translation>
+        </message>
+        <message>
+            <source>In %1 already</source>
+            <translation>已在 %1 中</translation>
+        </message>
+        <message>
+            <source>Rename playlist</source>
+            <translation>重命名播放清單</translation>
+        </message>
+        <message>
+            <source>New playlist</source>
+            <translation>新建播放清單</translation>
+        </message>
+        <message>
+            <source>Add to playlist</source>
+            <translation>新增到播放清單</translation>
+        </message>
         <message>
             <source>Name</source>
             <translation>名稱</translation>
@@ -8132,8 +10538,161 @@
             <translation>%1 首歌曲</translation>
         </message>
         <message>
+            <source>Playlists</source>
+            <translation>播放清單</translation>
+        </message>
+        <message>
+            <source>All files</source>
+            <translation>所有檔案</translation>
+        </message>
+        <message>
+            <source>From a file</source>
+            <translation>從檔案</translation>
+        </message>
+        <message>
             <source>Rename</source>
             <translation>重新命名</translation>
+        </message>
+        <message>
+            <source>Create</source>
+            <translation>建立</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlusCard</name>
+        <message>
+            <source>Plus is on</source>
+            <translation>Plus 已開通</translation>
+        </message>
+        <message>
+            <source>Payment failed</source>
+            <translation>付款失敗</translation>
+        </message>
+        <message>
+            <source>Included</source>
+            <translation>包含</translation>
+        </message>
+        <message>
+            <source>Renews %1</source>
+            <translation>%1 續訂</translation>
+        </message>
+        <message>
+            <source>Paused</source>
+            <translation>已暫停</translation>
+        </message>
+        <message>
+            <source>Until %1</source>
+            <translation>有效期限至 %1</translation>
+        </message>
+        <message>
+            <source>Ended</source>
+            <translation>已結束</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Yearly</source>
+            <translation>按年</translation>
+        </message>
+        <message>
+            <source>Monthly</source>
+            <translation>按月</translation>
+        </message>
+        <message>
+            <source>%1 of sync</source>
+            <translation>%1 同步空間</translation>
+        </message>
+        <message>
+            <source>GIF picture</source>
+            <translation>GIF 頭像</translation>
+        </message>
+        <message>
+            <source>Picture banner</source>
+            <translation>圖片橫幅</translation>
+        </message>
+        <message>
+            <source>Plus badge</source>
+            <translation>Plus 徽章</translation>
+        </message>
+        <message>
+            <source>The oldest device copies are removed on %1.</source>
+            <translation>最舊的裝置副本將於 %1 移除。</translation>
+        </message>
+        <message>
+            <source>a year</source>
+            <translation>每年</translation>
+        </message>
+        <message>
+            <source>a month</source>
+            <translation>每月</translation>
+        </message>
+        <message>
+            <source>Get Plus</source>
+            <translation>開通 Plus</translation>
+        </message>
+        <message>
+            <source>Renews until you cancel</source>
+            <translation>自動續訂，直到你取消</translation>
+        </message>
+        <message>
+            <source>Terms</source>
+            <translation>條款</translation>
+        </message>
+        <message>
+            <source>Refunds</source>
+            <translation>退款</translation>
+        </message>
+        <message>
+            <source>Waiting for the payment</source>
+            <translation>正在等待付款</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>Manage subscription</source>
+            <translation>管理訂閱</translation>
+        </message>
+        <message>
+            <source>Download data</source>
+            <translation>下載資料</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlusMark</name>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+    </context>
+    <context>
+        <name>PostIdentity</name>
+        <message>
+            <source>Post as Anonymous</source>
+            <translation>匿名發布</translation>
+        </message>
+        <message>
+            <source>Post as %1</source>
+            <translation>以 %1 的身分發布</translation>
+        </message>
+        <message>
+            <source>This review stays anonymous when edited.</source>
+            <translation>這條評價編輯後仍保持匿名。</translation>
+        </message>
+        <message>
+            <source>Past copies may still show your name. This review will stay anonymous after future edits.</source>
+            <translation>舊副本可能仍顯示你的名字。以後編輯時，這條評價仍會保持匿名。</translation>
+        </message>
+        <message>
+            <source>Your account stays linked privately. Comments won't send reply or mention alerts.</source>
+            <translation>你的帳號仍會私下關聯。評論不會傳送回覆或提及提醒。</translation>
+        </message>
+        <message>
+            <source>Your profile name will be public.</source>
+            <translation>你的個人檔案名稱將公開。</translation>
         </message>
     </context>
     <context>
@@ -8149,6 +10708,10 @@
         <message>
             <source>Incognito mode</source>
             <translation>無痕模式</translation>
+        </message>
+        <message>
+            <source>No history, progress or activity sharing.</source>
+            <translation>不分享歷史、進度或活動。</translation>
         </message>
         <message>
             <source>App lock</source>
@@ -8183,6 +10746,10 @@
             <translation>再次鎖定</translation>
         </message>
         <message>
+            <source>When returning to the app.</source>
+            <translation>返回應用程式時。</translation>
+        </message>
+        <message>
             <source>Only when it starts</source>
             <translation>僅在啟動時</translation>
         </message>
@@ -8201,6 +10768,14 @@
         <message>
             <source>After 15 minutes</source>
             <translation>15 分鐘後</translation>
+        </message>
+        <message>
+            <source>Biometric unlock</source>
+            <translation>生物識別解鎖</translation>
+        </message>
+        <message>
+            <source>Device lock also works.</source>
+            <translation>裝置鎖也可以使用。</translation>
         </message>
         <message>
             <source>Lock now</source>
@@ -8377,8 +10952,27 @@
     <context>
         <name>ProfileHeader</name>
         <message>
-            <source>Plus</source>
-            <translation>Plus</translation>
+            <source>joined %1</source>
+            <translation>%1 加入</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfilePicker</name>
+        <message>
+            <source>%1 is locked</source>
+            <translation>%1 已鎖定</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>主要</translation>
+        </message>
+        <message>
+            <source>Who is reading?</source>
+            <translation>誰在閱讀？</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>兒童</translation>
         </message>
     </context>
     <context>
@@ -8398,6 +10992,10 @@
         <message>
             <source>Sign in to </source>
             <translation>登入到 </translation>
+        </message>
+        <message>
+            <source>Sign in to participate while your library stays on this device.</source>
+            <translation>登入後即可參與，書庫仍保留在此裝置上。</translation>
         </message>
         <message>
             <source>Keep your library, progress and activity the same on every device</source>
@@ -8428,22 +11026,6 @@
             <translation>已複製</translation>
         </message>
         <message>
-            <source>Who can see my profile</source>
-            <translation>誰能查看我的個人檔案</translation>
-        </message>
-        <message>
-            <source>Who can see my activity</source>
-            <translation>誰能查看我的動態</translation>
-        </message>
-        <message>
-            <source>Who can see my library</source>
-            <translation>誰能查看我的書櫃</translation>
-        </message>
-        <message>
-            <source>Who can send friend requests</source>
-            <translation>誰能傳送好友邀請</translation>
-        </message>
-        <message>
             <source>Everyone</source>
             <translation>所有人</translation>
         </message>
@@ -8472,10 +11054,6 @@
             <translation>變更密碼</translation>
         </message>
         <message>
-            <source>Sign-in methods</source>
-            <translation>登入方式</translation>
-        </message>
-        <message>
             <source>Google</source>
             <translation>Google</translation>
         </message>
@@ -8492,16 +11070,48 @@
             <translation>已登入的裝置</translation>
         </message>
         <message>
-            <source>Plus</source>
-            <translation>Plus</translation>
+            <source>Who sees what</source>
+            <translation>誰能看到什麼</translation>
         </message>
         <message>
-            <source>Free</source>
-            <translation>免費</translation>
+            <source>Profile</source>
+            <translation>個人檔案</translation>
         </message>
         <message>
-            <source>Danger zone</source>
-            <translation>危險操作</translation>
+            <source>Activity</source>
+            <translation>動態</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>書庫</translation>
+        </message>
+        <message>
+            <source>Friend requests</source>
+            <translation>好友請求</translation>
+        </message>
+        <message>
+            <source>Email</source>
+            <translation>郵箱</translation>
+        </message>
+        <message>
+            <source>Two-step sign-in</source>
+            <translation>兩步登入</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>關閉</translation>
+        </message>
+        <message>
+            <source>Paused</source>
+            <translation>已暫停</translation>
+        </message>
+        <message>
+            <source>Codes by email</source>
+            <translation>電子郵件驗證碼</translation>
+        </message>
+        <message>
+            <source>Authenticator app</source>
+            <translation>驗證器應用程式</translation>
         </message>
         <message>
             <source>Sign out</source>
@@ -8514,6 +11124,10 @@
         <message>
             <source>Delete your account on %1?</source>
             <translation>刪除你在 %1 的帳號？</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and cloud library. Your local library stays on this device.</source>
+            <translation>這將永久刪除你的帳號和雲端書庫。本地書庫會保留在此裝置上。</translation>
         </message>
         <message>
             <source>This permanently deletes your account and library.</source>
@@ -8544,6 +11158,10 @@
             <translation>你的書架、閱讀進度和清單會留在這台裝置上並停止同步。之後登入其他帳號時，會詢問如何處理它們。</translation>
         </message>
         <message>
+            <source>Your local library stays on this device. Nothing will be synced.</source>
+            <translation>你的本地書庫保留在此裝置上。不會同步任何內容。</translation>
+        </message>
+        <message>
             <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
             <translation>你的書架、閱讀進度和清單會保留在帳號中，並從這台裝置上移除。尚未同步的內容會先傳送。</translation>
         </message>
@@ -8567,12 +11185,92 @@
     <context>
         <name>ProfilesSettings</name>
         <message>
+            <source>Profiles</source>
+            <translation>個人檔案</translation>
+        </message>
+        <message>
+            <source>All titles</source>
+            <translation>所有作品</translation>
+        </message>
+        <message>
+            <source>No 18+</source>
+            <translation>無 18+</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>兒童</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>主要</translation>
+        </message>
+        <message>
+            <source>%1 is locked</source>
+            <translation>%1 已鎖定</translation>
+        </message>
+        <message>
+            <source>PIN set</source>
+            <translation>已設定 PIN</translation>
+        </message>
+        <message>
+            <source>Who reads here</source>
+            <translation>誰在這裡閱讀</translation>
+        </message>
+        <message>
+            <source>Switching restarts SCANCORE</source>
+            <translation>切換會重新啟動 SCANCORE</translation>
+        </message>
+        <message>
+            <source> On this device SCANCORE closes, and opens on the new profile.</source>
+            <translation> 在此裝置上，SCANCORE 會關閉，然後以新的個人檔案開啟。</translation>
+        </message>
+        <message>
+            <source>Unlock to change profiles</source>
+            <translation>解鎖後才能更改個人檔案</translation>
+        </message>
+        <message>
+            <source>A PIN of a profile that sees all titles</source>
+            <translation>可檢視所有作品的個人檔案的 PIN</translation>
+        </message>
+        <message>
+            <source>In use</source>
+            <translation>使用中</translation>
+        </message>
+        <message>
+            <source>Switch</source>
+            <translation>切換</translation>
+        </message>
+        <message>
             <source>Edit</source>
             <translation>編輯</translation>
         </message>
         <message>
             <source>Delete</source>
             <translation>刪除</translation>
+        </message>
+        <message>
+            <source>Add a profile</source>
+            <translation>新增個人檔案</translation>
+        </message>
+        <message>
+            <source>Ask who is reading at start</source>
+            <translation>啟動時詢問誰在閱讀</translation>
+        </message>
+        <message>
+            <source>Delete %1?</source>
+            <translation>要刪除 %1 嗎？</translation>
+        </message>
+        <message>
+            <source>Its library, progress, history and settings go for good. Downloaded files stay.</source>
+            <translation>其書庫、進度、歷史和設定將永久消失。已下載的檔案會保留。</translation>
+        </message>
+        <message>
+            <source>Profile deleted</source>
+            <translation>個人檔案已刪除</translation>
+        </message>
+        <message>
+            <source>%1 added. Switch to it to start their library.</source>
+            <translation>已新增 %1。切換過去即可開始其書庫。</translation>
         </message>
         <message>
             <source>Edit profile</source>
@@ -8585,6 +11283,10 @@
         <message>
             <source>Name</source>
             <translation>名稱</translation>
+        </message>
+        <message>
+            <source>What they can see</source>
+            <translation>可以看到的內容</translation>
         </message>
         <message>
             <source>Lock with a PIN</source>
@@ -8637,28 +11339,124 @@
             <translation>閱讀</translation>
         </message>
         <message>
-            <source>Share profile</source>
-            <translation>分享個人檔案</translation>
-        </message>
-        <message>
             <source>Copied</source>
             <translation>已複製</translation>
+        </message>
+        <message>
+            <source>Copy link</source>
+            <translation>複製連結</translation>
         </message>
         <message>
             <source>Spam</source>
             <translation>垃圾內容</translation>
         </message>
         <message>
+            <source>%1 watched</source>
+            <translation>已看%1</translation>
+        </message>
+        <message>
+            <source>%1 read</source>
+            <translation>已讀%1</translation>
+        </message>
+        <message>
+            <source>Shared a list, 1 title</source>
+            <translation>分享了一個清單，1 部作品</translation>
+        </message>
+        <message>
+            <source>Shared a list, %1 titles</source>
+            <translation>分享了一個清單，%1 部作品</translation>
+        </message>
+        <message>
+            <source>Watched %1 episodes</source>
+            <translation>看了 %1 集</translation>
+        </message>
+        <message>
+            <source>Read %1 chapters</source>
+            <translation>讀了 %1 章</translation>
+        </message>
+        <message>
+            <source>Watched %1</source>
+            <translation>看了 %1</translation>
+        </message>
+        <message>
+            <source>Read %1</source>
+            <translation>讀了 %1</translation>
+        </message>
+        <message>
+            <source>Series</source>
+            <translation>系列</translation>
+        </message>
+        <message>
+            <source>Chapters</source>
+            <translation>章節</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 小時</translation>
+        </message>
+        <message>
+            <source>This year</source>
+            <translation>今年</translation>
+        </message>
+        <message>
+            <source>Followers</source>
+            <translation>粉絲</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>追蹤中</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>編輯個人檔案</translation>
+        </message>
+        <message>
+            <source>Follow</source>
+            <translation>追蹤</translation>
+        </message>
+        <message>
+            <source>Favourites</source>
+            <translation>收藏</translation>
+        </message>
+        <message>
+            <source>Change</source>
+            <translation>更改</translation>
+        </message>
+        <message>
+            <source>Choose</source>
+            <translation>選擇</translation>
+        </message>
+        <message>
+            <source>Say something</source>
+            <translation>說點什麼</translation>
+        </message>
+        <message>
+            <source>Post</source>
+            <translation>釋出</translation>
+        </message>
+        <message>
             <source>More</source>
             <translation>更多</translation>
         </message>
         <message>
-            <source>Retry</source>
-            <translation>重試</translation>
+            <source>In common</source>
+            <translation>共同作品</translation>
+        </message>
+        <message>
+            <source>Everything else</source>
+            <translation>其他全部</translation>
         </message>
         <message>
             <source>Friends</source>
             <translation>好友</translation>
+        </message>
+        <message>
+            <source>Nothing said yet</source>
+            <translation>還沒有人發言</translation>
+        </message>
+        <message>
+            <source>Older comments</source>
+            <translation>更早的評論</translation>
         </message>
         <message>
             <source>Nothing yet</source>
@@ -8697,20 +11495,8 @@
             <translation>不當內容</translation>
         </message>
         <message>
-            <source>Profile</source>
-            <translation>個人檔案</translation>
-        </message>
-        <message>
             <source>Profile not found</source>
             <translation>找不到個人檔案</translation>
-        </message>
-        <message>
-            <source>Joined %1</source>
-            <translation>於 %1 加入</translation>
-        </message>
-        <message>
-            <source>%1 series · %2 chapters · %3 h this year</source>
-            <translation>%1 部作品 · %2 章 · 今年 %3 小時</translation>
         </message>
         <message>
             <source>Add friend</source>
@@ -8727,14 +11513,6 @@
         <message>
             <source>Decline</source>
             <translation>拒絕</translation>
-        </message>
-        <message>
-            <source>Some sections are private.</source>
-            <translation>部分內容不公開。</translation>
-        </message>
-        <message>
-            <source>Refresh</source>
-            <translation>重新整理</translation>
         </message>
         <message>
             <source>Watched</source>
@@ -8840,12 +11618,60 @@
             <translation>%1 上已不再有此內容。</translation>
         </message>
         <message>
+            <source>The add-on could not be reached.</source>
+            <translation>無法連線附加元件。</translation>
+        </message>
+        <message>
+            <source>The add-on answered with an error (%1).</source>
+            <translation>附加元件返回錯誤（%1）。</translation>
+        </message>
+        <message>
+            <source>The add-on has no page for this.</source>
+            <translation>附加元件沒有此作品的頁面。</translation>
+        </message>
+        <message>
             <source>%1 cannot do that.</source>
             <translation>%1 無法執行此操作。</translation>
         </message>
         <message>
+            <source>Catalogue</source>
+            <translation>目錄</translation>
+        </message>
+        <message>
+            <source>Genre</source>
+            <translation>類型</translation>
+        </message>
+        <message>
             <source>Any</source>
             <translation>任意</translation>
+        </message>
+        <message>
+            <source>%1 · Season %2</source>
+            <translation>%1 · 第 %2 季</translation>
+        </message>
+        <message>
+            <source>%1 · Specials</source>
+            <translation>%1 · 特別篇</translation>
+        </message>
+        <message>
+            <source>%1 only offers peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1 只提供點對點片源，SCANCORE 不播放這類片源。</translation>
+        </message>
+        <message>
+            <source>%1 has no stream SCANCORE can play for this.</source>
+            <translation>%1 沒有 SCANCORE 能播放的片源。</translation>
+        </message>
+        <message>
+            <source>That address is not an add-on: it should end in manifest.json.</source>
+            <translation>該位址不是附加元件：應以 manifest.json 結尾。</translation>
+        </message>
+        <message>
+            <source>This add-on only offers peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>此附加元件只提供點對點片源，SCANCORE 不播放這類片源。</translation>
+        </message>
+        <message>
+            <source>Set this add-on up first, then paste the address it gives you.</source>
+            <translation>請先設定此附加元件，然後貼上它給出的位址。</translation>
         </message>
         <message>
             <source>%1 has no video file for this.</source>
@@ -8904,12 +11730,816 @@
             <translation>第 %1 季</translation>
         </message>
         <message>
+            <source>Its folder is not there any more.</source>
+            <translation>它的資料夾已不存在。</translation>
+        </message>
+        <message>
             <source>Episode %1</source>
             <translation>第%1集</translation>
         </message>
         <message>
+            <source>This file is not there any more.</source>
+            <translation>此檔案已不存在。</translation>
+        </message>
+        <message>
+            <source>File</source>
+            <translation>檔案</translation>
+        </message>
+        <message>
             <source>On this device</source>
             <translation>本裝置上</translation>
+        </message>
+        <message>
+            <source>Your %1 session ended. Sign in again.</source>
+            <translation>你的 %1 登入已過期，請重新登入。</translation>
+        </message>
+        <message>
+            <source>Sign out first.</source>
+            <translation>請先登出。</translation>
+        </message>
+        <message>
+            <source>Too many attempts. Wait a few minutes and try again.</source>
+            <translation>嘗試次數過多，請等幾分鐘後再試。</translation>
+        </message>
+        <message>
+            <source>Sign in didn't work. Try again.</source>
+            <translation>登入失敗。請重試。</translation>
+        </message>
+        <message>
+            <source>That sign-in expired. Try again.</source>
+            <translation>該登入已過期。請重試。</translation>
+        </message>
+        <message>
+            <source>At least 8 characters</source>
+            <translation>至少 8 個字元</translation>
+        </message>
+        <message>
+            <source>A lowercase letter</source>
+            <translation>一個小寫字母</translation>
+        </message>
+        <message>
+            <source>An uppercase letter</source>
+            <translation>一個大寫字母</translation>
+        </message>
+        <message>
+            <source>A number</source>
+            <translation>一個數字</translation>
+        </message>
+        <message>
+            <source>A symbol</source>
+            <translation>一個符號</translation>
+        </message>
+        <message>
+            <source>At least 3 characters</source>
+            <translation>至少 3 個字符</translation>
+        </message>
+        <message>
+            <source>At most 32 characters</source>
+            <translation>最多 32 個字元</translation>
+        </message>
+        <message>
+            <source>Letters, numbers and underscores only</source>
+            <translation>只能使用字母、數字和底線</translation>
+        </message>
+        <message>
+            <source>Not enough space on %1. Need %2 free.</source>
+            <translation>%1 空間不足。需要 %2 可用空間。</translation>
+        </message>
+        <message>
+            <source>Could not write to the downloads folder.</source>
+            <translation>無法寫入下載資料夾。</translation>
+        </message>
+        <message>
+            <source>Storage is almost full. Free some space and retry the download.</source>
+            <translation>儲存空間快滿了，請騰出空間後重試下載。</translation>
+        </message>
+        <message>
+            <source>This source is no longer available.</source>
+            <translation>此來源已不可用。</translation>
+        </message>
+        <message>
+            <source>This chapter has no readable pages.</source>
+            <translation>這一章沒有可閱讀的頁面。</translation>
+        </message>
+        <message>
+            <source>Page %1 could not be downloaded (HTTP %2).</source>
+            <translation>無法下載第 %1 頁（HTTP %2）。</translation>
+        </message>
+        <message>
+            <source>The video player could not start.</source>
+            <translation>無法啟動影片播放器。</translation>
+        </message>
+        <message>
+            <source>This video's address cannot be played.</source>
+            <translation>無法播放此影片的位址。</translation>
+        </message>
+        <message>
+            <source>The video could not be opened.</source>
+            <translation>無法開啟影片。</translation>
+        </message>
+        <message>
+            <source>No picture received. Try a different stream.</source>
+            <translation>沒有收到畫面，請換一個片源。</translation>
+        </message>
+        <message>
+            <source>The video could not be played (%1).</source>
+            <translation>無法播放影片（%1）。</translation>
+        </message>
+        <message>
+            <source>This build has no video player.</source>
+            <translation>此版本沒有影片播放器。</translation>
+        </message>
+        <message>
+            <source>Only downloaded subtitles can be matched.</source>
+            <translation>只有已下載的字幕可以對齊。</translation>
+        </message>
+        <message>
+            <source>The subtitles could not be read.</source>
+            <translation>無法讀取字幕。</translation>
+        </message>
+        <message>
+            <source>No clear match with the speech.</source>
+            <translation>與語音沒有明確相符處。</translation>
+        </message>
+        <message>
+            <source>Could not write to the download folder.</source>
+            <translation>無法寫入下載資料夾。</translation>
+        </message>
+        <message>
+            <source>Choose a different download folder.</source>
+            <translation>請選擇其他下載資料夾。</translation>
+        </message>
+        <message>
+            <source>Could not create CBZ.</source>
+            <translation>無法建立 CBZ。</translation>
+        </message>
+        <message>
+            <source>Could not add a page to the CBZ.</source>
+            <translation>無法將頁面新增到 CBZ。</translation>
+        </message>
+        <message>
+            <source>Could not read a page.</source>
+            <translation>無法讀取某一頁。</translation>
+        </message>
+        <message>
+            <source>Could not finish CBZ.</source>
+            <translation>無法完成 CBZ。</translation>
+        </message>
+        <message>
+            <source>Invalid page count.</source>
+            <translation>頁數無效。</translation>
+        </message>
+        <message>
+            <source>Unknown image format.</source>
+            <translation>未知的圖片格式。</translation>
+        </message>
+        <message>
+            <source>Could not create a copy of this book.</source>
+            <translation>無法建立此書的副本。</translation>
+        </message>
+        <message>
+            <source>Could not read the selected book.</source>
+            <translation>無法讀取所選圖書。</translation>
+        </message>
+        <message>
+            <source>Could not copy the book. Check free space.</source>
+            <translation>無法複製圖書。請檢查可用空間。</translation>
+        </message>
+        <message>
+            <source>Could not save the book.</source>
+            <translation>無法儲存圖書。</translation>
+        </message>
+        <message>
+            <source>The selected file is not an EPUB book.</source>
+            <translation>所選檔案不是 EPUB 圖書。</translation>
+        </message>
+        <message>
+            <source>AniList is not answering right now. Try again later.</source>
+            <translation>AniList 目前沒有回應，請稍後再試。</translation>
+        </message>
+        <message>
+            <source>%1 is busy. Try again in a minute.</source>
+            <translation>%1 繁忙，請一分鐘後再試。</translation>
+        </message>
+        <message>
+            <source>%1 is unavailable right now (%2).</source>
+            <translation>%1 目前不可用（%2）。</translation>
+        </message>
+        <message>
+            <source>That anime source is not installed.</source>
+            <translation>該影視來源未安裝。</translation>
+        </message>
+        <message>
+            <source>That source is switched off.</source>
+            <translation>該來源已關閉。</translation>
+        </message>
+        <message>
+            <source>No anime source is installed yet. Add one under Extensions.</source>
+            <translation>還沒有安裝影視來源，請在「擴充功能」中新增。</translation>
+        </message>
+        <message>
+            <source>None of the sources you chose is on. Choose others, or switch them on in Extensions.</source>
+            <translation>你選擇的來源都沒有開啟，請選擇其他來源，或在「擴充功能」中開啟。</translation>
+        </message>
+        <message>
+            <source>Anime sources are unavailable right now. Check your connection and try again.</source>
+            <translation>影視來源目前不可用，請檢查網路後重試。</translation>
+        </message>
+        <message>
+            <source>Episode %1 is not on %2 yet.</source>
+            <translation>%2 上還沒有第 %1 集。</translation>
+        </message>
+        <message>
+            <source>None of the servers had a video that plays here.</source>
+            <translation>沒有伺服器提供可在此播放的影片。</translation>
+        </message>
+        <message>
+            <source>Episode %1 is not on %2 any more.</source>
+            <translation>%2 上已經沒有第 %1 集。</translation>
+        </message>
+        <message>
+            <source>None of the servers had a video that can be downloaded.</source>
+            <translation>沒有伺服器提供可下載的影片。</translation>
+        </message>
+        <message>
+            <source>This video is not available.</source>
+            <translation>此影片不可用。</translation>
+        </message>
+        <message>
+            <source>in %1m</source>
+            <translation>%1 分鐘後</translation>
+        </message>
+        <message>
+            <source>in %1h</source>
+            <translation>%1 小時後</translation>
+        </message>
+        <message>
+            <source>in %1d</source>
+            <translation>%1 天後</translation>
+        </message>
+        <message>
+            <source>just now</source>
+            <translation>剛剛</translation>
+        </message>
+        <message>
+            <source>%1m ago</source>
+            <translation>%1 分鐘前</translation>
+        </message>
+        <message>
+            <source>%1h ago</source>
+            <translation>%1 小時前</translation>
+        </message>
+        <message>
+            <source>%1d ago</source>
+            <translation>%1 天前</translation>
+        </message>
+        <message>
+            <source>Could not open the backup file.</source>
+            <translation>無法開啟備份檔案。</translation>
+        </message>
+        <message>
+            <source>Could not copy the backup. Check free space.</source>
+            <translation>無法複製備份，請檢查剩餘空間。</translation>
+        </message>
+        <message>
+            <source>Could not save the backup.</source>
+            <translation>無法儲存備份。</translation>
+        </message>
+        <message>
+            <source>Could not open this backup.</source>
+            <translation>無法開啟此備份。</translation>
+        </message>
+        <message>
+            <source>This backup is damaged. Choose another copy.</source>
+            <translation>此備份已損壞，請選擇另一份。</translation>
+        </message>
+        <message>
+            <source>This is not a SCANCORE backup.</source>
+            <translation>這不是 SCANCORE 備份。</translation>
+        </message>
+        <message>
+            <source>Update SCANCORE before restoring this newer backup.</source>
+            <translation>請先更新 SCANCORE，再還原這個較新的備份。</translation>
+        </message>
+        <message>
+            <source>That file is not a SCANCORE backup.</source>
+            <translation>該檔案不是 SCANCORE 備份。</translation>
+        </message>
+        <message>
+            <source>Restart SCANCORE to finish restoring the backup.</source>
+            <translation>請重新啟動 SCANCORE 以完成還原。</translation>
+        </message>
+        <message>
+            <source>The download was damaged. Try again.</source>
+            <translation>下載的檔案已損壞，請重試。</translation>
+        </message>
+        <message>
+            <source>This song could not be played (%1).</source>
+            <translation>無法播放這首歌（%1）。</translation>
+        </message>
+        <message>
+            <source>The TV did not take the video.</source>
+            <translation>電視沒有接受該影片。</translation>
+        </message>
+        <message>
+            <source>Lost the connection to the Chromecast.</source>
+            <translation>與 Chromecast 的連線已斷開。</translation>
+        </message>
+        <message>
+            <source>Something else plays on %1 now.</source>
+            <translation>%1 正在播放其他內容。</translation>
+        </message>
+        <message>
+            <source>The Chromecast could not play this video.</source>
+            <translation>Chromecast 無法播放此影片。</translation>
+        </message>
+        <message>
+            <source>The Roku could not play this video.</source>
+            <translation>Roku 無法播放此影片。</translation>
+        </message>
+        <message>
+            <source>No speaker or TV answered at %1.</source>
+            <translation>%1 上沒有喇叭或電視回應。</translation>
+        </message>
+        <message>
+            <source>Enter a local IPv4 address, for example 192.168.1.20.</source>
+            <translation>請輸入區域網路 IPv4 位址，例如 192.168.1.20。</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not share the video on this network.</source>
+            <translation>SCANCORE 無法在此網路上共享影片。</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not share the song on this network.</source>
+            <translation>SCANCORE 無法在此網路上共享歌曲。</translation>
+        </message>
+        <message>
+            <source>The comic extension for %1 is missing. Reinstall it in Extensions or migrate this title.</source>
+            <translation>缺少 %1 的漫畫擴充功能，請在「擴充功能」中重新安裝，或遷移此作品。</translation>
+        </message>
+        <message>
+            <source>Could not identify the comic source for this title. Check installed extensions or open it from its source.</source>
+            <translation>無法辨識此作品的來源，請檢查已安裝的擴充功能，或從其來源開啟。</translation>
+        </message>
+        <message>
+            <source>Could not identify a unique comic source for %1. Check installed extensions or open this title from its source.</source>
+            <translation>無法為 %1 確定唯一的來源，請檢查已安裝的擴充功能，或從其來源開啟此作品。</translation>
+        </message>
+        <message>
+            <source>That source is unavailable.</source>
+            <translation>該來源不可用。</translation>
+        </message>
+        <message>
+            <source>Comic sources are unavailable right now. Check your connection and try again.</source>
+            <translation>漫畫來源目前不可用，請檢查網路後重試。</translation>
+        </message>
+        <message>
+            <source>This chapter has no readable pages on %1. It may be locked or removed.</source>
+            <translation>這一章在 %1 上沒有可閱讀的頁面，可能已鎖定或被移除。</translation>
+        </message>
+        <message>
+            <source>This chapter is unavailable.</source>
+            <translation>這一章不可用。</translation>
+        </message>
+        <message>
+            <source>That source is not installed.</source>
+            <translation>該來源未安裝。</translation>
+        </message>
+        <message>
+            <source>Could not open that file.</source>
+            <translation>無法開啟該檔案。</translation>
+        </message>
+        <message>
+            <source>That file is larger than 40 MB.</source>
+            <translation>該檔案超過 40 MB。</translation>
+        </message>
+        <message>
+            <source>Choose a PNG, JPEG, GIF or WebP image.</source>
+            <translation>請選擇 PNG、JPEG、GIF 或 WebP 圖片。</translation>
+        </message>
+        <message>
+            <source>That is not a SCANCORE theme.</source>
+            <translation>這不是 SCANCORE 主題。</translation>
+        </message>
+        <message>
+            <source>Unknown kind of extension.</source>
+            <translation>未知的擴充功能類型。</translation>
+        </message>
+        <message>
+            <source>Needs a torrent client</source>
+            <translation>需要 BT 用戶端</translation>
+        </message>
+        <message>
+            <source>Needs a newer SCANCORE</source>
+            <translation>需要更新版本的 SCANCORE</translation>
+        </message>
+        <message>
+            <source>Too old for SCANCORE</source>
+            <translation>對 SCANCORE 來說太舊</translation>
+        </message>
+        <message>
+            <source>Unknown extension version</source>
+            <translation>未知的擴充功能版本</translation>
+        </message>
+        <message>
+            <source>This image format could not be read.</source>
+            <translation>無法讀取此圖片格式。</translation>
+        </message>
+        <message>
+            <source>AniList has no public list by that name.</source>
+            <translation>AniList 上沒有這個名稱的公開清單。</translation>
+        </message>
+        <message>
+            <source>%1 answered %2.</source>
+            <translation>%1 傳回 %2。</translation>
+        </message>
+        <message>
+            <source>This is not a MyAnimeList export.</source>
+            <translation>這不是 MyAnimeList 匯出檔案。</translation>
+        </message>
+        <message>
+            <source>Could not open %1.</source>
+            <translation>無法開啟 %1。</translation>
+        </message>
+        <message>
+            <source>Type your AniList user name.</source>
+            <translation>請輸入你的 AniList 使用者名稱。</translation>
+        </message>
+        <message>
+            <source>This export has no titles.</source>
+            <translation>此匯出檔案中沒有作品。</translation>
+        </message>
+        <message>
+            <source>Your %1 library is empty.</source>
+            <translation>你的 %1 書庫是空的。</translation>
+        </message>
+        <message>
+            <source>Playing a video</source>
+            <translation>正在播放影片</translation>
+        </message>
+        <message>
+            <source>Playing on another device</source>
+            <translation>正在其他裝置上播放</translation>
+        </message>
+        <message>
+            <source>AniList did not answer.</source>
+            <translation>AniList 沒有回應。</translation>
+        </message>
+        <message>
+            <source>Your session ended. Sign in again.</source>
+            <translation>登入已過期，請重新登入。</translation>
+        </message>
+        <message>
+            <source>Kitsu did not accept that email and password.</source>
+            <translation>Kitsu 沒有接受該電子郵件和密碼。</translation>
+        </message>
+        <message>
+            <source>MangaUpdates did not accept that user name and password.</source>
+            <translation>MangaUpdates 沒有接受該使用者名稱和密碼。</translation>
+        </message>
+        <message>
+            <source>Paste the token %1 showed.</source>
+            <translation>請貼上 %1 顯示的權杖。</translation>
+        </message>
+        <message>
+            <source>%1 did not accept that token.</source>
+            <translation>%1 沒有接受該權杖。</translation>
+        </message>
+        <message>
+            <source>Enter your user name and password.</source>
+            <translation>請輸入使用者名稱和密碼。</translation>
+        </message>
+        <message>
+            <source>NovelList did not accept that sign-in.</source>
+            <translation>NovelList 沒有接受該登入資訊。</translation>
+        </message>
+        <message>
+            <source>%1 did not accept the sign-in (%2).</source>
+            <translation>%1 沒有接受登入（%2）。</translation>
+        </message>
+        <message>
+            <source>SCANCORE needs permission to update your %1 library. Connect again and allow it.</source>
+            <translation>SCANCORE 需要權限才能更新你的 %1 書庫，請重新連線並允許。</translation>
+        </message>
+        <message>
+            <source>The Simkl code ran out. Connect again.</source>
+            <translation>Simkl 驗證碼已過期，請重新連線。</translation>
+        </message>
+        <message>
+            <source>Connect MangaBaka first.</source>
+            <translation>請先連線 MangaBaka。</translation>
+        </message>
+        <message>
+            <source>That music extension is not installed or is turned off.</source>
+            <translation>該音樂擴充功能未安裝或已關閉。</translation>
+        </message>
+        <message>
+            <source>The extension gave no address to play this song from.</source>
+            <translation>擴充功能沒有提供這首歌的位址。</translation>
+        </message>
+        <message>
+            <source>Novel sources are unavailable right now. Check your connection and try again.</source>
+            <translation>小說來源目前不可用，請檢查網路後重試。</translation>
+        </message>
+        <message>
+            <source>No chapter text was returned.</source>
+            <translation>沒有收到章節內文。</translation>
+        </message>
+        <message>
+            <source>The downloaded chapter has no text.</source>
+            <translation>下載的章節沒有內文。</translation>
+        </message>
+        <message>
+            <source>Downloading ONNX Runtime (about %1 MB)…</source>
+            <translation>正在下載 ONNX Runtime（約 %1 MB）…</translation>
+        </message>
+        <message>
+            <source>Downloading the text reader (%1 MB)…</source>
+            <translation>正在下載文字辨識（%1 MB）…</translation>
+        </message>
+        <message>
+            <source>Downloading %1 (%2 MB)…</source>
+            <translation>正在下載 %1（%2 MB）…</translation>
+        </message>
+        <message>
+            <source>Download this language in Settings → Reading → Translate on this computer.</source>
+            <translation>請在「設定 → 閱讀 → 在這台電腦上翻譯」中下載此語言。</translation>
+        </message>
+        <message>
+            <source>This language cannot be translated on the computer yet.</source>
+            <translation>此語言暫時無法在電腦上翻譯。</translation>
+        </message>
+        <message>
+            <source>Downloading the upscaler (%1 MB)…</source>
+            <translation>正在下載圖像增強（%1 MB）…</translation>
+        </message>
+        <message>
+            <source>Downloading the voice program…</source>
+            <translation>正在下載語音程式…</translation>
+        </message>
+        <message>
+            <source>Downloading the voice (%1)…</source>
+            <translation>正在下載語音（%1）…</translation>
+        </message>
+        <message>
+            <source>This neural voice is not installed. Download it again in Settings → Reading.</source>
+            <translation>此神經語音未安裝，請在「設定 → 閱讀」中重新下載。</translation>
+        </message>
+        <message>
+            <source>This file has no column of song titles.</source>
+            <translation>此檔案沒有歌曲名稱欄。</translation>
+        </message>
+        <message>
+            <source>That file could not be read.</source>
+            <translation>無法讀取該檔案。</translation>
+        </message>
+        <message>
+            <source>No songs in that file.</source>
+            <translation>該檔案中沒有歌曲。</translation>
+        </message>
+        <message>
+            <source>The sources did not respond. Try again.</source>
+            <translation>來源沒有回應，請重試。</translation>
+        </message>
+        <message>
+            <source>Could not use the folder %1.</source>
+            <translation>無法使用資料夾 %1。</translation>
+        </message>
+        <message>
+            <source>The WebDAV server refused the user name or password.</source>
+            <translation>WebDAV 伺服器拒絕了使用者名稱或密碼。</translation>
+        </message>
+        <message>
+            <source>The WebDAV server has no folder at that address.</source>
+            <translation>WebDAV 伺服器在該位址沒有資料夾。</translation>
+        </message>
+        <message>
+            <source>The WebDAV server is out of space.</source>
+            <translation>WebDAV 伺服器空間不足。</translation>
+        </message>
+        <message>
+            <source>Turn off local-only mode before starting sync.</source>
+            <translation>開始同步前，請先關閉僅本機模式。</translation>
+        </message>
+        <message>
+            <source>Enter the WebDAV address, starting with https://.</source>
+            <translation>請輸入以 https:// 開頭的 WebDAV 位址。</translation>
+        </message>
+        <message>
+            <source>Choose a folder.</source>
+            <translation>請選擇資料夾。</translation>
+        </message>
+        <message>
+            <source>%1 signed SCANCORE out. Connect again in Settings → Connections.</source>
+            <translation>%1 已讓 SCANCORE 登出，請在「設定 → 連線」中重新連線。</translation>
+        </message>
+        <message>
+            <source>Could not reach GitHub to check for updates.</source>
+            <translation>無法連線 GitHub 檢查更新。</translation>
+        </message>
+        <message>
+            <source>Could not save the update.</source>
+            <translation>無法儲存更新。</translation>
+        </message>
+        <message>
+            <source>The update download did not finish. It will be retried later.</source>
+            <translation>更新沒有下載完，稍後會重試。</translation>
+        </message>
+        <message>
+            <source>The update's signature does not match, so it was not installed.</source>
+            <translation>更新的簽章不相符，因此沒有安裝。</translation>
+        </message>
+        <message>
+            <source>Could not start the installer.</source>
+            <translation>無法啟動安裝程式。</translation>
+        </message>
+        <message>
+            <source>YouTube Music didn't answer.</source>
+            <translation>YouTube Music 沒有回應。</translation>
+        </message>
+        <message>
+            <source>This song can't be played.</source>
+            <translation>無法播放這首歌。</translation>
+        </message>
+        <message>
+            <source>The site asked for a browser check.</source>
+            <translation>網站要求進行瀏覽器驗證。</translation>
+        </message>
+        <message>
+            <source>The site returned a web page instead of data.</source>
+            <translation>網站傳回了網頁而不是資料。</translation>
+        </message>
+        <message>
+            <source>The site returned data SCANCORE could not read.</source>
+            <translation>網站傳回了 SCANCORE 無法讀取的資料。</translation>
+        </message>
+        <message>
+            <source>%1 took too long to respond.</source>
+            <translation>%1 回應時間過長。</translation>
+        </message>
+        <message>
+            <source>Could not resolve %1. Check DNS or try another network.</source>
+            <translation>找不到 %1，請檢查 DNS 或換一個網路。</translation>
+        </message>
+        <message>
+            <source>Secure connection to %1 failed.</source>
+            <translation>與 %1 的安全連線失敗。</translation>
+        </message>
+        <message>
+            <source>Could not reach %1 (%2).</source>
+            <translation>無法連線 %1（%2）。</translation>
+        </message>
+        <message>
+            <source>Image unavailable.</source>
+            <translation>圖片不可用。</translation>
+        </message>
+        <message>
+            <source>The site returned a page instead of an image.</source>
+            <translation>網站傳回了網頁而不是圖片。</translation>
+        </message>
+        <message>
+            <source>Image unavailable (HTTP %1).</source>
+            <translation>圖片不可用（HTTP %1）。</translation>
+        </message>
+        <message>
+            <source>Pick a different source to move this series to.</source>
+            <translation>請選擇另一個來源來遷移此作品。</translation>
+        </message>
+        <message>
+            <source>The new source lists no chapters for this series.</source>
+            <translation>新來源沒有此系列的章節。</translation>
+        </message>
+        <message>
+            <source>It took too long to answer.</source>
+            <translation>回應時間過長。</translation>
+        </message>
+        <message>
+            <source>The video server answered %1.</source>
+            <translation>影片伺服器傳回 %1。</translation>
+        </message>
+        <message>
+            <source>Could not write to the downloads folder (is the disk full?).</source>
+            <translation>無法寫入下載資料夾（磁碟已滿？）。</translation>
+        </message>
+        <message>
+            <source>The download stopped: %1</source>
+            <translation>下載已停止：%1</translation>
+        </message>
+        <message>
+            <source>The download stopped before the end; it goes on from there next time.</source>
+            <translation>下載在完成前停止了，下次會從那裡繼續。</translation>
+        </message>
+        <message>
+            <source>The extension for this page is not installed.</source>
+            <translation>此頁面的擴充功能未安裝。</translation>
+        </message>
+        <message>
+            <source>This title is restricted.</source>
+            <translation>此作品受到限制。</translation>
+        </message>
+        <message>
+            <source>Extensions need the Extensions runtime. Install it in Settings → Extensions.</source>
+            <translation>擴充功能需要擴充功能執行環境，請在「設定 → 擴充功能」中安裝。</translation>
+        </message>
+        <message>
+            <source>The extension took too long to answer.</source>
+            <translation>擴充功能回應時間過長。</translation>
+        </message>
+        <message>
+            <source>There is no repository at %1.</source>
+            <translation>%1 上沒有儲存庫。</translation>
+        </message>
+        <message>
+            <source>Some extension lists could not be refreshed. Saved results are shown where available.</source>
+            <translation>部分擴充功能清單無法重新整理，已有儲存結果的會顯示儲存的結果。</translation>
+        </message>
+        <message>
+            <source>That link is not an extension or plugin repository.</source>
+            <translation>該連結不是擴充功能或外掛程式儲存庫。</translation>
+        </message>
+        <message>
+            <source>The repository has no signing key, so its extensions cannot be checked.</source>
+            <translation>儲存庫沒有簽章金鑰，因此無法檢查其擴充功能。</translation>
+        </message>
+        <message>
+            <source>That is not a link.</source>
+            <translation>這不是連結。</translation>
+        </message>
+        <message>
+            <source>No extension or plugin repository was found at that link. Paste the repository's page, or the link to its index.min.json, repo.json or plugins.min.json.</source>
+            <translation>該連結中沒有找到儲存庫。請貼上儲存庫頁面，或其 index.min.json、repo.json、plugins.min.json 的連結。</translation>
+        </message>
+        <message>
+            <source>The repository's signing key changed. Remove it and add it again if you trust the new key.</source>
+            <translation>儲存庫的簽章金鑰已更改。如果你信任新金鑰，請移除後重新新增。</translation>
+        </message>
+        <message>
+            <source>The repository's list could not be read.</source>
+            <translation>無法讀取儲存庫的清單。</translation>
+        </message>
+        <message>
+            <source>No repository lists that extension.</source>
+            <translation>沒有儲存庫收錄該擴充功能。</translation>
+        </message>
+        <message>
+            <source>This version of %1 is signed with a different key than the one installed. Remove it first if you trust the new key.</source>
+            <translation>這個版本的 %1 與已安裝的版本使用了不同的簽章金鑰。如果你信任新金鑰，請先移除已安裝的版本。</translation>
+        </message>
+        <message>
+            <source>The extension host stopped.</source>
+            <translation>擴充功能程序已停止。</translation>
+        </message>
+        <message>
+            <source>Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.</source>
+            <translation>擴充功能需要此裝置無法執行的 Java 執行環境。你自己的檔案和伺服器仍可使用。</translation>
+        </message>
+        <message>
+            <source>There is no Extensions runtime for this computer.</source>
+            <translation>沒有適用於這台電腦的擴充功能執行環境。</translation>
+        </message>
+        <message>
+            <source>Checking the download…</source>
+            <translation>正在檢查下載…</translation>
+        </message>
+        <message>
+            <source>Downloading the Extensions runtime…</source>
+            <translation>正在下載擴充功能執行環境…</translation>
+        </message>
+        <message>
+            <source>The Extensions runtime could not be downloaded (HTTP %1).</source>
+            <translation>無法下載擴充功能執行環境（HTTP %1）。</translation>
+        </message>
+        <message>
+            <source>The Extensions runtime could not be installed.</source>
+            <translation>無法安裝擴充功能執行環境。</translation>
+        </message>
+        <message>
+            <source>The plugin found no text in this chapter.</source>
+            <translation>外掛程式在這一章中沒有找到文字。</translation>
+        </message>
+        <message>
+            <source>The plugin failed.</source>
+            <translation>外掛程式執行失敗。</translation>
+        </message>
+        <message>
+            <source>The plugin took too long to answer.</source>
+            <translation>外掛程式回應時間過長。</translation>
+        </message>
+        <message>
+            <source>Shows and movies are not available in this build.</source>
+            <translation>此版本不支援影視。</translation>
+        </message>
+        <message>
+            <source>This book is locked to a device (DRM), so SCANCORE cannot open it.</source>
+            <translation>此書已鎖定到某台裝置（DRM），SCANCORE 無法開啟。</translation>
+        </message>
+        <message>
+            <source>This version of SCANCORE cannot open PDF files.</source>
+            <translation>此版本的 SCANCORE 無法開啟 PDF 檔案。</translation>
+        </message>
+        <message>
+            <source>SCANCORE cannot open %1 files.</source>
+            <translation>SCANCORE 無法開啟 %1 檔案。</translation>
         </message>
     </context>
     <context>
@@ -9019,10 +12649,41 @@
         </message>
     </context>
     <context>
+        <name>ReaderProgress</name>
+        <message>
+            <source>Chapter page</source>
+            <translation>章節頁</translation>
+        </message>
+        <message>
+            <source>Page %1 of %2</source>
+            <translation>第 %1 頁，共 %2 頁</translation>
+        </message>
+    </context>
+    <context>
         <name>ReadingIndex</name>
+        <message>
+            <source>Title unavailable</source>
+            <translation>作品不可用</translation>
+        </message>
+        <message>
+            <source>Chapter unavailable</source>
+            <translation>章節不可用</translation>
+        </message>
+        <message>
+            <source>Choose the chapter in this edition</source>
+            <translation>選擇此版本中的章節</translation>
+        </message>
+        <message>
+            <source>Open this edition?</source>
+            <translation>要開啟此版本嗎？</translation>
+        </message>
         <message>
             <source>Chapter %1</source>
             <translation>第%1章</translation>
+        </message>
+        <message>
+            <source>Progress stays separate.</source>
+            <translation>進度會分開儲存。</translation>
         </message>
         <message>
             <source>Open</source>
@@ -9033,8 +12694,24 @@
             <translation>已檢查 %1</translation>
         </message>
         <message>
+            <source>Notes</source>
+            <translation>筆記</translation>
+        </message>
+        <message>
+            <source>Skipped updates</source>
+            <translation>已跳過的更新</translation>
+        </message>
+        <message>
+            <source>Other editions</source>
+            <translation>其他版本</translation>
+        </message>
+        <message>
             <source>Search titles</source>
             <translation>搜尋標題</translation>
+        </message>
+        <message>
+            <source>Search notes and bookmarks</source>
+            <translation>搜尋筆記和書籤</translation>
         </message>
         <message>
             <source>Nothing matches</source>
@@ -9045,12 +12722,40 @@
             <translation>這裡還什麼都沒有</translation>
         </message>
         <message>
+            <source>Link another edition</source>
+            <translation>關聯其他版本</translation>
+        </message>
+        <message>
+            <source>No notes yet</source>
+            <translation>還沒有筆記</translation>
+        </message>
+        <message>
             <source>Finished</source>
             <translation>已完結</translation>
         </message>
         <message>
+            <source>List excluded</source>
+            <translation>已排除清單</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>未開始</translation>
+        </message>
+        <message>
+            <source>Unread chapters</source>
+            <translation>未讀章節</translation>
+        </message>
+        <message>
+            <source>Not due yet</source>
+            <translation>尚未到期</translation>
+        </message>
+        <message>
             <source>Link</source>
             <translation>關聯</translation>
+        </message>
+        <message>
+            <source>Check</source>
+            <translation>檢查</translation>
         </message>
         <message>
             <source>Unlink</source>
@@ -9062,10 +12767,6 @@
         <message>
             <source>Reading</source>
             <translation>閱讀</translation>
-        </message>
-        <message>
-            <source>Comic and novel readers</source>
-            <translation>漫畫和小說閱讀器</translation>
         </message>
         <message>
             <source>Not read yet</source>
@@ -9102,10 +12803,6 @@
         <message>
             <source>Page direction</source>
             <translation>翻頁方向</translation>
-        </message>
-        <message>
-            <source>For the Pages layout.</source>
-            <translation>用於分頁佈局。</translation>
         </message>
         <message>
             <source>Left to right</source>
@@ -9180,20 +12877,12 @@
             <translation>條漫寬度</translation>
         </message>
         <message>
-            <source>How wide the vertical strip is on large screens.</source>
-            <translation>大螢幕上豎向條漫的寬度。</translation>
-        </message>
-        <message>
             <source> px</source>
             <translation> px</translation>
         </message>
         <message>
             <source>Gap between panels</source>
             <translation>分格間距</translation>
-        </message>
-        <message>
-            <source>Pages not read yet, pages read, and the page you are on.</source>
-            <translation>未讀頁面、已讀頁面以及你所在的頁面。</translation>
         </message>
         <message>
             <source>Reset colours</source>
@@ -9248,10 +12937,6 @@
             <translation>兩端對齊</translation>
         </message>
         <message>
-            <source>Even right edges, like a printed book.</source>
-            <translation>像印刷書一樣右邊對齊。</translation>
-        </message>
-        <message>
             <source>Font weight</source>
             <translation>字重</translation>
         </message>
@@ -9284,20 +12969,12 @@
             <translation>左右邊距</translation>
         </message>
         <message>
-            <source>Space beside the text on narrow screens.</source>
-            <translation>窄屏上文字兩側的空間。</translation>
-        </message>
-        <message>
             <source>Indent paragraphs</source>
             <translation>段落縮排</translation>
         </message>
         <message>
             <source>Dim the page</source>
             <translation>調暗頁面</translation>
-        </message>
-        <message>
-            <source>Darker than the screen goes, for reading in the dark.</source>
-            <translation>比螢幕最暗還暗，適合在黑暗中閱讀。</translation>
         </message>
         <message>
             <source>Read aloud</source>
@@ -9360,6 +13037,22 @@
             <translation>章節版面</translation>
         </message>
         <message>
+            <source>Comic page preloading</source>
+            <translation>預載入漫畫頁</translation>
+        </message>
+        <message>
+            <source>Low</source>
+            <translation>低</translation>
+        </message>
+        <message>
+            <source>Balanced</source>
+            <translation>均衡</translation>
+        </message>
+        <message>
+            <source>High</source>
+            <translation>高</translation>
+        </message>
+        <message>
             <source>Rows</source>
             <translation>清單</translation>
         </message>
@@ -9368,8 +13061,28 @@
             <translation>格狀</translation>
         </message>
         <message>
+            <source>Chapter thumbnails</source>
+            <translation>章節縮略圖</translation>
+        </message>
+        <message>
+            <source>As each comic is made</source>
+            <translation>按每部漫畫的原樣</translation>
+        </message>
+        <message>
+            <source>Pages layout</source>
+            <translation>分頁布局</translation>
+        </message>
+        <message>
+            <source>Landscape, Pages layout</source>
+            <translation>橫向，分頁布局</translation>
+        </message>
+        <message>
             <source>Long press to zoom</source>
             <translation>長按縮放</translation>
+        </message>
+        <message>
+            <source>Off: holding opens the page menu</source>
+            <translation>關閉：長按開啟頁面選單</translation>
         </message>
         <message>
             <source>Long press zoom position</source>
@@ -9386,6 +13099,22 @@
         <message>
             <source>Double tap to zoom</source>
             <translation>點兩下縮放</translation>
+        </message>
+        <message>
+            <source>Zoom out in the vertical strip</source>
+            <translation>在直向長條中縮小</translation>
+        </message>
+        <message>
+            <source>Fit strip to window</source>
+            <translation>讓長條適應視窗</translation>
+        </message>
+        <message>
+            <source>Pick one to show it again.</source>
+            <translation>選擇一項以重新顯示。</translation>
+        </message>
+        <message>
+            <source>Hide ads from a page's menu.</source>
+            <translation>可在頁面選單中隱藏廣告。</translation>
         </message>
         <message>
             <source>Grey</source>
@@ -9456,10 +13185,6 @@
             <translation>濃度</translation>
         </message>
         <message>
-            <source>Lower lets the page show through.</source>
-            <translation>調低後頁面會透出來。</translation>
-        </message>
-        <message>
             <source>Colours</source>
             <translation>顏色</translation>
         </message>
@@ -9484,20 +13209,12 @@
             <translation>讀取頁面文字的方式</translation>
         </message>
         <message>
-            <source>Finds the text in a comic's pages.</source>
-            <translation>找出漫畫頁面中的文字。</translation>
-        </message>
-        <message>
             <source>Translate with</source>
             <translation>翻譯方式</translation>
         </message>
         <message>
             <source>DeepL key</source>
             <translation>DeepL 金鑰</translation>
-        </message>
-        <message>
-            <source>From your DeepL account (free keys end in :fx).</source>
-            <translation>來自你的 DeepL 賬戶（免費金鑰以 :fx 結尾）。</translation>
         </message>
         <message>
             <source>Not set</source>
@@ -9524,10 +13241,6 @@
             <translation>清除翻譯</translation>
         </message>
         <message>
-            <source>Pages and chapters are translated again the next time.</source>
-            <translation>頁面和章節下次會重新翻譯。</translation>
-        </message>
-        <message>
             <source>Forget</source>
             <translation>忘記</translation>
         </message>
@@ -9552,10 +13265,6 @@
             <translation>各語言的聲音</translation>
         </message>
         <message>
-            <source>Books in this language are read with this voice.</source>
-            <translation>這種語言的書用這個聲音朗讀。</translation>
-        </message>
-        <message>
             <source>The voice above</source>
             <translation>上面的聲音</translation>
         </message>
@@ -9564,8 +13273,20 @@
             <translation>讓模型看到頁面</translation>
         </message>
         <message>
+            <source>Keys stay on this device</source>
+            <translation>金鑰儲存在此裝置上</translation>
+        </message>
+        <message>
             <source>Translate on this computer</source>
             <translation>在這台電腦上翻譯</translation>
+        </message>
+        <message>
+            <source>Offline. Add or remove languages.</source>
+            <translation>離線。可新增或移除語言。</translation>
+        </message>
+        <message>
+            <source>Download a language to translate offline.</source>
+            <translation>下載一種語言即可離線翻譯。</translation>
         </message>
         <message>
             <source>Languages…</source>
@@ -9574,6 +13295,26 @@
         <message>
             <source>Translate novels in other languages</source>
             <translation>翻譯其他語言的小說</translation>
+        </message>
+        <message>
+            <source>Free keys end in :fx</source>
+            <translation>免費金鑰以 :fx 結尾</translation>
+        </message>
+        <message>
+            <source>Translation and Vision APIs on</source>
+            <translation>已啟用 Translation 和 Vision API 的金鑰</translation>
+        </message>
+        <message>
+            <source>OpenAI-compatible, address up to /v1</source>
+            <translation>相容 OpenAI，位址填到 /v1</translation>
+        </message>
+        <message>
+            <source>Needs a vision model; costs more</source>
+            <translation>需要視覺模型；費用更高</translation>
+        </message>
+        <message>
+            <source>Download one below</source>
+            <translation>請在下方下載一種</translation>
         </message>
         <message>
             <source>Neural voices</source>
@@ -9624,8 +13365,23 @@
             <translation>完整顯示</translation>
         </message>
         <message>
-            <source>Keep scrolling to go on reading, no button to press.</source>
-            <translation>繼續捲動就能接著讀，不必按按鈕。</translation>
+            <source>Reading mode</source>
+            <translation>閱讀模式</translation>
+        </message>
+    </context>
+    <context>
+        <name>ReadingTools</name>
+        <message>
+            <source>%1 bookmarks without a unique match</source>
+            <translation>%1 個書籤沒有唯一相符項</translation>
+        </message>
+        <message>
+            <source>Last chapter has no unique match</source>
+            <translation>最後一章沒有唯一相符項</translation>
+        </message>
+        <message>
+            <source>Retry %1 failed</source>
+            <translation>重試 %1 個失敗項</translation>
         </message>
     </context>
     <context>
@@ -9640,7 +13396,62 @@
         </message>
     </context>
     <context>
+        <name>RecommendSheet</name>
+        <message>
+            <source>Recommend</source>
+            <translation>推薦</translation>
+        </message>
+        <message>
+            <source>Sent to %1</source>
+            <translation>已傳送到 %1</translation>
+        </message>
+        <message>
+            <source>Sent to %1 friends</source>
+            <translation>已傳送給 %1 位好友</translation>
+        </message>
+        <message>
+            <source>Search friends</source>
+            <translation>搜尋好友</translation>
+        </message>
+        <message>
+            <source>No friends yet</source>
+            <translation>還沒有好友</translation>
+        </message>
+        <message>
+            <source>Add a friend</source>
+            <translation>新增好友</translation>
+        </message>
+        <message>
+            <source>Say something</source>
+            <translation>說點什麼</translation>
+        </message>
+        <message>
+            <source>Send to %1</source>
+            <translation>傳送給 %1</translation>
+        </message>
+        <message>
+            <source>Send</source>
+            <translation>傳送</translation>
+        </message>
+    </context>
+    <context>
         <name>RemoveDownloadsDialog</name>
+        <message>
+            <source>Remove %1 downloads?</source>
+            <translation>要移除 %1 個下載嗎？</translation>
+        </message>
+        <message>
+            <source>Remove download?</source>
+            <translation>要移除下載嗎？</translation>
+        </message>
+        <message>
+            <source>This removes the offline copies from this device. Your progress stays saved.</source>
+            <translation>這會從此裝置移除離線副本。你的進度仍會保留。</translation>
+        </message>
+        <message>
+            <source>This removes the offline copy from this device. Your progress stays saved.</source>
+            <translation>這會從此裝置移除離線副本。你的進度仍會保留。</translation>
+        </message>
         <message>
             <source>Remove downloads</source>
             <translation>刪除下載</translation>
@@ -9648,6 +13459,49 @@
         <message>
             <source>Remove download</source>
             <translation>刪除下載</translation>
+        </message>
+    </context>
+    <context>
+        <name>RepositoriesSheet</name>
+        <message>
+            <source>Repositories</source>
+            <translation>儲存庫</translation>
+        </message>
+        <message>
+            <source>No repositories yet</source>
+            <translation>還沒有儲存庫</translation>
+        </message>
+        <message>
+            <source>1 extension</source>
+            <translation>1 個擴充功能</translation>
+        </message>
+        <message>
+            <source>%1 extensions</source>
+            <translation>%1 個擴充功能</translation>
+        </message>
+        <message>
+            <source>Copy link</source>
+            <translation>複製連結</translation>
+        </message>
+        <message>
+            <source>Link copied</source>
+            <translation>已複製連結</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>移除</translation>
+        </message>
+        <message>
+            <source>Remove “%1”?</source>
+            <translation>要移除“%1”嗎？</translation>
+        </message>
+        <message>
+            <source>Its extensions stay but stop updating.</source>
+            <translation>它的擴充功能會保留，但不再更新。</translation>
+        </message>
+        <message>
+            <source>Add repository</source>
+            <translation>新增儲存庫</translation>
         </message>
     </context>
     <context>
@@ -9661,20 +13515,8 @@
             <translation>繼續閱讀</translation>
         </message>
         <message>
-            <source>Finished</source>
-            <translation>已完結</translation>
-        </message>
-        <message>
-            <source>Details</source>
-            <translation>詳情</translation>
-        </message>
-        <message>
             <source>Continue</source>
             <translation>繼續</translation>
-        </message>
-        <message>
-            <source>Up next: episode %1</source>
-            <translation>接下來：第 %1 集</translation>
         </message>
     </context>
     <context>
@@ -9942,6 +13784,10 @@
             <translation>小說</translation>
         </message>
         <message>
+            <source>all shows</source>
+            <translation>全部影視</translation>
+        </message>
+        <message>
             <source>schedule</source>
             <translation>時間表</translation>
         </message>
@@ -9960,6 +13806,10 @@
         <message>
             <source>now playing</source>
             <translation>正在播放</translation>
+        </message>
+        <message>
+            <source>Saved songs</source>
+            <translation>已儲存的歌曲</translation>
         </message>
     </context>
     <context>
@@ -10001,8 +13851,16 @@
             <translation>電台</translation>
         </message>
         <message>
+            <source>playlists</source>
+            <translation>播放清單</translation>
+        </message>
+        <message>
             <source>saved</source>
             <translation>已儲存</translation>
+        </message>
+        <message>
+            <source>Add music folders on the music page.</source>
+            <translation>請在音樂頁面新增音樂資料夾。</translation>
         </message>
         <message>
             <source>shuffle my music</source>
@@ -10028,6 +13886,10 @@
             <translation>在完整的音樂頁面加入你的音樂資料夾，即可在這裡看到你的音樂。</translation>
         </message>
         <message>
+            <source>New</source>
+            <translation>最新</translation>
+        </message>
+        <message>
             <source>Shuffle</source>
             <translation>隨機播放</translation>
         </message>
@@ -10042,6 +13904,10 @@
         <message>
             <source>artists</source>
             <translation>演出者</translation>
+        </message>
+        <message>
+            <source>playlists</source>
+            <translation>播放清單</translation>
         </message>
         <message>
             <source>saved</source>
@@ -10119,6 +13985,10 @@
             <translation>影片</translation>
         </message>
         <message>
+            <source>play on</source>
+            <translation>播放到</translation>
+        </message>
+        <message>
             <source>up next: %1</source>
             <translation>下一首：%1</translation>
         </message>
@@ -10130,40 +14000,44 @@
             <translation>評價已儲存</translation>
         </message>
         <message>
-            <source> rating</source>
-            <translation> 個評分</translation>
+            <source>Reviews</source>
+            <translation>評價</translation>
         </message>
         <message>
-            <source> ratings</source>
-            <translation> 個評分</translation>
+            <source>Sign in to write one</source>
+            <translation>登入後撰寫</translation>
         </message>
         <message>
-            <source>Your rating</source>
-            <translation>你的評分</translation>
+            <source>Close</source>
+            <translation>關閉</translation>
         </message>
         <message>
-            <source> star</source>
-            <translation> 星</translation>
+            <source>Edit yours</source>
+            <translation>編輯你的評價</translation>
         </message>
         <message>
-            <source> stars</source>
-            <translation> 星</translation>
+            <source>Write one</source>
+            <translation>寫評價</translation>
         </message>
         <message>
-            <source>What did you think? At least 10 characters.</source>
-            <translation>你覺得怎麼樣？至少 10 個字。</translation>
+            <source>1 star</source>
+            <translation>1 星</translation>
         </message>
         <message>
-            <source>Save review</source>
-            <translation>儲存評價</translation>
+            <source>%1 stars</source>
+            <translation>%1 星</translation>
         </message>
         <message>
-            <source>Sign in to your account in Settings → Sync to write a review.</source>
-            <translation>在“設定 → 同步”中登入賬號即可寫評價。</translation>
+            <source>What did you think?</source>
+            <translation>你覺得怎麼樣？</translation>
         </message>
         <message>
-            <source>Loading reviews…</source>
-            <translation>正在載入評價…</translation>
+            <source>Save</source>
+            <translation>儲存</translation>
+        </message>
+        <message>
+            <source>Post</source>
+            <translation>釋出</translation>
         </message>
         <message>
             <source>This server has no reviews. They are on scancore.onl.</source>
@@ -10174,8 +14048,12 @@
             <translation>無法載入評價。 </translation>
         </message>
         <message>
-            <source>No reviews yet.</source>
-            <translation>還沒有評價。</translation>
+            <source>No reviews yet</source>
+            <translation>還沒有評價</translation>
+        </message>
+        <message>
+            <source>All %1 reviews</source>
+            <translation>全部 %1 條評價</translation>
         </message>
         <message>
             <source>Show more reviews (%1)</source>
@@ -10184,14 +14062,6 @@
         <message>
             <source>Review updated</source>
             <translation>評價已更新</translation>
-        </message>
-        <message>
-            <source>Your review</source>
-            <translation>你的評價</translation>
-        </message>
-        <message>
-            <source>Update review</source>
-            <translation>更新評價</translation>
         </message>
     </context>
     <context>
@@ -10261,12 +14131,456 @@
             <translation>熱門韓漫</translation>
         </message>
         <message>
+            <source>Episode %1</source>
+            <translation>第%1集</translation>
+        </message>
+        <message>
+            <source>Issue %1</source>
+            <translation>第 %1 期</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>第%1章</translation>
+        </message>
+        <message>
+            <source>Airing</source>
+            <translation>連載中</translation>
+        </message>
+        <message>
+            <source>Upcoming</source>
+            <translation>即將播出</translation>
+        </message>
+        <message>
+            <source>Cancelled</source>
+            <translation>已腰斬</translation>
+        </message>
+        <message>
+            <source>On hiatus</source>
+            <translation>休刊中</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>電影</translation>
+        </message>
+        <message>
+            <source>Special</source>
+            <translation>特別篇</translation>
+        </message>
+        <message>
+            <source>TV Short</source>
+            <translation>TV 短篇</translation>
+        </message>
+        <message>
+            <source>TV special</source>
+            <translation>電視特別篇</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>音樂</translation>
+        </message>
+        <message>
+            <source>Novel</source>
+            <translation>小說</translation>
+        </message>
+        <message>
+            <source>Comic</source>
+            <translation>漫畫</translation>
+        </message>
+        <message>
+            <source>One shot</source>
+            <translation>短篇</translation>
+        </message>
+        <message>
+            <source>Sequel</source>
+            <translation>續作</translation>
+        </message>
+        <message>
+            <source>Prequel</source>
+            <translation>前傳</translation>
+        </message>
+        <message>
+            <source>Side story</source>
+            <translation>外傳</translation>
+        </message>
+        <message>
+            <source>Alternative version</source>
+            <translation>其他版本</translation>
+        </message>
+        <message>
+            <source>Spin-off</source>
+            <translation>衍生作品</translation>
+        </message>
+        <message>
+            <source>Summary</source>
+            <translation>總集篇</translation>
+        </message>
+        <message>
+            <source>Main story</source>
+            <translation>主線故事</translation>
+        </message>
+        <message>
+            <source>Action</source>
+            <translation>動作</translation>
+        </message>
+        <message>
+            <source>Adventure</source>
+            <translation>冒險</translation>
+        </message>
+        <message>
+            <source>Comedy</source>
+            <translation>喜劇</translation>
+        </message>
+        <message>
+            <source>Drama</source>
+            <translation>劇情</translation>
+        </message>
+        <message>
+            <source>Fantasy</source>
+            <translation>奇幻</translation>
+        </message>
+        <message>
+            <source>Horror</source>
+            <translation>恐怖</translation>
+        </message>
+        <message>
+            <source>Isekai</source>
+            <translation>異世界</translation>
+        </message>
+        <message>
+            <source>Martial arts</source>
+            <translation>武術</translation>
+        </message>
+        <message>
+            <source>Mystery</source>
+            <translation>懸疑</translation>
+        </message>
+        <message>
+            <source>Psychological</source>
+            <translation>心理</translation>
+        </message>
+        <message>
+            <source>Romance</source>
+            <translation>愛情</translation>
+        </message>
+        <message>
+            <source>Sci-Fi</source>
+            <translation>科幻</translation>
+        </message>
+        <message>
+            <source>Slice of life</source>
+            <translation>日常</translation>
+        </message>
+        <message>
+            <source>Sports</source>
+            <translation>體育</translation>
+        </message>
+        <message>
+            <source>Supernatural</source>
+            <translation>超自然</translation>
+        </message>
+        <message>
+            <source>Thriller</source>
+            <translation>驚悚</translation>
+        </message>
+        <message>
+            <source>School life</source>
+            <translation>校園</translation>
+        </message>
+        <message>
+            <source>Historical</source>
+            <translation>歷史</translation>
+        </message>
+        <message>
+            <source>Tragedy</source>
+            <translation>悲劇</translation>
+        </message>
+        <message>
+            <source>Magic</source>
+            <translation>魔法</translation>
+        </message>
+        <message>
+            <source>Family</source>
+            <translation>家庭</translation>
+        </message>
+        <message>
+            <source>War</source>
+            <translation>戰爭</translation>
+        </message>
+        <message>
+            <source>Crime</source>
+            <translation>犯罪</translation>
+        </message>
+        <message>
+            <source>Documentary</source>
+            <translation>紀錄片</translation>
+        </message>
+        <message>
+            <source>Animation</source>
+            <translation>動畫</translation>
+        </message>
+        <message>
+            <source>Mono</source>
+            <translation>單色</translation>
+        </message>
+        <message>
+            <source>Violet</source>
+            <translation>紫羅蘭</translation>
+        </message>
+        <message>
+            <source>Indigo</source>
+            <translation>靛藍</translation>
+        </message>
+        <message>
+            <source>Sky</source>
+            <translation>天藍</translation>
+        </message>
+        <message>
+            <source>Emerald</source>
+            <translation>翠綠</translation>
+        </message>
+        <message>
+            <source>Amber</source>
+            <translation>琥珀</translation>
+        </message>
+        <message>
+            <source>Ember</source>
+            <translation>餘燼</translation>
+        </message>
+        <message>
+            <source>Rose</source>
+            <translation>玫瑰</translation>
+        </message>
+        <message>
+            <source>Lime</source>
+            <translation>萊姆</translation>
+        </message>
+        <message>
+            <source>Green</source>
+            <translation>綠色</translation>
+        </message>
+        <message>
+            <source>Teal</source>
+            <translation>藍綠</translation>
+        </message>
+        <message>
+            <source>Cyan</source>
+            <translation>青色</translation>
+        </message>
+        <message>
+            <source>Cobalt</source>
+            <translation>鈷藍</translation>
+        </message>
+        <message>
+            <source>Pink</source>
+            <translation>粉紅</translation>
+        </message>
+        <message>
+            <source>Magenta</source>
+            <translation>洋紅</translation>
+        </message>
+        <message>
+            <source>Crimson</source>
+            <translation>緋紅</translation>
+        </message>
+        <message>
+            <source>Red</source>
+            <translation>紅色</translation>
+        </message>
+        <message>
+            <source>Orange</source>
+            <translation>橙色</translation>
+        </message>
+        <message>
+            <source>Yellow</source>
+            <translation>黃色</translation>
+        </message>
+        <message>
+            <source>Brown</source>
+            <translation>棕色</translation>
+        </message>
+        <message>
+            <source>Olive</source>
+            <translation>橄欖</translation>
+        </message>
+        <message>
+            <source>Steel</source>
+            <translation>鋼灰</translation>
+        </message>
+        <message>
+            <source>Mauve</source>
+            <translation>淡紫</translation>
+        </message>
+        <message>
+            <source>Taupe</source>
+            <translation>灰褐</translation>
+        </message>
+        <message>
+            <source>Custom</source>
+            <translation>自定義</translation>
+        </message>
+        <message>
+            <source>Ch. %1</source>
+            <translation>第 %1 章</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min left</source>
+            <translation>剩餘 %1 小時 %2 分</translation>
+        </message>
+        <message>
+            <source>%1 min left</source>
+            <translation>剩餘 %1 分鐘</translation>
+        </message>
+        <message>
+            <source>1 page left</source>
+            <translation>剩餘 1 頁</translation>
+        </message>
+        <message>
+            <source>%1 pages left</source>
+            <translation>剩餘 %1 頁</translation>
+        </message>
+        <message>
+            <source>1 new episode</source>
+            <translation>1 集新集數</translation>
+        </message>
+        <message>
+            <source>1 new chapter</source>
+            <translation>1 個新章節</translation>
+        </message>
+        <message>
+            <source>Episodes %1 and %2</source>
+            <translation>第 %1 和 %2 集</translation>
+        </message>
+        <message>
+            <source>Chapters %1 and %2</source>
+            <translation>第 %1 和 %2 章</translation>
+        </message>
+        <message>
+            <source>Episodes %1 to %2</source>
+            <translation>第 %1 至 %2 集</translation>
+        </message>
+        <message>
+            <source>Chapters %1 to %2</source>
+            <translation>第 %1 至 %2 章</translation>
+        </message>
+        <message>
+            <source>%1 new episodes</source>
+            <translation>%1 集新集數</translation>
+        </message>
+        <message>
+            <source>%1 new chapters</source>
+            <translation>%1 個新章節</translation>
+        </message>
+        <message>
+            <source>in %1 min</source>
+            <translation>%1 分鐘後</translation>
+        </message>
+        <message>
+            <source>in %1 h</source>
+            <translation>%1 小時後</translation>
+        </message>
+        <message>
+            <source>now</source>
+            <translation>現在</translation>
+        </message>
+        <message>
+            <source>Recommend</source>
+            <translation>推薦</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>好友</translation>
+        </message>
+        <message>
+            <source>%1 marked watched</source>
+            <translation>已將 %1 標為已看</translation>
+        </message>
+        <message>
+            <source>%1 marked read</source>
+            <translation>已將 %1 標為已讀</translation>
+        </message>
+        <message>
+            <source>%1 marked unwatched</source>
+            <translation>已將 %1 標為未看</translation>
+        </message>
+        <message>
+            <source>%1 marked unread</source>
+            <translation>已將 %1 標為未讀</translation>
+        </message>
+        <message>
+            <source>%1 left your history</source>
+            <translation>已從歷史中移除 %1</translation>
+        </message>
+        <message>
+            <source>Unmute notifications</source>
+            <translation>取消靜音通知</translation>
+        </message>
+        <message>
+            <source>Mute notifications</source>
+            <translation>靜音通知</translation>
+        </message>
+        <message>
+            <source>WebView unavailable.</source>
+            <translation>WebView 不可用。</translation>
+        </message>
+        <message>
+            <source>Recently updated</source>
+            <translation>最近更新</translation>
+        </message>
+        <message>
             <source>Top manhua</source>
             <translation>熱門國漫</translation>
         </message>
         <message>
             <source>Top light novels</source>
             <translation>熱門輕小說</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>熱門</translation>
+        </message>
+        <message>
+            <source>New</source>
+            <translation>最新</translation>
+        </message>
+        <message>
+            <source>Manhwa</source>
+            <translation>韓漫</translation>
+        </message>
+        <message>
+            <source>Manga</source>
+            <translation>日漫</translation>
+        </message>
+        <message>
+            <source>Manhua</source>
+            <translation>中國漫畫</translation>
+        </message>
+        <message>
+            <source>Updated</source>
+            <translation>已更新</translation>
+        </message>
+        <message>
+            <source>Added</source>
+            <translation>已新增</translation>
+        </message>
+        <message>
+            <source>Ongoing</source>
+            <translation>連載中</translation>
+        </message>
+        <message>
+            <source>Just finished</source>
+            <translation>剛剛看完</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>已完結</translation>
+        </message>
+        <message>
+            <source>On screen</source>
+            <translation>螢幕顯示</translation>
+        </message>
+        <message>
+            <source>Light novels</source>
+            <translation>輕小說</translation>
         </message>
         <message>
             <source>Incognito is on: nothing you read or watch is recorded</source>
@@ -10322,10 +14636,37 @@
         </message>
     </context>
     <context>
+        <name>RowsComing</name>
+        <message>
+            <source>Loading</source>
+            <translation>正在載入</translation>
+        </message>
+    </context>
+    <context>
         <name>SavedQueries</name>
+        <message>
+            <source>Save this search</source>
+            <translation>儲存此搜尋</translation>
+        </message>
+        <message>
+            <source>Search saved</source>
+            <translation>搜尋已儲存</translation>
+        </message>
+        <message>
+            <source>Saved searches</source>
+            <translation>已儲存的搜尋</translation>
+        </message>
         <message>
             <source>Filters</source>
             <translation>篩選</translation>
+        </message>
+        <message>
+            <source>Run search</source>
+            <translation>執行搜尋</translation>
+        </message>
+        <message>
+            <source>Select the original source first</source>
+            <translation>請先選擇原來的來源</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -10353,6 +14694,17 @@
         <message>
             <source>Edit</source>
             <translation>編輯</translation>
+        </message>
+    </context>
+    <context>
+        <name>SearchTabs</name>
+        <message>
+            <source>Search results</source>
+            <translation>搜尋結果</translation>
+        </message>
+        <message>
+            <source>Close %1</source>
+            <translation>關閉 %1</translation>
         </message>
     </context>
     <context>
@@ -10405,6 +14757,10 @@
             <translation>詳細資料</translation>
         </message>
         <message>
+            <source>Open in new tab</source>
+            <translation>在新分頁中開啟</translation>
+        </message>
+        <message>
             <source>Continue watching</source>
             <translation>繼續觀看</translation>
         </message>
@@ -10415,6 +14771,10 @@
         <message>
             <source>Add to library</source>
             <translation>加入書庫</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>清單</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -10436,6 +14796,18 @@
     <context>
         <name>SeriesNotes</name>
         <message>
+            <source>That chapter is not on this source any more</source>
+            <translation>該章節已不在此來源中</translation>
+        </message>
+        <message>
+            <source>Paragraph %1</source>
+            <translation>第 %1 段</translation>
+        </message>
+        <message>
+            <source>Page %1</source>
+            <translation>第 %1 頁</translation>
+        </message>
+        <message>
             <source>Chapter %1</source>
             <translation>第%1章</translation>
         </message>
@@ -10450,6 +14822,42 @@
         <message>
             <source> days ago</source>
             <translation> 天前</translation>
+        </message>
+        <message>
+            <source>Your notes</source>
+            <translation>你的筆記</translation>
+        </message>
+        <message>
+            <source>Anything to remember about this series</source>
+            <translation>關於這部作品要記住的事</translation>
+        </message>
+        <message>
+            <source>Bookmarks (%1)</source>
+            <translation>書籤（%1）</translation>
+        </message>
+        <message>
+            <source>Bookmarks</source>
+            <translation>書籤</translation>
+        </message>
+        <message>
+            <source>Bookmarks show up here.</source>
+            <translation>書籤會顯示在這裡。</translation>
+        </message>
+        <message>
+            <source>A note on this place</source>
+            <translation>關於此處的筆記</translation>
+        </message>
+        <message>
+            <source>Save note</source>
+            <translation>儲存筆記</translation>
+        </message>
+        <message>
+            <source>Edit note</source>
+            <translation>編輯筆記</translation>
+        </message>
+        <message>
+            <source>Add a note</source>
+            <translation>新增筆記</translation>
         </message>
         <message>
             <source>Remove bookmark</source>
@@ -10467,20 +14875,16 @@
             <translation>繼續</translation>
         </message>
         <message>
-            <source>Next: </source>
-            <translation>下一個： </translation>
-        </message>
-        <message>
             <source>Read again</source>
             <translation>再讀一遍</translation>
         </message>
         <message>
-            <source>You finished </source>
-            <translation>你讀完了 </translation>
-        </message>
-        <message>
             <source>Added to your library</source>
             <translation>已加入書庫</translation>
+        </message>
+        <message>
+            <source>Your filters hide every chapter.</source>
+            <translation>你的篩選條件隱藏了所有章節。</translation>
         </message>
         <message>
             <source>Off</source>
@@ -10489,6 +14893,74 @@
         <message>
             <source>Remove bookmark</source>
             <translation>移除書籤</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>關於</translation>
+        </message>
+        <message>
+            <source>Author</source>
+            <translation>作者</translation>
+        </message>
+        <message>
+            <source>Year</source>
+            <translation>年</translation>
+        </message>
+        <message>
+            <source>Status</source>
+            <translation>狀態</translation>
+        </message>
+        <message>
+            <source>Rating</source>
+            <translation>評分</translation>
+        </message>
+        <message>
+            <source>Type</source>
+            <translation>種類</translation>
+        </message>
+        <message>
+            <source>Left to read</source>
+            <translation>待讀</translation>
+        </message>
+        <message>
+            <source>Time read</source>
+            <translation>閱讀時長</translation>
+        </message>
+        <message>
+            <source>Source</source>
+            <translation>來源</translation>
+        </message>
+        <message>
+            <source>Edit details</source>
+            <translation>編輯詳情</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>從書庫移除</translation>
+        </message>
+        <message>
+            <source>Page %1 of %2</source>
+            <translation>第 %1 頁，共 %2 頁</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>第%1章</translation>
+        </message>
+        <message>
+            <source>Read chapter %1</source>
+            <translation>閱讀第 %1 章</translation>
+        </message>
+        <message>
+            <source>Continue chapter %1</source>
+            <translation>繼續看第 %1 章</translation>
+        </message>
+        <message>
+            <source>Chapters %1 to %2</source>
+            <translation>第 %1 至 %2 章</translation>
+        </message>
+        <message>
+            <source>%1 chapters read</source>
+            <translation>已讀 %1 章</translation>
         </message>
         <message>
             <source>Bookmark</source>
@@ -10523,48 +14995,12 @@
             <translation>從這裡開始下載</translation>
         </message>
         <message>
-            <source>Downloading </source>
-            <translation>正在下載 </translation>
-        </message>
-        <message>
-            <source> chapter</source>
-            <translation> 章</translation>
-        </message>
-        <message>
-            <source> chapters</source>
-            <translation> 章</translation>
-        </message>
-        <message>
-            <source>Unread only</source>
-            <translation>僅未讀</translation>
-        </message>
-        <message>
-            <source>Downloaded only</source>
-            <translation>僅已下載</translation>
-        </message>
-        <message>
-            <source>Bookmarked only</source>
-            <translation>僅書籤</translation>
-        </message>
-        <message>
-            <source>Translated by</source>
-            <translation>翻譯組</translation>
-        </message>
-        <message>
-            <source>Every group</source>
-            <translation>所有組</translation>
+            <source>Chapter list</source>
+            <translation>章節清單</translation>
         </message>
         <message>
             <source>Clear filters</source>
             <translation>清除篩選</translation>
-        </message>
-        <message>
-            <source> · Novel</source>
-            <translation> · 小說</translation>
-        </message>
-        <message>
-            <source> · Comic</source>
-            <translation> · 漫畫</translation>
         </message>
         <message>
             <source>Offline copy</source>
@@ -10591,24 +15027,24 @@
             <translation>重新整理</translation>
         </message>
         <message>
+            <source>Other editions</source>
+            <translation>其他版本</translation>
+        </message>
+        <message>
+            <source>Downloading 1 chapter</source>
+            <translation>正在下載 1 章</translation>
+        </message>
+        <message>
+            <source>Downloading %1 chapters</source>
+            <translation>正在下載 %1 章</translation>
+        </message>
+        <message>
             <source>Comick</source>
             <translation>Comick</translation>
         </message>
         <message>
-            <source>%1 could not find this by its title, so progress is not sent there.</source>
-            <translation>%1 無法按標題找到它，所以不會把進度傳送到那裡。</translation>
-        </message>
-        <message>
-            <source>Pick the entry</source>
-            <translation>選擇條目</translation>
-        </message>
-        <message>
             <source>Chapters</source>
             <translation>章節</translation>
-        </message>
-        <message>
-            <source>Reviews</source>
-            <translation>評價</translation>
         </message>
         <message>
             <source>Discussion</source>
@@ -10619,10 +15055,6 @@
             <translation>查詢章節</translation>
         </message>
         <message>
-            <source>Select chapters</source>
-            <translation>選取章節</translation>
-        </message>
-        <message>
             <source>Unread</source>
             <translation>未讀</translation>
         </message>
@@ -10631,32 +15063,8 @@
             <translation>全部</translation>
         </message>
         <message>
-            <source>Filters (%1 on)</source>
-            <translation>篩選（已開 %1 個）</translation>
-        </message>
-        <message>
-            <source>Filter chapters</source>
-            <translation>篩選章節</translation>
-        </message>
-        <message>
             <source>Cancel</source>
             <translation>取消</translation>
-        </message>
-        <message>
-            <source>Mark all as read</source>
-            <translation>全部標為已讀</translation>
-        </message>
-        <message>
-            <source>Newest first</source>
-            <translation>最新在前</translation>
-        </message>
-        <message>
-            <source>Oldest first</source>
-            <translation>最早在前</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>已選 %1 個</translation>
         </message>
         <message>
             <source>Remove downloads</source>
@@ -10667,6 +15075,26 @@
             <translation>擴充功能</translation>
         </message>
         <message>
+            <source>Not found on %1</source>
+            <translation>在 %1 上未找到</translation>
+        </message>
+        <message>
+            <source>Pick it</source>
+            <translation>選擇</translation>
+        </message>
+        <message>
+            <source>The chapters saved last time</source>
+            <translation>上次儲存的章節</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>重試</translation>
+        </message>
+        <message>
+            <source>Possible gap between chapters %1 and %2</source>
+            <translation>第 %1 章和第 %2 章之間可能有空缺</translation>
+        </message>
+        <message>
             <source>No chapters available</source>
             <translation>沒有可用章節</translation>
         </message>
@@ -10675,20 +15103,12 @@
             <translation>沒有符合的章節</translation>
         </message>
         <message>
-            <source>Your filters hide every chapter. Clear them with the funnel above.</source>
-            <translation>你的篩選隱藏了所有章節。用上方的漏斗清除篩選。</translation>
-        </message>
-        <message>
             <source>Nothing matches that search.</source>
             <translation>沒有符合該搜尋的內容。</translation>
         </message>
         <message>
             <source>This source has not published readable chapters for this title.</source>
             <translation>這個來源沒有為這部作品釋出可閱讀的章節。</translation>
-        </message>
-        <message>
-            <source>Showing the saved chapter list. </source>
-            <translation>正在顯示已儲存的章節列表。 </translation>
         </message>
         <message>
             <source>Previous page</source>
@@ -10713,22 +15133,6 @@
         <message>
             <source>Extras</source>
             <translation>番外</translation>
-        </message>
-        <message>
-            <source>Hide groups</source>
-            <translation>隱藏翻譯組</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>更多</translation>
-        </message>
-        <message>
-            <source>Show as rows</source>
-            <translation>以清單顯示</translation>
-        </message>
-        <message>
-            <source>Show as a grid</source>
-            <translation>以格狀顯示</translation>
         </message>
         <message>
             <source>Saved %1 chapters as %2</source>
@@ -10779,28 +15183,8 @@
             <translation>固定到中心頁</translation>
         </message>
         <message>
-            <source>1 chapter</source>
-            <translation>1 章</translation>
-        </message>
-        <message>
-            <source>%1 chapters</source>
-            <translation>%1 章</translation>
-        </message>
-        <message>
             <source>View</source>
             <translation>查看</translation>
-        </message>
-        <message>
-            <source>You might also like</source>
-            <translation>你可能也喜歡</translation>
-        </message>
-        <message>
-            <source>Download chapters</source>
-            <translation>下載章節</translation>
-        </message>
-        <message>
-            <source>Tap to pick · hold for a range</source>
-            <translation>點按選取 · 長按選取範圍</translation>
         </message>
         <message>
             <source>Not downloaded</source>
@@ -10823,34 +15207,6 @@
             <translation>%1 分鐘</translation>
         </message>
         <message>
-            <source>Read for %1</source>
-            <translation>已閱讀 %1</translation>
-        </message>
-        <message>
-            <source>about %1 a chapter</source>
-            <translation>每章約 %1</translation>
-        </message>
-        <message>
-            <source>%1 to catch up</source>
-            <translation>還要 %1 才能追上</translation>
-        </message>
-        <message>
-            <source>Next %1 unread</source>
-            <translation>接下來 %1 章未讀</translation>
-        </message>
-        <message>
-            <source>All %1 unread</source>
-            <translation>全部 %1 章未讀</translation>
-        </message>
-        <message>
-            <source>Everything not downloaded (%1)</source>
-            <translation>所有未下載的 (%1)</translation>
-        </message>
-        <message>
-            <source>Choose chapters…</source>
-            <translation>選擇章節…</translation>
-        </message>
-        <message>
             <source>Pick from here</source>
             <translation>從這裡開始選</translation>
         </message>
@@ -10860,6 +15216,10 @@
         <message>
             <source>Trying it…</source>
             <translation>正在嘗試…</translation>
+        </message>
+        <message>
+            <source>Connected: %1.</source>
+            <translation>已連線：%1。</translation>
         </message>
         <message>
             <source>Connected: 1 series found.</source>
@@ -10876,6 +15236,26 @@
         <message>
             <source>Add your server</source>
             <translation>新增你的伺服器</translation>
+        </message>
+        <message>
+            <source>Paste an OPDS address.</source>
+            <translation>貼上 OPDS 位址。</translation>
+        </message>
+        <message>
+            <source>Paste an add-on address (manifest.json).</source>
+            <translation>貼上附加元件位址（manifest.json）。</translation>
+        </message>
+        <message>
+            <source>Your Jellyfin shows and films.</source>
+            <translation>你的 Jellyfin 劇集和電影。</translation>
+        </message>
+        <message>
+            <source>Your Komga, Kavita or Suwayomi comics.</source>
+            <translation>你的 Komga、Kavita 或 Suwayomi 漫畫。</translation>
+        </message>
+        <message>
+            <source>Add-on</source>
+            <translation>附加元件</translation>
         </message>
         <message>
             <source>Name (optional)</source>
@@ -10910,6 +15290,14 @@
             <translation>或者用 API 金鑰代替登入</translation>
         </message>
         <message>
+            <source>Set it up</source>
+            <translation>進行設定</translation>
+        </message>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>告訴此附加元件你觀看和儲存的內容</translation>
+        </message>
+        <message>
             <source>Close</source>
             <translation>關閉</translation>
         </message>
@@ -10938,13 +15326,6 @@
         </message>
     </context>
     <context>
-        <name>SettingsDetail</name>
-        <message>
-            <source>Back</source>
-            <translation>返回</translation>
-        </message>
-    </context>
-    <context>
         <name>SettingsJournal</name>
         <message>
             <source>Off</source>
@@ -10970,12 +15351,48 @@
             <source>Custom</source>
             <translation>自定義</translation>
         </message>
+        <message>
+            <source>On</source>
+            <translation>開</translation>
+        </message>
+        <message>
+            <source>Changed</source>
+            <translation>已更改</translation>
+        </message>
     </context>
     <context>
         <name>SettingsPage</name>
         <message>
             <source>Sync</source>
             <translation>同步</translation>
+        </message>
+        <message>
+            <source>Cache</source>
+            <translation>快取</translation>
+        </message>
+        <message>
+            <source>Downloads </source>
+            <translation>下載 </translation>
+        </message>
+        <message>
+            <source>Clear cache</source>
+            <translation>清除快取</translation>
+        </message>
+        <message>
+            <source>%1 profiles</source>
+            <translation>%1 個個人檔案</translation>
+        </message>
+        <message>
+            <source>Just you</source>
+            <translation>僅你自己</translation>
+        </message>
+        <message>
+            <source>Locked with a PIN</source>
+            <translation>已用 PIN 鎖定</translation>
+        </message>
+        <message>
+            <source>No app lock</source>
+            <translation>無應用程式鎖</translation>
         </message>
         <message>
             <source>scancore.onl, your server, WebDAV or a folder</source>
@@ -10986,52 +15403,24 @@
             <translation>連線</translation>
         </message>
         <message>
-            <source>AniList, MyAnimeList, Comick and imports</source>
-            <translation>AniList、MyAnimeList、Comick 和匯入</translation>
-        </message>
-        <message>
             <source>Theme</source>
             <translation>主題</translation>
-        </message>
-        <message>
-            <source>Colours, background and transparency</source>
-            <translation>顏色、背景和透明度</translation>
         </message>
         <message>
             <source>Interface</source>
             <translation>介面</translation>
         </message>
         <message>
-            <source>Navigation, size and motion</source>
-            <translation>導航、大小和動態效果</translation>
-        </message>
-        <message>
             <source>Keyboard</source>
             <translation>鍵盤</translation>
-        </message>
-        <message>
-            <source>Shortcuts</source>
-            <translation>快捷鍵</translation>
         </message>
         <message>
             <source>Reading</source>
             <translation>閱讀</translation>
         </message>
         <message>
-            <source>Comic and novel readers</source>
-            <translation>漫畫和小說閱讀器</translation>
-        </message>
-        <message>
-            <source>Playback and skipping</source>
-            <translation>播放與跳過</translation>
-        </message>
-        <message>
             <source>Library</source>
             <translation>書庫</translation>
-        </message>
-        <message>
-            <source>New chapters and notifications</source>
-            <translation>新章節和通知</translation>
         </message>
         <message>
             <source>Privacy</source>
@@ -11042,24 +15431,12 @@
             <translation>來源</translation>
         </message>
         <message>
-            <source>The sites SCANCORE reads from</source>
-            <translation>SCANCORE 讀取內容的網站</translation>
-        </message>
-        <message>
             <source>Storage</source>
             <translation>儲存</translation>
         </message>
         <message>
-            <source>Cache, downloads and backups</source>
-            <translation>快取、下載和備份</translation>
-        </message>
-        <message>
             <source>About</source>
             <translation>關於</translation>
-        </message>
-        <message>
-            <source>Version, updates and help</source>
-            <translation>版本、更新和幫助</translation>
         </message>
         <message>
             <source>System</source>
@@ -11082,14 +15459,6 @@
             <translation>自定義</translation>
         </message>
         <message>
-            <source> theme · </source>
-            <translation> 主題 · </translation>
-        </message>
-        <message>
-            <source> accent</source>
-            <translation> 強調色</translation>
-        </message>
-        <message>
             <source>Sidebar</source>
             <translation>側邊欄</translation>
         </message>
@@ -11106,24 +15475,24 @@
             <translation>程式塢</translation>
         </message>
         <message>
-            <source> motion</source>
-            <translation> 動態效果</translation>
+            <source>Profiles</source>
+            <translation>個人檔案</translation>
         </message>
         <message>
             <source>You</source>
             <translation>你</translation>
         </message>
         <message>
+            <source>Look and feel</source>
+            <translation>外觀</translation>
+        </message>
+        <message>
             <source>Reading and watching</source>
             <translation>閱讀與觀看</translation>
         </message>
         <message>
-            <source> shortcut changed</source>
-            <translation> 個快捷鍵已更改</translation>
-        </message>
-        <message>
-            <source> shortcuts changed</source>
-            <translation> 個快捷鍵已更改</translation>
+            <source>Sources and data</source>
+            <translation>來源和資料</translation>
         </message>
         <message>
             <source>Default shortcuts</source>
@@ -11150,18 +15519,6 @@
             <translation>怪誕體</translation>
         </message>
         <message>
-            <source> text</source>
-            <translation> 文字</translation>
-        </message>
-        <message>
-            <source>Auto-next </source>
-            <translation>自動下一集 </translation>
-        </message>
-        <message>
-            <source> · Auto-skip </source>
-            <translation> · 自動跳過 </translation>
-        </message>
-        <message>
             <source>Incognito on</source>
             <translation>無痕已開啟</translation>
         </message>
@@ -11178,12 +15535,124 @@
             <translation>無應用程式鎖</translation>
         </message>
         <message>
+            <source>Checks every %1 h</source>
+            <translation>每 %1 小時檢查一次</translation>
+        </message>
+        <message>
+            <source>Dark theme</source>
+            <translation>深色主題</translation>
+        </message>
+        <message>
+            <source>Auto-next</source>
+            <translation>自動下一集</translation>
+        </message>
+        <message>
+            <source>Reduced motion</source>
+            <translation>減少動態</translation>
+        </message>
+        <message>
+            <source>Relaxed motion</source>
+            <translation>舒緩動態</translation>
+        </message>
+        <message>
+            <source>Snappy motion</source>
+            <translation>俐落動態</translation>
+        </message>
+        <message>
+            <source>Default motion</source>
+            <translation>預設動態</translation>
+        </message>
+        <message>
+            <source>1 shortcut changed</source>
+            <translation>已變更 1 個快捷鍵</translation>
+        </message>
+        <message>
+            <source>%1 shortcuts changed</source>
+            <translation>已變更 %1 個快捷鍵</translation>
+        </message>
+        <message>
+            <source>Playback</source>
+            <translation>播放</translation>
+        </message>
+        <message>
+            <source>Find any setting</source>
+            <translation>尋找任何設定</translation>
+        </message>
+        <message>
+            <source>%1 settings match “%2”</source>
+            <translation>%1 項設定符合“%2”</translation>
+        </message>
+        <message>
+            <source>Nothing matches “%1”</source>
+            <translation>沒有符合“%1”的內容</translation>
+        </message>
+        <message>
+            <source>Quick</source>
+            <translation>快捷</translation>
+        </message>
+        <message>
+            <source>Recently changed</source>
+            <translation>最近更改</translation>
+        </message>
+        <message>
+            <source>Skip intros</source>
+            <translation>跳過片頭</translation>
+        </message>
+        <message>
+            <source>Wi-Fi</source>
+            <translation>Wi-Fi</translation>
+        </message>
+        <message>
+            <source>Lock</source>
+            <translation>鎖定</translation>
+        </message>
+        <message>
+            <source>1 setting</source>
+            <translation>1 項設定</translation>
+        </message>
+        <message>
+            <source>%1 settings</source>
+            <translation>%1 項設定</translation>
+        </message>
+        <message>
             <source>Sync now</source>
             <translation>立即同步</translation>
         </message>
         <message>
+            <source>Smaller text</source>
+            <translation>更小的文字</translation>
+        </message>
+        <message>
+            <source>Larger text</source>
+            <translation>更大的文字</translation>
+        </message>
+        <message>
+            <source>Strip</source>
+            <translation>長條</translation>
+        </message>
+        <message>
+            <source>Auto-skip</source>
+            <translation>自動跳過</translation>
+        </message>
+        <message>
+            <source>%1 with new chapters</source>
+            <translation>%1 部有新章節</translation>
+        </message>
+        <message>
+            <source>%1 connected</source>
+            <translation>%1 個已連線</translation>
+        </message>
+        <message>
             <source>extensions</source>
             <translation>擴充套件</translation>
+        </message>
+        <message>
+            <source>1 update</source>
+            <translation>1 個更新</translation>
+        </message>
+        <message>
+            <source>%1 updates</source>
+            <translation>%1 個更新</translation>
         </message>
         <message>
             <source> of </source>
@@ -11194,8 +15663,8 @@
             <translation>正在計算…</translation>
         </message>
         <message>
-            <source> hours</source>
-            <translation> 小時</translation>
+            <source>SCANCORE %1 · About and help</source>
+            <translation>SCANCORE %1 · 關於和幫助</translation>
         </message>
         <message>
             <source>Update checks off</source>
@@ -11208,14 +15677,6 @@
         <message>
             <source>Discord</source>
             <translation>Discord</translation>
-        </message>
-        <message>
-            <source> connected</source>
-            <translation> 個已連線</translation>
-        </message>
-        <message>
-            <source>day</source>
-            <translation>天</translation>
         </message>
         <message>
             <source>Tracking and imports</source>
@@ -11258,10 +15719,6 @@
             <translation>設定</translation>
         </message>
         <message>
-            <source>Stored on this computer</source>
-            <translation>儲存在這台電腦上</translation>
-        </message>
-        <message>
             <source>Syncing with WebDAV</source>
             <translation>正在通過 WebDAV 同步</translation>
         </message>
@@ -11301,16 +15758,20 @@
             <source>Account</source>
             <translation>賬戶</translation>
         </message>
-        <message>
-            <source>Profile, privacy and security</source>
-            <translation>個人檔案、隱私與安全性</translation>
-        </message>
     </context>
     <context>
         <name>SettingsPreview</name>
         <message>
+            <source>Episode 4 · 1:12</source>
+            <translation>第 4 集 · 1:12</translation>
+        </message>
+        <message>
             <source>Skip intro</source>
-            <translation>跳過介紹</translation>
+            <translation>跳過片頭</translation>
+        </message>
+        <message>
+            <source>Skipping intro…</source>
+            <translation>正在跳過片頭…</translation>
         </message>
     </context>
     <context>
@@ -11321,10 +15782,59 @@
         </message>
     </context>
     <context>
+        <name>SharedListPage</name>
+        <message>
+            <source>%1 added to your library; %2 could not be found on your sources.</source>
+            <translation>已將 %1 部加入書庫；%2 部在你的來源中找不到。</translation>
+        </message>
+        <message>
+            <source>All of it is in your library already.</source>
+            <translation>全部已在你的書庫中。</translation>
+        </message>
+        <message>
+            <source>%1 added to your library.</source>
+            <translation>已將 %1 部加入書庫。</translation>
+        </message>
+        <message>
+            <source>Add all to my library</source>
+            <translation>全部加入我的書庫</translation>
+        </message>
+        <message>
+            <source>Copy link</source>
+            <translation>複製連結</translation>
+        </message>
+        <message>
+            <source>Link copied</source>
+            <translation>已複製連結</translation>
+        </message>
+        <message>
+            <source>Stop sharing</source>
+            <translation>停止分享</translation>
+        </message>
+        <message>
+            <source>Not shared any more</source>
+            <translation>不再分享</translation>
+        </message>
+    </context>
+    <context>
         <name>SheetDialog</name>
         <message>
             <source>Close</source>
             <translation>關閉</translation>
+        </message>
+    </context>
+    <context>
+        <name>Shelf</name>
+        <message>
+            <source>Showing saved results</source>
+            <translation>正在顯示已儲存的結果</translation>
+        </message>
+    </context>
+    <context>
+        <name>ShelfHead</name>
+        <message>
+            <source>Refresh</source>
+            <translation>重新整理</translation>
         </message>
     </context>
     <context>
@@ -11357,47 +15867,139 @@
     <context>
         <name>ShowDetails</name>
         <message>
-            <source>Movie</source>
-            <translation>電影</translation>
+            <source>Trailer</source>
+            <translation>預告片</translation>
+        </message>
+        <message>
+            <source>Open on TMDB</source>
+            <translation>在 TMDB 上開啟</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>重新整理</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>查看</translation>
+        </message>
+        <message>
+            <source>Pictures</source>
+            <translation>圖片</translation>
+        </message>
+        <message>
+            <source>Numbers</source>
+            <translation>數字</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>關於</translation>
+        </message>
+        <message>
+            <source>S%1</source>
+            <translation>S%1</translation>
+        </message>
+        <message>
+            <source>Episode list</source>
+            <translation>劇集清單</translation>
         </message>
         <message>
             <source>%1 min</source>
             <translation>%1 分鐘</translation>
         </message>
         <message>
+            <source>1 season</source>
+            <translation>1 季</translation>
+        </message>
+        <message>
+            <source>%1 seasons</source>
+            <translation>%1 季</translation>
+        </message>
+        <message>
+            <source>Ep %1 %2</source>
+            <translation>第 %1 集 %2</translation>
+        </message>
+        <message>
+            <source>Watch</source>
+            <translation>觀看</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>更多</translation>
+        </message>
+        <message>
             <source>Watch from</source>
             <translation>觀看來源</translation>
         </message>
         <message>
-            <source>Seasons</source>
-            <translation>季</translation>
+            <source>No episodes yet</source>
+            <translation>還沒有劇集</translation>
+        </message>
+        <message>
+            <source>Studio</source>
+            <translation>製作公司</translation>
+        </message>
+        <message>
+            <source>Made by</source>
+            <translation>製作</translation>
+        </message>
+        <message>
+            <source>Year</source>
+            <translation>年</translation>
+        </message>
+        <message>
+            <source>Status</source>
+            <translation>狀態</translation>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation>時長</translation>
+        </message>
+        <message>
+            <source>%1 min each</source>
+            <translation>每集 %1 分鐘</translation>
+        </message>
+        <message>
+            <source>Next episode</source>
+            <translation>下一集</translation>
+        </message>
+        <message>
+            <source>Rating</source>
+            <translation>評分</translation>
+        </message>
+        <message>
+            <source>Age rating</source>
+            <translation>年齡分級</translation>
+        </message>
+        <message>
+            <source>Cast</source>
+            <translation>演員</translation>
         </message>
         <message>
             <source>Season %1</source>
             <translation>第 %1 季</translation>
         </message>
         <message>
-            <source>1 episode</source>
-            <translation>1 集</translation>
-        </message>
-        <message>
-            <source>%1 episodes</source>
-            <translation>%1 集</translation>
-        </message>
-        <message>
             <source>Episodes</source>
             <translation>劇集</translation>
         </message>
+        <message>
+            <source>More like this</source>
+            <translation>類似作品</translation>
+        </message>
     </context>
     <context>
-        <name>ShowSpotlight</name>
+        <name>ShowsHead</name>
         <message>
-            <source>Watch</source>
-            <translation>觀看</translation>
+            <source>Everything</source>
+            <translation>全部</translation>
         </message>
         <message>
-            <source>Details</source>
-            <translation>詳情</translation>
+            <source>Watch together</source>
+            <translation>一起看</translation>
+        </message>
+        <message>
+            <source>Calendar</source>
+            <translation>日歷</translation>
         </message>
     </context>
     <context>
@@ -11431,12 +16033,136 @@
             <translation>評分最高</translation>
         </message>
         <message>
+            <source>Trending</source>
+            <translation>熱門</translation>
+        </message>
+        <message>
+            <source>Anime movies</source>
+            <translation>動漫電影</translation>
+        </message>
+        <message>
+            <source>Trending movies</source>
+            <translation>熱門電影</translation>
+        </message>
+        <message>
+            <source>Popular movies</source>
+            <translation>熱門電影</translation>
+        </message>
+        <message>
+            <source>Top rated movies</source>
+            <translation>高分電影</translation>
+        </message>
+        <message>
+            <source>In cinemas</source>
+            <translation>正在上映</translation>
+        </message>
+        <message>
+            <source>Coming soon</source>
+            <translation>即將上映</translation>
+        </message>
+        <message>
+            <source>Action</source>
+            <translation>動作</translation>
+        </message>
+        <message>
+            <source>Comedy</source>
+            <translation>喜劇</translation>
+        </message>
+        <message>
+            <source>Science fiction</source>
+            <translation>科幻</translation>
+        </message>
+        <message>
+            <source>Horror</source>
+            <translation>恐怖</translation>
+        </message>
+        <message>
+            <source>Animation</source>
+            <translation>動畫</translation>
+        </message>
+        <message>
+            <source>Romance</source>
+            <translation>愛情</translation>
+        </message>
+        <message>
+            <source>Documentary</source>
+            <translation>紀錄片</translation>
+        </message>
+        <message>
+            <source>Trending series</source>
+            <translation>趨勢劇集</translation>
+        </message>
+        <message>
+            <source>Popular series</source>
+            <translation>熱門劇集</translation>
+        </message>
+        <message>
+            <source>Top rated series</source>
+            <translation>高分劇集</translation>
+        </message>
+        <message>
+            <source>On the air</source>
+            <translation>正在播出</translation>
+        </message>
+        <message>
+            <source>Drama</source>
+            <translation>劇情</translation>
+        </message>
+        <message>
+            <source>Crime</source>
+            <translation>犯罪</translation>
+        </message>
+        <message>
+            <source>Sci-fi and fantasy</source>
+            <translation>科幻和奇幻</translation>
+        </message>
+        <message>
+            <source>Mystery</source>
+            <translation>懸疑</translation>
+        </message>
+        <message>
             <source>Trending now</source>
             <translation>當前熱門</translation>
         </message>
         <message>
+            <source>%1 episodes</source>
+            <translation>%1 集</translation>
+        </message>
+        <message>
             <source>Movie</source>
             <translation>電影</translation>
+        </message>
+        <message>
+            <source>Next: episode %1</source>
+            <translation>下一集：第 %1 集</translation>
+        </message>
+        <message>
+            <source>Places</source>
+            <translation>排行榜</translation>
+        </message>
+        <message>
+            <source>Ep </source>
+            <translation>EP </translation>
+        </message>
+        <message>
+            <source>History</source>
+            <translation>歷史</translation>
+        </message>
+        <message>
+            <source>Pictures</source>
+            <translation>圖片</translation>
+        </message>
+        <message>
+            <source>Today</source>
+            <translation>今天</translation>
+        </message>
+        <message>
+            <source>Calendar</source>
+            <translation>日歷</translation>
+        </message>
+        <message>
+            <source>By the hour</source>
+            <translation>按小時</translation>
         </message>
         <message>
             <source>Series</source>
@@ -11445,10 +16171,6 @@
         <message>
             <source>More</source>
             <translation>更多</translation>
-        </message>
-        <message>
-            <source>All</source>
-            <translation>全部</translation>
         </message>
         <message>
             <source>Movies</source>
@@ -11553,8 +16275,16 @@
             <translation>瀏覽器驗證： </translation>
         </message>
         <message>
+            <source>Sign in to NovelList</source>
+            <translation>登入 NovelList</translation>
+        </message>
+        <message>
             <source>Complete any check the site shows. When its normal page appears, press Done.</source>
             <translation>完成網站顯示的驗證。正常頁面出現後，按“完成”。</translation>
+        </message>
+        <message>
+            <source>Press Done after signing in.</source>
+            <translation>登入後按“完成”。</translation>
         </message>
         <message>
             <source>Reload</source>
@@ -11574,6 +16304,41 @@
         </message>
     </context>
     <context>
+        <name>Social</name>
+        <message>
+            <source>%1 is at %2</source>
+            <translation>%1 看到了 %2</translation>
+        </message>
+        <message>
+            <source>%1 and %2</source>
+            <translation>%1 和 %2</translation>
+        </message>
+        <message>
+            <source>%1, %2 and %3 more</source>
+            <translation>%1、%2 和另外 %3 人</translation>
+        </message>
+        <message>
+            <source>now</source>
+            <translation>現在</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 分鐘</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 小時</translation>
+        </message>
+        <message>
+            <source>yesterday</source>
+            <translation>昨天</translation>
+        </message>
+        <message>
+            <source>%1 days</source>
+            <translation>%1 天</translation>
+        </message>
+    </context>
+    <context>
         <name>SongRow</name>
         <message>
             <source>Play next</source>
@@ -11584,8 +16349,32 @@
             <translation>加入佇列</translation>
         </message>
         <message>
+            <source>View on SoundCloud</source>
+            <translation>在 SoundCloud 上檢視</translation>
+        </message>
+        <message>
+            <source>Add to playlist</source>
+            <translation>新增到播放清單</translation>
+        </message>
+        <message>
             <source>Watch the video</source>
             <translation>觀看影片</translation>
+        </message>
+        <message>
+            <source>Start radio</source>
+            <translation>開始電台</translation>
+        </message>
+        <message>
+            <source>Play from another source</source>
+            <translation>從其他來源播放</translation>
+        </message>
+        <message>
+            <source>Go to %1</source>
+            <translation>前往 %1</translation>
+        </message>
+        <message>
+            <source>Go to album</source>
+            <translation>前往專輯</translation>
         </message>
         <message>
             <source>Episodes %1</source>
@@ -11611,6 +16400,46 @@
     <context>
         <name>SoundCloudHub</name>
         <message>
+            <source>Liked tracks</source>
+            <translation>喜歡的曲目</translation>
+        </message>
+        <message>
+            <source>Recently played</source>
+            <translation>最近播放</translation>
+        </message>
+        <message>
+            <source>My public playlists</source>
+            <translation>我的公開播放清單</translation>
+        </message>
+        <message>
+            <source>Liked playlists</source>
+            <translation>喜歡的播放清單</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>追蹤中</translation>
+        </message>
+        <message>
+            <source>From artists you follow</source>
+            <translation>來自你追蹤的演出者</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>播放清單</translation>
+        </message>
+        <message>
+            <source>Track details</source>
+            <translation>曲目詳情</translation>
+        </message>
+        <message>
+            <source>Go to artist</source>
+            <translation>前往演出者</translation>
+        </message>
+        <message>
+            <source>Related tracks</source>
+            <translation>相關曲目</translation>
+        </message>
+        <message>
             <source>Copy link</source>
             <translation>複製連結</translation>
         </message>
@@ -11623,6 +16452,18 @@
             <translation>下移</translation>
         </message>
         <message>
+            <source>Remove from queue</source>
+            <translation>從佇列中移除</translation>
+        </message>
+        <message>
+            <source>Unpin search</source>
+            <translation>取消固定搜尋</translation>
+        </message>
+        <message>
+            <source>Search tracks, artists and playlists</source>
+            <translation>搜尋曲目、演出者和播放清單</translation>
+        </message>
+        <message>
             <source>Back</source>
             <translation>返回</translation>
         </message>
@@ -11631,16 +16472,100 @@
             <translation>賬戶</translation>
         </message>
         <message>
+            <source>Your SoundCloud library</source>
+            <translation>你的 SoundCloud 音樂庫</translation>
+        </message>
+        <message>
+            <source>Play queue</source>
+            <translation>播放佇列</translation>
+        </message>
+        <message>
+            <source>Search results</source>
+            <translation>搜尋結果</translation>
+        </message>
+        <message>
+            <source>Session playlists</source>
+            <translation>會話播放清單</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>演出者</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>播放清單</translation>
+        </message>
+        <message>
+            <source>SoundCloud</source>
+            <translation>SoundCloud</translation>
+        </message>
+        <message>
             <source>Library</source>
             <translation>書庫</translation>
+        </message>
+        <message>
+            <source>Tile colors</source>
+            <translation>圖磚顏色</translation>
+        </message>
+        <message>
+            <source>Multicolor</source>
+            <translation>多彩</translation>
+        </message>
+        <message>
+            <source>Cool tones</source>
+            <translation>冷色調</translation>
+        </message>
+        <message>
+            <source>Warm tones</source>
+            <translation>暖色調</translation>
+        </message>
+        <message>
+            <source>Compact tiles</source>
+            <translation>緊湊圖磚</translation>
         </message>
         <message>
             <source>Genres</source>
             <translation>類型</translation>
         </message>
         <message>
+            <source>Moods</source>
+            <translation>心情</translation>
+        </message>
+        <message>
+            <source>Moods first</source>
+            <translation>心情優先</translation>
+        </message>
+        <message>
+            <source>Show artwork</source>
+            <translation>顯示封面</translation>
+        </message>
+        <message>
+            <source>Reset layout</source>
+            <translation>重置布局</translation>
+        </message>
+        <message>
+            <source>Enter the eight digits from your browser. This session ends when you close SCANCORE.</source>
+            <translation>輸入瀏覽器中的八位數字。關閉 SCANCORE 後會話結束。</translation>
+        </message>
+        <message>
+            <source>Sign in to search public tracks and listen to your SoundCloud likes.</source>
+            <translation>登入後可搜尋公開曲目並收聽你在 SoundCloud 上喜歡的內容。</translation>
+        </message>
+        <message>
             <source>Sign out</source>
             <translation>退出登入</translation>
+        </message>
+        <message>
+            <source>Restart sign-in</source>
+            <translation>重新開始登入</translation>
+        </message>
+        <message>
+            <source>Sign in with SoundCloud</source>
+            <translation>使用 SoundCloud 登入</translation>
+        </message>
+        <message>
+            <source>8-digit code</source>
+            <translation>8 位代碼</translation>
         </message>
         <message>
             <source>Connect</source>
@@ -11651,6 +16576,22 @@
             <translation>取消</translation>
         </message>
         <message>
+            <source>Guest session</source>
+            <translation>訪客會話</translation>
+        </message>
+        <message>
+            <source>SoundCloud is connected for this session.</source>
+            <translation>SoundCloud 已在本次會話中連線。</translation>
+        </message>
+        <message>
+            <source>Browsing public tracks</source>
+            <translation>正在瀏覽公開曲目</translation>
+        </message>
+        <message>
+            <source>Appearance and layout</source>
+            <translation>外觀和布局</translation>
+        </message>
+        <message>
             <source>Sleep timer</source>
             <translation>睡眠定時器</translation>
         </message>
@@ -11659,8 +16600,76 @@
             <translation>關閉</translation>
         </message>
         <message>
+            <source>Set for %1 minutes</source>
+            <translation>已設為 %1 分鐘</translation>
+        </message>
+        <message>
+            <source>%1 minutes</source>
+            <translation>%1 分鐘</translation>
+        </message>
+        <message>
+            <source>Clear recent searches</source>
+            <translation>清除最近搜尋</translation>
+        </message>
+        <message>
+            <source>Playlists and recent searches last for this session. Pinned searches stay on this device.</source>
+            <translation>播放清單和最近搜尋僅在本次會話中保留。固定的搜尋儲存在此裝置上。</translation>
+        </message>
+        <message>
+            <source>New playlist name</source>
+            <translation>新播放清單名稱</translation>
+        </message>
+        <message>
+            <source>Create</source>
+            <translation>建立</translation>
+        </message>
+        <message>
+            <source>Choose a unique name.</source>
+            <translation>請選擇一個不重複的名稱。</translation>
+        </message>
+        <message>
+            <source>%1 tracks</source>
+            <translation>%1 首曲目</translation>
+        </message>
+        <message>
+            <source>Use the track menu to move or remove upcoming songs.</source>
+            <translation>用曲目選單移動或移除接下來的歌曲。</translation>
+        </message>
+        <message>
+            <source>Clear queue after current track</source>
+            <translation>播完當前曲目後清空佇列</translation>
+        </message>
+        <message>
+            <source>Tracks</source>
+            <translation>曲目</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>演出者</translation>
+        </message>
+        <message>
+            <source>Playlists &amp; albums</source>
+            <translation>播放清單和專輯</translation>
+        </message>
+        <message>
+            <source>Releases</source>
+            <translation>發行作品</translation>
+        </message>
+        <message>
+            <source>Session playlist</source>
+            <translation>會話播放清單</translation>
+        </message>
+        <message>
+            <source>Album</source>
+            <translation>專輯</translation>
+        </message>
+        <message>
             <source>Loading…</source>
             <translation>正在載入…</translation>
+        </message>
+        <message>
+            <source>%1 results</source>
+            <translation>%1 個結果</translation>
         </message>
         <message>
             <source>Play</source>
@@ -11675,8 +16684,96 @@
             <translation>分享</translation>
         </message>
         <message>
+            <source>Albums only</source>
+            <translation>僅專輯</translation>
+        </message>
+        <message>
+            <source>Filter these results</source>
+            <translation>篩選這些結果</translation>
+        </message>
+        <message>
             <source>Recent searches</source>
             <translation>最近搜尋</translation>
+        </message>
+        <message>
+            <source>Pinned searches</source>
+            <translation>固定的搜尋</translation>
+        </message>
+        <message>
+            <source>Genres and moods</source>
+            <translation>類型和心情</translation>
+        </message>
+        <message>
+            <source>Choose genres and moods in settings</source>
+            <translation>在設定中選擇類型和心情</translation>
+        </message>
+        <message>
+            <source>Session playlists clear on sign-out or exit. Use a track’s menu to add or remove it.</source>
+            <translation>會話播放清單會在登出或關閉時清除。可用曲目選單新增或移除。</translation>
+        </message>
+        <message>
+            <source>Delete playlist</source>
+            <translation>刪除播放清單</translation>
+        </message>
+        <message>
+            <source>Pin search</source>
+            <translation>固定搜尋</translation>
+        </message>
+        <message>
+            <source>Sort and filter</source>
+            <translation>排序和篩選</translation>
+        </message>
+        <message>
+            <source>Shuffle play</source>
+            <translation>隨機播放</translation>
+        </message>
+        <message>
+            <source>Sort tracks</source>
+            <translation>曲目排序</translation>
+        </message>
+        <message>
+            <source>Default order</source>
+            <translation>預設順序</translation>
+        </message>
+        <message>
+            <source>Track name</source>
+            <translation>曲目名稱</translation>
+        </message>
+        <message>
+            <source>Shortest first</source>
+            <translation>最短優先</translation>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation>時長</translation>
+        </message>
+        <message>
+            <source>All lengths</source>
+            <translation>所有時長</translation>
+        </message>
+        <message>
+            <source>Under 4 min</source>
+            <translation>4 分鐘以內</translation>
+        </message>
+        <message>
+            <source>4 min or more</source>
+            <translation>4 分鐘或更長</translation>
+        </message>
+        <message>
+            <source>No matches for these filters</source>
+            <translation>沒有符合這些篩選條件的內容</translation>
+        </message>
+        <message>
+            <source>No results</source>
+            <translation>沒有結果</translation>
+        </message>
+        <message>
+            <source>No playable tracks here</source>
+            <translation>這裡沒有可播放的曲目</translation>
+        </message>
+        <message>
+            <source>%1 followers</source>
+            <translation>%1 位粉絲</translation>
         </message>
     </context>
     <context>
@@ -11684,6 +16781,13 @@
         <message>
             <source>All sources</source>
             <translation>全部來源</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceFeed</name>
+        <message>
+            <source>%1 timed out. Retry or search.</source>
+            <translation>%1 超時。請重試或搜尋。</translation>
         </message>
     </context>
     <context>
@@ -11697,8 +16801,24 @@
             <translation>取消固定</translation>
         </message>
         <message>
+            <source>Pin</source>
+            <translation>固定</translation>
+        </message>
+        <message>
+            <source>Hide source</source>
+            <translation>隱藏來源</translation>
+        </message>
+        <message>
+            <source>Open in WebView</source>
+            <translation>在 WebView 中開啟</translation>
+        </message>
+        <message>
             <source>Open in browser</source>
             <translation>在瀏覽器中開啟</translation>
+        </message>
+        <message>
+            <source>Search WTR-LAB</source>
+            <translation>搜尋 WTR-LAB</translation>
         </message>
         <message>
             <source>Popular</source>
@@ -11719,6 +16839,22 @@
         <message>
             <source>Filters</source>
             <translation>篩選</translation>
+        </message>
+        <message>
+            <source>Showing saved results while refreshing…</source>
+            <translation>重新整理時顯示已儲存的結果…</translation>
+        </message>
+        <message>
+            <source>Showing saved results. %1</source>
+            <translation>正在顯示已儲存的結果。%1</translation>
+        </message>
+        <message>
+            <source>Choose another section</source>
+            <translation>選擇其他分區</translation>
+        </message>
+        <message>
+            <source>Try another source</source>
+            <translation>嘗試其他來源</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -11815,6 +16951,10 @@
             <translation>更多</translation>
         </message>
         <message>
+            <source>Retry %1</source>
+            <translation>重試 %1</translation>
+        </message>
+        <message>
             <source>unavailable</source>
             <translation>無法使用</translation>
         </message>
@@ -11853,8 +16993,28 @@
             <translation>最新章節</translation>
         </message>
         <message>
+            <source>Recently updated</source>
+            <translation>最近更新</translation>
+        </message>
+        <message>
+            <source>No source listings available</source>
+            <translation>沒有可用的來源排行榜</translation>
+        </message>
+        <message>
+            <source>Try a search or enable more sources.</source>
+            <translation>試試搜尋，或啟用更多來源。</translation>
+        </message>
+        <message>
+            <source>Try a search or select other sources.</source>
+            <translation>試試搜尋，或選擇其他來源。</translation>
+        </message>
+        <message>
             <source>Refresh</source>
             <translation>重新整理</translation>
+        </message>
+        <message>
+            <source>More sources</source>
+            <translation>更多來源</translation>
         </message>
     </context>
     <context>
@@ -11862,10 +17022,6 @@
         <message>
             <source>Sources</source>
             <translation>來源</translation>
-        </message>
-        <message>
-            <source>The sites SCANCORE reads from</source>
-            <translation>SCANCORE 讀取內容的網站</translation>
         </message>
         <message>
             <source>Extensions</source>
@@ -11896,8 +17052,24 @@
             <translation>新增</translation>
         </message>
         <message>
+            <source>English only</source>
+            <translation>僅英文</translation>
+        </message>
+        <message>
+            <source>Add-on</source>
+            <translation>附加元件</translation>
+        </message>
+        <message>
             <source>Update extensions automatically</source>
             <translation>自動更新擴充功能</translation>
+        </message>
+        <message>
+            <source>Hidden sources</source>
+            <translation>已隱藏的來源</translation>
+        </message>
+        <message>
+            <source>Unhide</source>
+            <translation>取消隱藏</translation>
         </message>
         <message>
             <source>On this device</source>
@@ -11924,6 +17096,10 @@
             <translation>開啟檔案</translation>
         </message>
         <message>
+            <source>Your videos</source>
+            <translation>你的影片</translation>
+        </message>
+        <message>
             <source>All files (*)</source>
             <translation>所有檔案 (*)</translation>
         </message>
@@ -11940,8 +17116,16 @@
             <translation>顯示成人來源</translation>
         </message>
         <message>
+            <source>Videos (*.mkv *.mp4 *.m4v *.webm *.avi *.mov *.ts *.m2ts *.mpg *.mpeg *.wmv *.flv *.ogv *.3gp)</source>
+            <translation>影片 (*.mkv *.mp4 *.m4v *.webm *.avi *.mov *.ts *.m2ts *.mpg *.mpeg *.wmv *.flv *.ogv *.3gp)</translation>
+        </message>
+        <message>
             <source>Extensions runtime</source>
             <translation>擴充功能執行環境</translation>
+        </message>
+        <message>
+            <source>About 100 MB</source>
+            <translation>約 100 MB</translation>
         </message>
         <message>
             <source>Install</source>
@@ -11970,6 +17154,10 @@
         <message>
             <source>Installed</source>
             <translation>已安裝</translation>
+        </message>
+        <message>
+            <source>Progress is kept. Move them to keep reading.</source>
+            <translation>進度會保留。移動它們即可繼續閱讀。</translation>
         </message>
         <message>
             <source>1 series</source>
@@ -12076,6 +17264,44 @@
         </message>
     </context>
     <context>
+        <name>Spotlight</name>
+        <message>
+            <source>Number %1</source>
+            <translation>編號 %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>SpotlightFace</name>
+        <message>
+            <source>Continue</source>
+            <translation>繼續</translation>
+        </message>
+        <message>
+            <source>Continue episode %1</source>
+            <translation>繼續看第 %1 集</translation>
+        </message>
+        <message>
+            <source>Start episode %1</source>
+            <translation>從第 %1 集開始</translation>
+        </message>
+        <message>
+            <source>Watch</source>
+            <translation>觀看</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>詳情</translation>
+        </message>
+        <message>
+            <source>In library</source>
+            <translation>已在書庫</translation>
+        </message>
+        <message>
+            <source>Add to library</source>
+            <translation>加入書庫</translation>
+        </message>
+    </context>
+    <context>
         <name>StateView</name>
         <message>
             <source>Nothing here yet</source>
@@ -12095,14 +17321,21 @@
         </message>
     </context>
     <context>
+        <name>StorageMeter</name>
+        <message>
+            <source>Sync storage</source>
+            <translation>同步空間</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 / %2</translation>
+        </message>
+    </context>
+    <context>
         <name>StorageSettings</name>
         <message>
             <source>Storage</source>
             <translation>儲存</translation>
-        </message>
-        <message>
-            <source>Cache, downloads and backups</source>
-            <translation>快取、下載和備份</translation>
         </message>
         <message>
             <source>Reset</source>
@@ -12113,8 +17346,16 @@
             <translation>選擇</translation>
         </message>
         <message>
+            <source>Comic downloads</source>
+            <translation>漫畫下載</translation>
+        </message>
+        <message>
             <source>Format</source>
             <translation>形式</translation>
+        </message>
+        <message>
+            <source>Images</source>
+            <translation>圖片</translation>
         </message>
         <message>
             <source>On this device</source>
@@ -12173,6 +17414,38 @@
             <translation>應用資料</translation>
         </message>
         <message>
+            <source>Backed up %1 titles</source>
+            <translation>已備份 %1 部作品</translation>
+        </message>
+        <message>
+            <source>Choose a local folder</source>
+            <translation>選擇本地資料夾</translation>
+        </message>
+        <message>
+            <source>Library recovery</source>
+            <translation>書庫還原</translation>
+        </message>
+        <message>
+            <source>Three daily copies</source>
+            <translation>每日三份副本</translation>
+        </message>
+        <message>
+            <source>Daily library copies</source>
+            <translation>每日書庫副本</translation>
+        </message>
+        <message>
+            <source>On this device. Uninstalling may erase copies.</source>
+            <translation>儲存在此裝置上。解除安裝可能會清除副本。</translation>
+        </message>
+        <message>
+            <source>Choose a private folder.</source>
+            <translation>請選擇私人資料夾。</translation>
+        </message>
+        <message>
+            <source>Save a copy now</source>
+            <translation>立即儲存副本</translation>
+        </message>
+        <message>
             <source>Save</source>
             <translation>儲存</translation>
         </message>
@@ -12189,8 +17462,56 @@
             <translation>匯出</translation>
         </message>
         <message>
+            <source>SCANCORE backup (*.scancore *.json)</source>
+            <translation>SCANCORE 備份 (*.scancore *.json)</translation>
+        </message>
+        <message>
+            <source>%1 library entries and %2 progress records. Newer changes here stay.</source>
+            <translation>%1 個書庫條目和 %2 條進度記錄。此處較新的更改會保留。</translation>
+        </message>
+        <message>
+            <source>Merge library entries, progress, bookmarks and notes? Newer changes and removals win. Local books and sign-ins stay on this device.</source>
+            <translation>要合併書庫條目、進度、書籤和筆記嗎？以較新的更改和移除為準。本地圖書和登入狀態保留在此裝置上。</translation>
+        </message>
+        <message>
+            <source>This backup contains %1 library entries and %2 progress records. Restoring replaces all data in this profile, including settings and sign-ins, at the next start.</source>
+            <translation>此備份包含 %1 個書庫條目和 %2 條進度記錄。還原後，下次啟動時會替換此個人檔案中的所有資料，包括設定和登入狀態。</translation>
+        </message>
+        <message>
+            <source>Merge reading data?</source>
+            <translation>要合併閱讀資料嗎？</translation>
+        </message>
+        <message>
+            <source>Restore this library?</source>
+            <translation>要還原此書庫嗎？</translation>
+        </message>
+        <message>
             <source>Restore</source>
             <translation>恢復</translation>
+        </message>
+        <message>
+            <source>Anime downloads</source>
+            <translation>動漫下載</translation>
+        </message>
+        <message>
+            <source>Download folder</source>
+            <translation>下載資料夾</translation>
+        </message>
+        <message>
+            <source>Install FFmpeg for MKV files</source>
+            <translation>安裝 FFmpeg 以支援 MKV 檔案</translation>
+        </message>
+        <message>
+            <source>App storage</source>
+            <translation>應用程式儲存</translation>
+        </message>
+        <message>
+            <source>Merge reading data</source>
+            <translation>合併閱讀資料</translation>
+        </message>
+        <message>
+            <source>Keep newer changes and sign-ins</source>
+            <translation>保留較新的更改和登入狀態</translation>
         </message>
         <message>
             <source>Merge</source>
@@ -12258,6 +17579,10 @@
         <message>
             <source>You are at chapter %1</source>
             <translation>你讀到第%1章</translation>
+        </message>
+        <message>
+            <source>Start reading</source>
+            <translation>開始閱讀</translation>
         </message>
         <message>
             <source>Not now</source>
@@ -12367,6 +17692,10 @@
             <translation>登入後可推薦結束位置</translation>
         </message>
         <message>
+            <source>Know where it continues? Suggest it.</source>
+            <translation>知道它在哪裡繼續嗎？推薦一下。</translation>
+        </message>
+        <message>
             <source>%1 continues from %2</source>
             <translation>%1從%2繼續</translation>
         </message>
@@ -12397,6 +17726,17 @@
         <message>
             <source>Add</source>
             <translation>新增</translation>
+        </message>
+    </context>
+    <context>
+        <name>SyncedDownload</name>
+        <message>
+            <source>Synced data (*.json)</source>
+            <translation>已同步的資料 (*.json)</translation>
+        </message>
+        <message>
+            <source>Saved · %1</source>
+            <translation>已儲存 · %1</translation>
         </message>
     </context>
     <context>
@@ -12438,12 +17778,32 @@
             <translation>下載</translation>
         </message>
         <message>
+            <source>Search comics for “%1”</source>
+            <translation>搜尋漫畫：“%1”</translation>
+        </message>
+        <message>
+            <source>Search novels for “%1”</source>
+            <translation>搜尋小說：“%1”</translation>
+        </message>
+        <message>
+            <source>Search shows for “%1”</source>
+            <translation>搜尋影視：“%1”</translation>
+        </message>
+        <message>
             <source>Settings</source>
             <translation>設定</translation>
         </message>
         <message>
             <source>Recent</source>
             <translation>最近</translation>
+        </message>
+        <message>
+            <source>Results</source>
+            <translation>結果</translation>
+        </message>
+        <message>
+            <source>Jump to</source>
+            <translation>跳轉到</translation>
         </message>
         <message>
             <source>Now playing: %1</source>
@@ -12470,12 +17830,24 @@
             <translation>停止</translation>
         </message>
         <message>
+            <source>Open Now Playing</source>
+            <translation>開啟正在播放</translation>
+        </message>
+        <message>
             <source>Previous</source>
             <translation>上一頁</translation>
         </message>
         <message>
+            <source>Show the tabs</source>
+            <translation>顯示分頁</translation>
+        </message>
+        <message>
             <source>Search everything</source>
             <translation>搜尋全部</translation>
+        </message>
+        <message>
+            <source>Close search</source>
+            <translation>關閉搜尋</translation>
         </message>
         <message>
             <source>Music</source>
@@ -12488,6 +17860,21 @@
         <message>
             <source>Feed</source>
             <translation>動態</translation>
+        </message>
+    </context>
+    <context>
+        <name>TabHead</name>
+        <message>
+            <source>Back</source>
+            <translation>返回</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>更多</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>清除</translation>
         </message>
     </context>
     <context>
@@ -12522,10 +17909,6 @@
         <message>
             <source>Theme</source>
             <translation>主題</translation>
-        </message>
-        <message>
-            <source>Colours, background and transparency</source>
-            <translation>顏色、背景和透明度</translation>
         </message>
         <message>
             <source>Midnight</source>
@@ -12650,6 +18033,10 @@
         <message>
             <source>Background</source>
             <translation>後臺</translation>
+        </message>
+        <message>
+            <source>Up to 40 MB</source>
+            <translation>最多 40 MB</translation>
         </message>
         <message>
             <source>Background picture</source>
@@ -12867,6 +18254,14 @@
             <translation>完成</translation>
         </message>
         <message>
+            <source>Sign in to NovelList, then press Done.</source>
+            <translation>登入 NovelList，然後按“完成”。</translation>
+        </message>
+        <message>
+            <source>Browser</source>
+            <translation>瀏覽器</translation>
+        </message>
+        <message>
             <source>Email</source>
             <translation>郵箱</translation>
         </message>
@@ -12913,24 +18308,36 @@
             <translation>關閉</translation>
         </message>
         <message>
+            <source>Connect a tracker in Settings → Connections.</source>
+            <translation>請在“設定 → 連線”中連線追蹤器。</translation>
+        </message>
+        <message>
             <source>Open Connections</source>
             <translation>開啟連線</translation>
+        </message>
+        <message>
+            <source>Not tracked</source>
+            <translation>未追蹤</translation>
         </message>
         <message>
             <source>Entry </source>
             <translation>條目 </translation>
         </message>
         <message>
+            <source> · from this show</source>
+            <translation> · 來自這部影視</translation>
+        </message>
+        <message>
             <source>Not found by its title; pick the entry</source>
             <translation>無法按標題找到；請選擇條目</translation>
         </message>
         <message>
-            <source>Linked when you finish an episode</source>
-            <translation>看完一集後關聯</translation>
+            <source>Links as you watch</source>
+            <translation>觀看時自動關聯</translation>
         </message>
         <message>
-            <source>Found by title when you finish a chapter</source>
-            <translation>讀完一章後按標題查詢</translation>
+            <source>Links as you read</source>
+            <translation>閱讀時自動關聯</translation>
         </message>
         <message>
             <source>Open on </source>
@@ -12947,6 +18354,10 @@
         <message>
             <source>Unlink</source>
             <translation>取消關聯</translation>
+        </message>
+        <message>
+            <source>Don’t track</source>
+            <translation>不追蹤</translation>
         </message>
         <message>
             <source>Title</source>
@@ -13018,12 +18429,20 @@
             <translation>立即檢查</translation>
         </message>
         <message>
+            <source>Install update</source>
+            <translation>安裝更新</translation>
+        </message>
+        <message>
             <source>Check for app updates</source>
             <translation>檢查應用更新</translation>
         </message>
         <message>
             <source>Install updates automatically</source>
             <translation>自動安裝更新</translation>
+        </message>
+        <message>
+            <source>This copy cannot update itself.</source>
+            <translation>此副本無法自行更新。</translation>
         </message>
         <message>
             <source>Help and community</source>
@@ -13050,8 +18469,20 @@
             <translation>授權條款</translation>
         </message>
         <message>
+            <source>Show and film data</source>
+            <translation>影視資料</translation>
+        </message>
+        <message>
+            <source>This product uses the TMDB API but is not endorsed or certified by TMDB.</source>
+            <translation>本產品使用 TMDB API，但未獲得 TMDB 的認可或認證。</translation>
+        </message>
+        <message>
             <source>Diagnostics</source>
             <translation>診斷</translation>
+        </message>
+        <message>
+            <source>Crash reports</source>
+            <translation>當機報告</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -13081,12 +18512,24 @@
             <translation>不允許任何人</translation>
         </message>
         <message>
+            <source>Sign in with your phone</source>
+            <translation>用手機登入</translation>
+        </message>
+        <message>
+            <source>Sign in with email</source>
+            <translation>用電子郵件登入</translation>
+        </message>
+        <message>
             <source>Create account</source>
             <translation>建立賬號</translation>
         </message>
         <message>
             <source>Edit profile</source>
             <translation>編輯個人檔案</translation>
+        </message>
+        <message>
+            <source>Who can see</source>
+            <translation>誰能看到</translation>
         </message>
         <message>
             <source>Profile</source>
@@ -13101,8 +18544,16 @@
             <translation>書庫</translation>
         </message>
         <message>
+            <source>Friend requests</source>
+            <translation>好友請求</translation>
+        </message>
+        <message>
             <source>Blocked people</source>
             <translation>已封鎖的使用者</translation>
+        </message>
+        <message>
+            <source>Sign-in</source>
+            <translation>登入</translation>
         </message>
         <message>
             <source>Email</source>
@@ -13113,8 +18564,20 @@
             <translation>變更密碼</translation>
         </message>
         <message>
+            <source>Set a password</source>
+            <translation>設定密碼</translation>
+        </message>
+        <message>
             <source>Google</source>
             <translation>Google</translation>
+        </message>
+        <message>
+            <source>Linked</source>
+            <translation>已關聯</translation>
+        </message>
+        <message>
+            <source>Not linked</source>
+            <translation>未關聯</translation>
         </message>
         <message>
             <source>Unlink</source>
@@ -13129,6 +18592,10 @@
             <translation>保留</translation>
         </message>
         <message>
+            <source>Unlink Google?</source>
+            <translation>要解除 Google 關聯嗎？</translation>
+        </message>
+        <message>
             <source>Signed-in devices</source>
             <translation>已登入的裝置</translation>
         </message>
@@ -13141,12 +18608,44 @@
             <translation>免費</translation>
         </message>
         <message>
+            <source>Until %1</source>
+            <translation>有效期限至 %1</translation>
+        </message>
+        <message>
+            <source>On</source>
+            <translation>開</translation>
+        </message>
+        <message>
             <source>Sign out</source>
             <translation>退出登入</translation>
         </message>
         <message>
+            <source>Signing out…</source>
+            <translation>正在登出…</translation>
+        </message>
+        <message>
             <source>Delete account</source>
             <translation>刪除帳號</translation>
+        </message>
+        <message>
+            <source>Sign out of %1?</source>
+            <translation>要退出 %1 嗎？</translation>
+        </message>
+        <message>
+            <source>Your local library stays on this device. Nothing will be synced.</source>
+            <translation>你的本地書庫保留在此裝置上。不會同步任何內容。</translation>
+        </message>
+        <message>
+            <source>Your library stays in your account and leaves this TV, unless you keep it here.</source>
+            <translation>書庫會保留在你的帳號中並從這台電視移除，除非你選擇留在這裡。</translation>
+        </message>
+        <message>
+            <source>Sign out, keep the library here</source>
+            <translation>登出，書庫留在這裡</translation>
+        </message>
+        <message>
+            <source>Stay signed in</source>
+            <translation>保持登入</translation>
         </message>
         <message>
             <source>Some changes have not reached your account</source>
@@ -13177,16 +18676,44 @@
             <translation>密碼</translation>
         </message>
         <message>
+            <source>8 or more, with a capital, a number and a symbol</source>
+            <translation>至少 8 位，含大寫字母、數字和符號</translation>
+        </message>
+        <message>
             <source>Access code</source>
             <translation>訪問碼</translation>
+        </message>
+        <message>
+            <source>Forgot password</source>
+            <translation>忘記密碼</translation>
         </message>
         <message>
             <source>Enter a valid email address</source>
             <translation>請輸入有效的郵箱地址</translation>
         </message>
         <message>
+            <source>Enter your password</source>
+            <translation>輸入密碼</translation>
+        </message>
+        <message>
+            <source>At least 3 characters</source>
+            <translation>至少 3 個字符</translation>
+        </message>
+        <message>
+            <source>Enter your access code</source>
+            <translation>輸入存取代碼</translation>
+        </message>
+        <message>
             <source>Check your email</source>
             <translation>查看你的郵箱</translation>
+        </message>
+        <message>
+            <source>Six digits are on their way to %1.</source>
+            <translation>六位數字正在傳送到 %1。</translation>
+        </message>
+        <message>
+            <source>Enter your email first</source>
+            <translation>請先輸入電子郵件</translation>
         </message>
         <message>
             <source>Choose a new password</source>
@@ -13195,6 +18722,10 @@
         <message>
             <source>New password</source>
             <translation>新密碼</translation>
+        </message>
+        <message>
+            <source>Every device signs out once it is saved</source>
+            <translation>儲存後所有裝置都會登出</translation>
         </message>
         <message>
             <source>Save</source>
@@ -13225,6 +18756,10 @@
             <translation>簡介</translation>
         </message>
         <message>
+            <source>Links</source>
+            <translation>關聯</translation>
+        </message>
+        <message>
             <source>Banner</source>
             <translation>橫幅</translation>
         </message>
@@ -13237,12 +18772,24 @@
             <translation>解除封鎖</translation>
         </message>
         <message>
+            <source>Unblock @%1?</source>
+            <translation>要取消封鎖 @%1 嗎？</translation>
+        </message>
+        <message>
             <source>Website</source>
             <translation>網站</translation>
         </message>
         <message>
             <source>App</source>
             <translation>應用</translation>
+        </message>
+        <message>
+            <source>This TV</source>
+            <translation>這台電視</translation>
+        </message>
+        <message>
+            <source>Sign out this device?</source>
+            <translation>要讓此裝置登出嗎？</translation>
         </message>
         <message>
             <source>Delete your account on %1?</source>
@@ -13253,8 +18800,23 @@
             <translation>此操作會永久刪除你的帳號和書櫃。</translation>
         </message>
         <message>
+            <source>This permanently deletes your account and cloud library. Your local library stays on this device.</source>
+            <translation>這將永久刪除你的帳號和雲端書庫。本地書庫會保留在此裝置上。</translation>
+        </message>
+        <message>
             <source>Your account is deleted.</source>
             <translation>你的帳號已刪除。</translation>
+        </message>
+        <message>
+            <source>Keep it</source>
+            <translation>保留</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvAvatar</name>
+        <message>
+            <source>Main</source>
+            <translation>主要</translation>
         </message>
     </context>
     <context>
@@ -13276,12 +18838,24 @@
             <translation>開始閱讀</translation>
         </message>
         <message>
+            <source>Ch. %1</source>
+            <translation>第 %1 章</translation>
+        </message>
+        <message>
             <source>Continue</source>
             <translation>繼續</translation>
         </message>
         <message>
             <source>Read again</source>
             <translation>再讀一遍</translation>
+        </message>
+        <message>
+            <source>Downloading 1 chapter</source>
+            <translation>正在下載 1 章</translation>
+        </message>
+        <message>
+            <source>Downloading %1 chapters</source>
+            <translation>正在下載 %1 章</translation>
         </message>
         <message>
             <source>Chapter %1</source>
@@ -13324,6 +18898,10 @@
             <translation>最早在前</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>排序</translation>
+        </message>
+        <message>
             <source>Show</source>
             <translation>顯示</translation>
         </message>
@@ -13356,8 +18934,16 @@
             <translation>全部標為已讀</translation>
         </message>
         <message>
+            <source>Mark all as unread</source>
+            <translation>全部標為未讀</translation>
+        </message>
+        <message>
             <source>Open on the website</source>
             <translation>在網站上開啟</translation>
+        </message>
+        <message>
+            <source>Everything else</source>
+            <translation>其他全部</translation>
         </message>
         <message>
             <source>Next %1 unread</source>
@@ -13400,8 +18986,19 @@
             <translation>沒有可用章節</translation>
         </message>
         <message>
+            <source>More like this</source>
+            <translation>類似作品</translation>
+        </message>
+        <message>
             <source>No chapters match</source>
             <translation>沒有符合的章節</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvCard</name>
+        <message>
+            <source>Filler</source>
+            <translation>填充集</translation>
         </message>
     </context>
     <context>
@@ -13434,6 +19031,10 @@
             <translation>完成</translation>
         </message>
         <message>
+            <source>Sign in to NovelList, then press Done.</source>
+            <translation>登入 NovelList，然後按“完成”。</translation>
+        </message>
+        <message>
             <source>Your server</source>
             <translation>你的伺服器</translation>
         </message>
@@ -13444,6 +19045,10 @@
         <message>
             <source>Keep</source>
             <translation>保留</translation>
+        </message>
+        <message>
+            <source>Disconnect %1?</source>
+            <translation>要斷開 %1 嗎？</translation>
         </message>
         <message>
             <source>Connect again</source>
@@ -13458,6 +19063,10 @@
             <translation>在開啟的頁面中輸入%1。</translation>
         </message>
         <message>
+            <source>Waiting for you to sign in…</source>
+            <translation>正在等待你登入…</translation>
+        </message>
+        <message>
             <source>1 series added</source>
             <translation>已新增 1 部作品</translation>
         </message>
@@ -13468,6 +19077,10 @@
         <message>
             <source> waiting to be found</source>
             <translation> 部等待找到</translation>
+        </message>
+        <message>
+            <source>Catalogues</source>
+            <translation>目錄</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -13490,6 +19103,10 @@
             <translation>匯入你的書庫</translation>
         </message>
         <message>
+            <source>Waiting to be found</source>
+            <translation>等待尋找</translation>
+        </message>
+        <message>
             <source>Email</source>
             <translation>郵箱</translation>
         </message>
@@ -13502,8 +19119,20 @@
             <translation>密碼</translation>
         </message>
         <message>
+            <source>Goes only to %1</source>
+            <translation>僅傳送到 %1</translation>
+        </message>
+        <message>
             <source>Sign in</source>
             <translation>登入</translation>
+        </message>
+        <message>
+            <source>Get a token with your phone</source>
+            <translation>用手機獲取令牌</translation>
+        </message>
+        <message>
+            <source>Token</source>
+            <translation>令牌</translation>
         </message>
         <message>
             <source>Use token</source>
@@ -13512,6 +19141,10 @@
         <message>
             <source>Import</source>
             <translation>匯入</translation>
+        </message>
+        <message>
+            <source>Nothing is waiting</source>
+            <translation>沒有等待中的內容</translation>
         </message>
         <message>
             <source>Found </source>
@@ -13542,6 +19175,10 @@
             <translation>忘記</translation>
         </message>
         <message>
+            <source>Forget %1?</source>
+            <translation>要忘記 %1 嗎？</translation>
+        </message>
+        <message>
             <source>Show more</source>
             <translation>顯示更多</translation>
         </message>
@@ -13555,6 +19192,26 @@
         <message>
             <source>Play</source>
             <translation>播放</translation>
+        </message>
+        <message>
+            <source>Resume</source>
+            <translation>繼續</translation>
+        </message>
+        <message>
+            <source>Play E%1</source>
+            <translation>播放 E%1</translation>
+        </message>
+        <message>
+            <source>Play S%1 E%2</source>
+            <translation>播放 S%1 E%2</translation>
+        </message>
+        <message>
+            <source>Resume E%1</source>
+            <translation>繼續 E%1</translation>
+        </message>
+        <message>
+            <source>Resume S%1 E%2</source>
+            <translation>繼續 S%1 E%2</translation>
         </message>
         <message>
             <source>Movie</source>
@@ -13597,6 +19254,10 @@
             <translation>第%1集</translation>
         </message>
         <message>
+            <source>%1 min left</source>
+            <translation>剩餘 %1 分鐘</translation>
+        </message>
+        <message>
             <source>Mark unwatched</source>
             <translation>標為未看</translation>
         </message>
@@ -13617,12 +19278,36 @@
             <translation>加入書庫</translation>
         </message>
         <message>
+            <source>Trailer</source>
+            <translation>預告片</translation>
+        </message>
+        <message>
             <source>Watch from</source>
             <translation>觀看來源</translation>
         </message>
         <message>
+            <source>Mark season %1 watched</source>
+            <translation>將第 %1 季標為已看</translation>
+        </message>
+        <message>
             <source>Mark all as watched</source>
             <translation>全部標為已看</translation>
+        </message>
+        <message>
+            <source>Mark all as unwatched</source>
+            <translation>全部標為未看</translation>
+        </message>
+        <message>
+            <source>Show fillers</source>
+            <translation>顯示填充集</translation>
+        </message>
+        <message>
+            <source>Leave out fillers</source>
+            <translation>排除填充集</translation>
+        </message>
+        <message>
+            <source>Everything else</source>
+            <translation>其他全部</translation>
         </message>
         <message>
             <source>In library</source>
@@ -13631,6 +19316,10 @@
         <message>
             <source>Episodes</source>
             <translation>劇集</translation>
+        </message>
+        <message>
+            <source>More like this</source>
+            <translation>類似作品</translation>
         </message>
     </context>
     <context>
@@ -13656,8 +19345,32 @@
             <translation>已安裝</translation>
         </message>
         <message>
+            <source>Not installed</source>
+            <translation>未安裝</translation>
+        </message>
+        <message>
+            <source>Not for this system</source>
+            <translation>不支援此系統</translation>
+        </message>
+        <message>
             <source>Host %1 answered in %2 ms</source>
             <translation>執行環境 %1 在 %2 毫秒內響應</translation>
+        </message>
+        <message>
+            <source>Database</source>
+            <translation>資料庫</translation>
+        </message>
+        <message>
+            <source>OK</source>
+            <translation>好</translation>
+        </message>
+        <message>
+            <source>Free space</source>
+            <translation>可用空間</translation>
+        </message>
+        <message>
+            <source>%1 MiB</source>
+            <translation>%1 MiB</translation>
         </message>
         <message>
             <source>System</source>
@@ -13675,16 +19388,72 @@
             <source>Test</source>
             <translation>測試</translation>
         </message>
+        <message>
+            <source>Sites contacted</source>
+            <translation>聯系過的網站</translation>
+        </message>
     </context>
     <context>
         <name>TvExtensionSetup</name>
+        <message>
+            <source>Some extensions are no longer available.</source>
+            <translation>部分擴充功能已不再可用。</translation>
+        </message>
+        <message>
+            <source>Installing extensions in the background</source>
+            <translation>正在背景安裝擴充功能</translation>
+        </message>
+        <message>
+            <source>Repositories added</source>
+            <translation>已新增儲存庫</translation>
+        </message>
+        <message>
+            <source>Set up your extensions?</source>
+            <translation>要設定你的擴充功能嗎？</translation>
+        </message>
         <message>
             <source>%1 extensions</source>
             <translation>%1 個擴充功能</translation>
         </message>
         <message>
+            <source>1 extension</source>
+            <translation>1 個擴充功能</translation>
+        </message>
+        <message>
+            <source>1 repository</source>
+            <translation>1 個儲存庫</translation>
+        </message>
+        <message>
+            <source>%1 repositories</source>
+            <translation>%1 個儲存庫</translation>
+        </message>
+        <message>
+            <source> and </source>
+            <translation> 和 </translation>
+        </message>
+        <message>
+            <source>%1 from your other devices</source>
+            <translation>來自你其他裝置的 %1 個</translation>
+        </message>
+        <message>
+            <source>Extensions run other people’s code. Only install ones you trust.</source>
+            <translation>擴充功能會執行他人的程式碼。請只安裝你信任的擴充功能。</translation>
+        </message>
+        <message>
+            <source>Dismiss</source>
+            <translation>忽略</translation>
+        </message>
+        <message>
             <source>Add</source>
             <translation>新增</translation>
+        </message>
+        <message>
+            <source>Installing…</source>
+            <translation>正在安裝…</translation>
+        </message>
+        <message>
+            <source>Install all</source>
+            <translation>全部安裝</translation>
         </message>
     </context>
     <context>
@@ -13718,6 +19487,14 @@
             <translation>錯誤</translation>
         </message>
         <message>
+            <source>Installing…</source>
+            <translation>正在安裝…</translation>
+        </message>
+        <message>
+            <source>%1 installed</source>
+            <translation>已安裝 %1 個</translation>
+        </message>
+        <message>
             <source>1 update ready</source>
             <translation>1 個更新可用</translation>
         </message>
@@ -13730,8 +19507,36 @@
             <translation>一切都是最新的</translation>
         </message>
         <message>
+            <source>1 extension updated</source>
+            <translation>已更新 1 個擴充功能</translation>
+        </message>
+        <message>
+            <source>%1 extensions updated</source>
+            <translation>已更新 %1 個擴充功能</translation>
+        </message>
+        <message>
+            <source>Nothing installed yet.</source>
+            <translation>還沒有安裝任何內容。</translation>
+        </message>
+        <message>
+            <source>1 extension to set up</source>
+            <translation>1 個擴充功能待設定</translation>
+        </message>
+        <message>
+            <source>%1 extensions to set up</source>
+            <translation>%1 個擴充功能待設定</translation>
+        </message>
+        <message>
             <source>From %1</source>
             <translation>來自 %1</translation>
+        </message>
+        <message>
+            <source>Install the Extensions runtime</source>
+            <translation>安裝擴充功能執行環境</translation>
+        </message>
+        <message>
+            <source>About 100 MB</source>
+            <translation>約 100 MB</translation>
         </message>
         <message>
             <source>Installing %1 of %2</source>
@@ -13754,12 +19559,24 @@
             <translation>已檢查 %1</translation>
         </message>
         <message>
+            <source>Add extensions</source>
+            <translation>新增擴充功能</translation>
+        </message>
+        <message>
             <source>Repositories</source>
             <translation>儲存庫</translation>
         </message>
         <message>
+            <source>Set up another device</source>
+            <translation>設定另一台裝置</translation>
+        </message>
+        <message>
             <source>Find</source>
             <translation>尋找</translation>
+        </message>
+        <message>
+            <source>Extension or site</source>
+            <translation>擴充功能或網站</translation>
         </message>
         <message>
             <source>%1 sources</source>
@@ -13774,8 +19591,36 @@
             <translation>移除</translation>
         </message>
         <message>
+            <source>Remove %1?</source>
+            <translation>要移除 %1 嗎？</translation>
+        </message>
+        <message>
+            <source>Its sources go. Your series stay.</source>
+            <translation>它的來源會被移除，你的作品會保留。</translation>
+        </message>
+        <message>
+            <source>Trust %1?</source>
+            <translation>要信任 %1 嗎？</translation>
+        </message>
+        <message>
+            <source>It is not signed by a repository you added (key %1…). Extensions run code from the internet on this device; trust only ones you know.</source>
+            <translation>它沒有你所新增儲存庫的簽名（金鑰 %1…）。擴充功能會在此裝置上執行來自網際網路的程式碼；請只信任你了解的擴充功能。</translation>
+        </message>
+        <message>
             <source>Trust</source>
             <translation>信任</translation>
+        </message>
+        <message>
+            <source>Not signed by a repository you added</source>
+            <translation>沒有你所新增儲存庫的簽名</translation>
+        </message>
+        <message>
+            <source>Pin</source>
+            <translation>固定</translation>
+        </message>
+        <message>
+            <source>Its sources come first</source>
+            <translation>它的來源排在最前</translation>
         </message>
         <message>
             <source>Sources</source>
@@ -13790,20 +19635,48 @@
             <translation>已釘選</translation>
         </message>
         <message>
+            <source>Version</source>
+            <translation>版本</translation>
+        </message>
+        <message>
             <source>Browse</source>
             <translation>瀏覽</translation>
+        </message>
+        <message>
+            <source>Turned on</source>
+            <translation>已開啟</translation>
+        </message>
+        <message>
+            <source>It comes first</source>
+            <translation>排在最前</translation>
         </message>
         <message>
             <source>Source settings</source>
             <translation>來源設定</translation>
         </message>
         <message>
+            <source>Open the site</source>
+            <translation>開啟網站</translation>
+        </message>
+        <message>
+            <source>Browser check, sign in</source>
+            <translation>瀏覽器驗證、登入</translation>
+        </message>
+        <message>
             <source>No extension matches.</source>
             <translation>沒有匹配的擴充功能。</translation>
         </message>
         <message>
+            <source>Everything offered is installed.</source>
+            <translation>提供的擴充功能均已安裝。</translation>
+        </message>
+        <message>
             <source>Install</source>
             <translation>安裝</translation>
+        </message>
+        <message>
+            <source>Kind</source>
+            <translation>種類</translation>
         </message>
         <message>
             <source>All kinds</source>
@@ -13818,8 +19691,20 @@
             <translation>所有語言</translation>
         </message>
         <message>
+            <source>See its extensions</source>
+            <translation>檢視它的擴充功能</translation>
+        </message>
+        <message>
+            <source>Its extensions stay but stop updating.</source>
+            <translation>它的擴充功能會保留，但不再更新。</translation>
+        </message>
+        <message>
             <source>Add a repository</source>
             <translation>新增儲存庫</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>位址</translation>
         </message>
     </context>
     <context>
@@ -13841,6 +19726,10 @@
             <translation>第%1章</translation>
         </message>
         <message>
+            <source>Film</source>
+            <translation>電影</translation>
+        </message>
+        <message>
             <source>Novel</source>
             <translation>小說</translation>
         </message>
@@ -13857,6 +19746,14 @@
             <translation>當前熱門</translation>
         </message>
         <message>
+            <source>Popular movies</source>
+            <translation>熱門電影</translation>
+        </message>
+        <message>
+            <source>Popular series</source>
+            <translation>熱門劇集</translation>
+        </message>
+        <message>
             <source>Trending anime</source>
             <translation>熱門動畫</translation>
         </message>
@@ -13865,12 +19762,44 @@
             <translation>本季</translation>
         </message>
         <message>
+            <source>In cinemas</source>
+            <translation>正在上映</translation>
+        </message>
+        <message>
+            <source>Top rated series</source>
+            <translation>高分劇集</translation>
+        </message>
+        <message>
+            <source>Top rated movies</source>
+            <translation>高分電影</translation>
+        </message>
+        <message>
+            <source>On the air</source>
+            <translation>正在播出</translation>
+        </message>
+        <message>
             <source>All-time popular</source>
             <translation>歷來最受歡迎</translation>
         </message>
         <message>
+            <source>Top rated anime</source>
+            <translation>高分動漫</translation>
+        </message>
+        <message>
             <source>Continue reading</source>
             <translation>繼續閱讀</translation>
+        </message>
+        <message>
+            <source>Novels you’re reading</source>
+            <translation>你正在讀的小說</translation>
+        </message>
+        <message>
+            <source>#%1 this week</source>
+            <translation>本週第 %1 名</translation>
+        </message>
+        <message>
+            <source>#%1 in anime</source>
+            <translation>動漫第 %1 名</translation>
         </message>
         <message>
             <source>Watch</source>
@@ -13887,12 +19816,20 @@
             <source>Done</source>
             <translation>完成</translation>
         </message>
+        <message>
+            <source>Space</source>
+            <translation>空白鍵</translation>
+        </message>
     </context>
     <context>
         <name>TvKeypad</name>
         <message>
             <source>Search</source>
             <translation>搜尋</translation>
+        </message>
+        <message>
+            <source>Space</source>
+            <translation>空白鍵</translation>
         </message>
         <message>
             <source>Recent</source>
@@ -13914,8 +19851,16 @@
             <translation>最近閱讀</translation>
         </message>
         <message>
+            <source>Last watched</source>
+            <translation>最近觀看</translation>
+        </message>
+        <message>
             <source>New chapters first</source>
             <translation>新章節優先</translation>
+        </message>
+        <message>
+            <source>New episodes first</source>
+            <translation>新劇集優先</translation>
         </message>
         <message>
             <source>Recently added</source>
@@ -13946,6 +19891,10 @@
             <translation>已完結</translation>
         </message>
         <message>
+            <source>%1 of %2</source>
+            <translation>%1 / %2</translation>
+        </message>
+        <message>
             <source>Library</source>
             <translation>書庫</translation>
         </message>
@@ -13956,6 +19905,10 @@
         <message>
             <source>Nothing saved here yet</source>
             <translation>這裡還沒有儲存任何內容</translation>
+        </message>
+        <message>
+            <source>Nothing in this list</source>
+            <translation>此清單為空</translation>
         </message>
     </context>
     <context>
@@ -14003,6 +19956,10 @@
         <message>
             <source>None</source>
             <translation>無</translation>
+        </message>
+        <message>
+            <source>Lists checked</source>
+            <translation>檢查的清單</translation>
         </message>
         <message>
             <source>Skip finished series</source>
@@ -14053,12 +20010,8 @@
             <translation>移除清單 %1？</translation>
         </message>
         <message>
-            <source>Its series move to %1; nothing is removed from your library.</source>
-            <translation>其中作品將移到 %1；不會從書庫移除任何內容。</translation>
-        </message>
-        <message>
-            <source>Reading</source>
-            <translation>閱讀</translation>
+            <source>Its series stay in your library.</source>
+            <translation>其中的作品會留在書庫中。</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -14161,7 +20114,38 @@
         </message>
     </context>
     <context>
+        <name>TvLyrics</name>
+        <message>
+            <source>Instrumental</source>
+            <translation>純音樂</translation>
+        </message>
+        <message>
+            <source>No lyrics</source>
+            <translation>沒有歌詞</translation>
+        </message>
+    </context>
+    <context>
         <name>TvMusic</name>
+        <message>
+            <source>Album</source>
+            <translation>專輯</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>演出者</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>播放清單</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>電台</translation>
+        </message>
+        <message>
+            <source>Moods and genres</source>
+            <translation>心情和類型</translation>
+        </message>
         <message>
             <source>More</source>
             <translation>更多</translation>
@@ -14171,24 +20155,108 @@
             <translation>歌曲</translation>
         </message>
         <message>
+            <source>Albums</source>
+            <translation>專輯</translation>
+        </message>
+        <message>
             <source>History</source>
             <translation>歷史</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>演出者</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>播放清單</translation>
+        </message>
+        <message>
+            <source>Quick picks</source>
+            <translation>快速選擇</translation>
+        </message>
+        <message>
+            <source>Popular on %1</source>
+            <translation>%1 熱門</translation>
+        </message>
+        <message>
+            <source>Your albums</source>
+            <translation>你的專輯</translation>
+        </message>
+        <message>
+            <source>Speed dial</source>
+            <translation>快速撥號</translation>
+        </message>
+        <message>
+            <source>Forgotten favourites</source>
+            <translation>被遺忘的收藏</translation>
+        </message>
+        <message>
+            <source>Liked tracks</source>
+            <translation>喜歡的曲目</translation>
+        </message>
+        <message>
+            <source>Recently played</source>
+            <translation>最近播放</translation>
+        </message>
+        <message>
+            <source>From artists you follow</source>
+            <translation>來自你追蹤的演出者</translation>
+        </message>
+        <message>
+            <source>My public playlists</source>
+            <translation>我的公開播放清單</translation>
+        </message>
+        <message>
+            <source>Liked playlists</source>
+            <translation>喜歡的播放清單</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>追蹤中</translation>
         </message>
         <message>
             <source>Genres</source>
             <translation>類型</translation>
         </message>
         <message>
+            <source>Moods</source>
+            <translation>心情</translation>
+        </message>
+        <message>
             <source>Sources</source>
             <translation>來源</translation>
+        </message>
+        <message>
+            <source>Nothing played yet</source>
+            <translation>還沒有播放過</translation>
+        </message>
+        <message>
+            <source>Nothing saved yet</source>
+            <translation>還沒有儲存任何內容</translation>
         </message>
         <message>
             <source>Try again</source>
             <translation>重試</translation>
         </message>
         <message>
+            <source>YouTube Music didn't answer</source>
+            <translation>YouTube Music 沒有響應</translation>
+        </message>
+        <message>
             <source>Sign in</source>
             <translation>登入</translation>
+        </message>
+        <message>
+            <source>Sign in to SoundCloud</source>
+            <translation>登入 SoundCloud</translation>
+        </message>
+        <message>
+            <source>%1 didn't answer</source>
+            <translation>%1 沒有響應</translation>
+        </message>
+        <message>
+            <source>No music yet</source>
+            <translation>還沒有音樂</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -14213,6 +20281,10 @@
         <message>
             <source>Search</source>
             <translation>搜尋</translation>
+        </message>
+        <message>
+            <source>Music sources</source>
+            <translation>音樂來源</translation>
         </message>
         <message>
             <source>Open</source>
@@ -14262,12 +20334,28 @@
             <translation>已儲存到你的書庫</translation>
         </message>
         <message>
+            <source>Following</source>
+            <translation>追蹤中</translation>
+        </message>
+        <message>
+            <source>Unfollowed</source>
+            <translation>已取消追蹤</translation>
+        </message>
+        <message>
+            <source>Removed from library</source>
+            <translation>已移出書庫</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>播放</translation>
         </message>
         <message>
             <source>Shuffle</source>
             <translation>隨機播放</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>電台</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -14282,6 +20370,10 @@
             <translation>這裡什麼也沒有</translation>
         </message>
         <message>
+            <source>That didn't load</source>
+            <translation>未能載入</translation>
+        </message>
+        <message>
             <source>Try again</source>
             <translation>重試</translation>
         </message>
@@ -14293,8 +20385,24 @@
             <translation>關閉</translation>
         </message>
         <message>
+            <source>Turn on</source>
+            <translation>開啟</translation>
+        </message>
+        <message>
             <source>Move</source>
             <translation>遷移</translation>
+        </message>
+        <message>
+            <source>Show its own home</source>
+            <translation>顯示它自己的首頁</translation>
+        </message>
+        <message>
+            <source>Show as a list of songs</source>
+            <translation>以歌曲清單顯示</translation>
+        </message>
+        <message>
+            <source>Extension settings</source>
+            <translation>擴充功能設定</translation>
         </message>
         <message>
             <source>Music</source>
@@ -14305,8 +20413,24 @@
             <translation>來源</translation>
         </message>
         <message>
+            <source>Music from</source>
+            <translation>音樂來自</translation>
+        </message>
+        <message>
+            <source>Go on with similar songs</source>
+            <translation>接著播放相似歌曲</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>關閉</translation>
+        </message>
+        <message>
+            <source>No folders</source>
+            <translation>沒有資料夾</translation>
+        </message>
+        <message>
+            <source>Add a source</source>
+            <translation>新增來源</translation>
         </message>
     </context>
     <context>
@@ -14314,6 +20438,14 @@
         <message>
             <source>All</source>
             <translation>全部</translation>
+        </message>
+        <message>
+            <source>Songs, artists, albums</source>
+            <translation>歌曲、演出者、專輯</translation>
+        </message>
+        <message>
+            <source>No matches</source>
+            <translation>沒有相符項</translation>
         </message>
     </context>
     <context>
@@ -14323,8 +20455,20 @@
             <translation>相關作品</translation>
         </message>
         <message>
+            <source>Up next</source>
+            <translation>接下來</translation>
+        </message>
+        <message>
             <source>Move</source>
             <translation>遷移</translation>
+        </message>
+        <message>
+            <source>Remove from queue</source>
+            <translation>從佇列中移除</translation>
+        </message>
+        <message>
+            <source>Nothing next</source>
+            <translation>沒有下一首</translation>
         </message>
         <message>
             <source>Position</source>
@@ -14333,6 +20477,10 @@
         <message>
             <source>Shuffle</source>
             <translation>隨機播放</translation>
+        </message>
+        <message>
+            <source>Repeat</source>
+            <translation>重複</translation>
         </message>
         <message>
             <source>Previous</source>
@@ -14375,6 +20523,22 @@
             <translation>觀看影片</translation>
         </message>
         <message>
+            <source>Play from another source</source>
+            <translation>從其他來源播放</translation>
+        </message>
+        <message>
+            <source>No other source</source>
+            <translation>沒有其他來源</translation>
+        </message>
+        <message>
+            <source>Looking on your other sources…</source>
+            <translation>正在你的其他來源中尋找…</translation>
+        </message>
+        <message>
+            <source>Not found on another source</source>
+            <translation>在其他來源中未找到</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>播放來源</translation>
         </message>
@@ -14393,6 +20557,22 @@
     <context>
         <name>TvPinPad</name>
         <message>
+            <source>%1’s profile is locked</source>
+            <translation>%1 的個人檔案已鎖定</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>主要</translation>
+        </message>
+        <message>
+            <source>Profile lock</source>
+            <translation>個人檔案鎖</translation>
+        </message>
+        <message>
+            <source>Profiles</source>
+            <translation>個人檔案</translation>
+        </message>
+        <message>
             <source>Enter it again</source>
             <translation>再輸入一次</translation>
         </message>
@@ -14401,8 +20581,24 @@
             <translation>設定一個 PIN</translation>
         </message>
         <message>
+            <source>Enter a parent PIN</source>
+            <translation>輸入家長 PIN</translation>
+        </message>
+        <message>
+            <source>Enter PIN</source>
+            <translation>輸入 PIN</translation>
+        </message>
+        <message>
             <source>Wrong PIN</source>
             <translation>PIN 錯誤</translation>
+        </message>
+        <message>
+            <source>Those didn’t match</source>
+            <translation>兩次輸入不一致</translation>
+        </message>
+        <message>
+            <source>Wrong code</source>
+            <translation>代碼錯誤</translation>
         </message>
     </context>
     <context>
@@ -14412,12 +20608,24 @@
             <translation>在看</translation>
         </message>
         <message>
+            <source>Audio and subtitles</source>
+            <translation>音訊和字幕</translation>
+        </message>
+        <message>
+            <source>Playback</source>
+            <translation>播放</translation>
+        </message>
+        <message>
             <source>Episode %1</source>
             <translation>第%1集</translation>
         </message>
         <message>
             <source>Playing</source>
             <translation>正在播放</translation>
+        </message>
+        <message>
+            <source>Ends at %1</source>
+            <translation>%1 結束</translation>
         </message>
         <message>
             <source>Play next</source>
@@ -14475,6 +20683,18 @@
             <translation>無痕模式</translation>
         </message>
         <message>
+            <source>No history or progress</source>
+            <translation>無歷史和進度</translation>
+        </message>
+        <message>
+            <source>Anonymous by default</source>
+            <translation>預設匿名</translation>
+        </message>
+        <message>
+            <source>Hides your name on new posts</source>
+            <translation>在新貼文中隱藏你的名字</translation>
+        </message>
+        <message>
             <source>Lock with a PIN</source>
             <translation>用 PIN 鎖定</translation>
         </message>
@@ -14498,12 +20718,36 @@
     <context>
         <name>TvProfileEdit</name>
         <message>
+            <source>All titles</source>
+            <translation>所有作品</translation>
+        </message>
+        <message>
+            <source>No 18+</source>
+            <translation>無 18+</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>兒童</translation>
+        </message>
+        <message>
             <source>New profile</source>
             <translation>新設定檔</translation>
         </message>
         <message>
             <source>Edit profile</source>
             <translation>編輯個人檔案</translation>
+        </message>
+        <message>
+            <source>Add profile</source>
+            <translation>新增個人檔案</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>主要</translation>
+        </message>
+        <message>
+            <source>Locked</source>
+            <translation>已鎖定</translation>
         </message>
         <message>
             <source>Profile</source>
@@ -14518,12 +20762,40 @@
             <translation>顏色</translation>
         </message>
         <message>
+            <source>What %1 can watch</source>
+            <translation>%1 可以看什麼</translation>
+        </message>
+        <message>
+            <source>they</source>
+            <translation>此個人檔案</translation>
+        </message>
+        <message>
+            <source>Maturity</source>
+            <translation>內容分級</translation>
+        </message>
+        <message>
+            <source>Lock</source>
+            <translation>鎖定</translation>
+        </message>
+        <message>
+            <source>Profile lock</source>
+            <translation>個人檔案鎖</translation>
+        </message>
+        <message>
             <source>Change PIN</source>
             <translation>變更 PIN</translation>
         </message>
         <message>
             <source>Save</source>
             <translation>儲存</translation>
+        </message>
+        <message>
+            <source>Delete profile</source>
+            <translation>刪除個人檔案</translation>
+        </message>
+        <message>
+            <source>Delete this profile?</source>
+            <translation>要刪除此個人檔案嗎？</translation>
         </message>
         <message>
             <source>Delete</source>
@@ -14549,8 +20821,36 @@
             <translation>晚上好</translation>
         </message>
         <message>
+            <source>Good night</source>
+            <translation>晚安</translation>
+        </message>
+        <message>
             <source>Ch. </source>
             <translation>Ch. </translation>
+        </message>
+        <message>
+            <source>Profiles</source>
+            <translation>個人檔案</translation>
+        </message>
+        <message>
+            <source>Manage profiles</source>
+            <translation>管理個人檔案</translation>
+        </message>
+        <message>
+            <source>Who’s watching?</source>
+            <translation>誰在看？</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>主要</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>兒童</translation>
+        </message>
+        <message>
+            <source>Add profile</source>
+            <translation>新增個人檔案</translation>
         </message>
         <message>
             <source>Done</source>
@@ -14558,7 +20858,50 @@
         </message>
     </context>
     <context>
+        <name>TvProfilesPage</name>
+        <message>
+            <source>All titles</source>
+            <translation>所有作品</translation>
+        </message>
+        <message>
+            <source>No 18+</source>
+            <translation>無 18+</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>兒童</translation>
+        </message>
+        <message>
+            <source>Who watches here</source>
+            <translation>誰在這裡看</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>主要</translation>
+        </message>
+        <message>
+            <source>In use</source>
+            <translation>使用中</translation>
+        </message>
+        <message>
+            <source>Add a profile</source>
+            <translation>新增個人檔案</translation>
+        </message>
+        <message>
+            <source>At start</source>
+            <translation>啟動時</translation>
+        </message>
+        <message>
+            <source>Ask who’s watching</source>
+            <translation>詢問誰在看</translation>
+        </message>
+    </context>
+    <context>
         <name>TvReadFrom</name>
+        <message>
+            <source>Read from</source>
+            <translation>閱讀來源</translation>
+        </message>
         <message>
             <source>No extension for this is installed and on.</source>
             <translation>沒有為此安裝並啟用的擴充功能。</translation>
@@ -14576,8 +20919,20 @@
             <translation>你的來源暫時都沒有。</translation>
         </message>
         <message>
+            <source>Looking on %1…</source>
+            <translation>正在 %1 上尋找…</translation>
+        </message>
+        <message>
+            <source>Looking on your sources…</source>
+            <translation>正在你的來源中尋找…</translation>
+        </message>
+        <message>
             <source>My extensions</source>
             <translation>我的擴充功能</translation>
+        </message>
+        <message>
+            <source>Look in another language</source>
+            <translation>尋找其他語言</translation>
         </message>
     </context>
     <context>
@@ -14599,8 +20954,20 @@
             <translation>音樂</translation>
         </message>
         <message>
+            <source>%1 added; installing %2 in the background</source>
+            <translation>已新增 %1；正在背景安裝 %2</translation>
+        </message>
+        <message>
+            <source>%1 added</source>
+            <translation>已新增 %1</translation>
+        </message>
+        <message>
             <source>Extensions are other people's code. Add repositories you trust.</source>
             <translation>擴充功能是別人編寫的程式碼。請只新增你信任的儲存庫。</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>位址</translation>
         </message>
         <message>
             <source>Reading the repository…</source>
@@ -14615,8 +20982,16 @@
             <translation>擴充功能</translation>
         </message>
         <message>
+            <source>%1 languages</source>
+            <translation>%1 種語言</translation>
+        </message>
+        <message>
             <source>Add and install %1</source>
             <translation>新增並安裝 %1 個</translation>
+        </message>
+        <message>
+            <source>In %1</source>
+            <translation>%1</translation>
         </message>
         <message>
             <source>Add only</source>
@@ -14626,12 +21001,24 @@
             <source>Add</source>
             <translation>新增</translation>
         </message>
+        <message>
+            <source>Read it again</source>
+            <translation>重新讀取</translation>
+        </message>
+        <message>
+            <source>Already added</source>
+            <translation>已新增</translation>
+        </message>
     </context>
     <context>
         <name>TvRows</name>
         <message>
             <source>Off</source>
             <translation>關閉</translation>
+        </message>
+        <message>
+            <source>On</source>
+            <translation>開</translation>
         </message>
         <message>
             <source>None</source>
@@ -14676,9 +21063,21 @@
             <source>Search everything</source>
             <translation>搜尋全部</translation>
         </message>
+        <message>
+            <source>No matches</source>
+            <translation>沒有相符項</translation>
+        </message>
+        <message>
+            <source>Shows, anime, comics and novels</source>
+            <translation>影視、動漫、漫畫和小說</translation>
+        </message>
     </context>
     <context>
         <name>TvSettings</name>
+        <message>
+            <source>Profiles</source>
+            <translation>個人檔案</translation>
+        </message>
         <message>
             <source>Account</source>
             <translation>賬戶</translation>
@@ -14722,6 +21121,10 @@
         <message>
             <source>Settings</source>
             <translation>設定</translation>
+        </message>
+        <message>
+            <source>I'll have the medicine ready by dawn.</source>
+            <translation>天亮前我會把藥準備好。</translation>
         </message>
     </context>
     <context>
@@ -14770,12 +21173,32 @@
             <translation>加入佇列</translation>
         </message>
         <message>
+            <source>Go to artist</source>
+            <translation>前往演出者</translation>
+        </message>
+        <message>
+            <source>Related tracks</source>
+            <translation>相關曲目</translation>
+        </message>
+        <message>
             <source>Remove from library</source>
             <translation>從書庫移除</translation>
         </message>
         <message>
             <source>Save to library</source>
             <translation>儲存到書庫</translation>
+        </message>
+        <message>
+            <source>Start radio</source>
+            <translation>開始電台</translation>
+        </message>
+        <message>
+            <source>Go to %1</source>
+            <translation>前往 %1</translation>
+        </message>
+        <message>
+            <source>Go to album</source>
+            <translation>前往專輯</translation>
         </message>
         <message>
             <source>Watch the video</source>
@@ -14790,8 +21213,12 @@
             <translation>加入書庫</translation>
         </message>
         <message>
-            <source>List</source>
+            <source>Lists</source>
             <translation>清單</translation>
+        </message>
+        <message>
+            <source>Exit</source>
+            <translation>退出</translation>
         </message>
         <message>
             <source>Remove from favourites</source>
@@ -14806,12 +21233,20 @@
             <translation>已加入書庫</translation>
         </message>
         <message>
+            <source>Main</source>
+            <translation>主要</translation>
+        </message>
+        <message>
             <source>Profile</source>
             <translation>個人檔案</translation>
         </message>
         <message>
             <source>Now playing</source>
             <translation>正在播放</translation>
+        </message>
+        <message>
+            <source>Switch profile</source>
+            <translation>切換個人檔案</translation>
         </message>
         <message>
             <source>Settings</source>
@@ -14821,8 +21256,32 @@
     <context>
         <name>TvShowsPage</name>
         <message>
+            <source>Playback</source>
+            <translation>播放</translation>
+        </message>
+        <message>
             <source>Next episode</source>
             <translation>下一集</translation>
+        </message>
+        <message>
+            <source>Countdown</source>
+            <translation>倒計時</translation>
+        </message>
+        <message>
+            <source>%1s</source>
+            <translation>%1 秒</translation>
+        </message>
+        <message>
+            <source>Skip intros</source>
+            <translation>跳過片頭</translation>
+        </message>
+        <message>
+            <source>Skip endings</source>
+            <translation>跳過片尾</translation>
+        </message>
+        <message>
+            <source>Skip fillers</source>
+            <translation>跳過填充集</translation>
         </message>
         <message>
             <source>Quality</source>
@@ -14831,6 +21290,30 @@
         <message>
             <source>Audio</source>
             <translation>音訊</translation>
+        </message>
+        <message>
+            <source>On the TV's home screen</source>
+            <translation>在電視主畫面上</translation>
+        </message>
+        <message>
+            <source>Servers</source>
+            <translation>伺服器</translation>
+        </message>
+        <message>
+            <source>Pick a server myself</source>
+            <translation>自己選擇伺服器</translation>
+        </message>
+        <message>
+            <source>Wait for more servers</source>
+            <translation>等待更多伺服器</translation>
+        </message>
+        <message>
+            <source>Prefer</source>
+            <translation>優先</translation>
+        </message>
+        <message>
+            <source>Avoid</source>
+            <translation>避免</translation>
         </message>
         <message>
             <source>Subtitles</source>
@@ -14917,6 +21400,10 @@
             <translation>快速</translation>
         </message>
         <message>
+            <source>Sharpen</source>
+            <translation>銳化</translation>
+        </message>
+        <message>
             <source>Video decoding</source>
             <translation>影片解碼</translation>
         </message>
@@ -14931,6 +21418,14 @@
         <message>
             <source>Software</source>
             <translation>軟體</translation>
+        </message>
+        <message>
+            <source>Match the TV to the video</source>
+            <translation>讓電視配合影片</translation>
+        </message>
+        <message>
+            <source>Sound straight to the receiver</source>
+            <translation>音訊直通到擴大機</translation>
         </message>
         <message>
             <source>Anime from AniList and MyAnimeList</source>
@@ -14956,12 +21451,52 @@
             <source>All</source>
             <translation>全部</translation>
         </message>
+        <message>
+            <source>Shows from extensions</source>
+            <translation>來自擴充功能的影視</translation>
+        </message>
+        <message>
+            <source>Episode names and pictures</source>
+            <translation>每集標題和圖片</translation>
+        </message>
+        <message>
+            <source>The extension</source>
+            <translation>由擴充功能決定</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
         <message>
             <source>Signed in</source>
             <translation>已登入</translation>
+        </message>
+        <message>
+            <source>That code ran out</source>
+            <translation>該代碼已過期</translation>
+        </message>
+        <message>
+            <source>That did not work</source>
+            <translation>未能成功</translation>
+        </message>
+        <message>
+            <source>Sign in with your phone</source>
+            <translation>用手機登入</translation>
+        </message>
+        <message>
+            <source>Your library is on its way.</source>
+            <translation>你的書庫正在路上。</translation>
+        </message>
+        <message>
+            <source>Get a new one to go on.</source>
+            <translation>獲取新代碼以繼續。</translation>
+        </message>
+        <message>
+            <source>Scan the code, then continue only if the letters match.</source>
+            <translation>掃描代碼，僅在字母一致時繼續。</translation>
+        </message>
+        <message>
+            <source>Waiting for your phone</source>
+            <translation>正在等待你的手機</translation>
         </message>
         <message>
             <source>Done</source>
@@ -14972,8 +21507,27 @@
             <translation>重試</translation>
         </message>
         <message>
+            <source>New code</source>
+            <translation>新代碼</translation>
+        </message>
+        <message>
             <source>Cancel</source>
             <translation>取消</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvSongs</name>
+        <message>
+            <source>Album</source>
+            <translation>專輯</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>演出者</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>播放清單</translation>
         </message>
     </context>
     <context>
@@ -14987,6 +21541,10 @@
             <translation>最新</translation>
         </message>
         <message>
+            <source>Filtered</source>
+            <translation>已篩選</translation>
+        </message>
+        <message>
             <source>Source</source>
             <translation>來源</translation>
         </message>
@@ -14995,8 +21553,24 @@
             <translation>取消固定</translation>
         </message>
         <message>
+            <source>Pin</source>
+            <translation>固定</translation>
+        </message>
+        <message>
             <source>Source settings</source>
             <translation>來源設定</translation>
+        </message>
+        <message>
+            <source>Open the site</source>
+            <translation>開啟網站</translation>
+        </message>
+        <message>
+            <source>Open on a phone</source>
+            <translation>在手機上開啟</translation>
+        </message>
+        <message>
+            <source>Hide source</source>
+            <translation>隱藏來源</translation>
         </message>
         <message>
             <source>Filters</source>
@@ -15023,6 +21597,14 @@
             <translation>升序</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>排序</translation>
+        </message>
+        <message>
+            <source>Show results</source>
+            <translation>顯示結果</translation>
+        </message>
+        <message>
             <source>Reset</source>
             <translation>重置</translation>
         </message>
@@ -15043,8 +21625,20 @@
             <translation>這裡什麼也沒有</translation>
         </message>
         <message>
+            <source>No matches</source>
+            <translation>沒有相符項</translation>
+        </message>
+        <message>
             <source>Try again</source>
             <translation>重試</translation>
+        </message>
+        <message>
+            <source>Choose another section</source>
+            <translation>選擇其他分區</translation>
+        </message>
+        <message>
+            <source>Try another source</source>
+            <translation>嘗試其他來源</translation>
         </message>
         <message>
             <source>Search %1</source>
@@ -15069,6 +21663,18 @@
             <translation>所有語言</translation>
         </message>
         <message>
+            <source>Add-on</source>
+            <translation>附加元件</translation>
+        </message>
+        <message>
+            <source>English only</source>
+            <translation>僅英文</translation>
+        </message>
+        <message>
+            <source>Languages</source>
+            <translation>語言</translation>
+        </message>
+        <message>
             <source>Show adult sources</source>
             <translation>顯示成人來源</translation>
         </message>
@@ -15089,8 +21695,16 @@
             <translation>新增儲存庫</translation>
         </message>
         <message>
+            <source>Address</source>
+            <translation>位址</translation>
+        </message>
+        <message>
             <source>Update extensions automatically</source>
             <translation>自動更新擴充功能</translation>
+        </message>
+        <message>
+            <source>Hidden sources</source>
+            <translation>已隱藏的來源</translation>
         </message>
         <message>
             <source>Diagnostics</source>
@@ -15117,8 +21731,16 @@
             <translation>無</translation>
         </message>
         <message>
+            <source>Unhide</source>
+            <translation>取消隱藏</translation>
+        </message>
+        <message>
             <source>Trying it…</source>
             <translation>正在嘗試…</translation>
+        </message>
+        <message>
+            <source>Connected: %1.</source>
+            <translation>已連線：%1。</translation>
         </message>
         <message>
             <source>Connected: %1 shows and films found.</source>
@@ -15157,6 +21779,10 @@
             <translation>已儲存</translation>
         </message>
         <message>
+            <source>API key</source>
+            <translation>API 金鑰</translation>
+        </message>
+        <message>
             <source>Save and try</source>
             <translation>儲存並測試</translation>
         </message>
@@ -15164,8 +21790,24 @@
     <context>
         <name>TvStoragePage</name>
         <message>
+            <source>Backed up %1 titles</source>
+            <translation>已備份 %1 部作品</translation>
+        </message>
+        <message>
+            <source>Restore this library?</source>
+            <translation>要還原此書庫嗎？</translation>
+        </message>
+        <message>
+            <source>This backup contains %1 library entries and %2 progress records. Restoring replaces all data in this profile, including settings and sign-ins, at the next start.</source>
+            <translation>此備份包含 %1 個書庫條目和 %2 條進度記錄。還原後，下次啟動時會替換此個人檔案中的所有資料，包括設定和登入狀態。</translation>
+        </message>
+        <message>
             <source>Restore</source>
             <translation>恢復</translation>
+        </message>
+        <message>
+            <source>Keep what is here</source>
+            <translation>保留這裡的內容</translation>
         </message>
         <message>
             <source>On this device</source>
@@ -15192,6 +21834,10 @@
             <translation>1 GB</translation>
         </message>
         <message>
+            <source>Cache limit</source>
+            <translation>快取上限</translation>
+        </message>
+        <message>
             <source>2 GB</source>
             <translation>2 GB</translation>
         </message>
@@ -15204,8 +21850,28 @@
             <translation>快取已清除</translation>
         </message>
         <message>
+            <source>Clear image cache</source>
+            <translation>清除圖片快取</translation>
+        </message>
+        <message>
             <source>Downloaded chapters</source>
             <translation>已下載的章節</translation>
+        </message>
+        <message>
+            <source>Library copies</source>
+            <translation>書庫副本</translation>
+        </message>
+        <message>
+            <source>Daily library copies</source>
+            <translation>每日書庫副本</translation>
+        </message>
+        <message>
+            <source>Keeps the last three</source>
+            <translation>保留最近三份</translation>
+        </message>
+        <message>
+            <source>Save a copy now</source>
+            <translation>立即儲存副本</translation>
         </message>
     </context>
     <context>
@@ -15217,6 +21883,26 @@
         <message>
             <source>Stop syncing</source>
             <translation>停止同步</translation>
+        </message>
+        <message>
+            <source>What is there stays, so other devices keep their copy.</source>
+            <translation>那邊的內容會保留，其他裝置的副本不受影響。</translation>
+        </message>
+        <message>
+            <source>Keep syncing</source>
+            <translation>繼續同步</translation>
+        </message>
+        <message>
+            <source>Sign out of %1 first</source>
+            <translation>請先退出 %1</translation>
+        </message>
+        <message>
+            <source>Synced</source>
+            <translation>已同步</translation>
+        </message>
+        <message>
+            <source>Sync with</source>
+            <translation>同步方式</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -15243,8 +21929,36 @@
             <translation>尚未同步</translation>
         </message>
         <message>
+            <source>Local-only library</source>
+            <translation>僅本地書庫</translation>
+        </message>
+        <message>
+            <source>Pauses sync</source>
+            <translation>暫停同步</translation>
+        </message>
+        <message>
+            <source>Allow sync again?</source>
+            <translation>要再次允許同步嗎？</translation>
+        </message>
+        <message>
+            <source>When signed in, this device can upload local changes and merge them with your cloud library, including activity saved while sync was off.</source>
+            <translation>登入後，此裝置可以上傳本地更改並與雲端書庫合併，包括同步關閉期間儲存的活動。</translation>
+        </message>
+        <message>
+            <source>Allow sync</source>
+            <translation>允許同步</translation>
+        </message>
+        <message>
             <source>Devices</source>
             <translation>裝置</translation>
+        </message>
+        <message>
+            <source>This TV</source>
+            <translation>這台電視</translation>
+        </message>
+        <message>
+            <source>Open now</source>
+            <translation>立即開啟</translation>
         </message>
         <message>
             <source>Server address</source>
@@ -15257,6 +21971,10 @@
         <message>
             <source>Sign in to </source>
             <translation>登入到 </translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>位址</translation>
         </message>
         <message>
             <source>User name</source>
@@ -15309,6 +22027,18 @@
             <translation>觀看來源</translation>
         </message>
         <message>
+            <source>None of your show sources has it yet.</source>
+            <translation>你的影視來源都還沒有。</translation>
+        </message>
+        <message>
+            <source>Looking for its seasons…</source>
+            <translation>正在尋找各季…</translation>
+        </message>
+        <message>
+            <source>Looking on your show sources…</source>
+            <translation>正在你的影視來源中尋找…</translation>
+        </message>
+        <message>
             <source>Season %1</source>
             <translation>第 %1 季</translation>
         </message>
@@ -15317,8 +22047,16 @@
             <translation>按季</translation>
         </message>
         <message>
+            <source>Last used</source>
+            <translation>上次使用</translation>
+        </message>
+        <message>
             <source>All extensions</source>
             <translation>全部擴充功能</translation>
+        </message>
+        <message>
+            <source>Look in</source>
+            <translation>尋找位置</translation>
         </message>
         <message>
             <source>Extensions</source>
@@ -15326,14 +22064,169 @@
         </message>
     </context>
     <context>
-        <name>UnitRow</name>
+        <name>TwoStepSheet</name>
         <message>
-            <source>Chapter </source>
-            <translation>章節 </translation>
+            <source>Save your recovery codes</source>
+            <translation>儲存你的復原碼</translation>
         </message>
+        <message>
+            <source>Authenticator app</source>
+            <translation>驗證器應用程式</translation>
+        </message>
+        <message>
+            <source>Codes by email</source>
+            <translation>電子郵件驗證碼</translation>
+        </message>
+        <message>
+            <source>Turn off two-step sign-in</source>
+            <translation>關閉兩步登入</translation>
+        </message>
+        <message>
+            <source>New recovery codes</source>
+            <translation>新的復原碼</translation>
+        </message>
+        <message>
+            <source>Two-step sign-in</source>
+            <translation>兩步登入</translation>
+        </message>
+        <message>
+            <source>Two-step sign-in is on</source>
+            <translation>兩步登入已開啟</translation>
+        </message>
+        <message>
+            <source>Two-step sign-in is off</source>
+            <translation>兩步登入已關閉</translation>
+        </message>
+        <message>
+            <source>On, but this server sends no codes by email now.</source>
+            <translation>已開啟，但此伺服器目前不透過電子郵件傳送驗證碼。</translation>
+        </message>
+        <message>
+            <source>On. Codes go to %1.</source>
+            <translation>已開啟。驗證碼會傳送到 %1。</translation>
+        </message>
+        <message>
+            <source>On, with your authenticator app.</source>
+            <translation>已開啟，使用你的驗證器應用程式。</translation>
+        </message>
+        <message>
+            <source>Signing in asks for a code too.</source>
+            <translation>登入時也會要求輸入驗證碼。</translation>
+        </message>
+        <message>
+            <source>%1 left</source>
+            <translation>剩餘 %1 個</translation>
+        </message>
+        <message>
+            <source>Turn off</source>
+            <translation>關閉</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>密碼</translation>
+        </message>
+        <message>
+            <source>Your password</source>
+            <translation>你的密碼</translation>
+        </message>
+        <message>
+            <source>Scan it with your app, or add this key:</source>
+            <translation>用應用程式掃描，或新增此金鑰：</translation>
+        </message>
+        <message>
+            <source>Add SCANCORE to your app, or paste this key:</source>
+            <translation>將 SCANCORE 新增到你的應用程式，或貼上此金鑰：</translation>
+        </message>
+        <message>
+            <source>Open authenticator</source>
+            <translation>開啟驗證器</translation>
+        </message>
+        <message>
+            <source>No authenticator app here. Copy the key instead.</source>
+            <translation>這裡沒有驗證器應用程式。請複製金鑰。</translation>
+        </message>
+        <message>
+            <source>Copy key</source>
+            <translation>複製金鑰</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>已複製</translation>
+        </message>
+        <message>
+            <source>One of the ten you saved. Each works once.</source>
+            <translation>你儲存的十個之一。每個只能用一次。</translation>
+        </message>
+        <message>
+            <source>Enter the code we sent to %1.</source>
+            <translation>輸入我們傳送到 %1 的驗證碼。</translation>
+        </message>
+        <message>
+            <source>Then enter the code it shows.</source>
+            <translation>然後輸入它顯示的驗證碼。</translation>
+        </message>
+        <message>
+            <source>Enter the code your authenticator app shows.</source>
+            <translation>輸入驗證器應用程式顯示的驗證碼。</translation>
+        </message>
+        <message>
+            <source>6-digit code</source>
+            <translation>6 位驗證碼</translation>
+        </message>
+        <message>
+            <source>Recovery code</source>
+            <translation>復原碼</translation>
+        </message>
+        <message>
+            <source>Send again in %1 s</source>
+            <translation>%1 秒後可重新傳送</translation>
+        </message>
+        <message>
+            <source>Send a new code</source>
+            <translation>傳送新驗證碼</translation>
+        </message>
+        <message>
+            <source>Use a code instead</source>
+            <translation>改用驗證碼</translation>
+        </message>
+        <message>
+            <source>Use a recovery code</source>
+            <translation>使用復原碼</translation>
+        </message>
+        <message>
+            <source>One of these signs you in when you can't get a code. Each works once.</source>
+            <translation>無法收到驗證碼時，可用其中一個登入。每個只能用一次。</translation>
+        </message>
+        <message>
+            <source>Copy</source>
+            <translation>複製</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>完成</translation>
+        </message>
+        <message>
+            <source>Continue</source>
+            <translation>繼續</translation>
+        </message>
+        <message>
+            <source>Make new codes</source>
+            <translation>產生新代碼</translation>
+        </message>
+        <message>
+            <source>Turn on</source>
+            <translation>開啟</translation>
+        </message>
+    </context>
+    <context>
+        <name>UnitRow</name>
         <message>
             <source>Read</source>
             <translation>已讀</translation>
+        </message>
+        <message>
+            <source>Downloaded · manage download</source>
+            <translation>已下載 · 管理下載</translation>
         </message>
         <message>
             <source>Download failed · click to retry</source>
@@ -15344,12 +22237,40 @@
             <translation>下載</translation>
         </message>
         <message>
+            <source>Ch. %1 missing from source</source>
+            <translation>來源缺少第 %1 章</translation>
+        </message>
+        <message>
+            <source>%1 missing from source (Ch. %2–%3)</source>
+            <translation>來源缺少 %1 章（第 %2–%3 章）</translation>
+        </message>
+        <message>
+            <source>Chapter</source>
+            <translation>章節</translation>
+        </message>
+        <message>
+            <source>Removed from source</source>
+            <translation>已從來源移除</translation>
+        </message>
+        <message>
+            <source>Vol. %1</source>
+            <translation>第 %1 卷</translation>
+        </message>
+        <message>
             <source>Mark unread</source>
             <translation>標為未讀</translation>
         </message>
         <message>
             <source>Mark read</source>
             <translation>標為已讀</translation>
+        </message>
+        <message>
+            <source>Downloading: stop</source>
+            <translation>正在下載：停止</translation>
+        </message>
+        <message>
+            <source>Waiting: stop</source>
+            <translation>等待中：停止</translation>
         </message>
     </context>
     <context>
@@ -15379,27 +22300,6 @@
             <translation>下一章</translation>
         </message>
         <message>
-            <source>due, a little late</source>
-            <translation>應已更新，稍有延遲</translation>
-        </message>
-        <message>
-            <source>usually weekly</source>
-            <translation>通常每週</translation>
-        </message>
-        <message>
-            <source>usually daily</source>
-            <translation>通常每天</translation>
-        </message>
-        <message>
-            <source>usually every %1 days</source>
-            <translation>通常每%1天</translation>
-        </message>
-        <message>
-            <source>Upcoming</source>
-            <comment>release radar</comment>
-            <translation>即將更新</translation>
-        </message>
-        <message>
             <source>Everything</source>
             <translation>全部</translation>
         </message>
@@ -15408,12 +22308,96 @@
             <translation>漫畫</translation>
         </message>
         <message>
+            <source>S%1 E%2</source>
+            <translation>S%1 E%2</translation>
+        </message>
+        <message>
+            <source>Episodes %1–%2</source>
+            <translation>第 %1–%2 集</translation>
+        </message>
+        <message>
+            <source> of </source>
+            <translation> / </translation>
+        </message>
+        <message>
+            <source>due</source>
+            <translation>預計</translation>
+        </message>
+        <message>
+            <source>about</source>
+            <translation>約</translation>
+        </message>
+        <message>
+            <source>out now</source>
+            <translation>現已發布</translation>
+        </message>
+        <message>
+            <source>in %1 min</source>
+            <translation>%1 分鐘後</translation>
+        </message>
+        <message>
+            <source>in %1 h</source>
+            <translation>%1 小時後</translation>
+        </message>
+        <message>
+            <source>any time</source>
+            <translation>任意時間</translation>
+        </message>
+        <message>
+            <source>night</source>
+            <translation>夜間</translation>
+        </message>
+        <message>
+            <source>morning</source>
+            <translation>上午</translation>
+        </message>
+        <message>
+            <source>noon</source>
+            <translation>中午</translation>
+        </message>
+        <message>
+            <source>afternoon</source>
+            <translation>下午</translation>
+        </message>
+        <message>
+            <source>evening</source>
+            <translation>傍晚</translation>
+        </message>
+        <message>
+            <source>Unmute notifications</source>
+            <translation>取消靜音通知</translation>
+        </message>
+        <message>
+            <source>Mute notifications</source>
+            <translation>靜音通知</translation>
+        </message>
+        <message>
+            <source>Coming up</source>
+            <translation>即將發布</translation>
+        </message>
+        <message>
             <source>Novels</source>
             <translation>小說</translation>
         </message>
         <message>
-            <source>Comic and novel dates are guesses from when their last chapters came out.</source>
-            <translation>漫畫和小說的日期是根據最近章節的發布時間推測的。</translation>
+            <source>All</source>
+            <translation>全部</translation>
+        </message>
+        <message>
+            <source>Week before</source>
+            <translation>前一週</translation>
+        </message>
+        <message>
+            <source>Week after</source>
+            <translation>後一週</translation>
+        </message>
+        <message>
+            <source>Yours</source>
+            <translation>你的</translation>
+        </message>
+        <message>
+            <source>Nothing on this day</source>
+            <translation>這一天沒有內容</translation>
         </message>
         <message>
             <source>Nothing expected soon</source>
@@ -15437,6 +22421,10 @@
         <message>
             <source> is out</source>
             <translation> 已釋出</translation>
+        </message>
+        <message>
+            <source>Ready to install.</source>
+            <translation>可以安裝了。</translation>
         </message>
         <message>
             <source>Restart to finish updating.</source>
@@ -15514,6 +22502,30 @@
             <translation>標為未看</translation>
         </message>
         <message>
+            <source>Episodes %1 and %2</source>
+            <translation>第 %1 和 %2 集</translation>
+        </message>
+        <message>
+            <source>Chapters %1 and %2</source>
+            <translation>第 %1 和 %2 章</translation>
+        </message>
+        <message>
+            <source>Episodes %1 to %2</source>
+            <translation>第 %1 至 %2 集</translation>
+        </message>
+        <message>
+            <source>Chapters %1 to %2</source>
+            <translation>第 %1 至 %2 章</translation>
+        </message>
+        <message>
+            <source>Downloading 1 chapter</source>
+            <translation>正在下載 1 章</translation>
+        </message>
+        <message>
+            <source>Downloading %1 chapters</source>
+            <translation>正在下載 %1 章</translation>
+        </message>
+        <message>
             <source>Mark watched</source>
             <translation>標為已看</translation>
         </message>
@@ -15524,6 +22536,10 @@
         <message>
             <source>Mark read</source>
             <translation>標為已讀</translation>
+        </message>
+        <message>
+            <source>Downloaded</source>
+            <translation>已下載</translation>
         </message>
         <message>
             <source>Updates</source>
@@ -15554,6 +22570,18 @@
             <translation>小說</translation>
         </message>
         <message>
+            <source>Nothing new yet</source>
+            <translation>還沒有新內容</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>詳情</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>更多</translation>
+        </message>
+        <message>
             <source>%1 new episodes</source>
             <translation>%1 集新集數</translation>
         </message>
@@ -15571,6 +22599,18 @@
         <message>
             <source>Watched</source>
             <translation>已觀看</translation>
+        </message>
+        <message>
+            <source>Film</source>
+            <translation>電影</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min left</source>
+            <translation>剩餘 %1 小時 %2 分</translation>
+        </message>
+        <message>
+            <source>%1 min left</source>
+            <translation>剩餘 %1 分鐘</translation>
         </message>
         <message>
             <source>As the source plays it</source>
@@ -15624,6 +22664,14 @@
             <translation>觀看來源</translation>
         </message>
         <message>
+            <source>Looking for %1 on your show sources…</source>
+            <translation>正在你的影視來源中尋找 %1…</translation>
+        </message>
+        <message>
+            <source>None of your show sources has %1 yet.</source>
+            <translation>你的影視來源都還沒有 %1。</translation>
+        </message>
+        <message>
             <source>All extensions</source>
             <translation>全部擴充功能</translation>
         </message>
@@ -15641,10 +22689,89 @@
         </message>
     </context>
     <context>
+        <name>WatchList</name>
+        <message>
+            <source>Episodes</source>
+            <translation>劇集</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>關於</translation>
+        </message>
+        <message>
+            <source>Discussion</source>
+            <translation>討論</translation>
+        </message>
+        <message>
+            <source>With pictures</source>
+            <translation>帶圖片</translation>
+        </message>
+        <message>
+            <source>As numbers</source>
+            <translation>以數字顯示</translation>
+        </message>
+        <message>
+            <source>Downloading…</source>
+            <translation>正在下載…</translation>
+        </message>
+        <message>
+            <source>Download this episode</source>
+            <translation>下載這一集</translation>
+        </message>
+        <message>
+            <source>Watch party (%1)</source>
+            <translation>觀影派對（%1）</translation>
+        </message>
+        <message>
+            <source>Watch together</source>
+            <translation>一起看</translation>
+        </message>
+        <message>
+            <source>Previous episode</source>
+            <translation>上一集</translation>
+        </message>
+        <message>
+            <source>Next episode</source>
+            <translation>下一集</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>設定</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>播放</translation>
+        </message>
+        <message>
+            <source>Mark unwatched</source>
+            <translation>標為未看</translation>
+        </message>
+        <message>
+            <source>Mark watched</source>
+            <translation>標為已看</translation>
+        </message>
+        <message>
+            <source>Earlier ones watched</source>
+            <translation>之前的標為已看</translation>
+        </message>
+    </context>
+    <context>
         <name>WatchPage</name>
         <message>
             <source>Video</source>
             <translation>影片</translation>
+        </message>
+        <message>
+            <source>Downloaded</source>
+            <translation>已下載</translation>
+        </message>
+        <message>
+            <source>Looking…</source>
+            <translation>尋找中…</translation>
+        </message>
+        <message>
+            <source>Not working</source>
+            <translation>無法使用</translation>
         </message>
         <message>
             <source>Skip ending</source>
@@ -15656,7 +22783,11 @@
         </message>
         <message>
             <source>Skip intro</source>
-            <translation>跳過介紹</translation>
+            <translation>跳過片頭</translation>
+        </message>
+        <message>
+            <source>Undo skip</source>
+            <translation>復原跳過</translation>
         </message>
         <message>
             <source>Episode </source>
@@ -15667,20 +22798,68 @@
             <translation> · 無痕</translation>
         </message>
         <message>
+            <source>Empty video address</source>
+            <translation>影片位址為空</translation>
+        </message>
+        <message>
+            <source>The stream did not start.</source>
+            <translation>片源未能開始。</translation>
+        </message>
+        <message>
+            <source>Refreshing the stream…</source>
+            <translation>正在重新整理片源…</translation>
+        </message>
+        <message>
             <source>Trying another server: </source>
             <translation>正在嘗試另一個伺服器： </translation>
+        </message>
+        <message>
+            <source>Picture in picture</source>
+            <translation>畫中畫</translation>
+        </message>
+        <message>
+            <source>Return video to player</source>
+            <translation>將影片移回播放器</translation>
         </message>
         <message>
             <source>Resumed at </source>
             <translation>已從這裡繼續： </translation>
         </message>
         <message>
+            <source>Stopped by the sleep timer</source>
+            <translation>已被睡眠定時器停止</translation>
+        </message>
+        <message>
+            <source>Paused by the sleep timer</source>
+            <translation>已被睡眠定時器暫停</translation>
+        </message>
+        <message>
             <source>Play next</source>
             <translation>下一首播放</translation>
         </message>
         <message>
+            <source>Intro jump</source>
+            <translation>片頭跳轉</translation>
+        </message>
+        <message>
             <source>Source</source>
             <translation>來源</translation>
+        </message>
+        <message>
+            <source>Playing</source>
+            <translation>正在播放</translation>
+        </message>
+        <message>
+            <source>All sources</source>
+            <translation>全部來源</translation>
+        </message>
+        <message>
+            <source>Playing from</source>
+            <translation>正在播放自</translation>
+        </message>
+        <message>
+            <source>Filler</source>
+            <translation>填充集</translation>
         </message>
         <message>
             <source>Sleep timer</source>
@@ -15689,6 +22868,30 @@
         <message>
             <source>Off</source>
             <translation>關閉</translation>
+        </message>
+        <message>
+            <source>End of the episode</source>
+            <translation>本集結束</translation>
+        </message>
+        <message>
+            <source>%1 min left</source>
+            <translation>剩餘 %1 分鐘</translation>
+        </message>
+        <message>
+            <source>%1 minutes</source>
+            <translation>%1 分鐘</translation>
+        </message>
+        <message>
+            <source>Jump ahead %1 s</source>
+            <translation>快進 %1 秒</translation>
+        </message>
+        <message>
+            <source>Save this picture</source>
+            <translation>儲存此圖片</translation>
+        </message>
+        <message>
+            <source>Lock controls</source>
+            <translation>鎖定控件</translation>
         </message>
         <message>
             <source>This copy of SCANCORE cannot play this video</source>
@@ -15711,16 +22914,20 @@
             <translation>獲取 SCANCORE</translation>
         </message>
         <message>
+            <source>Rotate the screen</source>
+            <translation>旋轉螢幕</translation>
+        </message>
+        <message>
+            <source>Unlock controls</source>
+            <translation>解鎖控件</translation>
+        </message>
+        <message>
             <source>Try again</source>
             <translation>重試</translation>
         </message>
         <message>
             <source>Watch from…</source>
             <translation>觀看來源…</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>取消</translation>
         </message>
         <message>
             <source>Close player (Esc)</source>
@@ -15749,10 +22956,6 @@
         <message>
             <source>Comments</source>
             <translation>評論</translation>
-        </message>
-        <message>
-            <source>Open in your browser</source>
-            <translation>在瀏覽器中開啟</translation>
         </message>
         <message>
             <source>Exit full screen</source>
@@ -15799,10 +23002,6 @@
             <translation>用其他應用程式開啟</translation>
         </message>
         <message>
-            <source>Open in another player</source>
-            <translation>用其他播放器開啟</translation>
-        </message>
-        <message>
             <source>Stop casting</source>
             <translation>停止投放</translation>
         </message>
@@ -15815,12 +23014,44 @@
             <translation>伺服器</translation>
         </message>
         <message>
+            <source>More</source>
+            <translation>更多</translation>
+        </message>
+        <message>
             <source>Settings</source>
             <translation>設定</translation>
         </message>
         <message>
             <source>Close player</source>
             <translation>關閉播放器</translation>
+        </message>
+        <message>
+            <source>1 filler skipped</source>
+            <translation>已跳過 1 集填充集</translation>
+        </message>
+        <message>
+            <source>%1 fillers skipped</source>
+            <translation>已跳過 %1 集填充集</translation>
+        </message>
+        <message>
+            <source>Looking on your show sources…</source>
+            <translation>正在你的影視來源中尋找…</translation>
+        </message>
+        <message>
+            <source>Looking for %1 on your show sources…</source>
+            <translation>正在你的影視來源中尋找 %1…</translation>
+        </message>
+        <message>
+            <source>Its source is not installed here.</source>
+            <translation>它的來源未在這裡安裝。</translation>
+        </message>
+        <message>
+            <source>Add a show extension to watch.</source>
+            <translation>新增影視擴充功能即可觀看。</translation>
+        </message>
+        <message>
+            <source>Choose a quality</source>
+            <translation>選擇畫質</translation>
         </message>
         <message>
             <source>More…</source>
@@ -15862,47 +23093,82 @@
             <translation>關閉</translation>
         </message>
         <message>
+            <source>Book details and library</source>
+            <translation>圖書詳情和書庫</translation>
+        </message>
+        <message>
             <source>Remove bookmark</source>
             <translation>移除書籤</translation>
         </message>
+        <message>
+            <source>Save as WTR-LAB resume page</source>
+            <translation>儲存為 WTR-LAB 繼續頁面</translation>
+        </message>
+        <message>
+            <source>Open in browser for WebToEpub</source>
+            <translation>在瀏覽器中開啟以使用 WebToEpub</translation>
+        </message>
     </context>
     <context>
-        <name>WelcomePreview</name>
+        <name>WelcomeApp</name>
         <message>
             <source>Preview of the look you picked</source>
             <translation>所選外觀的預覽</translation>
         </message>
+    </context>
+    <context>
+        <name>WelcomeLibrary</name>
         <message>
-            <source>Home</source>
-            <translation>首頁</translation>
+            <source>Close</source>
+            <translation>關閉</translation>
         </message>
         <message>
-            <source>Continue reading</source>
-            <translation>繼續閱讀</translation>
+            <source>Search</source>
+            <translation>搜尋</translation>
         </message>
         <message>
-            <source>New chapters</source>
-            <translation>新章節</translation>
+            <source>Search titles</source>
+            <translation>搜尋標題</translation>
         </message>
         <message>
-            <source>Add to library</source>
-            <translation>加入書庫</translation>
+            <source>Backup file</source>
+            <translation>備份檔案</translation>
         </message>
         <message>
-            <source>Download</source>
-            <translation>下載</translation>
+            <source>Repository</source>
+            <translation>儲存庫</translation>
         </message>
         <message>
-            <source>Share</source>
-            <translation>分享</translation>
+            <source>Repository link</source>
+            <translation>儲存庫連結</translation>
         </message>
         <message>
-            <source>home</source>
-            <translation>首頁</translation>
+            <source>AniList user name</source>
+            <translation>AniList 使用者名稱</translation>
         </message>
         <message>
-            <source>comics</source>
-            <translation>漫畫</translation>
+            <source>Import</source>
+            <translation>匯入</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>新增</translation>
+        </message>
+        <message>
+            <source>%1 picked</source>
+            <translation>已選 %1 個</translation>
+        </message>
+        <message>
+            <source>Or tap a few you know</source>
+            <translation>或點選幾部你熟悉的</translation>
+        </message>
+        <message>
+            <source>Nothing matches</source>
+            <translation>沒有匹配項</translation>
+        </message>
+        <message>
+            <source>No connection</source>
+            <translation>沒有網路連線</translation>
         </message>
     </context>
     <context>
@@ -16022,6 +23288,10 @@
             <translation>%2%1日</translation>
         </message>
         <message>
+            <source>A show</source>
+            <translation>某部影視</translation>
+        </message>
+        <message>
             <source>SCANCORE Wrapped </source>
             <translation>SCANCORE Wrapped </translation>
         </message>
@@ -16032,6 +23302,14 @@
         <message>
             <source>Nothing yet in </source>
             <translation>還沒有內容： </translation>
+        </message>
+        <message>
+            <source>Your year shows up here.</source>
+            <translation>你的一年會顯示在這裡。</translation>
+        </message>
+        <message>
+            <source>Your year in comics, novels, shows and music</source>
+            <translation>你在漫畫、小說、影視和音樂中的一年</translation>
         </message>
         <message>
             <source>Tap to begin</source>
@@ -16068,6 +23346,10 @@
         <message>
             <source>novel chapters</source>
             <translation>章小說</translation>
+        </message>
+        <message>
+            <source>show episodes</source>
+            <translation>劇集</translation>
         </message>
         <message>
             <source>in one series</source>
@@ -16361,6 +23643,10 @@
             <translation>隱藏標題和封面</translation>
         </message>
         <message>
+            <source>For sharing: series show as “A comic”, “A show”.</source>
+            <translation>用於分享：作品顯示為“某部漫畫”“某部影視”。</translation>
+        </message>
+        <message>
             <source>Slides</source>
             <translation>幻燈片</translation>
         </message>
@@ -16464,88 +23750,8 @@
     <context>
         <name>YearReview</name>
         <message>
-            <source>January</source>
-            <translation>一月</translation>
-        </message>
-        <message>
-            <source>February</source>
-            <translation>二月</translation>
-        </message>
-        <message>
-            <source>March</source>
-            <translation>三月</translation>
-        </message>
-        <message>
-            <source>April</source>
-            <translation>四月</translation>
-        </message>
-        <message>
-            <source>June</source>
-            <translation>六月</translation>
-        </message>
-        <message>
-            <source>July</source>
-            <translation>七月</translation>
-        </message>
-        <message>
-            <source>August</source>
-            <translation>八月</translation>
-        </message>
-        <message>
-            <source>September</source>
-            <translation>九月</translation>
-        </message>
-        <message>
-            <source>October</source>
-            <translation>十月</translation>
-        </message>
-        <message>
-            <source>November</source>
-            <translation>十一月</translation>
-        </message>
-        <message>
-            <source>December</source>
-            <translation>十二月</translation>
-        </message>
-        <message>
-            <source>Mondays</source>
-            <translation>每週一</translation>
-        </message>
-        <message>
-            <source>Tuesdays</source>
-            <translation>每週二</translation>
-        </message>
-        <message>
-            <source>Wednesdays</source>
-            <translation>每週三</translation>
-        </message>
-        <message>
-            <source>Thursdays</source>
-            <translation>每週四</translation>
-        </message>
-        <message>
-            <source>Fridays</source>
-            <translation>每週五</translation>
-        </message>
-        <message>
-            <source>Saturdays</source>
-            <translation>每週六</translation>
-        </message>
-        <message>
-            <source>Sundays</source>
-            <translation>每週日</translation>
-        </message>
-        <message>
             <source>Your year</source>
             <translation>你的年度回顧</translation>
-        </message>
-        <message>
-            <source>Previous year</source>
-            <translation>上一年</translation>
-        </message>
-        <message>
-            <source>Next year</source>
-            <translation>下一年</translation>
         </message>
         <message>
             <source>Save picture</source>
@@ -16554,22 +23760,6 @@
         <message>
             <source>Nothing yet in </source>
             <translation>還沒有內容： </translation>
-        </message>
-        <message>
-            <source> in SCANCORE</source>
-            <translation>，在 SCANCORE 中</translation>
-        </message>
-        <message>
-            <source>You spent </source>
-            <translation>你花了 </translation>
-        </message>
-        <message>
-            <source> here</source>
-            <translation> </translation>
-        </message>
-        <message>
-            <source>, most of it on </source>
-            <translation>，大部分在 </translation>
         </message>
         <message>
             <source>Chapters</source>
@@ -16584,40 +23774,36 @@
             <translation>時間</translation>
         </message>
         <message>
-            <source>Days active</source>
-            <translation>活躍天數</translation>
+            <source>%1 min</source>
+            <translation>%1 分鐘</translation>
         </message>
         <message>
-            <source>Longest streak</source>
-            <translation>最長連續天數</translation>
+            <source>%1 h</source>
+            <translation>%1 小時</translation>
         </message>
         <message>
-            <source>Busiest month</source>
-            <translation>最忙的月份</translation>
+            <source>Music</source>
+            <translation>音樂</translation>
         </message>
         <message>
-            <source>Read and watched most</source>
-            <translation>讀得和看得最多的</translation>
+            <source>Days</source>
+            <translation>天數</translation>
         </message>
         <message>
-            <source> episode</source>
-            <translation> 集</translation>
+            <source>Streak</source>
+            <translation>連續天數</translation>
         </message>
         <message>
-            <source> episodes</source>
-            <translation> 集</translation>
+            <source>1 day</source>
+            <translation>1 天</translation>
         </message>
         <message>
-            <source> chapter</source>
-            <translation> 章</translation>
+            <source>%1 days</source>
+            <translation>%1 天</translation>
         </message>
         <message>
-            <source> chapters</source>
-            <translation> 章</translation>
-        </message>
-        <message>
-            <source>You read and watched most on </source>
-            <translation>你讀得和看得最多的是 </translation>
+            <source>Busiest</source>
+            <translation>最忙的時候</translation>
         </message>
         <message>
             <source>PNG picture (*.png)</source>
@@ -16630,11 +23816,6 @@
         <message>
             <source>Could not save the picture</source>
             <translation>無法儲存圖片</translation>
-        </message>
-        <message>
-            <source>May</source>
-            <comment>month</comment>
-            <translation>五月</translation>
         </message>
         <message>
             <source>Wrapped</source>
@@ -16655,8 +23836,32 @@
     <context>
         <name>YtmHub</name>
         <message>
+            <source>Speed dial</source>
+            <translation>快速撥號</translation>
+        </message>
+        <message>
+            <source>Quick picks</source>
+            <translation>快速選擇</translation>
+        </message>
+        <message>
+            <source>Forgotten favourites</source>
+            <translation>被遺忘的收藏</translation>
+        </message>
+        <message>
             <source>Songs</source>
             <translation>歌曲</translation>
+        </message>
+        <message>
+            <source>Albums</source>
+            <translation>專輯</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>演出者</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>播放清單</translation>
         </message>
         <message>
             <source>History</source>
@@ -16683,8 +23888,39 @@
             <translation>播放</translation>
         </message>
         <message>
+            <source>Nothing played yet</source>
+            <translation>還沒有播放過</translation>
+        </message>
+        <message>
+            <source>Nothing saved yet</source>
+            <translation>還沒有儲存任何內容</translation>
+        </message>
+        <message>
             <source>Remove from history</source>
             <translation>從歷史中移除</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmItemRow</name>
+        <message>
+            <source>Album</source>
+            <translation>專輯</translation>
+        </message>
+        <message>
+            <source>Single</source>
+            <translation>單曲</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>演出者</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>播放清單</translation>
+        </message>
+        <message>
+            <source>Mix</source>
+            <translation>合輯</translation>
         </message>
     </context>
     <context>
@@ -16692,6 +23928,10 @@
         <message>
             <source>Back</source>
             <translation>返回</translation>
+        </message>
+        <message>
+            <source>Songs, albums, artists</source>
+            <translation>歌曲、專輯、演出者</translation>
         </message>
         <message>
             <source>Recent</source>
@@ -16702,6 +23942,10 @@
             <translation>清除</translation>
         </message>
         <message>
+            <source>Top result</source>
+            <translation>最佳結果</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>播放</translation>
         </message>
@@ -16710,12 +23954,24 @@
             <translation>開啟</translation>
         </message>
         <message>
+            <source>Radio</source>
+            <translation>電台</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>演出者</translation>
+        </message>
+        <message>
             <source>More</source>
             <translation>更多</translation>
         </message>
         <message>
             <source>Edit</source>
             <translation>編輯</translation>
+        </message>
+        <message>
+            <source>Nothing found</source>
+            <translation>未找到任何內容</translation>
         </message>
     </context>
     <context>
@@ -16739,12 +23995,28 @@
             <source>Could not crop image.</source>
             <translation>無法裁切圖片。</translation>
         </message>
+        <message>
+            <source>Choose a file to save to.</source>
+            <translation>請選擇要儲存到的檔案。</translation>
+        </message>
+        <message>
+            <source>Could not save the file: %1</source>
+            <translation>無法儲存檔案：%1</translation>
+        </message>
     </context>
     <context>
         <name>sc::Anime</name>
         <message>
+            <source>Web Video Caster</source>
+            <translation>Web Video Caster</translation>
+        </message>
+        <message>
             <source>Another app</source>
             <translation>其他應用程式</translation>
+        </message>
+        <message>
+            <source>Preferred video player</source>
+            <translation>偏好影片播放器</translation>
         </message>
     </context>
     <context>
@@ -16774,6 +24046,18 @@
             <translation>%1 已更新</translation>
         </message>
         <message>
+            <source>Could not open the selected book. Choose it again.</source>
+            <translation>無法開啟所選圖書。請重新選擇。</translation>
+        </message>
+        <message>
+            <source>Restart to finish the pending restore first.</source>
+            <translation>請先重新啟動以完成待處理的還原。</translation>
+        </message>
+        <message>
+            <source>Library merged. %1 changes.</source>
+            <translation>書庫已合併。%1 處更改。</translation>
+        </message>
+        <message>
             <source>%1 extensions were updated</source>
             <translation>已更新 %1 個擴充功能</translation>
         </message>
@@ -16793,12 +24077,48 @@
     <context>
         <name>sc::Comics</name>
         <message>
+            <source>%1 returned no titles.</source>
+            <translation>%1 沒有返回任何作品。</translation>
+        </message>
+        <message>
             <source>That server is not saved.</source>
             <translation>該伺服器未儲存。</translation>
         </message>
     </context>
     <context>
         <name>sc::Downloads</name>
+        <message>
+            <source>Folder access denied.</source>
+            <translation>資料夾存取被拒絕。</translation>
+        </message>
+        <message>
+            <source>%1 left</source>
+            <translation>剩餘 %1 個</translation>
+        </message>
+        <message>
+            <source>Folder unavailable. Using app storage.</source>
+            <translation>資料夾不可用。正在使用應用程式儲存。</translation>
+        </message>
+        <message>
+            <source>Install FFmpeg or choose app storage.</source>
+            <translation>請安裝 FFmpeg 或選擇應用程式儲存。</translation>
+        </message>
+        <message>
+            <source>Anime download folder unavailable.</source>
+            <translation>動漫下載資料夾不可用。</translation>
+        </message>
+        <message>
+            <source>Cannot write to the anime download folder.</source>
+            <translation>無法寫入動漫下載資料夾。</translation>
+        </message>
+        <message>
+            <source>Could not delete the episode. Check folder access.</source>
+            <translation>無法刪除劇集。請檢查資料夾存取權限。</translation>
+        </message>
+        <message>
+            <source>Could not delete the download. Check folder access.</source>
+            <translation>無法刪除下載。請檢查資料夾存取權限。</translation>
+        </message>
         <message>
             <source>No chapters of this novel are downloaded. Download some first.</source>
             <translation>這部小說還沒有下載任何章節。請先下載一些。</translation>
@@ -16887,6 +24207,10 @@
             <source>Music</source>
             <translation>音樂</translation>
         </message>
+        <message>
+            <source>Playing on a TV</source>
+            <translation>正在電視上播放</translation>
+        </message>
     </context>
     <context>
         <name>sc::MpvPlayer</name>
@@ -16912,6 +24236,17 @@
         <message>
             <source>Download</source>
             <translation>下載</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Novels</name>
+        <message>
+            <source>Popular novels</source>
+            <translation>熱門小說</translation>
+        </message>
+        <message>
+            <source>No installed novel source handles this link. Check Extensions or open an EPUB file.</source>
+            <translation>沒有已安裝的小說來源能開啟此連結。請檢查“擴充功能”，或開啟 EPUB 檔案。</translation>
         </message>
     </context>
     <context>
@@ -16962,6 +24297,18 @@
         <message>
             <source>%1 downvoted your comment</source>
             <translation>%1 噓了你的留言</translation>
+        </message>
+        <message>
+            <source>%1 wants to be friends</source>
+            <translation>%1 想加你為好友</translation>
+        </message>
+        <message>
+            <source>%1 is your friend now</source>
+            <translation>%1 現在是你的好友</translation>
+        </message>
+        <message>
+            <source>%1 recommends %2</source>
+            <translation>%1 推薦了 %2</translation>
         </message>
     </context>
     <context>
@@ -17026,6 +24373,14 @@
             <translation>任何相容 OpenAI 的服務，或你電腦上的服務</translation>
         </message>
         <message>
+            <source>To read a page's text on a computer, download a language in Settings → Reading → Translate on this computer, or add a Google Cloud key there.</source>
+            <translation>要在電腦上識別頁面文字，請在“設定 → 閱讀 → 在這台電腦上翻譯”中下載一種語言，或在那裡新增 Google Cloud 金鑰。</translation>
+        </message>
+        <message>
+            <source>To read a page's text on a computer, add a Google Cloud key in Settings → Reading → Translate.</source>
+            <translation>要在電腦上識別頁面文字，請在“設定 → 閱讀 → 翻譯”中新增 Google Cloud 金鑰。</translation>
+        </message>
+        <message>
             <source>To translate pages on a computer, download a language in Settings → Reading → Translate on this computer, or add a Google Cloud key there.</source>
             <translation>要在電腦上翻譯頁面，請在 設定 → 閱讀 → 在這台電腦上翻譯 中下載語言，或在那裡新增 Google Cloud 金鑰。</translation>
         </message>
@@ -17052,6 +24407,17 @@
         <message>
             <source>Downloaded once; nothing leaves the device</source>
             <translation>只需下載一次；任何內容都不會離開裝置</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Updater</name>
+        <message>
+            <source>Incompatible app signature. Keep this copy and back up your library.</source>
+            <translation>應用程式簽名不相容。請保留此副本並備份書庫。</translation>
+        </message>
+        <message>
+            <source>Allow SCANCORE to install apps on the active profile, then retry.</source>
+            <translation>請允許 SCANCORE 在當前個人檔案中安裝應用程式，然後重試。</translation>
         </message>
     </context>
 </TS>

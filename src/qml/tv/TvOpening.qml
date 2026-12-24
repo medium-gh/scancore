@@ -3,15 +3,15 @@ import QtQuick.Shapes
 import Scancore
 
 // The TV's opening, SCANCORE's signature (and the time the first screen
-// loads behind it). On black: a line of light along the mark's seam
-// splits and scans the mark in from the middle; the lockup opens, the
-// name sliding out from behind the mark; it holds until the first screen
-// is ready (a thin loader if that takes long) and then shrinks into the
-// corner, where every screen keeps it, as the first screen rises in.
+// loads behind it). On black: the mark puts itself together out of its own
+// bars (MarkBuild) and moves over for its name, which comes up letter by
+// letter; it holds until the first screen is ready (a thin loader if that
+// takes long) and then shrinks into the corner, where every screen keeps
+// it, as the first screen rises in.
 //
 // One clock drives it all (ms, the canvas's timeline):
-//   beam 200–600 · scan 600–1250 · open 1500–2300 · exit 3000–3850,
-//   held at 3000 until `ready`.
+//   mark 150–1090 · aside 950–1590 · name 1340–2180 · exit 2500–3350,
+//   held at 2500 until `ready`.
 Item {
     id: opening
     // Laid out on the TV's 1080p canvas.
@@ -33,7 +33,7 @@ Item {
     property int frames: 0
 
     readonly property bool still: Tv.still
-    readonly property real exitAt: still ? 1600 : 3000
+    readonly property real exitAt: still ? 1600 : 2500
     readonly property real exitLength: still ? 500 : 850
     // When the first screen starts rising (ms after the exit begins): the
     // picker sits low enough to rise early; Home's titles wait for the
@@ -125,11 +125,7 @@ Item {
     }
 
     // ---------------------------------------------------------------- steps
-    readonly property real pushIn: still ? 1 : Tv.phase(t, 0, 2600, [0.25, 0.6, 0.3, 1])
-    readonly property real beamGrow: Tv.phase(t, 200, 400, [0.25, 1, 0.5, 1])
-    readonly property real scan: still ? 1 : Tv.phase(t, 600, 650, [0.45, 0, 0.2, 1])
-    readonly property real beamFade: Tv.phase(t, 1120, 280, [0.5, 0, 0.75, 0])
-    readonly property real open: still ? 1 : Tv.phase(t, 1500, 800, [0.65, 0, 0.25, 1])
+    readonly property real aside: still ? 1 : Tv.phase(t, 950, 640, [0.7, 0, 0.15, 1])
     readonly property real exit: Tv.phase(t, exitAt, exitLength, still ? [0.4, 0, 0.2, 1] : [0.7, 0, 0.2, 1])
     readonly property real fadeIn: still ? Tv.phase(t, 0, 300, [0.4, 0, 0.2, 1]) : 1
 
@@ -152,89 +148,49 @@ Item {
         transformOrigin: Item.TopLeft
         opacity: opening.fadeIn
 
+        // The mark, in the middle until its name comes.
+        MarkBuild {
+            x: 381 * (1 - opening.aside)
+            y: 1.2
+            width: 244
+            color: Tv.text
+            density: Tv.unit * Screen.devicePixelRatio
+            reach: opening.width / 2
+            t: opening.still ? length : opening.t - 150
+        }
+
+        // The name, up from behind its own line, a letter after the other.
         Item {
-            id: push
-            width: parent.width
-            height: parent.height
-            // A slow push in, about the lockup's visual centre (503, 61).
-            scale: Tv.mix(0.94, 1, opening.pushIn)
-            transformOrigin: Item.TopLeft
-            x: 503 * (1 - scale)
-            y: 61 * (1 - scale)
-
-            // The mark, scanned in from the middle, then slid left.
-            Item {
-                id: markBox
-                x: 381 * (1 - opening.open)
-                y: 1.2
-                width: 244
-                height: 120
-
-                Item {
-                    // The part shown so far: a band from the seam out.
-                    x: -2
-                    width: 248
-                    height: 120 * opening.scan
-                    y: (120 - height) / 2
-                    clip: true
-                    Image {
-                        x: 2
-                        y: -parent.y
-                        width: 244
-                        height: 120
-                        source: App.icon("scancore-mark", "#f2f2f3")
-                        sourceSize.width: Math.ceil(244 * Tv.unit * Screen.devicePixelRatio)
-                        fillMode: Image.PreserveAspectFit
-                        smooth: true
-                    }
-                }
-
-                // The beams: one line along the seam, then two, travelling
-                // to the mark's top and bottom edges.
-                Repeater {
-                    model: [-1, 1]
-                    Rectangle {
-                        required property int modelData
-                        visible: !opening.still && opening.t >= 200 && opening.beamFade < 1
-                        x: -40
-                        width: 324
-                        height: 2
-                        radius: 1
-                        color: "#ffffff"
-                        y: 59 + (modelData < 0 ? -61 : 61) * opening.scan
-                        opacity: 1 - opening.beamFade
-                        transform: Scale {
-                            origin.x: 162
-                            xScale: opening.beamGrow * (1 - 0.45 * opening.beamFade)
-                        }
-                    }
-                }
+            id: word
+            readonly property string text: "SCANCORE"
+            x: 320
+            width: 760
+            height: first.baselineOffset + 5
+            clip: true
+            Text { id: first; visible: false; text: word.text; height: 122.4; verticalAlignment: Text.AlignVCenter; font: face.font }
+            TextMetrics {
+                id: face
+                font.family: Tv.display
+                font.pixelSize: 96
+                font.weight: Font.DemiBold
+                // Space Grotesk is a variable font: its weight axis, set outright.
+                font.variableAxes: ({ "wght": 600 })
+                font.letterSpacing: 28.8
             }
-
-            // The name, sliding out from behind the mark.
-            Item {
-                readonly property real closed: 1 - opening.open
-                x: 320 + 305 * closed
-                y: -20
-                width: 760
-                height: 162.4
-                clip: true
+            Repeater {
+                model: word.text.length
                 Text {
-                    id: word
-                    // Wholly behind the mark while closed (the design's 686,
-                    // or more where the font runs wider).
-                    x: -Math.max(686, word.implicitWidth + 2) * parent.closed
-                    y: 20
+                    required property int index
+                    readonly property real up: opening.still ? 1 : Tv.phase(opening.t, 1340 + 45 * index, 520, [0.16, 1, 0.3, 1])
+                    x: before.advanceWidth
+                    y: 96 * (1 - up)
+                    visible: up > 0
                     height: 122.4
                     verticalAlignment: Text.AlignVCenter
-                    text: "SCANCORE"
+                    text: word.text.charAt(index)
                     color: Tv.text
-                    font.family: Tv.display
-                    font.pixelSize: 96
-                    font.weight: Font.DemiBold
-                    // Space Grotesk is a variable font: its weight axis, set outright.
-                    font.variableAxes: ({ "wght": 600 })
-                    font.letterSpacing: 28.8
+                    font: face.font
+                    TextMetrics { id: before; font: face.font; text: word.text.slice(0, index) }
                 }
             }
         }

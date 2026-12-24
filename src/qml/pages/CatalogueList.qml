@@ -108,7 +108,7 @@ Item {
             CoverGrid {
                 items: page.items
                 subtitleFor: (it) => page.novel ? [it.type, it.status].filter(s => s).join(" · ")
-                    : [it.type, it.status, it.lastChapter ? qsTr("Ch. ") + it.lastChapter : ""].filter(s => s).join(" · ")
+                    : [Router.word(it.type), Router.word(it.status), it.lastChapter ? qsTr("Ch. %1").arg(it.lastChapter) : ""].filter(s => s).join(" · ")
                 badgeFor: (it) => page.ranked ? "#" + (page.places[it.catalogId || it.hid || it.title] || "") : ""
                 onOpened: (it, cover) => readFrom.get().start(it)
             }

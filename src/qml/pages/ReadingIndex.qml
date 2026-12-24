@@ -136,7 +136,7 @@ Item {
                     elide: Text.ElideRight
                     text: page.skipped ? ({ list: qsTr("List excluded"), finished: qsTr("Finished"), unstarted: qsTr("Not started"),
                         unread: qsTr("Unread chapters"), due: qsTr("Not due yet") })[entry.modelData.reason]
-                        : [entry.modelData.source, entry.modelData.mark?.unitTitle, entry.modelData.note || entry.modelData.mark?.excerpt].filter(Boolean).join(" · ")
+                        : [entry.modelData.source, Router.unitText(entry.modelData.mark?.unitTitle), entry.modelData.note || entry.modelData.mark?.excerpt].filter(Boolean).join(" · ")
                 }
             }
             Row {

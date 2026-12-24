@@ -2,6 +2,7 @@
 
 #include "Cookies.h"
 
+#include <QObject>
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QEventLoop>
@@ -595,11 +596,11 @@ QJsonDocument Response::json() const {
     auto doc = QJsonDocument::fromJson(body, &error);
     if (error.error != QJsonParseError::NoError) {
         if (isHtml() || body.trimmed().startsWith('<'))
-            throw Error(isChallenge() ? QStringLiteral("The site asked for a browser check.")
-                                      : QStringLiteral("The site returned a web page instead of data."),
+            throw Error(isChallenge() ? QObject::tr("The site asked for a browser check.")
+                                      : QObject::tr("The site returned a web page instead of data."),
                         status,
                         isChallenge() ? QStringLiteral("%1://%2/").arg(finalUrl.scheme(), finalUrl.host()) : QString());
-        throw Error(QStringLiteral("The site returned data SCANCORE could not read."), status);
+        throw Error(QObject::tr("The site returned data SCANCORE could not read."), status);
     }
     return doc;
 }
@@ -674,15 +675,15 @@ Response settled(const Request &request, const QString &host, Response response,
                          (error == QNetworkReply::RemoteHostClosedError && request.lane == Lane::Images);
     if (response.status == 0 || (stopped && response.ok())) {
         if (timedOut || error == QNetworkReply::OperationCanceledError || error == QNetworkReply::TimeoutError)
-            throw Error(QStringLiteral("%1 took too long to respond.").arg(host), 504);
+            throw Error(QObject::tr("%1 took too long to respond.").arg(host), 504);
         if (error == QNetworkReply::HostNotFoundError) {
-            const auto problem = QStringLiteral("Could not resolve %1. Check DNS or try another network.").arg(response.finalUrl.host());
+            const auto problem = QObject::tr("Could not resolve %1. Check DNS or try another network.").arg(response.finalUrl.host());
             if (response.finalUrl != request.url) throw Error(problem, 502);
             throw LookupError(problem, 502);
         }
         if (error == QNetworkReply::SslHandshakeFailedError)
-            throw Error(QStringLiteral("Secure connection to %1 failed.").arg(host), 502);
-        const auto message = QStringLiteral("Could not reach %1 (%2).").arg(host, errorText);
+            throw Error(QObject::tr("Secure connection to %1 failed.").arg(host), 502);
+        const auto message = QObject::tr("Could not reach %1 (%2).").arg(host, errorText);
         // (The last two: a shared connection the site had just ended.)
         if (error == QNetworkReply::RemoteHostClosedError || error == QNetworkReply::TemporaryNetworkFailureError ||
             error == QNetworkReply::NetworkSessionFailedError || error == QNetworkReply::UnknownNetworkError ||

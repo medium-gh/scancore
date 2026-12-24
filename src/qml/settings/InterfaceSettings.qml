@@ -575,7 +575,7 @@ SettingsPane {
             iconName: "house"
             title: qsTr("Open SCANCORE on")
             Select {
-                model: [{ value: "home", label: "Home" }, { value: "comics", label: qsTr("Comics") }, { value: "novels", label: qsTr("Novels") },
+                model: [{ value: "home", label: qsTr("Home") }, { value: "comics", label: qsTr("Comics") }, { value: "novels", label: qsTr("Novels") },
                         { value: "anime", label: qsTranslate("ShowsPage", "Shows") }, { value: "library", label: qsTr("Library") }, { value: "history", label: qsTr("History") }]
                 value: App.settings.startSection || "home"
                 onPicked: (v) => App.setSetting("startSection", v)

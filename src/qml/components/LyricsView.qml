@@ -144,7 +144,7 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: view.result && view.result.instrumental ? qsTr("An instrumental: no words to sing along to.")
-                : view.task && view.task.failed ? qsTr("Lyrics could not be loaded. Check the connection.")
+                : view.task && view.task.error ? qsTr("Lyrics could not be loaded. Check the connection.")
                 : qsTr("No lyrics for this song yet.")
             color: view.ink
             opacity: 0.7

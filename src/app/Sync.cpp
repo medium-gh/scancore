@@ -1,4 +1,5 @@
 #include "Sync.h"
+#include <QObject>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlRecord>
@@ -62,7 +63,7 @@ public:
     explicit FolderStore(const QString &root) : m_dir(root + QStringLiteral("/SCANCORE Sync/devices")) {}
     void ensure() override {
         if (!QDir().mkpath(m_dir.path()))
-            throw Error(QStringLiteral("Could not use the folder %1.").arg(QDir::toNativeSeparators(m_dir.path())));
+            throw Error(QObject::tr("Could not use the folder %1.").arg(QDir::toNativeSeparators(m_dir.path())));
     }
     QList<Sync::Entry> list() override {
         QList<Sync::Entry> entries;
@@ -163,11 +164,11 @@ private:
     }
     [[noreturn]] static void fail(const Response &response, const QString &what) {
         if (response.status == 401 || response.status == 403)
-            throw Error(QStringLiteral("The WebDAV server refused the user name or password."), response.status);
+            throw Error(QObject::tr("The WebDAV server refused the user name or password."), response.status);
         if (response.status == 404 || response.status == 409)
-            throw Error(QStringLiteral("The WebDAV server has no folder at that address."), response.status);
+            throw Error(QObject::tr("The WebDAV server has no folder at that address."), response.status);
         if (response.status == 507)
-            throw Error(QStringLiteral("The WebDAV server is out of space."), response.status);
+            throw Error(QObject::tr("The WebDAV server is out of space."), response.status);
         throw Error(QStringLiteral("The WebDAV server answered %1 for %2.").arg(response.status).arg(what), response.status);
     }
 
@@ -369,7 +370,7 @@ int Sync::mergeBackup(const QString &path) {
     db.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY"));
     db.setDatabaseName(path);
     if (!db.open() || !QSqlQuery(db).exec(QStringLiteral("PRAGMA trusted_schema=OFF")))
-        throw Error(QStringLiteral("Could not open this backup."));
+        throw Error(QObject::tr("Could not open this backup."));
     return merge(readingSnapshot(&db), true);
 }
 
@@ -903,13 +904,13 @@ void Sync::schedule() {
 
 Task *Sync::useWebDav(const QString &url, const QString &user, const QString &password) {
     if (Database::pref(QStringLiteral("account.localOnly"), false).toBool())
-        return Task::run([]() -> QVariant { throw Error(QStringLiteral("Turn off local-only mode before starting sync.")); });
+        return Task::run([]() -> QVariant { throw Error(QObject::tr("Turn off local-only mode before starting sync.")); });
     const auto address = url.trimmed();
     auto *task = Task::run([address, user, password]() -> QVariant {
         const QUrl parsed(address);
         if (!parsed.isValid() || (parsed.scheme() != QLatin1String("https") && parsed.scheme() != QLatin1String("http")) ||
             parsed.host().isEmpty())
-            throw Error(QStringLiteral("Enter the WebDAV address, starting with https://."));
+            throw Error(QObject::tr("Enter the WebDAV address, starting with https://."));
         WebDavStore store(address, user, password);
         store.ensure();
         store.list();
@@ -931,11 +932,11 @@ Task *Sync::useWebDav(const QString &url, const QString &user, const QString &pa
 
 Task *Sync::useFolder(const QUrl &folder) {
     if (Database::pref(QStringLiteral("account.localOnly"), false).toBool())
-        return Task::run([]() -> QVariant { throw Error(QStringLiteral("Turn off local-only mode before starting sync.")); });
+        return Task::run([]() -> QVariant { throw Error(QObject::tr("Turn off local-only mode before starting sync.")); });
     const auto path = folder.isLocalFile() ? folder.toLocalFile() : folder.toString();
     auto *task = Task::run([path]() -> QVariant {
         if (path.isEmpty() || !QFileInfo(path).isDir())
-            throw Error(QStringLiteral("Choose a folder."));
+            throw Error(QObject::tr("Choose a folder."));
         FolderStore store(path);
         store.ensure();
         store.list();
@@ -968,7 +969,7 @@ void Sync::stop() {
 
 Task *Sync::sync() {
     if (Database::pref(QStringLiteral("account.localOnly"), false).toBool())
-        return Task::run([]() -> QVariant { throw Error(QStringLiteral("Turn off local-only mode before starting sync.")); });
+        return Task::run([]() -> QVariant { throw Error(QObject::tr("Turn off local-only mode before starting sync.")); });
     if (m_syncing && m_task)
         return m_task;
     auto store = std::shared_ptr<Store>(currentStore());

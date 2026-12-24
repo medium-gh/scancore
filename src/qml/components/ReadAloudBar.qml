@@ -58,7 +58,7 @@ AbstractButton {
             Text {
                 width: parent.width
                 text: (ReadAloud.loading ? qsTr("Loading the chapter…") : ReadAloud.series.title || "")
-                    + (ReadAloud.sleepMode === "minutes" ? " · " + qsTr("stops at %1").arg(Qt.formatTime(new Date(ReadAloud.sleepEndsAt), "hh:mm"))
+                    + (ReadAloud.sleepMode === "minutes" ? " · " + qsTr("stops at %1").arg(Router.clock(new Date(ReadAloud.sleepEndsAt)))
                        : ReadAloud.sleepMode === "chapter" ? " · " + qsTr("stops after this chapter") : "")
                 color: Theme.textMuted
                 font.family: Theme.fontSans

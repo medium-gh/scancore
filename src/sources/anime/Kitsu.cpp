@@ -4,6 +4,7 @@
 #include "core/Http.h"
 #include "core/Parallel.h"
 
+#include <QObject>
 #include <QDateTime>
 #include <QHash>
 #include <QJsonDocument>
@@ -49,7 +50,7 @@ QJsonObject get(const QString &path, const QList<QPair<QString, QString>> &param
         if (auto stale = Database::cacheGet(key, true))
             return QJsonDocument::fromJson(*stale).object();
         throw Error(response.status == 404 ? QStringLiteral("Anime not found.")
-                                           : QStringLiteral("Kitsu is unavailable right now (%1).").arg(response.status),
+                                           : QObject::tr("%1 is unavailable right now (%2).").arg(QStringLiteral("Kitsu")).arg(response.status),
                     response.status == 404 ? 404 : 502);
     }
     Database::cachePut(key, response.body, ttl);

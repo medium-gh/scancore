@@ -1,6 +1,7 @@
 // Adapted from darkshadows34391/scancore e89d887 (GPL-3.0).
 #include "core/ChapterMerge.h"
 #include "app/SourceFilter.h"
+#include "app/TrackerRules.h"
 #include "core/SubtitleConvert.h"
 
 #include <QTest>
@@ -26,6 +27,23 @@ private slots:
         QVERIFY(fromAss.contains("Hi"));
         QVERIFY(fromAss.contains("there"));
         QVERIFY(!fromAss.contains("{\\i1}"));
+    }
+
+    // Caught up with a series still coming out stays "reading" there.
+    void trackersKeepOngoingSeriesOpen() {
+        const QJsonObject ongoing{{"status", "releasing"}, {"total_chapters", "1202"}};
+        const QJsonObject ended{{"status", "completed"}, {"total_chapters", "75"}};
+        QCOMPARE(tracking::mangabakaChange({}, ongoing, 1202), (QJsonObject{{"progress_chapter", 1202}, {"state", "reading"}}));
+        QCOMPARE(tracking::mangabakaChange({}, ended, 75), (QJsonObject{{"progress_chapter", 75}, {"state", "completed"}}));
+        QCOMPARE(tracking::mangabakaChange({}, ended, 74), (QJsonObject{{"progress_chapter", 74}, {"state", "reading"}}));
+        // Never back, and a state the reader chose stays.
+        QVERIFY(tracking::mangabakaChange({{"progress_chapter", 80}, {"state", "reading"}}, ongoing, 80).isEmpty());
+        QCOMPARE(tracking::mangabakaChange({{"progress_chapter", 3}, {"state", "paused"}}, ongoing, 4), (QJsonObject{{"progress_chapter", 4}}));
+        QCOMPARE(tracking::mangabakaChange({{"progress_chapter", QJsonValue()}, {"state", "plan_to_read"}}, ongoing, 1),
+                 (QJsonObject{{"progress_chapter", 1}, {"state", "reading"}}));
+        QCOMPARE(tracking::novelListStatus(QString(), {{"status", "ONGOING"}, {"chapter_count", 3125}}, 3125), QStringLiteral("IN_PROGRESS"));
+        QCOMPARE(tracking::novelListStatus(QString(), {{"status", "COMPLETED"}, {"chapter_count", 100}}, 100), QStringLiteral("COMPLETED"));
+        QCOMPARE(tracking::novelListStatus(QStringLiteral("COMPLETED"), {}, 5), QStringLiteral("COMPLETED"));
     }
 
     void mergesChapterGaps() {

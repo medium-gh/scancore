@@ -4,10 +4,10 @@
 
 # SCANCORE
 
-### Open-source manga reader and anime player
+### Open-source manga, novel and anime app
 
-Read manga, manhwa and light novels, watch anime and keep one library across devices.
-No ads or account required. Read offline or sync your progress when you want.
+Read manga, manhwa and light novels, watch anime, series and films, and listen to music, with one library on all your devices.
+No ads, no account needed, and it works offline.
 
 [![Discord](https://img.shields.io/badge/discord-join-5865F2?logo=discord&logoColor=white&labelColor=27303D)](https://scancore.onl/discord)
 [![Downloads](https://img.shields.io/github/downloads/medium-gh/scancore/total?label=downloads&labelColor=27303D&color=0D1117&logo=github&logoColor=white)](https://github.com/medium-gh/scancore/releases)
@@ -18,11 +18,9 @@ No ads or account required. Read offline or sync your progress when you want.
 
 [![Latest release](https://img.shields.io/github/v/release/medium-gh/scancore?label=latest&labelColor=06599d&color=043b69)](https://github.com/medium-gh/scancore/releases/latest)
 
-**Android** 9+ · **Windows** 10/11 · **macOS** 13+ · **Linux** (AppImage, Flatpak)
+**Android** 9+ · **Android TV** · **Windows** 10/11 · **macOS** 13+ · **Linux** · **iPhone and iPad**
 
-[Choose your download](https://scancore.onl/desktop#download) · [Setup guide](https://scancore.onl/docs) · [Import a Mihon or Komikku backup](https://scancore.onl/docs#import)
-
-**iOS** requires signing and sideloading the unsigned IPA from [GitHub Releases](https://github.com/medium-gh/scancore/releases/latest).
+[Choose your download](https://scancore.onl/desktop#download) · [Setup guide](https://scancore.onl/docs) · [Bring your library over](https://scancore.onl/docs#import) · [What's new](CHANGELOG.md)
 
 <br>
 
@@ -30,26 +28,50 @@ No ads or account required. Read offline or sync your progress when you want.
 
 <br><br>
 
-<img src="docs/screenshots/phone-setup.webp" alt="First-run setup" width="132">
-<img src="docs/screenshots/phone-anime.webp" alt="Shows" width="132">
-<img src="docs/screenshots/phone-anime-details.webp" alt="A show's page" width="132">
-<img src="docs/screenshots/phone-comics.webp" alt="Comics" width="132">
-<img src="docs/screenshots/phone-novels.webp" alt="Novels" width="132">
-<img src="docs/screenshots/phone-music.webp" alt="YouTube Music" width="132">
+<img src="docs/screenshots/phone-home.webp" alt="Home" width="196">
+<img src="docs/screenshots/phone-comics.webp" alt="Comics" width="196">
+<img src="docs/screenshots/phone-novels.webp" alt="Novels" width="196">
+<img src="docs/screenshots/phone-shows.webp" alt="Shows" width="196">
+
+<img src="docs/screenshots/phone-library.webp" alt="Library" width="196">
+<img src="docs/screenshots/phone-show.webp" alt="A show's page" width="196">
+<img src="docs/screenshots/phone-coming-up.webp" alt="Coming up" width="196">
+<img src="docs/screenshots/phone-setup.webp" alt="The first start" width="196">
+
+<br><br>
+
+<img src="docs/screenshots/tv.webp" alt="SCANCORE on a TV" width="820">
 
 ## Features
 
 <div align="left">
 
-* Comics, novels and anime share one library, one history and one search.
-* Runs the extensions you already use: Mihon and Tachiyomi for comics, Aniyomi for anime, LNReader plugins for novels.
-* Coming from Mihon or Komikku? Import a backup with your categories and progress, and point SCANCORE at your downloads to read them where they are.
-* A comic reader for strips and pages, and a novel reader with your choice of type, spacing and theme.
-* Its own video player, with resume, intro skipping, quality and dub choices, and gestures on phones.
-* Trackers: AniList, MyAnimeList, Kitsu, MangaUpdates, Shikimori, Bangumi and Comick.
-* Downloads for reading and watching offline, and notifications for new chapters.
-* Optional sync between your devices, through scancore.onl, WebDAV or a folder.
-* Themes, layouts and shortcuts you can change, in 19 languages.
+**Read**
+
+* Comics as a strip, page by page, two pages side by side or panel by panel. Hold a page to copy, look up or translate its text.
+* Novels in your own font, spacing and theme, with highlights, notes, reading aloud and a sleep timer.
+* Your own files: CBZ, CBR, 7z, PDF, EPUB, FB2 and MOBI.
+
+**Watch and listen**
+
+* One video player for anime, series, films and your own folders: quality, dubs, two subtitle languages, skipping of intros and fillers, picture in picture.
+* Cast to Chromecast, DLNA and Roku, or watch together with friends and a chat.
+* Music from your files, extensions or YouTube Music, with lyrics and playlists. Turn it on under *Settings → Interface*.
+
+**Keep up**
+
+* One library for everything, with lists, saved filters, a calendar of what is coming up and an Updates page.
+* Downloads for offline, and notifications for new chapters and episodes.
+* Trackers: AniList, MyAnimeList, Kitsu, MangaUpdates, Bangumi, Simkl, NovelList, MangaBaka and Comick.
+* Your own servers: Komga, Kavita, Suwayomi, Jellyfin and OPDS.
+
+**Make it yours**
+
+* Classic, Glass or Retro tiles, light to black, any accent. Pages, navigation and shortcuts can be arranged.
+* Extensions for comics, novels, shows and music, from repositories you add.
+* Sync, if you want it: scancore.onl, your own server, WebDAV or a folder.
+* Profiles with a PIN, an app lock, and 19 languages.
+* A layout of its own for the TV remote.
 
 </div>
 
@@ -61,12 +83,15 @@ No ads or account required. Read offline or sync your progress when you want.
 <summary>Installing</summary>
 <div align="left">
 
-* **Android:** open the APK and allow installs from your browser when asked. Older 32-bit phones take the `armv7` APK. Updates are offered inside the app.
-* **Android TV and Google TV.** Pick `android-armv7.apk` for most TVs or `android-arm64.apk` for newer 64-bit TVs. Get the APK from [Releases](https://github.com/medium-gh/scancore/releases/latest) with Downloader, or transfer it with Send Files to TV. Open it and allow that app to install from unknown sources when prompted.
-* **Desktop anime downloads.** Install FFmpeg on your PATH or put it beside the SCANCORE executable, restart SCANCORE and choose a folder under *Settings → Storage → Anime downloads*. New episodes download and merge on that drive into one MKV each. Allow room for both the parts and the finished file during merging.
-* **Windows:** if SmartScreen warns about an unknown app, choose *More info*, then *Run anyway*.
-* **macOS:** the app is not notarised yet, so the first time, right-click it and choose *Open*.
-* **Linux:** make the AppImage executable (it needs FUSE 2), or install the `.flatpak` with `flatpak install --user`. [AUR, Homebrew, Scoop and WinGet](docs/package-managers.md) packages are kept by the community.
+Every file is on the [releases page](https://github.com/medium-gh/scancore/releases/latest).
+
+* **Android:** open the `android-arm64` APK and allow installs from your browser when asked. Older 32-bit phones take `android-armv7`. Updates are offered inside the app.
+* **Android TV and Google TV:** most TVs take `android-armv7`, newer 64-bit ones `android-arm64`. Get the APK with Downloader, or send it over with Send Files to TV.
+* **Windows:** the installer or the portable zip. If SmartScreen warns about an unknown app, choose *More info*, then *Run anyway*.
+* **macOS:** Intel and Apple silicon. The app is not notarised yet, so the first time, right-click it and choose *Open*.
+* **Linux (x86_64):** make the AppImage executable (it needs FUSE 2), or install the `.flatpak` with `flatpak install --user`.
+* **iPhone and iPad:** the IPA is unsigned, so sign and sideload it yourself. Not every extension runs there.
+* **Episodes as files on a computer:** install FFmpeg on your PATH and choose a folder under *Settings → Storage → Anime downloads*. Each episode becomes one MKV there.
 
 </div>
 </details>
@@ -85,6 +110,6 @@ SCANCORE hosts no content and is not affiliated with any site or extension. Exte
 
 ### License
 
-[GPL-3.0-or-later](LICENSE) © Medium Dev; see [NOTICE.md](NOTICE.md). Fonts, icons and libraries keep their own licences: see Settings → About → Licences and [host/NOTICE.md](host/NOTICE.md).
+[GPL-3.0-or-later](LICENSE) © MEDIUM; see [NOTICE.md](NOTICE.md). Fonts, icons and libraries keep their own licences: see Settings → About → Licences and [host/NOTICE.md](host/NOTICE.md).
 
 </div>

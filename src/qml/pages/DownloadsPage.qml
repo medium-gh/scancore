@@ -257,7 +257,7 @@ Item {
                     height: Math.round(72 * Math.max(1, Theme.textScale))
                     hoverEnabled: !Theme.touch
                     focusPolicy: Qt.TabFocus
-                    Accessible.name: [one.g.first.seriesTitle, one.at.unitTitle, page.stateOf(one.at)].filter(Boolean).join(", ")
+                    Accessible.name: [one.g.first.seriesTitle, Router.unitText(one.at.unitTitle), page.stateOf(one.at)].filter(Boolean).join(", ")
                     onClicked: page.toggle("coming:" + one.g.key)
                     background: Rectangle {
                         radius: Math.round(16 * Theme.roundness)
@@ -301,7 +301,7 @@ Item {
                                 width: parent.width
                                 readonly property bool bad: !one.running && !one.waiting && one.failed.length > 0
                                 text: bad ? (one.failed.length > 1 ? qsTr("%1 failed").arg(one.failed.length) + " · " : "") + page.stateOf(one.failed[0])
-                                    : [one.at.unitTitle, page.stateOf(one.at), one.waiting > (one.running ? 0 : 1) ? qsTr("%1 more").arg(one.waiting - (one.running ? 0 : 1)) : "",
+                                    : [Router.unitText(one.at.unitTitle), page.stateOf(one.at), one.waiting > (one.running ? 0 : 1) ? qsTr("%1 more").arg(one.waiting - (one.running ? 0 : 1)) : "",
                                        one.failed.length ? qsTr("%1 failed").arg(one.failed.length) : ""].filter(Boolean).join(" · ")
                                 textFormat: Text.PlainText
                                 elide: Text.ElideRight
@@ -360,7 +360,7 @@ Item {
                                 x: 61
                                 width: Math.max(0, tools.x - x - 10)
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: job.modelData.unitTitle + " · " + page.stateOf(job.modelData)
+                                text: Router.unitText(job.modelData.unitTitle) + " · " + page.stateOf(job.modelData)
                                 textFormat: Text.PlainText
                                 elide: Text.ElideRight
                                 color: job.modelData.status === "failed" ? Theme.danger : Theme.textMuted
@@ -538,7 +538,7 @@ Item {
                                 x: page.columns > 1 ? 0 : 56
                                 width: Math.min(implicitWidth, when.x - x - 10)
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: unit.modelData.unitTitle || ""
+                                text: Router.unitText(unit.modelData.unitTitle)
                                 textFormat: Text.PlainText
                                 elide: Text.ElideRight
                                 color: Theme.text
@@ -550,7 +550,7 @@ Item {
                                 anchors.right: bin.left
                                 anchors.rightMargin: 4
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: App.relativeTime(unit.modelData.createdAt)
+                                text: Router.ago(unit.modelData.createdAt)
                                 color: Theme.textFaint
                                 font.family: Theme.fontSans
                                 font.pixelSize: Theme.textSm

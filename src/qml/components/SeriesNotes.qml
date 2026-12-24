@@ -35,7 +35,7 @@ Column {
     }
     function placeLabel(mark) {
         const where = media === "novel" ? qsTr("Paragraph %1").arg(mark.page + 1) : qsTr("Page %1").arg(mark.page + 1)
-        const chapter = mark.unitTitle || (mark.unitNumber !== "" && mark.unitNumber !== undefined ? qsTr("Chapter %1").arg(mark.unitNumber) : "")
+        const chapter = Router.unitText(mark.unitTitle) || (mark.unitNumber !== "" && mark.unitNumber !== undefined ? qsTr("Chapter %1").arg(mark.unitNumber) : "")
         return chapter ? chapter + " · " + where : where
     }
     function ago(seconds) {
@@ -43,7 +43,7 @@ Column {
         if (minutes < 60) return minutes + qsTr(" min ago")
         if (minutes < 1440) return Math.round(minutes / 60) + qsTr(" h ago")
         if (minutes < 43200) return Math.round(minutes / 1440) + qsTr(" days ago")
-        return new Date(seconds * 1000).toLocaleDateString(Qt.locale(), Locale.ShortFormat)
+        return new Date(seconds * 1000).toLocaleDateString(Router.locale, Locale.ShortFormat)
     }
 
     Text {

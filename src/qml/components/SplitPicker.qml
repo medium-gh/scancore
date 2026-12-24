@@ -123,7 +123,7 @@ Dialog {
                         Text {
                             width: parent.width
                             text: dialog.opening === row.modelData.title ? qsTr("Opening…")
-                                : (row.modelData.media === "novel" ? qsTr("Novel") : qsTr("Comic")) + (row.modelData.unitTitle ? " · " + row.modelData.unitTitle : "")
+                                : (row.modelData.media === "novel" ? qsTr("Novel") : qsTr("Comic")) + (row.modelData.unitTitle ? " · " + Router.unitText(row.modelData.unitTitle) : "")
                             color: Theme.textFaint
                             font.family: Theme.fontSans
                             font.pixelSize: Theme.textXs + 1

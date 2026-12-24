@@ -8,10 +8,6 @@
             <translation>Tungkol</translation>
         </message>
         <message>
-            <source>Version, updates and help</source>
-            <translation>Bersyon, mga update at tulong</translation>
-        </message>
-        <message>
             <source>Updates come through Flatpak.</source>
             <translation>Dumarating ang mga update sa Flatpak.</translation>
         </message>
@@ -38,10 +34,6 @@
         <message>
             <source> is ready to install.</source>
             <translation> ay handa nang i-install.</translation>
-        </message>
-        <message>
-            <source>Free and open source, by Medium Dev.</source>
-            <translation>Libre at open source, mula sa Medium Dev.</translation>
         </message>
         <message>
             <source>Restart to update</source>
@@ -76,40 +68,40 @@
             <translation>Tulong at komunidad</translation>
         </message>
         <message>
-            <source>The SCANCORE website</source>
-            <translation>Ang website ng SCANCORE</translation>
-        </message>
-        <message>
             <source>Discord</source>
             <translation>Discord</translation>
-        </message>
-        <message>
-            <source>Questions, feedback and updates</source>
-            <translation>Mga tanong, puna at balita</translation>
         </message>
         <message>
             <source>Report a problem</source>
             <translation>Mag-ulat ng problema</translation>
         </message>
         <message>
-            <source>Opens GitHub Issues</source>
-            <translation>Binubuksan ang GitHub Issues</translation>
-        </message>
-        <message>
             <source>Welcome tour</source>
             <translation>Panimulang tour</translation>
-        </message>
-        <message>
-            <source>See the introduction again</source>
-            <translation>Tingnan muli ang panimula</translation>
         </message>
         <message>
             <source>Licences</source>
             <translation>Mga lisensya</translation>
         </message>
         <message>
-            <source>The open-source software inside SCANCORE</source>
-            <translation>Ang open-source na software sa SCANCORE</translation>
+            <source>By MEDIUM</source>
+            <translation>Gawa ng MEDIUM</translation>
+        </message>
+        <message>
+            <source>Install update</source>
+            <translation>I-install ang update</translation>
+        </message>
+        <message>
+            <source>This copy cannot update itself.</source>
+            <translation>Hindi kayang i-update ng kopyang ito ang sarili nito.</translation>
+        </message>
+        <message>
+            <source>Show and film data</source>
+            <translation>Datos ng palabas at pelikula</translation>
+        </message>
+        <message>
+            <source>This product uses the TMDB API but is not endorsed or certified by TMDB.</source>
+            <translation>Gumagamit ang produktong ito ng TMDB API ngunit hindi ito ineendorso o sinertipikahan ng TMDB.</translation>
         </message>
         <message>
             <source>Keyboard shortcuts</source>
@@ -159,9 +151,44 @@
             <source>Crash reports and diagnostics</source>
             <translation>Mga crash report at diagnostics</translation>
         </message>
+    </context>
+    <context>
+        <name>AccountPrivacy</name>
         <message>
-            <source>To send to the developer when something goes wrong</source>
-            <translation>Para ipadala sa developer kapag may nagkaproblema</translation>
+            <source>All accounts on this device</source>
+            <translation>Lahat ng account sa device na ito</translation>
+        </message>
+        <message>
+            <source>Local-only library</source>
+            <translation>Lokal lang na library</translation>
+        </message>
+        <message>
+            <source>Disconnect folder or WebDAV sync first.</source>
+            <translation>Idiskonekta muna ang folder o WebDAV sync.</translation>
+        </message>
+        <message>
+            <source>Pause sync. Existing cloud data stays online.</source>
+            <translation>Ipino-pause ang sync. Mananatili online ang datos na nasa cloud na.</translation>
+        </message>
+        <message>
+            <source>Allow sync again?</source>
+            <translation>Payagan ulit ang sync?</translation>
+        </message>
+        <message>
+            <source>When signed in, this device can upload local changes and merge them with your cloud library, including activity saved while sync was off.</source>
+            <translation>Kapag naka-sign in, puwedeng i-upload ng device na ito ang mga lokal na pagbabago at isama sa cloud library mo, pati ang aktibidad na na-save habang naka-off ang sync.</translation>
+        </message>
+        <message>
+            <source>Allow sync</source>
+            <translation>Payagan ang sync</translation>
+        </message>
+        <message>
+            <source>Anonymous by default</source>
+            <translation>Anonymous bilang default</translation>
+        </message>
+        <message>
+            <source>Hide your name on new posts. Moderators can identify you.</source>
+            <translation>Itinatago ang pangalan mo sa mga bagong post. Makikilala ka pa rin ng mga moderator.</translation>
         </message>
     </context>
     <context>
@@ -169,10 +196,6 @@
         <message>
             <source>Sync</source>
             <translation>Sync</translation>
-        </message>
-        <message>
-            <source>Your library, progress and activity on every device</source>
-            <translation>Ang library, progreso at aktibidad mo sa bawat device</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -185,6 +208,10 @@
         <message>
             <source>Syncing…</source>
             <translation>Nagsi-sync…</translation>
+        </message>
+        <message>
+            <source>Local only</source>
+            <translation>Lokal lang</translation>
         </message>
         <message>
             <source>Synced </source>
@@ -237,6 +264,14 @@
         <message>
             <source>Sync now</source>
             <translation>I-sync ngayon</translation>
+        </message>
+        <message>
+            <source>Download data</source>
+            <translation>I-download ang datos</translation>
+        </message>
+        <message>
+            <source>Run your own sync server, then sign in here.</source>
+            <translation>Magpatakbo ng sarili mong sync server, saka mag-sign in dito.</translation>
         </message>
         <message>
             <source>Server address</source>
@@ -303,6 +338,10 @@
             <translation>. Mananatili ang laman nito, kaya may kopya pa rin ang ibang device.</translation>
         </message>
         <message>
+            <source>Sync through any WebDAV server.</source>
+            <translation>Mag-sync gamit ang kahit anong WebDAV server.</translation>
+        </message>
+        <message>
             <source>WebDAV address</source>
             <translation>Address ng WebDAV</translation>
         </message>
@@ -329,6 +368,10 @@
         <message>
             <source>Syncing with WebDAV</source>
             <translation>Nagsi-sync sa WebDAV</translation>
+        </message>
+        <message>
+            <source>Sync through a shared folder.</source>
+            <translation>Mag-sync gamit ang shared folder.</translation>
         </message>
         <message>
             <source>Choose folder</source>
@@ -370,24 +413,132 @@
             <translation>Nobela</translation>
         </message>
         <message>
-            <source>Browsing</source>
-            <translation>Pagba-browse</translation>
+            <source>Music</source>
+            <translation>Musika</translation>
         </message>
         <message>
-            <source> chapter</source>
-            <translation> kabanata</translation>
+            <source>%1 h</source>
+            <translation>%1 oras</translation>
         </message>
         <message>
-            <source> chapters</source>
-            <translation> kabanata</translation>
+            <source>%1 h %2 m</source>
+            <translation>%1 o %2 m</translation>
         </message>
         <message>
-            <source> episode</source>
-            <translation> episode</translation>
+            <source>%1 m</source>
+            <translation>%1 m</translation>
         </message>
         <message>
-            <source> episodes</source>
-            <translation> episode</translation>
+            <source>1 chapter</source>
+            <translation>1 kabanata</translation>
+        </message>
+        <message>
+            <source>%1 chapters</source>
+            <translation>%1 kabanata</translation>
+        </message>
+        <message>
+            <source>1 episode</source>
+            <translation>1 episode</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1 episode</translation>
+        </message>
+        <message>
+            <source>1 song</source>
+            <translation>1 kanta</translation>
+        </message>
+        <message>
+            <source>%1 songs</source>
+            <translation>%1 kanta</translation>
+        </message>
+        <message>
+            <source>Nothing that day</source>
+            <translation>Wala sa araw na iyon</translation>
+        </message>
+        <message>
+            <source>1 day</source>
+            <translation>1 araw</translation>
+        </message>
+        <message>
+            <source>%1 days</source>
+            <translation>%1 araw</translation>
+        </message>
+        <message>
+            <source>%1 more than last week</source>
+            <translation>Mas marami nang %1 kaysa noong nakaraang linggo</translation>
+        </message>
+        <message>
+            <source>%1 less than last week</source>
+            <translation>Mas kaunti nang %1 kaysa noong nakaraang linggo</translation>
+        </message>
+        <message>
+            <source>%1 more than the week before</source>
+            <translation>Mas marami nang %1 kaysa sa linggo bago iyon</translation>
+        </message>
+        <message>
+            <source>%1 less than the week before</source>
+            <translation>Mas kaunti nang %1 kaysa sa linggo bago iyon</translation>
+        </message>
+        <message>
+            <source>%1 more than %2</source>
+            <translation>Mas marami nang %1 kaysa %2</translation>
+        </message>
+        <message>
+            <source>%1 less than %2</source>
+            <translation>Mas kaunti nang %1 kaysa %2</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>Wala pa</translation>
+        </message>
+        <message>
+            <source>Week</source>
+            <translation>Linggo</translation>
+        </message>
+        <message>
+            <source>Month</source>
+            <translation>Buwan</translation>
+        </message>
+        <message>
+            <source>Year</source>
+            <translation>Taon</translation>
+        </message>
+        <message>
+            <source>Earlier</source>
+            <translation>Mas maaga</translation>
+        </message>
+        <message>
+            <source>Later</source>
+            <translation>Mamaya</translation>
+        </message>
+        <message>
+            <source>Most played</source>
+            <translation>Pinakamadalas i-play</translation>
+        </message>
+        <message>
+            <source>Most time on</source>
+            <translation>Pinakamatagal sa</translation>
+        </message>
+        <message>
+            <source>Most of</source>
+            <translation>Karamihan</translation>
+        </message>
+        <message>
+            <source>Show all</source>
+            <translation>Ipakita lahat</translation>
+        </message>
+        <message>
+            <source>Longest</source>
+            <translation>Pinakamahaba</translation>
+        </message>
+        <message>
+            <source>Since %1</source>
+            <translation>Mula %1</translation>
+        </message>
+        <message>
+            <source>%1 looking around</source>
+            <translation>%1 sa pagtingin-tingin sa app</translation>
         </message>
         <message>
             <source>Activity</source>
@@ -402,92 +553,16 @@
             <translation>Ngayon</translation>
         </message>
         <message>
-            <source>This week</source>
-            <translation>Ngayong linggo</translation>
-        </message>
-        <message>
-            <source>This month</source>
-            <translation>Ngayong buwan</translation>
-        </message>
-        <message>
-            <source>All time</source>
-            <translation>Lahat</translation>
-        </message>
-        <message>
             <source>Streak</source>
             <translation>Sunod-sunod</translation>
-        </message>
-        <message>
-            <source> day</source>
-            <translation> araw</translation>
-        </message>
-        <message>
-            <source> days</source>
-            <translation> araw</translation>
-        </message>
-        <message>
-            <source>Longest </source>
-            <translation>Pinakamahabang </translation>
-        </message>
-        <message>
-            <source>The last year</source>
-            <translation>Nakaraang taon</translation>
         </message>
         <message>
             <source>Time</source>
             <translation>Oras</translation>
         </message>
         <message>
-            <source>Chapters &amp; episodes</source>
-            <translation>Mga kabanata at episode</translation>
-        </message>
-        <message>
-            <source>All</source>
-            <translation>Lahat</translation>
-        </message>
-        <message>
-            <source>Mon</source>
-            <translation>Lun</translation>
-        </message>
-        <message>
-            <source>Wed</source>
-            <translation>Miy</translation>
-        </message>
-        <message>
-            <source>Fri</source>
-            <translation>Biy</translation>
-        </message>
-        <message>
-            <source>Browsing </source>
-            <translation>Pagba-browse </translation>
-        </message>
-        <message>
-            <source>Nothing</source>
-            <translation>Wala</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>Higit pa</translation>
-        </message>
-        <message>
-            <source>Time spent</source>
-            <translation>Oras na ginugol</translation>
-        </message>
-        <message>
             <source>Chapters and episodes</source>
             <translation>Mga kabanata at episode</translation>
-        </message>
-        <message>
-            <source>30 days</source>
-            <translation>30 araw</translation>
-        </message>
-        <message>
-            <source>12 weeks</source>
-            <translation>12 linggo</translation>
-        </message>
-        <message>
-            <source>12 months</source>
-            <translation>12 buwan</translation>
         </message>
         <message>
             <source>Friends</source>
@@ -499,6 +574,14 @@
         <message>
             <source>That is not a repository link.</source>
             <translation>Hindi iyan link ng repository.</translation>
+        </message>
+        <message>
+            <source>show extension</source>
+            <translation>extension ng palabas</translation>
+        </message>
+        <message>
+            <source>show extensions</source>
+            <translation>mga extension ng palabas</translation>
         </message>
         <message>
             <source>novel plugin</source>
@@ -555,6 +638,10 @@
         <message>
             <source>It is already added. Adding it again reads it afresh.</source>
             <translation>Naidagdag na ito. Kapag idinagdag ulit, babasahin ito nang bago.</translation>
+        </message>
+        <message>
+            <source>Install the %1 in %2 now, or pick later.</source>
+            <translation>I-install ang %1 sa %2 ngayon, o pumili mamaya.</translation>
         </message>
         <message>
             <source>None of them is in </source>
@@ -624,6 +711,14 @@
             <translation>Sikat</translation>
         </message>
         <message>
+            <source>Trending TV shows</source>
+            <translation>Mga trending na TV show</translation>
+        </message>
+        <message>
+            <source>Trending movies</source>
+            <translation>Mga trending na pelikula</translation>
+        </message>
+        <message>
             <source>Add a section</source>
             <translation>Magdagdag ng seksyon</translation>
         </message>
@@ -638,6 +733,10 @@
         <message>
             <source>From your extensions</source>
             <translation>Mula sa mga extension mo</translation>
+        </message>
+        <message>
+            <source>Install an extension first.</source>
+            <translation>Mag-install muna ng extension.</translation>
         </message>
         <message>
             <source>Novels</source>
@@ -758,6 +857,18 @@
             <translation>Katayuan</translation>
         </message>
         <message>
+            <source>From</source>
+            <translation>Mula</translation>
+        </message>
+        <message>
+            <source>To</source>
+            <translation>Hanggang</translation>
+        </message>
+        <message>
+            <source>Browse shows</source>
+            <translation>Mag-browse ng mga palabas</translation>
+        </message>
+        <message>
             <source>All</source>
             <translation>Lahat</translation>
         </message>
@@ -772,6 +883,14 @@
         <message>
             <source>Anime</source>
             <translation>Anime</translation>
+        </message>
+        <message>
+            <source>Search TV shows</source>
+            <translation>Maghanap ng TV show</translation>
+        </message>
+        <message>
+            <source>Search movies</source>
+            <translation>Maghanap ng pelikula</translation>
         </message>
         <message>
             <source>Filters</source>
@@ -794,8 +913,16 @@
             <translation>Hanggang anumang taon</translation>
         </message>
         <message>
+            <source>No show sources yet</source>
+            <translation>Wala pang source ng palabas</translation>
+        </message>
+        <message>
             <source>Load more</source>
             <translation>Mag-load pa</translation>
+        </message>
+        <message>
+            <source>No shows match these filters</source>
+            <translation>Walang palabas na tugma sa mga filter</translation>
         </message>
         <message>
             <source>Any genre</source>
@@ -837,40 +964,12 @@
             <translation>Panoorin</translation>
         </message>
         <message>
-            <source>Watch episode </source>
-            <translation>Panoorin ang episode </translation>
-        </message>
-        <message>
-            <source>Continue episode </source>
-            <translation>Ituloy ang episode </translation>
-        </message>
-        <message>
-            <source>% watched</source>
-            <translation>% napanood</translation>
-        </message>
-        <message>
-            <source>Watch episode 1</source>
-            <translation>Panoorin ang episode 1</translation>
-        </message>
-        <message>
             <source>Downloading episode %1</source>
             <translation>Dina-download ang episode %1</translation>
         </message>
         <message>
             <source>Downloading %1 episodes</source>
             <translation>Dina-download ang %1 episode</translation>
-        </message>
-        <message>
-            <source> episodes so far</source>
-            <translation> episode sa ngayon</translation>
-        </message>
-        <message>
-            <source> min</source>
-            <translation> min</translation>
-        </message>
-        <message>
-            <source>Ep </source>
-            <translation>Ep </translation>
         </message>
         <message>
             <source>Added to your library</source>
@@ -897,24 +996,8 @@
             <translation>Mga episode</translation>
         </message>
         <message>
-            <source>Reviews</source>
-            <translation>Mga review</translation>
-        </message>
-        <message>
             <source>Discussion</source>
             <translation>Talakayan</translation>
-        </message>
-        <message>
-            <source>Download episodes</source>
-            <translation>I-download ang mga episode</translation>
-        </message>
-        <message>
-            <source>Next %1 unwatched</source>
-            <translation>Susunod na %1 hindi pa napapanood</translation>
-        </message>
-        <message>
-            <source>All %1 unwatched</source>
-            <translation>Lahat ng %1 hindi pa napapanood</translation>
         </message>
         <message>
             <source>Mark all as watched</source>
@@ -931,22 +1014,6 @@
         <message>
             <source>Download</source>
             <translation>I-download</translation>
-        </message>
-        <message>
-            <source>Download failed: try again</source>
-            <translation>Hindi na-download: subukan ulit</translation>
-        </message>
-        <message>
-            <source>: stop</source>
-            <translation>: itigil</translation>
-        </message>
-        <message>
-            <source>Waiting: stop</source>
-            <translation>Naghihintay: itigil</translation>
-        </message>
-        <message>
-            <source>Filler</source>
-            <translation>Filler</translation>
         </message>
         <message>
             <source>No episodes yet</source>
@@ -977,10 +1044,6 @@
             <translation>Kaugnay</translation>
         </message>
         <message>
-            <source>You might also like</source>
-            <translation>Baka magustuhan mo rin</translation>
-        </message>
-        <message>
             <source>Unpin from the hub</source>
             <translation>I-unpin sa hub</translation>
         </message>
@@ -995,14 +1058,6 @@
         <message>
             <source>%1 seasons</source>
             <translation>%1 season</translation>
-        </message>
-        <message>
-            <source>1 episode</source>
-            <translation>1 episode</translation>
-        </message>
-        <message>
-            <source>%1 episodes</source>
-            <translation>%1 episode</translation>
         </message>
         <message>
             <source>Mark unwatched</source>
@@ -1025,16 +1080,8 @@
             <translation>Alisin ang download</translation>
         </message>
         <message>
-            <source>Watched: mark unwatched</source>
-            <translation>Napanood: markahang hindi pa napanood</translation>
-        </message>
-        <message>
             <source>View</source>
             <translation>Tingnan</translation>
-        </message>
-        <message>
-            <source>Mark as watched</source>
-            <translation>Markahang napanood</translation>
         </message>
         <message>
             <source>%1 h</source>
@@ -1049,28 +1096,12 @@
             <translation>%1 min</translation>
         </message>
         <message>
-            <source>Watched for %1</source>
-            <translation>Napanood nang %1</translation>
-        </message>
-        <message>
-            <source>%1 to catch up</source>
-            <translation>%1 para makahabol</translation>
-        </message>
-        <message>
             <source>Off</source>
             <translation>Off</translation>
         </message>
         <message>
             <source>Pick from here</source>
             <translation>Pumili mula rito</translation>
-        </message>
-        <message>
-            <source>Everything not downloaded (%1)</source>
-            <translation>Lahat ng hindi pa na-download (%1)</translation>
-        </message>
-        <message>
-            <source>Choose episodes…</source>
-            <translation>Pumili ng mga episode…</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -1085,14 +1116,6 @@
             <translation>Piliin ang mga episode</translation>
         </message>
         <message>
-            <source>Tap to pick · hold for a range</source>
-            <translation>I-tap para pumili · pindutin nang matagal para sa saklaw</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>%1 ang napili</translation>
-        </message>
-        <message>
             <source>All</source>
             <translation>Lahat</translation>
         </message>
@@ -1101,12 +1124,196 @@
             <translation>Hindi pa napapanood</translation>
         </message>
         <message>
+            <source>%1 min left</source>
+            <translation>%1 min na lang</translation>
+        </message>
+        <message>
+            <source>Watch episode %1</source>
+            <translation>Panoorin ang episode %1</translation>
+        </message>
+        <message>
+            <source>Watch S%1 E%2</source>
+            <translation>Panoorin ang S%1 E%2</translation>
+        </message>
+        <message>
+            <source>Watch episode %1 again</source>
+            <translation>Panoorin ulit ang episode %1</translation>
+        </message>
+        <message>
+            <source>Watch S%1 E%2 again</source>
+            <translation>Panoorin ulit ang S%1 E%2</translation>
+        </message>
+        <message>
+            <source>Episode %1</source>
+            <translation>Episode %1</translation>
+        </message>
+        <message>
+            <source>Continue episode %1</source>
+            <translation>Ituloy ang episode %1</translation>
+        </message>
+        <message>
+            <source>Continue S%1 E%2</source>
+            <translation>Ituloy ang S%1 E%2</translation>
+        </message>
+        <message>
+            <source>Downloads come from a show extension. Pick one to download from.</source>
+            <translation>Galing sa extension ng palabas ang mga download. Pumili ng isa.</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>Tungkol</translation>
+        </message>
+        <message>
+            <source>The source</source>
+            <translation>Ang source</translation>
+        </message>
+        <message>
+            <source>Episode names</source>
+            <translation>Mga pangalan ng episode</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>I-refresh</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>Alisin sa library</translation>
+        </message>
+        <message>
+            <source>Still looking this show up. Try again in a moment.</source>
+            <translation>Hinahanap pa ang palabas na ito. Subukan ulit maya-maya.</translation>
+        </message>
+        <message>
+            <source>AniList has no entry for this show yet, so it cannot be saved.</source>
+            <translation>Wala pang entry ang AniList para sa palabas na ito, kaya hindi pa ito mase-save.</translation>
+        </message>
+        <message>
+            <source>Pictures</source>
+            <translation>Mga larawan</translation>
+        </message>
+        <message>
+            <source>Numbers</source>
+            <translation>Mga numero</translation>
+        </message>
+        <message>
+            <source>Order</source>
+            <translation>Ayos</translation>
+        </message>
+        <message>
+            <source>Show only</source>
+            <translation>Ipakita lang</translation>
+        </message>
+        <message>
+            <source>No filler</source>
+            <translation>Walang filler</translation>
+        </message>
+        <message>
+            <source>Retry %1 failed</source>
+            <translation>Subukan ulit ang %1 na nabigo</translation>
+        </message>
+        <message>
+            <source>Next %1</source>
+            <translation>Susunod na %1</translation>
+        </message>
+        <message>
+            <source>All unwatched, %1</source>
+            <translation>Lahat ng hindi pa napapanood, %1</translation>
+        </message>
+        <message>
+            <source>Everything, %1</source>
+            <translation>Lahat, %1</translation>
+        </message>
+        <message>
+            <source>Keep the next ones downloaded</source>
+            <translation>Panatilihing naka-download ang mga susunod</translation>
+        </message>
+        <message>
+            <source>Next %1 on Wi-Fi</source>
+            <translation>Susunod na %1 sa Wi-Fi</translation>
+        </message>
+        <message>
+            <source>Episode list</source>
+            <translation>Listahan ng episode</translation>
+        </message>
+        <message>
+            <source>Ep %1 %2</source>
+            <translation>Ep %1 %2</translation>
+        </message>
+        <message>
             <source>Not downloaded</source>
             <translation>Hindi pa na-download</translation>
         </message>
         <message>
             <source>None</source>
             <translation>Wala</translation>
+        </message>
+        <message>
+            <source>Nothing left to show</source>
+            <translation>Wala nang maipapakita</translation>
+        </message>
+        <message>
+            <source>This show has not aired yet.</source>
+            <translation>Hindi pa naipapalabas ito.</translation>
+        </message>
+        <message>
+            <source>Studio</source>
+            <translation>Studio</translation>
+        </message>
+        <message>
+            <source>Year</source>
+            <translation>Taon</translation>
+        </message>
+        <message>
+            <source>Status</source>
+            <translation>Katayuan</translation>
+        </message>
+        <message>
+            <source>Type</source>
+            <translation>Uri</translation>
+        </message>
+        <message>
+            <source>%1 so far</source>
+            <translation>%1 hanggang ngayon</translation>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation>Haba</translation>
+        </message>
+        <message>
+            <source>%1 min each</source>
+            <translation>%1 min bawat isa</translation>
+        </message>
+        <message>
+            <source>Rating</source>
+            <translation>Rating</translation>
+        </message>
+        <message>
+            <source>Next episode</source>
+            <translation>Susunod na episode</translation>
+        </message>
+        <message>
+            <source>Time watched</source>
+            <translation>Oras ng panonood</translation>
+        </message>
+        <message>
+            <source>Left to watch</source>
+            <translation>Papanoorin pa</translation>
+        </message>
+        <message>
+            <source>Source</source>
+            <translation>Source</translation>
+        </message>
+        <message>
+            <source>Trailer</source>
+            <translation>Trailer</translation>
+        </message>
+        <message>
+            <source>New episode alerts</source>
+            <translation>Mga alerto sa bagong episode</translation>
+        </message>
+        <message>
+            <source>On</source>
+            <translation>Naka-on</translation>
         </message>
         <message>
             <source>Remove downloads</source>
@@ -1120,16 +1327,12 @@
             <translation>Mag-browse</translation>
         </message>
         <message>
-            <source>Schedule</source>
-            <translation>Iskedyul</translation>
+            <source>Done editing</source>
+            <translation>Tapos na sa pag-edit</translation>
         </message>
         <message>
             <source>Extensions</source>
             <translation>Mga extension</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>Higit pa</translation>
         </message>
         <message>
             <source>Edit page</source>
@@ -1140,26 +1343,6 @@
             <translation>Spotlight</translation>
         </message>
         <message>
-            <source> trending</source>
-            <translation> trending</translation>
-        </message>
-        <message>
-            <source> episodes</source>
-            <translation> episode</translation>
-        </message>
-        <message>
-            <source>Watch now</source>
-            <translation>Panoorin ngayon</translation>
-        </message>
-        <message>
-            <source>In library</source>
-            <translation>Nasa library</translation>
-        </message>
-        <message>
-            <source>Add to library</source>
-            <translation>Idagdag sa library</translation>
-        </message>
-        <message>
             <source>Continue watching</source>
             <translation>Ituloy ang panonood</translation>
         </message>
@@ -1168,12 +1351,8 @@
             <translation>Ipinapalabas ngayon</translation>
         </message>
         <message>
-            <source>Full schedule</source>
-            <translation>Buong iskedyul</translation>
-        </message>
-        <message>
-            <source>Ep </source>
-            <translation>Ep </translation>
+            <source>Your show sources</source>
+            <translation>Mga source mo ng palabas</translation>
         </message>
         <message>
             <source>Top airing</source>
@@ -1184,20 +1363,8 @@
             <translation>Trending ngayon</translation>
         </message>
         <message>
-            <source>This season</source>
-            <translation>Ngayong season</translation>
-        </message>
-        <message>
             <source>Most popular</source>
             <translation>Pinakasikat</translation>
-        </message>
-        <message>
-            <source>All-time popular</source>
-            <translation>Sikat sa lahat ng panahon</translation>
-        </message>
-        <message>
-            <source>Top rated</source>
-            <translation>Pinakamataas ang rating</translation>
         </message>
         <message>
             <source>Show fewer</source>
@@ -1212,67 +1379,12 @@
             <translation>Party %1</translation>
         </message>
         <message>
-            <source>Watch party</source>
-            <translation>Watch party</translation>
-        </message>
-        <message>
             <source>Search shows</source>
             <translation>Maghanap ng palabas</translation>
         </message>
     </context>
     <context>
-        <name>AnimeSchedule</name>
-        <message>
-            <source>Schedule</source>
-            <translation>Iskedyul</translation>
-        </message>
-        <message>
-            <source>Today</source>
-            <translation>Ngayon</translation>
-        </message>
-        <message>
-            <source>Tomorrow</source>
-            <translation>Bukas</translation>
-        </message>
-        <message>
-            <source>Yesterday</source>
-            <translation>Kahapon</translation>
-        </message>
-        <message>
-            <source>Anime</source>
-            <translation>Anime</translation>
-        </message>
-        <message>
-            <source>Episodes </source>
-            <translation>Mga episode </translation>
-        </message>
-        <message>
-            <source>Episode </source>
-            <translation>Episode </translation>
-        </message>
-        <message>
-            <source> of </source>
-            <translation> ng </translation>
-        </message>
-        <message>
-            <source>aired </source>
-            <translation>ipinalabas </translation>
-        </message>
-        <message>
-            <source>airs </source>
-            <translation>ipapalabas </translation>
-        </message>
-        <message>
-            <source>Nothing airs this day</source>
-            <translation>Walang ipapalabas sa araw na ito</translation>
-        </message>
-    </context>
-    <context>
         <name>AnimeSettings</name>
-        <message>
-            <source>Playback and skipping</source>
-            <translation>Pag-play at paglaktaw</translation>
-        </message>
         <message>
             <source>Open in another app</source>
             <translation>Buksan sa ibang app</translation>
@@ -1288,10 +1400,6 @@
         <message>
             <source>Play the next episode automatically</source>
             <translation>Awtomatikong i-play ang susunod na episode</translation>
-        </message>
-        <message>
-            <source>Starts after a short countdown you can cancel.</source>
-            <translation>Nagsisimula pagkatapos ng maikling countdown na puwede mong kanselahin.</translation>
         </message>
         <message>
             <source>Countdown before the next episode</source>
@@ -1362,10 +1470,6 @@
             <translation>Madilim na kahon sa likod ng teksto</translation>
         </message>
         <message>
-            <source>Easier to read over bright scenes.</source>
-            <translation>Mas madaling basahin sa maliliwanag na eksena.</translation>
-        </message>
-        <message>
             <source>Picture</source>
             <translation>Larawan</translation>
         </message>
@@ -1418,16 +1522,20 @@
             <translation>Mga galaw</translation>
         </message>
         <message>
+            <source>Picture in picture when you leave</source>
+            <translation>Picture in picture pag-alis mo</translation>
+        </message>
+        <message>
             <source>Swipe for brightness, volume and seeking</source>
             <translation>Mag-swipe para sa liwanag, volume at pag-seek</translation>
         </message>
         <message>
-            <source>Double tap the sides to skip 10 seconds</source>
-            <translation>I-double tap ang gilid para lumaktaw ng 10 segundo</translation>
+            <source>Hold before seeking</source>
+            <translation>Pindutin nang matagal bago mag-seek</translation>
         </message>
         <message>
-            <source>A double tap in the middle pauses either way.</source>
-            <translation>Pinapahinto ng double tap sa gitna sa alinmang kaso.</translation>
+            <source>Double tap the sides to skip 10 seconds</source>
+            <translation>I-double tap ang gilid para lumaktaw ng 10 segundo</translation>
         </message>
         <message>
             <source>Hold for 2× speed</source>
@@ -1438,8 +1546,60 @@
             <translation>Anime mula sa AniList at MyAnimeList</translation>
         </message>
         <message>
+            <source>Show covers</source>
+            <translation>Ipakita ang mga cover</translation>
+        </message>
+        <message>
+            <source>Show watch status</source>
+            <translation>Ipakita ang status ng panonood</translation>
+        </message>
+        <message>
+            <source>Choose a video player</source>
+            <translation>Pumili ng video player</translation>
+        </message>
+        <message>
+            <source>Windows applications (*.exe)</source>
+            <translation>Mga application sa Windows (*.exe)</translation>
+        </message>
+        <message>
+            <source>External video player</source>
+            <translation>External na video player</translation>
+        </message>
+        <message>
+            <source>Windows default for MP4 videos</source>
+            <translation>Default ng Windows para sa mga MP4 video</translation>
+        </message>
+        <message>
+            <source>Choose player</source>
+            <translation>Pumili ng player</translation>
+        </message>
+        <message>
+            <source>Use default</source>
+            <translation>Gamitin ang default</translation>
+        </message>
+        <message>
+            <source>Launch arguments</source>
+            <translation>Mga launch argument</translation>
+        </message>
+        <message>
+            <source>All shows</source>
+            <translation>Lahat ng palabas</translation>
+        </message>
+        <message>
+            <source>Skip filler episodes automatically</source>
+            <translation>Awtomatikong laktawan ang mga filler episode</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>I-play mula sa</translation>
+        </message>
+        <message>
+            <source>Your extensions, or you choose</source>
+            <translation>Mga extension mo, o ikaw ang pipili</translation>
+        </message>
+        <message>
+            <source>Asks the first time each show plays.</source>
+            <translation>Nagtatanong sa unang pag-play ng bawat palabas.</translation>
         </message>
         <message>
             <source>Extensions</source>
@@ -1466,8 +1626,56 @@
             <translation>Lahat ng extension</translation>
         </message>
         <message>
+            <source>Shows from extensions</source>
+            <translation>Mga palabas mula sa extension</translation>
+        </message>
+        <message>
+            <source>Episode names and pictures</source>
+            <translation>Mga pangalan at larawan ng episode</translation>
+        </message>
+        <message>
+            <source>The extension</source>
+            <translation>Ang extension</translation>
+        </message>
+        <message>
+            <source>Prefer</source>
+            <translation>Mas gusto</translation>
+        </message>
+        <message>
+            <source>hevc, web-dl</source>
+            <translation>hevc, web-dl</translation>
+        </message>
+        <message>
+            <source>Avoid</source>
+            <translation>Iwasan</translation>
+        </message>
+        <message>
+            <source>cam, hdcam</source>
+            <translation>cam, hdcam</translation>
+        </message>
+        <message>
+            <source>Wait for more servers</source>
+            <translation>Maghintay ng mas maraming server</translation>
+        </message>
+        <message>
+            <source>Pick a server myself</source>
+            <translation>Ako ang pipili ng server</translation>
+        </message>
+        <message>
+            <source>Sharper low-resolution video.</source>
+            <translation>Mas malinaw na mababang resolution na video.</translation>
+        </message>
+        <message>
+            <source>Sharper low-resolution video. Best needs a strong GPU.</source>
+            <translation>Mas malinaw na mababang resolution na video. Kailangan ng malakas na GPU ang Pinakamahusay.</translation>
+        </message>
+        <message>
             <source>Video decoding</source>
             <translation>Pag-decode ng video</translation>
+        </message>
+        <message>
+            <source>From the next video</source>
+            <translation>Mula sa susunod na video</translation>
         </message>
         <message>
             <source>Hardware (steady)</source>
@@ -1549,8 +1757,24 @@
             <translation>Nag-expire na ang reset na iyon. Humingi ng bagong email.</translation>
         </message>
         <message>
+            <source>The email couldn't be sent. Send it again.</source>
+            <translation>Hindi naipadala ang email. Ipadala ulit.</translation>
+        </message>
+        <message>
             <source>Check your email</source>
             <translation>Tingnan ang email mo</translation>
+        </message>
+        <message>
+            <source>Finish in your browser</source>
+            <translation>Tapusin sa browser mo</translation>
+        </message>
+        <message>
+            <source>Use a recovery code</source>
+            <translation>Gumamit ng recovery code</translation>
+        </message>
+        <message>
+            <source>Enter your code</source>
+            <translation>Ilagay ang code mo</translation>
         </message>
         <message>
             <source>Choose a new password</source>
@@ -1565,12 +1789,52 @@
             <translation>I-reset ang password mo</translation>
         </message>
         <message>
+            <source>Check %1 for a 6-digit code.</source>
+            <translation>Hanapin sa %1 ang 6 na digit na code.</translation>
+        </message>
+        <message>
+            <source>We sent a 6-digit code to %1. Enter it to create your account.</source>
+            <translation>Nagpadala kami ng 6 na digit na code sa %1. Ilagay ito para gawin ang account mo.</translation>
+        </message>
+        <message>
+            <source>Starting sign-in…</source>
+            <translation>Sinisimulan ang sign-in…</translation>
+        </message>
+        <message>
+            <source>Couldn’t open the browser. Copy the link and open it in your browser.</source>
+            <translation>Hindi mabuksan ang browser. Kopyahin ang link at buksan sa browser mo.</translation>
+        </message>
+        <message>
+            <source>Continue only if the letters match.</source>
+            <translation>Magpatuloy lang kung tugma ang mga letra.</translation>
+        </message>
+        <message>
+            <source>One of the ten you saved. Each works once.</source>
+            <translation>Isa sa sampung na-save mo. Isang beses lang gagana ang bawat isa.</translation>
+        </message>
+        <message>
+            <source>Your authenticator app shows it.</source>
+            <translation>Ipinapakita ito ng authenticator app mo.</translation>
+        </message>
+        <message>
             <source>Use at least 8 characters. Every device signs out once it's saved.</source>
             <translation>Gumamit ng hindi bababa sa 8 character. Masa-sign out ang bawat device kapag na-save na ito.</translation>
         </message>
         <message>
             <source>Your new password is set, and every device was signed out. Sign in with it now.</source>
             <translation>Naitakda na ang bago mong password, at na-sign out ang bawat device. Mag-sign in gamit ito ngayon.</translation>
+        </message>
+        <message>
+            <source>We'll email you a code.</source>
+            <translation>Mag-e-email kami ng code sa iyo.</translation>
+        </message>
+        <message>
+            <source>Continue with Google</source>
+            <translation>Magpatuloy gamit ang Google</translation>
+        </message>
+        <message>
+            <source>or with email</source>
+            <translation>o gamit ang email</translation>
         </message>
         <message>
             <source>Forgot password?</source>
@@ -1589,12 +1853,32 @@
             <translation>6-digit na code mula sa email</translation>
         </message>
         <message>
+            <source>6-digit code</source>
+            <translation>6 na digit na code</translation>
+        </message>
+        <message>
+            <source>Recovery code</source>
+            <translation>Recovery code</translation>
+        </message>
+        <message>
+            <source>Scan, match the letters and sign in on your phone.</source>
+            <translation>I-scan, itugma ang mga letra at mag-sign in sa telepono mo.</translation>
+        </message>
+        <message>
             <source>Cancel</source>
             <translation>Kanselahin</translation>
         </message>
         <message>
             <source>Connecting…</source>
             <translation>Kumokonekta…</translation>
+        </message>
+        <message>
+            <source>Waiting for sign-in…</source>
+            <translation>Hinihintay ang sign-in…</translation>
+        </message>
+        <message>
+            <source>Open browser</source>
+            <translation>Buksan ang browser</translation>
         </message>
         <message>
             <source>Copy link</source>
@@ -1621,6 +1905,10 @@
             <translation>Malakas</translation>
         </message>
         <message>
+            <source>Breached passwords are refused.</source>
+            <translation>Hindi tinatanggap ang mga nag-leak na password.</translation>
+        </message>
+        <message>
             <source>%1 doesn't send password emails. Ask whoever runs it to reset your password.</source>
             <translation>Hindi nagpapadala ng password email ang %1. Hilingin sa nagpapatakbo nito na i-reset ang password mo.</translation>
         </message>
@@ -1637,6 +1925,14 @@
             <translation>I-save ang bagong password</translation>
         </message>
         <message>
+            <source>The code expires in 15 minutes. Nothing there? Look in spam, or send it again.</source>
+            <translation>Mag-e-expire ang code sa loob ng 15 minuto. Wala pa? Tingnan sa spam, o ipadala ulit.</translation>
+        </message>
+        <message>
+            <source>Expires in 30 minutes. Check spam.</source>
+            <translation>Mag-e-expire sa loob ng 30 minuto. Tingnan ang spam.</translation>
+        </message>
+        <message>
             <source>Send again in %1 s</source>
             <translation>Ipadala ulit sa %1 s</translation>
         </message>
@@ -1649,6 +1945,10 @@
             <translation>Gumamit ng ibang email</translation>
         </message>
         <message>
+            <source>Use a code instead</source>
+            <translation>Gumamit na lang ng code</translation>
+        </message>
+        <message>
             <source>Back to sign in</source>
             <translation>Bumalik sa pag-sign in</translation>
         </message>
@@ -1658,6 +1958,50 @@
         <message>
             <source>Back to top</source>
             <translation>Bumalik sa itaas</translation>
+        </message>
+    </context>
+    <context>
+        <name>Backups</name>
+        <message>
+            <source>That file is incomplete. Download it again.</source>
+            <translation>Hindi kumpleto ang file na iyan. I-download ulit.</translation>
+        </message>
+        <message>
+            <source>That file is not a SCANCORE backup.</source>
+            <translation>Hindi SCANCORE backup ang file na iyan.</translation>
+        </message>
+    </context>
+    <context>
+        <name>BigTile</name>
+        <message>
+            <source>Episode %1</source>
+            <translation>Episode %1</translation>
+        </message>
+        <message>
+            <source>Continue</source>
+            <translation>Magpatuloy</translation>
+        </message>
+        <message>
+            <source>Episodes</source>
+            <translation>Mga episode</translation>
+        </message>
+        <message>
+            <source>Chapters</source>
+            <translation>Mga kabanata</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookActions</name>
+        <message>
+            <source>More</source>
+            <translation>Higit pa</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookSide</name>
+        <message>
+            <source>Back</source>
+            <translation>Bumalik</translation>
         </message>
     </context>
     <context>
@@ -1691,6 +2035,10 @@
             <translation>Nagpe-play sa %1</translation>
         </message>
         <message>
+            <source>Subtitles sent — press * on your Roku remote if Closed Captions are off</source>
+            <translation>Naipadala ang mga subtitle — pindutin ang * sa Roku remote kung naka-off ang Closed Captions</translation>
+        </message>
+        <message>
             <source>Back 10 seconds</source>
             <translation>Bumalik ng 10 segundo</translation>
         </message>
@@ -1718,6 +2066,10 @@
             <translation>Chromecast</translation>
         </message>
         <message>
+            <source>Roku TV</source>
+            <translation>Roku TV</translation>
+        </message>
+        <message>
             <source>TV (DLNA)</source>
             <translation>TV (DLNA)</translation>
         </message>
@@ -1726,8 +2078,24 @@
             <translation>Naghahanap sa network na ito…</translation>
         </message>
         <message>
+            <source>Nothing found on this Wi-Fi. Check that the TV is on the same network or enter its IP below.</source>
+            <translation>Walang nakita sa Wi-Fi na ito. Tiyaking nasa parehong network ang TV o ilagay ang IP nito sa ibaba.</translation>
+        </message>
+        <message>
+            <source>IP address</source>
+            <translation>IP address</translation>
+        </message>
+        <message>
+            <source>e.g. 192.168.1.20</source>
+            <translation>hal. 192.168.1.20</translation>
+        </message>
+        <message>
             <source>Add</source>
             <translation>Idagdag</translation>
+        </message>
+        <message>
+            <source>On Roku, enable Control by mobile apps. If Play on Roku is unavailable, try installing Media Assistant.</source>
+            <translation>Sa Roku, i-on ang Control by mobile apps. Kung walang Play on Roku, subukang i-install ang Media Assistant.</translation>
         </message>
         <message>
             <source>Look again</source>
@@ -2016,10 +2384,6 @@
     <context>
         <name>CatalogueList</name>
         <message>
-            <source>From %1's catalogue</source>
-            <translation>Mula sa catalogue ng %1</translation>
-        </message>
-        <message>
             <source>This week</source>
             <translation>Ngayong linggo</translation>
         </message>
@@ -2032,8 +2396,8 @@
             <translation>Huling 3 buwan</translation>
         </message>
         <message>
-            <source>Ch. </source>
-            <translation>Kab. </translation>
+            <source>Ch. %1</source>
+            <translation>Kab. %1</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -2060,6 +2424,137 @@
         </message>
     </context>
     <context>
+        <name>ChapterSheet</name>
+        <message>
+            <source>Chapters</source>
+            <translation>Mga kabanata</translation>
+        </message>
+        <message>
+            <source>List</source>
+            <translation>Listahan</translation>
+        </message>
+        <message>
+            <source>Order</source>
+            <translation>Ayos</translation>
+        </message>
+        <message>
+            <source>Newest first</source>
+            <translation>Pinakabago muna</translation>
+        </message>
+        <message>
+            <source>Oldest first</source>
+            <translation>Pinakaluma muna</translation>
+        </message>
+        <message>
+            <source>Show only</source>
+            <translation>Ipakita lang</translation>
+        </message>
+        <message>
+            <source>Unread</source>
+            <translation>Hindi pa nababasa</translation>
+        </message>
+        <message>
+            <source>Downloaded</source>
+            <translation>Na-download</translation>
+        </message>
+        <message>
+            <source>Bookmarked</source>
+            <translation>May bookmark</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>I-download</translation>
+        </message>
+        <message>
+            <source>Retry %1 failed</source>
+            <translation>Subukan ulit ang %1 na nabigo</translation>
+        </message>
+        <message>
+            <source>Next %1</source>
+            <translation>Susunod na %1</translation>
+        </message>
+        <message>
+            <source>All unread, %1</source>
+            <translation>Lahat ng hindi pa nababasa, %1</translation>
+        </message>
+        <message>
+            <source>Everything, %1</source>
+            <translation>Lahat, %1</translation>
+        </message>
+        <message>
+            <source>Download ahead</source>
+            <translation>Mag-download nang maaga</translation>
+        </message>
+        <message>
+            <source>%1 max</source>
+            <translation>%1 max</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>Off</translation>
+        </message>
+        <message>
+            <source>Next 2 on Wi-Fi · %1 max</source>
+            <translation>Susunod na 2 sa Wi-Fi · %1 max</translation>
+        </message>
+        <message>
+            <source>Translated by</source>
+            <translation>Isinalin ni</translation>
+        </message>
+        <message>
+            <source>Every group</source>
+            <translation>Bawat grupo</translation>
+        </message>
+        <message>
+            <source>Fill gaps from other sources</source>
+            <translation>Punan ang mga puwang mula sa ibang source</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>Tinitingnan…</translation>
+        </message>
+        <message>
+            <source>None found</source>
+            <translation>Walang nakita</translation>
+        </message>
+        <message>
+            <source>Mark other translations read</source>
+            <translation>Markahang nabasa ang ibang salin</translation>
+        </message>
+        <message>
+            <source>Hide groups</source>
+            <translation>Itago ang mga grupo</translation>
+        </message>
+        <message>
+            <source>Preferred groups</source>
+            <translation>Mga gustong grupo</translation>
+        </message>
+        <message>
+            <source>Higher</source>
+            <translation>Mas mataas</translation>
+        </message>
+        <message>
+            <source>Lower</source>
+            <translation>Mas mababa</translation>
+        </message>
+        <message>
+            <source>Show as a grid</source>
+            <translation>Ipakita bilang grid</translation>
+        </message>
+        <message>
+            <source>Select chapters</source>
+            <translation>Pumili ng kabanata</translation>
+        </message>
+        <message>
+            <source>Mark all as read</source>
+            <translation>Markahang nabasa lahat</translation>
+        </message>
+        <message>
+            <source>Clear filters</source>
+            <translation>Alisin ang mga filter</translation>
+        </message>
+    </context>
+    <context>
         <name>CodeBoxes</name>
         <message>
             <source>Access code</source>
@@ -2079,6 +2574,14 @@
         <message>
             <source>Brightness</source>
             <translation>Liwanag</translation>
+        </message>
+        <message>
+            <source>Dark</source>
+            <translation>Madilim</translation>
+        </message>
+        <message>
+            <source>Light</source>
+            <translation>Manipis</translation>
         </message>
         <message>
             <source>Revert</source>
@@ -2184,6 +2687,50 @@
             <translation>Mga setting ng reader</translation>
         </message>
         <message>
+            <source>The source returned a web page instead of an image for page %1.</source>
+            <translation>Web page ang ibinalik ng source sa halip na larawan para sa pahina %1.</translation>
+        </message>
+        <message>
+            <source>Page %1 did not load</source>
+            <translation>Hindi nag-load ang pahina %1</translation>
+        </message>
+        <message>
+            <source>Text on this page</source>
+            <translation>Teksto sa pahinang ito</translation>
+        </message>
+        <message>
+            <source>Remove page bookmark</source>
+            <translation>Alisin ang bookmark ng pahina</translation>
+        </message>
+        <message>
+            <source>Bookmark this page</source>
+            <translation>I-bookmark ang pahinang ito</translation>
+        </message>
+        <message>
+            <source>Use as cover</source>
+            <translation>Gamitin bilang cover</translation>
+        </message>
+        <message>
+            <source>Page bookmark removed</source>
+            <translation>Inalis ang bookmark ng pahina</translation>
+        </message>
+        <message>
+            <source>Page bookmarked. Find it under Notes on the series' page.</source>
+            <translation>Na-bookmark ang pahina. Makikita ito sa Mga Tala sa pahina ng serye.</translation>
+        </message>
+        <message>
+            <source>Cover changed</source>
+            <translation>Napalitan ang cover</translation>
+        </message>
+        <message>
+            <source>That picture could not be read</source>
+            <translation>Hindi mabasa ang larawang iyon</translation>
+        </message>
+        <message>
+            <source>Reading a backup copy from %1</source>
+            <translation>Binabasa ang backup na kopya mula sa %1</translation>
+        </message>
+        <message>
             <source>Full screen</source>
             <translation>Full screen</translation>
         </message>
@@ -2226,6 +2773,18 @@
         <message>
             <source>Split wide pages in two</source>
             <translation>Hatiin sa dalawa ang malalapad na pahina</translation>
+        </message>
+        <message>
+            <source>Panel by panel</source>
+            <translation>Bawat panel</translation>
+        </message>
+        <message>
+            <source>Width · %1% · %2 px</source>
+            <translation>Lapad · %1% · %2 px</translation>
+        </message>
+        <message>
+            <source>Fixed</source>
+            <translation>Nakapirmi</translation>
         </message>
         <message>
             <source>Gap between panels · %1 px</source>
@@ -2555,10 +3114,6 @@
             <translation>Mga extension</translation>
         </message>
         <message>
-            <source>Search bar</source>
-            <translation>Search bar</translation>
-        </message>
-        <message>
             <source>%1 titles for “%2” from %3's catalogue</source>
             <translation>%1 pamagat para sa “%2” mula sa catalogue ng %3</translation>
         </message>
@@ -2591,10 +3146,6 @@
             <translation>Pumasa sa browser check ng %1</translation>
         </message>
         <message>
-            <source>Ch. </source>
-            <translation>Kab. </translation>
-        </message>
-        <message>
             <source>No comics on this device yet</source>
             <translation>Wala pang komiks sa device na ito</translation>
         </message>
@@ -2619,10 +3170,6 @@
             <translation>Ituloy ang pagbabasa</translation>
         </message>
         <message>
-            <source>Trending this week</source>
-            <translation>Trending ngayong linggo</translation>
-        </message>
-        <message>
             <source>Show more</source>
             <translation>Ipakita pa</translation>
         </message>
@@ -2637,6 +3184,70 @@
         <message>
             <source>Search filters</source>
             <translation>Mga filter sa paghahanap</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>Ang device na ito</translation>
+        </message>
+        <message>
+            <source>Every source</source>
+            <translation>Bawat source</translation>
+        </message>
+        <message>
+            <source>My sources</source>
+            <translation>Mga source ko</translation>
+        </message>
+        <message>
+            <source>Done editing</source>
+            <translation>Tapos na sa pag-edit</translation>
+        </message>
+        <message>
+            <source>Action</source>
+            <translation>Aksyon</translation>
+        </message>
+        <message>
+            <source>Romance</source>
+            <translation>Romansa</translation>
+        </message>
+        <message>
+            <source>Fantasy</source>
+            <translation>Pantasya</translation>
+        </message>
+        <message>
+            <source>Comedy</source>
+            <translation>Komedya</translation>
+        </message>
+        <message>
+            <source>Drama</source>
+            <translation>Drama</translation>
+        </message>
+        <message>
+            <source>Martial arts</source>
+            <translation>Martial arts</translation>
+        </message>
+        <message>
+            <source>Mystery</source>
+            <translation>Misteryo</translation>
+        </message>
+        <message>
+            <source>Sports</source>
+            <translation>Sports</translation>
+        </message>
+        <message>
+            <source>Slice of life</source>
+            <translation>Slice of life</translation>
+        </message>
+        <message>
+            <source>Horror</source>
+            <translation>Katatakutan</translation>
+        </message>
+        <message>
+            <source>Isekai</source>
+            <translation>Isekai</translation>
+        </message>
+        <message>
+            <source>Psychological</source>
+            <translation>Sikolohikal</translation>
         </message>
         <message>
             <source>1 filter on</source>
@@ -2663,8 +3274,28 @@
             <translation>Pinakabago</translation>
         </message>
         <message>
+            <source>Ch. %1</source>
+            <translation>Kab. %1</translation>
+        </message>
+        <message>
+            <source>Tiles</source>
+            <translation>Mga tile</translation>
+        </message>
+        <message>
+            <source>No titles returned by %1.</source>
+            <translation>Walang ibinalik na pamagat ang %1.</translation>
+        </message>
+        <message>
             <source>See all</source>
             <translation>Tingnan lahat</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>Mga genre</translation>
+        </message>
+        <message>
+            <source>Source listings</source>
+            <translation>Mga listahan ng source</translation>
         </message>
         <message>
             <source>Search %1</source>
@@ -2683,16 +3314,16 @@
             <translation>Maghanap sa lahat ng source</translation>
         </message>
         <message>
-            <source>Where to search</source>
-            <translation>Saan maghahanap</translation>
-        </message>
-        <message>
             <source>For you</source>
             <translation>Para sa iyo</translation>
         </message>
         <message>
-            <source>Like %1</source>
-            <translation>Tulad ng %1</translation>
+            <source>%1 updates</source>
+            <translation>%1 update</translation>
+        </message>
+        <message>
+            <source>1 update</source>
+            <translation>1 update</translation>
         </message>
     </context>
     <context>
@@ -2708,6 +3339,10 @@
         <message>
             <source>Search novels for “</source>
             <translation>Maghanap ng nobela para sa “</translation>
+        </message>
+        <message>
+            <source>Search shows for “</source>
+            <translation>Maghanap ng palabas para sa “</translation>
         </message>
         <message>
             <source>Recent</source>
@@ -2806,12 +3441,129 @@
             <translation>Updated na ang lahat</translation>
         </message>
         <message>
+            <source>Search comics, novels and shows or jump to a page</source>
+            <translation>Maghanap ng komiks, nobela at palabas o pumunta sa isang pahina</translation>
+        </message>
+        <message>
             <source>Latest</source>
             <translation>Pinakabago</translation>
         </message>
         <message>
+            <source>Yours</source>
+            <translation>Sa iyo</translation>
+        </message>
+        <message>
             <source>Feed</source>
             <translation>Feed</translation>
+        </message>
+    </context>
+    <context>
+        <name>CommentBox</name>
+        <message>
+            <source>Post</source>
+            <translation>I-post</translation>
+        </message>
+        <message>
+            <source>Anonymous</source>
+            <translation>Anonymous</translation>
+        </message>
+        <message>
+            <source>Post as Anonymous</source>
+            <translation>Mag-post bilang Anonymous</translation>
+        </message>
+        <message>
+            <source>Post as %1</source>
+            <translation>Mag-post bilang %1</translation>
+        </message>
+        <message>
+            <source>Spoiler</source>
+            <translation>Spoiler</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Kanselahin</translation>
+        </message>
+        <message>
+            <source>Your account stays linked privately.</source>
+            <translation>Mananatiling pribadong naka-link ang account mo.</translation>
+        </message>
+    </context>
+    <context>
+        <name>CommentText</name>
+        <message>
+            <source>Spoiler</source>
+            <translation>Spoiler</translation>
+        </message>
+        <message>
+            <source>Picture</source>
+            <translation>Larawan</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Higit pa</translation>
+        </message>
+    </context>
+    <context>
+        <name>CommentThread</name>
+        <message>
+            <source>Deleted comment</source>
+            <translation>Binurang komento</translation>
+        </message>
+        <message>
+            <source>to %1</source>
+            <translation>kay %1</translation>
+        </message>
+        <message>
+            <source>edited</source>
+            <translation>na-edit</translation>
+        </message>
+        <message>
+            <source>pinned</source>
+            <translation>naka-pin</translation>
+        </message>
+        <message>
+            <source>1 reply</source>
+            <translation>1 sagot</translation>
+        </message>
+        <message>
+            <source>%1 replies</source>
+            <translation>%1 sagot</translation>
+        </message>
+        <message>
+            <source>This comment is hidden.</source>
+            <translation>Nakatago ang komentong ito.</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>I-save</translation>
+        </message>
+        <message>
+            <source>Reply</source>
+            <translation>Sumagot</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Higit pa</translation>
+        </message>
+        <message>
+            <source>Fold the replies</source>
+            <translation>Itupi ang mga sagot</translation>
+        </message>
+        <message>
+            <source>Reply to %1</source>
+            <translation>Sagutin si %1</translation>
+        </message>
+        <message>
+            <source>%1 more replies</source>
+            <translation>%1 pang sagot</translation>
+        </message>
+        <message>
+            <source>Upvote</source>
+            <translation>Upvote</translation>
+        </message>
+        <message>
+            <source>Downvote</source>
+            <translation>Downvote</translation>
         </message>
     </context>
     <context>
@@ -2833,10 +3585,6 @@
         <message>
             <source>Connections</source>
             <translation>Mga koneksyon</translation>
-        </message>
-        <message>
-            <source>Tracking and imports</source>
-            <translation>Pag-track at pag-import</translation>
         </message>
         <message>
             <source>1 series added</source>
@@ -2883,8 +3631,28 @@
             <translation>Comick</translation>
         </message>
         <message>
+            <source>Update trackers with</source>
+            <translation>I-update ang mga tracker gamit ang</translation>
+        </message>
+        <message>
+            <source>Everything</source>
+            <translation>Lahat</translation>
+        </message>
+        <message>
+            <source>Only what I link</source>
+            <translation>Ang mga ili-link ko lang</translation>
+        </message>
+        <message>
+            <source>Nothing</source>
+            <translation>Wala</translation>
+        </message>
+        <message>
             <source>Discord</source>
             <translation>Discord</translation>
+        </message>
+        <message>
+            <source>Needs the Discord app</source>
+            <translation>Kailangan ang Discord app</translation>
         </message>
         <message>
             <source>Show what you read and watch on Discord</source>
@@ -2907,10 +3675,6 @@
             <translation>Itago ang mga pamagat</translation>
         </message>
         <message>
-            <source>Shows “Reading a comic” without saying which.</source>
-            <translation>Ipinapakita ang “Nagbabasa ng komiks” nang hindi sinasabi kung alin.</translation>
-        </message>
-        <message>
             <source>Bring your library</source>
             <translation>Dalhin ang library mo</translation>
         </message>
@@ -2921,10 +3685,6 @@
         <message>
             <source>Save file</source>
             <translation>I-save ang file</translation>
-        </message>
-        <message>
-            <source>Anime, comics and novels from a public AniList list.</source>
-            <translation>Anime, komiks at nobela mula sa pampublikong listahan sa AniList.</translation>
         </message>
         <message>
             <source>User name</source>
@@ -2945,6 +3705,18 @@
         <message>
             <source>Connect Comick above to bring in what you follow there.</source>
             <translation>Ikonekta ang Comick sa itaas para dalhin ang mga fina-follow mo roon.</translation>
+        </message>
+        <message>
+            <source>Your MangaBaka library</source>
+            <translation>Ang MangaBaka library mo</translation>
+        </message>
+        <message>
+            <source>Connect MangaBaka above first</source>
+            <translation>Ikonekta muna ang MangaBaka sa itaas</translation>
+        </message>
+        <message>
+            <source>From MyAnimeList's export page</source>
+            <translation>Mula sa export page ng MyAnimeList</translation>
         </message>
         <message>
             <source>Export page</source>
@@ -3035,10 +3807,6 @@
             <translation>%1 extension ang na-install</translation>
         </message>
         <message>
-            <source>%1 were in several lists and are in the first</source>
-            <translation>%1 ang nasa ilang listahan at nasa una na</translation>
-        </message>
-        <message>
             <source>%1 hidden lists stay hidden</source>
             <translation>%1 nakatagong listahan ang mananatiling nakatago</translation>
         </message>
@@ -3063,6 +3831,10 @@
             <translation>Ang server mo</translation>
         </message>
         <message>
+            <source>“Reading a comic”</source>
+            <translation>“Nagbabasa ng komiks”</translation>
+        </message>
+        <message>
             <source>Look again</source>
             <translation>Maghanap ulit</translation>
         </message>
@@ -3085,14 +3857,6 @@
         <message>
             <source>%1 downloaded chapters linked</source>
             <translation>%1 na-download na kabanata ang naiugnay</translation>
-        </message>
-        <message>
-            <source>Choose a .tachibk or .proto.gz file.</source>
-            <translation>Pumili ng .tachibk o .proto.gz na file.</translation>
-        </message>
-        <message>
-            <source>Choose a .zip backup.</source>
-            <translation>Pumili ng .zip na backup.</translation>
         </message>
         <message>
             <source>Comic and anime backup</source>
@@ -3121,10 +3885,6 @@
         <message>
             <source>Novel backup (*.zip)</source>
             <translation>Backup ng nobela (*.zip)</translation>
-        </message>
-        <message>
-            <source>Save comics from extensions as a .tachibk file.</source>
-            <translation>I-save ang komiks mula sa mga extension bilang .tachibk na file.</translation>
         </message>
     </context>
     <context>
@@ -3157,6 +3917,10 @@
             <translation>Itinigil</translation>
         </message>
         <message>
+            <source>Ep %1</source>
+            <translation>Ep %1</translation>
+        </message>
+        <message>
             <source>Watching</source>
             <translation>Pinapanood</translation>
         </message>
@@ -3176,8 +3940,20 @@
             <translation>Crash report</translation>
         </message>
         <message>
+            <source>SCANCORE stopped answering for a while</source>
+            <translation>Hindi tumugon ang SCANCORE nang ilang sandali</translation>
+        </message>
+        <message>
             <source>Crash reports and diagnostics</source>
             <translation>Mga crash report at diagnostics</translation>
+        </message>
+        <message>
+            <source>Review the text below before sharing it.</source>
+            <translation>Basahin ang teksto sa ibaba bago ibahagi.</translation>
+        </message>
+        <message>
+            <source>Crashes and recent logs.</source>
+            <translation>Mga crash at kamakailang log.</translation>
         </message>
         <message>
             <source>No crash reports. Good news.</source>
@@ -3200,6 +3976,10 @@
             <translation>Crash report ng SCANCORE</translation>
         </message>
         <message>
+            <source>View diagnostics</source>
+            <translation>Tingnan ang diagnostics</translation>
+        </message>
+        <message>
             <source>Report on GitHub</source>
             <translation>I-report sa GitHub</translation>
         </message>
@@ -3217,38 +3997,51 @@
         </message>
     </context>
     <context>
-        <name>DetailsHeader</name>
+        <name>DayStrip</name>
         <message>
-            <source>Start reading</source>
-            <translation>Simulang magbasa</translation>
+            <source>out</source>
+            <translation>lumabas na</translation>
         </message>
+        <message>
+            <source>Today</source>
+            <translation>Ngayon</translation>
+        </message>
+        <message>
+            <source>Tomorrow</source>
+            <translation>Bukas</translation>
+        </message>
+        <message>
+            <source>Episode %1</source>
+            <translation>Episode %1</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>Kabanata %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>DayTile</name>
+        <message>
+            <source>Episode %1</source>
+            <translation>Episode %1</translation>
+        </message>
+        <message>
+            <source>%1 more today</source>
+            <translation>%1 pa ngayong araw</translation>
+        </message>
+    </context>
+    <context>
+        <name>DeckRow</name>
+        <message>
+            <source>Because you read %1</source>
+            <translation>Dahil nabasa mo ang %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>DetailsBar</name>
         <message>
             <source>Back</source>
             <translation>Bumalik</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>Idagdag</translation>
-        </message>
-        <message>
-            <source>In library</source>
-            <translation>Nasa library</translation>
-        </message>
-        <message>
-            <source>Add to library</source>
-            <translation>Idagdag sa library</translation>
-        </message>
-        <message>
-            <source>Remove from favourites</source>
-            <translation>Alisin sa mga paborito</translation>
-        </message>
-        <message>
-            <source>Add to favourites</source>
-            <translation>Idagdag sa mga paborito</translation>
-        </message>
-        <message>
-            <source>Remove from library</source>
-            <translation>Alisin sa library</translation>
         </message>
         <message>
             <source>More</source>
@@ -3262,64 +4055,8 @@
             <translation>Mag-sign in para bumoto</translation>
         </message>
         <message>
-            <source> min ago</source>
-            <translation> min ang nakalipas</translation>
-        </message>
-        <message>
-            <source> h ago</source>
-            <translation> oras ang nakalipas</translation>
-        </message>
-        <message>
-            <source> days ago</source>
-            <translation> araw ang nakalipas</translation>
-        </message>
-        <message>
-            <source> comment</source>
-            <translation> komento</translation>
-        </message>
-        <message>
-            <source> comments</source>
-            <translation> komento</translation>
-        </message>
-        <message>
-            <source>Comments</source>
-            <translation>Mga komento</translation>
-        </message>
-        <message>
             <source>Top</source>
             <translation>Nangunguna</translation>
-        </message>
-        <message>
-            <source>Newest</source>
-            <translation>Pinakabago</translation>
-        </message>
-        <message>
-            <source>Sign in to your account in Settings → Sync to comment.</source>
-            <translation>Mag-sign in sa account mo sa Settings → Sync para magkomento.</translation>
-        </message>
-        <message>
-            <source>Write a reply</source>
-            <translation>Sumulat ng sagot</translation>
-        </message>
-        <message>
-            <source>Share your thoughts (no spoilers without a warning)</source>
-            <translation>Ibahagi ang saloobin mo (walang spoiler nang walang babala)</translation>
-        </message>
-        <message>
-            <source>Reply</source>
-            <translation>Sumagot</translation>
-        </message>
-        <message>
-            <source>Post</source>
-            <translation>I-post</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>Kanselahin</translation>
-        </message>
-        <message>
-            <source>Loading comments…</source>
-            <translation>Naglo-load ng mga komento…</translation>
         </message>
         <message>
             <source>This server has no comments. They are on scancore.onl.</source>
@@ -3330,32 +4067,20 @@
             <translation>Hindi ma-load ang mga komento. </translation>
         </message>
         <message>
-            <source>No comments yet. Be the first.</source>
-            <translation>Wala pang komento. Ikaw ang mauna.</translation>
-        </message>
-        <message>
-            <source> · edited</source>
-            <translation> · na-edit</translation>
-        </message>
-        <message>
-            <source>This comment is hidden.</source>
-            <translation>Nakatago ang komentong ito.</translation>
-        </message>
-        <message>
-            <source>Upvote</source>
-            <translation>Upvote</translation>
-        </message>
-        <message>
-            <source>Downvote</source>
-            <translation>Downvote</translation>
-        </message>
-        <message>
             <source>Show more comments (%1)</source>
             <translation>Ipakita ang iba pang komento (%1)</translation>
         </message>
         <message>
             <source>Comment deleted</source>
             <translation>Nabura ang komento</translation>
+        </message>
+        <message>
+            <source>Discussion</source>
+            <translation>Talakayan</translation>
+        </message>
+        <message>
+            <source>Sign in to reply</source>
+            <translation>Mag-sign in para sumagot</translation>
         </message>
         <message>
             <source>Reported. Thank you.</source>
@@ -3398,12 +4123,32 @@
             <translation>Iulat ang komentong ito dahil sa</translation>
         </message>
         <message>
-            <source>Save</source>
-            <translation>I-save</translation>
+            <source>%1 comments</source>
+            <translation>%1 komento</translation>
         </message>
         <message>
-            <source>More</source>
-            <translation>Iba pa</translation>
+            <source>New</source>
+            <translation>Bago</translation>
+        </message>
+        <message>
+            <source>Controversial</source>
+            <translation>Kontrobersyal</translation>
+        </message>
+        <message>
+            <source>Add a comment</source>
+            <translation>Magdagdag ng komento</translation>
+        </message>
+        <message>
+            <source>Be the first to comment</source>
+            <translation>Maunang magkomento</translation>
+        </message>
+        <message>
+            <source>Sign in to comment</source>
+            <translation>Mag-sign in para magkomento</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>Subukan ulit</translation>
         </message>
         <message>
             <source>Give a title or frame…</source>
@@ -3472,6 +4217,62 @@
             <translation>Subukan ulit ang mga pumalya</translation>
         </message>
         <message>
+            <source>Merging</source>
+            <translation>Pinagsasama</translation>
+        </message>
+        <message>
+            <source>Wi-Fi or Ethernet</source>
+            <translation>Wi-Fi o Ethernet</translation>
+        </message>
+        <message>
+            <source>Any network</source>
+            <translation>Kahit anong network</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>Komiks</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>Nobela</translation>
+        </message>
+        <message>
+            <source>Other</source>
+            <translation>Iba pa</translation>
+        </message>
+        <message>
+            <source>%1 free</source>
+            <translation>%1 libre</translation>
+        </message>
+        <message>
+            <source>Waiting for unmetered Wi-Fi or Ethernet</source>
+            <translation>Naghihintay ng unmetered na Wi-Fi o Ethernet</translation>
+        </message>
+        <message>
+            <source>Waiting for network</source>
+            <translation>Naghihintay ng network</translation>
+        </message>
+        <message>
+            <source>%1 more</source>
+            <translation>%1 pa</translation>
+        </message>
+        <message>
+            <source>Resume queue</source>
+            <translation>Ituloy ang pila</translation>
+        </message>
+        <message>
+            <source>Pause queue</source>
+            <translation>I-pause ang pila</translation>
+        </message>
+        <message>
+            <source>Download next</source>
+            <translation>I-download na susunod</translation>
+        </message>
+        <message>
+            <source>Show all %1</source>
+            <translation>Ipakita lahat (%1)</translation>
+        </message>
+        <message>
             <source>Clear failed</source>
             <translation>Alisin ang mga pumalya</translation>
         </message>
@@ -3482,6 +4283,10 @@
         <message>
             <source>No downloads yet</source>
             <translation>Wala pang download</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>I-unlink</translation>
         </message>
         <message>
             <source>Starting…</source>
@@ -3502,10 +4307,6 @@
         <message>
             <source>Failed</source>
             <translation>Pumalya</translation>
-        </message>
-        <message>
-            <source>Saved </source>
-            <translation>Na-save </translation>
         </message>
         <message>
             <source>Retry</source>
@@ -3552,20 +4353,12 @@
             <translation>1 kabanata</translation>
         </message>
         <message>
-            <source>%1 downloading</source>
-            <translation>%1 dina-download</translation>
-        </message>
-        <message>
             <source>%1 failed</source>
             <translation>%1 nabigo</translation>
         </message>
         <message>
             <source>Delete all</source>
             <translation>Burahin lahat</translation>
-        </message>
-        <message>
-            <source>%1 linked</source>
-            <translation>%1 ang naka-link</translation>
         </message>
         <message>
             <source>Linked folder</source>
@@ -3583,6 +4376,30 @@
     <context>
         <name>EditDetailsDialog</name>
         <message>
+            <source>Details saved</source>
+            <translation>Na-save ang mga detalye</translation>
+        </message>
+        <message>
+            <source>Edit details</source>
+            <translation>I-edit ang mga detalye</translation>
+        </message>
+        <message>
+            <source>Empty fields keep the source's.</source>
+            <translation>Mananatili ang sa source kapag walang laman.</translation>
+        </message>
+        <message>
+            <source>Choose a picture…</source>
+            <translation>Pumili ng larawan…</translation>
+        </message>
+        <message>
+            <source>Or a link to a picture</source>
+            <translation>O link sa isang larawan</translation>
+        </message>
+        <message>
+            <source>Use the source's cover</source>
+            <translation>Gamitin ang cover ng source</translation>
+        </message>
+        <message>
             <source>Title</source>
             <translation>Pamagat</translation>
         </message>
@@ -3599,8 +4416,24 @@
             <translation>Mga genre</translation>
         </message>
         <message>
+            <source>Separated by commas</source>
+            <translation>Pinaghihiwalay ng kuwit</translation>
+        </message>
+        <message>
+            <source>Description</source>
+            <translation>Paglalarawan</translation>
+        </message>
+        <message>
+            <source>No description</source>
+            <translation>Walang paglalarawan</translation>
+        </message>
+        <message>
             <source>Reset all</source>
             <translation>I-reset lahat</translation>
+        </message>
+        <message>
+            <source>Back to the source's details</source>
+            <translation>Bumalik sa detalye ng source</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -3609,6 +4442,14 @@
         <message>
             <source>Save</source>
             <translation>I-save</translation>
+        </message>
+        <message>
+            <source>Pictures (*.jpg *.jpeg *.png *.webp *.gif *.avif *.bmp)</source>
+            <translation>Mga larawan (*.jpg *.jpeg *.png *.webp *.gif *.avif *.bmp)</translation>
+        </message>
+        <message>
+            <source>That picture could not be read</source>
+            <translation>Hindi mabasa ang larawang iyon</translation>
         </message>
     </context>
     <context>
@@ -3635,10 +4476,229 @@
         </message>
     </context>
     <context>
+        <name>EditPill</name>
+        <message>
+            <source>Edit page</source>
+            <translation>I-edit ang pahina</translation>
+        </message>
+    </context>
+    <context>
+        <name>EpisodeBox</name>
+        <message>
+            <source>Episode %1</source>
+            <translation>Episode %1</translation>
+        </message>
+        <message>
+            <source>Filler</source>
+            <translation>Filler</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Napanood</translation>
+        </message>
+    </context>
+    <context>
+        <name>EpisodeShelf</name>
+        <message>
+            <source>Others</source>
+            <translation>Iba pa</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>Season %1</translation>
+        </message>
+        <message>
+            <source>Episodes %1 to %2</source>
+            <translation>Mga episode %1 hanggang %2</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Lahat</translation>
+        </message>
+        <message>
+            <source>S%1</source>
+            <translation>S%1</translation>
+        </message>
+    </context>
+    <context>
+        <name>EpisodeTile</name>
+        <message>
+            <source>Episode %1</source>
+            <translation>Episode %1</translation>
+        </message>
+        <message>
+            <source>Episode</source>
+            <translation>Episode</translation>
+        </message>
+        <message>
+            <source>Playing</source>
+            <translation>Nagpe-play</translation>
+        </message>
+        <message>
+            <source>Recap</source>
+            <translation>Recap</translation>
+        </message>
+        <message>
+            <source>%1 min left</source>
+            <translation>%1 min na lang</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 min</translation>
+        </message>
+        <message>
+            <source>Filler</source>
+            <translation>Filler</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Napanood</translation>
+        </message>
+        <message>
+            <source>Mark unwatched</source>
+            <translation>Markahang hindi pa napanood</translation>
+        </message>
+        <message>
+            <source>Mark watched</source>
+            <translation>Markahang napanood</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>I-download</translation>
+        </message>
+        <message>
+            <source>Downloaded · manage download</source>
+            <translation>Na-download · pamahalaan ang download</translation>
+        </message>
+        <message>
+            <source>Download failed: try again</source>
+            <translation>Hindi na-download: subukan ulit</translation>
+        </message>
+        <message>
+            <source>: stop</source>
+            <translation>: itigil</translation>
+        </message>
+        <message>
+            <source>Waiting: stop</source>
+            <translation>Naghihintay: itigil</translation>
+        </message>
+    </context>
+    <context>
+        <name>ExtensionRow</name>
+        <message>
+            <source>Updates</source>
+            <translation>Mga update</translation>
+        </message>
+        <message>
+            <source>Not trusted</source>
+            <translation>Hindi pinagkakatiwalaan</translation>
+        </message>
+        <message>
+            <source>Errors</source>
+            <translation>Mga error</translation>
+        </message>
+        <message>
+            <source>Installed</source>
+            <translation>Naka-install</translation>
+        </message>
+        <message>
+            <source>Several languages</source>
+            <translation>Iba't ibang wika</translation>
+        </message>
+        <message>
+            <source>Update all</source>
+            <translation>I-update lahat</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 source</translation>
+        </message>
+        <message>
+            <source>Trust</source>
+            <translation>Pagkatiwalaan</translation>
+        </message>
+        <message>
+            <source>Update</source>
+            <translation>I-update</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>I-install</translation>
+        </message>
+    </context>
+    <context>
         <name>ExtensionSetupDialog</name>
+        <message>
+            <source>Nothing to install: everything is here already.</source>
+            <translation>Walang i-i-install: narito na ang lahat.</translation>
+        </message>
+        <message>
+            <source>1 repository added</source>
+            <translation>1 repository ang naidagdag</translation>
+        </message>
+        <message>
+            <source>%1 repositories added</source>
+            <translation>%1 repository ang naidagdag</translation>
+        </message>
+        <message>
+            <source>Installing 1 extension in the background</source>
+            <translation>Ini-install ang 1 extension sa background</translation>
+        </message>
+        <message>
+            <source>Installing %1 extensions in the background</source>
+            <translation>Ini-install ang %1 extension sa background</translation>
+        </message>
+        <message>
+            <source>Add this setup?</source>
+            <translation>Idagdag ang setup na ito?</translation>
+        </message>
+        <message>
+            <source>Set up your extensions?</source>
+            <translation>I-set up ang mga extension mo?</translation>
+        </message>
+        <message>
+            <source>Someone shared their extensions with you.</source>
+            <translation>May nagbahagi sa iyo ng mga extension niya.</translation>
+        </message>
+        <message>
+            <source>From %1.</source>
+            <translation>Mula kay %1.</translation>
+        </message>
+        <message>
+            <source>1 series in your library needs one of these.</source>
+            <translation>Kailangan ng 1 serye sa library mo ang isa sa mga ito.</translation>
+        </message>
+        <message>
+            <source>%1 series in your library need these.</source>
+            <translation>Kailangan ito ng %1 serye sa library mo.</translation>
+        </message>
+        <message>
+            <source>1 repository</source>
+            <translation>1 repository</translation>
+        </message>
+        <message>
+            <source>%1 repositories</source>
+            <translation>%1 repository</translation>
+        </message>
         <message>
             <source>%1 extensions</source>
             <translation>%1 extension</translation>
+        </message>
+        <message>
+            <source>1 extension</source>
+            <translation>1 extension</translation>
+        </message>
+        <message>
+            <source> and </source>
+            <translation> at </translation>
+        </message>
+        <message>
+            <source>and %1 more</source>
+            <translation>at %1 pa</translation>
+        </message>
+        <message>
+            <source>Extensions are other people's code. Add setups you trust.</source>
+            <translation>Code ng ibang tao ang mga extension. Magdagdag lang ng mga setup na pinagkakatiwalaan mo.</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -3651,6 +4711,69 @@
         <message>
             <source>Add</source>
             <translation>Idagdag</translation>
+        </message>
+        <message>
+            <source>Install all</source>
+            <translation>I-install lahat</translation>
+        </message>
+    </context>
+    <context>
+        <name>ExtensionSheet</name>
+        <message>
+            <source>Several languages</source>
+            <translation>Iba't ibang wika</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>I-install</translation>
+        </message>
+        <message>
+            <source>Trust</source>
+            <translation>Pagkatiwalaan</translation>
+        </message>
+        <message>
+            <source>Update</source>
+            <translation>I-update</translation>
+        </message>
+        <message>
+            <source>Browse</source>
+            <translation>Mag-browse</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Higit pa</translation>
+        </message>
+        <message>
+            <source>Show all %1</source>
+            <translation>Ipakita lahat (%1)</translation>
+        </message>
+        <message>
+            <source>Source settings</source>
+            <translation>Mga setting ng source</translation>
+        </message>
+        <message>
+            <source>Unpin</source>
+            <translation>I-unpin</translation>
+        </message>
+        <message>
+            <source>Pin</source>
+            <translation>I-pin</translation>
+        </message>
+        <message>
+            <source>Open the site</source>
+            <translation>Buksan ang site</translation>
+        </message>
+        <message>
+            <source>Turned on</source>
+            <translation>Naka-on</translation>
+        </message>
+        <message>
+            <source>Pinned to the top</source>
+            <translation>Naka-pin sa itaas</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Alisin</translation>
         </message>
     </context>
     <context>
@@ -3666,6 +4789,10 @@
         <message>
             <source>Diagnostics</source>
             <translation>Diagnostics</translation>
+        </message>
+        <message>
+            <source>Preview report</source>
+            <translation>I-preview ang ulat</translation>
         </message>
         <message>
             <source>Refresh</source>
@@ -3700,8 +4827,40 @@
             <translation>Mga extension library na sinusuportahan</translation>
         </message>
         <message>
+            <source>Comics %1 · Shows %2</source>
+            <translation>Komiks %1 · Mga palabas %2</translation>
+        </message>
+        <message>
             <source>This device</source>
             <translation>Ang device na ito</translation>
+        </message>
+        <message>
+            <source>Library database</source>
+            <translation>Database ng library</translation>
+        </message>
+        <message>
+            <source>Integrity check passed · schema %1</source>
+            <translation>Pumasa ang integrity check · schema %1</translation>
+        </message>
+        <message>
+            <source>Integrity check failed. Restore a known good backup from Storage settings.</source>
+            <translation>Nabigo ang integrity check. Mag-restore ng maayos na backup mula sa Storage settings.</translation>
+        </message>
+        <message>
+            <source>Cache storage</source>
+            <translation>Storage ng cache</translation>
+        </message>
+        <message>
+            <source>The cache folder is unavailable. Check storage permissions and free space.</source>
+            <translation>Hindi magamit ang folder ng cache. Tingnan ang storage permission at libreng espasyo.</translation>
+        </message>
+        <message>
+            <source>%1 MiB available</source>
+            <translation>%1 MiB ang available</translation>
+        </message>
+        <message>
+            <source>Writable</source>
+            <translation>Nasusulatan</translation>
         </message>
         <message>
             <source>Test a source</source>
@@ -3726,6 +4885,10 @@
         <message>
             <source>Sites the extensions contacted</source>
             <translation>Mga site na kinontak ng mga extension</translation>
+        </message>
+        <message>
+            <source>This session only.</source>
+            <translation>Session na ito lang.</translation>
         </message>
         <message>
             <source>Nothing yet</source>
@@ -3755,52 +4918,12 @@
             <translation>Lahat ng wika</translation>
         </message>
         <message>
-            <source>Remove </source>
-            <translation>Alisin ang </translation>
-        </message>
-        <message>
             <source>Remove</source>
             <translation>Alisin</translation>
         </message>
         <message>
-            <source>Remove “</source>
-            <translation>Alisin ang “</translation>
-        </message>
-        <message>
-            <source>”?</source>
-            <translation>”?</translation>
-        </message>
-        <message>
-            <source>Trust </source>
-            <translation>Pagkatiwalaan ang </translation>
-        </message>
-        <message>
-            <source>It is not signed by a repository you added (key </source>
-            <translation>Hindi ito naka-sign ng repository na idinagdag mo (key </translation>
-        </message>
-        <message>
-            <source>…). Extensions run code from the internet on this device; trust only ones you know.</source>
-            <translation>…). Nagpapatakbo ang mga extension ng code mula sa internet sa device na ito; pagkatiwalaan lang ang mga kilala mo.</translation>
-        </message>
-        <message>
             <source>Trust</source>
             <translation>Pagkatiwalaan</translation>
-        </message>
-        <message>
-            <source> extension updated</source>
-            <translation> extension ang na-update</translation>
-        </message>
-        <message>
-            <source> extensions updated</source>
-            <translation> extension ang na-update</translation>
-        </message>
-        <message>
-            <source> update available</source>
-            <translation> update ang available</translation>
-        </message>
-        <message>
-            <source> updates available</source>
-            <translation> update ang available</translation>
         </message>
         <message>
             <source>Everything is up to date</source>
@@ -3811,12 +4934,16 @@
             <translation>Mga extension</translation>
         </message>
         <message>
-            <source>Add repository</source>
-            <translation>Magdagdag ng repository</translation>
+            <source>Share this setup</source>
+            <translation>Ibahagi ang setup na ito</translation>
         </message>
         <message>
-            <source>Extensions run in the Extensions runtime, a separate download of about 100 MB.</source>
-            <translation>Tumatakbo ang mga extension sa Extensions runtime, isang hiwalay na download na mga 100 MB.</translation>
+            <source>Add-ons and servers</source>
+            <translation>Mga add-on at server</translation>
+        </message>
+        <message>
+            <source>Add repository</source>
+            <translation>Magdagdag ng repository</translation>
         </message>
         <message>
             <source>Install</source>
@@ -3827,20 +4954,103 @@
             <translation>Naka-install</translation>
         </message>
         <message>
+            <source>My SCANCORE extensions</source>
+            <translation>Mga SCANCORE extension ko</translation>
+        </message>
+        <message>
+            <source>Setup link copied. Opening it adds your repositories and extensions.</source>
+            <translation>Nakopya ang setup link. Kapag binuksan, idadagdag ang mga repository at extension mo.</translation>
+        </message>
+        <message>
+            <source>1 extension updated</source>
+            <translation>1 extension ang na-update</translation>
+        </message>
+        <message>
+            <source>%1 extensions updated</source>
+            <translation>%1 extension ang na-update</translation>
+        </message>
+        <message>
+            <source>%1 installed, under %2 → Sources</source>
+            <translation>Na-install ang %1, nasa %2 → Mga source</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>Alisin ang %1?</translation>
+        </message>
+        <message>
+            <source>Its sources go. Your series stay.</source>
+            <translation>Mawawala ang mga source nito. Mananatili ang mga serye mo.</translation>
+        </message>
+        <message>
+            <source>Trust %1?</source>
+            <translation>Pagkatiwalaan ang %1?</translation>
+        </message>
+        <message>
+            <source>It is not signed by a repository you added (key %1…). Extensions run code from the internet on this device; trust only ones you know.</source>
+            <translation>Hindi ito naka-sign ng repository na idinagdag mo (key %1…). Nagpapatakbo ng code mula sa internet ang mga extension sa device na ito; pagkatiwalaan lang ang mga kilala mo.</translation>
+        </message>
+        <message>
             <source>Available</source>
             <translation>Available</translation>
         </message>
         <message>
+            <source>Repositories from your other devices</source>
+            <translation>Mga repository mula sa iba mong device</translation>
+        </message>
+        <message>
+            <source>1 extension to set up</source>
+            <translation>1 extension na ise-set up</translation>
+        </message>
+        <message>
+            <source>%1 extensions to set up</source>
+            <translation>%1 extension na ise-set up</translation>
+        </message>
+        <message numerus="yes">
+            <source>for %n series in your library</source>
+            <translation>
+                <numerusform>para sa %n serye sa library mo</numerusform>
+                <numerusform>para sa %n serye sa library mo</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Extensions runtime</source>
+            <translation>Extensions runtime</translation>
+        </message>
+        <message>
+            <source>About 100 MB</source>
+            <translation>Mga 100 MB</translation>
+        </message>
+        <message>
+            <source>%1 can't be reached</source>
+            <translation>Hindi maabot ang %1</translation>
+        </message>
+        <message>
+            <source>%1 repositories can't be reached</source>
+            <translation>Hindi maabot ang %1 repository</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>Subukan ulit</translation>
+        </message>
+        <message>
+            <source>Nothing installed yet.</source>
+            <translation>Wala pang naka-install.</translation>
+        </message>
+        <message>
+            <source>Nothing here in %1</source>
+            <translation>Walang laman dito sa %1</translation>
+        </message>
+        <message>
+            <source>Every extension is installed.</source>
+            <translation>Naka-install na ang lahat ng extension.</translation>
+        </message>
+        <message>
+            <source>Find an extension or site</source>
+            <translation>Maghanap ng extension o site</translation>
+        </message>
+        <message>
             <source>Repositories</source>
             <translation>Mga repository</translation>
-        </message>
-        <message>
-            <source>Find an installed extension or site</source>
-            <translation>Hanapin ang naka-install na extension o site</translation>
-        </message>
-        <message>
-            <source>Find an extension</source>
-            <translation>Maghanap ng extension</translation>
         </message>
         <message>
             <source>Installing %1 of %2</source>
@@ -3863,20 +5073,8 @@
             <translation>Idagdag</translation>
         </message>
         <message>
-            <source>Nothing installed yet. Pick extensions under Available.</source>
-            <translation>Wala pang naka-install. Pumili ng extension sa Available.</translation>
-        </message>
-        <message>
             <source>No extension matches.</source>
             <translation>Walang tugmang extension.</translation>
-        </message>
-        <message>
-            <source>Every extension the repositories list is installed.</source>
-            <translation>Naka-install na ang bawat extension sa mga repository.</translation>
-        </message>
-        <message>
-            <source>Not trusted</source>
-            <translation>Hindi pinagkakatiwalaan</translation>
         </message>
         <message>
             <source>From %1</source>
@@ -3887,88 +5085,12 @@
             <translation>Suriin</translation>
         </message>
         <message>
-            <source>Error</source>
-            <translation>Error</translation>
-        </message>
-        <message>
-            <source> sources</source>
-            <translation> source</translation>
-        </message>
-        <message>
-            <source>Update</source>
-            <translation>I-update</translation>
-        </message>
-        <message>
-            <source>Hide sources</source>
-            <translation>Itago ang mga source</translation>
-        </message>
-        <message>
-            <source>Show sources</source>
-            <translation>Ipakita ang mga source</translation>
-        </message>
-        <message>
-            <source>Open the site (browser check, sign in)</source>
-            <translation>Buksan ang site (browser check, sign in)</translation>
-        </message>
-        <message>
-            <source>Browse this source</source>
-            <translation>I-browse ang source na ito</translation>
-        </message>
-        <message>
-            <source>Source settings</source>
-            <translation>Mga setting ng source</translation>
-        </message>
-        <message>
-            <source> extension</source>
-            <translation> extension</translation>
-        </message>
-        <message>
-            <source> extensions</source>
-            <translation> extension</translation>
-        </message>
-        <message>
-            <source>Copy link</source>
-            <translation>Kopyahin ang link</translation>
-        </message>
-        <message>
-            <source>Link copied</source>
-            <translation>Nakopya ang link</translation>
-        </message>
-        <message>
-            <source>All repositories</source>
-            <translation>Lahat ng repository</translation>
-        </message>
-        <message>
             <source>1 update ready</source>
             <translation>1 update ang handa</translation>
         </message>
         <message>
             <source>%1 updates ready</source>
             <translation>%1 update ang handa</translation>
-        </message>
-        <message>
-            <source>Extensions are up to date</source>
-            <translation>Updated ang mga extension</translation>
-        </message>
-        <message>
-            <source>Checking the repositories…</source>
-            <translation>Tinitingnan ang mga repository…</translation>
-        </message>
-        <message>
-            <source>Checked %1</source>
-            <translation>Na-check %1</translation>
-        </message>
-        <message>
-            <source>Not checked yet</source>
-            <translation>Hindi pa na-check</translation>
-        </message>
-        <message>
-            <source>trusted ones update by themselves</source>
-            <translation>kusang nag-a-update ang mga pinagkakatiwalaan</translation>
-        </message>
-        <message>
-            <source>Update all</source>
-            <translation>I-update lahat</translation>
         </message>
         <message>
             <source>Check for updates</source>
@@ -3987,16 +5109,8 @@
             <translation>Nobela</translation>
         </message>
         <message>
-            <source>Repository</source>
-            <translation>Repository</translation>
-        </message>
-        <message>
             <source>18+</source>
             <translation>18+</translation>
-        </message>
-        <message>
-            <source>Its extensions</source>
-            <translation>Mga extension nito</translation>
         </message>
         <message>
             <source>Diagnostics</source>
@@ -4007,36 +5121,31 @@
             <translation>Musika</translation>
         </message>
         <message>
-            <source>Show all %1 sources</source>
-            <translation>Ipakita ang lahat ng %1 source</translation>
-        </message>
-        <message>
-            <source>Pin: it comes first</source>
-            <translation>I-pin: mauuna ito</translation>
-        </message>
-        <message>
-            <source>Pin: its sources come first</source>
-            <translation>I-pin: mauuna ang mga source nito</translation>
-        </message>
-        <message>
-            <source>Unpin</source>
-            <translation>I-unpin</translation>
-        </message>
-        <message>
-            <source>%1 installed. Its titles are in %2 under Sources, and in every search.</source>
-            <translation>Na-install ang %1. Nasa %2 ang mga pamagat nito, sa ilalim ng Mga source, at sa bawat paghahanap.</translation>
-        </message>
-        <message>
             <source>Browse</source>
             <translation>Mag-browse</translation>
         </message>
+    </context>
+    <context>
+        <name>FavouritesSheet</name>
         <message>
-            <source>Updates</source>
-            <translation>Mga update</translation>
+            <source>Favourites</source>
+            <translation>Mga paborito</translation>
         </message>
         <message>
-            <source>Errors</source>
-            <translation>Mga error</translation>
+            <source>Six at most</source>
+            <translation>Hanggang anim lang</translation>
+        </message>
+        <message>
+            <source>Search your library</source>
+            <translation>Maghanap sa library mo</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Walang ganoong pangalan</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>I-save</translation>
         </message>
     </context>
     <context>
@@ -4048,14 +5157,6 @@
         <message>
             <source>Feed</source>
             <translation>Feed</translation>
-        </message>
-        <message>
-            <source>The newest from each of your extensions</source>
-            <translation>Ang pinakabago mula sa bawat extension mo</translation>
-        </message>
-        <message>
-            <source>New releases from your extensions, in one place</source>
-            <translation>Mga bagong labas mula sa mga extension mo, sa iisang lugar</translation>
         </message>
         <message>
             <source>Refresh</source>
@@ -4088,6 +5189,13 @@
         <message>
             <source>Open Extensions</source>
             <translation>Buksan ang Extensions</translation>
+        </message>
+    </context>
+    <context>
+        <name>FillerMark</name>
+        <message>
+            <source>Filler</source>
+            <translation>Filler</translation>
         </message>
     </context>
     <context>
@@ -4130,6 +5238,32 @@
         </message>
     </context>
     <context>
+        <name>FindBar</name>
+        <message>
+            <source>Close</source>
+            <translation>Isara</translation>
+        </message>
+    </context>
+    <context>
+        <name>ForYouShelf</name>
+        <message>
+            <source>For you</source>
+            <translation>Para sa iyo</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>Tulad ng %1</translation>
+        </message>
+        <message>
+            <source>Other picks</source>
+            <translation>Iba pang pili</translation>
+        </message>
+        <message>
+            <source>Cards</source>
+            <translation>Mga card</translation>
+        </message>
+    </context>
+    <context>
         <name>FormField</name>
         <message>
             <source>Hide password</source>
@@ -4143,48 +5277,12 @@
     <context>
         <name>FriendsPage</name>
         <message>
-            <source>just now</source>
-            <translation>ngayon lang</translation>
-        </message>
-        <message>
-            <source>%1 min ago</source>
-            <translation>%1 min na ang nakalipas</translation>
-        </message>
-        <message>
-            <source>%1 h ago</source>
-            <translation>%1 oras na ang nakalipas</translation>
-        </message>
-        <message>
-            <source>%1 days ago</source>
-            <translation>%1 araw na ang nakalipas</translation>
-        </message>
-        <message>
             <source>That list is empty.</source>
             <translation>Walang laman ang listahang iyon.</translation>
         </message>
         <message>
-            <source>Shared. The link is copied: %1</source>
-            <translation>Naibahagi. Nakopya ang link: %1</translation>
-        </message>
-        <message>
-            <source>%1 added to your library; %2 could not be found on your sources.</source>
-            <translation>Naidagdag ang %1 sa library mo; hindi nahanap ang %2 sa mga source mo.</translation>
-        </message>
-        <message>
-            <source>All of it is in your library already.</source>
-            <translation>Nasa library mo na ang lahat.</translation>
-        </message>
-        <message>
-            <source>%1 added to your library.</source>
-            <translation>Naidagdag ang %1 sa library mo.</translation>
-        </message>
-        <message>
             <source>Friends</source>
             <translation>Mga kaibigan</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>Kanselahin</translation>
         </message>
         <message>
             <source>Open</source>
@@ -4195,40 +5293,8 @@
             <translation>Mga ibinahaging listahan</translation>
         </message>
         <message>
-            <source>Share a list from your library</source>
-            <translation>Magbahagi ng listahan mula sa library mo</translation>
-        </message>
-        <message>
-            <source>Anyone with the link sees it, and can add it all to their library in SCANCORE.</source>
-            <translation>Makikita ito ng sinumang may link, at maidaragdag nila lahat sa library nila sa SCANCORE.</translation>
-        </message>
-        <message>
-            <source>Share</source>
-            <translation>Ibahagi</translation>
-        </message>
-        <message>
             <source>Open a shared list</source>
             <translation>Magbukas ng ibinahaging listahan</translation>
-        </message>
-        <message>
-            <source>Its link or code.</source>
-            <translation>Ang link o code nito.</translation>
-        </message>
-        <message>
-            <source>link or code</source>
-            <translation>link o code</translation>
-        </message>
-        <message>
-            <source>%1 series from @%2: %3</source>
-            <translation>%1 serye mula kay @%2: %3</translation>
-        </message>
-        <message>
-            <source>Add all to my library</source>
-            <translation>Idagdag lahat sa library ko</translation>
-        </message>
-        <message>
-            <source>%1 series · shared %2</source>
-            <translation>%1 serye · ibinahagi %2</translation>
         </message>
         <message>
             <source>Copy link</source>
@@ -4239,83 +5305,40 @@
             <translation>Nakopya ang link</translation>
         </message>
         <message>
-            <source>Stop sharing</source>
-            <translation>Itigil ang pagbabahagi</translation>
+            <source>Shared a list, 1 title</source>
+            <translation>Nagbahagi ng listahan, 1 pamagat</translation>
         </message>
         <message>
-            <source>Sign in</source>
-            <translation>Mag-sign in</translation>
+            <source>Shared a list, %1 titles</source>
+            <translation>Nagbahagi ng listahan, %1 pamagat</translation>
         </message>
         <message>
-            <source>Refresh</source>
-            <translation>I-refresh</translation>
+            <source>Watched %1 episodes</source>
+            <translation>Nanood ng %1 episode</translation>
         </message>
         <message>
-            <source>Find</source>
-            <translation>Hanapin</translation>
+            <source>Read %1 chapters</source>
+            <translation>Nagbasa ng %1 kabanata</translation>
         </message>
         <message>
-            <source>Username</source>
-            <translation>Username</translation>
+            <source>Watched %1</source>
+            <translation>Pinanood ang %1</translation>
         </message>
         <message>
-            <source>Search</source>
-            <translation>Maghanap</translation>
+            <source>Watched</source>
+            <translation>Napanood</translation>
         </message>
         <message>
-            <source>Accept</source>
-            <translation>Tanggapin</translation>
+            <source>Read %1</source>
+            <translation>Binasa ang %1</translation>
         </message>
         <message>
-            <source>Add friend</source>
-            <translation>Idagdag na kaibigan</translation>
+            <source>Read</source>
+            <translation>Nabasa na</translation>
         </message>
         <message>
-            <source>Decline</source>
-            <translation>Tanggihan</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>Higit pa</translation>
-        </message>
-        <message>
-            <source>Unfriend</source>
-            <translation>Alisin sa mga kaibigan</translation>
-        </message>
-        <message>
-            <source>Activity</source>
-            <translation>Aktibidad</translation>
-        </message>
-        <message>
-            <source>Nothing yet</source>
-            <translation>Wala pa</translation>
-        </message>
-        <message>
-            <source>Requests</source>
-            <translation>Mga hiling</translation>
-        </message>
-        <message>
-            <source>Sent</source>
-            <translation>Ipinadala</translation>
-        </message>
-        <message>
-            <source>Search by username</source>
-            <translation>Maghanap gamit ang username</translation>
-        </message>
-        <message>
-            <source>%1 chapters read</source>
-            <translation>%1 kabanata ang nabasa</translation>
-        </message>
-        <message>
-            <source>%1 episodes watched</source>
-            <translation>%1 episode ang napanood</translation>
-        </message>
-    </context>
-    <context>
-        <name>GlassTabBar</name>
-        <message>
-            <source>Home</source>
-            <translation>Home</translation>
+            <source>today</source>
+            <translation>ngayon</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -4326,12 +5349,121 @@
             <translation>Nobela</translation>
         </message>
         <message>
-            <source>Music</source>
-            <translation>Musika</translation>
+            <source>Shows</source>
+            <translation>Palabas</translation>
         </message>
         <message>
-            <source>Library</source>
-            <translation>Library</translation>
+            <source>Stop sharing</source>
+            <translation>Itigil ang pagbabahagi</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>I-link</translation>
+        </message>
+        <message>
+            <source>Requests you sent</source>
+            <translation>Mga request na ipinadala mo</translation>
+        </message>
+        <message>
+            <source>Followers</source>
+            <translation>Mga tagasunod</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>Sinusundan</translation>
+        </message>
+        <message>
+            <source>Blocked</source>
+            <translation>Naka-block</translation>
+        </message>
+        <message>
+            <source>Share what I read</source>
+            <translation>Ibahagi ang binabasa ko</translation>
+        </message>
+        <message>
+            <source>wants to be friends</source>
+            <translation>gustong makipagkaibigan</translation>
+        </message>
+        <message>
+            <source>Share a list</source>
+            <translation>Magbahagi ng listahan</translation>
+        </message>
+        <message>
+            <source>Add a friend</source>
+            <translation>Magdagdag ng kaibigan</translation>
+        </message>
+        <message>
+            <source>Friends are on your account</source>
+            <translation>Nasa account mo ang mga kaibigan</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>Mag-sign in</translation>
+        </message>
+        <message>
+            <source>No friends yet</source>
+            <translation>Wala pang kaibigan</translation>
+        </message>
+        <message>
+            <source>Sent to you</source>
+            <translation>Ipinadala sa iyo</translation>
+        </message>
+        <message>
+            <source>Nothing from them yet</source>
+            <translation>Wala pang mula sa kanila</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>I-refresh</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Tanggapin</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Tanggihan</translation>
+        </message>
+    </context>
+    <context>
+        <name>GiftCard</name>
+        <message>
+            <source>Open</source>
+            <translation>Buksan</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Alisin</translation>
+        </message>
+        <message>
+            <source>from %1</source>
+            <translation>mula kay %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>HeartButton</name>
+        <message>
+            <source>Remove from favourites</source>
+            <translation>Alisin sa mga paborito</translation>
+        </message>
+        <message>
+            <source>Add to favourites</source>
+            <translation>Idagdag sa mga paborito</translation>
+        </message>
+    </context>
+    <context>
+        <name>HeartWord</name>
+        <message>
+            <source>%1 hearts</source>
+            <translation>%1 puso</translation>
+        </message>
+        <message>
+            <source>Remove heart</source>
+            <translation>Alisin ang puso</translation>
+        </message>
+        <message>
+            <source>Heart</source>
+            <translation>Bigyan ng puso</translation>
         </message>
     </context>
     <context>
@@ -4356,12 +5488,24 @@
             <translation>Kahapon</translation>
         </message>
         <message>
+            <source>finished</source>
+            <translation>natapos</translation>
+        </message>
+        <message>
             <source>History</source>
             <translation>History</translation>
         </message>
         <message>
             <source>Clear history</source>
             <translation>Burahin ang history</translation>
+        </message>
+        <message>
+            <source>Clear history?</source>
+            <translation>I-clear ang history?</translation>
+        </message>
+        <message>
+            <source>Clears your place in every series. Library and downloads stay.</source>
+            <translation>Binubura kung nasaan ka na sa bawat serye. Mananatili ang library at mga download.</translation>
         </message>
         <message>
             <source>All</source>
@@ -4396,24 +5540,12 @@
             <translation>Alisin sa history</translation>
         </message>
         <message>
-            <source>Clear </source>
-            <translation>Burahin ang </translation>
-        </message>
-        <message>
-            <source>history?</source>
-            <translation>history?</translation>
-        </message>
-        <message>
             <source>Clear</source>
             <translation>Burahin</translation>
         </message>
     </context>
     <context>
         <name>HomePage</name>
-        <message>
-            <source>Clear</source>
-            <translation>Burahin</translation>
-        </message>
         <message>
             <source>Up late</source>
             <translation>Puyat pa</translation>
@@ -4423,8 +5555,24 @@
             <translation>Tuklasin</translation>
         </message>
         <message>
+            <source>My library</source>
+            <translation>Library ko</translation>
+        </message>
+        <message>
             <source>Trending now</source>
             <translation>Trending ngayon</translation>
+        </message>
+        <message>
+            <source>Ch. %1</source>
+            <translation>Kab. %1</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>Account</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>Mag-sign in</translation>
         </message>
         <message>
             <source>Good morning</source>
@@ -4437,6 +5585,42 @@
         <message>
             <source>Good evening</source>
             <translation>Magandang gabi</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>Settings</translation>
+        </message>
+        <message>
+            <source>Your year in comics, novels, shows and music</source>
+            <translation>Ang taon mo sa komiks, nobela, palabas at musika</translation>
+        </message>
+        <message>
+            <source>Pick up again</source>
+            <translation>Ituloy ulit</translation>
+        </message>
+        <message>
+            <source>History</source>
+            <translation>History</translation>
+        </message>
+        <message>
+            <source>Tiles</source>
+            <translation>Mga tile</translation>
+        </message>
+        <message>
+            <source>Out today</source>
+            <translation>Lalabas ngayon</translation>
+        </message>
+        <message>
+            <source>Coming up</source>
+            <translation>Paparating</translation>
+        </message>
+        <message>
+            <source>Calendar</source>
+            <translation>Kalendaryo</translation>
+        </message>
+        <message>
+            <source>Recently downloaded</source>
+            <translation>Kaka-download lang</translation>
         </message>
         <message>
             <source>Downloads</source>
@@ -4479,6 +5663,14 @@
             <translation>Bago sa library mo</translation>
         </message>
         <message>
+            <source>Available offline</source>
+            <translation>Magagamit offline</translation>
+        </message>
+        <message>
+            <source>%1 saved</source>
+            <translation>%1 naka-save</translation>
+        </message>
+        <message>
             <source>More</source>
             <translation>Higit pa</translation>
         </message>
@@ -4497,6 +5689,10 @@
     </context>
     <context>
         <name>HomeWidget</name>
+        <message>
+            <source>Film</source>
+            <translation>Pelikula</translation>
+        </message>
         <message>
             <source>Episode %1</source>
             <translation>Episode %1</translation>
@@ -4524,10 +5720,6 @@
             <translation>Interface</translation>
         </message>
         <message>
-            <source>Navigation, size and motion</source>
-            <translation>Nabigasyon, laki at galaw</translation>
-        </message>
-        <message>
             <source>Language</source>
             <translation>Wika</translation>
         </message>
@@ -4538,10 +5730,6 @@
         <message>
             <source>Navigation</source>
             <translation>Nabigasyon</translation>
-        </message>
-        <message>
-            <source>Narrow windows and phones always use tabs along the bottom.</source>
-            <translation>Laging gumagamit ng tab sa ibaba ang makikitid na window at phone.</translation>
         </message>
         <message>
             <source>Sidebar</source>
@@ -4608,10 +5796,6 @@
             <translation>Laki ng teksto</translation>
         </message>
         <message>
-            <source>Titles, labels and descriptions throughout the app.</source>
-            <translation>Mga pamagat, label at paglalarawan sa buong app.</translation>
-        </message>
-        <message>
             <source>Small</source>
             <translation>Maliit</translation>
         </message>
@@ -4640,10 +5824,6 @@
             <translation>Pagitan</translation>
         </message>
         <message>
-            <source>The room between a page's sections.</source>
-            <translation>Ang espasyo sa pagitan ng mga seksyon ng pahina.</translation>
-        </message>
-        <message>
             <source>Compact</source>
             <translation>Siksik</translation>
         </message>
@@ -4658,10 +5838,6 @@
         <message>
             <source>Corners</source>
             <translation>Mga sulok</translation>
-        </message>
-        <message>
-            <source>How round covers, cards, buttons and panels are.</source>
-            <translation>Gaano kabilog ang mga cover, card, button at panel.</translation>
         </message>
         <message>
             <source>Square</source>
@@ -4692,10 +5868,6 @@
             <translation>Bilis ng animation</translation>
         </message>
         <message>
-            <source>How quickly pages, menus and covers move.</source>
-            <translation>Gaano kabilis gumalaw ang mga pahina, menu at cover.</translation>
-        </message>
-        <message>
             <source>Relaxed</source>
             <translation>Relax</translation>
         </message>
@@ -4706,10 +5878,6 @@
         <message>
             <source>Scroll speed</source>
             <translation>Bilis ng pag-scroll</translation>
-        </message>
-        <message>
-            <source>How far the mouse wheel and touchpad move pages.</source>
-            <translation>Gaano kalayo inililipat ng mouse wheel at touchpad ang mga pahina.</translation>
         </message>
         <message>
             <source>Slow</source>
@@ -4732,8 +5900,16 @@
             <translation>E-ink na screen</translation>
         </message>
         <message>
+            <source>For e-paper devices</source>
+            <translation>Para sa mga e-paper device</translation>
+        </message>
+        <message>
             <source>Flash on page turns</source>
             <translation>Kumislap sa paglipat ng pahina</translation>
+        </message>
+        <message>
+            <source>Clears ghosting</source>
+            <translation>Inaalis ang mga bakas sa screen</translation>
         </message>
         <message>
             <source>Start</source>
@@ -4744,16 +5920,16 @@
             <translation>Buksan ang SCANCORE sa</translation>
         </message>
         <message>
-            <source>The page you see when the app starts.</source>
-            <translation>Ang pahinang makikita mo pagbukas ng app.</translation>
-        </message>
-        <message>
             <source>Comics</source>
             <translation>Komiks</translation>
         </message>
         <message>
             <source>Novels</source>
             <translation>Nobela</translation>
+        </message>
+        <message>
+            <source>Home</source>
+            <translation>Home</translation>
         </message>
         <message>
             <source>Library</source>
@@ -4766,6 +5942,50 @@
         <message>
             <source>Highest refresh rate</source>
             <translation>Pinakamataas na refresh rate</translation>
+        </message>
+        <message>
+            <source>Music from</source>
+            <translation>Musika mula sa</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>Pantay na volume</translation>
+        </message>
+        <message>
+            <source>Fade between songs</source>
+            <translation>Mag-fade sa pagitan ng mga kanta</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>Off</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1 s</translation>
+        </message>
+        <message>
+            <source>{time} and {name} work here</source>
+            <translation>Gumagana rito ang {time} at {name}</translation>
+        </message>
+        <message>
+            <source>Space above the Home greeting</source>
+            <translation>Espasyo sa itaas ng pagbati sa Home</translation>
+        </message>
+        <message>
+            <source>Balanced</source>
+            <translation>Balanse</translation>
+        </message>
+        <message>
+            <source>Tab bar corners</source>
+            <translation>Mga sulok ng tab bar</translation>
+        </message>
+        <message>
+            <source>Match corners</source>
+            <translation>Itugma ang mga sulok</translation>
+        </message>
+        <message>
+            <source>Uses a little more battery</source>
+            <translation>Gumagamit ng kaunting dagdag na baterya</translation>
         </message>
         <message>
             <source>Fling glide</source>
@@ -4796,10 +6016,6 @@
             <translation>Pamagat ng hub</translation>
         </message>
         <message>
-            <source>The big word across the top of the hub.</source>
-            <translation>Ang malaking salita sa itaas ng hub.</translation>
-        </message>
-        <message>
             <source>Title colour</source>
             <translation>Kulay ng pamagat</translation>
         </message>
@@ -4814,10 +6030,6 @@
         <message>
             <source>Background</source>
             <translation>Background</translation>
-        </message>
-        <message>
-            <source>Behind the hub, moving slower than the tiles.</source>
-            <translation>Sa likod ng hub, mas mabagal gumalaw kaysa sa mga tile.</translation>
         </message>
         <message>
             <source>Last read</source>
@@ -4880,10 +6092,6 @@
             <translation>Pangalan mo sa Home</translation>
         </message>
         <message>
-            <source>Said after the greeting: “Good evening, Sam”.</source>
-            <translation>Kasunod ng pagbati: “Magandang gabi, Sam”.</translation>
-        </message>
-        <message>
             <source>No name</source>
             <translation>Walang pangalan</translation>
         </message>
@@ -4926,10 +6134,6 @@
             <translation>Keyboard</translation>
         </message>
         <message>
-            <source>Shortcuts for the app, readers and player</source>
-            <translation>Mga shortcut para sa app, reader at player</translation>
-        </message>
-        <message>
             <source> moved from “</source>
             <translation> inilipat mula sa “</translation>
         </message>
@@ -4968,6 +6172,10 @@
         <message>
             <source>Everyday: </source>
             <translation>Karaniwan: </translation>
+        </message>
+        <message>
+            <source>Click one, press new keys</source>
+            <translation>I-click ang isa, pindutin ang mga bagong key</translation>
         </message>
         <message>
             <source>none</source>
@@ -5015,7 +6223,7 @@
         </message>
         <message>
             <source>Name, e.g. Webtoons</source>
-            <translation>Pangalan, hal. Webtoons</translation>
+            <translation>Hal. Webtoons</translation>
         </message>
         <message>
             <source>Add</source>
@@ -5051,6 +6259,10 @@
         <message>
             <source>Go to Novels</source>
             <translation>Pumunta sa Nobela</translation>
+        </message>
+        <message>
+            <source>Go to Shows</source>
+            <translation>Pumunta sa Mga Palabas</translation>
         </message>
         <message>
             <source>Go to Library</source>
@@ -5091,6 +6303,10 @@
         <message>
             <source>Switch between strip and pages</source>
             <translation>Lumipat sa pagitan ng strip at mga pahina</translation>
+        </message>
+        <message>
+            <source>Panel by panel on or off</source>
+            <translation>I-on o i-off ang bawat panel</translation>
         </message>
         <message>
             <source>Wider strip, larger text</source>
@@ -5157,6 +6373,10 @@
             <translation>I-mute</translation>
         </message>
         <message>
+            <source>Subtitles on or off</source>
+            <translation>I-on o i-off ang mga subtitle</translation>
+        </message>
+        <message>
             <source>Slower</source>
             <translation>Mas mabagal</translation>
         </message>
@@ -5165,12 +6385,28 @@
             <translation>Mas mabilis</translation>
         </message>
         <message>
+            <source>One frame back</source>
+            <translation>Isang frame pabalik</translation>
+        </message>
+        <message>
+            <source>One frame on</source>
+            <translation>Isang frame pasulong</translation>
+        </message>
+        <message>
+            <source>Save the picture</source>
+            <translation>I-save ang larawan</translation>
+        </message>
+        <message>
             <source>Anywhere</source>
             <translation>Kahit saan</translation>
         </message>
         <message>
             <source>Comic and novel readers</source>
             <translation>Mga reader ng komiks at nobela</translation>
+        </message>
+        <message>
+            <source>Video player</source>
+            <translation>Video player</translation>
         </message>
         <message>
             <source>Magnifying lens under the mouse</source>
@@ -5203,10 +6439,6 @@
             <translation>Pinakabago</translation>
         </message>
         <message>
-            <source>What people on %1 read and watch this week</source>
-            <translation>Ang binabasa at pinapanood ng mga tao sa %1 ngayong linggo</translation>
-        </message>
-        <message>
             <source>Refresh</source>
             <translation>I-refresh</translation>
         </message>
@@ -5221,10 +6453,6 @@
         <message>
             <source>Your sync server has no Latest page. It is on scancore.onl.</source>
             <translation>Walang Pinakabago na page ang sync server mo. Nasa scancore.onl ito.</translation>
-        </message>
-        <message>
-            <source>Trending comics</source>
-            <translation>Trending na komiks</translation>
         </message>
         <message>
             <source>1 reading</source>
@@ -5243,10 +6471,6 @@
             <translation>%1 nanonood</translation>
         </message>
         <message>
-            <source>Trending novels</source>
-            <translation>Trending na nobela</translation>
-        </message>
-        <message>
             <source>Comments and reviews</source>
             <translation>Mga komento at review</translation>
         </message>
@@ -5263,8 +6487,47 @@
             <translation>Ipakita ang mga komento at review</translation>
         </message>
         <message>
+            <source>Comics this week</source>
+            <translation>Komiks ngayong linggo</translation>
+        </message>
+        <message>
+            <source>Shows this week</source>
+            <translation>Mga palabas ngayong linggo</translation>
+        </message>
+        <message>
+            <source>Novels this week</source>
+            <translation>Mga nobela ngayong linggo</translation>
+        </message>
+        <message>
             <source>Hide comments and reviews</source>
             <translation>Itago ang mga komento at review</translation>
+        </message>
+    </context>
+    <context>
+        <name>LibraryButton</name>
+        <message>
+            <source>In library</source>
+            <translation>Nasa library</translation>
+        </message>
+        <message>
+            <source>Add to library</source>
+            <translation>Idagdag sa library</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Idagdag</translation>
+        </message>
+        <message>
+            <source>Remove from favourites</source>
+            <translation>Alisin sa mga paborito</translation>
+        </message>
+        <message>
+            <source>Add to favourites</source>
+            <translation>Idagdag sa mga paborito</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>Alisin sa library</translation>
         </message>
     </context>
     <context>
@@ -5276,6 +6539,22 @@
         <message>
             <source>Library health</source>
             <translation>Kalagayan ng library</translation>
+        </message>
+        <message>
+            <source>Position changed</source>
+            <translation>Nagbago ang posisyon</translation>
+        </message>
+        <message>
+            <source>Restore %1%</source>
+            <translation>Ibalik ang %1%</translation>
+        </message>
+        <message>
+            <source>Keep synced %1%</source>
+            <translation>Panatilihin ang na-sync na %1%</translation>
+        </message>
+        <message>
+            <source>%1 · Offline gap %2–%3</source>
+            <translation>%1 · Puwang offline %2–%3</translation>
         </message>
         <message>
             <source>%1 has not answered for %2 days</source>
@@ -5318,6 +6597,10 @@
             <translation>Tumigil mag-update</translation>
         </message>
         <message>
+            <source>No new chapters for months. Another source may be ahead.</source>
+            <translation>Ilang buwan nang walang bagong kabanata. Baka mas nauna ang ibang source.</translation>
+        </message>
+        <message>
             <source>Look elsewhere</source>
             <translation>Maghanap sa iba</translation>
         </message>
@@ -5328,6 +6611,10 @@
         <message>
             <source>Saved twice</source>
             <translation>Dalawang beses na-save</translation>
+        </message>
+        <message>
+            <source>The same series on several sources. Merge keeps all progress.</source>
+            <translation>Iisang serye sa ilang source. Nananatili ang lahat ng progress kapag pinagsama.</translation>
         </message>
         <message>
             <source>%1 of %2 read</source>
@@ -5361,8 +6648,8 @@
     <context>
         <name>LibraryFilters</name>
         <message>
-            <source>Filters</source>
-            <translation>Mga filter</translation>
+            <source>Sort and filter</source>
+            <translation>Ayusin at i-filter</translation>
         </message>
         <message>
             <source>Any</source>
@@ -5381,12 +6668,24 @@
             <translation>Ipakita</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>Na-download</translation>
+        </message>
+        <message>
             <source>Unwatched</source>
             <translation>Hindi pa napapanood</translation>
         </message>
         <message>
             <source>Unread</source>
             <translation>Hindi pa nababasa</translation>
+        </message>
+        <message>
+            <source>Started</source>
+            <translation>Nasimulan</translation>
+        </message>
+        <message>
+            <source>Tracked</source>
+            <translation>Sinusubaybayan</translation>
         </message>
         <message>
             <source>Status</source>
@@ -5426,6 +6725,50 @@
         <message>
             <source>Favourites</source>
             <translation>Mga paborito</translation>
+        </message>
+        <message>
+            <source>Use interface size</source>
+            <translation>Gamitin ang laki ng interface</translation>
+        </message>
+        <message>
+            <source>Small covers</source>
+            <translation>Maliliit na cover</translation>
+        </message>
+        <message>
+            <source>Default covers</source>
+            <translation>Default na mga cover</translation>
+        </message>
+        <message>
+            <source>Large covers</source>
+            <translation>Malalaking cover</translation>
+        </message>
+        <message>
+            <source>Extra large covers</source>
+            <translation>Napakalaking mga cover</translation>
+        </message>
+        <message>
+            <source>Unknown</source>
+            <translation>Hindi alam</translation>
+        </message>
+        <message>
+            <source>Downloaded</source>
+            <translation>Na-download</translation>
+        </message>
+        <message>
+            <source>Started</source>
+            <translation>Nasimulan</translation>
+        </message>
+        <message>
+            <source>Tracked</source>
+            <translation>Sinusubaybayan</translation>
+        </message>
+        <message>
+            <source>%1 removed</source>
+            <translation>Inalis ang %1</translation>
+        </message>
+        <message>
+            <source>New</source>
+            <translation>Bago</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -5472,12 +6815,20 @@
             <translation>Mananatili sa kinalalagyan ang mga file sa device na ito.</translation>
         </message>
         <message>
-            <source>Novel</source>
-            <translation>Nobela</translation>
+            <source>Surprise me</source>
+            <translation>Sorpresahin ako</translation>
         </message>
         <message>
-            <source>Comic</source>
-            <translation>Komiks</translation>
+            <source>Sort and filter</source>
+            <translation>Ayusin at i-filter</translation>
+        </message>
+        <message>
+            <source>How covers look</source>
+            <translation>Itsura ng mga cover</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>Mga listahan</translation>
         </message>
         <message>
             <source> new chapters found</source>
@@ -5492,8 +6843,24 @@
             <translation>Alisin</translation>
         </message>
         <message>
+            <source>%1 is hidden.</source>
+            <translation>Nakatago ang %1.</translation>
+        </message>
+        <message>
+            <source>1 series left your library</source>
+            <translation>1 serye ang inalis sa library mo</translation>
+        </message>
+        <message>
+            <source>%1 series left your library</source>
+            <translation>%1 serye ang inalis sa library mo</translation>
+        </message>
+        <message>
             <source>Library</source>
             <translation>Library</translation>
+        </message>
+        <message>
+            <source>Filter</source>
+            <translation>I-filter</translation>
         </message>
         <message>
             <source>Done</source>
@@ -5512,10 +6879,6 @@
             <translation>Maghanap ng mga update</translation>
         </message>
         <message>
-            <source>Filter library</source>
-            <translation>I-filter ang library</translation>
-        </message>
-        <message>
             <source>All</source>
             <translation>Lahat</translation>
         </message>
@@ -5532,16 +6895,12 @@
             <translation>Ilipat sa ibang source</translation>
         </message>
         <message>
-            <source>Move to list…</source>
-            <translation>Ilipat sa listahan…</translation>
-        </message>
-        <message>
-            <source>Moved to %1</source>
-            <translation>Inilipat sa %1</translation>
-        </message>
-        <message>
             <source>Nothing matches</source>
             <translation>Walang tugma</translation>
+        </message>
+        <message>
+            <source>Waiting for a source</source>
+            <translation>Naghihintay ng source</translation>
         </message>
         <message>
             <source>Your library is empty</source>
@@ -5569,10 +6928,6 @@
             <translation>Paparating</translation>
         </message>
         <message>
-            <source>Review</source>
-            <translation>Suriin</translation>
-        </message>
-        <message>
             <source>Rename list</source>
             <translation>Palitan ang pangalan ng listahan</translation>
         </message>
@@ -5597,6 +6952,10 @@
             <translation>Alisin ang listahang %1?</translation>
         </message>
         <message>
+            <source>Its series stay in your library.</source>
+            <translation>Mananatili sa library mo ang mga serye nito.</translation>
+        </message>
+        <message>
             <source>Move left</source>
             <translation>Ilipat pakaliwa</translation>
         </message>
@@ -5605,16 +6964,16 @@
             <translation>Ilipat pakanan</translation>
         </message>
         <message>
+            <source>Show in All</source>
+            <translation>Ipakita sa Lahat</translation>
+        </message>
+        <message>
+            <source>Keep out of All</source>
+            <translation>Huwag isama sa Lahat</translation>
+        </message>
+        <message>
             <source>Remove list</source>
             <translation>Alisin ang listahan</translation>
-        </message>
-        <message>
-            <source>Its series move to %1; nothing is removed from your library.</source>
-            <translation>Lilipat sa %1 ang mga serye nito; walang aalisin sa library mo.</translation>
-        </message>
-        <message>
-            <source>Reading</source>
-            <translation>Pagbabasa</translation>
         </message>
         <message>
             <source>Use the name %1</source>
@@ -5635,10 +6994,6 @@
         <message>
             <source>Most unread</source>
             <translation>Pinakamaraming hindi pa nababasa</translation>
-        </message>
-        <message>
-            <source>Hide until there is something new</source>
-            <translation>Itago hanggang may bago</translation>
         </message>
         <message>
             <source>Music</source>
@@ -5669,6 +7024,42 @@
             <translation>Hindi pa nababasa</translation>
         </message>
         <message>
+            <source>On hold</source>
+            <translation>Naka-hold</translation>
+        </message>
+        <message>
+            <source>Dropped</source>
+            <translation>Itinigil</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>Di pa nasimulan</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Napanood</translation>
+        </message>
+        <message>
+            <source>Up to date</source>
+            <translation>Up to date</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 sa %2</translation>
+        </message>
+        <message>
+            <source>Notes</source>
+            <translation>Mga tala</translation>
+        </message>
+        <message>
+            <source>%1 skipped</source>
+            <translation>%1 ang nilaktawan</translation>
+        </message>
+        <message>
+            <source>Save these filters</source>
+            <translation>I-save ang mga filter na ito</translation>
+        </message>
+        <message>
             <source>Name</source>
             <translation>Pangalan</translation>
         </message>
@@ -5677,16 +7068,8 @@
             <translation>I-save</translation>
         </message>
         <message>
-            <source>%1 new</source>
-            <translation>%1 bago</translation>
-        </message>
-        <message>
             <source>Updates</source>
             <translation>Mga update</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>Higit pa</translation>
         </message>
         <message>
             <source>Library health</source>
@@ -5695,14 +7078,6 @@
         <message>
             <source>Filter songs</source>
             <translation>I-filter ang mga kanta</translation>
-        </message>
-        <message>
-            <source>Cover size</source>
-            <translation>Laki ng cover</translation>
-        </message>
-        <message>
-            <source>Filters</source>
-            <translation>Mga filter</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -5730,10 +7105,6 @@
         <message>
             <source>Library</source>
             <translation>Library</translation>
-        </message>
-        <message>
-            <source>New chapters, notifications and background work</source>
-            <translation>Mga bagong kabanata, notification at gawain sa background</translation>
         </message>
         <message>
             <source>Updates</source>
@@ -5772,6 +7143,14 @@
             <translation>Mga listahan</translation>
         </message>
         <message>
+            <source>Allow them in Android's settings</source>
+            <translation>Payagan sa settings ng Android</translation>
+        </message>
+        <message>
+            <source>Its series stay in your library.</source>
+            <translation>Mananatili sa library mo ang mga serye nito.</translation>
+        </message>
+        <message>
             <source>Skip finished series</source>
             <translation>Laktawan ang tapos nang serye</translation>
         </message>
@@ -5804,6 +7183,14 @@
             <translation>Burahin ang mga kabanatang nabasa na</translation>
         </message>
         <message>
+            <source>Room for episodes kept downloaded</source>
+            <translation>Espasyo para sa mga episode na laging naka-download</translation>
+        </message>
+        <message>
+            <source>%1 GB</source>
+            <translation>%1 GB</translation>
+        </message>
+        <message>
             <source>Background</source>
             <translation>Background</translation>
         </message>
@@ -5818,6 +7205,10 @@
         <message>
             <source>SCANCORE can run in the background</source>
             <translation>Puwedeng tumakbo ang SCANCORE sa background</translation>
+        </message>
+        <message>
+            <source>Android stops it soon after you leave.</source>
+            <translation>Itinitigil ito ng Android pagkaalis mo.</translation>
         </message>
         <message>
             <source>Update checks, downloads and reading aloud carry on when you leave the app.</source>
@@ -5880,10 +7271,6 @@
             <translation>Magdagdag ng listahan</translation>
         </message>
         <message>
-            <source>Its series move to %1; nothing is removed from your library.</source>
-            <translation>Lilipat sa %1 ang mga serye nito; walang aalisin sa library mo.</translation>
-        </message>
-        <message>
             <source>Comics</source>
             <translation>Komiks</translation>
         </message>
@@ -5894,10 +7281,6 @@
         <message>
             <source>Music</source>
             <translation>Musika</translation>
-        </message>
-        <message>
-            <source>Reading</source>
-            <translation>Pagbabasa</translation>
         </message>
         <message>
             <source>Add new series to</source>
@@ -5954,6 +7337,52 @@
             <source>Close</source>
             <translation>Isara</translation>
         </message>
+        <message>
+            <source>Open-source software in SCANCORE.</source>
+            <translation>Open-source na software sa SCANCORE.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListMenu</name>
+        <message>
+            <source>New list</source>
+            <translation>Bagong listahan</translation>
+        </message>
+        <message>
+            <source>Lists changed</source>
+            <translation>Nabago ang mga listahan</translation>
+        </message>
+        <message>
+            <source>Moved to %1</source>
+            <translation>Inilipat sa %1</translation>
+        </message>
+        <message>
+            <source>Undo</source>
+            <translation>I-undo</translation>
+        </message>
+        <message>
+            <source>Name, like Isekai or Weekly</source>
+            <translation>Pangalan, gaya ng Isekai o Lingguhan</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Idagdag</translation>
+        </message>
+        <message>
+            <source>Added to %1</source>
+            <translation>Idinagdag sa %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListTile</name>
+        <message>
+            <source>1 title</source>
+            <translation>1 pamagat</translation>
+        </message>
+        <message>
+            <source>%1 titles</source>
+            <translation>%1 pamagat</translation>
+        </message>
     </context>
     <context>
         <name>LockScreen</name>
@@ -5996,14 +7425,6 @@
     <context>
         <name>Main</name>
         <message>
-            <source> new chapter</source>
-            <translation> bagong kabanata</translation>
-        </message>
-        <message>
-            <source> in your library</source>
-            <translation> sa library mo</translation>
-        </message>
-        <message>
             <source>Downloaded </source>
             <translation>Na-download ang </translation>
         </message>
@@ -6020,6 +7441,14 @@
             <translation>Tapos na ang browser check para sa %1</translation>
         </message>
         <message>
+            <source>1 extension from your other devices is not here</source>
+            <translation>Wala rito ang 1 extension mula sa iba mong device</translation>
+        </message>
+        <message>
+            <source>%1 extensions from your other devices are not here</source>
+            <translation>Wala rito ang %1 extension mula sa iba mong device</translation>
+        </message>
+        <message>
             <source>Review</source>
             <translation>Suriin</translation>
         </message>
@@ -6034,6 +7463,18 @@
         <message>
             <source>%1 extensions could not be installed: %2</source>
             <translation>Hindi ma-install ang %1 extension: %2</translation>
+        </message>
+        <message>
+            <source>This section couldn’t open.</source>
+            <translation>Hindi mabuksan ang bahaging ito.</translation>
+        </message>
+        <message>
+            <source>1 title you picked is in your library</source>
+            <translation>Nasa library mo na ang 1 pamagat na pinili mo</translation>
+        </message>
+        <message>
+            <source>%1 titles you picked are in your library</source>
+            <translation>Nasa library mo na ang %1 pamagat na pinili mo</translation>
         </message>
         <message>
             <source>Incognito is on. Turn it off</source>
@@ -6064,12 +7505,24 @@
             <translation>Hayaang tumakbo ang SCANCORE sa background?</translation>
         </message>
         <message>
+            <source>Otherwise Android may stop library checks and reading aloud soon after you leave.</source>
+            <translation>Kung hindi, puwedeng itigil ng Android ang pagtingin sa library at pagbasa nang malakas pagkaalis mo.</translation>
+        </message>
+        <message>
             <source>Allow</source>
             <translation>Payagan</translation>
         </message>
         <message>
             <source>The host moved on to %1</source>
             <translation>Lumipat ang host sa %1</translation>
+        </message>
+        <message>
+            <source>1 new chapter in your library</source>
+            <translation>1 bagong kabanata sa library mo</translation>
+        </message>
+        <message>
+            <source>%1 new chapters in your library</source>
+            <translation>%1 bagong kabanata sa library mo</translation>
         </message>
         <message>
             <source>Open</source>
@@ -6093,6 +7546,37 @@
         </message>
     </context>
     <context>
+        <name>MatchSheet</name>
+        <message>
+            <source>Episode names from</source>
+            <translation>Mga pangalan ng episode mula sa</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1 episode</translation>
+        </message>
+        <message>
+            <source>Series</source>
+            <translation>Serye</translation>
+        </message>
+        <message>
+            <source>Automatic</source>
+            <translation>Awtomatiko</translation>
+        </message>
+        <message>
+            <source>The source</source>
+            <translation>Ang source</translation>
+        </message>
+        <message>
+            <source>Title</source>
+            <translation>Pamagat</translation>
+        </message>
+        <message>
+            <source>Nothing by that title</source>
+            <translation>Walang ganoong pamagat</translation>
+        </message>
+    </context>
+    <context>
         <name>MigrateDialog</name>
         <message>
             <source>The new source lists no chapters for this series.</source>
@@ -6113,6 +7597,10 @@
         <message>
             <source>Move to another source</source>
             <translation>Ilipat sa ibang source</translation>
+        </message>
+        <message>
+            <source>Change any match before moving.</source>
+            <translation>Baguhin ang anumang tugma bago ilipat.</translation>
         </message>
         <message>
             <source>Your progress, library list and tracking go with it.</source>
@@ -6214,6 +7702,10 @@
             <translation>%1 kabanata mula sa %2 serye ang mababasa offline</translation>
         </message>
         <message>
+            <source>Read downloads offline, in place.</source>
+            <translation>Basahin offline ang mga download kung nasaan sila.</translation>
+        </message>
+        <message>
             <source>Downloads folder</source>
             <translation>Folder ng mga download</translation>
         </message>
@@ -6261,6 +7753,18 @@
             <translation>Tumatakbo ang mga extension sa Extensions runtime, na unang dina-download (mga 100 MB).</translation>
         </message>
         <message>
+            <source>Read from its folder offline.</source>
+            <translation>Magbasa offline mula sa folder nito.</translation>
+        </message>
+        <message>
+            <source>Choose its storage folder to read offline.</source>
+            <translation>Piliin ang storage folder nito para magbasa offline.</translation>
+        </message>
+        <message>
+            <source>%1 series wait below to be found.</source>
+            <translation>%1 serye sa ibaba ang naghihintay mahanap.</translation>
+        </message>
+        <message>
             <source>Cancel</source>
             <translation>Kanselahin</translation>
         </message>
@@ -6271,6 +7775,10 @@
         <message>
             <source>Looking through the folder…</source>
             <translation>Tinitingnan ang folder…</translation>
+        </message>
+        <message>
+            <source>%1 comics and %2 shows.</source>
+            <translation>%1 komiks at %2 palabas.</translation>
         </message>
         <message>
             <source>Chosen</source>
@@ -6350,6 +7858,18 @@
             <translation>Na-save sa library mo</translation>
         </message>
         <message>
+            <source>Following</source>
+            <translation>Sinusundan</translation>
+        </message>
+        <message>
+            <source>Unfollowed</source>
+            <translation>Hindi na sinusundan</translation>
+        </message>
+        <message>
+            <source>Removed from library</source>
+            <translation>Inalis sa library</translation>
+        </message>
+        <message>
             <source>Nothing here</source>
             <translation>Walang laman dito</translation>
         </message>
@@ -6378,12 +7898,24 @@
             <translation>I-shuffle</translation>
         </message>
         <message>
+            <source>Radio</source>
+            <translation>Radio</translation>
+        </message>
+        <message>
+            <source>Follow</source>
+            <translation>Sundan</translation>
+        </message>
+        <message>
             <source>Remove from library</source>
             <translation>Alisin sa library</translation>
         </message>
         <message>
             <source>Save to library</source>
             <translation>I-save sa library</translation>
+        </message>
+        <message>
+            <source>Add to playlist</source>
+            <translation>Idagdag sa playlist</translation>
         </message>
     </context>
     <context>
@@ -6403,6 +7935,10 @@
         <message>
             <source>Saved</source>
             <translation>Na-save</translation>
+        </message>
+        <message>
+            <source>Feeds</source>
+            <translation>Mga feed</translation>
         </message>
         <message>
             <source>Popular</source>
@@ -6425,6 +7961,22 @@
             <translation>Mga kanta</translation>
         </message>
         <message>
+            <source>Albums</source>
+            <translation>Mga album</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>Mga artist</translation>
+        </message>
+        <message>
+            <source>Folders</source>
+            <translation>Mga folder</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>Mga playlist</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 kanta</translation>
         </message>
@@ -6436,12 +7988,48 @@
             <source>Your songs</source>
             <translation>Mga kanta mo</translation>
         </message>
+        <message>
+            <source>Quick picks</source>
+            <translation>Mabilisang pili</translation>
+        </message>
+        <message>
+            <source>Saved songs</source>
+            <translation>Mga naka-save na kanta</translation>
+        </message>
+        <message>
+            <source>Popular on %1</source>
+            <translation>Sikat sa %1</translation>
+        </message>
+        <message>
+            <source>Other songs</source>
+            <translation>Iba pang kanta</translation>
+        </message>
+        <message>
+            <source>Shuffling %1 songs</source>
+            <translation>Naka-shuffle ang %1 kanta</translation>
+        </message>
     </context>
     <context>
         <name>MusicPage</name>
         <message>
             <source>Music</source>
             <translation>Musika</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>Mga playlist</translation>
+        </message>
+        <message>
+            <source>Albums</source>
+            <translation>Mga album</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>Mga artist</translation>
+        </message>
+        <message>
+            <source>Popular on %1</source>
+            <translation>Sikat sa %1</translation>
         </message>
         <message>
             <source>Stop listing this folder</source>
@@ -6456,24 +8044,84 @@
             <translation>Maghanap</translation>
         </message>
         <message>
+            <source>Album</source>
+            <translation>Album</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>Artist</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>Playlist</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>Radio</translation>
+        </message>
+        <message>
+            <source>Still looking through your files</source>
+            <translation>Tinitingnan pa ang mga file mo</translation>
+        </message>
+        <message>
+            <source>Play next</source>
+            <translation>I-play kasunod</translation>
+        </message>
+        <message>
+            <source>Add to queue</source>
+            <translation>Idagdag sa pila</translation>
+        </message>
+        <message>
+            <source>Remove from here</source>
+            <translation>Alisin dito</translation>
+        </message>
+        <message>
             <source>Search every source</source>
             <translation>Maghanap sa lahat ng source</translation>
+        </message>
+        <message>
+            <source>Music sources</source>
+            <translation>Mga source ng musika</translation>
         </message>
         <message>
             <source>All</source>
             <translation>Lahat</translation>
         </message>
         <message>
+            <source>Add source</source>
+            <translation>Magdagdag ng source</translation>
+        </message>
+        <message>
+            <source>Asking %1 again…</source>
+            <translation>Tinatanong ulit ang %1…</translation>
+        </message>
+        <message>
+            <source>%1 didn't answer</source>
+            <translation>Hindi sumagot ang %1</translation>
+        </message>
+        <message>
             <source>Retry</source>
             <translation>Subukan ulit</translation>
         </message>
         <message>
-            <source>Shuffle</source>
-            <translation>I-shuffle</translation>
+            <source>Nothing saved yet</source>
+            <translation>Wala pang naka-save</translation>
         </message>
         <message>
-            <source>From %1</source>
-            <translation>Mula sa %1</translation>
+            <source>Nothing popular here</source>
+            <translation>Walang sikat dito</translation>
+        </message>
+        <message>
+            <source>No music yet</source>
+            <translation>Wala pang musika</translation>
+        </message>
+        <message>
+            <source>MP3, FLAC, Ogg, Opus and M4A, with covers and .lrc lyrics.</source>
+            <translation>MP3, FLAC, Ogg, Opus at M4A, may mga cover at .lrc na lyrics.</translation>
+        </message>
+        <message>
+            <source>Shuffle</source>
+            <translation>I-shuffle</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -6495,13 +8143,13 @@
             <source>Add a folder with your music</source>
             <translation>Magdagdag ng folder ng iyong musika</translation>
         </message>
-        <message>
-            <source>Popular</source>
-            <translation>Sikat</translation>
-        </message>
     </context>
     <context>
         <name>MusicQueue</name>
+        <message>
+            <source>Favorites</source>
+            <translation>Mga paborito</translation>
+        </message>
         <message>
             <source>%1 min</source>
             <translation>%1 min</translation>
@@ -6518,6 +8166,34 @@
             <source>Anime</source>
             <translation>Anime</translation>
         </message>
+        <message>
+            <source>Keep SoundCloud tracks in a separate queue.</source>
+            <translation>Ilagay sa hiwalay na pila ang mga SoundCloud track.</translation>
+        </message>
+        <message>
+            <source>No radio for this song</source>
+            <translation>Walang radio para sa kantang ito</translation>
+        </message>
+        <message>
+            <source>No radio for this</source>
+            <translation>Walang radio para dito</translation>
+        </message>
+        <message>
+            <source>%1 is not on your sources</source>
+            <translation>Wala ang %1 sa mga source mo</translation>
+        </message>
+        <message>
+            <source>%1 can't be played</source>
+            <translation>Hindi ma-play ang %1</translation>
+        </message>
+        <message>
+            <source>%1 can't play this song</source>
+            <translation>Hindi ma-play ng %1 ang kantang ito</translation>
+        </message>
+        <message>
+            <source>%1 stopped answering</source>
+            <translation>Tumigil sa pagsagot ang %1</translation>
+        </message>
     </context>
     <context>
         <name>MusicSearch</name>
@@ -6526,8 +8202,16 @@
             <translation>Bumalik</translation>
         </message>
         <message>
+            <source>Songs, artists, albums</source>
+            <translation>Mga kanta, artist, album</translation>
+        </message>
+        <message>
             <source>Recent</source>
             <translation>Kamakailan</translation>
+        </message>
+        <message>
+            <source>Top result</source>
+            <translation>Nangungunang resulta</translation>
         </message>
         <message>
             <source>Play</source>
@@ -6558,6 +8242,10 @@
             <translation>Lahat (%1)</translation>
         </message>
         <message>
+            <source>Fewer</source>
+            <translation>Mas kaunti</translation>
+        </message>
+        <message>
             <source>No songs found</source>
             <translation>Walang nahanap na kanta</translation>
         </message>
@@ -6567,6 +8255,22 @@
         <message>
             <source>More</source>
             <translation>Higit pa</translation>
+        </message>
+        <message>
+            <source>Album</source>
+            <translation>Album</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>Artist</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>Playlist</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>Radio</translation>
         </message>
         <message>
             <source>Play all</source>
@@ -6580,6 +8284,10 @@
             <translation>Musika</translation>
         </message>
         <message>
+            <source>Music sources</source>
+            <translation>Mga source ng musika</translation>
+        </message>
+        <message>
             <source>Close</source>
             <translation>Isara</translation>
         </message>
@@ -6588,12 +8296,40 @@
             <translation>Mga source</translation>
         </message>
         <message>
+            <source>Add a source</source>
+            <translation>Magdagdag ng source</translation>
+        </message>
+        <message>
+            <source>Streaming extension</source>
+            <translation>Streaming extension</translation>
+        </message>
+        <message>
+            <source>Folder on this device</source>
+            <translation>Folder sa device na ito</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>Off</translation>
         </message>
         <message>
             <source>Not answering</source>
             <translation>Hindi sumasagot</translation>
+        </message>
+        <message>
+            <source>Answers first</source>
+            <translation>Unang sumasagot</translation>
+        </message>
+        <message>
+            <source>No folders</source>
+            <translation>Walang folder</translation>
+        </message>
+        <message>
+            <source>1 folder</source>
+            <translation>1 folder</translation>
+        </message>
+        <message>
+            <source>%1 folders</source>
+            <translation>%1 folder</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -6620,8 +8356,27 @@
             <translation>Buksan</translation>
         </message>
         <message>
+            <source>Home view</source>
+            <translation>Itsura ng Home</translation>
+        </message>
+        <message>
+            <source>Extension settings</source>
+            <translation>Settings ng extension</translation>
+        </message>
+        <message>
             <source>Retry</source>
             <translation>Subukan ulit</translation>
+        </message>
+    </context>
+    <context>
+        <name>NativeBrowser</name>
+        <message>
+            <source>Microsoft Edge WebView2 is not installed on this PC.</source>
+            <translation>Hindi naka-install ang Microsoft Edge WebView2 sa PC na ito.</translation>
+        </message>
+        <message>
+            <source>The page could not open (%1).</source>
+            <translation>Hindi mabuksan ang pahina (%1).</translation>
         </message>
     </context>
     <context>
@@ -6687,6 +8442,10 @@
             <translation>Mga episode</translation>
         </message>
         <message>
+            <source>Rotate the screen</source>
+            <translation>I-rotate ang screen</translation>
+        </message>
+        <message>
             <source>Exit full screen</source>
             <translation>Lumabas sa full screen</translation>
         </message>
@@ -6699,12 +8458,60 @@
             <translation>Kalidad</translation>
         </message>
         <message>
+            <source>Picture in picture</source>
+            <translation>Picture in picture</translation>
+        </message>
+        <message>
+            <source>Back 5 seconds</source>
+            <translation>Pabalik nang 5 segundo</translation>
+        </message>
+        <message>
             <source>Play or pause</source>
             <translation>I-play o i-pause</translation>
         </message>
         <message>
+            <source>Forward 5 seconds</source>
+            <translation>Pasulong nang 5 segundo</translation>
+        </message>
+        <message>
+            <source>Return to player</source>
+            <translation>Bumalik sa player</translation>
+        </message>
+        <message>
+            <source>Listening…</source>
+            <translation>Nakikinig…</translation>
+        </message>
+        <message>
+            <source>Subtitles already match</source>
+            <translation>Tugma na ang mga subtitle</translation>
+        </message>
+        <message>
+            <source>Subtitles %1 s later</source>
+            <translation>Mas huli nang %1 s ang mga subtitle</translation>
+        </message>
+        <message>
+            <source>Subtitles %1 s earlier</source>
+            <translation>Mas maaga nang %1 s ang mga subtitle</translation>
+        </message>
+        <message>
             <source>All files (*)</source>
             <translation>Lahat ng file (*)</translation>
+        </message>
+        <message>
+            <source>Subtitles (*.srt *.ass *.ssa *.vtt *.sub)</source>
+            <translation>Mga subtitle (*.srt *.ass *.ssa *.vtt *.sub)</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>Hindi subtitle file iyan.</translation>
+        </message>
+        <message>
+            <source>Volume %1%</source>
+            <translation>Volume %1%</translation>
+        </message>
+        <message>
+            <source>Subtitles off</source>
+            <translation>Naka-off ang mga subtitle</translation>
         </message>
         <message>
             <source>Picture (*.%1)</source>
@@ -6715,8 +8522,52 @@
             <translation>Na-save ang larawan</translation>
         </message>
         <message>
+            <source>The picture could not be saved</source>
+            <translation>Hindi ma-save ang larawan</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>Pantay na volume</translation>
+        </message>
+        <message>
+            <source>On</source>
+            <translation>Naka-on</translation>
+        </message>
+        <message>
+            <source>Quiet voices louder</source>
+            <translation>Palakasin ang mahihinang boses</translation>
+        </message>
+        <message>
+            <source>Audio timing</source>
+            <translation>Timing ng audio</translation>
+        </message>
+        <message>
+            <source>Open a file…</source>
+            <translation>Magbukas ng file…</translation>
+        </message>
+        <message>
             <source>None</source>
             <translation>Wala</translation>
+        </message>
+        <message>
+            <source>Second subtitles</source>
+            <translation>Pangalawang subtitle</translation>
+        </message>
+        <message>
+            <source>Subtitle timing</source>
+            <translation>Timing ng subtitle</translation>
+        </message>
+        <message>
+            <source>Match the speech</source>
+            <translation>Itugma sa pagsasalita</translation>
+        </message>
+        <message>
+            <source>Subtitle size</source>
+            <translation>Laki ng subtitle</translation>
+        </message>
+        <message>
+            <source>Subtitle height</source>
+            <translation>Taas ng subtitle</translation>
         </message>
         <message>
             <source>Fit</source>
@@ -6751,6 +8602,10 @@
             <translation>Sarili nitong mga pixel</translation>
         </message>
         <message>
+            <source>Rotate</source>
+            <translation>I-rotate</translation>
+        </message>
+        <message>
             <source>Previous episode</source>
             <translation>Nakaraang episode</translation>
         </message>
@@ -6759,8 +8614,28 @@
             <translation>Susunod na episode</translation>
         </message>
         <message>
+            <source>This copy of SCANCORE has no video player for shows from extensions.</source>
+            <translation>Walang video player ang kopyang ito ng SCANCORE para sa mga palabas mula sa extension.</translation>
+        </message>
+        <message>
+            <source>Lock controls</source>
+            <translation>I-lock ang mga kontrol</translation>
+        </message>
+        <message>
             <source>Settings</source>
             <translation>Settings</translation>
+        </message>
+        <message>
+            <source>Return video to player</source>
+            <translation>Ibalik ang video sa player</translation>
+        </message>
+        <message>
+            <source>Muted</source>
+            <translation>Naka-mute</translation>
+        </message>
+        <message>
+            <source>Sound on</source>
+            <translation>Naka-on ang tunog</translation>
         </message>
         <message>
             <source>Fast</source>
@@ -6802,6 +8677,10 @@
             <translation>Isara</translation>
         </message>
         <message>
+            <source>Natural voices that work offline.</source>
+            <translation>Mga natural na boses na gumagana offline.</translation>
+        </message>
+        <message>
             <source>Find a voice or language</source>
             <translation>Maghanap ng boses o wika</translation>
         </message>
@@ -6831,14 +8710,64 @@
         </message>
     </context>
     <context>
-        <name>NextChapterCard</name>
+        <name>NewPile</name>
         <message>
-            <source>End of </source>
-            <translation>Katapusan ng </translation>
+            <source>%1 and %2</source>
+            <translation>%1 at %2</translation>
         </message>
+        <message>
+            <source>%1 and %2 more</source>
+            <translation>%1 at %2 pa</translation>
+        </message>
+        <message>
+            <source>%1 new</source>
+            <translation>%1 bago</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>Burahin</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Isara</translation>
+        </message>
+        <message>
+            <source>%1 more</source>
+            <translation>%1 pa</translation>
+        </message>
+    </context>
+    <context>
+        <name>NewsGrid</name>
+        <message>
+            <source>New for you</source>
+            <translation>Bago para sa iyo</translation>
+        </message>
+        <message>
+            <source>%1 more</source>
+            <translation>%1 pa</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>Burahin</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>Mga update</translation>
+        </message>
+    </context>
+    <context>
+        <name>NextChapterCard</name>
         <message>
             <source>You're all caught up</source>
             <translation>Nakahabol ka na sa lahat</translation>
+        </message>
+        <message>
+            <source>End of %1</source>
+            <translation>Tapos: %1</translation>
+        </message>
+        <message>
+            <source>End of the chapter</source>
+            <translation>Tapos na ang kabanata</translation>
         </message>
         <message>
             <source>Next: </source>
@@ -6858,6 +8787,10 @@
         <message>
             <source>Updates and announcements</source>
             <translation>Mga update at anunsyo</translation>
+        </message>
+        <message>
+            <source>Open</source>
+            <translation>Buksan</translation>
         </message>
     </context>
     <context>
@@ -6954,12 +8887,56 @@
             <translation>Mga setting ng teksto</translation>
         </message>
         <message>
+            <source>Could not load the previous chapter.</source>
+            <translation>Hindi ma-load ang nakaraang kabanata.</translation>
+        </message>
+        <message>
             <source>Copy</source>
             <translation>Kopyahin</translation>
         </message>
         <message>
+            <source>Look up</source>
+            <translation>Hanapin ang kahulugan</translation>
+        </message>
+        <message>
+            <source>Remove highlight</source>
+            <translation>Alisin ang highlight</translation>
+        </message>
+        <message>
+            <source>Highlight</source>
+            <translation>I-highlight</translation>
+        </message>
+        <message>
+            <source>Clear selection</source>
+            <translation>I-clear ang pinili</translation>
+        </message>
+        <message>
+            <source>Note unavailable</source>
+            <translation>Hindi available ang tala</translation>
+        </message>
+        <message>
+            <source>Back to reading</source>
+            <translation>Bumalik sa pagbabasa</translation>
+        </message>
+        <message>
             <source>Loading…</source>
             <translation>Naglo-load…</translation>
+        </message>
+        <message>
+            <source>Other editions</source>
+            <translation>Iba pang edisyon</translation>
+        </message>
+        <message>
+            <source>Remove this bookmark</source>
+            <translation>Alisin ang bookmark na ito</translation>
+        </message>
+        <message>
+            <source>Bookmark this place</source>
+            <translation>I-bookmark ang lugar na ito</translation>
+        </message>
+        <message>
+            <source>Bookmarked. Find it under Notes on the series' page.</source>
+            <translation>Na-bookmark. Makikita ito sa Mga Tala sa pahina ng serye.</translation>
         </message>
         <message>
             <source>Full screen</source>
@@ -6980,6 +8957,10 @@
         <message>
             <source>Chapter </source>
             <translation>Kabanata </translation>
+        </message>
+        <message>
+            <source>Reload from source</source>
+            <translation>I-reload mula sa source</translation>
         </message>
         <message>
             <source>Page colour</source>
@@ -7060,6 +9041,10 @@
         <message>
             <source>Read aloud</source>
             <translation>Basahin nang malakas</translation>
+        </message>
+        <message>
+            <source>No voices installed.</source>
+            <translation>Walang naka-install na boses.</translation>
         </message>
         <message>
             <source>System voice</source>
@@ -7197,12 +9182,48 @@
             <translation>I-edit ang pahina</translation>
         </message>
         <message>
+            <source>This device</source>
+            <translation>Ang device na ito</translation>
+        </message>
+        <message>
+            <source>Every source</source>
+            <translation>Bawat source</translation>
+        </message>
+        <message>
+            <source>My sources</source>
+            <translation>Mga source ko</translation>
+        </message>
+        <message>
+            <source>Open a book file</source>
+            <translation>Magbukas ng file ng libro</translation>
+        </message>
+        <message>
             <source>Extensions</source>
             <translation>Mga extension</translation>
         </message>
         <message>
-            <source>Search bar</source>
-            <translation>Search bar</translation>
+            <source>%1 updates</source>
+            <translation>%1 update</translation>
+        </message>
+        <message>
+            <source>1 update</source>
+            <translation>1 update</translation>
+        </message>
+        <message>
+            <source>Done editing</source>
+            <translation>Tapos na sa pag-edit</translation>
+        </message>
+        <message>
+            <source>Search WTR-LAB</source>
+            <translation>Maghanap sa WTR-LAB</translation>
+        </message>
+        <message>
+            <source>Resume WTR-LAB</source>
+            <translation>Ituloy ang WTR-LAB</translation>
+        </message>
+        <message>
+            <source>Search %1, or paste a link</source>
+            <translation>Maghanap sa %1, o mag-paste ng link</translation>
         </message>
         <message>
             <source>%1 titles for “%2” from %3's catalogue</source>
@@ -7229,6 +9250,14 @@
             <translation>Pumasa sa browser check ng %1</translation>
         </message>
         <message>
+            <source>Read on WTR-LAB</source>
+            <translation>Magbasa sa WTR-LAB</translation>
+        </message>
+        <message>
+            <source>Open EPUB</source>
+            <translation>Buksan ang EPUB</translation>
+        </message>
+        <message>
             <source>No books on this device yet</source>
             <translation>Wala pang libro sa device na ito</translation>
         </message>
@@ -7253,12 +9282,32 @@
             <translation>Ituloy ang pagbabasa</translation>
         </message>
         <message>
+            <source>Tiles</source>
+            <translation>Mga tile</translation>
+        </message>
+        <message>
             <source>Saved novels</source>
             <translation>Mga naka-save na nobela</translation>
         </message>
         <message>
-            <source>Trending this week</source>
-            <translation>Trending ngayong linggo</translation>
+            <source>Saved</source>
+            <translation>Na-save</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>Library</translation>
+        </message>
+        <message>
+            <source>No titles returned by %1.</source>
+            <translation>Walang ibinalik na pamagat ang %1.</translation>
+        </message>
+        <message>
+            <source>Switch to %1</source>
+            <translation>Lumipat sa %1</translation>
+        </message>
+        <message>
+            <source>Source listings</source>
+            <translation>Mga listahan ng source</translation>
         </message>
         <message>
             <source>All files (*)</source>
@@ -7273,14 +9322,6 @@
             <translation>Tingnan lahat</translation>
         </message>
         <message>
-            <source>More</source>
-            <translation>Higit pa</translation>
-        </message>
-        <message>
-            <source>Search %1, or paste a book link</source>
-            <translation>Maghanap sa %1, o mag-paste ng link ng libro</translation>
-        </message>
-        <message>
             <source>Search this device</source>
             <translation>Maghanap sa device na ito</translation>
         </message>
@@ -7293,16 +9334,8 @@
             <translation>Maghanap sa lahat ng source</translation>
         </message>
         <message>
-            <source>Where to search</source>
-            <translation>Saan maghahanap</translation>
-        </message>
-        <message>
             <source>For you</source>
             <translation>Para sa iyo</translation>
-        </message>
-        <message>
-            <source>Like %1</source>
-            <translation>Tulad ng %1</translation>
         </message>
     </context>
     <context>
@@ -7318,6 +9351,10 @@
         <message>
             <source>Watch the video</source>
             <translation>Panoorin ang video</translation>
+        </message>
+        <message>
+            <source>Play on a speaker or TV</source>
+            <translation>I-play sa speaker o TV</translation>
         </message>
         <message>
             <source>Position</source>
@@ -7364,6 +9401,10 @@
             <translation>Kanta</translation>
         </message>
         <message>
+            <source>Up next</source>
+            <translation>Susunod</translation>
+        </message>
+        <message>
             <source>Lyrics</source>
             <translation>Liriko</translation>
         </message>
@@ -7380,6 +9421,10 @@
             <translation>Ibaba</translation>
         </message>
         <message>
+            <source>Remove from queue</source>
+            <translation>Alisin sa pila</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>I-play mula sa</translation>
         </message>
@@ -7392,8 +9437,28 @@
             <translation>Hindi sumasagot</translation>
         </message>
         <message>
+            <source>Not found</source>
+            <translation>Hindi nakita</translation>
+        </message>
+        <message>
+            <source>Same song</source>
+            <translation>Parehong kanta</translation>
+        </message>
+        <message>
+            <source>No other sources</source>
+            <translation>Walang ibang source</translation>
+        </message>
+        <message>
             <source>1 song in the queue</source>
             <translation>1 kanta sa pila</translation>
+        </message>
+        <message>
+            <source>Add to playlist</source>
+            <translation>Idagdag sa playlist</translation>
+        </message>
+        <message>
+            <source>View on SoundCloud</source>
+            <translation>Tingnan sa SoundCloud</translation>
         </message>
         <message>
             <source>%1 songs in the queue</source>
@@ -7429,6 +9494,10 @@
         <message>
             <source>Close</source>
             <translation>Isara</translation>
+        </message>
+        <message>
+            <source>Each language is 140 to 300 MB.</source>
+            <translation>140 hanggang 300 MB ang bawat wika.</translation>
         </message>
         <message>
             <source>Find a language</source>
@@ -7508,14 +9577,6 @@
         <message>
             <source>Novels</source>
             <translation>Nobela</translation>
-        </message>
-        <message>
-            <source>Extensions</source>
-            <translation>Mga extension</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>Idagdag</translation>
         </message>
         <message>
             <source>Theme</source>
@@ -7622,20 +9683,12 @@
             <translation>Mga episode na nagpapatuloy kung saan ka huminto</translation>
         </message>
         <message>
-            <source>I'm new here</source>
-            <translation>Bago ako rito</translation>
-        </message>
-        <message>
             <source>Bringing your library over…</source>
             <translation>Inililipat ang iyong library…</translation>
         </message>
         <message>
             <source>Reading the backup…</source>
             <translation>Binabasa ang backup…</translation>
-        </message>
-        <message>
-            <source>Another</source>
-            <translation>Iba pa</translation>
         </message>
         <message>
             <source>Downloads folder</source>
@@ -7682,20 +9735,60 @@
             <translation>Account</translation>
         </message>
         <message>
-            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
-            <translation>Backup ng komiks at anime (*.tachibk *.proto.gz)</translation>
+            <source>Backups (*.tachibk *.proto.gz *.zip *.xml *.xml.gz)</source>
+            <translation>Mga backup (*.tachibk *.proto.gz *.zip *.xml *.xml.gz)</translation>
+        </message>
+        <message>
+            <source>Step %1 of %2: %3</source>
+            <translation>Hakbang %1 ng %2: %3</translation>
+        </message>
+        <message>
+            <source>get started</source>
+            <translation>magsimula</translation>
         </message>
         <message>
             <source>Start reading</source>
             <translation>Simulang magbasa</translation>
         </message>
         <message>
+            <source>start reading</source>
+            <translation>magsimulang magbasa</translation>
+        </message>
+        <message>
             <source>continue</source>
             <translation>ituloy</translation>
         </message>
         <message>
+            <source>Songs and albums, with lyrics</source>
+            <translation>Mga kanta at album, may lyrics</translation>
+        </message>
+        <message>
+            <source>used scancore before?</source>
+            <translation>nakagamit ka na ba ng scancore?</translation>
+        </message>
+        <message>
+            <source>Used SCANCORE before?</source>
+            <translation>Nakagamit ka na ba ng SCANCORE?</translation>
+        </message>
+        <message>
             <source>Sign in</source>
             <translation>Mag-sign in</translation>
+        </message>
+        <message>
+            <source>sign in</source>
+            <translation>mag-sign in</translation>
+        </message>
+        <message>
+            <source>Everything you read, watch and hear.</source>
+            <translation>Lahat ng binabasa, pinapanood at pinakikinggan mo.</translation>
+        </message>
+        <message>
+            <source>Pick what you're into. Change it any time.</source>
+            <translation>Piliin ang hilig mo. Mababago anumang oras.</translation>
+        </message>
+        <message>
+            <source>Make it yours.</source>
+            <translation>Gawin itong sa iyo.</translation>
         </message>
         <message>
             <source>Style</source>
@@ -7706,20 +9799,24 @@
             <translation>Awtomatiko</translation>
         </message>
         <message>
-            <source>Novel backup</source>
-            <translation>Backup ng nobela</translation>
+            <source>Bring your library.</source>
+            <translation>Dalhin ang library mo.</translation>
         </message>
         <message>
-            <source>Downloaded chapters</source>
-            <translation>Mga na-download na kabanata</translation>
+            <source>You're signed in.</source>
+            <translation>Naka-sign in ka na.</translation>
         </message>
         <message>
-            <source>Choose file</source>
-            <translation>Pumili ng file</translation>
+            <source>Your shelf, everywhere.</source>
+            <translation>Ang istante mo, kahit saan.</translation>
         </message>
         <message>
-            <source>Continue reading</source>
-            <translation>Ituloy ang pagbabasa</translation>
+            <source>Your library syncs from now on.</source>
+            <translation>Nagsi-sync na ang library mo mula ngayon.</translation>
+        </message>
+        <message>
+            <source>Pick up on any device. Read with friends.</source>
+            <translation>Magpatuloy sa kahit anong device. Magbasa kasama ang mga kaibigan.</translation>
         </message>
         <message>
             <source>Sync</source>
@@ -7730,12 +9827,71 @@
             <translation>Mga komento</translation>
         </message>
         <message>
+            <source>Continue with Google</source>
+            <translation>Magpatuloy gamit ang Google</translation>
+        </message>
+        <message>
+            <source>Continue with email</source>
+            <translation>Magpatuloy gamit ang email</translation>
+        </message>
+        <message>
+            <source>Other ways</source>
+            <translation>Iba pang paraan</translation>
+        </message>
+        <message>
+            <source>Your library stays on this device too.</source>
+            <translation>Mananatili rin sa device na ito ang library mo.</translation>
+        </message>
+        <message>
+            <source>1 title picked</source>
+            <translation>1 pamagat ang napili</translation>
+        </message>
+        <message>
+            <source>%1 titles picked</source>
+            <translation>%1 pamagat ang napili</translation>
+        </message>
+        <message>
+            <source>Sync on</source>
+            <translation>Naka-on ang sync</translation>
+        </message>
+        <message>
+            <source>Signed in as %1</source>
+            <translation>Naka-sign in bilang %1</translation>
+        </message>
+        <message>
+            <source>You're all set.</source>
+            <translation>Handa na ang lahat.</translation>
+        </message>
+        <message>
+            <source>New chapter alerts</source>
+            <translation>Mga alerto sa bagong kabanata</translation>
+        </message>
+        <message>
+            <source>Connect a tracker</source>
+            <translation>Magkonekta ng tracker</translation>
+        </message>
+        <message>
             <source>Sources</source>
             <translation>Mga source</translation>
         </message>
         <message>
-            <source>Novel backup (*.zip)</source>
-            <translation>Backup ng nobela (*.zip)</translation>
+            <source>YouTube Music</source>
+            <translation>YouTube Music</translation>
+        </message>
+        <message>
+            <source>Music from</source>
+            <translation>Musika mula sa</translation>
+        </message>
+    </context>
+    <context>
+        <name>OpenBook</name>
+        <message>
+            <source>Continue</source>
+            <translation>Magpatuloy</translation>
+        </message>
+        <message>
+            <source>Listen</source>
+            <translation>Makinig</translation>
         </message>
     </context>
     <context>
@@ -7776,6 +9932,10 @@
             <translation>Itago</translation>
         </message>
         <message>
+            <source>What to show</source>
+            <translation>Ano ang ipapakita</translation>
+        </message>
+        <message>
             <source>Show as</source>
             <translation>Ipakita bilang</translation>
         </message>
@@ -7786,6 +9946,10 @@
         <message>
             <source>Grid</source>
             <translation>Grid</translation>
+        </message>
+        <message>
+            <source>Chart</source>
+            <translation>Ranking</translation>
         </message>
         <message>
             <source>Card size</source>
@@ -7812,6 +9976,10 @@
             <translation>Lahat</translation>
         </message>
         <message>
+            <source>Its own row</source>
+            <translation>Sariling hilera</translation>
+        </message>
+        <message>
             <source>Details under covers</source>
             <translation>Mga detalye sa ilalim ng cover</translation>
         </message>
@@ -7822,6 +9990,53 @@
         <message>
             <source>Remove</source>
             <translation>Alisin</translation>
+        </message>
+    </context>
+    <context>
+        <name>PageText</name>
+        <message>
+            <source>The page's text could not be read.</source>
+            <translation>Hindi mabasa ang teksto ng pahina.</translation>
+        </message>
+        <message>
+            <source>Tap some text</source>
+            <translation>Mag-tap ng teksto</translation>
+        </message>
+        <message>
+            <source>Reading the page…</source>
+            <translation>Binabasa ang pahina…</translation>
+        </message>
+        <message>
+            <source>No text found on this page.</source>
+            <translation>Walang nakitang teksto sa pahinang ito.</translation>
+        </message>
+        <message>
+            <source>Copy all</source>
+            <translation>Kopyahin lahat</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>Nakopya</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>Subukan ulit</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Isara</translation>
+        </message>
+        <message>
+            <source>Copy</source>
+            <translation>Kopyahin</translation>
+        </message>
+        <message>
+            <source>Look up</source>
+            <translation>Hanapin ang kahulugan</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>Isalin</translation>
         </message>
     </context>
     <context>
@@ -7936,6 +10151,99 @@
         </message>
     </context>
     <context>
+        <name>PeopleSheet</name>
+        <message>
+            <source>Add a friend</source>
+            <translation>Magdagdag ng kaibigan</translation>
+        </message>
+        <message>
+            <source>Friend requests</source>
+            <translation>Mga friend request</translation>
+        </message>
+        <message>
+            <source>Requests you sent</source>
+            <translation>Mga request na ipinadala mo</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Mga kaibigan</translation>
+        </message>
+        <message>
+            <source>Followers</source>
+            <translation>Mga tagasunod</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>Sinusundan</translation>
+        </message>
+        <message>
+            <source>Blocked</source>
+            <translation>Naka-block</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Username</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Idagdag</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Tanggapin</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Kanselahin</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>I-unblock</translation>
+        </message>
+        <message>
+            <source>Unfollow</source>
+            <translation>I-unfollow</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Tanggihan</translation>
+        </message>
+        <message>
+            <source>Nobody by that name</source>
+            <translation>Walang ganyang pangalan</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>Wala</translation>
+        </message>
+    </context>
+    <context>
+        <name>PersonMark</name>
+        <message>
+            <source>Main</source>
+            <translation>Pangunahin</translation>
+        </message>
+    </context>
+    <context>
+        <name>PickBar</name>
+        <message>
+            <source>Cancel</source>
+            <translation>Kanselahin</translation>
+        </message>
+        <message>
+            <source>%1 picked</source>
+            <translation>%1 ang napili</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>I-tap para pumili · pindutin nang matagal para sa saklaw</translation>
+        </message>
+        <message>
+            <source>Click to pick · Shift+click for a range</source>
+            <translation>Mag-click para pumili · Shift+click para sa sunod-sunod</translation>
+        </message>
+    </context>
+    <context>
         <name>PinDialog</name>
         <message>
             <source>Choose a PIN</source>
@@ -7958,17 +10266,53 @@
         </message>
     </context>
     <context>
-        <name>PlayerEpisode</name>
+        <name>PlayOn</name>
         <message>
-            <source>Episode </source>
-            <translation>Episode </translation>
+            <source>Play on</source>
+            <translation>I-play sa</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>Ang device na ito</translation>
+        </message>
+        <message>
+            <source>Volume</source>
+            <translation>Volume</translation>
+        </message>
+        <message>
+            <source>Quieter</source>
+            <translation>Mas mahina</translation>
+        </message>
+        <message>
+            <source>Louder</source>
+            <translation>Mas malakas</translation>
+        </message>
+        <message>
+            <source>No speakers or TVs found</source>
+            <translation>Walang nakitang speaker o TV</translation>
+        </message>
+        <message>
+            <source>By IP address</source>
+            <translation>Gamit ang IP address</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Idagdag</translation>
         </message>
     </context>
     <context>
         <name>PlayerGestures</name>
         <message>
+            <source>%1 seconds</source>
+            <translation>%1 segundo</translation>
+        </message>
+        <message>
             <source>Fit</source>
             <translation>Fit</translation>
+        </message>
+        <message>
+            <source>Fills the screen</source>
+            <translation>Pinupuno ang screen</translation>
         </message>
     </context>
     <context>
@@ -7987,6 +10331,13 @@
         </message>
     </context>
     <context>
+        <name>PlayerPill</name>
+        <message>
+            <source>Playing from</source>
+            <translation>Nagpe-play mula sa</translation>
+        </message>
+    </context>
+    <context>
         <name>PlayerPlay</name>
         <message>
             <source>Pause</source>
@@ -8002,6 +10353,10 @@
         <message>
             <source>Next episode</source>
             <translation>Susunod na episode</translation>
+        </message>
+        <message>
+            <source>Still watching?</source>
+            <translation>Nanonood ka pa ba?</translation>
         </message>
         <message>
             <source>Play next</source>
@@ -8023,8 +10378,8 @@
             <translation>Isara ang player</translation>
         </message>
         <message>
-            <source>Episode </source>
-            <translation>Episode </translation>
+            <source>Downloaded</source>
+            <translation>Na-download</translation>
         </message>
         <message>
             <source>Incognito</source>
@@ -8062,6 +10417,10 @@
     <context>
         <name>PlaylistGrid</name>
         <message>
+            <source>New playlist</source>
+            <translation>Bagong playlist</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 kanta</translation>
         </message>
@@ -8077,6 +10436,14 @@
             <translation>I-undo</translation>
         </message>
         <message>
+            <source>%1 taken out</source>
+            <translation>Inalis ang %1</translation>
+        </message>
+        <message>
+            <source>%1 deleted</source>
+            <translation>Binura ang %1</translation>
+        </message>
+        <message>
             <source>Rename</source>
             <translation>Palitan ang pangalan</translation>
         </message>
@@ -8085,12 +10452,20 @@
             <translation>Idagdag sa pila</translation>
         </message>
         <message>
+            <source>Save as a file</source>
+            <translation>I-save bilang file</translation>
+        </message>
+        <message>
             <source>Delete</source>
             <translation>Burahin</translation>
         </message>
         <message>
             <source>Saved</source>
             <translation>Na-save</translation>
+        </message>
+        <message>
+            <source>Could not save there</source>
+            <translation>Hindi ma-save doon</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -8113,12 +10488,44 @@
             <translation>Tapos</translation>
         </message>
         <message>
+            <source>Arrange</source>
+            <translation>Ayusin</translation>
+        </message>
+        <message>
             <source>More</source>
             <translation>Higit pa</translation>
+        </message>
+        <message>
+            <source>No songs yet</source>
+            <translation>Wala pang kanta</translation>
+        </message>
+        <message>
+            <source>Take out of this playlist</source>
+            <translation>Alisin sa playlist na ito</translation>
         </message>
     </context>
     <context>
         <name>PlaylistPicker</name>
+        <message>
+            <source>Added to %1</source>
+            <translation>Idinagdag sa %1</translation>
+        </message>
+        <message>
+            <source>In %1 already</source>
+            <translation>Nasa %1 na</translation>
+        </message>
+        <message>
+            <source>Rename playlist</source>
+            <translation>Palitan ang pangalan ng playlist</translation>
+        </message>
+        <message>
+            <source>New playlist</source>
+            <translation>Bagong playlist</translation>
+        </message>
+        <message>
+            <source>Add to playlist</source>
+            <translation>Idagdag sa playlist</translation>
+        </message>
         <message>
             <source>Name</source>
             <translation>Pangalan</translation>
@@ -8132,8 +10539,161 @@
             <translation>%1 kanta</translation>
         </message>
         <message>
+            <source>Playlists</source>
+            <translation>Mga playlist</translation>
+        </message>
+        <message>
+            <source>All files</source>
+            <translation>Lahat ng file</translation>
+        </message>
+        <message>
+            <source>From a file</source>
+            <translation>Mula sa file</translation>
+        </message>
+        <message>
             <source>Rename</source>
             <translation>Palitan ang pangalan</translation>
+        </message>
+        <message>
+            <source>Create</source>
+            <translation>Gumawa</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlusCard</name>
+        <message>
+            <source>Plus is on</source>
+            <translation>Naka-on ang Plus</translation>
+        </message>
+        <message>
+            <source>Payment failed</source>
+            <translation>Nabigo ang bayad</translation>
+        </message>
+        <message>
+            <source>Included</source>
+            <translation>Kasama</translation>
+        </message>
+        <message>
+            <source>Renews %1</source>
+            <translation>Magre-renew sa %1</translation>
+        </message>
+        <message>
+            <source>Paused</source>
+            <translation>Naka-pause</translation>
+        </message>
+        <message>
+            <source>Until %1</source>
+            <translation>Hanggang %1</translation>
+        </message>
+        <message>
+            <source>Ended</source>
+            <translation>Natapos na</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Yearly</source>
+            <translation>Taunan</translation>
+        </message>
+        <message>
+            <source>Monthly</source>
+            <translation>Buwanan</translation>
+        </message>
+        <message>
+            <source>%1 of sync</source>
+            <translation>%1 ng sync</translation>
+        </message>
+        <message>
+            <source>GIF picture</source>
+            <translation>Larawang GIF</translation>
+        </message>
+        <message>
+            <source>Picture banner</source>
+            <translation>Banner na larawan</translation>
+        </message>
+        <message>
+            <source>Plus badge</source>
+            <translation>Plus badge</translation>
+        </message>
+        <message>
+            <source>The oldest device copies are removed on %1.</source>
+            <translation>Aalisin sa %1 ang mga pinakalumang kopya ng device.</translation>
+        </message>
+        <message>
+            <source>a year</source>
+            <translation>kada taon</translation>
+        </message>
+        <message>
+            <source>a month</source>
+            <translation>kada buwan</translation>
+        </message>
+        <message>
+            <source>Get Plus</source>
+            <translation>Kunin ang Plus</translation>
+        </message>
+        <message>
+            <source>Renews until you cancel</source>
+            <translation>Nagre-renew hanggang mag-cancel ka</translation>
+        </message>
+        <message>
+            <source>Terms</source>
+            <translation>Mga tuntunin</translation>
+        </message>
+        <message>
+            <source>Refunds</source>
+            <translation>Mga refund</translation>
+        </message>
+        <message>
+            <source>Waiting for the payment</source>
+            <translation>Hinihintay ang bayad</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Kanselahin</translation>
+        </message>
+        <message>
+            <source>Manage subscription</source>
+            <translation>Pamahalaan ang subscription</translation>
+        </message>
+        <message>
+            <source>Download data</source>
+            <translation>I-download ang datos</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlusMark</name>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+    </context>
+    <context>
+        <name>PostIdentity</name>
+        <message>
+            <source>Post as Anonymous</source>
+            <translation>Mag-post bilang Anonymous</translation>
+        </message>
+        <message>
+            <source>Post as %1</source>
+            <translation>Mag-post bilang %1</translation>
+        </message>
+        <message>
+            <source>This review stays anonymous when edited.</source>
+            <translation>Mananatiling anonymous ang review na ito kapag na-edit.</translation>
+        </message>
+        <message>
+            <source>Past copies may still show your name. This review will stay anonymous after future edits.</source>
+            <translation>Baka makita pa ang pangalan mo sa mga lumang kopya. Mananatiling anonymous ang review na ito pagkatapos ng mga susunod na edit.</translation>
+        </message>
+        <message>
+            <source>Your account stays linked privately. Comments won't send reply or mention alerts.</source>
+            <translation>Mananatiling pribadong naka-link ang account mo. Hindi magpapadala ng alerto sa sagot o mention ang mga komento.</translation>
+        </message>
+        <message>
+            <source>Your profile name will be public.</source>
+            <translation>Magiging publiko ang pangalan ng profile mo.</translation>
         </message>
     </context>
     <context>
@@ -8149,6 +10709,10 @@
         <message>
             <source>Incognito mode</source>
             <translation>Incognito mode</translation>
+        </message>
+        <message>
+            <source>No history, progress or activity sharing.</source>
+            <translation>Walang pagbabahagi ng history, progress o aktibidad.</translation>
         </message>
         <message>
             <source>App lock</source>
@@ -8183,6 +10747,10 @@
             <translation>I-lock ulit</translation>
         </message>
         <message>
+            <source>When returning to the app.</source>
+            <translation>Pagbalik sa app.</translation>
+        </message>
+        <message>
             <source>Only when it starts</source>
             <translation>Kapag nagsimula lang</translation>
         </message>
@@ -8201,6 +10769,14 @@
         <message>
             <source>After 15 minutes</source>
             <translation>Pagkatapos ng 15 minuto</translation>
+        </message>
+        <message>
+            <source>Biometric unlock</source>
+            <translation>Biometric na pag-unlock</translation>
+        </message>
+        <message>
+            <source>Device lock also works.</source>
+            <translation>Gumagana rin ang lock ng device.</translation>
         </message>
         <message>
             <source>Lock now</source>
@@ -8377,8 +10953,27 @@
     <context>
         <name>ProfileHeader</name>
         <message>
-            <source>Plus</source>
-            <translation>Plus</translation>
+            <source>joined %1</source>
+            <translation>sumali noong %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfilePicker</name>
+        <message>
+            <source>%1 is locked</source>
+            <translation>Naka-lock si %1</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Pangunahin</translation>
+        </message>
+        <message>
+            <source>Who is reading?</source>
+            <translation>Sino ang nagbabasa?</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>Mga bata</translation>
         </message>
     </context>
     <context>
@@ -8398,6 +10993,10 @@
         <message>
             <source>Sign in to </source>
             <translation>Mag-sign in sa </translation>
+        </message>
+        <message>
+            <source>Sign in to participate while your library stays on this device.</source>
+            <translation>Mag-sign in para makilahok habang nananatili sa device na ito ang library mo.</translation>
         </message>
         <message>
             <source>Keep your library, progress and activity the same on every device</source>
@@ -8428,22 +11027,6 @@
             <translation>Nakopya</translation>
         </message>
         <message>
-            <source>Who can see my profile</source>
-            <translation>Sino ang makakakita ng profile ko</translation>
-        </message>
-        <message>
-            <source>Who can see my activity</source>
-            <translation>Sino ang makakakita ng aktibidad ko</translation>
-        </message>
-        <message>
-            <source>Who can see my library</source>
-            <translation>Sino ang makakakita ng library ko</translation>
-        </message>
-        <message>
-            <source>Who can send friend requests</source>
-            <translation>Sino ang puwedeng magpadala ng friend request</translation>
-        </message>
-        <message>
             <source>Everyone</source>
             <translation>Lahat</translation>
         </message>
@@ -8472,10 +11055,6 @@
             <translation>Palitan ang password</translation>
         </message>
         <message>
-            <source>Sign-in methods</source>
-            <translation>Mga paraan ng pag-sign in</translation>
-        </message>
-        <message>
             <source>Google</source>
             <translation>Google</translation>
         </message>
@@ -8492,16 +11071,48 @@
             <translation>Mga device na naka-sign in</translation>
         </message>
         <message>
-            <source>Plus</source>
-            <translation>Plus</translation>
+            <source>Who sees what</source>
+            <translation>Sino ang nakakakita ng ano</translation>
         </message>
         <message>
-            <source>Free</source>
-            <translation>Libre</translation>
+            <source>Profile</source>
+            <translation>Profile</translation>
         </message>
         <message>
-            <source>Danger zone</source>
-            <translation>Mga sensitibong aksyon</translation>
+            <source>Activity</source>
+            <translation>Aktibidad</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>Library</translation>
+        </message>
+        <message>
+            <source>Friend requests</source>
+            <translation>Mga friend request</translation>
+        </message>
+        <message>
+            <source>Email</source>
+            <translation>Email</translation>
+        </message>
+        <message>
+            <source>Two-step sign-in</source>
+            <translation>Dalawang hakbang na sign-in</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>Off</translation>
+        </message>
+        <message>
+            <source>Paused</source>
+            <translation>Naka-pause</translation>
+        </message>
+        <message>
+            <source>Codes by email</source>
+            <translation>Mga code sa email</translation>
+        </message>
+        <message>
+            <source>Authenticator app</source>
+            <translation>Authenticator app</translation>
         </message>
         <message>
             <source>Sign out</source>
@@ -8514,6 +11125,10 @@
         <message>
             <source>Delete your account on %1?</source>
             <translation>Burahin ang account mo sa %1?</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and cloud library. Your local library stays on this device.</source>
+            <translation>Permanenteng binubura nito ang account at cloud library mo. Mananatili sa device na ito ang lokal na library.</translation>
         </message>
         <message>
             <source>This permanently deletes your account and library.</source>
@@ -8544,6 +11159,10 @@
             <translation>Mananatili sa device na ito ang library, progreso sa pagbasa at mga listahan mo at hindi na magsi-sync. Kapag nag-sign in ka sa ibang account mamaya, tatanungin ka kung ano ang gagawin sa mga ito.</translation>
         </message>
         <message>
+            <source>Your local library stays on this device. Nothing will be synced.</source>
+            <translation>Mananatili sa device na ito ang lokal na library mo. Walang isi-sync.</translation>
+        </message>
+        <message>
             <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
             <translation>Mananatili sa account mo ang library, progreso sa pagbasa at mga listahan mo at aalisin sa device na ito. Ipapadala muna ang anumang hindi pa naka-sync.</translation>
         </message>
@@ -8567,12 +11186,92 @@
     <context>
         <name>ProfilesSettings</name>
         <message>
+            <source>Profiles</source>
+            <translation>Mga profile</translation>
+        </message>
+        <message>
+            <source>All titles</source>
+            <translation>Lahat ng pamagat</translation>
+        </message>
+        <message>
+            <source>No 18+</source>
+            <translation>Walang 18+</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>Mga bata</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Pangunahin</translation>
+        </message>
+        <message>
+            <source>%1 is locked</source>
+            <translation>Naka-lock si %1</translation>
+        </message>
+        <message>
+            <source>PIN set</source>
+            <translation>Naitakda ang PIN</translation>
+        </message>
+        <message>
+            <source>Who reads here</source>
+            <translation>Sino ang nagbabasa rito</translation>
+        </message>
+        <message>
+            <source>Switching restarts SCANCORE</source>
+            <translation>Magre-restart ang SCANCORE kapag lumipat</translation>
+        </message>
+        <message>
+            <source> On this device SCANCORE closes, and opens on the new profile.</source>
+            <translation> Sa device na ito, magsasara ang SCANCORE at magbubukas sa bagong profile.</translation>
+        </message>
+        <message>
+            <source>Unlock to change profiles</source>
+            <translation>I-unlock para baguhin ang mga profile</translation>
+        </message>
+        <message>
+            <source>A PIN of a profile that sees all titles</source>
+            <translation>PIN ng profile na nakakakita ng lahat ng pamagat</translation>
+        </message>
+        <message>
+            <source>In use</source>
+            <translation>Ginagamit</translation>
+        </message>
+        <message>
+            <source>Switch</source>
+            <translation>Lumipat</translation>
+        </message>
+        <message>
             <source>Edit</source>
             <translation>I-edit</translation>
         </message>
         <message>
             <source>Delete</source>
             <translation>Burahin</translation>
+        </message>
+        <message>
+            <source>Add a profile</source>
+            <translation>Magdagdag ng profile</translation>
+        </message>
+        <message>
+            <source>Ask who is reading at start</source>
+            <translation>Itanong kung sino ang nagbabasa sa simula</translation>
+        </message>
+        <message>
+            <source>Delete %1?</source>
+            <translation>Burahin si %1?</translation>
+        </message>
+        <message>
+            <source>Its library, progress, history and settings go for good. Downloaded files stay.</source>
+            <translation>Permanenteng mawawala ang library, progress, history at settings nito. Mananatili ang mga na-download na file.</translation>
+        </message>
+        <message>
+            <source>Profile deleted</source>
+            <translation>Nabura ang profile</translation>
+        </message>
+        <message>
+            <source>%1 added. Switch to it to start their library.</source>
+            <translation>Idinagdag si %1. Lumipat sa kanya para simulan ang library.</translation>
         </message>
         <message>
             <source>Edit profile</source>
@@ -8585,6 +11284,10 @@
         <message>
             <source>Name</source>
             <translation>Pangalan</translation>
+        </message>
+        <message>
+            <source>What they can see</source>
+            <translation>Ang puwede nilang makita</translation>
         </message>
         <message>
             <source>Lock with a PIN</source>
@@ -8637,28 +11340,124 @@
             <translation>Pagbabasa</translation>
         </message>
         <message>
-            <source>Share profile</source>
-            <translation>Ibahagi ang profile</translation>
-        </message>
-        <message>
             <source>Copied</source>
             <translation>Nakopya</translation>
+        </message>
+        <message>
+            <source>Copy link</source>
+            <translation>Kopyahin ang link</translation>
         </message>
         <message>
             <source>Spam</source>
             <translation>Spam</translation>
         </message>
         <message>
+            <source>%1 watched</source>
+            <translation>%1 ang napanood</translation>
+        </message>
+        <message>
+            <source>%1 read</source>
+            <translation>%1 ang nabasa</translation>
+        </message>
+        <message>
+            <source>Shared a list, 1 title</source>
+            <translation>Nagbahagi ng listahan, 1 pamagat</translation>
+        </message>
+        <message>
+            <source>Shared a list, %1 titles</source>
+            <translation>Nagbahagi ng listahan, %1 pamagat</translation>
+        </message>
+        <message>
+            <source>Watched %1 episodes</source>
+            <translation>Nanood ng %1 episode</translation>
+        </message>
+        <message>
+            <source>Read %1 chapters</source>
+            <translation>Nagbasa ng %1 kabanata</translation>
+        </message>
+        <message>
+            <source>Watched %1</source>
+            <translation>Pinanood ang %1</translation>
+        </message>
+        <message>
+            <source>Read %1</source>
+            <translation>Binasa ang %1</translation>
+        </message>
+        <message>
+            <source>Series</source>
+            <translation>Serye</translation>
+        </message>
+        <message>
+            <source>Chapters</source>
+            <translation>Mga kabanata</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 oras</translation>
+        </message>
+        <message>
+            <source>This year</source>
+            <translation>Ngayong taon</translation>
+        </message>
+        <message>
+            <source>Followers</source>
+            <translation>Mga tagasunod</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>Sinusundan</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>I-edit ang profile</translation>
+        </message>
+        <message>
+            <source>Follow</source>
+            <translation>Sundan</translation>
+        </message>
+        <message>
+            <source>Favourites</source>
+            <translation>Mga paborito</translation>
+        </message>
+        <message>
+            <source>Change</source>
+            <translation>Palitan</translation>
+        </message>
+        <message>
+            <source>Choose</source>
+            <translation>Pumili</translation>
+        </message>
+        <message>
+            <source>Say something</source>
+            <translation>Magsabi ng kahit ano</translation>
+        </message>
+        <message>
+            <source>Post</source>
+            <translation>I-post</translation>
+        </message>
+        <message>
             <source>More</source>
             <translation>Higit pa</translation>
         </message>
         <message>
-            <source>Retry</source>
-            <translation>Subukan ulit</translation>
+            <source>In common</source>
+            <translation>Magkapareho</translation>
+        </message>
+        <message>
+            <source>Everything else</source>
+            <translation>Lahat ng iba pa</translation>
         </message>
         <message>
             <source>Friends</source>
             <translation>Mga kaibigan</translation>
+        </message>
+        <message>
+            <source>Nothing said yet</source>
+            <translation>Wala pang nasasabi</translation>
+        </message>
+        <message>
+            <source>Older comments</source>
+            <translation>Mga mas lumang komento</translation>
         </message>
         <message>
             <source>Nothing yet</source>
@@ -8697,20 +11496,8 @@
             <translation>Hindi angkop na nilalaman</translation>
         </message>
         <message>
-            <source>Profile</source>
-            <translation>Profile</translation>
-        </message>
-        <message>
             <source>Profile not found</source>
             <translation>Hindi nakita ang profile</translation>
-        </message>
-        <message>
-            <source>Joined %1</source>
-            <translation>Sumali noong %1</translation>
-        </message>
-        <message>
-            <source>%1 series · %2 chapters · %3 h this year</source>
-            <translation>%1 serye · %2 kabanata · %3 oras ngayong taon</translation>
         </message>
         <message>
             <source>Add friend</source>
@@ -8727,14 +11514,6 @@
         <message>
             <source>Decline</source>
             <translation>Tanggihan</translation>
-        </message>
-        <message>
-            <source>Some sections are private.</source>
-            <translation>Pribado ang ilang bahagi.</translation>
-        </message>
-        <message>
-            <source>Refresh</source>
-            <translation>I-refresh</translation>
         </message>
         <message>
             <source>Watched</source>
@@ -8840,12 +11619,60 @@
             <translation>Wala na ito sa %1.</translation>
         </message>
         <message>
+            <source>The add-on could not be reached.</source>
+            <translation>Hindi maabot ang add-on.</translation>
+        </message>
+        <message>
+            <source>The add-on answered with an error (%1).</source>
+            <translation>May error na sagot ang add-on (%1).</translation>
+        </message>
+        <message>
+            <source>The add-on has no page for this.</source>
+            <translation>Walang pahina ang add-on para dito.</translation>
+        </message>
+        <message>
             <source>%1 cannot do that.</source>
             <translation>Hindi iyon kaya ng %1.</translation>
         </message>
         <message>
+            <source>Catalogue</source>
+            <translation>Katalogo</translation>
+        </message>
+        <message>
+            <source>Genre</source>
+            <translation>Genre</translation>
+        </message>
+        <message>
             <source>Any</source>
             <translation>Kahit ano</translation>
+        </message>
+        <message>
+            <source>%1 · Season %2</source>
+            <translation>%1 · Season %2</translation>
+        </message>
+        <message>
+            <source>%1 · Specials</source>
+            <translation>%1 · Mga special</translation>
+        </message>
+        <message>
+            <source>%1 only offers peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>Peer-to-peer stream lang ang alok ng %1, na hindi pini-play ng SCANCORE.</translation>
+        </message>
+        <message>
+            <source>%1 has no stream SCANCORE can play for this.</source>
+            <translation>Walang stream ang %1 na kayang i-play ng SCANCORE para dito.</translation>
+        </message>
+        <message>
+            <source>That address is not an add-on: it should end in manifest.json.</source>
+            <translation>Hindi add-on ang address na iyan: dapat nagtatapos ito sa manifest.json.</translation>
+        </message>
+        <message>
+            <source>This add-on only offers peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>Peer-to-peer stream lang ang alok ng add-on na ito, na hindi pini-play ng SCANCORE.</translation>
+        </message>
+        <message>
+            <source>Set this add-on up first, then paste the address it gives you.</source>
+            <translation>I-set up muna ang add-on na ito, saka i-paste ang address na ibibigay nito.</translation>
         </message>
         <message>
             <source>%1 has no video file for this.</source>
@@ -8904,12 +11731,816 @@
             <translation>Season %1</translation>
         </message>
         <message>
+            <source>Its folder is not there any more.</source>
+            <translation>Wala na roon ang folder nito.</translation>
+        </message>
+        <message>
             <source>Episode %1</source>
             <translation>Episode %1</translation>
         </message>
         <message>
+            <source>This file is not there any more.</source>
+            <translation>Wala na roon ang file na ito.</translation>
+        </message>
+        <message>
+            <source>File</source>
+            <translation>File</translation>
+        </message>
+        <message>
             <source>On this device</source>
             <translation>Sa device na ito</translation>
+        </message>
+        <message>
+            <source>Your %1 session ended. Sign in again.</source>
+            <translation>Natapos na ang session mo sa %1. Mag-sign in ulit.</translation>
+        </message>
+        <message>
+            <source>Sign out first.</source>
+            <translation>Mag-sign out muna.</translation>
+        </message>
+        <message>
+            <source>Too many attempts. Wait a few minutes and try again.</source>
+            <translation>Masyadong maraming subok. Maghintay ng ilang minuto at subukan ulit.</translation>
+        </message>
+        <message>
+            <source>Sign in didn't work. Try again.</source>
+            <translation>Hindi gumana ang sign in. Subukan ulit.</translation>
+        </message>
+        <message>
+            <source>That sign-in expired. Try again.</source>
+            <translation>Nag-expire na ang sign-in na iyon. Subukan ulit.</translation>
+        </message>
+        <message>
+            <source>At least 8 characters</source>
+            <translation>Hindi bababa sa 8 character</translation>
+        </message>
+        <message>
+            <source>A lowercase letter</source>
+            <translation>Isang maliit na titik</translation>
+        </message>
+        <message>
+            <source>An uppercase letter</source>
+            <translation>Isang malaking titik</translation>
+        </message>
+        <message>
+            <source>A number</source>
+            <translation>Isang numero</translation>
+        </message>
+        <message>
+            <source>A symbol</source>
+            <translation>Isang simbolo</translation>
+        </message>
+        <message>
+            <source>At least 3 characters</source>
+            <translation>Hindi bababa sa 3 karakter</translation>
+        </message>
+        <message>
+            <source>At most 32 characters</source>
+            <translation>Hanggang 32 character</translation>
+        </message>
+        <message>
+            <source>Letters, numbers and underscores only</source>
+            <translation>Mga titik, numero at underscore lang</translation>
+        </message>
+        <message>
+            <source>Not enough space on %1. Need %2 free.</source>
+            <translation>Kulang ang espasyo sa %1. Kailangan ng %2 na libre.</translation>
+        </message>
+        <message>
+            <source>Could not write to the downloads folder.</source>
+            <translation>Hindi makapagsulat sa folder ng downloads.</translation>
+        </message>
+        <message>
+            <source>Storage is almost full. Free some space and retry the download.</source>
+            <translation>Halos puno na ang storage. Magbakante ng espasyo at subukan ulit ang download.</translation>
+        </message>
+        <message>
+            <source>This source is no longer available.</source>
+            <translation>Hindi na available ang source na ito.</translation>
+        </message>
+        <message>
+            <source>This chapter has no readable pages.</source>
+            <translation>Walang mababasang pahina ang kabanatang ito.</translation>
+        </message>
+        <message>
+            <source>Page %1 could not be downloaded (HTTP %2).</source>
+            <translation>Hindi ma-download ang pahina %1 (HTTP %2).</translation>
+        </message>
+        <message>
+            <source>The video player could not start.</source>
+            <translation>Hindi masimulan ang video player.</translation>
+        </message>
+        <message>
+            <source>This video's address cannot be played.</source>
+            <translation>Hindi ma-play ang address ng video na ito.</translation>
+        </message>
+        <message>
+            <source>The video could not be opened.</source>
+            <translation>Hindi mabuksan ang video.</translation>
+        </message>
+        <message>
+            <source>No picture received. Try a different stream.</source>
+            <translation>Walang natanggap na larawan. Sumubok ng ibang stream.</translation>
+        </message>
+        <message>
+            <source>The video could not be played (%1).</source>
+            <translation>Hindi ma-play ang video (%1).</translation>
+        </message>
+        <message>
+            <source>This build has no video player.</source>
+            <translation>Walang video player ang bersyong ito.</translation>
+        </message>
+        <message>
+            <source>Only downloaded subtitles can be matched.</source>
+            <translation>Mga na-download na subtitle lang ang puwedeng itugma.</translation>
+        </message>
+        <message>
+            <source>The subtitles could not be read.</source>
+            <translation>Hindi mabasa ang mga subtitle.</translation>
+        </message>
+        <message>
+            <source>No clear match with the speech.</source>
+            <translation>Walang malinaw na tugma sa pagsasalita.</translation>
+        </message>
+        <message>
+            <source>Could not write to the download folder.</source>
+            <translation>Hindi makasulat sa folder ng download.</translation>
+        </message>
+        <message>
+            <source>Choose a different download folder.</source>
+            <translation>Pumili ng ibang folder ng download.</translation>
+        </message>
+        <message>
+            <source>Could not create CBZ.</source>
+            <translation>Hindi makagawa ng CBZ.</translation>
+        </message>
+        <message>
+            <source>Could not add a page to the CBZ.</source>
+            <translation>Hindi makapagdagdag ng pahina sa CBZ.</translation>
+        </message>
+        <message>
+            <source>Could not read a page.</source>
+            <translation>Hindi mabasa ang isang pahina.</translation>
+        </message>
+        <message>
+            <source>Could not finish CBZ.</source>
+            <translation>Hindi matapos ang CBZ.</translation>
+        </message>
+        <message>
+            <source>Invalid page count.</source>
+            <translation>Hindi wasto ang bilang ng pahina.</translation>
+        </message>
+        <message>
+            <source>Unknown image format.</source>
+            <translation>Hindi kilalang format ng larawan.</translation>
+        </message>
+        <message>
+            <source>Could not create a copy of this book.</source>
+            <translation>Hindi makagawa ng kopya ng librong ito.</translation>
+        </message>
+        <message>
+            <source>Could not read the selected book.</source>
+            <translation>Hindi mabasa ang napiling libro.</translation>
+        </message>
+        <message>
+            <source>Could not copy the book. Check free space.</source>
+            <translation>Hindi makopya ang libro. Tingnan ang libreng espasyo.</translation>
+        </message>
+        <message>
+            <source>Could not save the book.</source>
+            <translation>Hindi ma-save ang libro.</translation>
+        </message>
+        <message>
+            <source>The selected file is not an EPUB book.</source>
+            <translation>Hindi EPUB na libro ang napiling file.</translation>
+        </message>
+        <message>
+            <source>AniList is not answering right now. Try again later.</source>
+            <translation>Hindi sumasagot ang AniList ngayon. Subukan mamaya.</translation>
+        </message>
+        <message>
+            <source>%1 is busy. Try again in a minute.</source>
+            <translation>Abala ang %1. Subukan ulit pagkalipas ng isang minuto.</translation>
+        </message>
+        <message>
+            <source>%1 is unavailable right now (%2).</source>
+            <translation>Hindi available ang %1 ngayon (%2).</translation>
+        </message>
+        <message>
+            <source>That anime source is not installed.</source>
+            <translation>Hindi naka-install ang source ng palabas na iyon.</translation>
+        </message>
+        <message>
+            <source>That source is switched off.</source>
+            <translation>Naka-off ang source na iyon.</translation>
+        </message>
+        <message>
+            <source>No anime source is installed yet. Add one under Extensions.</source>
+            <translation>Wala pang naka-install na source ng palabas. Magdagdag sa Extensions.</translation>
+        </message>
+        <message>
+            <source>None of the sources you chose is on. Choose others, or switch them on in Extensions.</source>
+            <translation>Walang naka-on sa mga pinili mong source. Pumili ng iba o i-on sila sa Extensions.</translation>
+        </message>
+        <message>
+            <source>Anime sources are unavailable right now. Check your connection and try again.</source>
+            <translation>Hindi available ang mga source ng palabas ngayon. Suriin ang koneksyon at subukan ulit.</translation>
+        </message>
+        <message>
+            <source>Episode %1 is not on %2 yet.</source>
+            <translation>Wala pa sa %2 ang episode %1.</translation>
+        </message>
+        <message>
+            <source>None of the servers had a video that plays here.</source>
+            <translation>Walang server na may video na napapanood dito.</translation>
+        </message>
+        <message>
+            <source>Episode %1 is not on %2 any more.</source>
+            <translation>Wala na sa %2 ang episode %1.</translation>
+        </message>
+        <message>
+            <source>None of the servers had a video that can be downloaded.</source>
+            <translation>Walang server na may video na puwedeng i-download.</translation>
+        </message>
+        <message>
+            <source>This video is not available.</source>
+            <translation>Hindi available ang video na ito.</translation>
+        </message>
+        <message>
+            <source>in %1m</source>
+            <translation>%1 min pa</translation>
+        </message>
+        <message>
+            <source>in %1h</source>
+            <translation>%1 oras pa</translation>
+        </message>
+        <message>
+            <source>in %1d</source>
+            <translation>%1 araw pa</translation>
+        </message>
+        <message>
+            <source>just now</source>
+            <translation>ngayon lang</translation>
+        </message>
+        <message>
+            <source>%1m ago</source>
+            <translation>%1 min ang nakalipas</translation>
+        </message>
+        <message>
+            <source>%1h ago</source>
+            <translation>%1 oras ang nakalipas</translation>
+        </message>
+        <message>
+            <source>%1d ago</source>
+            <translation>%1 araw ang nakalipas</translation>
+        </message>
+        <message>
+            <source>Could not open the backup file.</source>
+            <translation>Hindi mabuksan ang backup file.</translation>
+        </message>
+        <message>
+            <source>Could not copy the backup. Check free space.</source>
+            <translation>Hindi makopya ang backup. Suriin ang bakanteng espasyo.</translation>
+        </message>
+        <message>
+            <source>Could not save the backup.</source>
+            <translation>Hindi ma-save ang backup.</translation>
+        </message>
+        <message>
+            <source>Could not open this backup.</source>
+            <translation>Hindi mabuksan ang backup na ito.</translation>
+        </message>
+        <message>
+            <source>This backup is damaged. Choose another copy.</source>
+            <translation>Sira ang backup na ito. Pumili ng ibang kopya.</translation>
+        </message>
+        <message>
+            <source>This is not a SCANCORE backup.</source>
+            <translation>Hindi ito SCANCORE backup.</translation>
+        </message>
+        <message>
+            <source>Update SCANCORE before restoring this newer backup.</source>
+            <translation>I-update ang SCANCORE bago ibalik ang mas bagong backup na ito.</translation>
+        </message>
+        <message>
+            <source>That file is not a SCANCORE backup.</source>
+            <translation>Hindi SCANCORE backup ang file na iyan.</translation>
+        </message>
+        <message>
+            <source>Restart SCANCORE to finish restoring the backup.</source>
+            <translation>I-restart ang SCANCORE para matapos ang pagbalik ng backup.</translation>
+        </message>
+        <message>
+            <source>The download was damaged. Try again.</source>
+            <translation>Sira ang download. Subukan ulit.</translation>
+        </message>
+        <message>
+            <source>This song could not be played (%1).</source>
+            <translation>Hindi ma-play ang kantang ito (%1).</translation>
+        </message>
+        <message>
+            <source>The TV did not take the video.</source>
+            <translation>Hindi tinanggap ng TV ang video.</translation>
+        </message>
+        <message>
+            <source>Lost the connection to the Chromecast.</source>
+            <translation>Nawala ang koneksyon sa Chromecast.</translation>
+        </message>
+        <message>
+            <source>Something else plays on %1 now.</source>
+            <translation>Iba na ang pine-play sa %1 ngayon.</translation>
+        </message>
+        <message>
+            <source>The Chromecast could not play this video.</source>
+            <translation>Hindi ma-play ng Chromecast ang video na ito.</translation>
+        </message>
+        <message>
+            <source>The Roku could not play this video.</source>
+            <translation>Hindi ma-play ng Roku ang video na ito.</translation>
+        </message>
+        <message>
+            <source>No speaker or TV answered at %1.</source>
+            <translation>Walang speaker o TV na sumagot sa %1.</translation>
+        </message>
+        <message>
+            <source>Enter a local IPv4 address, for example 192.168.1.20.</source>
+            <translation>Ilagay ang lokal na IPv4 address, halimbawa 192.168.1.20.</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not share the video on this network.</source>
+            <translation>Hindi maibahagi ng SCANCORE ang video sa network na ito.</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not share the song on this network.</source>
+            <translation>Hindi maibahagi ng SCANCORE ang kanta sa network na ito.</translation>
+        </message>
+        <message>
+            <source>The comic extension for %1 is missing. Reinstall it in Extensions or migrate this title.</source>
+            <translation>Wala ang extension ng komiks para sa %1. I-install ulit sa Extensions o ilipat ang pamagat na ito.</translation>
+        </message>
+        <message>
+            <source>Could not identify the comic source for this title. Check installed extensions or open it from its source.</source>
+            <translation>Hindi matukoy ang source ng pamagat na ito. Suriin ang mga naka-install na extension o buksan ito mula sa source nito.</translation>
+        </message>
+        <message>
+            <source>Could not identify a unique comic source for %1. Check installed extensions or open this title from its source.</source>
+            <translation>Hindi matukoy ang nag-iisang source para sa %1. Suriin ang mga naka-install na extension o buksan ito mula sa source nito.</translation>
+        </message>
+        <message>
+            <source>That source is unavailable.</source>
+            <translation>Hindi available ang source na iyon.</translation>
+        </message>
+        <message>
+            <source>Comic sources are unavailable right now. Check your connection and try again.</source>
+            <translation>Hindi available ang mga source ng komiks ngayon. Suriin ang koneksyon at subukan ulit.</translation>
+        </message>
+        <message>
+            <source>This chapter has no readable pages on %1. It may be locked or removed.</source>
+            <translation>Walang mababasang pahina ang kabanatang ito sa %1. Maaaring naka-lock o tinanggal na ito.</translation>
+        </message>
+        <message>
+            <source>This chapter is unavailable.</source>
+            <translation>Hindi available ang kabanatang ito.</translation>
+        </message>
+        <message>
+            <source>That source is not installed.</source>
+            <translation>Hindi naka-install ang source na iyon.</translation>
+        </message>
+        <message>
+            <source>Could not open that file.</source>
+            <translation>Hindi mabuksan ang file na iyon.</translation>
+        </message>
+        <message>
+            <source>That file is larger than 40 MB.</source>
+            <translation>Lampas 40 MB ang file na iyon.</translation>
+        </message>
+        <message>
+            <source>Choose a PNG, JPEG, GIF or WebP image.</source>
+            <translation>Pumili ng PNG, JPEG, GIF o WebP na larawan.</translation>
+        </message>
+        <message>
+            <source>That is not a SCANCORE theme.</source>
+            <translation>Hindi iyon SCANCORE theme.</translation>
+        </message>
+        <message>
+            <source>Unknown kind of extension.</source>
+            <translation>Hindi kilalang uri ng extension.</translation>
+        </message>
+        <message>
+            <source>Needs a torrent client</source>
+            <translation>Kailangan ng torrent client</translation>
+        </message>
+        <message>
+            <source>Needs a newer SCANCORE</source>
+            <translation>Kailangan ng mas bagong SCANCORE</translation>
+        </message>
+        <message>
+            <source>Too old for SCANCORE</source>
+            <translation>Masyadong luma para sa SCANCORE</translation>
+        </message>
+        <message>
+            <source>Unknown extension version</source>
+            <translation>Hindi kilalang bersyon ng extension</translation>
+        </message>
+        <message>
+            <source>This image format could not be read.</source>
+            <translation>Hindi mabasa ang format ng larawang ito.</translation>
+        </message>
+        <message>
+            <source>AniList has no public list by that name.</source>
+            <translation>Walang pampublikong listahan ang AniList sa pangalang iyon.</translation>
+        </message>
+        <message>
+            <source>%1 answered %2.</source>
+            <translation>Sumagot ang %1 ng %2.</translation>
+        </message>
+        <message>
+            <source>This is not a MyAnimeList export.</source>
+            <translation>Hindi ito MyAnimeList export.</translation>
+        </message>
+        <message>
+            <source>Could not open %1.</source>
+            <translation>Hindi mabuksan ang %1.</translation>
+        </message>
+        <message>
+            <source>Type your AniList user name.</source>
+            <translation>I-type ang username mo sa AniList.</translation>
+        </message>
+        <message>
+            <source>This export has no titles.</source>
+            <translation>Walang pamagat ang export na ito.</translation>
+        </message>
+        <message>
+            <source>Your %1 library is empty.</source>
+            <translation>Walang laman ang library mo sa %1.</translation>
+        </message>
+        <message>
+            <source>Playing a video</source>
+            <translation>Nagpe-play ng video</translation>
+        </message>
+        <message>
+            <source>Playing on another device</source>
+            <translation>Nagpe-play sa ibang device</translation>
+        </message>
+        <message>
+            <source>AniList did not answer.</source>
+            <translation>Hindi sumagot ang AniList.</translation>
+        </message>
+        <message>
+            <source>Your session ended. Sign in again.</source>
+            <translation>Natapos na ang session mo. Mag-sign in ulit.</translation>
+        </message>
+        <message>
+            <source>Kitsu did not accept that email and password.</source>
+            <translation>Hindi tinanggap ng Kitsu ang email at password na iyon.</translation>
+        </message>
+        <message>
+            <source>MangaUpdates did not accept that user name and password.</source>
+            <translation>Hindi tinanggap ng MangaUpdates ang username at password na iyon.</translation>
+        </message>
+        <message>
+            <source>Paste the token %1 showed.</source>
+            <translation>I-paste ang token na ipinakita ng %1.</translation>
+        </message>
+        <message>
+            <source>%1 did not accept that token.</source>
+            <translation>Hindi tinanggap ng %1 ang token na iyon.</translation>
+        </message>
+        <message>
+            <source>Enter your user name and password.</source>
+            <translation>Ilagay ang username at password mo.</translation>
+        </message>
+        <message>
+            <source>NovelList did not accept that sign-in.</source>
+            <translation>Hindi tinanggap ng NovelList ang sign-in na iyon.</translation>
+        </message>
+        <message>
+            <source>%1 did not accept the sign-in (%2).</source>
+            <translation>Hindi tinanggap ng %1 ang sign-in (%2).</translation>
+        </message>
+        <message>
+            <source>SCANCORE needs permission to update your %1 library. Connect again and allow it.</source>
+            <translation>Kailangan ng SCANCORE ng pahintulot para i-update ang library mo sa %1. Kumonekta ulit at payagan ito.</translation>
+        </message>
+        <message>
+            <source>The Simkl code ran out. Connect again.</source>
+            <translation>Nag-expire na ang Simkl code. Kumonekta ulit.</translation>
+        </message>
+        <message>
+            <source>Connect MangaBaka first.</source>
+            <translation>Ikonekta muna ang MangaBaka.</translation>
+        </message>
+        <message>
+            <source>That music extension is not installed or is turned off.</source>
+            <translation>Hindi naka-install o naka-off ang music extension na iyon.</translation>
+        </message>
+        <message>
+            <source>The extension gave no address to play this song from.</source>
+            <translation>Walang ibinigay na address ang extension para sa kantang ito.</translation>
+        </message>
+        <message>
+            <source>Novel sources are unavailable right now. Check your connection and try again.</source>
+            <translation>Hindi available ang mga source ng nobela ngayon. Suriin ang koneksyon at subukan ulit.</translation>
+        </message>
+        <message>
+            <source>No chapter text was returned.</source>
+            <translation>Walang natanggap na teksto ng kabanata.</translation>
+        </message>
+        <message>
+            <source>The downloaded chapter has no text.</source>
+            <translation>Walang teksto ang na-download na kabanata.</translation>
+        </message>
+        <message>
+            <source>Downloading ONNX Runtime (about %1 MB)…</source>
+            <translation>Dina-download ang ONNX Runtime (mga %1 MB)…</translation>
+        </message>
+        <message>
+            <source>Downloading the text reader (%1 MB)…</source>
+            <translation>Dina-download ang text reader (%1 MB)…</translation>
+        </message>
+        <message>
+            <source>Downloading %1 (%2 MB)…</source>
+            <translation>Dina-download ang %1 (%2 MB)…</translation>
+        </message>
+        <message>
+            <source>Download this language in Settings → Reading → Translate on this computer.</source>
+            <translation>I-download ang wikang ito sa Settings → Pagbabasa → Isalin sa computer na ito.</translation>
+        </message>
+        <message>
+            <source>This language cannot be translated on the computer yet.</source>
+            <translation>Hindi pa maisasalin ang wikang ito sa computer.</translation>
+        </message>
+        <message>
+            <source>Downloading the upscaler (%1 MB)…</source>
+            <translation>Dina-download ang pampalinaw ng larawan (%1 MB)…</translation>
+        </message>
+        <message>
+            <source>Downloading the voice program…</source>
+            <translation>Dina-download ang voice program…</translation>
+        </message>
+        <message>
+            <source>Downloading the voice (%1)…</source>
+            <translation>Dina-download ang boses (%1)…</translation>
+        </message>
+        <message>
+            <source>This neural voice is not installed. Download it again in Settings → Reading.</source>
+            <translation>Hindi naka-install ang neural voice na ito. I-download ulit sa Settings → Pagbabasa.</translation>
+        </message>
+        <message>
+            <source>This file has no column of song titles.</source>
+            <translation>Walang column ng pamagat ng kanta ang file na ito.</translation>
+        </message>
+        <message>
+            <source>That file could not be read.</source>
+            <translation>Hindi mabasa ang file na iyon.</translation>
+        </message>
+        <message>
+            <source>No songs in that file.</source>
+            <translation>Walang kanta sa file na iyon.</translation>
+        </message>
+        <message>
+            <source>The sources did not respond. Try again.</source>
+            <translation>Hindi sumagot ang mga source. Subukan ulit.</translation>
+        </message>
+        <message>
+            <source>Could not use the folder %1.</source>
+            <translation>Hindi magamit ang folder na %1.</translation>
+        </message>
+        <message>
+            <source>The WebDAV server refused the user name or password.</source>
+            <translation>Tinanggihan ng WebDAV server ang username o password.</translation>
+        </message>
+        <message>
+            <source>The WebDAV server has no folder at that address.</source>
+            <translation>Walang folder ang WebDAV server sa address na iyon.</translation>
+        </message>
+        <message>
+            <source>The WebDAV server is out of space.</source>
+            <translation>Wala nang espasyo ang WebDAV server.</translation>
+        </message>
+        <message>
+            <source>Turn off local-only mode before starting sync.</source>
+            <translation>I-off ang local-only mode bago simulan ang sync.</translation>
+        </message>
+        <message>
+            <source>Enter the WebDAV address, starting with https://.</source>
+            <translation>Ilagay ang WebDAV address, simula sa https://.</translation>
+        </message>
+        <message>
+            <source>Choose a folder.</source>
+            <translation>Pumili ng folder.</translation>
+        </message>
+        <message>
+            <source>%1 signed SCANCORE out. Connect again in Settings → Connections.</source>
+            <translation>Na-sign out ng %1 ang SCANCORE. Kumonekta ulit sa Settings → Mga koneksyon.</translation>
+        </message>
+        <message>
+            <source>Could not reach GitHub to check for updates.</source>
+            <translation>Hindi maabot ang GitHub para tingnan ang mga update.</translation>
+        </message>
+        <message>
+            <source>Could not save the update.</source>
+            <translation>Hindi ma-save ang update.</translation>
+        </message>
+        <message>
+            <source>The update download did not finish. It will be retried later.</source>
+            <translation>Hindi natapos ang download ng update. Susubukan ulit mamaya.</translation>
+        </message>
+        <message>
+            <source>The update's signature does not match, so it was not installed.</source>
+            <translation>Hindi tugma ang signature ng update kaya hindi ito na-install.</translation>
+        </message>
+        <message>
+            <source>Could not start the installer.</source>
+            <translation>Hindi masimulan ang installer.</translation>
+        </message>
+        <message>
+            <source>YouTube Music didn't answer.</source>
+            <translation>Hindi sumagot ang YouTube Music.</translation>
+        </message>
+        <message>
+            <source>This song can't be played.</source>
+            <translation>Hindi ma-play ang kantang ito.</translation>
+        </message>
+        <message>
+            <source>The site asked for a browser check.</source>
+            <translation>Humingi ang site ng browser check.</translation>
+        </message>
+        <message>
+            <source>The site returned a web page instead of data.</source>
+            <translation>Web page ang ibinalik ng site sa halip na data.</translation>
+        </message>
+        <message>
+            <source>The site returned data SCANCORE could not read.</source>
+            <translation>Nagbalik ang site ng data na hindi mabasa ng SCANCORE.</translation>
+        </message>
+        <message>
+            <source>%1 took too long to respond.</source>
+            <translation>Masyadong matagal sumagot ang %1.</translation>
+        </message>
+        <message>
+            <source>Could not resolve %1. Check DNS or try another network.</source>
+            <translation>Hindi mahanap ang %1. Suriin ang DNS o sumubok ng ibang network.</translation>
+        </message>
+        <message>
+            <source>Secure connection to %1 failed.</source>
+            <translation>Nabigo ang secure na koneksyon sa %1.</translation>
+        </message>
+        <message>
+            <source>Could not reach %1 (%2).</source>
+            <translation>Hindi maabot ang %1 (%2).</translation>
+        </message>
+        <message>
+            <source>Image unavailable.</source>
+            <translation>Hindi available ang larawan.</translation>
+        </message>
+        <message>
+            <source>The site returned a page instead of an image.</source>
+            <translation>Pahina ang ibinalik ng site sa halip na larawan.</translation>
+        </message>
+        <message>
+            <source>Image unavailable (HTTP %1).</source>
+            <translation>Hindi available ang larawan (HTTP %1).</translation>
+        </message>
+        <message>
+            <source>Pick a different source to move this series to.</source>
+            <translation>Pumili ng ibang source na paglilipatan ng seryeng ito.</translation>
+        </message>
+        <message>
+            <source>The new source lists no chapters for this series.</source>
+            <translation>Walang nakalistang kabanata ang bagong source para sa seryeng ito.</translation>
+        </message>
+        <message>
+            <source>It took too long to answer.</source>
+            <translation>Masyadong matagal ang sagot.</translation>
+        </message>
+        <message>
+            <source>The video server answered %1.</source>
+            <translation>Sumagot ang video server ng %1.</translation>
+        </message>
+        <message>
+            <source>Could not write to the downloads folder (is the disk full?).</source>
+            <translation>Hindi makapagsulat sa folder ng downloads (puno na ba ang disk?).</translation>
+        </message>
+        <message>
+            <source>The download stopped: %1</source>
+            <translation>Huminto ang download: %1</translation>
+        </message>
+        <message>
+            <source>The download stopped before the end; it goes on from there next time.</source>
+            <translation>Huminto ang download bago matapos; doon ito magpapatuloy sa susunod.</translation>
+        </message>
+        <message>
+            <source>The extension for this page is not installed.</source>
+            <translation>Hindi naka-install ang extension ng pahinang ito.</translation>
+        </message>
+        <message>
+            <source>This title is restricted.</source>
+            <translation>May restriksyon ang pamagat na ito.</translation>
+        </message>
+        <message>
+            <source>Extensions need the Extensions runtime. Install it in Settings → Extensions.</source>
+            <translation>Kailangan ng mga extension ang extensions runtime. I-install ito sa Settings → Extensions.</translation>
+        </message>
+        <message>
+            <source>The extension took too long to answer.</source>
+            <translation>Masyadong matagal sumagot ang extension.</translation>
+        </message>
+        <message>
+            <source>There is no repository at %1.</source>
+            <translation>Walang repository sa %1.</translation>
+        </message>
+        <message>
+            <source>Some extension lists could not be refreshed. Saved results are shown where available.</source>
+            <translation>Hindi na-refresh ang ilang listahan ng extension. Ipinapakita ang naka-save na resulta kung mayroon.</translation>
+        </message>
+        <message>
+            <source>That link is not an extension or plugin repository.</source>
+            <translation>Hindi repository ng extension o plugin ang link na iyon.</translation>
+        </message>
+        <message>
+            <source>The repository has no signing key, so its extensions cannot be checked.</source>
+            <translation>Walang signing key ang repository kaya hindi masuri ang mga extension nito.</translation>
+        </message>
+        <message>
+            <source>That is not a link.</source>
+            <translation>Hindi iyon link.</translation>
+        </message>
+        <message>
+            <source>No extension or plugin repository was found at that link. Paste the repository's page, or the link to its index.min.json, repo.json or plugins.min.json.</source>
+            <translation>Walang nakitang repository sa link na iyon. I-paste ang pahina ng repository, o ang link sa index.min.json, repo.json o plugins.min.json nito.</translation>
+        </message>
+        <message>
+            <source>The repository's signing key changed. Remove it and add it again if you trust the new key.</source>
+            <translation>Nagbago ang signing key ng repository. Alisin ito at idagdag ulit kung pinagkakatiwalaan mo ang bagong key.</translation>
+        </message>
+        <message>
+            <source>The repository's list could not be read.</source>
+            <translation>Hindi mabasa ang listahan ng repository.</translation>
+        </message>
+        <message>
+            <source>No repository lists that extension.</source>
+            <translation>Walang repository na may ganoong extension.</translation>
+        </message>
+        <message>
+            <source>This version of %1 is signed with a different key than the one installed. Remove it first if you trust the new key.</source>
+            <translation>Iba ang key ng bersyong ito ng %1 sa naka-install. Alisin muna ito kung pinagkakatiwalaan mo ang bagong key.</translation>
+        </message>
+        <message>
+            <source>The extension host stopped.</source>
+            <translation>Huminto ang extension host.</translation>
+        </message>
+        <message>
+            <source>Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.</source>
+            <translation>Kailangan ng mga extension ng Java runtime na hindi kayang patakbuhin ng device na ito. Gumagana pa rin ang sarili mong mga file at server.</translation>
+        </message>
+        <message>
+            <source>There is no Extensions runtime for this computer.</source>
+            <translation>Walang extensions runtime para sa computer na ito.</translation>
+        </message>
+        <message>
+            <source>Checking the download…</source>
+            <translation>Sinusuri ang download…</translation>
+        </message>
+        <message>
+            <source>Downloading the Extensions runtime…</source>
+            <translation>Dina-download ang extensions runtime…</translation>
+        </message>
+        <message>
+            <source>The Extensions runtime could not be downloaded (HTTP %1).</source>
+            <translation>Hindi ma-download ang extensions runtime (HTTP %1).</translation>
+        </message>
+        <message>
+            <source>The Extensions runtime could not be installed.</source>
+            <translation>Hindi ma-install ang extensions runtime.</translation>
+        </message>
+        <message>
+            <source>The plugin found no text in this chapter.</source>
+            <translation>Walang nakitang teksto ang plugin sa kabanatang ito.</translation>
+        </message>
+        <message>
+            <source>The plugin failed.</source>
+            <translation>Nabigo ang plugin.</translation>
+        </message>
+        <message>
+            <source>The plugin took too long to answer.</source>
+            <translation>Masyadong matagal sumagot ang plugin.</translation>
+        </message>
+        <message>
+            <source>Shows and movies are not available in this build.</source>
+            <translation>Hindi available ang mga palabas at pelikula sa bersyong ito.</translation>
+        </message>
+        <message>
+            <source>This book is locked to a device (DRM), so SCANCORE cannot open it.</source>
+            <translation>Naka-lock ang aklat na ito sa isang device (DRM) kaya hindi ito mabuksan ng SCANCORE.</translation>
+        </message>
+        <message>
+            <source>This version of SCANCORE cannot open PDF files.</source>
+            <translation>Hindi nakakabukas ng PDF ang bersyong ito ng SCANCORE.</translation>
+        </message>
+        <message>
+            <source>SCANCORE cannot open %1 files.</source>
+            <translation>Hindi nakakabukas ng %1 file ang SCANCORE.</translation>
         </message>
     </context>
     <context>
@@ -9019,10 +12650,41 @@
         </message>
     </context>
     <context>
+        <name>ReaderProgress</name>
+        <message>
+            <source>Chapter page</source>
+            <translation>Pahina ng kabanata</translation>
+        </message>
+        <message>
+            <source>Page %1 of %2</source>
+            <translation>Pahina %1 ng %2</translation>
+        </message>
+    </context>
+    <context>
         <name>ReadingIndex</name>
+        <message>
+            <source>Title unavailable</source>
+            <translation>Hindi available ang pamagat</translation>
+        </message>
+        <message>
+            <source>Chapter unavailable</source>
+            <translation>Hindi available ang kabanata</translation>
+        </message>
+        <message>
+            <source>Choose the chapter in this edition</source>
+            <translation>Piliin ang kabanata sa edisyong ito</translation>
+        </message>
+        <message>
+            <source>Open this edition?</source>
+            <translation>Buksan ang edisyong ito?</translation>
+        </message>
         <message>
             <source>Chapter %1</source>
             <translation>Kabanata %1</translation>
+        </message>
+        <message>
+            <source>Progress stays separate.</source>
+            <translation>Hiwalay na mananatili ang progress.</translation>
         </message>
         <message>
             <source>Open</source>
@@ -9033,8 +12695,24 @@
             <translation>Na-check %1</translation>
         </message>
         <message>
+            <source>Notes</source>
+            <translation>Mga tala</translation>
+        </message>
+        <message>
+            <source>Skipped updates</source>
+            <translation>Mga nilaktawang update</translation>
+        </message>
+        <message>
+            <source>Other editions</source>
+            <translation>Iba pang edisyon</translation>
+        </message>
+        <message>
             <source>Search titles</source>
             <translation>Maghanap ng pamagat</translation>
+        </message>
+        <message>
+            <source>Search notes and bookmarks</source>
+            <translation>Maghanap ng tala at bookmark</translation>
         </message>
         <message>
             <source>Nothing matches</source>
@@ -9045,12 +12723,40 @@
             <translation>Wala pang laman dito</translation>
         </message>
         <message>
+            <source>Link another edition</source>
+            <translation>Mag-link ng ibang edisyon</translation>
+        </message>
+        <message>
+            <source>No notes yet</source>
+            <translation>Wala pang tala</translation>
+        </message>
+        <message>
             <source>Finished</source>
             <translation>Tapos na</translation>
         </message>
         <message>
+            <source>List excluded</source>
+            <translation>Hindi isinama ang listahan</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>Di pa nasimulan</translation>
+        </message>
+        <message>
+            <source>Unread chapters</source>
+            <translation>Mga hindi pa nababasang kabanata</translation>
+        </message>
+        <message>
+            <source>Not due yet</source>
+            <translation>Hindi pa oras</translation>
+        </message>
+        <message>
             <source>Link</source>
             <translation>I-link</translation>
+        </message>
+        <message>
+            <source>Check</source>
+            <translation>Tingnan</translation>
         </message>
         <message>
             <source>Unlink</source>
@@ -9062,10 +12768,6 @@
         <message>
             <source>Reading</source>
             <translation>Pagbabasa</translation>
-        </message>
-        <message>
-            <source>Comic and novel readers</source>
-            <translation>Mga reader ng komiks at nobela</translation>
         </message>
         <message>
             <source>Not read yet</source>
@@ -9102,10 +12804,6 @@
         <message>
             <source>Page direction</source>
             <translation>Direksyon ng pahina</translation>
-        </message>
-        <message>
-            <source>For the Pages layout.</source>
-            <translation>Para sa layout na Mga pahina.</translation>
         </message>
         <message>
             <source>Left to right</source>
@@ -9180,20 +12878,12 @@
             <translation>Lapad ng strip</translation>
         </message>
         <message>
-            <source>How wide the vertical strip is on large screens.</source>
-            <translation>Gaano kalapad ang patayong strip sa malalaking screen.</translation>
-        </message>
-        <message>
             <source> px</source>
             <translation> px</translation>
         </message>
         <message>
             <source>Gap between panels</source>
             <translation>Pagitan ng mga panel</translation>
-        </message>
-        <message>
-            <source>Pages not read yet, pages read, and the page you are on.</source>
-            <translation>Mga pahinang hindi pa nababasa, nabasa na, at ang pahinang kinaroroonan mo.</translation>
         </message>
         <message>
             <source>Reset colours</source>
@@ -9248,10 +12938,6 @@
             <translation>I-justify ang teksto</translation>
         </message>
         <message>
-            <source>Even right edges, like a printed book.</source>
-            <translation>Pantay ang kanang gilid, gaya ng nakalimbag na libro.</translation>
-        </message>
-        <message>
             <source>Font weight</source>
             <translation>Kapal ng font</translation>
         </message>
@@ -9284,20 +12970,12 @@
             <translation>Gilid</translation>
         </message>
         <message>
-            <source>Space beside the text on narrow screens.</source>
-            <translation>Espasyo sa tabi ng teksto sa makikitid na screen.</translation>
-        </message>
-        <message>
             <source>Indent paragraphs</source>
             <translation>I-indent ang mga talata</translation>
         </message>
         <message>
             <source>Dim the page</source>
             <translation>Padilimin ang pahina</translation>
-        </message>
-        <message>
-            <source>Darker than the screen goes, for reading in the dark.</source>
-            <translation>Mas madilim pa kaysa sa kaya ng screen, para sa pagbabasa sa dilim.</translation>
         </message>
         <message>
             <source>Read aloud</source>
@@ -9360,6 +13038,22 @@
             <translation>Ayos ng mga kabanata</translation>
         </message>
         <message>
+            <source>Comic page preloading</source>
+            <translation>Maagang pag-load ng pahina ng komiks</translation>
+        </message>
+        <message>
+            <source>Low</source>
+            <translation>Mababa</translation>
+        </message>
+        <message>
+            <source>Balanced</source>
+            <translation>Balanse</translation>
+        </message>
+        <message>
+            <source>High</source>
+            <translation>Mataas</translation>
+        </message>
+        <message>
             <source>Rows</source>
             <translation>Mga hilera</translation>
         </message>
@@ -9368,8 +13062,28 @@
             <translation>Grid</translation>
         </message>
         <message>
+            <source>Chapter thumbnails</source>
+            <translation>Mga thumbnail ng kabanata</translation>
+        </message>
+        <message>
+            <source>As each comic is made</source>
+            <translation>Ayon sa komiks</translation>
+        </message>
+        <message>
+            <source>Pages layout</source>
+            <translation>Pages na layout</translation>
+        </message>
+        <message>
+            <source>Landscape, Pages layout</source>
+            <translation>Landscape, Pages na layout</translation>
+        </message>
+        <message>
             <source>Long press to zoom</source>
             <translation>Pindutin nang matagal para mag-zoom</translation>
+        </message>
+        <message>
+            <source>Off: holding opens the page menu</source>
+            <translation>Naka-off: magbubukas ng menu ng pahina ang matagal na pagpindot</translation>
         </message>
         <message>
             <source>Long press zoom position</source>
@@ -9386,6 +13100,22 @@
         <message>
             <source>Double tap to zoom</source>
             <translation>I-double tap para mag-zoom</translation>
+        </message>
+        <message>
+            <source>Zoom out in the vertical strip</source>
+            <translation>Mag-zoom out sa patayong strip</translation>
+        </message>
+        <message>
+            <source>Fit strip to window</source>
+            <translation>Isukat ang strip sa window</translation>
+        </message>
+        <message>
+            <source>Pick one to show it again.</source>
+            <translation>Pumili ng isa para ipakita ulit.</translation>
+        </message>
+        <message>
+            <source>Hide ads from a page's menu.</source>
+            <translation>Itago ang mga ad mula sa menu ng pahina.</translation>
         </message>
         <message>
             <source>Grey</source>
@@ -9456,10 +13186,6 @@
             <translation>Lakas</translation>
         </message>
         <message>
-            <source>Lower lets the page show through.</source>
-            <translation>Mas mababa, mas lumilitaw ang pahina sa likod.</translation>
-        </message>
-        <message>
             <source>Colours</source>
             <translation>Mga kulay</translation>
         </message>
@@ -9484,20 +13210,12 @@
             <translation>Basahin ang teksto ng pahina gamit ang</translation>
         </message>
         <message>
-            <source>Finds the text in a comic's pages.</source>
-            <translation>Hinahanap ang teksto sa mga pahina ng komiks.</translation>
-        </message>
-        <message>
             <source>Translate with</source>
             <translation>Isalin gamit ang</translation>
         </message>
         <message>
             <source>DeepL key</source>
             <translation>DeepL key</translation>
-        </message>
-        <message>
-            <source>From your DeepL account (free keys end in :fx).</source>
-            <translation>Mula sa DeepL account mo (nagtatapos sa :fx ang libreng key).</translation>
         </message>
         <message>
             <source>Not set</source>
@@ -9524,10 +13242,6 @@
             <translation>Kalimutan ang mga salin</translation>
         </message>
         <message>
-            <source>Pages and chapters are translated again the next time.</source>
-            <translation>Isasalin muli ang mga pahina at kabanata sa susunod.</translation>
-        </message>
-        <message>
             <source>Forget</source>
             <translation>Kalimutan</translation>
         </message>
@@ -9552,10 +13266,6 @@
             <translation>Boses para sa isang wika</translation>
         </message>
         <message>
-            <source>Books in this language are read with this voice.</source>
-            <translation>Binabasa ang mga libro sa wikang ito gamit ang boses na ito.</translation>
-        </message>
-        <message>
             <source>The voice above</source>
             <translation>Ang boses sa itaas</translation>
         </message>
@@ -9564,8 +13274,20 @@
             <translation>Ipakita sa model ang pahina</translation>
         </message>
         <message>
+            <source>Keys stay on this device</source>
+            <translation>Mananatili sa device na ito ang mga key</translation>
+        </message>
+        <message>
             <source>Translate on this computer</source>
             <translation>Isalin sa computer na ito</translation>
+        </message>
+        <message>
+            <source>Offline. Add or remove languages.</source>
+            <translation>Offline. Magdagdag o mag-alis ng wika.</translation>
+        </message>
+        <message>
+            <source>Download a language to translate offline.</source>
+            <translation>Mag-download ng wika para magsalin offline.</translation>
         </message>
         <message>
             <source>Languages…</source>
@@ -9574,6 +13296,26 @@
         <message>
             <source>Translate novels in other languages</source>
             <translation>Isalin ang mga nobela sa ibang wika</translation>
+        </message>
+        <message>
+            <source>Free keys end in :fx</source>
+            <translation>Nagtatapos sa :fx ang mga libreng key</translation>
+        </message>
+        <message>
+            <source>Translation and Vision APIs on</source>
+            <translation>Naka-on ang Translation at Vision API sa</translation>
+        </message>
+        <message>
+            <source>OpenAI-compatible, address up to /v1</source>
+            <translation>Tugma sa OpenAI, address hanggang /v1</translation>
+        </message>
+        <message>
+            <source>Needs a vision model; costs more</source>
+            <translation>Kailangan ng vision model; mas mahal</translation>
+        </message>
+        <message>
+            <source>Download one below</source>
+            <translation>Mag-download ng isa sa ibaba</translation>
         </message>
         <message>
             <source>Neural voices</source>
@@ -9624,8 +13366,23 @@
             <translation>Ipakita nang buo</translation>
         </message>
         <message>
-            <source>Keep scrolling to go on reading, no button to press.</source>
-            <translation>Mag-scroll lang para magpatuloy sa pagbabasa, walang pipindutin.</translation>
+            <source>Reading mode</source>
+            <translation>Mode ng pagbabasa</translation>
+        </message>
+    </context>
+    <context>
+        <name>ReadingTools</name>
+        <message>
+            <source>%1 bookmarks without a unique match</source>
+            <translation>%1 bookmark na walang natatanging tugma</translation>
+        </message>
+        <message>
+            <source>Last chapter has no unique match</source>
+            <translation>Walang natatanging tugma ang huling kabanata</translation>
+        </message>
+        <message>
+            <source>Retry %1 failed</source>
+            <translation>Subukan ulit ang %1 na nabigo</translation>
         </message>
     </context>
     <context>
@@ -9640,7 +13397,62 @@
         </message>
     </context>
     <context>
+        <name>RecommendSheet</name>
+        <message>
+            <source>Recommend</source>
+            <translation>Irekomenda</translation>
+        </message>
+        <message>
+            <source>Sent to %1</source>
+            <translation>Naipadala sa %1</translation>
+        </message>
+        <message>
+            <source>Sent to %1 friends</source>
+            <translation>Naipadala sa %1 kaibigan</translation>
+        </message>
+        <message>
+            <source>Search friends</source>
+            <translation>Maghanap ng kaibigan</translation>
+        </message>
+        <message>
+            <source>No friends yet</source>
+            <translation>Wala pang kaibigan</translation>
+        </message>
+        <message>
+            <source>Add a friend</source>
+            <translation>Magdagdag ng kaibigan</translation>
+        </message>
+        <message>
+            <source>Say something</source>
+            <translation>Magsabi ng kahit ano</translation>
+        </message>
+        <message>
+            <source>Send to %1</source>
+            <translation>Ipadala kay %1</translation>
+        </message>
+        <message>
+            <source>Send</source>
+            <translation>Ipadala</translation>
+        </message>
+    </context>
+    <context>
         <name>RemoveDownloadsDialog</name>
+        <message>
+            <source>Remove %1 downloads?</source>
+            <translation>Alisin ang %1 download?</translation>
+        </message>
+        <message>
+            <source>Remove download?</source>
+            <translation>Alisin ang download?</translation>
+        </message>
+        <message>
+            <source>This removes the offline copies from this device. Your progress stays saved.</source>
+            <translation>Inaalis nito ang mga offline na kopya sa device na ito. Mananatiling naka-save ang progress mo.</translation>
+        </message>
+        <message>
+            <source>This removes the offline copy from this device. Your progress stays saved.</source>
+            <translation>Inaalis nito ang offline na kopya sa device na ito. Mananatiling naka-save ang progress mo.</translation>
+        </message>
         <message>
             <source>Remove downloads</source>
             <translation>Alisin ang mga download</translation>
@@ -9648,6 +13460,49 @@
         <message>
             <source>Remove download</source>
             <translation>Alisin ang download</translation>
+        </message>
+    </context>
+    <context>
+        <name>RepositoriesSheet</name>
+        <message>
+            <source>Repositories</source>
+            <translation>Mga repository</translation>
+        </message>
+        <message>
+            <source>No repositories yet</source>
+            <translation>Wala pang repository</translation>
+        </message>
+        <message>
+            <source>1 extension</source>
+            <translation>1 extension</translation>
+        </message>
+        <message>
+            <source>%1 extensions</source>
+            <translation>%1 extension</translation>
+        </message>
+        <message>
+            <source>Copy link</source>
+            <translation>Kopyahin ang link</translation>
+        </message>
+        <message>
+            <source>Link copied</source>
+            <translation>Nakopya ang link</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Alisin</translation>
+        </message>
+        <message>
+            <source>Remove “%1”?</source>
+            <translation>Alisin ang “%1”?</translation>
+        </message>
+        <message>
+            <source>Its extensions stay but stop updating.</source>
+            <translation>Mananatili ang mga extension nito pero hindi na maa-update.</translation>
+        </message>
+        <message>
+            <source>Add repository</source>
+            <translation>Magdagdag ng repository</translation>
         </message>
     </context>
     <context>
@@ -9661,20 +13516,8 @@
             <translation>Ituloy ang pagbabasa</translation>
         </message>
         <message>
-            <source>Finished</source>
-            <translation>Tapos na</translation>
-        </message>
-        <message>
-            <source>Details</source>
-            <translation>Mga detalye</translation>
-        </message>
-        <message>
             <source>Continue</source>
             <translation>Magpatuloy</translation>
-        </message>
-        <message>
-            <source>Up next: episode %1</source>
-            <translation>Susunod: episode %1</translation>
         </message>
     </context>
     <context>
@@ -9942,6 +13785,10 @@
             <translation>Nobela</translation>
         </message>
         <message>
+            <source>all shows</source>
+            <translation>lahat ng palabas</translation>
+        </message>
+        <message>
             <source>schedule</source>
             <translation>iskedyul</translation>
         </message>
@@ -9960,6 +13807,10 @@
         <message>
             <source>now playing</source>
             <translation>tumutugtog ngayon</translation>
+        </message>
+        <message>
+            <source>Saved songs</source>
+            <translation>Mga naka-save na kanta</translation>
         </message>
     </context>
     <context>
@@ -10001,8 +13852,16 @@
             <translation>radyo</translation>
         </message>
         <message>
+            <source>playlists</source>
+            <translation>mga playlist</translation>
+        </message>
+        <message>
             <source>saved</source>
             <translation>naka-save</translation>
+        </message>
+        <message>
+            <source>Add music folders on the music page.</source>
+            <translation>Magdagdag ng mga folder ng musika sa pahina ng Musika.</translation>
         </message>
         <message>
             <source>shuffle my music</source>
@@ -10028,6 +13887,10 @@
             <translation>Idagdag ang iyong mga music folder sa buong music page para makita rito ang iyong musika.</translation>
         </message>
         <message>
+            <source>New</source>
+            <translation>Bago</translation>
+        </message>
+        <message>
             <source>Shuffle</source>
             <translation>I-shuffle</translation>
         </message>
@@ -10042,6 +13905,10 @@
         <message>
             <source>artists</source>
             <translation>mga artist</translation>
+        </message>
+        <message>
+            <source>playlists</source>
+            <translation>mga playlist</translation>
         </message>
         <message>
             <source>saved</source>
@@ -10119,6 +13986,10 @@
             <translation>video</translation>
         </message>
         <message>
+            <source>play on</source>
+            <translation>i-play sa</translation>
+        </message>
+        <message>
             <source>up next: %1</source>
             <translation>susunod: %1</translation>
         </message>
@@ -10130,40 +14001,44 @@
             <translation>Na-save ang review</translation>
         </message>
         <message>
-            <source> rating</source>
-            <translation> rating</translation>
+            <source>Reviews</source>
+            <translation>Mga review</translation>
         </message>
         <message>
-            <source> ratings</source>
-            <translation> rating</translation>
+            <source>Sign in to write one</source>
+            <translation>Mag-sign in para magsulat</translation>
         </message>
         <message>
-            <source>Your rating</source>
-            <translation>Ang rating mo</translation>
+            <source>Close</source>
+            <translation>Isara</translation>
         </message>
         <message>
-            <source> star</source>
-            <translation> star</translation>
+            <source>Edit yours</source>
+            <translation>I-edit ang sa iyo</translation>
         </message>
         <message>
-            <source> stars</source>
-            <translation> star</translation>
+            <source>Write one</source>
+            <translation>Magsulat ng isa</translation>
         </message>
         <message>
-            <source>What did you think? At least 10 characters.</source>
-            <translation>Ano ang tingin mo? Hindi bababa sa 10 character.</translation>
+            <source>1 star</source>
+            <translation>1 bituin</translation>
         </message>
         <message>
-            <source>Save review</source>
-            <translation>I-save ang review</translation>
+            <source>%1 stars</source>
+            <translation>%1 bituin</translation>
         </message>
         <message>
-            <source>Sign in to your account in Settings → Sync to write a review.</source>
-            <translation>Mag-sign in sa account mo sa Settings → Sync para magsulat ng review.</translation>
+            <source>What did you think?</source>
+            <translation>Ano ang masasabi mo?</translation>
         </message>
         <message>
-            <source>Loading reviews…</source>
-            <translation>Naglo-load ng mga review…</translation>
+            <source>Save</source>
+            <translation>I-save</translation>
+        </message>
+        <message>
+            <source>Post</source>
+            <translation>I-post</translation>
         </message>
         <message>
             <source>This server has no reviews. They are on scancore.onl.</source>
@@ -10174,8 +14049,12 @@
             <translation>Hindi ma-load ang mga review. </translation>
         </message>
         <message>
-            <source>No reviews yet.</source>
-            <translation>Wala pang review.</translation>
+            <source>No reviews yet</source>
+            <translation>Wala pang review</translation>
+        </message>
+        <message>
+            <source>All %1 reviews</source>
+            <translation>Lahat ng %1 review</translation>
         </message>
         <message>
             <source>Show more reviews (%1)</source>
@@ -10184,14 +14063,6 @@
         <message>
             <source>Review updated</source>
             <translation>Na-update ang review</translation>
-        </message>
-        <message>
-            <source>Your review</source>
-            <translation>Ang review mo</translation>
-        </message>
-        <message>
-            <source>Update review</source>
-            <translation>I-update ang review</translation>
         </message>
     </context>
     <context>
@@ -10261,12 +14132,456 @@
             <translation>Nangungunang manhwa</translation>
         </message>
         <message>
+            <source>Episode %1</source>
+            <translation>Episode %1</translation>
+        </message>
+        <message>
+            <source>Issue %1</source>
+            <translation>Isyu %1</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>Kabanata %1</translation>
+        </message>
+        <message>
+            <source>Airing</source>
+            <translation>Ipinapalabas</translation>
+        </message>
+        <message>
+            <source>Upcoming</source>
+            <translation>Paparating</translation>
+        </message>
+        <message>
+            <source>Cancelled</source>
+            <translation>Kinansela</translation>
+        </message>
+        <message>
+            <source>On hiatus</source>
+            <translation>Naka-hiatus</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>Pelikula</translation>
+        </message>
+        <message>
+            <source>Special</source>
+            <translation>Special</translation>
+        </message>
+        <message>
+            <source>TV Short</source>
+            <translation>Maikling TV</translation>
+        </message>
+        <message>
+            <source>TV special</source>
+            <translation>TV special</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>Musika</translation>
+        </message>
+        <message>
+            <source>Novel</source>
+            <translation>Nobela</translation>
+        </message>
+        <message>
+            <source>Comic</source>
+            <translation>Komiks</translation>
+        </message>
+        <message>
+            <source>One shot</source>
+            <translation>One-shot</translation>
+        </message>
+        <message>
+            <source>Sequel</source>
+            <translation>Sequel</translation>
+        </message>
+        <message>
+            <source>Prequel</source>
+            <translation>Prequel</translation>
+        </message>
+        <message>
+            <source>Side story</source>
+            <translation>Side story</translation>
+        </message>
+        <message>
+            <source>Alternative version</source>
+            <translation>Alternatibong bersyon</translation>
+        </message>
+        <message>
+            <source>Spin-off</source>
+            <translation>Spin-off</translation>
+        </message>
+        <message>
+            <source>Summary</source>
+            <translation>Buod</translation>
+        </message>
+        <message>
+            <source>Main story</source>
+            <translation>Pangunahing kuwento</translation>
+        </message>
+        <message>
+            <source>Action</source>
+            <translation>Aksyon</translation>
+        </message>
+        <message>
+            <source>Adventure</source>
+            <translation>Pakikipagsapalaran</translation>
+        </message>
+        <message>
+            <source>Comedy</source>
+            <translation>Komedya</translation>
+        </message>
+        <message>
+            <source>Drama</source>
+            <translation>Drama</translation>
+        </message>
+        <message>
+            <source>Fantasy</source>
+            <translation>Pantasya</translation>
+        </message>
+        <message>
+            <source>Horror</source>
+            <translation>Katatakutan</translation>
+        </message>
+        <message>
+            <source>Isekai</source>
+            <translation>Isekai</translation>
+        </message>
+        <message>
+            <source>Martial arts</source>
+            <translation>Martial arts</translation>
+        </message>
+        <message>
+            <source>Mystery</source>
+            <translation>Misteryo</translation>
+        </message>
+        <message>
+            <source>Psychological</source>
+            <translation>Sikolohikal</translation>
+        </message>
+        <message>
+            <source>Romance</source>
+            <translation>Romansa</translation>
+        </message>
+        <message>
+            <source>Sci-Fi</source>
+            <translation>Sci-Fi</translation>
+        </message>
+        <message>
+            <source>Slice of life</source>
+            <translation>Slice of life</translation>
+        </message>
+        <message>
+            <source>Sports</source>
+            <translation>Sports</translation>
+        </message>
+        <message>
+            <source>Supernatural</source>
+            <translation>Supernatural</translation>
+        </message>
+        <message>
+            <source>Thriller</source>
+            <translation>Thriller</translation>
+        </message>
+        <message>
+            <source>School life</source>
+            <translation>Buhay-eskuwela</translation>
+        </message>
+        <message>
+            <source>Historical</source>
+            <translation>Makasaysayan</translation>
+        </message>
+        <message>
+            <source>Tragedy</source>
+            <translation>Trahedya</translation>
+        </message>
+        <message>
+            <source>Magic</source>
+            <translation>Mahika</translation>
+        </message>
+        <message>
+            <source>Family</source>
+            <translation>Pamilya</translation>
+        </message>
+        <message>
+            <source>War</source>
+            <translation>Digmaan</translation>
+        </message>
+        <message>
+            <source>Crime</source>
+            <translation>Krimen</translation>
+        </message>
+        <message>
+            <source>Documentary</source>
+            <translation>Dokumentaryo</translation>
+        </message>
+        <message>
+            <source>Animation</source>
+            <translation>Animation</translation>
+        </message>
+        <message>
+            <source>Mono</source>
+            <translation>Mono</translation>
+        </message>
+        <message>
+            <source>Violet</source>
+            <translation>Lila</translation>
+        </message>
+        <message>
+            <source>Indigo</source>
+            <translation>Indigo</translation>
+        </message>
+        <message>
+            <source>Sky</source>
+            <translation>Langit</translation>
+        </message>
+        <message>
+            <source>Emerald</source>
+            <translation>Esmeralda</translation>
+        </message>
+        <message>
+            <source>Amber</source>
+            <translation>Amber</translation>
+        </message>
+        <message>
+            <source>Ember</source>
+            <translation>Baga</translation>
+        </message>
+        <message>
+            <source>Rose</source>
+            <translation>Rosas</translation>
+        </message>
+        <message>
+            <source>Lime</source>
+            <translation>Lime</translation>
+        </message>
+        <message>
+            <source>Green</source>
+            <translation>Berde</translation>
+        </message>
+        <message>
+            <source>Teal</source>
+            <translation>Teal</translation>
+        </message>
+        <message>
+            <source>Cyan</source>
+            <translation>Cyan</translation>
+        </message>
+        <message>
+            <source>Cobalt</source>
+            <translation>Cobalt</translation>
+        </message>
+        <message>
+            <source>Pink</source>
+            <translation>Pink</translation>
+        </message>
+        <message>
+            <source>Magenta</source>
+            <translation>Magenta</translation>
+        </message>
+        <message>
+            <source>Crimson</source>
+            <translation>Crimson</translation>
+        </message>
+        <message>
+            <source>Red</source>
+            <translation>Pula</translation>
+        </message>
+        <message>
+            <source>Orange</source>
+            <translation>Kahel</translation>
+        </message>
+        <message>
+            <source>Yellow</source>
+            <translation>Dilaw</translation>
+        </message>
+        <message>
+            <source>Brown</source>
+            <translation>Kayumanggi</translation>
+        </message>
+        <message>
+            <source>Olive</source>
+            <translation>Olive</translation>
+        </message>
+        <message>
+            <source>Steel</source>
+            <translation>Bakal</translation>
+        </message>
+        <message>
+            <source>Mauve</source>
+            <translation>Mauve</translation>
+        </message>
+        <message>
+            <source>Taupe</source>
+            <translation>Taupe</translation>
+        </message>
+        <message>
+            <source>Custom</source>
+            <translation>Custom</translation>
+        </message>
+        <message>
+            <source>Ch. %1</source>
+            <translation>Kab. %1</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min left</source>
+            <translation>%1 o %2 min na lang</translation>
+        </message>
+        <message>
+            <source>%1 min left</source>
+            <translation>%1 min na lang</translation>
+        </message>
+        <message>
+            <source>1 page left</source>
+            <translation>1 pahina na lang</translation>
+        </message>
+        <message>
+            <source>%1 pages left</source>
+            <translation>%1 pahina na lang</translation>
+        </message>
+        <message>
+            <source>1 new episode</source>
+            <translation>1 bagong episode</translation>
+        </message>
+        <message>
+            <source>1 new chapter</source>
+            <translation>1 bagong kabanata</translation>
+        </message>
+        <message>
+            <source>Episodes %1 and %2</source>
+            <translation>Mga episode %1 at %2</translation>
+        </message>
+        <message>
+            <source>Chapters %1 and %2</source>
+            <translation>Mga kabanata %1 at %2</translation>
+        </message>
+        <message>
+            <source>Episodes %1 to %2</source>
+            <translation>Mga episode %1 hanggang %2</translation>
+        </message>
+        <message>
+            <source>Chapters %1 to %2</source>
+            <translation>Mga kabanata %1 hanggang %2</translation>
+        </message>
+        <message>
+            <source>%1 new episodes</source>
+            <translation>%1 bagong episode</translation>
+        </message>
+        <message>
+            <source>%1 new chapters</source>
+            <translation>%1 bagong kabanata</translation>
+        </message>
+        <message>
+            <source>in %1 min</source>
+            <translation>%1 min pa</translation>
+        </message>
+        <message>
+            <source>in %1 h</source>
+            <translation>%1 oras pa</translation>
+        </message>
+        <message>
+            <source>now</source>
+            <translation>ngayon</translation>
+        </message>
+        <message>
+            <source>Recommend</source>
+            <translation>Irekomenda</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Mga kaibigan</translation>
+        </message>
+        <message>
+            <source>%1 marked watched</source>
+            <translation>Minarkahang napanood ang %1</translation>
+        </message>
+        <message>
+            <source>%1 marked read</source>
+            <translation>Minarkahang nabasa ang %1</translation>
+        </message>
+        <message>
+            <source>%1 marked unwatched</source>
+            <translation>Minarkahang hindi pa napapanood ang %1</translation>
+        </message>
+        <message>
+            <source>%1 marked unread</source>
+            <translation>Minarkahang hindi pa nababasa ang %1</translation>
+        </message>
+        <message>
+            <source>%1 left your history</source>
+            <translation>Inalis ang %1 sa history mo</translation>
+        </message>
+        <message>
+            <source>Unmute notifications</source>
+            <translation>I-unmute ang mga notification</translation>
+        </message>
+        <message>
+            <source>Mute notifications</source>
+            <translation>I-mute ang mga notification</translation>
+        </message>
+        <message>
+            <source>WebView unavailable.</source>
+            <translation>Hindi available ang WebView.</translation>
+        </message>
+        <message>
+            <source>Recently updated</source>
+            <translation>Kamakailang na-update</translation>
+        </message>
+        <message>
             <source>Top manhua</source>
             <translation>Nangungunang manhua</translation>
         </message>
         <message>
             <source>Top light novels</source>
             <translation>Nangungunang light novel</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>Sikat</translation>
+        </message>
+        <message>
+            <source>New</source>
+            <translation>Bago</translation>
+        </message>
+        <message>
+            <source>Manhwa</source>
+            <translation>Manhwa</translation>
+        </message>
+        <message>
+            <source>Manga</source>
+            <translation>Manga</translation>
+        </message>
+        <message>
+            <source>Manhua</source>
+            <translation>Manhua</translation>
+        </message>
+        <message>
+            <source>Updated</source>
+            <translation>Na-update</translation>
+        </message>
+        <message>
+            <source>Added</source>
+            <translation>Idinagdag</translation>
+        </message>
+        <message>
+            <source>Ongoing</source>
+            <translation>Patuloy</translation>
+        </message>
+        <message>
+            <source>Just finished</source>
+            <translation>Katatapos lang</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>Tapos na</translation>
+        </message>
+        <message>
+            <source>On screen</source>
+            <translation>Sa screen</translation>
+        </message>
+        <message>
+            <source>Light novels</source>
+            <translation>Mga light novel</translation>
         </message>
         <message>
             <source>Incognito is on: nothing you read or watch is recorded</source>
@@ -10322,10 +14637,37 @@
         </message>
     </context>
     <context>
+        <name>RowsComing</name>
+        <message>
+            <source>Loading</source>
+            <translation>Naglo-load</translation>
+        </message>
+    </context>
+    <context>
         <name>SavedQueries</name>
+        <message>
+            <source>Save this search</source>
+            <translation>I-save ang paghahanap na ito</translation>
+        </message>
+        <message>
+            <source>Search saved</source>
+            <translation>Na-save ang paghahanap</translation>
+        </message>
+        <message>
+            <source>Saved searches</source>
+            <translation>Mga naka-save na paghahanap</translation>
+        </message>
         <message>
             <source>Filters</source>
             <translation>Mga filter</translation>
+        </message>
+        <message>
+            <source>Run search</source>
+            <translation>Patakbuhin ang paghahanap</translation>
+        </message>
+        <message>
+            <source>Select the original source first</source>
+            <translation>Piliin muna ang orihinal na source</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -10353,6 +14695,17 @@
         <message>
             <source>Edit</source>
             <translation>I-edit</translation>
+        </message>
+    </context>
+    <context>
+        <name>SearchTabs</name>
+        <message>
+            <source>Search results</source>
+            <translation>Mga resulta ng paghahanap</translation>
+        </message>
+        <message>
+            <source>Close %1</source>
+            <translation>Isara ang %1</translation>
         </message>
     </context>
     <context>
@@ -10405,6 +14758,10 @@
             <translation>Mga detalye</translation>
         </message>
         <message>
+            <source>Open in new tab</source>
+            <translation>Buksan sa bagong tab</translation>
+        </message>
+        <message>
             <source>Continue watching</source>
             <translation>Ituloy ang panonood</translation>
         </message>
@@ -10415,6 +14772,10 @@
         <message>
             <source>Add to library</source>
             <translation>Idagdag sa library</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>Mga listahan</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -10436,6 +14797,18 @@
     <context>
         <name>SeriesNotes</name>
         <message>
+            <source>That chapter is not on this source any more</source>
+            <translation>Wala na sa source na ito ang kabanatang iyon</translation>
+        </message>
+        <message>
+            <source>Paragraph %1</source>
+            <translation>Talata %1</translation>
+        </message>
+        <message>
+            <source>Page %1</source>
+            <translation>Pahina %1</translation>
+        </message>
+        <message>
             <source>Chapter %1</source>
             <translation>Kabanata %1</translation>
         </message>
@@ -10450,6 +14823,42 @@
         <message>
             <source> days ago</source>
             <translation> araw ang nakalipas</translation>
+        </message>
+        <message>
+            <source>Your notes</source>
+            <translation>Mga tala mo</translation>
+        </message>
+        <message>
+            <source>Anything to remember about this series</source>
+            <translation>Anumang dapat tandaan sa seryeng ito</translation>
+        </message>
+        <message>
+            <source>Bookmarks (%1)</source>
+            <translation>Mga bookmark (%1)</translation>
+        </message>
+        <message>
+            <source>Bookmarks</source>
+            <translation>Mga bookmark</translation>
+        </message>
+        <message>
+            <source>Bookmarks show up here.</source>
+            <translation>Dito lalabas ang mga bookmark.</translation>
+        </message>
+        <message>
+            <source>A note on this place</source>
+            <translation>Tala sa lugar na ito</translation>
+        </message>
+        <message>
+            <source>Save note</source>
+            <translation>I-save ang tala</translation>
+        </message>
+        <message>
+            <source>Edit note</source>
+            <translation>I-edit ang tala</translation>
+        </message>
+        <message>
+            <source>Add a note</source>
+            <translation>Magdagdag ng tala</translation>
         </message>
         <message>
             <source>Remove bookmark</source>
@@ -10467,16 +14876,8 @@
             <translation>Magpatuloy</translation>
         </message>
         <message>
-            <source>Next: </source>
-            <translation>Susunod: </translation>
-        </message>
-        <message>
             <source>Read again</source>
             <translation>Basahin ulit</translation>
-        </message>
-        <message>
-            <source>You finished </source>
-            <translation>Natapos mo ang </translation>
         </message>
         <message>
             <source>Added to your library</source>
@@ -10489,6 +14890,74 @@
         <message>
             <source>Remove bookmark</source>
             <translation>Alisin ang bookmark</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>Tungkol</translation>
+        </message>
+        <message>
+            <source>Author</source>
+            <translation>May-akda</translation>
+        </message>
+        <message>
+            <source>Year</source>
+            <translation>Taon</translation>
+        </message>
+        <message>
+            <source>Status</source>
+            <translation>Katayuan</translation>
+        </message>
+        <message>
+            <source>Rating</source>
+            <translation>Rating</translation>
+        </message>
+        <message>
+            <source>Type</source>
+            <translation>Uri</translation>
+        </message>
+        <message>
+            <source>Left to read</source>
+            <translation>Babasahin pa</translation>
+        </message>
+        <message>
+            <source>Time read</source>
+            <translation>Oras ng pagbabasa</translation>
+        </message>
+        <message>
+            <source>Source</source>
+            <translation>Source</translation>
+        </message>
+        <message>
+            <source>Edit details</source>
+            <translation>I-edit ang mga detalye</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>Alisin sa library</translation>
+        </message>
+        <message>
+            <source>Page %1 of %2</source>
+            <translation>Pahina %1 ng %2</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>Kabanata %1</translation>
+        </message>
+        <message>
+            <source>Read chapter %1</source>
+            <translation>Basahin ang kabanata %1</translation>
+        </message>
+        <message>
+            <source>Continue chapter %1</source>
+            <translation>Ituloy ang kabanata %1</translation>
+        </message>
+        <message>
+            <source>Chapters %1 to %2</source>
+            <translation>Mga kabanata %1 hanggang %2</translation>
+        </message>
+        <message>
+            <source>%1 chapters read</source>
+            <translation>%1 kabanata ang nabasa</translation>
         </message>
         <message>
             <source>Bookmark</source>
@@ -10523,48 +14992,8 @@
             <translation>I-download mula rito</translation>
         </message>
         <message>
-            <source>Downloading </source>
-            <translation>Dina-download ang </translation>
-        </message>
-        <message>
-            <source> chapter</source>
-            <translation> kabanata</translation>
-        </message>
-        <message>
-            <source> chapters</source>
-            <translation> kabanata</translation>
-        </message>
-        <message>
-            <source>Unread only</source>
-            <translation>Hindi pa nababasa lang</translation>
-        </message>
-        <message>
-            <source>Downloaded only</source>
-            <translation>Na-download lang</translation>
-        </message>
-        <message>
-            <source>Bookmarked only</source>
-            <translation>Naka-bookmark lang</translation>
-        </message>
-        <message>
-            <source>Translated by</source>
-            <translation>Isinalin ni</translation>
-        </message>
-        <message>
-            <source>Every group</source>
-            <translation>Bawat grupo</translation>
-        </message>
-        <message>
             <source>Clear filters</source>
             <translation>Alisin ang mga filter</translation>
-        </message>
-        <message>
-            <source> · Novel</source>
-            <translation> · Nobela</translation>
-        </message>
-        <message>
-            <source> · Comic</source>
-            <translation> · Komiks</translation>
         </message>
         <message>
             <source>Offline copy</source>
@@ -10591,24 +15020,24 @@
             <translation>I-refresh</translation>
         </message>
         <message>
+            <source>Other editions</source>
+            <translation>Iba pang edisyon</translation>
+        </message>
+        <message>
+            <source>Downloading 1 chapter</source>
+            <translation>Dina-download ang 1 kabanata</translation>
+        </message>
+        <message>
+            <source>Downloading %1 chapters</source>
+            <translation>Dina-download ang %1 kabanata</translation>
+        </message>
+        <message>
             <source>Comick</source>
             <translation>Comick</translation>
         </message>
         <message>
-            <source>%1 could not find this by its title, so progress is not sent there.</source>
-            <translation>Hindi ito mahanap ng %1 ayon sa pamagat, kaya hindi ipinapadala roon ang progreso.</translation>
-        </message>
-        <message>
-            <source>Pick the entry</source>
-            <translation>Piliin ang entry</translation>
-        </message>
-        <message>
             <source>Chapters</source>
             <translation>Mga kabanata</translation>
-        </message>
-        <message>
-            <source>Reviews</source>
-            <translation>Mga review</translation>
         </message>
         <message>
             <source>Discussion</source>
@@ -10619,40 +15048,8 @@
             <translation>Maghanap ng kabanata</translation>
         </message>
         <message>
-            <source>Filters (%1 on)</source>
-            <translation>Mga filter (%1 naka-on)</translation>
-        </message>
-        <message>
-            <source>Filter chapters</source>
-            <translation>I-filter ang mga kabanata</translation>
-        </message>
-        <message>
             <source>Cancel</source>
             <translation>Kanselahin</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>Higit pa</translation>
-        </message>
-        <message>
-            <source>Select chapters</source>
-            <translation>Pumili ng kabanata</translation>
-        </message>
-        <message>
-            <source>Mark all as read</source>
-            <translation>Markahang nabasa lahat</translation>
-        </message>
-        <message>
-            <source>Newest first</source>
-            <translation>Pinakabago muna</translation>
-        </message>
-        <message>
-            <source>Oldest first</source>
-            <translation>Pinakaluma muna</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>%1 ang napili</translation>
         </message>
         <message>
             <source>All</source>
@@ -10663,12 +15060,40 @@
             <translation>Hindi pa nababasa</translation>
         </message>
         <message>
+            <source>Your filters hide every chapter.</source>
+            <translation>Itinatago ng mga filter mo ang lahat ng kabanata.</translation>
+        </message>
+        <message>
+            <source>Chapter list</source>
+            <translation>Listahan ng kabanata</translation>
+        </message>
+        <message>
             <source>Remove downloads</source>
             <translation>Alisin ang mga download</translation>
         </message>
         <message>
             <source>Extensions</source>
             <translation>Mga extension</translation>
+        </message>
+        <message>
+            <source>Not found on %1</source>
+            <translation>Hindi nakita sa %1</translation>
+        </message>
+        <message>
+            <source>Pick it</source>
+            <translation>Piliin</translation>
+        </message>
+        <message>
+            <source>The chapters saved last time</source>
+            <translation>Ang mga kabanatang na-save noong huli</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>Subukan ulit</translation>
+        </message>
+        <message>
+            <source>Possible gap between chapters %1 and %2</source>
+            <translation>Posibleng may kulang sa pagitan ng kabanata %1 at %2</translation>
         </message>
         <message>
             <source>No chapters match</source>
@@ -10679,20 +15104,12 @@
             <translation>Walang available na kabanata</translation>
         </message>
         <message>
-            <source>Your filters hide every chapter. Clear them with the funnel above.</source>
-            <translation>Itinatago ng mga filter mo ang lahat ng kabanata. Alisin sila gamit ang funnel sa itaas.</translation>
-        </message>
-        <message>
             <source>Nothing matches that search.</source>
             <translation>Walang tugma sa paghahanap na iyon.</translation>
         </message>
         <message>
             <source>This source has not published readable chapters for this title.</source>
             <translation>Wala pang nai-publish na nababasang kabanata ang source na ito para sa pamagat na ito.</translation>
-        </message>
-        <message>
-            <source>Showing the saved chapter list. </source>
-            <translation>Ipinapakita ang naka-save na listahan ng kabanata. </translation>
         </message>
         <message>
             <source>Previous page</source>
@@ -10717,18 +15134,6 @@
         <message>
             <source>Extras</source>
             <translation>Extra</translation>
-        </message>
-        <message>
-            <source>Hide groups</source>
-            <translation>Itago ang mga grupo</translation>
-        </message>
-        <message>
-            <source>Show as rows</source>
-            <translation>Ipakita bilang mga hilera</translation>
-        </message>
-        <message>
-            <source>Show as a grid</source>
-            <translation>Ipakita bilang grid</translation>
         </message>
         <message>
             <source>Saved %1 chapters as %2</source>
@@ -10779,28 +15184,8 @@
             <translation>I-pin sa hub</translation>
         </message>
         <message>
-            <source>1 chapter</source>
-            <translation>1 kabanata</translation>
-        </message>
-        <message>
-            <source>%1 chapters</source>
-            <translation>%1 kabanata</translation>
-        </message>
-        <message>
             <source>View</source>
             <translation>Tingnan</translation>
-        </message>
-        <message>
-            <source>You might also like</source>
-            <translation>Baka magustuhan mo rin</translation>
-        </message>
-        <message>
-            <source>Download chapters</source>
-            <translation>I-download ang mga kabanata</translation>
-        </message>
-        <message>
-            <source>Tap to pick · hold for a range</source>
-            <translation>I-tap para pumili · pindutin nang matagal para sa saklaw</translation>
         </message>
         <message>
             <source>Not downloaded</source>
@@ -10823,34 +15208,6 @@
             <translation>%1 min</translation>
         </message>
         <message>
-            <source>Read for %1</source>
-            <translation>Nabasa nang %1</translation>
-        </message>
-        <message>
-            <source>about %1 a chapter</source>
-            <translation>mga %1 bawat kabanata</translation>
-        </message>
-        <message>
-            <source>%1 to catch up</source>
-            <translation>%1 para makahabol</translation>
-        </message>
-        <message>
-            <source>Next %1 unread</source>
-            <translation>Susunod na %1 hindi pa nababasa</translation>
-        </message>
-        <message>
-            <source>All %1 unread</source>
-            <translation>Lahat ng %1 hindi pa nababasa</translation>
-        </message>
-        <message>
-            <source>Everything not downloaded (%1)</source>
-            <translation>Lahat ng hindi pa na-download (%1)</translation>
-        </message>
-        <message>
-            <source>Choose chapters…</source>
-            <translation>Pumili ng mga kabanata…</translation>
-        </message>
-        <message>
             <source>Pick from here</source>
             <translation>Pumili mula rito</translation>
         </message>
@@ -10860,6 +15217,10 @@
         <message>
             <source>Trying it…</source>
             <translation>Sinusubukan…</translation>
+        </message>
+        <message>
+            <source>Connected: %1.</source>
+            <translation>Nakakonekta: %1.</translation>
         </message>
         <message>
             <source>Connected: 1 series found.</source>
@@ -10876,6 +15237,26 @@
         <message>
             <source>Add your server</source>
             <translation>Idagdag ang server mo</translation>
+        </message>
+        <message>
+            <source>Paste an OPDS address.</source>
+            <translation>Mag-paste ng OPDS address.</translation>
+        </message>
+        <message>
+            <source>Paste an add-on address (manifest.json).</source>
+            <translation>Mag-paste ng add-on address (manifest.json).</translation>
+        </message>
+        <message>
+            <source>Your Jellyfin shows and films.</source>
+            <translation>Mga palabas at pelikula mo sa Jellyfin.</translation>
+        </message>
+        <message>
+            <source>Your Komga, Kavita or Suwayomi comics.</source>
+            <translation>Mga komiks mo sa Komga, Kavita o Suwayomi.</translation>
+        </message>
+        <message>
+            <source>Add-on</source>
+            <translation>Add-on</translation>
         </message>
         <message>
             <source>Name (optional)</source>
@@ -10910,6 +15291,14 @@
             <translation>O isang API key, sa halip na login</translation>
         </message>
         <message>
+            <source>Set it up</source>
+            <translation>I-set up ito</translation>
+        </message>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>Sabihin sa add-on na ito ang pinapanood at sine-save mo</translation>
+        </message>
+        <message>
             <source>Close</source>
             <translation>Isara</translation>
         </message>
@@ -10938,13 +15327,6 @@
         </message>
     </context>
     <context>
-        <name>SettingsDetail</name>
-        <message>
-            <source>Back</source>
-            <translation>Bumalik</translation>
-        </message>
-    </context>
-    <context>
         <name>SettingsJournal</name>
         <message>
             <source>Off</source>
@@ -10970,6 +15352,14 @@
             <source>Custom</source>
             <translation>Custom</translation>
         </message>
+        <message>
+            <source>On</source>
+            <translation>Naka-on</translation>
+        </message>
+        <message>
+            <source>Changed</source>
+            <translation>Nabago</translation>
+        </message>
     </context>
     <context>
         <name>SettingsPage</name>
@@ -10978,60 +15368,60 @@
             <translation>Sync</translation>
         </message>
         <message>
+            <source>Cache</source>
+            <translation>Cache</translation>
+        </message>
+        <message>
+            <source>Downloads </source>
+            <translation>Mga download </translation>
+        </message>
+        <message>
+            <source>Clear cache</source>
+            <translation>I-clear ang cache</translation>
+        </message>
+        <message>
+            <source>%1 profiles</source>
+            <translation>%1 profile</translation>
+        </message>
+        <message>
+            <source>Just you</source>
+            <translation>Ikaw lang</translation>
+        </message>
+        <message>
+            <source>Locked with a PIN</source>
+            <translation>Naka-lock gamit ang PIN</translation>
+        </message>
+        <message>
+            <source>No app lock</source>
+            <translation>Walang app lock</translation>
+        </message>
+        <message>
             <source>scancore.onl, your server, WebDAV or a folder</source>
-            <translation>scancore.onl, ang server mo, WebDAV o isang folder</translation>
+            <translation>scancore.onl, server, WebDAV, folder</translation>
         </message>
         <message>
             <source>Connections</source>
             <translation>Mga koneksyon</translation>
         </message>
         <message>
-            <source>AniList, MyAnimeList, Comick and imports</source>
-            <translation>AniList, MyAnimeList, Comick at mga import</translation>
-        </message>
-        <message>
             <source>Theme</source>
             <translation>Theme</translation>
-        </message>
-        <message>
-            <source>Colours, background and transparency</source>
-            <translation>Mga kulay, background at transparency</translation>
         </message>
         <message>
             <source>Interface</source>
             <translation>Interface</translation>
         </message>
         <message>
-            <source>Navigation, size and motion</source>
-            <translation>Nabigasyon, laki at galaw</translation>
-        </message>
-        <message>
             <source>Keyboard</source>
             <translation>Keyboard</translation>
-        </message>
-        <message>
-            <source>Shortcuts</source>
-            <translation>Mga shortcut</translation>
         </message>
         <message>
             <source>Reading</source>
             <translation>Pagbabasa</translation>
         </message>
         <message>
-            <source>Comic and novel readers</source>
-            <translation>Mga reader ng komiks at nobela</translation>
-        </message>
-        <message>
-            <source>Playback and skipping</source>
-            <translation>Pag-play at paglaktaw</translation>
-        </message>
-        <message>
             <source>Library</source>
             <translation>Library</translation>
-        </message>
-        <message>
-            <source>New chapters and notifications</source>
-            <translation>Mga bagong kabanata at notification</translation>
         </message>
         <message>
             <source>Privacy</source>
@@ -11042,24 +15432,12 @@
             <translation>Mga source</translation>
         </message>
         <message>
-            <source>The sites SCANCORE reads from</source>
-            <translation>Ang mga site na binabasa ng SCANCORE</translation>
-        </message>
-        <message>
             <source>Storage</source>
             <translation>Storage</translation>
         </message>
         <message>
-            <source>Cache, downloads and backups</source>
-            <translation>Cache, mga download at backup</translation>
-        </message>
-        <message>
             <source>About</source>
             <translation>Tungkol</translation>
-        </message>
-        <message>
-            <source>Version, updates and help</source>
-            <translation>Bersyon, mga update at tulong</translation>
         </message>
         <message>
             <source>System</source>
@@ -11082,14 +15460,6 @@
             <translation>Custom</translation>
         </message>
         <message>
-            <source> theme · </source>
-            <translation> na theme · </translation>
-        </message>
-        <message>
-            <source> accent</source>
-            <translation> na accent</translation>
-        </message>
-        <message>
             <source>Sidebar</source>
             <translation>Sidebar</translation>
         </message>
@@ -11106,24 +15476,24 @@
             <translation>Dock</translation>
         </message>
         <message>
-            <source> motion</source>
-            <translation> na galaw</translation>
+            <source>Profiles</source>
+            <translation>Mga profile</translation>
         </message>
         <message>
             <source>You</source>
             <translation>Ikaw</translation>
         </message>
         <message>
+            <source>Look and feel</source>
+            <translation>Itsura</translation>
+        </message>
+        <message>
             <source>Reading and watching</source>
             <translation>Pagbabasa at panonood</translation>
         </message>
         <message>
-            <source> shortcut changed</source>
-            <translation> shortcut ang binago</translation>
-        </message>
-        <message>
-            <source> shortcuts changed</source>
-            <translation> shortcut ang binago</translation>
+            <source>Sources and data</source>
+            <translation>Mga source at datos</translation>
         </message>
         <message>
             <source>Default shortcuts</source>
@@ -11150,18 +15520,6 @@
             <translation>Grotesk</translation>
         </message>
         <message>
-            <source> text</source>
-            <translation> na teksto</translation>
-        </message>
-        <message>
-            <source>Auto-next </source>
-            <translation>Auto-next </translation>
-        </message>
-        <message>
-            <source> · Auto-skip </source>
-            <translation> · Auto-skip </translation>
-        </message>
-        <message>
             <source>Incognito on</source>
             <translation>Naka-on ang incognito</translation>
         </message>
@@ -11178,12 +15536,124 @@
             <translation>walang app lock</translation>
         </message>
         <message>
+            <source>Checks every %1 h</source>
+            <translation>Tumitingin tuwing %1 oras</translation>
+        </message>
+        <message>
+            <source>Dark theme</source>
+            <translation>Madilim na tema</translation>
+        </message>
+        <message>
+            <source>Auto-next</source>
+            <translation>Auto-next</translation>
+        </message>
+        <message>
+            <source>Reduced motion</source>
+            <translation>Bawas na galaw</translation>
+        </message>
+        <message>
+            <source>Relaxed motion</source>
+            <translation>Relaks na galaw</translation>
+        </message>
+        <message>
+            <source>Snappy motion</source>
+            <translation>Mabilis na galaw</translation>
+        </message>
+        <message>
+            <source>Default motion</source>
+            <translation>Default na galaw</translation>
+        </message>
+        <message>
+            <source>1 shortcut changed</source>
+            <translation>1 shortcut ang binago</translation>
+        </message>
+        <message>
+            <source>%1 shortcuts changed</source>
+            <translation>%1 shortcut ang binago</translation>
+        </message>
+        <message>
+            <source>Playback</source>
+            <translation>Playback</translation>
+        </message>
+        <message>
+            <source>Find any setting</source>
+            <translation>Maghanap ng setting</translation>
+        </message>
+        <message>
+            <source>%1 settings match “%2”</source>
+            <translation>%1 setting ang tugma sa “%2”</translation>
+        </message>
+        <message>
+            <source>Nothing matches “%1”</source>
+            <translation>Walang tugma sa “%1”</translation>
+        </message>
+        <message>
+            <source>Quick</source>
+            <translation>Mabilisan</translation>
+        </message>
+        <message>
+            <source>Recently changed</source>
+            <translation>Kamakailang binago</translation>
+        </message>
+        <message>
+            <source>Skip intros</source>
+            <translation>Laktawan ang mga intro</translation>
+        </message>
+        <message>
+            <source>Wi-Fi</source>
+            <translation>Wi-Fi</translation>
+        </message>
+        <message>
+            <source>Lock</source>
+            <translation>Lock</translation>
+        </message>
+        <message>
+            <source>1 setting</source>
+            <translation>1 setting</translation>
+        </message>
+        <message>
+            <source>%1 settings</source>
+            <translation>%1 setting</translation>
+        </message>
+        <message>
             <source>Sync now</source>
             <translation>I-sync ngayon</translation>
         </message>
         <message>
+            <source>Smaller text</source>
+            <translation>Mas maliit na teksto</translation>
+        </message>
+        <message>
+            <source>Larger text</source>
+            <translation>Mas malaking teksto</translation>
+        </message>
+        <message>
+            <source>Strip</source>
+            <translation>Strip</translation>
+        </message>
+        <message>
+            <source>Auto-skip</source>
+            <translation>Auto-skip</translation>
+        </message>
+        <message>
+            <source>%1 with new chapters</source>
+            <translation>%1 may bagong kabanata</translation>
+        </message>
+        <message>
+            <source>%1 connected</source>
+            <translation>%1 nakakonekta</translation>
+        </message>
+        <message>
             <source>extensions</source>
             <translation>mga extension</translation>
+        </message>
+        <message>
+            <source>1 update</source>
+            <translation>1 update</translation>
+        </message>
+        <message>
+            <source>%1 updates</source>
+            <translation>%1 update</translation>
         </message>
         <message>
             <source> of </source>
@@ -11194,8 +15664,8 @@
             <translation>Sinusukat…</translation>
         </message>
         <message>
-            <source> hours</source>
-            <translation> oras</translation>
+            <source>SCANCORE %1 · About and help</source>
+            <translation>SCANCORE %1 · Tungkol at tulong</translation>
         </message>
         <message>
             <source>Update checks off</source>
@@ -11208,14 +15678,6 @@
         <message>
             <source>Discord</source>
             <translation>Discord</translation>
-        </message>
-        <message>
-            <source> connected</source>
-            <translation> nakakonekta</translation>
-        </message>
-        <message>
-            <source>day</source>
-            <translation>araw</translation>
         </message>
         <message>
             <source>Tracking and imports</source>
@@ -11258,10 +15720,6 @@
             <translation>Settings</translation>
         </message>
         <message>
-            <source>Stored on this computer</source>
-            <translation>Nakatabi sa computer na ito</translation>
-        </message>
-        <message>
             <source>Syncing with WebDAV</source>
             <translation>Nagsi-sync sa WebDAV</translation>
         </message>
@@ -11291,26 +15749,30 @@
         </message>
         <message>
             <source>Sign in or create an account</source>
-            <translation>Mag-sign in o gumawa ng account</translation>
+            <translation>Mag-sign in o magrehistro</translation>
         </message>
         <message>
             <source>Sync, friends and shared lists</source>
-            <translation>Sync, mga kaibigan at shared na listahan</translation>
+            <translation>Sync, kaibigan at listahan</translation>
         </message>
         <message>
             <source>Account</source>
             <translation>Account</translation>
         </message>
-        <message>
-            <source>Profile, privacy and security</source>
-            <translation>Profile, privacy at seguridad</translation>
-        </message>
     </context>
     <context>
         <name>SettingsPreview</name>
         <message>
+            <source>Episode 4 · 1:12</source>
+            <translation>Episode 4 · 1:12</translation>
+        </message>
+        <message>
             <source>Skip intro</source>
             <translation>Laktawan ang intro</translation>
+        </message>
+        <message>
+            <source>Skipping intro…</source>
+            <translation>Nilalaktawan ang intro…</translation>
         </message>
     </context>
     <context>
@@ -11321,10 +15783,59 @@
         </message>
     </context>
     <context>
+        <name>SharedListPage</name>
+        <message>
+            <source>%1 added to your library; %2 could not be found on your sources.</source>
+            <translation>Naidagdag ang %1 sa library mo; hindi nahanap ang %2 sa mga source mo.</translation>
+        </message>
+        <message>
+            <source>All of it is in your library already.</source>
+            <translation>Nasa library mo na ang lahat.</translation>
+        </message>
+        <message>
+            <source>%1 added to your library.</source>
+            <translation>Naidagdag ang %1 sa library mo.</translation>
+        </message>
+        <message>
+            <source>Add all to my library</source>
+            <translation>Idagdag lahat sa library ko</translation>
+        </message>
+        <message>
+            <source>Copy link</source>
+            <translation>Kopyahin ang link</translation>
+        </message>
+        <message>
+            <source>Link copied</source>
+            <translation>Nakopya ang link</translation>
+        </message>
+        <message>
+            <source>Stop sharing</source>
+            <translation>Itigil ang pagbabahagi</translation>
+        </message>
+        <message>
+            <source>Not shared any more</source>
+            <translation>Hindi na ibinabahagi</translation>
+        </message>
+    </context>
+    <context>
         <name>SheetDialog</name>
         <message>
             <source>Close</source>
             <translation>Isara</translation>
+        </message>
+    </context>
+    <context>
+        <name>Shelf</name>
+        <message>
+            <source>Showing saved results</source>
+            <translation>Ipinapakita ang mga naka-save na resulta</translation>
+        </message>
+    </context>
+    <context>
+        <name>ShelfHead</name>
+        <message>
+            <source>Refresh</source>
+            <translation>I-refresh</translation>
         </message>
     </context>
     <context>
@@ -11357,54 +15868,146 @@
     <context>
         <name>ShowDetails</name>
         <message>
-            <source>Movie</source>
-            <translation>Pelikula</translation>
+            <source>Trailer</source>
+            <translation>Trailer</translation>
+        </message>
+        <message>
+            <source>Open on TMDB</source>
+            <translation>Buksan sa TMDB</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>I-refresh</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>Tingnan</translation>
+        </message>
+        <message>
+            <source>Pictures</source>
+            <translation>Mga larawan</translation>
+        </message>
+        <message>
+            <source>Numbers</source>
+            <translation>Mga numero</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>Tungkol</translation>
+        </message>
+        <message>
+            <source>S%1</source>
+            <translation>S%1</translation>
+        </message>
+        <message>
+            <source>Episode list</source>
+            <translation>Listahan ng episode</translation>
         </message>
         <message>
             <source>%1 min</source>
             <translation>%1 min</translation>
         </message>
         <message>
+            <source>1 season</source>
+            <translation>1 season</translation>
+        </message>
+        <message>
+            <source>%1 seasons</source>
+            <translation>%1 season</translation>
+        </message>
+        <message>
+            <source>Ep %1 %2</source>
+            <translation>Ep %1 %2</translation>
+        </message>
+        <message>
+            <source>Watch</source>
+            <translation>Panoorin</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Higit pa</translation>
+        </message>
+        <message>
             <source>Watch from</source>
             <translation>Panoorin mula sa</translation>
         </message>
         <message>
-            <source>Seasons</source>
-            <translation>Mga season</translation>
+            <source>No episodes yet</source>
+            <translation>Wala pang episode</translation>
+        </message>
+        <message>
+            <source>Studio</source>
+            <translation>Studio</translation>
+        </message>
+        <message>
+            <source>Made by</source>
+            <translation>Gawa ng</translation>
+        </message>
+        <message>
+            <source>Year</source>
+            <translation>Taon</translation>
+        </message>
+        <message>
+            <source>Status</source>
+            <translation>Katayuan</translation>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation>Haba</translation>
+        </message>
+        <message>
+            <source>%1 min each</source>
+            <translation>%1 min bawat isa</translation>
+        </message>
+        <message>
+            <source>Next episode</source>
+            <translation>Susunod na episode</translation>
+        </message>
+        <message>
+            <source>Rating</source>
+            <translation>Rating</translation>
+        </message>
+        <message>
+            <source>Age rating</source>
+            <translation>Rating ng edad</translation>
+        </message>
+        <message>
+            <source>Cast</source>
+            <translation>Mga gumanap</translation>
         </message>
         <message>
             <source>Season %1</source>
             <translation>Season %1</translation>
         </message>
         <message>
-            <source>1 episode</source>
-            <translation>1 episode</translation>
-        </message>
-        <message>
-            <source>%1 episodes</source>
-            <translation>%1 episode</translation>
-        </message>
-        <message>
             <source>Episodes</source>
             <translation>Mga episode</translation>
         </message>
+        <message>
+            <source>More like this</source>
+            <translation>Mga katulad nito</translation>
+        </message>
     </context>
     <context>
-        <name>ShowSpotlight</name>
+        <name>ShowsHead</name>
         <message>
-            <source>Watch</source>
-            <translation>Panoorin</translation>
+            <source>Everything</source>
+            <translation>Lahat</translation>
         </message>
         <message>
-            <source>Details</source>
-            <translation>Mga detalye</translation>
+            <source>Watch together</source>
+            <translation>Manood nang magkasama</translation>
+        </message>
+        <message>
+            <source>Calendar</source>
+            <translation>Kalendaryo</translation>
         </message>
     </context>
     <context>
         <name>ShowsPage</name>
         <message>
             <source>Shows</source>
-            <translation>Mga Palabas</translation>
+            <translation>Palabas</translation>
         </message>
         <message>
             <source>Schedule</source>
@@ -11431,12 +16034,136 @@
             <translation>Pinakamataas ang rating</translation>
         </message>
         <message>
+            <source>Trending</source>
+            <translation>Trending</translation>
+        </message>
+        <message>
+            <source>Anime movies</source>
+            <translation>Mga pelikulang anime</translation>
+        </message>
+        <message>
+            <source>Trending movies</source>
+            <translation>Mga trending na pelikula</translation>
+        </message>
+        <message>
+            <source>Popular movies</source>
+            <translation>Mga sikat na pelikula</translation>
+        </message>
+        <message>
+            <source>Top rated movies</source>
+            <translation>Mga pelikulang may pinakamataas na rating</translation>
+        </message>
+        <message>
+            <source>In cinemas</source>
+            <translation>Nasa sinehan</translation>
+        </message>
+        <message>
+            <source>Coming soon</source>
+            <translation>Malapit na</translation>
+        </message>
+        <message>
+            <source>Action</source>
+            <translation>Aksyon</translation>
+        </message>
+        <message>
+            <source>Comedy</source>
+            <translation>Komedya</translation>
+        </message>
+        <message>
+            <source>Science fiction</source>
+            <translation>Science fiction</translation>
+        </message>
+        <message>
+            <source>Horror</source>
+            <translation>Katatakutan</translation>
+        </message>
+        <message>
+            <source>Animation</source>
+            <translation>Animation</translation>
+        </message>
+        <message>
+            <source>Romance</source>
+            <translation>Romansa</translation>
+        </message>
+        <message>
+            <source>Documentary</source>
+            <translation>Dokumentaryo</translation>
+        </message>
+        <message>
+            <source>Trending series</source>
+            <translation>Mga trending na serye</translation>
+        </message>
+        <message>
+            <source>Popular series</source>
+            <translation>Mga sikat na serye</translation>
+        </message>
+        <message>
+            <source>Top rated series</source>
+            <translation>Mga seryeng may pinakamataas na rating</translation>
+        </message>
+        <message>
+            <source>On the air</source>
+            <translation>Ipinapalabas</translation>
+        </message>
+        <message>
+            <source>Drama</source>
+            <translation>Drama</translation>
+        </message>
+        <message>
+            <source>Crime</source>
+            <translation>Krimen</translation>
+        </message>
+        <message>
+            <source>Sci-fi and fantasy</source>
+            <translation>Sci-fi at pantasya</translation>
+        </message>
+        <message>
+            <source>Mystery</source>
+            <translation>Misteryo</translation>
+        </message>
+        <message>
             <source>Trending now</source>
             <translation>Trending ngayon</translation>
         </message>
         <message>
+            <source>%1 episodes</source>
+            <translation>%1 episode</translation>
+        </message>
+        <message>
             <source>Movie</source>
             <translation>Pelikula</translation>
+        </message>
+        <message>
+            <source>Next: episode %1</source>
+            <translation>Susunod: episode %1</translation>
+        </message>
+        <message>
+            <source>Places</source>
+            <translation>Ranking</translation>
+        </message>
+        <message>
+            <source>Ep </source>
+            <translation>Ep </translation>
+        </message>
+        <message>
+            <source>History</source>
+            <translation>History</translation>
+        </message>
+        <message>
+            <source>Pictures</source>
+            <translation>Mga larawan</translation>
+        </message>
+        <message>
+            <source>Today</source>
+            <translation>Ngayon</translation>
+        </message>
+        <message>
+            <source>Calendar</source>
+            <translation>Kalendaryo</translation>
+        </message>
+        <message>
+            <source>By the hour</source>
+            <translation>Bawat oras</translation>
         </message>
         <message>
             <source>Series</source>
@@ -11445,10 +16172,6 @@
         <message>
             <source>More</source>
             <translation>Higit pa</translation>
-        </message>
-        <message>
-            <source>All</source>
-            <translation>Lahat</translation>
         </message>
         <message>
             <source>Movies</source>
@@ -11553,8 +16276,16 @@
             <translation>Browser check para sa </translation>
         </message>
         <message>
+            <source>Sign in to NovelList</source>
+            <translation>Mag-sign in sa NovelList</translation>
+        </message>
+        <message>
             <source>Complete any check the site shows. When its normal page appears, press Done.</source>
             <translation>Tapusin ang anumang check na ipapakita ng site. Kapag lumabas ang normal na pahina nito, pindutin ang Tapos.</translation>
+        </message>
+        <message>
+            <source>Press Done after signing in.</source>
+            <translation>Pindutin ang Tapos pagkatapos mag-sign in.</translation>
         </message>
         <message>
             <source>Reload</source>
@@ -11574,6 +16305,41 @@
         </message>
     </context>
     <context>
+        <name>Social</name>
+        <message>
+            <source>%1 is at %2</source>
+            <translation>Nasa %2 na si %1</translation>
+        </message>
+        <message>
+            <source>%1 and %2</source>
+            <translation>%1 at %2</translation>
+        </message>
+        <message>
+            <source>%1, %2 and %3 more</source>
+            <translation>%1, %2 at %3 pa</translation>
+        </message>
+        <message>
+            <source>now</source>
+            <translation>ngayon</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 min</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 oras</translation>
+        </message>
+        <message>
+            <source>yesterday</source>
+            <translation>kahapon</translation>
+        </message>
+        <message>
+            <source>%1 days</source>
+            <translation>%1 araw</translation>
+        </message>
+    </context>
+    <context>
         <name>SongRow</name>
         <message>
             <source>Play next</source>
@@ -11584,8 +16350,32 @@
             <translation>Idagdag sa pila</translation>
         </message>
         <message>
+            <source>View on SoundCloud</source>
+            <translation>Tingnan sa SoundCloud</translation>
+        </message>
+        <message>
+            <source>Add to playlist</source>
+            <translation>Idagdag sa playlist</translation>
+        </message>
+        <message>
             <source>Watch the video</source>
             <translation>Panoorin ang video</translation>
+        </message>
+        <message>
+            <source>Start radio</source>
+            <translation>Simulan ang radio</translation>
+        </message>
+        <message>
+            <source>Play from another source</source>
+            <translation>I-play mula sa ibang source</translation>
+        </message>
+        <message>
+            <source>Go to %1</source>
+            <translation>Pumunta sa %1</translation>
+        </message>
+        <message>
+            <source>Go to album</source>
+            <translation>Pumunta sa album</translation>
         </message>
         <message>
             <source>Episodes %1</source>
@@ -11611,6 +16401,46 @@
     <context>
         <name>SoundCloudHub</name>
         <message>
+            <source>Liked tracks</source>
+            <translation>Mga nagustuhang track</translation>
+        </message>
+        <message>
+            <source>Recently played</source>
+            <translation>Kamakailang na-play</translation>
+        </message>
+        <message>
+            <source>My public playlists</source>
+            <translation>Mga pampublikong playlist ko</translation>
+        </message>
+        <message>
+            <source>Liked playlists</source>
+            <translation>Mga nagustuhang playlist</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>Sinusundan</translation>
+        </message>
+        <message>
+            <source>From artists you follow</source>
+            <translation>Mula sa mga artist na sinusundan mo</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>Mga playlist</translation>
+        </message>
+        <message>
+            <source>Track details</source>
+            <translation>Detalye ng track</translation>
+        </message>
+        <message>
+            <source>Go to artist</source>
+            <translation>Pumunta sa artist</translation>
+        </message>
+        <message>
+            <source>Related tracks</source>
+            <translation>Mga kaugnay na track</translation>
+        </message>
+        <message>
             <source>Copy link</source>
             <translation>Kopyahin ang link</translation>
         </message>
@@ -11623,6 +16453,18 @@
             <translation>Ibaba</translation>
         </message>
         <message>
+            <source>Remove from queue</source>
+            <translation>Alisin sa pila</translation>
+        </message>
+        <message>
+            <source>Unpin search</source>
+            <translation>I-unpin ang paghahanap</translation>
+        </message>
+        <message>
+            <source>Search tracks, artists and playlists</source>
+            <translation>Maghanap ng track, artist at playlist</translation>
+        </message>
+        <message>
             <source>Back</source>
             <translation>Bumalik</translation>
         </message>
@@ -11631,16 +16473,100 @@
             <translation>Account</translation>
         </message>
         <message>
+            <source>Your SoundCloud library</source>
+            <translation>Ang SoundCloud library mo</translation>
+        </message>
+        <message>
+            <source>Play queue</source>
+            <translation>I-play ang pila</translation>
+        </message>
+        <message>
+            <source>Search results</source>
+            <translation>Mga resulta ng paghahanap</translation>
+        </message>
+        <message>
+            <source>Session playlists</source>
+            <translation>Mga playlist ng session</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>Artist</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>Playlist</translation>
+        </message>
+        <message>
+            <source>SoundCloud</source>
+            <translation>SoundCloud</translation>
+        </message>
+        <message>
             <source>Library</source>
             <translation>Library</translation>
+        </message>
+        <message>
+            <source>Tile colors</source>
+            <translation>Kulay ng mga tile</translation>
+        </message>
+        <message>
+            <source>Multicolor</source>
+            <translation>Makulay</translation>
+        </message>
+        <message>
+            <source>Cool tones</source>
+            <translation>Malalamig na kulay</translation>
+        </message>
+        <message>
+            <source>Warm tones</source>
+            <translation>Maiinit na kulay</translation>
+        </message>
+        <message>
+            <source>Compact tiles</source>
+            <translation>Maliliit na tile</translation>
         </message>
         <message>
             <source>Genres</source>
             <translation>Mga genre</translation>
         </message>
         <message>
+            <source>Moods</source>
+            <translation>Mga mood</translation>
+        </message>
+        <message>
+            <source>Moods first</source>
+            <translation>Mga mood muna</translation>
+        </message>
+        <message>
+            <source>Show artwork</source>
+            <translation>Ipakita ang artwork</translation>
+        </message>
+        <message>
+            <source>Reset layout</source>
+            <translation>I-reset ang layout</translation>
+        </message>
+        <message>
+            <source>Enter the eight digits from your browser. This session ends when you close SCANCORE.</source>
+            <translation>Ilagay ang walong digit mula sa browser mo. Matatapos ang session na ito kapag isinara mo ang SCANCORE.</translation>
+        </message>
+        <message>
+            <source>Sign in to search public tracks and listen to your SoundCloud likes.</source>
+            <translation>Mag-sign in para maghanap ng mga pampublikong track at makinig sa mga nagustuhan mo sa SoundCloud.</translation>
+        </message>
+        <message>
             <source>Sign out</source>
             <translation>Mag-sign out</translation>
+        </message>
+        <message>
+            <source>Restart sign-in</source>
+            <translation>Simulan ulit ang sign-in</translation>
+        </message>
+        <message>
+            <source>Sign in with SoundCloud</source>
+            <translation>Mag-sign in gamit ang SoundCloud</translation>
+        </message>
+        <message>
+            <source>8-digit code</source>
+            <translation>8 digit na code</translation>
         </message>
         <message>
             <source>Connect</source>
@@ -11651,6 +16577,22 @@
             <translation>Kanselahin</translation>
         </message>
         <message>
+            <source>Guest session</source>
+            <translation>Guest session</translation>
+        </message>
+        <message>
+            <source>SoundCloud is connected for this session.</source>
+            <translation>Nakakonekta ang SoundCloud para sa session na ito.</translation>
+        </message>
+        <message>
+            <source>Browsing public tracks</source>
+            <translation>Nagba-browse ng mga pampublikong track</translation>
+        </message>
+        <message>
+            <source>Appearance and layout</source>
+            <translation>Itsura at layout</translation>
+        </message>
+        <message>
             <source>Sleep timer</source>
             <translation>Sleep timer</translation>
         </message>
@@ -11659,8 +16601,76 @@
             <translation>Off</translation>
         </message>
         <message>
+            <source>Set for %1 minutes</source>
+            <translation>Nakatakda sa %1 minuto</translation>
+        </message>
+        <message>
+            <source>%1 minutes</source>
+            <translation>%1 minuto</translation>
+        </message>
+        <message>
+            <source>Clear recent searches</source>
+            <translation>I-clear ang mga huling hinanap</translation>
+        </message>
+        <message>
+            <source>Playlists and recent searches last for this session. Pinned searches stay on this device.</source>
+            <translation>Para sa session na ito lang ang mga playlist at huling hinanap. Mananatili sa device na ito ang mga naka-pin.</translation>
+        </message>
+        <message>
+            <source>New playlist name</source>
+            <translation>Pangalan ng bagong playlist</translation>
+        </message>
+        <message>
+            <source>Create</source>
+            <translation>Gumawa</translation>
+        </message>
+        <message>
+            <source>Choose a unique name.</source>
+            <translation>Pumili ng natatanging pangalan.</translation>
+        </message>
+        <message>
+            <source>%1 tracks</source>
+            <translation>%1 track</translation>
+        </message>
+        <message>
+            <source>Use the track menu to move or remove upcoming songs.</source>
+            <translation>Gamitin ang menu ng track para ilipat o alisin ang mga susunod na kanta.</translation>
+        </message>
+        <message>
+            <source>Clear queue after current track</source>
+            <translation>I-clear ang pila pagkatapos ng kasalukuyang track</translation>
+        </message>
+        <message>
+            <source>Tracks</source>
+            <translation>Mga track</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>Mga artist</translation>
+        </message>
+        <message>
+            <source>Playlists &amp; albums</source>
+            <translation>Mga playlist at album</translation>
+        </message>
+        <message>
+            <source>Releases</source>
+            <translation>Mga release</translation>
+        </message>
+        <message>
+            <source>Session playlist</source>
+            <translation>Playlist ng session</translation>
+        </message>
+        <message>
+            <source>Album</source>
+            <translation>Album</translation>
+        </message>
+        <message>
             <source>Loading…</source>
             <translation>Naglo-load…</translation>
+        </message>
+        <message>
+            <source>%1 results</source>
+            <translation>%1 resulta</translation>
         </message>
         <message>
             <source>Play</source>
@@ -11675,8 +16685,96 @@
             <translation>Ibahagi</translation>
         </message>
         <message>
+            <source>Albums only</source>
+            <translation>Mga album lang</translation>
+        </message>
+        <message>
+            <source>Filter these results</source>
+            <translation>I-filter ang mga resultang ito</translation>
+        </message>
+        <message>
             <source>Recent searches</source>
             <translation>Mga kamakailang paghahanap</translation>
+        </message>
+        <message>
+            <source>Pinned searches</source>
+            <translation>Mga naka-pin na paghahanap</translation>
+        </message>
+        <message>
+            <source>Genres and moods</source>
+            <translation>Mga genre at mood</translation>
+        </message>
+        <message>
+            <source>Choose genres and moods in settings</source>
+            <translation>Pumili ng mga genre at mood sa settings</translation>
+        </message>
+        <message>
+            <source>Session playlists clear on sign-out or exit. Use a track’s menu to add or remove it.</source>
+            <translation>Nabubura ang mga playlist ng session kapag nag-sign out o lumabas. Gamitin ang menu ng track para magdagdag o mag-alis.</translation>
+        </message>
+        <message>
+            <source>Delete playlist</source>
+            <translation>Burahin ang playlist</translation>
+        </message>
+        <message>
+            <source>Pin search</source>
+            <translation>I-pin ang paghahanap</translation>
+        </message>
+        <message>
+            <source>Sort and filter</source>
+            <translation>Ayusin at i-filter</translation>
+        </message>
+        <message>
+            <source>Shuffle play</source>
+            <translation>I-shuffle</translation>
+        </message>
+        <message>
+            <source>Sort tracks</source>
+            <translation>Ayusin ang mga track</translation>
+        </message>
+        <message>
+            <source>Default order</source>
+            <translation>Default na ayos</translation>
+        </message>
+        <message>
+            <source>Track name</source>
+            <translation>Pangalan ng track</translation>
+        </message>
+        <message>
+            <source>Shortest first</source>
+            <translation>Pinakamaikli muna</translation>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation>Haba</translation>
+        </message>
+        <message>
+            <source>All lengths</source>
+            <translation>Lahat ng haba</translation>
+        </message>
+        <message>
+            <source>Under 4 min</source>
+            <translation>Wala pang 4 min</translation>
+        </message>
+        <message>
+            <source>4 min or more</source>
+            <translation>4 min o higit pa</translation>
+        </message>
+        <message>
+            <source>No matches for these filters</source>
+            <translation>Walang tugma sa mga filter na ito</translation>
+        </message>
+        <message>
+            <source>No results</source>
+            <translation>Walang resulta</translation>
+        </message>
+        <message>
+            <source>No playable tracks here</source>
+            <translation>Walang mape-play na track dito</translation>
+        </message>
+        <message>
+            <source>%1 followers</source>
+            <translation>%1 tagasunod</translation>
         </message>
     </context>
     <context>
@@ -11684,6 +16782,13 @@
         <message>
             <source>All sources</source>
             <translation>Lahat ng source</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceFeed</name>
+        <message>
+            <source>%1 timed out. Retry or search.</source>
+            <translation>Masyadong matagal ang %1. Subukan ulit o maghanap.</translation>
         </message>
     </context>
     <context>
@@ -11697,8 +16802,24 @@
             <translation>I-unpin</translation>
         </message>
         <message>
+            <source>Pin</source>
+            <translation>I-pin</translation>
+        </message>
+        <message>
+            <source>Hide source</source>
+            <translation>Itago ang source</translation>
+        </message>
+        <message>
+            <source>Open in WebView</source>
+            <translation>Buksan sa WebView</translation>
+        </message>
+        <message>
             <source>Open in browser</source>
             <translation>Buksan sa browser</translation>
+        </message>
+        <message>
+            <source>Search WTR-LAB</source>
+            <translation>Maghanap sa WTR-LAB</translation>
         </message>
         <message>
             <source>Popular</source>
@@ -11719,6 +16840,22 @@
         <message>
             <source>Filters</source>
             <translation>Mga filter</translation>
+        </message>
+        <message>
+            <source>Showing saved results while refreshing…</source>
+            <translation>Ipinapakita ang naka-save na resulta habang nagre-refresh…</translation>
+        </message>
+        <message>
+            <source>Showing saved results. %1</source>
+            <translation>Ipinapakita ang naka-save na resulta. %1</translation>
+        </message>
+        <message>
+            <source>Choose another section</source>
+            <translation>Pumili ng ibang seksiyon</translation>
+        </message>
+        <message>
+            <source>Try another source</source>
+            <translation>Subukan ang ibang source</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -11815,6 +16952,10 @@
             <translation>Higit pa</translation>
         </message>
         <message>
+            <source>Retry %1</source>
+            <translation>Subukan ulit ang %1</translation>
+        </message>
+        <message>
             <source>unavailable</source>
             <translation>hindi available</translation>
         </message>
@@ -11853,8 +16994,28 @@
             <translation>Pinakabagong kabanata</translation>
         </message>
         <message>
+            <source>Recently updated</source>
+            <translation>Kamakailang na-update</translation>
+        </message>
+        <message>
+            <source>No source listings available</source>
+            <translation>Walang available na listahan ng source</translation>
+        </message>
+        <message>
+            <source>Try a search or enable more sources.</source>
+            <translation>Maghanap o mag-on ng higit pang source.</translation>
+        </message>
+        <message>
+            <source>Try a search or select other sources.</source>
+            <translation>Maghanap o pumili ng ibang source.</translation>
+        </message>
+        <message>
             <source>Refresh</source>
             <translation>I-refresh</translation>
+        </message>
+        <message>
+            <source>More sources</source>
+            <translation>Higit pang source</translation>
         </message>
     </context>
     <context>
@@ -11862,10 +17023,6 @@
         <message>
             <source>Sources</source>
             <translation>Mga source</translation>
-        </message>
-        <message>
-            <source>The sites SCANCORE reads from</source>
-            <translation>Ang mga site na binabasa ng SCANCORE</translation>
         </message>
         <message>
             <source>Extensions</source>
@@ -11896,8 +17053,24 @@
             <translation>Idagdag</translation>
         </message>
         <message>
+            <source>English only</source>
+            <translation>Ingles lang</translation>
+        </message>
+        <message>
+            <source>Add-on</source>
+            <translation>Add-on</translation>
+        </message>
+        <message>
             <source>Update extensions automatically</source>
             <translation>Awtomatikong i-update ang mga extension</translation>
+        </message>
+        <message>
+            <source>Hidden sources</source>
+            <translation>Mga nakatagong source</translation>
+        </message>
+        <message>
+            <source>Unhide</source>
+            <translation>Ipakita ulit</translation>
         </message>
         <message>
             <source>On this device</source>
@@ -11924,6 +17097,10 @@
             <translation>Magbukas ng file</translation>
         </message>
         <message>
+            <source>Your videos</source>
+            <translation>Mga video mo</translation>
+        </message>
+        <message>
             <source>All files (*)</source>
             <translation>Lahat ng file (*)</translation>
         </message>
@@ -11940,8 +17117,16 @@
             <translation>Ipakita ang mga adult source</translation>
         </message>
         <message>
+            <source>Videos (*.mkv *.mp4 *.m4v *.webm *.avi *.mov *.ts *.m2ts *.mpg *.mpeg *.wmv *.flv *.ogv *.3gp)</source>
+            <translation>Mga video (*.mkv *.mp4 *.m4v *.webm *.avi *.mov *.ts *.m2ts *.mpg *.mpeg *.wmv *.flv *.ogv *.3gp)</translation>
+        </message>
+        <message>
             <source>Extensions runtime</source>
             <translation>Extensions runtime</translation>
+        </message>
+        <message>
+            <source>About 100 MB</source>
+            <translation>Mga 100 MB</translation>
         </message>
         <message>
             <source>Install</source>
@@ -11970,6 +17155,10 @@
         <message>
             <source>Installed</source>
             <translation>Naka-install</translation>
+        </message>
+        <message>
+            <source>Progress is kept. Move them to keep reading.</source>
+            <translation>Mananatili ang progress. Ilipat ang mga ito para ituloy ang pagbabasa.</translation>
         </message>
         <message>
             <source>1 series</source>
@@ -12076,6 +17265,44 @@
         </message>
     </context>
     <context>
+        <name>Spotlight</name>
+        <message>
+            <source>Number %1</source>
+            <translation>Numero %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>SpotlightFace</name>
+        <message>
+            <source>Continue</source>
+            <translation>Magpatuloy</translation>
+        </message>
+        <message>
+            <source>Continue episode %1</source>
+            <translation>Ituloy ang episode %1</translation>
+        </message>
+        <message>
+            <source>Start episode %1</source>
+            <translation>Simulan ang episode %1</translation>
+        </message>
+        <message>
+            <source>Watch</source>
+            <translation>Panoorin</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Mga detalye</translation>
+        </message>
+        <message>
+            <source>In library</source>
+            <translation>Nasa library</translation>
+        </message>
+        <message>
+            <source>Add to library</source>
+            <translation>Idagdag sa library</translation>
+        </message>
+    </context>
+    <context>
         <name>StateView</name>
         <message>
             <source>Nothing here yet</source>
@@ -12095,14 +17322,21 @@
         </message>
     </context>
     <context>
+        <name>StorageMeter</name>
+        <message>
+            <source>Sync storage</source>
+            <translation>Storage ng sync</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 sa %2</translation>
+        </message>
+    </context>
+    <context>
         <name>StorageSettings</name>
         <message>
             <source>Storage</source>
             <translation>Storage</translation>
-        </message>
-        <message>
-            <source>Cache, downloads and backups</source>
-            <translation>Cache, mga download at backup</translation>
         </message>
         <message>
             <source>Reset</source>
@@ -12113,8 +17347,16 @@
             <translation>Pumili</translation>
         </message>
         <message>
+            <source>Comic downloads</source>
+            <translation>Mga download na komiks</translation>
+        </message>
+        <message>
             <source>Format</source>
             <translation>Format</translation>
+        </message>
+        <message>
+            <source>Images</source>
+            <translation>Mga larawan</translation>
         </message>
         <message>
             <source>On this device</source>
@@ -12173,6 +17415,38 @@
             <translation>Data ng app</translation>
         </message>
         <message>
+            <source>Backed up %1 titles</source>
+            <translation>Na-back up ang %1 pamagat</translation>
+        </message>
+        <message>
+            <source>Choose a local folder</source>
+            <translation>Pumili ng lokal na folder</translation>
+        </message>
+        <message>
+            <source>Library recovery</source>
+            <translation>Pagbawi ng library</translation>
+        </message>
+        <message>
+            <source>Three daily copies</source>
+            <translation>Tatlong kopya bawat araw</translation>
+        </message>
+        <message>
+            <source>Daily library copies</source>
+            <translation>Araw-araw na kopya ng library</translation>
+        </message>
+        <message>
+            <source>On this device. Uninstalling may erase copies.</source>
+            <translation>Sa device na ito. Baka mabura ang mga kopya kapag in-uninstall.</translation>
+        </message>
+        <message>
+            <source>Choose a private folder.</source>
+            <translation>Pumili ng pribadong folder.</translation>
+        </message>
+        <message>
+            <source>Save a copy now</source>
+            <translation>Mag-save ng kopya ngayon</translation>
+        </message>
+        <message>
             <source>Save</source>
             <translation>I-save</translation>
         </message>
@@ -12189,8 +17463,56 @@
             <translation>I-export</translation>
         </message>
         <message>
+            <source>SCANCORE backup (*.scancore *.json)</source>
+            <translation>SCANCORE backup (*.scancore *.json)</translation>
+        </message>
+        <message>
+            <source>%1 library entries and %2 progress records. Newer changes here stay.</source>
+            <translation>%1 entry sa library at %2 tala ng progress. Mananatili ang mga mas bagong pagbabago rito.</translation>
+        </message>
+        <message>
+            <source>Merge library entries, progress, bookmarks and notes? Newer changes and removals win. Local books and sign-ins stay on this device.</source>
+            <translation>Pagsamahin ang mga entry sa library, progress, bookmark at tala? Mananaig ang mga mas bagong pagbabago at pag-alis. Mananatili sa device na ito ang mga lokal na libro at sign-in.</translation>
+        </message>
+        <message>
+            <source>This backup contains %1 library entries and %2 progress records. Restoring replaces all data in this profile, including settings and sign-ins, at the next start.</source>
+            <translation>May %1 entry sa library at %2 tala ng progress ang backup na ito. Papalitan ng pag-restore ang lahat ng datos sa profile na ito, pati settings at sign-in, sa susunod na bukas.</translation>
+        </message>
+        <message>
+            <source>Merge reading data?</source>
+            <translation>Pagsamahin ang datos ng pagbabasa?</translation>
+        </message>
+        <message>
+            <source>Restore this library?</source>
+            <translation>I-restore ang library na ito?</translation>
+        </message>
+        <message>
             <source>Restore</source>
             <translation>I-restore</translation>
+        </message>
+        <message>
+            <source>Anime downloads</source>
+            <translation>Mga download na anime</translation>
+        </message>
+        <message>
+            <source>Download folder</source>
+            <translation>Folder ng download</translation>
+        </message>
+        <message>
+            <source>Install FFmpeg for MKV files</source>
+            <translation>I-install ang FFmpeg para sa mga MKV file</translation>
+        </message>
+        <message>
+            <source>App storage</source>
+            <translation>Storage ng app</translation>
+        </message>
+        <message>
+            <source>Merge reading data</source>
+            <translation>Pagsamahin ang datos ng pagbabasa</translation>
+        </message>
+        <message>
+            <source>Keep newer changes and sign-ins</source>
+            <translation>Panatilihin ang mga mas bagong pagbabago at sign-in</translation>
         </message>
         <message>
             <source>Merge</source>
@@ -12258,6 +17580,10 @@
         <message>
             <source>You are at chapter %1</source>
             <translation>Nasa kabanata %1 ka</translation>
+        </message>
+        <message>
+            <source>Start reading</source>
+            <translation>Simulang magbasa</translation>
         </message>
         <message>
             <source>Not now</source>
@@ -12367,6 +17693,10 @@
             <translation>Mag-sign in para magmungkahi kung saan ito natatapos</translation>
         </message>
         <message>
+            <source>Know where it continues? Suggest it.</source>
+            <translation>Alam mo ba kung saan ito nagpapatuloy? Imungkahi.</translation>
+        </message>
+        <message>
             <source>%1 continues from %2</source>
             <translation>Ang %1 ay tuloy mula %2</translation>
         </message>
@@ -12397,6 +17727,17 @@
         <message>
             <source>Add</source>
             <translation>Idagdag</translation>
+        </message>
+    </context>
+    <context>
+        <name>SyncedDownload</name>
+        <message>
+            <source>Synced data (*.json)</source>
+            <translation>Na-sync na datos (*.json)</translation>
+        </message>
+        <message>
+            <source>Saved · %1</source>
+            <translation>Na-save · %1</translation>
         </message>
     </context>
     <context>
@@ -12438,12 +17779,32 @@
             <translation>Mga download</translation>
         </message>
         <message>
+            <source>Search comics for “%1”</source>
+            <translation>Maghanap ng komiks para sa “%1”</translation>
+        </message>
+        <message>
+            <source>Search novels for “%1”</source>
+            <translation>Maghanap ng nobela para sa “%1”</translation>
+        </message>
+        <message>
+            <source>Search shows for “%1”</source>
+            <translation>Maghanap ng palabas para sa “%1”</translation>
+        </message>
+        <message>
             <source>Settings</source>
             <translation>Settings</translation>
         </message>
         <message>
             <source>Recent</source>
             <translation>Kamakailan</translation>
+        </message>
+        <message>
+            <source>Results</source>
+            <translation>Mga resulta</translation>
+        </message>
+        <message>
+            <source>Jump to</source>
+            <translation>Pumunta sa</translation>
         </message>
         <message>
             <source>Now playing: %1</source>
@@ -12470,12 +17831,24 @@
             <translation>Itigil</translation>
         </message>
         <message>
+            <source>Open Now Playing</source>
+            <translation>Buksan ang Tumutugtog ngayon</translation>
+        </message>
+        <message>
             <source>Previous</source>
             <translation>Nakaraan</translation>
         </message>
         <message>
+            <source>Show the tabs</source>
+            <translation>Ipakita ang mga tab</translation>
+        </message>
+        <message>
             <source>Search everything</source>
             <translation>Hanapin ang lahat</translation>
+        </message>
+        <message>
+            <source>Close search</source>
+            <translation>Isara ang paghahanap</translation>
         </message>
         <message>
             <source>Music</source>
@@ -12488,6 +17861,21 @@
         <message>
             <source>Feed</source>
             <translation>Feed</translation>
+        </message>
+    </context>
+    <context>
+        <name>TabHead</name>
+        <message>
+            <source>Back</source>
+            <translation>Bumalik</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Higit pa</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>Burahin</translation>
         </message>
     </context>
     <context>
@@ -12522,10 +17910,6 @@
         <message>
             <source>Theme</source>
             <translation>Theme</translation>
-        </message>
-        <message>
-            <source>Colours, background and transparency</source>
-            <translation>Mga kulay, background at transparency</translation>
         </message>
         <message>
             <source>Midnight</source>
@@ -12650,6 +18034,10 @@
         <message>
             <source>Background</source>
             <translation>Background</translation>
+        </message>
+        <message>
+            <source>Up to 40 MB</source>
+            <translation>Hanggang 40 MB</translation>
         </message>
         <message>
             <source>Background picture</source>
@@ -12867,6 +18255,14 @@
             <translation>Tapos</translation>
         </message>
         <message>
+            <source>Sign in to NovelList, then press Done.</source>
+            <translation>Mag-sign in sa NovelList, saka pindutin ang Tapos.</translation>
+        </message>
+        <message>
+            <source>Browser</source>
+            <translation>Browser</translation>
+        </message>
+        <message>
             <source>Email</source>
             <translation>Email</translation>
         </message>
@@ -12913,24 +18309,36 @@
             <translation>Isara</translation>
         </message>
         <message>
+            <source>Connect a tracker in Settings → Connections.</source>
+            <translation>Magkonekta ng tracker sa Settings → Mga koneksyon.</translation>
+        </message>
+        <message>
             <source>Open Connections</source>
             <translation>Buksan ang Connections</translation>
+        </message>
+        <message>
+            <source>Not tracked</source>
+            <translation>Hindi sinusubaybayan</translation>
         </message>
         <message>
             <source>Entry </source>
             <translation>Entry </translation>
         </message>
         <message>
+            <source> · from this show</source>
+            <translation> · mula sa palabas na ito</translation>
+        </message>
+        <message>
             <source>Not found by its title; pick the entry</source>
             <translation>Hindi nahanap ayon sa pamagat; piliin ang entry</translation>
         </message>
         <message>
-            <source>Linked when you finish an episode</source>
-            <translation>Ili-link kapag natapos mo ang isang episode</translation>
+            <source>Links as you watch</source>
+            <translation>Nagli-link habang nanonood ka</translation>
         </message>
         <message>
-            <source>Found by title when you finish a chapter</source>
-            <translation>Hahanapin ayon sa pamagat kapag natapos mo ang isang kabanata</translation>
+            <source>Links as you read</source>
+            <translation>Nagli-link habang nagbabasa ka</translation>
         </message>
         <message>
             <source>Open on </source>
@@ -12947,6 +18355,10 @@
         <message>
             <source>Unlink</source>
             <translation>I-unlink</translation>
+        </message>
+        <message>
+            <source>Don’t track</source>
+            <translation>Huwag subaybayan</translation>
         </message>
         <message>
             <source>Title</source>
@@ -13018,12 +18430,20 @@
             <translation>Tingnan ngayon</translation>
         </message>
         <message>
+            <source>Install update</source>
+            <translation>I-install ang update</translation>
+        </message>
+        <message>
             <source>Check for app updates</source>
             <translation>Maghanap ng mga update ng app</translation>
         </message>
         <message>
             <source>Install updates automatically</source>
             <translation>Awtomatikong i-install ang mga update</translation>
+        </message>
+        <message>
+            <source>This copy cannot update itself.</source>
+            <translation>Hindi kayang i-update ng kopyang ito ang sarili nito.</translation>
         </message>
         <message>
             <source>Help and community</source>
@@ -13050,8 +18470,20 @@
             <translation>Mga lisensya</translation>
         </message>
         <message>
+            <source>Show and film data</source>
+            <translation>Datos ng palabas at pelikula</translation>
+        </message>
+        <message>
+            <source>This product uses the TMDB API but is not endorsed or certified by TMDB.</source>
+            <translation>Gumagamit ang produktong ito ng TMDB API ngunit hindi ito ineendorso o sinertipikahan ng TMDB.</translation>
+        </message>
+        <message>
             <source>Diagnostics</source>
             <translation>Diagnostics</translation>
+        </message>
+        <message>
+            <source>Crash reports</source>
+            <translation>Mga ulat ng crash</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -13081,12 +18513,24 @@
             <translation>Wala</translation>
         </message>
         <message>
+            <source>Sign in with your phone</source>
+            <translation>Mag-sign in gamit ang telepono mo</translation>
+        </message>
+        <message>
+            <source>Sign in with email</source>
+            <translation>Mag-sign in gamit ang email</translation>
+        </message>
+        <message>
             <source>Create account</source>
             <translation>Gumawa ng account</translation>
         </message>
         <message>
             <source>Edit profile</source>
             <translation>I-edit ang profile</translation>
+        </message>
+        <message>
+            <source>Who can see</source>
+            <translation>Sino ang makakakita</translation>
         </message>
         <message>
             <source>Profile</source>
@@ -13101,8 +18545,16 @@
             <translation>Library</translation>
         </message>
         <message>
+            <source>Friend requests</source>
+            <translation>Mga friend request</translation>
+        </message>
+        <message>
             <source>Blocked people</source>
             <translation>Mga naka-block</translation>
+        </message>
+        <message>
+            <source>Sign-in</source>
+            <translation>Sign-in</translation>
         </message>
         <message>
             <source>Email</source>
@@ -13113,8 +18565,20 @@
             <translation>Palitan ang password</translation>
         </message>
         <message>
+            <source>Set a password</source>
+            <translation>Magtakda ng password</translation>
+        </message>
+        <message>
             <source>Google</source>
             <translation>Google</translation>
+        </message>
+        <message>
+            <source>Linked</source>
+            <translation>Naka-link</translation>
+        </message>
+        <message>
+            <source>Not linked</source>
+            <translation>Hindi naka-link</translation>
         </message>
         <message>
             <source>Unlink</source>
@@ -13129,6 +18593,10 @@
             <translation>Panatilihin</translation>
         </message>
         <message>
+            <source>Unlink Google?</source>
+            <translation>I-unlink ang Google?</translation>
+        </message>
+        <message>
             <source>Signed-in devices</source>
             <translation>Mga device na naka-sign in</translation>
         </message>
@@ -13141,12 +18609,44 @@
             <translation>Libre</translation>
         </message>
         <message>
+            <source>Until %1</source>
+            <translation>Hanggang %1</translation>
+        </message>
+        <message>
+            <source>On</source>
+            <translation>Naka-on</translation>
+        </message>
+        <message>
             <source>Sign out</source>
             <translation>Mag-sign out</translation>
         </message>
         <message>
+            <source>Signing out…</source>
+            <translation>Nagsa-sign out…</translation>
+        </message>
+        <message>
             <source>Delete account</source>
             <translation>Burahin ang account</translation>
+        </message>
+        <message>
+            <source>Sign out of %1?</source>
+            <translation>Mag-sign out sa %1?</translation>
+        </message>
+        <message>
+            <source>Your local library stays on this device. Nothing will be synced.</source>
+            <translation>Mananatili sa device na ito ang lokal na library mo. Walang isi-sync.</translation>
+        </message>
+        <message>
+            <source>Your library stays in your account and leaves this TV, unless you keep it here.</source>
+            <translation>Mananatili sa account mo ang library at aalis sa TV na ito, maliban kung itatago mo rito.</translation>
+        </message>
+        <message>
+            <source>Sign out, keep the library here</source>
+            <translation>Mag-sign out, itago ang library dito</translation>
+        </message>
+        <message>
+            <source>Stay signed in</source>
+            <translation>Manatiling naka-sign in</translation>
         </message>
         <message>
             <source>Some changes have not reached your account</source>
@@ -13177,16 +18677,44 @@
             <translation>Password</translation>
         </message>
         <message>
+            <source>8 or more, with a capital, a number and a symbol</source>
+            <translation>8 o higit pa, may malaking titik, numero at simbolo</translation>
+        </message>
+        <message>
             <source>Access code</source>
             <translation>Access code</translation>
+        </message>
+        <message>
+            <source>Forgot password</source>
+            <translation>Nakalimutan ang password</translation>
         </message>
         <message>
             <source>Enter a valid email address</source>
             <translation>Maglagay ng tamang email address</translation>
         </message>
         <message>
+            <source>Enter your password</source>
+            <translation>Ilagay ang password mo</translation>
+        </message>
+        <message>
+            <source>At least 3 characters</source>
+            <translation>Hindi bababa sa 3 karakter</translation>
+        </message>
+        <message>
+            <source>Enter your access code</source>
+            <translation>Ilagay ang access code mo</translation>
+        </message>
+        <message>
             <source>Check your email</source>
             <translation>Tingnan ang email mo</translation>
+        </message>
+        <message>
+            <source>Six digits are on their way to %1.</source>
+            <translation>Papunta na sa %1 ang anim na digit.</translation>
+        </message>
+        <message>
+            <source>Enter your email first</source>
+            <translation>Ilagay muna ang email mo</translation>
         </message>
         <message>
             <source>Choose a new password</source>
@@ -13195,6 +18723,10 @@
         <message>
             <source>New password</source>
             <translation>Bagong password</translation>
+        </message>
+        <message>
+            <source>Every device signs out once it is saved</source>
+            <translation>Masa-sign out ang bawat device kapag na-save</translation>
         </message>
         <message>
             <source>Save</source>
@@ -13225,6 +18757,10 @@
             <translation>Tungkol sa akin</translation>
         </message>
         <message>
+            <source>Links</source>
+            <translation>Mga link</translation>
+        </message>
+        <message>
             <source>Banner</source>
             <translation>Banner</translation>
         </message>
@@ -13237,12 +18773,24 @@
             <translation>I-unblock</translation>
         </message>
         <message>
+            <source>Unblock @%1?</source>
+            <translation>I-unblock si @%1?</translation>
+        </message>
+        <message>
             <source>Website</source>
             <translation>Website</translation>
         </message>
         <message>
             <source>App</source>
             <translation>App</translation>
+        </message>
+        <message>
+            <source>This TV</source>
+            <translation>Ang TV na ito</translation>
+        </message>
+        <message>
+            <source>Sign out this device?</source>
+            <translation>I-sign out ang device na ito?</translation>
         </message>
         <message>
             <source>Delete your account on %1?</source>
@@ -13253,8 +18801,23 @@
             <translation>Permanenteng mabubura ang account at library mo.</translation>
         </message>
         <message>
+            <source>This permanently deletes your account and cloud library. Your local library stays on this device.</source>
+            <translation>Permanenteng binubura nito ang account at cloud library mo. Mananatili sa device na ito ang lokal na library.</translation>
+        </message>
+        <message>
             <source>Your account is deleted.</source>
             <translation>Nabura na ang account mo.</translation>
+        </message>
+        <message>
+            <source>Keep it</source>
+            <translation>Panatilihin</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvAvatar</name>
+        <message>
+            <source>Main</source>
+            <translation>Pangunahin</translation>
         </message>
     </context>
     <context>
@@ -13276,12 +18839,24 @@
             <translation>Simulang magbasa</translation>
         </message>
         <message>
+            <source>Ch. %1</source>
+            <translation>Kab. %1</translation>
+        </message>
+        <message>
             <source>Continue</source>
             <translation>Magpatuloy</translation>
         </message>
         <message>
             <source>Read again</source>
             <translation>Basahin ulit</translation>
+        </message>
+        <message>
+            <source>Downloading 1 chapter</source>
+            <translation>Dina-download ang 1 kabanata</translation>
+        </message>
+        <message>
+            <source>Downloading %1 chapters</source>
+            <translation>Dina-download ang %1 kabanata</translation>
         </message>
         <message>
             <source>Chapter %1</source>
@@ -13324,6 +18899,10 @@
             <translation>Pinakaluma muna</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>Ayos</translation>
+        </message>
+        <message>
             <source>Show</source>
             <translation>Ipakita</translation>
         </message>
@@ -13356,8 +18935,16 @@
             <translation>Markahang nabasa lahat</translation>
         </message>
         <message>
+            <source>Mark all as unread</source>
+            <translation>Markahang hindi pa nababasa ang lahat</translation>
+        </message>
+        <message>
             <source>Open on the website</source>
             <translation>Buksan sa website</translation>
+        </message>
+        <message>
+            <source>Everything else</source>
+            <translation>Lahat ng iba pa</translation>
         </message>
         <message>
             <source>Next %1 unread</source>
@@ -13400,8 +18987,19 @@
             <translation>Walang available na kabanata</translation>
         </message>
         <message>
+            <source>More like this</source>
+            <translation>Mga katulad nito</translation>
+        </message>
+        <message>
             <source>No chapters match</source>
             <translation>Walang tugmang kabanata</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvCard</name>
+        <message>
+            <source>Filler</source>
+            <translation>Filler</translation>
         </message>
     </context>
     <context>
@@ -13434,6 +19032,10 @@
             <translation>Tapos</translation>
         </message>
         <message>
+            <source>Sign in to NovelList, then press Done.</source>
+            <translation>Mag-sign in sa NovelList, saka pindutin ang Tapos.</translation>
+        </message>
+        <message>
             <source>Your server</source>
             <translation>Ang server mo</translation>
         </message>
@@ -13444,6 +19046,10 @@
         <message>
             <source>Keep</source>
             <translation>Panatilihin</translation>
+        </message>
+        <message>
+            <source>Disconnect %1?</source>
+            <translation>Idiskonekta ang %1?</translation>
         </message>
         <message>
             <source>Connect again</source>
@@ -13458,6 +19064,10 @@
             <translation>Ilagay ang %1 sa pahinang nagbukas.</translation>
         </message>
         <message>
+            <source>Waiting for you to sign in…</source>
+            <translation>Hinihintay kang mag-sign in…</translation>
+        </message>
+        <message>
             <source>1 series added</source>
             <translation>1 serye ang naidagdag</translation>
         </message>
@@ -13468,6 +19078,10 @@
         <message>
             <source> waiting to be found</source>
             <translation> naghihintay mahanap</translation>
+        </message>
+        <message>
+            <source>Catalogues</source>
+            <translation>Mga katalogo</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -13490,6 +19104,10 @@
             <translation>Dalhin ang library mo</translation>
         </message>
         <message>
+            <source>Waiting to be found</source>
+            <translation>Naghihintay mahanap</translation>
+        </message>
+        <message>
             <source>Email</source>
             <translation>Email</translation>
         </message>
@@ -13502,8 +19120,20 @@
             <translation>Password</translation>
         </message>
         <message>
+            <source>Goes only to %1</source>
+            <translation>Sa %1 lang mapupunta</translation>
+        </message>
+        <message>
             <source>Sign in</source>
             <translation>Mag-sign in</translation>
+        </message>
+        <message>
+            <source>Get a token with your phone</source>
+            <translation>Kumuha ng token gamit ang telepono mo</translation>
+        </message>
+        <message>
+            <source>Token</source>
+            <translation>Token</translation>
         </message>
         <message>
             <source>Use token</source>
@@ -13512,6 +19142,10 @@
         <message>
             <source>Import</source>
             <translation>I-import</translation>
+        </message>
+        <message>
+            <source>Nothing is waiting</source>
+            <translation>Walang naghihintay</translation>
         </message>
         <message>
             <source>Found </source>
@@ -13542,6 +19176,10 @@
             <translation>Kalimutan</translation>
         </message>
         <message>
+            <source>Forget %1?</source>
+            <translation>Kalimutan ang %1?</translation>
+        </message>
+        <message>
             <source>Show more</source>
             <translation>Ipakita pa</translation>
         </message>
@@ -13555,6 +19193,26 @@
         <message>
             <source>Play</source>
             <translation>I-play</translation>
+        </message>
+        <message>
+            <source>Resume</source>
+            <translation>Ituloy</translation>
+        </message>
+        <message>
+            <source>Play E%1</source>
+            <translation>I-play ang E%1</translation>
+        </message>
+        <message>
+            <source>Play S%1 E%2</source>
+            <translation>I-play ang S%1 E%2</translation>
+        </message>
+        <message>
+            <source>Resume E%1</source>
+            <translation>Ituloy ang E%1</translation>
+        </message>
+        <message>
+            <source>Resume S%1 E%2</source>
+            <translation>Ituloy ang S%1 E%2</translation>
         </message>
         <message>
             <source>Movie</source>
@@ -13597,6 +19255,10 @@
             <translation>Episode %1</translation>
         </message>
         <message>
+            <source>%1 min left</source>
+            <translation>%1 min na lang</translation>
+        </message>
+        <message>
             <source>Mark unwatched</source>
             <translation>Markahang hindi pa napanood</translation>
         </message>
@@ -13617,12 +19279,36 @@
             <translation>Idagdag sa library</translation>
         </message>
         <message>
+            <source>Trailer</source>
+            <translation>Trailer</translation>
+        </message>
+        <message>
             <source>Watch from</source>
             <translation>Panoorin mula sa</translation>
         </message>
         <message>
+            <source>Mark season %1 watched</source>
+            <translation>Markahang napanood ang season %1</translation>
+        </message>
+        <message>
             <source>Mark all as watched</source>
             <translation>Markahang napanood lahat</translation>
+        </message>
+        <message>
+            <source>Mark all as unwatched</source>
+            <translation>Markahang hindi pa napapanood ang lahat</translation>
+        </message>
+        <message>
+            <source>Show fillers</source>
+            <translation>Ipakita ang mga filler</translation>
+        </message>
+        <message>
+            <source>Leave out fillers</source>
+            <translation>Huwag isama ang mga filler</translation>
+        </message>
+        <message>
+            <source>Everything else</source>
+            <translation>Lahat ng iba pa</translation>
         </message>
         <message>
             <source>In library</source>
@@ -13631,6 +19317,10 @@
         <message>
             <source>Episodes</source>
             <translation>Mga episode</translation>
+        </message>
+        <message>
+            <source>More like this</source>
+            <translation>Mga katulad nito</translation>
         </message>
     </context>
     <context>
@@ -13656,8 +19346,32 @@
             <translation>Naka-install</translation>
         </message>
         <message>
+            <source>Not installed</source>
+            <translation>Hindi naka-install</translation>
+        </message>
+        <message>
+            <source>Not for this system</source>
+            <translation>Hindi para sa system na ito</translation>
+        </message>
+        <message>
             <source>Host %1 answered in %2 ms</source>
             <translation>Sumagot ang runtime %1 sa loob ng %2 ms</translation>
+        </message>
+        <message>
+            <source>Database</source>
+            <translation>Database</translation>
+        </message>
+        <message>
+            <source>OK</source>
+            <translation>OK</translation>
+        </message>
+        <message>
+            <source>Free space</source>
+            <translation>Libreng espasyo</translation>
+        </message>
+        <message>
+            <source>%1 MiB</source>
+            <translation>%1 MiB</translation>
         </message>
         <message>
             <source>System</source>
@@ -13675,16 +19389,72 @@
             <source>Test</source>
             <translation>Subukan</translation>
         </message>
+        <message>
+            <source>Sites contacted</source>
+            <translation>Mga site na kinontak</translation>
+        </message>
     </context>
     <context>
         <name>TvExtensionSetup</name>
+        <message>
+            <source>Some extensions are no longer available.</source>
+            <translation>Hindi na available ang ilang extension.</translation>
+        </message>
+        <message>
+            <source>Installing extensions in the background</source>
+            <translation>Ini-install ang mga extension sa background</translation>
+        </message>
+        <message>
+            <source>Repositories added</source>
+            <translation>Naidagdag ang mga repository</translation>
+        </message>
+        <message>
+            <source>Set up your extensions?</source>
+            <translation>I-set up ang mga extension mo?</translation>
+        </message>
         <message>
             <source>%1 extensions</source>
             <translation>%1 extension</translation>
         </message>
         <message>
+            <source>1 extension</source>
+            <translation>1 extension</translation>
+        </message>
+        <message>
+            <source>1 repository</source>
+            <translation>1 repository</translation>
+        </message>
+        <message>
+            <source>%1 repositories</source>
+            <translation>%1 repository</translation>
+        </message>
+        <message>
+            <source> and </source>
+            <translation> at </translation>
+        </message>
+        <message>
+            <source>%1 from your other devices</source>
+            <translation>%1 mula sa iba mong device</translation>
+        </message>
+        <message>
+            <source>Extensions run other people’s code. Only install ones you trust.</source>
+            <translation>Nagpapatakbo ng code ng ibang tao ang mga extension. I-install lang ang mga pinagkakatiwalaan mo.</translation>
+        </message>
+        <message>
+            <source>Dismiss</source>
+            <translation>Isara</translation>
+        </message>
+        <message>
             <source>Add</source>
             <translation>Idagdag</translation>
+        </message>
+        <message>
+            <source>Installing…</source>
+            <translation>Ini-install…</translation>
+        </message>
+        <message>
+            <source>Install all</source>
+            <translation>I-install lahat</translation>
         </message>
     </context>
     <context>
@@ -13718,6 +19488,14 @@
             <translation>Error</translation>
         </message>
         <message>
+            <source>Installing…</source>
+            <translation>Ini-install…</translation>
+        </message>
+        <message>
+            <source>%1 installed</source>
+            <translation>%1 naka-install</translation>
+        </message>
+        <message>
             <source>1 update ready</source>
             <translation>1 update ang handa</translation>
         </message>
@@ -13730,8 +19508,36 @@
             <translation>Updated na ang lahat</translation>
         </message>
         <message>
+            <source>1 extension updated</source>
+            <translation>1 extension ang na-update</translation>
+        </message>
+        <message>
+            <source>%1 extensions updated</source>
+            <translation>%1 extension ang na-update</translation>
+        </message>
+        <message>
+            <source>Nothing installed yet.</source>
+            <translation>Wala pang naka-install.</translation>
+        </message>
+        <message>
+            <source>1 extension to set up</source>
+            <translation>1 extension na ise-set up</translation>
+        </message>
+        <message>
+            <source>%1 extensions to set up</source>
+            <translation>%1 extension na ise-set up</translation>
+        </message>
+        <message>
             <source>From %1</source>
             <translation>Mula sa %1</translation>
+        </message>
+        <message>
+            <source>Install the Extensions runtime</source>
+            <translation>I-install ang Extensions runtime</translation>
+        </message>
+        <message>
+            <source>About 100 MB</source>
+            <translation>Mga 100 MB</translation>
         </message>
         <message>
             <source>Installing %1 of %2</source>
@@ -13754,12 +19560,24 @@
             <translation>Na-check %1</translation>
         </message>
         <message>
+            <source>Add extensions</source>
+            <translation>Magdagdag ng mga extension</translation>
+        </message>
+        <message>
             <source>Repositories</source>
             <translation>Mga repository</translation>
         </message>
         <message>
+            <source>Set up another device</source>
+            <translation>Mag-set up ng ibang device</translation>
+        </message>
+        <message>
             <source>Find</source>
             <translation>Hanapin</translation>
+        </message>
+        <message>
+            <source>Extension or site</source>
+            <translation>Extension o site</translation>
         </message>
         <message>
             <source>%1 sources</source>
@@ -13774,8 +19592,36 @@
             <translation>Alisin</translation>
         </message>
         <message>
+            <source>Remove %1?</source>
+            <translation>Alisin ang %1?</translation>
+        </message>
+        <message>
+            <source>Its sources go. Your series stay.</source>
+            <translation>Mawawala ang mga source nito. Mananatili ang mga serye mo.</translation>
+        </message>
+        <message>
+            <source>Trust %1?</source>
+            <translation>Pagkatiwalaan ang %1?</translation>
+        </message>
+        <message>
+            <source>It is not signed by a repository you added (key %1…). Extensions run code from the internet on this device; trust only ones you know.</source>
+            <translation>Hindi ito naka-sign ng repository na idinagdag mo (key %1…). Nagpapatakbo ng code mula sa internet ang mga extension sa device na ito; pagkatiwalaan lang ang mga kilala mo.</translation>
+        </message>
+        <message>
             <source>Trust</source>
             <translation>Pagkatiwalaan</translation>
+        </message>
+        <message>
+            <source>Not signed by a repository you added</source>
+            <translation>Hindi naka-sign ng repository na idinagdag mo</translation>
+        </message>
+        <message>
+            <source>Pin</source>
+            <translation>I-pin</translation>
+        </message>
+        <message>
+            <source>Its sources come first</source>
+            <translation>Nauuna ang mga source nito</translation>
         </message>
         <message>
             <source>Sources</source>
@@ -13790,20 +19636,48 @@
             <translation>Naka-pin</translation>
         </message>
         <message>
+            <source>Version</source>
+            <translation>Bersyon</translation>
+        </message>
+        <message>
             <source>Browse</source>
             <translation>Mag-browse</translation>
+        </message>
+        <message>
+            <source>Turned on</source>
+            <translation>Naka-on</translation>
+        </message>
+        <message>
+            <source>It comes first</source>
+            <translation>Ito ang nauuna</translation>
         </message>
         <message>
             <source>Source settings</source>
             <translation>Mga setting ng source</translation>
         </message>
         <message>
+            <source>Open the site</source>
+            <translation>Buksan ang site</translation>
+        </message>
+        <message>
+            <source>Browser check, sign in</source>
+            <translation>Browser check, sign in</translation>
+        </message>
+        <message>
             <source>No extension matches.</source>
             <translation>Walang tugmang extension.</translation>
         </message>
         <message>
+            <source>Everything offered is installed.</source>
+            <translation>Naka-install na ang lahat ng inaalok.</translation>
+        </message>
+        <message>
             <source>Install</source>
             <translation>I-install</translation>
+        </message>
+        <message>
+            <source>Kind</source>
+            <translation>Uri</translation>
         </message>
         <message>
             <source>All kinds</source>
@@ -13818,8 +19692,20 @@
             <translation>Lahat ng wika</translation>
         </message>
         <message>
+            <source>See its extensions</source>
+            <translation>Tingnan ang mga extension nito</translation>
+        </message>
+        <message>
+            <source>Its extensions stay but stop updating.</source>
+            <translation>Mananatili ang mga extension nito pero hindi na maa-update.</translation>
+        </message>
+        <message>
             <source>Add a repository</source>
             <translation>Magdagdag ng repository</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Address</translation>
         </message>
     </context>
     <context>
@@ -13841,6 +19727,10 @@
             <translation>Kabanata %1</translation>
         </message>
         <message>
+            <source>Film</source>
+            <translation>Pelikula</translation>
+        </message>
+        <message>
             <source>Novel</source>
             <translation>Nobela</translation>
         </message>
@@ -13857,6 +19747,14 @@
             <translation>Trending ngayon</translation>
         </message>
         <message>
+            <source>Popular movies</source>
+            <translation>Mga sikat na pelikula</translation>
+        </message>
+        <message>
+            <source>Popular series</source>
+            <translation>Mga sikat na serye</translation>
+        </message>
+        <message>
             <source>Trending anime</source>
             <translation>Trending na anime</translation>
         </message>
@@ -13865,12 +19763,44 @@
             <translation>Ngayong season</translation>
         </message>
         <message>
+            <source>In cinemas</source>
+            <translation>Nasa sinehan</translation>
+        </message>
+        <message>
+            <source>Top rated series</source>
+            <translation>Mga seryeng may pinakamataas na rating</translation>
+        </message>
+        <message>
+            <source>Top rated movies</source>
+            <translation>Mga pelikulang may pinakamataas na rating</translation>
+        </message>
+        <message>
+            <source>On the air</source>
+            <translation>Ipinapalabas</translation>
+        </message>
+        <message>
             <source>All-time popular</source>
             <translation>Sikat sa lahat ng panahon</translation>
         </message>
         <message>
+            <source>Top rated anime</source>
+            <translation>Anime na may pinakamataas na rating</translation>
+        </message>
+        <message>
             <source>Continue reading</source>
             <translation>Ituloy ang pagbabasa</translation>
+        </message>
+        <message>
+            <source>Novels you’re reading</source>
+            <translation>Mga nobelang binabasa mo</translation>
+        </message>
+        <message>
+            <source>#%1 this week</source>
+            <translation>#%1 ngayong linggo</translation>
+        </message>
+        <message>
+            <source>#%1 in anime</source>
+            <translation>#%1 sa anime</translation>
         </message>
         <message>
             <source>Watch</source>
@@ -13887,12 +19817,20 @@
             <source>Done</source>
             <translation>Tapos</translation>
         </message>
+        <message>
+            <source>Space</source>
+            <translation>Space</translation>
+        </message>
     </context>
     <context>
         <name>TvKeypad</name>
         <message>
             <source>Search</source>
             <translation>Maghanap</translation>
+        </message>
+        <message>
+            <source>Space</source>
+            <translation>Space</translation>
         </message>
         <message>
             <source>Recent</source>
@@ -13914,8 +19852,16 @@
             <translation>Huling nabasa</translation>
         </message>
         <message>
+            <source>Last watched</source>
+            <translation>Huling pinanood</translation>
+        </message>
+        <message>
             <source>New chapters first</source>
             <translation>Bagong kabanata muna</translation>
+        </message>
+        <message>
+            <source>New episodes first</source>
+            <translation>Mga bagong episode muna</translation>
         </message>
         <message>
             <source>Recently added</source>
@@ -13946,6 +19892,10 @@
             <translation>Tapos na</translation>
         </message>
         <message>
+            <source>%1 of %2</source>
+            <translation>%1 sa %2</translation>
+        </message>
+        <message>
             <source>Library</source>
             <translation>Library</translation>
         </message>
@@ -13956,6 +19906,10 @@
         <message>
             <source>Nothing saved here yet</source>
             <translation>Wala pang naka-save dito</translation>
+        </message>
+        <message>
+            <source>Nothing in this list</source>
+            <translation>Walang laman ang listahang ito</translation>
         </message>
     </context>
     <context>
@@ -14003,6 +19957,10 @@
         <message>
             <source>None</source>
             <translation>Wala</translation>
+        </message>
+        <message>
+            <source>Lists checked</source>
+            <translation>Mga listahang tinitingnan</translation>
         </message>
         <message>
             <source>Skip finished series</source>
@@ -14053,12 +20011,8 @@
             <translation>Alisin ang listahang %1?</translation>
         </message>
         <message>
-            <source>Its series move to %1; nothing is removed from your library.</source>
-            <translation>Lilipat sa %1 ang mga serye nito; walang aalisin sa library mo.</translation>
-        </message>
-        <message>
-            <source>Reading</source>
-            <translation>Pagbabasa</translation>
+            <source>Its series stay in your library.</source>
+            <translation>Mananatili sa library mo ang mga serye nito.</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -14161,7 +20115,38 @@
         </message>
     </context>
     <context>
+        <name>TvLyrics</name>
+        <message>
+            <source>Instrumental</source>
+            <translation>Instrumental</translation>
+        </message>
+        <message>
+            <source>No lyrics</source>
+            <translation>Walang lyrics</translation>
+        </message>
+    </context>
+    <context>
         <name>TvMusic</name>
+        <message>
+            <source>Album</source>
+            <translation>Album</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>Artist</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>Playlist</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>Radio</translation>
+        </message>
+        <message>
+            <source>Moods and genres</source>
+            <translation>Mga mood at genre</translation>
+        </message>
         <message>
             <source>More</source>
             <translation>Higit pa</translation>
@@ -14171,24 +20156,108 @@
             <translation>Mga kanta</translation>
         </message>
         <message>
+            <source>Albums</source>
+            <translation>Mga album</translation>
+        </message>
+        <message>
             <source>History</source>
             <translation>History</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>Mga artist</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>Mga playlist</translation>
+        </message>
+        <message>
+            <source>Quick picks</source>
+            <translation>Mabilisang pili</translation>
+        </message>
+        <message>
+            <source>Popular on %1</source>
+            <translation>Sikat sa %1</translation>
+        </message>
+        <message>
+            <source>Your albums</source>
+            <translation>Mga album mo</translation>
+        </message>
+        <message>
+            <source>Speed dial</source>
+            <translation>Mabilisang access</translation>
+        </message>
+        <message>
+            <source>Forgotten favourites</source>
+            <translation>Mga nakalimutang paborito</translation>
+        </message>
+        <message>
+            <source>Liked tracks</source>
+            <translation>Mga nagustuhang track</translation>
+        </message>
+        <message>
+            <source>Recently played</source>
+            <translation>Kamakailang na-play</translation>
+        </message>
+        <message>
+            <source>From artists you follow</source>
+            <translation>Mula sa mga artist na sinusundan mo</translation>
+        </message>
+        <message>
+            <source>My public playlists</source>
+            <translation>Mga pampublikong playlist ko</translation>
+        </message>
+        <message>
+            <source>Liked playlists</source>
+            <translation>Mga nagustuhang playlist</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>Sinusundan</translation>
         </message>
         <message>
             <source>Genres</source>
             <translation>Mga genre</translation>
         </message>
         <message>
+            <source>Moods</source>
+            <translation>Mga mood</translation>
+        </message>
+        <message>
             <source>Sources</source>
             <translation>Mga source</translation>
+        </message>
+        <message>
+            <source>Nothing played yet</source>
+            <translation>Wala pang na-play</translation>
+        </message>
+        <message>
+            <source>Nothing saved yet</source>
+            <translation>Wala pang naka-save</translation>
         </message>
         <message>
             <source>Try again</source>
             <translation>Subukan ulit</translation>
         </message>
         <message>
+            <source>YouTube Music didn't answer</source>
+            <translation>Hindi sumagot ang YouTube Music</translation>
+        </message>
+        <message>
             <source>Sign in</source>
             <translation>Mag-sign in</translation>
+        </message>
+        <message>
+            <source>Sign in to SoundCloud</source>
+            <translation>Mag-sign in sa SoundCloud</translation>
+        </message>
+        <message>
+            <source>%1 didn't answer</source>
+            <translation>Hindi sumagot ang %1</translation>
+        </message>
+        <message>
+            <source>No music yet</source>
+            <translation>Wala pang musika</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -14213,6 +20282,10 @@
         <message>
             <source>Search</source>
             <translation>Maghanap</translation>
+        </message>
+        <message>
+            <source>Music sources</source>
+            <translation>Mga source ng musika</translation>
         </message>
         <message>
             <source>Open</source>
@@ -14262,12 +20335,28 @@
             <translation>Na-save sa library mo</translation>
         </message>
         <message>
+            <source>Following</source>
+            <translation>Sinusundan</translation>
+        </message>
+        <message>
+            <source>Unfollowed</source>
+            <translation>Hindi na sinusundan</translation>
+        </message>
+        <message>
+            <source>Removed from library</source>
+            <translation>Inalis sa library</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>I-play</translation>
         </message>
         <message>
             <source>Shuffle</source>
             <translation>I-shuffle</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>Radio</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -14282,6 +20371,10 @@
             <translation>Walang laman dito</translation>
         </message>
         <message>
+            <source>That didn't load</source>
+            <translation>Hindi iyon nag-load</translation>
+        </message>
+        <message>
             <source>Try again</source>
             <translation>Subukan ulit</translation>
         </message>
@@ -14293,8 +20386,24 @@
             <translation>I-off</translation>
         </message>
         <message>
+            <source>Turn on</source>
+            <translation>I-on</translation>
+        </message>
+        <message>
             <source>Move</source>
             <translation>Ilipat</translation>
+        </message>
+        <message>
+            <source>Show its own home</source>
+            <translation>Ipakita ang sarili nitong home</translation>
+        </message>
+        <message>
+            <source>Show as a list of songs</source>
+            <translation>Ipakita bilang listahan ng kanta</translation>
+        </message>
+        <message>
+            <source>Extension settings</source>
+            <translation>Settings ng extension</translation>
         </message>
         <message>
             <source>Music</source>
@@ -14305,8 +20414,24 @@
             <translation>Mga source</translation>
         </message>
         <message>
+            <source>Music from</source>
+            <translation>Musika mula sa</translation>
+        </message>
+        <message>
+            <source>Go on with similar songs</source>
+            <translation>Magpatuloy sa mga katulad na kanta</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>Off</translation>
+        </message>
+        <message>
+            <source>No folders</source>
+            <translation>Walang folder</translation>
+        </message>
+        <message>
+            <source>Add a source</source>
+            <translation>Magdagdag ng source</translation>
         </message>
     </context>
     <context>
@@ -14314,6 +20439,14 @@
         <message>
             <source>All</source>
             <translation>Lahat</translation>
+        </message>
+        <message>
+            <source>Songs, artists, albums</source>
+            <translation>Mga kanta, artist, album</translation>
+        </message>
+        <message>
+            <source>No matches</source>
+            <translation>Walang tugma</translation>
         </message>
     </context>
     <context>
@@ -14323,8 +20456,20 @@
             <translation>Kaugnay</translation>
         </message>
         <message>
+            <source>Up next</source>
+            <translation>Susunod</translation>
+        </message>
+        <message>
             <source>Move</source>
             <translation>Ilipat</translation>
+        </message>
+        <message>
+            <source>Remove from queue</source>
+            <translation>Alisin sa pila</translation>
+        </message>
+        <message>
+            <source>Nothing next</source>
+            <translation>Walang susunod</translation>
         </message>
         <message>
             <source>Position</source>
@@ -14333,6 +20478,10 @@
         <message>
             <source>Shuffle</source>
             <translation>I-shuffle</translation>
+        </message>
+        <message>
+            <source>Repeat</source>
+            <translation>Ulitin</translation>
         </message>
         <message>
             <source>Previous</source>
@@ -14375,6 +20524,22 @@
             <translation>Panoorin ang video</translation>
         </message>
         <message>
+            <source>Play from another source</source>
+            <translation>I-play mula sa ibang source</translation>
+        </message>
+        <message>
+            <source>No other source</source>
+            <translation>Walang ibang source</translation>
+        </message>
+        <message>
+            <source>Looking on your other sources…</source>
+            <translation>Hinahanap sa iba mong source…</translation>
+        </message>
+        <message>
+            <source>Not found on another source</source>
+            <translation>Hindi nakita sa ibang source</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>I-play mula sa</translation>
         </message>
@@ -14393,6 +20558,22 @@
     <context>
         <name>TvPinPad</name>
         <message>
+            <source>%1’s profile is locked</source>
+            <translation>Naka-lock ang profile ni %1</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Pangunahin</translation>
+        </message>
+        <message>
+            <source>Profile lock</source>
+            <translation>Lock ng profile</translation>
+        </message>
+        <message>
+            <source>Profiles</source>
+            <translation>Mga profile</translation>
+        </message>
+        <message>
             <source>Enter it again</source>
             <translation>Ilagay ulit</translation>
         </message>
@@ -14401,8 +20582,24 @@
             <translation>Pumili ng PIN</translation>
         </message>
         <message>
+            <source>Enter a parent PIN</source>
+            <translation>Maglagay ng PIN ng magulang</translation>
+        </message>
+        <message>
+            <source>Enter PIN</source>
+            <translation>Ilagay ang PIN</translation>
+        </message>
+        <message>
             <source>Wrong PIN</source>
             <translation>Maling PIN</translation>
+        </message>
+        <message>
+            <source>Those didn’t match</source>
+            <translation>Hindi nagtugma ang mga iyon</translation>
+        </message>
+        <message>
+            <source>Wrong code</source>
+            <translation>Maling code</translation>
         </message>
     </context>
     <context>
@@ -14412,12 +20609,24 @@
             <translation>Pinapanood</translation>
         </message>
         <message>
+            <source>Audio and subtitles</source>
+            <translation>Audio at mga subtitle</translation>
+        </message>
+        <message>
+            <source>Playback</source>
+            <translation>Playback</translation>
+        </message>
+        <message>
             <source>Episode %1</source>
             <translation>Episode %1</translation>
         </message>
         <message>
             <source>Playing</source>
             <translation>Nagpe-play</translation>
+        </message>
+        <message>
+            <source>Ends at %1</source>
+            <translation>Matatapos nang %1</translation>
         </message>
         <message>
             <source>Play next</source>
@@ -14475,6 +20684,18 @@
             <translation>Incognito mode</translation>
         </message>
         <message>
+            <source>No history or progress</source>
+            <translation>Walang history o progress</translation>
+        </message>
+        <message>
+            <source>Anonymous by default</source>
+            <translation>Anonymous bilang default</translation>
+        </message>
+        <message>
+            <source>Hides your name on new posts</source>
+            <translation>Itinatago ang pangalan mo sa mga bagong post</translation>
+        </message>
+        <message>
             <source>Lock with a PIN</source>
             <translation>I-lock gamit ang PIN</translation>
         </message>
@@ -14498,12 +20719,36 @@
     <context>
         <name>TvProfileEdit</name>
         <message>
+            <source>All titles</source>
+            <translation>Lahat ng pamagat</translation>
+        </message>
+        <message>
+            <source>No 18+</source>
+            <translation>Walang 18+</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>Mga bata</translation>
+        </message>
+        <message>
             <source>New profile</source>
             <translation>Bagong profile</translation>
         </message>
         <message>
             <source>Edit profile</source>
             <translation>I-edit ang profile</translation>
+        </message>
+        <message>
+            <source>Add profile</source>
+            <translation>Magdagdag ng profile</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Pangunahin</translation>
+        </message>
+        <message>
+            <source>Locked</source>
+            <translation>Naka-lock</translation>
         </message>
         <message>
             <source>Profile</source>
@@ -14518,12 +20763,40 @@
             <translation>Kulay</translation>
         </message>
         <message>
+            <source>What %1 can watch</source>
+            <translation>Ang puwedeng panoorin ni %1</translation>
+        </message>
+        <message>
+            <source>they</source>
+            <translation>profile na ito</translation>
+        </message>
+        <message>
+            <source>Maturity</source>
+            <translation>Antas ng edad</translation>
+        </message>
+        <message>
+            <source>Lock</source>
+            <translation>Lock</translation>
+        </message>
+        <message>
+            <source>Profile lock</source>
+            <translation>Lock ng profile</translation>
+        </message>
+        <message>
             <source>Change PIN</source>
             <translation>Palitan ang PIN</translation>
         </message>
         <message>
             <source>Save</source>
             <translation>I-save</translation>
+        </message>
+        <message>
+            <source>Delete profile</source>
+            <translation>Burahin ang profile</translation>
+        </message>
+        <message>
+            <source>Delete this profile?</source>
+            <translation>Burahin ang profile na ito?</translation>
         </message>
         <message>
             <source>Delete</source>
@@ -14549,8 +20822,36 @@
             <translation>Magandang gabi</translation>
         </message>
         <message>
+            <source>Good night</source>
+            <translation>Magandang gabi</translation>
+        </message>
+        <message>
             <source>Ch. </source>
             <translation>Kab. </translation>
+        </message>
+        <message>
+            <source>Profiles</source>
+            <translation>Mga profile</translation>
+        </message>
+        <message>
+            <source>Manage profiles</source>
+            <translation>Pamahalaan ang mga profile</translation>
+        </message>
+        <message>
+            <source>Who’s watching?</source>
+            <translation>Sino ang nanonood?</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Pangunahin</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>Mga bata</translation>
+        </message>
+        <message>
+            <source>Add profile</source>
+            <translation>Magdagdag ng profile</translation>
         </message>
         <message>
             <source>Done</source>
@@ -14558,7 +20859,50 @@
         </message>
     </context>
     <context>
+        <name>TvProfilesPage</name>
+        <message>
+            <source>All titles</source>
+            <translation>Lahat ng pamagat</translation>
+        </message>
+        <message>
+            <source>No 18+</source>
+            <translation>Walang 18+</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>Mga bata</translation>
+        </message>
+        <message>
+            <source>Who watches here</source>
+            <translation>Sino ang nanonood dito</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Pangunahin</translation>
+        </message>
+        <message>
+            <source>In use</source>
+            <translation>Ginagamit</translation>
+        </message>
+        <message>
+            <source>Add a profile</source>
+            <translation>Magdagdag ng profile</translation>
+        </message>
+        <message>
+            <source>At start</source>
+            <translation>Sa simula</translation>
+        </message>
+        <message>
+            <source>Ask who’s watching</source>
+            <translation>Itanong kung sino ang nanonood</translation>
+        </message>
+    </context>
+    <context>
         <name>TvReadFrom</name>
+        <message>
+            <source>Read from</source>
+            <translation>Magbasa mula sa</translation>
+        </message>
         <message>
             <source>No extension for this is installed and on.</source>
             <translation>Walang extension para rito na naka-install at naka-on.</translation>
@@ -14576,8 +20920,20 @@
             <translation>Wala pa nito ang alinman sa mga source mo.</translation>
         </message>
         <message>
+            <source>Looking on %1…</source>
+            <translation>Naghahanap sa %1…</translation>
+        </message>
+        <message>
+            <source>Looking on your sources…</source>
+            <translation>Naghahanap sa mga source mo…</translation>
+        </message>
+        <message>
             <source>My extensions</source>
             <translation>Mga extension ko</translation>
+        </message>
+        <message>
+            <source>Look in another language</source>
+            <translation>Maghanap sa ibang wika</translation>
         </message>
     </context>
     <context>
@@ -14599,8 +20955,20 @@
             <translation>Musika</translation>
         </message>
         <message>
+            <source>%1 added; installing %2 in the background</source>
+            <translation>Naidagdag ang %1; ini-install ang %2 sa background</translation>
+        </message>
+        <message>
+            <source>%1 added</source>
+            <translation>Naidagdag ang %1</translation>
+        </message>
+        <message>
             <source>Extensions are other people's code. Add repositories you trust.</source>
             <translation>Code ng ibang tao ang mga extension. Magdagdag lang ng mga repository na pinagkakatiwalaan mo.</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Address</translation>
         </message>
         <message>
             <source>Reading the repository…</source>
@@ -14615,8 +20983,16 @@
             <translation>Mga extension</translation>
         </message>
         <message>
+            <source>%1 languages</source>
+            <translation>%1 wika</translation>
+        </message>
+        <message>
             <source>Add and install %1</source>
             <translation>Idagdag at i-install ang %1</translation>
+        </message>
+        <message>
+            <source>In %1</source>
+            <translation>Sa %1</translation>
         </message>
         <message>
             <source>Add only</source>
@@ -14626,12 +21002,24 @@
             <source>Add</source>
             <translation>Idagdag</translation>
         </message>
+        <message>
+            <source>Read it again</source>
+            <translation>Basahin ulit</translation>
+        </message>
+        <message>
+            <source>Already added</source>
+            <translation>Naidagdag na</translation>
+        </message>
     </context>
     <context>
         <name>TvRows</name>
         <message>
             <source>Off</source>
             <translation>Off</translation>
+        </message>
+        <message>
+            <source>On</source>
+            <translation>Naka-on</translation>
         </message>
         <message>
             <source>None</source>
@@ -14676,9 +21064,21 @@
             <source>Search everything</source>
             <translation>Hanapin ang lahat</translation>
         </message>
+        <message>
+            <source>No matches</source>
+            <translation>Walang tugma</translation>
+        </message>
+        <message>
+            <source>Shows, anime, comics and novels</source>
+            <translation>Mga palabas, anime, komiks at nobela</translation>
+        </message>
     </context>
     <context>
         <name>TvSettings</name>
+        <message>
+            <source>Profiles</source>
+            <translation>Mga profile</translation>
+        </message>
         <message>
             <source>Account</source>
             <translation>Account</translation>
@@ -14722,6 +21122,10 @@
         <message>
             <source>Settings</source>
             <translation>Settings</translation>
+        </message>
+        <message>
+            <source>I'll have the medicine ready by dawn.</source>
+            <translation>Magiging handa ang gamot bago magbukang-liwayway.</translation>
         </message>
     </context>
     <context>
@@ -14770,12 +21174,32 @@
             <translation>Idagdag sa pila</translation>
         </message>
         <message>
+            <source>Go to artist</source>
+            <translation>Pumunta sa artist</translation>
+        </message>
+        <message>
+            <source>Related tracks</source>
+            <translation>Mga kaugnay na track</translation>
+        </message>
+        <message>
             <source>Remove from library</source>
             <translation>Alisin sa library</translation>
         </message>
         <message>
             <source>Save to library</source>
             <translation>I-save sa library</translation>
+        </message>
+        <message>
+            <source>Start radio</source>
+            <translation>Simulan ang radio</translation>
+        </message>
+        <message>
+            <source>Go to %1</source>
+            <translation>Pumunta sa %1</translation>
+        </message>
+        <message>
+            <source>Go to album</source>
+            <translation>Pumunta sa album</translation>
         </message>
         <message>
             <source>Watch the video</source>
@@ -14790,8 +21214,12 @@
             <translation>Idagdag sa library</translation>
         </message>
         <message>
-            <source>List</source>
-            <translation>Listahan</translation>
+            <source>Lists</source>
+            <translation>Mga listahan</translation>
+        </message>
+        <message>
+            <source>Exit</source>
+            <translation>Lumabas</translation>
         </message>
         <message>
             <source>Remove from favourites</source>
@@ -14806,12 +21234,20 @@
             <translation>Idinagdag sa library mo</translation>
         </message>
         <message>
+            <source>Main</source>
+            <translation>Pangunahin</translation>
+        </message>
+        <message>
             <source>Profile</source>
             <translation>Profile</translation>
         </message>
         <message>
             <source>Now playing</source>
             <translation>Tumutugtog ngayon</translation>
+        </message>
+        <message>
+            <source>Switch profile</source>
+            <translation>Lumipat ng profile</translation>
         </message>
         <message>
             <source>Settings</source>
@@ -14821,8 +21257,32 @@
     <context>
         <name>TvShowsPage</name>
         <message>
+            <source>Playback</source>
+            <translation>Playback</translation>
+        </message>
+        <message>
             <source>Next episode</source>
             <translation>Susunod na episode</translation>
+        </message>
+        <message>
+            <source>Countdown</source>
+            <translation>Countdown</translation>
+        </message>
+        <message>
+            <source>%1s</source>
+            <translation>%1 s</translation>
+        </message>
+        <message>
+            <source>Skip intros</source>
+            <translation>Laktawan ang mga intro</translation>
+        </message>
+        <message>
+            <source>Skip endings</source>
+            <translation>Laktawan ang mga ending</translation>
+        </message>
+        <message>
+            <source>Skip fillers</source>
+            <translation>Laktawan ang mga filler</translation>
         </message>
         <message>
             <source>Quality</source>
@@ -14831,6 +21291,30 @@
         <message>
             <source>Audio</source>
             <translation>Audio</translation>
+        </message>
+        <message>
+            <source>On the TV's home screen</source>
+            <translation>Sa home screen ng TV</translation>
+        </message>
+        <message>
+            <source>Servers</source>
+            <translation>Mga server</translation>
+        </message>
+        <message>
+            <source>Pick a server myself</source>
+            <translation>Ako ang pipili ng server</translation>
+        </message>
+        <message>
+            <source>Wait for more servers</source>
+            <translation>Maghintay ng mas maraming server</translation>
+        </message>
+        <message>
+            <source>Prefer</source>
+            <translation>Mas gusto</translation>
+        </message>
+        <message>
+            <source>Avoid</source>
+            <translation>Iwasan</translation>
         </message>
         <message>
             <source>Subtitles</source>
@@ -14917,6 +21401,10 @@
             <translation>Mabilis</translation>
         </message>
         <message>
+            <source>Sharpen</source>
+            <translation>Patalasin</translation>
+        </message>
+        <message>
             <source>Video decoding</source>
             <translation>Pag-decode ng video</translation>
         </message>
@@ -14931,6 +21419,14 @@
         <message>
             <source>Software</source>
             <translation>Software</translation>
+        </message>
+        <message>
+            <source>Match the TV to the video</source>
+            <translation>Itugma ang TV sa video</translation>
+        </message>
+        <message>
+            <source>Sound straight to the receiver</source>
+            <translation>Diretsong tunog sa receiver</translation>
         </message>
         <message>
             <source>Anime from AniList and MyAnimeList</source>
@@ -14956,12 +21452,52 @@
             <source>All</source>
             <translation>Lahat</translation>
         </message>
+        <message>
+            <source>Shows from extensions</source>
+            <translation>Mga palabas mula sa extension</translation>
+        </message>
+        <message>
+            <source>Episode names and pictures</source>
+            <translation>Mga pangalan at larawan ng episode</translation>
+        </message>
+        <message>
+            <source>The extension</source>
+            <translation>Ang extension</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
         <message>
             <source>Signed in</source>
             <translation>Naka-sign in</translation>
+        </message>
+        <message>
+            <source>That code ran out</source>
+            <translation>Nag-expire na ang code na iyon</translation>
+        </message>
+        <message>
+            <source>That did not work</source>
+            <translation>Hindi iyon gumana</translation>
+        </message>
+        <message>
+            <source>Sign in with your phone</source>
+            <translation>Mag-sign in gamit ang telepono mo</translation>
+        </message>
+        <message>
+            <source>Your library is on its way.</source>
+            <translation>Papunta na ang library mo.</translation>
+        </message>
+        <message>
+            <source>Get a new one to go on.</source>
+            <translation>Kumuha ng bago para magpatuloy.</translation>
+        </message>
+        <message>
+            <source>Scan the code, then continue only if the letters match.</source>
+            <translation>I-scan ang code, saka magpatuloy lang kung tugma ang mga letra.</translation>
+        </message>
+        <message>
+            <source>Waiting for your phone</source>
+            <translation>Hinihintay ang telepono mo</translation>
         </message>
         <message>
             <source>Done</source>
@@ -14972,8 +21508,27 @@
             <translation>Subukan ulit</translation>
         </message>
         <message>
+            <source>New code</source>
+            <translation>Bagong code</translation>
+        </message>
+        <message>
             <source>Cancel</source>
             <translation>Kanselahin</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvSongs</name>
+        <message>
+            <source>Album</source>
+            <translation>Album</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>Artist</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>Playlist</translation>
         </message>
     </context>
     <context>
@@ -14987,6 +21542,10 @@
             <translation>Pinakabago</translation>
         </message>
         <message>
+            <source>Filtered</source>
+            <translation>Naka-filter</translation>
+        </message>
+        <message>
             <source>Source</source>
             <translation>Source</translation>
         </message>
@@ -14995,8 +21554,24 @@
             <translation>I-unpin</translation>
         </message>
         <message>
+            <source>Pin</source>
+            <translation>I-pin</translation>
+        </message>
+        <message>
             <source>Source settings</source>
             <translation>Mga setting ng source</translation>
+        </message>
+        <message>
+            <source>Open the site</source>
+            <translation>Buksan ang site</translation>
+        </message>
+        <message>
+            <source>Open on a phone</source>
+            <translation>Buksan sa telepono</translation>
+        </message>
+        <message>
+            <source>Hide source</source>
+            <translation>Itago ang source</translation>
         </message>
         <message>
             <source>Filters</source>
@@ -15023,6 +21598,14 @@
             <translation>Pataas</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>Ayos</translation>
+        </message>
+        <message>
+            <source>Show results</source>
+            <translation>Ipakita ang mga resulta</translation>
+        </message>
+        <message>
             <source>Reset</source>
             <translation>I-reset</translation>
         </message>
@@ -15043,8 +21626,20 @@
             <translation>Walang laman dito</translation>
         </message>
         <message>
+            <source>No matches</source>
+            <translation>Walang tugma</translation>
+        </message>
+        <message>
             <source>Try again</source>
             <translation>Subukan ulit</translation>
+        </message>
+        <message>
+            <source>Choose another section</source>
+            <translation>Pumili ng ibang seksiyon</translation>
+        </message>
+        <message>
+            <source>Try another source</source>
+            <translation>Subukan ang ibang source</translation>
         </message>
         <message>
             <source>Search %1</source>
@@ -15069,6 +21664,18 @@
             <translation>Lahat ng wika</translation>
         </message>
         <message>
+            <source>Add-on</source>
+            <translation>Add-on</translation>
+        </message>
+        <message>
+            <source>English only</source>
+            <translation>Ingles lang</translation>
+        </message>
+        <message>
+            <source>Languages</source>
+            <translation>Mga wika</translation>
+        </message>
+        <message>
             <source>Show adult sources</source>
             <translation>Ipakita ang mga adult source</translation>
         </message>
@@ -15089,8 +21696,16 @@
             <translation>Magdagdag ng repository</translation>
         </message>
         <message>
+            <source>Address</source>
+            <translation>Address</translation>
+        </message>
+        <message>
             <source>Update extensions automatically</source>
             <translation>Awtomatikong i-update ang mga extension</translation>
+        </message>
+        <message>
+            <source>Hidden sources</source>
+            <translation>Mga nakatagong source</translation>
         </message>
         <message>
             <source>Diagnostics</source>
@@ -15117,8 +21732,16 @@
             <translation>Wala</translation>
         </message>
         <message>
+            <source>Unhide</source>
+            <translation>Ipakita ulit</translation>
+        </message>
+        <message>
             <source>Trying it…</source>
             <translation>Sinusubukan…</translation>
+        </message>
+        <message>
+            <source>Connected: %1.</source>
+            <translation>Nakakonekta: %1.</translation>
         </message>
         <message>
             <source>Connected: %1 shows and films found.</source>
@@ -15157,6 +21780,10 @@
             <translation>Na-save</translation>
         </message>
         <message>
+            <source>API key</source>
+            <translation>API key</translation>
+        </message>
+        <message>
             <source>Save and try</source>
             <translation>I-save at subukan</translation>
         </message>
@@ -15164,8 +21791,24 @@
     <context>
         <name>TvStoragePage</name>
         <message>
+            <source>Backed up %1 titles</source>
+            <translation>Na-back up ang %1 pamagat</translation>
+        </message>
+        <message>
+            <source>Restore this library?</source>
+            <translation>I-restore ang library na ito?</translation>
+        </message>
+        <message>
+            <source>This backup contains %1 library entries and %2 progress records. Restoring replaces all data in this profile, including settings and sign-ins, at the next start.</source>
+            <translation>May %1 entry sa library at %2 tala ng progress ang backup na ito. Papalitan ng pag-restore ang lahat ng datos sa profile na ito, pati settings at sign-in, sa susunod na bukas.</translation>
+        </message>
+        <message>
             <source>Restore</source>
             <translation>I-restore</translation>
+        </message>
+        <message>
+            <source>Keep what is here</source>
+            <translation>Panatilihin ang nandito</translation>
         </message>
         <message>
             <source>On this device</source>
@@ -15192,6 +21835,10 @@
             <translation>1 GB</translation>
         </message>
         <message>
+            <source>Cache limit</source>
+            <translation>Limitasyon ng cache</translation>
+        </message>
+        <message>
             <source>2 GB</source>
             <translation>2 GB</translation>
         </message>
@@ -15204,8 +21851,28 @@
             <translation>Na-clear ang cache</translation>
         </message>
         <message>
+            <source>Clear image cache</source>
+            <translation>I-clear ang cache ng larawan</translation>
+        </message>
+        <message>
             <source>Downloaded chapters</source>
             <translation>Mga na-download na kabanata</translation>
+        </message>
+        <message>
+            <source>Library copies</source>
+            <translation>Mga kopya ng library</translation>
+        </message>
+        <message>
+            <source>Daily library copies</source>
+            <translation>Araw-araw na kopya ng library</translation>
+        </message>
+        <message>
+            <source>Keeps the last three</source>
+            <translation>Itinatago ang huling tatlo</translation>
+        </message>
+        <message>
+            <source>Save a copy now</source>
+            <translation>Mag-save ng kopya ngayon</translation>
         </message>
     </context>
     <context>
@@ -15217,6 +21884,26 @@
         <message>
             <source>Stop syncing</source>
             <translation>Itigil ang pag-sync</translation>
+        </message>
+        <message>
+            <source>What is there stays, so other devices keep their copy.</source>
+            <translation>Mananatili ang nandoon, para hindi mawala ang kopya ng ibang device.</translation>
+        </message>
+        <message>
+            <source>Keep syncing</source>
+            <translation>Patuloy na mag-sync</translation>
+        </message>
+        <message>
+            <source>Sign out of %1 first</source>
+            <translation>Mag-sign out muna sa %1</translation>
+        </message>
+        <message>
+            <source>Synced</source>
+            <translation>Na-sync</translation>
+        </message>
+        <message>
+            <source>Sync with</source>
+            <translation>Mag-sync gamit ang</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -15243,8 +21930,36 @@
             <translation>Hindi pa na-sync</translation>
         </message>
         <message>
+            <source>Local-only library</source>
+            <translation>Lokal lang na library</translation>
+        </message>
+        <message>
+            <source>Pauses sync</source>
+            <translation>Ipino-pause ang sync</translation>
+        </message>
+        <message>
+            <source>Allow sync again?</source>
+            <translation>Payagan ulit ang sync?</translation>
+        </message>
+        <message>
+            <source>When signed in, this device can upload local changes and merge them with your cloud library, including activity saved while sync was off.</source>
+            <translation>Kapag naka-sign in, puwedeng i-upload ng device na ito ang mga lokal na pagbabago at isama sa cloud library mo, pati ang aktibidad na na-save habang naka-off ang sync.</translation>
+        </message>
+        <message>
+            <source>Allow sync</source>
+            <translation>Payagan ang sync</translation>
+        </message>
+        <message>
             <source>Devices</source>
             <translation>Mga device</translation>
+        </message>
+        <message>
+            <source>This TV</source>
+            <translation>Ang TV na ito</translation>
+        </message>
+        <message>
+            <source>Open now</source>
+            <translation>Buksan ngayon</translation>
         </message>
         <message>
             <source>Server address</source>
@@ -15257,6 +21972,10 @@
         <message>
             <source>Sign in to </source>
             <translation>Mag-sign in sa </translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Address</translation>
         </message>
         <message>
             <source>User name</source>
@@ -15309,6 +22028,18 @@
             <translation>Panoorin mula sa</translation>
         </message>
         <message>
+            <source>None of your show sources has it yet.</source>
+            <translation>Wala pa nito ang alinman sa mga source mo ng palabas.</translation>
+        </message>
+        <message>
+            <source>Looking for its seasons…</source>
+            <translation>Hinahanap ang mga season nito…</translation>
+        </message>
+        <message>
+            <source>Looking on your show sources…</source>
+            <translation>Naghahanap sa mga source mo ng palabas…</translation>
+        </message>
+        <message>
             <source>Season %1</source>
             <translation>Season %1</translation>
         </message>
@@ -15317,8 +22048,16 @@
             <translation>sa mga season</translation>
         </message>
         <message>
+            <source>Last used</source>
+            <translation>Huling ginamit</translation>
+        </message>
+        <message>
             <source>All extensions</source>
             <translation>Lahat ng extension</translation>
+        </message>
+        <message>
+            <source>Look in</source>
+            <translation>Maghanap sa</translation>
         </message>
         <message>
             <source>Extensions</source>
@@ -15326,14 +22065,169 @@
         </message>
     </context>
     <context>
-        <name>UnitRow</name>
+        <name>TwoStepSheet</name>
         <message>
-            <source>Chapter </source>
-            <translation>Kabanata </translation>
+            <source>Save your recovery codes</source>
+            <translation>I-save ang mga recovery code mo</translation>
         </message>
+        <message>
+            <source>Authenticator app</source>
+            <translation>Authenticator app</translation>
+        </message>
+        <message>
+            <source>Codes by email</source>
+            <translation>Mga code sa email</translation>
+        </message>
+        <message>
+            <source>Turn off two-step sign-in</source>
+            <translation>I-off ang dalawang hakbang na sign-in</translation>
+        </message>
+        <message>
+            <source>New recovery codes</source>
+            <translation>Mga bagong recovery code</translation>
+        </message>
+        <message>
+            <source>Two-step sign-in</source>
+            <translation>Dalawang hakbang na sign-in</translation>
+        </message>
+        <message>
+            <source>Two-step sign-in is on</source>
+            <translation>Naka-on ang dalawang hakbang na sign-in</translation>
+        </message>
+        <message>
+            <source>Two-step sign-in is off</source>
+            <translation>Naka-off ang dalawang hakbang na sign-in</translation>
+        </message>
+        <message>
+            <source>On, but this server sends no codes by email now.</source>
+            <translation>Naka-on, pero hindi nagpapadala ng code sa email ang server na ito ngayon.</translation>
+        </message>
+        <message>
+            <source>On. Codes go to %1.</source>
+            <translation>Naka-on. Sa %1 ipinapadala ang mga code.</translation>
+        </message>
+        <message>
+            <source>On, with your authenticator app.</source>
+            <translation>Naka-on, gamit ang authenticator app mo.</translation>
+        </message>
+        <message>
+            <source>Signing in asks for a code too.</source>
+            <translation>Hihingi rin ng code ang pag-sign in.</translation>
+        </message>
+        <message>
+            <source>%1 left</source>
+            <translation>%1 na lang</translation>
+        </message>
+        <message>
+            <source>Turn off</source>
+            <translation>I-off</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>Password</translation>
+        </message>
+        <message>
+            <source>Your password</source>
+            <translation>Ang password mo</translation>
+        </message>
+        <message>
+            <source>Scan it with your app, or add this key:</source>
+            <translation>I-scan gamit ang app mo, o idagdag ang key na ito:</translation>
+        </message>
+        <message>
+            <source>Add SCANCORE to your app, or paste this key:</source>
+            <translation>Idagdag ang SCANCORE sa app mo, o i-paste ang key na ito:</translation>
+        </message>
+        <message>
+            <source>Open authenticator</source>
+            <translation>Buksan ang authenticator</translation>
+        </message>
+        <message>
+            <source>No authenticator app here. Copy the key instead.</source>
+            <translation>Walang authenticator app dito. Kopyahin na lang ang key.</translation>
+        </message>
+        <message>
+            <source>Copy key</source>
+            <translation>Kopyahin ang key</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>Nakopya</translation>
+        </message>
+        <message>
+            <source>One of the ten you saved. Each works once.</source>
+            <translation>Isa sa sampung na-save mo. Isang beses lang gagana ang bawat isa.</translation>
+        </message>
+        <message>
+            <source>Enter the code we sent to %1.</source>
+            <translation>Ilagay ang code na ipinadala namin sa %1.</translation>
+        </message>
+        <message>
+            <source>Then enter the code it shows.</source>
+            <translation>Saka ilagay ang code na ipinapakita nito.</translation>
+        </message>
+        <message>
+            <source>Enter the code your authenticator app shows.</source>
+            <translation>Ilagay ang code na ipinapakita ng authenticator app mo.</translation>
+        </message>
+        <message>
+            <source>6-digit code</source>
+            <translation>6 na digit na code</translation>
+        </message>
+        <message>
+            <source>Recovery code</source>
+            <translation>Recovery code</translation>
+        </message>
+        <message>
+            <source>Send again in %1 s</source>
+            <translation>Ipadala ulit sa %1 s</translation>
+        </message>
+        <message>
+            <source>Send a new code</source>
+            <translation>Magpadala ng bagong code</translation>
+        </message>
+        <message>
+            <source>Use a code instead</source>
+            <translation>Gumamit na lang ng code</translation>
+        </message>
+        <message>
+            <source>Use a recovery code</source>
+            <translation>Gumamit ng recovery code</translation>
+        </message>
+        <message>
+            <source>One of these signs you in when you can't get a code. Each works once.</source>
+            <translation>Isa sa mga ito ang magsa-sign in sa iyo kapag hindi ka makakuha ng code. Isang beses lang gagana ang bawat isa.</translation>
+        </message>
+        <message>
+            <source>Copy</source>
+            <translation>Kopyahin</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>Tapos</translation>
+        </message>
+        <message>
+            <source>Continue</source>
+            <translation>Magpatuloy</translation>
+        </message>
+        <message>
+            <source>Make new codes</source>
+            <translation>Gumawa ng mga bagong code</translation>
+        </message>
+        <message>
+            <source>Turn on</source>
+            <translation>I-on</translation>
+        </message>
+    </context>
+    <context>
+        <name>UnitRow</name>
         <message>
             <source>Read</source>
             <translation>Nabasa na</translation>
+        </message>
+        <message>
+            <source>Downloaded · manage download</source>
+            <translation>Na-download · pamahalaan ang download</translation>
         </message>
         <message>
             <source>Download failed · click to retry</source>
@@ -15344,12 +22238,40 @@
             <translation>I-download</translation>
         </message>
         <message>
+            <source>Ch. %1 missing from source</source>
+            <translation>Wala sa source ang Kab. %1</translation>
+        </message>
+        <message>
+            <source>%1 missing from source (Ch. %2–%3)</source>
+            <translation>%1 ang wala sa source (Kab. %2–%3)</translation>
+        </message>
+        <message>
+            <source>Chapter</source>
+            <translation>Kabanata</translation>
+        </message>
+        <message>
+            <source>Removed from source</source>
+            <translation>Inalis sa source</translation>
+        </message>
+        <message>
+            <source>Vol. %1</source>
+            <translation>Vol. %1</translation>
+        </message>
+        <message>
             <source>Mark unread</source>
             <translation>Markahang hindi pa nababasa</translation>
         </message>
         <message>
             <source>Mark read</source>
             <translation>Markahang nabasa</translation>
+        </message>
+        <message>
+            <source>Downloading: stop</source>
+            <translation>Dina-download: ihinto</translation>
+        </message>
+        <message>
+            <source>Waiting: stop</source>
+            <translation>Naghihintay: itigil</translation>
         </message>
     </context>
     <context>
@@ -15379,27 +22301,6 @@
             <translation>Susunod na kabanata</translation>
         </message>
         <message>
-            <source>due, a little late</source>
-            <translation>dapat nang lumabas, medyo huli</translation>
-        </message>
-        <message>
-            <source>usually weekly</source>
-            <translation>karaniwang lingguhan</translation>
-        </message>
-        <message>
-            <source>usually daily</source>
-            <translation>karaniwang araw-araw</translation>
-        </message>
-        <message>
-            <source>usually every %1 days</source>
-            <translation>karaniwang bawat %1 araw</translation>
-        </message>
-        <message>
-            <source>Upcoming</source>
-            <comment>release radar</comment>
-            <translation>Paparating</translation>
-        </message>
-        <message>
             <source>Everything</source>
             <translation>Lahat</translation>
         </message>
@@ -15408,12 +22309,96 @@
             <translation>Komiks</translation>
         </message>
         <message>
+            <source>S%1 E%2</source>
+            <translation>S%1 E%2</translation>
+        </message>
+        <message>
+            <source>Episodes %1–%2</source>
+            <translation>Mga episode %1–%2</translation>
+        </message>
+        <message>
+            <source> of </source>
+            <translation> ng </translation>
+        </message>
+        <message>
+            <source>due</source>
+            <translation>inaasahan</translation>
+        </message>
+        <message>
+            <source>about</source>
+            <translation>mga</translation>
+        </message>
+        <message>
+            <source>out now</source>
+            <translation>lumabas na</translation>
+        </message>
+        <message>
+            <source>in %1 min</source>
+            <translation>%1 min pa</translation>
+        </message>
+        <message>
+            <source>in %1 h</source>
+            <translation>%1 oras pa</translation>
+        </message>
+        <message>
+            <source>any time</source>
+            <translation>kahit anong oras</translation>
+        </message>
+        <message>
+            <source>night</source>
+            <translation>hatinggabi</translation>
+        </message>
+        <message>
+            <source>morning</source>
+            <translation>umaga</translation>
+        </message>
+        <message>
+            <source>noon</source>
+            <translation>tanghali</translation>
+        </message>
+        <message>
+            <source>afternoon</source>
+            <translation>hapon</translation>
+        </message>
+        <message>
+            <source>evening</source>
+            <translation>gabi</translation>
+        </message>
+        <message>
+            <source>Unmute notifications</source>
+            <translation>I-unmute ang mga notification</translation>
+        </message>
+        <message>
+            <source>Mute notifications</source>
+            <translation>I-mute ang mga notification</translation>
+        </message>
+        <message>
+            <source>Coming up</source>
+            <translation>Paparating</translation>
+        </message>
+        <message>
             <source>Novels</source>
             <translation>Nobela</translation>
         </message>
         <message>
-            <source>Comic and novel dates are guesses from when their last chapters came out.</source>
-            <translation>Tantiya lang ang mga petsa ng komiks at nobela batay sa paglabas ng mga huling kabanata nila.</translation>
+            <source>All</source>
+            <translation>Lahat</translation>
+        </message>
+        <message>
+            <source>Week before</source>
+            <translation>Linggo bago nito</translation>
+        </message>
+        <message>
+            <source>Week after</source>
+            <translation>Linggo pagkatapos</translation>
+        </message>
+        <message>
+            <source>Yours</source>
+            <translation>Sa iyo</translation>
+        </message>
+        <message>
+            <source>Nothing on this day</source>
+            <translation>Wala sa araw na ito</translation>
         </message>
         <message>
             <source>Nothing expected soon</source>
@@ -15437,6 +22422,10 @@
         <message>
             <source> is out</source>
             <translation> ay labas na</translation>
+        </message>
+        <message>
+            <source>Ready to install.</source>
+            <translation>Handa nang i-install.</translation>
         </message>
         <message>
             <source>Restart to finish updating.</source>
@@ -15514,6 +22503,30 @@
             <translation>Markahang hindi pa napanood</translation>
         </message>
         <message>
+            <source>Episodes %1 and %2</source>
+            <translation>Mga episode %1 at %2</translation>
+        </message>
+        <message>
+            <source>Chapters %1 and %2</source>
+            <translation>Mga kabanata %1 at %2</translation>
+        </message>
+        <message>
+            <source>Episodes %1 to %2</source>
+            <translation>Mga episode %1 hanggang %2</translation>
+        </message>
+        <message>
+            <source>Chapters %1 to %2</source>
+            <translation>Mga kabanata %1 hanggang %2</translation>
+        </message>
+        <message>
+            <source>Downloading 1 chapter</source>
+            <translation>Dina-download ang 1 kabanata</translation>
+        </message>
+        <message>
+            <source>Downloading %1 chapters</source>
+            <translation>Dina-download ang %1 kabanata</translation>
+        </message>
+        <message>
             <source>Mark watched</source>
             <translation>Markahang napanood</translation>
         </message>
@@ -15524,6 +22537,10 @@
         <message>
             <source>Mark read</source>
             <translation>Markahang nabasa</translation>
+        </message>
+        <message>
+            <source>Downloaded</source>
+            <translation>Na-download</translation>
         </message>
         <message>
             <source>Updates</source>
@@ -15554,6 +22571,18 @@
             <translation>Nobela</translation>
         </message>
         <message>
+            <source>Nothing new yet</source>
+            <translation>Wala pang bago</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Mga detalye</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Higit pa</translation>
+        </message>
+        <message>
             <source>%1 new episodes</source>
             <translation>%1 bagong episode</translation>
         </message>
@@ -15571,6 +22600,18 @@
         <message>
             <source>Watched</source>
             <translation>Napanood</translation>
+        </message>
+        <message>
+            <source>Film</source>
+            <translation>Pelikula</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min left</source>
+            <translation>%1 o %2 min na lang</translation>
+        </message>
+        <message>
+            <source>%1 min left</source>
+            <translation>%1 min na lang</translation>
         </message>
         <message>
             <source>As the source plays it</source>
@@ -15624,6 +22665,14 @@
             <translation>Panoorin mula sa</translation>
         </message>
         <message>
+            <source>Looking for %1 on your show sources…</source>
+            <translation>Hinahanap ang %1 sa mga source mo ng palabas…</translation>
+        </message>
+        <message>
+            <source>None of your show sources has %1 yet.</source>
+            <translation>Wala pang %1 ang alinman sa mga source mo ng palabas.</translation>
+        </message>
+        <message>
             <source>All extensions</source>
             <translation>Lahat ng extension</translation>
         </message>
@@ -15641,10 +22690,89 @@
         </message>
     </context>
     <context>
+        <name>WatchList</name>
+        <message>
+            <source>Episodes</source>
+            <translation>Mga episode</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>Tungkol</translation>
+        </message>
+        <message>
+            <source>Discussion</source>
+            <translation>Talakayan</translation>
+        </message>
+        <message>
+            <source>With pictures</source>
+            <translation>May mga larawan</translation>
+        </message>
+        <message>
+            <source>As numbers</source>
+            <translation>Bilang mga numero</translation>
+        </message>
+        <message>
+            <source>Downloading…</source>
+            <translation>Dina-download…</translation>
+        </message>
+        <message>
+            <source>Download this episode</source>
+            <translation>I-download ang episode na ito</translation>
+        </message>
+        <message>
+            <source>Watch party (%1)</source>
+            <translation>Watch party (%1)</translation>
+        </message>
+        <message>
+            <source>Watch together</source>
+            <translation>Manood nang magkasama</translation>
+        </message>
+        <message>
+            <source>Previous episode</source>
+            <translation>Nakaraang episode</translation>
+        </message>
+        <message>
+            <source>Next episode</source>
+            <translation>Susunod na episode</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>Settings</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>I-play</translation>
+        </message>
+        <message>
+            <source>Mark unwatched</source>
+            <translation>Markahang hindi pa napanood</translation>
+        </message>
+        <message>
+            <source>Mark watched</source>
+            <translation>Markahang napanood</translation>
+        </message>
+        <message>
+            <source>Earlier ones watched</source>
+            <translation>Napanood ang mga nauna</translation>
+        </message>
+    </context>
+    <context>
         <name>WatchPage</name>
         <message>
             <source>Video</source>
             <translation>Video</translation>
+        </message>
+        <message>
+            <source>Downloaded</source>
+            <translation>Na-download</translation>
+        </message>
+        <message>
+            <source>Looking…</source>
+            <translation>Naghahanap…</translation>
+        </message>
+        <message>
+            <source>Not working</source>
+            <translation>Hindi gumagana</translation>
         </message>
         <message>
             <source>Skip ending</source>
@@ -15659,6 +22787,10 @@
             <translation>Laktawan ang intro</translation>
         </message>
         <message>
+            <source>Undo skip</source>
+            <translation>I-undo ang paglaktaw</translation>
+        </message>
+        <message>
             <source>Episode </source>
             <translation>Episode </translation>
         </message>
@@ -15669,6 +22801,18 @@
         <message>
             <source> · Incognito</source>
             <translation> · Incognito</translation>
+        </message>
+        <message>
+            <source>Empty video address</source>
+            <translation>Walang address ng video</translation>
+        </message>
+        <message>
+            <source>The stream did not start.</source>
+            <translation>Hindi nagsimula ang stream.</translation>
+        </message>
+        <message>
+            <source>Refreshing the stream…</source>
+            <translation>Nire-refresh ang stream…</translation>
         </message>
         <message>
             <source>Trying another server: </source>
@@ -15715,6 +22859,14 @@
             <translation>Buksan sa ibang app</translation>
         </message>
         <message>
+            <source>Picture in picture</source>
+            <translation>Picture in picture</translation>
+        </message>
+        <message>
+            <source>Return video to player</source>
+            <translation>Ibalik ang video sa player</translation>
+        </message>
+        <message>
             <source>Comments</source>
             <translation>Mga komento</translation>
         </message>
@@ -15723,12 +22875,40 @@
             <translation>Itinuloy sa </translation>
         </message>
         <message>
+            <source>Stopped by the sleep timer</source>
+            <translation>Itinigil ng sleep timer</translation>
+        </message>
+        <message>
+            <source>Paused by the sleep timer</source>
+            <translation>Na-pause ng sleep timer</translation>
+        </message>
+        <message>
             <source>Play next</source>
             <translation>I-play kasunod</translation>
         </message>
         <message>
+            <source>Intro jump</source>
+            <translation>Paglukso sa intro</translation>
+        </message>
+        <message>
             <source>Source</source>
             <translation>Source</translation>
+        </message>
+        <message>
+            <source>Playing</source>
+            <translation>Nagpe-play</translation>
+        </message>
+        <message>
+            <source>All sources</source>
+            <translation>Lahat ng source</translation>
+        </message>
+        <message>
+            <source>Playing from</source>
+            <translation>Nagpe-play mula sa</translation>
+        </message>
+        <message>
+            <source>Filler</source>
+            <translation>Filler</translation>
         </message>
         <message>
             <source>Sleep timer</source>
@@ -15737,6 +22917,30 @@
         <message>
             <source>Off</source>
             <translation>Off</translation>
+        </message>
+        <message>
+            <source>End of the episode</source>
+            <translation>Dulo ng episode</translation>
+        </message>
+        <message>
+            <source>%1 min left</source>
+            <translation>%1 min na lang</translation>
+        </message>
+        <message>
+            <source>%1 minutes</source>
+            <translation>%1 minuto</translation>
+        </message>
+        <message>
+            <source>Jump ahead %1 s</source>
+            <translation>Lumukso pasulong nang %1 s</translation>
+        </message>
+        <message>
+            <source>Save this picture</source>
+            <translation>I-save ang larawang ito</translation>
+        </message>
+        <message>
+            <source>Lock controls</source>
+            <translation>I-lock ang mga kontrol</translation>
         </message>
         <message>
             <source>This copy of SCANCORE cannot play this video</source>
@@ -15759,16 +22963,20 @@
             <translation>Kunin ang SCANCORE</translation>
         </message>
         <message>
+            <source>Rotate the screen</source>
+            <translation>I-rotate ang screen</translation>
+        </message>
+        <message>
+            <source>Unlock controls</source>
+            <translation>I-unlock ang mga kontrol</translation>
+        </message>
+        <message>
             <source>Try again</source>
             <translation>Subukan ulit</translation>
         </message>
         <message>
             <source>Watch from…</source>
             <translation>Panoorin mula sa…</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>Kanselahin</translation>
         </message>
         <message>
             <source>Close player (Esc)</source>
@@ -15795,14 +23003,6 @@
             <translation>Panoorin mula sa</translation>
         </message>
         <message>
-            <source>Open in another player</source>
-            <translation>Buksan sa ibang player</translation>
-        </message>
-        <message>
-            <source>Open in your browser</source>
-            <translation>Buksan sa browser mo</translation>
-        </message>
-        <message>
             <source>Exit full screen</source>
             <translation>Lumabas sa full screen</translation>
         </message>
@@ -15815,12 +23015,44 @@
             <translation>Server</translation>
         </message>
         <message>
+            <source>More</source>
+            <translation>Higit pa</translation>
+        </message>
+        <message>
             <source>Settings</source>
             <translation>Settings</translation>
         </message>
         <message>
             <source>Close player</source>
             <translation>Isara ang player</translation>
+        </message>
+        <message>
+            <source>1 filler skipped</source>
+            <translation>1 filler ang nilaktawan</translation>
+        </message>
+        <message>
+            <source>%1 fillers skipped</source>
+            <translation>%1 filler ang nilaktawan</translation>
+        </message>
+        <message>
+            <source>Looking on your show sources…</source>
+            <translation>Naghahanap sa mga source mo ng palabas…</translation>
+        </message>
+        <message>
+            <source>Looking for %1 on your show sources…</source>
+            <translation>Hinahanap ang %1 sa mga source mo ng palabas…</translation>
+        </message>
+        <message>
+            <source>Its source is not installed here.</source>
+            <translation>Hindi naka-install dito ang source nito.</translation>
+        </message>
+        <message>
+            <source>Add a show extension to watch.</source>
+            <translation>Magdagdag ng extension ng palabas para manood.</translation>
+        </message>
+        <message>
+            <source>Choose a quality</source>
+            <translation>Pumili ng kalidad</translation>
         </message>
         <message>
             <source>More…</source>
@@ -15862,47 +23094,82 @@
             <translation>Isara</translation>
         </message>
         <message>
+            <source>Book details and library</source>
+            <translation>Detalye ng libro at library</translation>
+        </message>
+        <message>
             <source>Remove bookmark</source>
             <translation>Alisin ang bookmark</translation>
         </message>
+        <message>
+            <source>Save as WTR-LAB resume page</source>
+            <translation>I-save bilang pahina ng pagpapatuloy sa WTR-LAB</translation>
+        </message>
+        <message>
+            <source>Open in browser for WebToEpub</source>
+            <translation>Buksan sa browser para sa WebToEpub</translation>
+        </message>
     </context>
     <context>
-        <name>WelcomePreview</name>
+        <name>WelcomeApp</name>
         <message>
             <source>Preview of the look you picked</source>
             <translation>Preview ng itsurang pinili mo</translation>
         </message>
+    </context>
+    <context>
+        <name>WelcomeLibrary</name>
         <message>
-            <source>Home</source>
-            <translation>Home</translation>
+            <source>Close</source>
+            <translation>Isara</translation>
         </message>
         <message>
-            <source>Continue reading</source>
-            <translation>Ituloy ang pagbabasa</translation>
+            <source>Search</source>
+            <translation>Maghanap</translation>
         </message>
         <message>
-            <source>New chapters</source>
-            <translation>Mga bagong kabanata</translation>
+            <source>Search titles</source>
+            <translation>Maghanap ng pamagat</translation>
         </message>
         <message>
-            <source>Add to library</source>
-            <translation>Idagdag sa library</translation>
+            <source>Backup file</source>
+            <translation>Backup file</translation>
         </message>
         <message>
-            <source>Download</source>
-            <translation>I-download</translation>
+            <source>Repository</source>
+            <translation>Repository</translation>
         </message>
         <message>
-            <source>Share</source>
-            <translation>Ibahagi</translation>
+            <source>Repository link</source>
+            <translation>Link ng repository</translation>
         </message>
         <message>
-            <source>home</source>
-            <translation>home</translation>
+            <source>AniList user name</source>
+            <translation>AniList username</translation>
         </message>
         <message>
-            <source>comics</source>
-            <translation>komiks</translation>
+            <source>Import</source>
+            <translation>I-import</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Idagdag</translation>
+        </message>
+        <message>
+            <source>%1 picked</source>
+            <translation>%1 ang napili</translation>
+        </message>
+        <message>
+            <source>Or tap a few you know</source>
+            <translation>O pumili ng ilang kilala mo</translation>
+        </message>
+        <message>
+            <source>Nothing matches</source>
+            <translation>Walang tugma</translation>
+        </message>
+        <message>
+            <source>No connection</source>
+            <translation>Walang koneksyon</translation>
         </message>
     </context>
     <context>
@@ -16022,6 +23289,10 @@
             <translation>%2 %1</translation>
         </message>
         <message>
+            <source>A show</source>
+            <translation>Isang palabas</translation>
+        </message>
+        <message>
             <source>SCANCORE Wrapped </source>
             <translation>SCANCORE Wrapped </translation>
         </message>
@@ -16032,6 +23303,14 @@
         <message>
             <source>Nothing yet in </source>
             <translation>Wala pa sa </translation>
+        </message>
+        <message>
+            <source>Your year shows up here.</source>
+            <translation>Dito lalabas ang taon mo.</translation>
+        </message>
+        <message>
+            <source>Your year in comics, novels, shows and music</source>
+            <translation>Ang taon mo sa komiks, nobela, palabas at musika</translation>
         </message>
         <message>
             <source>Tap to begin</source>
@@ -16068,6 +23347,10 @@
         <message>
             <source>novel chapters</source>
             <translation>kabanata ng nobela</translation>
+        </message>
+        <message>
+            <source>show episodes</source>
+            <translation>episode ng palabas</translation>
         </message>
         <message>
             <source>in one series</source>
@@ -16361,6 +23644,10 @@
             <translation>Itago ang mga pamagat at cover</translation>
         </message>
         <message>
+            <source>For sharing: series show as “A comic”, “A show”.</source>
+            <translation>Para sa pagbabahagi: lalabas ang mga serye bilang “Isang komiks”, “Isang palabas”.</translation>
+        </message>
+        <message>
             <source>Slides</source>
             <translation>Mga slide</translation>
         </message>
@@ -16464,93 +23751,40 @@
     <context>
         <name>YearReview</name>
         <message>
-            <source>January</source>
-            <translation>Enero</translation>
-        </message>
-        <message>
-            <source>February</source>
-            <translation>Pebrero</translation>
-        </message>
-        <message>
-            <source>March</source>
-            <translation>Marso</translation>
-        </message>
-        <message>
-            <source>April</source>
-            <translation>Abril</translation>
-        </message>
-        <message>
-            <source>May</source>
-            <comment>month</comment>
-            <translation>Mayo</translation>
-        </message>
-        <message>
-            <source>June</source>
-            <translation>Hunyo</translation>
-        </message>
-        <message>
-            <source>July</source>
-            <translation>Hulyo</translation>
-        </message>
-        <message>
-            <source>August</source>
-            <translation>Agosto</translation>
-        </message>
-        <message>
-            <source>September</source>
-            <translation>Setyembre</translation>
-        </message>
-        <message>
-            <source>October</source>
-            <translation>Oktubre</translation>
-        </message>
-        <message>
-            <source>November</source>
-            <translation>Nobyembre</translation>
-        </message>
-        <message>
-            <source>December</source>
-            <translation>Disyembre</translation>
-        </message>
-        <message>
-            <source>Mondays</source>
-            <translation>tuwing Lunes</translation>
-        </message>
-        <message>
-            <source>Tuesdays</source>
-            <translation>tuwing Martes</translation>
-        </message>
-        <message>
-            <source>Wednesdays</source>
-            <translation>tuwing Miyerkules</translation>
-        </message>
-        <message>
-            <source>Thursdays</source>
-            <translation>tuwing Huwebes</translation>
-        </message>
-        <message>
-            <source>Fridays</source>
-            <translation>tuwing Biyernes</translation>
-        </message>
-        <message>
-            <source>Saturdays</source>
-            <translation>tuwing Sabado</translation>
-        </message>
-        <message>
-            <source>Sundays</source>
-            <translation>tuwing Linggo</translation>
-        </message>
-        <message>
             <source>Your year</source>
             <translation>Ang taon mo</translation>
         </message>
         <message>
-            <source>Previous year</source>
-            <translation>Nakaraang taon</translation>
+            <source>%1 min</source>
+            <translation>%1 min</translation>
         </message>
         <message>
-            <source>Next year</source>
-            <translation>Susunod na taon</translation>
+            <source>%1 h</source>
+            <translation>%1 oras</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>Musika</translation>
+        </message>
+        <message>
+            <source>Days</source>
+            <translation>Mga araw</translation>
+        </message>
+        <message>
+            <source>Streak</source>
+            <translation>Sunod-sunod</translation>
+        </message>
+        <message>
+            <source>1 day</source>
+            <translation>1 araw</translation>
+        </message>
+        <message>
+            <source>%1 days</source>
+            <translation>%1 araw</translation>
+        </message>
+        <message>
+            <source>Busiest</source>
+            <translation>Pinakaabala</translation>
         </message>
         <message>
             <source>Wrapped</source>
@@ -16565,22 +23799,6 @@
             <translation>Wala pa sa </translation>
         </message>
         <message>
-            <source> in SCANCORE</source>
-            <translation> sa SCANCORE</translation>
-        </message>
-        <message>
-            <source>You spent </source>
-            <translation>Gumugol ka ng </translation>
-        </message>
-        <message>
-            <source> here</source>
-            <translation> dito</translation>
-        </message>
-        <message>
-            <source>, most of it on </source>
-            <translation>, karamihan sa </translation>
-        </message>
-        <message>
             <source>Chapters</source>
             <translation>Mga kabanata</translation>
         </message>
@@ -16591,42 +23809,6 @@
         <message>
             <source>Time</source>
             <translation>Oras</translation>
-        </message>
-        <message>
-            <source>Days active</source>
-            <translation>Mga araw na aktibo</translation>
-        </message>
-        <message>
-            <source>Longest streak</source>
-            <translation>Pinakamahabang sunod-sunod</translation>
-        </message>
-        <message>
-            <source>Busiest month</source>
-            <translation>Pinakaabalang buwan</translation>
-        </message>
-        <message>
-            <source>Read and watched most</source>
-            <translation>Pinakamadalas basahin at panoorin</translation>
-        </message>
-        <message>
-            <source> episode</source>
-            <translation> episode</translation>
-        </message>
-        <message>
-            <source> episodes</source>
-            <translation> episode</translation>
-        </message>
-        <message>
-            <source> chapter</source>
-            <translation> kabanata</translation>
-        </message>
-        <message>
-            <source> chapters</source>
-            <translation> kabanata</translation>
-        </message>
-        <message>
-            <source>You read and watched most on </source>
-            <translation>Pinakamadalas kang nagbasa at nanood </translation>
         </message>
         <message>
             <source>PNG picture (*.png)</source>
@@ -16655,8 +23837,32 @@
     <context>
         <name>YtmHub</name>
         <message>
+            <source>Speed dial</source>
+            <translation>Mabilisang access</translation>
+        </message>
+        <message>
+            <source>Quick picks</source>
+            <translation>Mabilisang pili</translation>
+        </message>
+        <message>
+            <source>Forgotten favourites</source>
+            <translation>Mga nakalimutang paborito</translation>
+        </message>
+        <message>
             <source>Songs</source>
             <translation>Mga kanta</translation>
+        </message>
+        <message>
+            <source>Albums</source>
+            <translation>Mga album</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>Mga artist</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>Mga playlist</translation>
         </message>
         <message>
             <source>History</source>
@@ -16683,8 +23889,39 @@
             <translation>I-play</translation>
         </message>
         <message>
+            <source>Nothing played yet</source>
+            <translation>Wala pang na-play</translation>
+        </message>
+        <message>
+            <source>Nothing saved yet</source>
+            <translation>Wala pang naka-save</translation>
+        </message>
+        <message>
             <source>Remove from history</source>
             <translation>Alisin sa history</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmItemRow</name>
+        <message>
+            <source>Album</source>
+            <translation>Album</translation>
+        </message>
+        <message>
+            <source>Single</source>
+            <translation>Single</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>Artist</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>Playlist</translation>
+        </message>
+        <message>
+            <source>Mix</source>
+            <translation>Mix</translation>
         </message>
     </context>
     <context>
@@ -16692,6 +23929,10 @@
         <message>
             <source>Back</source>
             <translation>Bumalik</translation>
+        </message>
+        <message>
+            <source>Songs, albums, artists</source>
+            <translation>Mga kanta, album, artist</translation>
         </message>
         <message>
             <source>Recent</source>
@@ -16702,6 +23943,10 @@
             <translation>Burahin</translation>
         </message>
         <message>
+            <source>Top result</source>
+            <translation>Nangungunang resulta</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>I-play</translation>
         </message>
@@ -16710,12 +23955,24 @@
             <translation>Buksan</translation>
         </message>
         <message>
+            <source>Radio</source>
+            <translation>Radio</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>Artist</translation>
+        </message>
+        <message>
             <source>More</source>
             <translation>Higit pa</translation>
         </message>
         <message>
             <source>Edit</source>
             <translation>I-edit</translation>
+        </message>
+        <message>
+            <source>Nothing found</source>
+            <translation>Walang nakita</translation>
         </message>
     </context>
     <context>
@@ -16739,12 +23996,28 @@
             <source>Could not crop image.</source>
             <translation>Hindi ma-crop ang larawan.</translation>
         </message>
+        <message>
+            <source>Choose a file to save to.</source>
+            <translation>Pumili ng file kung saan ise-save.</translation>
+        </message>
+        <message>
+            <source>Could not save the file: %1</source>
+            <translation>Hindi ma-save ang file: %1</translation>
+        </message>
     </context>
     <context>
         <name>sc::Anime</name>
         <message>
+            <source>Web Video Caster</source>
+            <translation>Web Video Caster</translation>
+        </message>
+        <message>
             <source>Another app</source>
             <translation>Ibang app</translation>
+        </message>
+        <message>
+            <source>Preferred video player</source>
+            <translation>Gustong video player</translation>
         </message>
     </context>
     <context>
@@ -16774,6 +24047,18 @@
             <translation>Na-update ang %1</translation>
         </message>
         <message>
+            <source>Could not open the selected book. Choose it again.</source>
+            <translation>Hindi mabuksan ang napiling libro. Piliin ulit.</translation>
+        </message>
+        <message>
+            <source>Restart to finish the pending restore first.</source>
+            <translation>Mag-restart muna para matapos ang nakabinbing pag-restore.</translation>
+        </message>
+        <message>
+            <source>Library merged. %1 changes.</source>
+            <translation>Napagsama ang library. %1 pagbabago.</translation>
+        </message>
+        <message>
             <source>%1 extensions were updated</source>
             <translation>%1 extension ang na-update</translation>
         </message>
@@ -16793,12 +24078,48 @@
     <context>
         <name>sc::Comics</name>
         <message>
+            <source>%1 returned no titles.</source>
+            <translation>Walang ibinalik na pamagat ang %1.</translation>
+        </message>
+        <message>
             <source>That server is not saved.</source>
             <translation>Hindi naka-save ang server na iyon.</translation>
         </message>
     </context>
     <context>
         <name>sc::Downloads</name>
+        <message>
+            <source>Folder access denied.</source>
+            <translation>Tinanggihan ang access sa folder.</translation>
+        </message>
+        <message>
+            <source>%1 left</source>
+            <translation>%1 na lang</translation>
+        </message>
+        <message>
+            <source>Folder unavailable. Using app storage.</source>
+            <translation>Hindi available ang folder. Ginagamit ang storage ng app.</translation>
+        </message>
+        <message>
+            <source>Install FFmpeg or choose app storage.</source>
+            <translation>I-install ang FFmpeg o piliin ang storage ng app.</translation>
+        </message>
+        <message>
+            <source>Anime download folder unavailable.</source>
+            <translation>Hindi available ang folder ng download na anime.</translation>
+        </message>
+        <message>
+            <source>Cannot write to the anime download folder.</source>
+            <translation>Hindi makasulat sa folder ng download na anime.</translation>
+        </message>
+        <message>
+            <source>Could not delete the episode. Check folder access.</source>
+            <translation>Hindi mabura ang episode. Tingnan ang access sa folder.</translation>
+        </message>
+        <message>
+            <source>Could not delete the download. Check folder access.</source>
+            <translation>Hindi mabura ang download. Tingnan ang access sa folder.</translation>
+        </message>
         <message>
             <source>No chapters of this novel are downloaded. Download some first.</source>
             <translation>Walang na-download na kabanata ng nobelang ito. Mag-download muna ng ilan.</translation>
@@ -16887,6 +24208,10 @@
             <source>Music</source>
             <translation>Musika</translation>
         </message>
+        <message>
+            <source>Playing on a TV</source>
+            <translation>Nagpe-play sa TV</translation>
+        </message>
     </context>
     <context>
         <name>sc::MpvPlayer</name>
@@ -16912,6 +24237,17 @@
         <message>
             <source>Download</source>
             <translation>I-download</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Novels</name>
+        <message>
+            <source>Popular novels</source>
+            <translation>Mga sikat na nobela</translation>
+        </message>
+        <message>
+            <source>No installed novel source handles this link. Check Extensions or open an EPUB file.</source>
+            <translation>Walang naka-install na source ng nobela na humahawak sa link na ito. Tingnan ang Mga extension o magbukas ng EPUB file.</translation>
         </message>
     </context>
     <context>
@@ -16962,6 +24298,18 @@
         <message>
             <source>%1 downvoted your comment</source>
             <translation>In-downvote ni %1 ang komento mo</translation>
+        </message>
+        <message>
+            <source>%1 wants to be friends</source>
+            <translation>Gustong makipagkaibigan ni %1</translation>
+        </message>
+        <message>
+            <source>%1 is your friend now</source>
+            <translation>Kaibigan mo na si %1</translation>
+        </message>
+        <message>
+            <source>%1 recommends %2</source>
+            <translation>Inirerekomenda ni %1 ang %2</translation>
         </message>
     </context>
     <context>
@@ -17026,6 +24374,14 @@
             <translation>Anumang serbisyong compatible sa OpenAI, o isa sa computer mo</translation>
         </message>
         <message>
+            <source>To read a page's text on a computer, download a language in Settings → Reading → Translate on this computer, or add a Google Cloud key there.</source>
+            <translation>Para mabasa ang teksto ng pahina sa computer, mag-download ng wika sa Settings → Pagbabasa → Isalin sa computer na ito, o magdagdag doon ng Google Cloud key.</translation>
+        </message>
+        <message>
+            <source>To read a page's text on a computer, add a Google Cloud key in Settings → Reading → Translate.</source>
+            <translation>Para mabasa ang teksto ng pahina sa computer, magdagdag ng Google Cloud key sa Settings → Pagbabasa → Isalin.</translation>
+        </message>
+        <message>
             <source>To translate pages on a computer, download a language in Settings → Reading → Translate on this computer, or add a Google Cloud key there.</source>
             <translation>Para magsalin ng mga pahina sa computer, mag-download ng wika sa Settings → Pagbabasa → Isalin sa computer na ito, o magdagdag doon ng Google Cloud key.</translation>
         </message>
@@ -17052,6 +24408,17 @@
         <message>
             <source>Downloaded once; nothing leaves the device</source>
             <translation>Isang beses i-download; walang lumalabas sa device</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Updater</name>
+        <message>
+            <source>Incompatible app signature. Keep this copy and back up your library.</source>
+            <translation>Hindi tugma ang signature ng app. Itago ang kopyang ito at i-back up ang library mo.</translation>
+        </message>
+        <message>
+            <source>Allow SCANCORE to install apps on the active profile, then retry.</source>
+            <translation>Payagan ang SCANCORE na mag-install ng mga app sa aktibong profile, saka subukan ulit.</translation>
         </message>
     </context>
 </TS>

@@ -114,10 +114,10 @@ TvStage {
     readonly property var tags: {
         if (tmdb) return [show.year, movie && show.runtime ? qsTr("%1 min").arg(show.runtime) : "",
                           !movie && tmdbSeasons.length ? (tmdbSeasons.length === 1 ? qsTr("1 season") : qsTr("%1 seasons").arg(tmdbSeasons.length)) : "",
-                          show.rating || "", show.score ? "★ " + Math.round(show.score) + "%" : ""].concat((show.genres || []).slice(0, 2)).filter(Boolean)
+                          show.rating || "", show.score ? "★ " + Math.round(show.score) + "%" : ""].concat((show.genres || []).slice(0, 2).map(Router.word)).filter(Boolean)
         const m = media
-        return [m.status, m.year, !film && (m.episodes || episodes.length) ? qsTr("%1 episodes").arg(m.episodes || episodes.length) : "",
-                m.duration ? qsTr("%1 min").arg(m.duration) : "", m.score ? "★ " + m.score + "%" : ""].concat((m.genres || []).slice(0, 2)).filter(Boolean)
+        return [Router.word(m.status), m.year, !film && (m.episodes || episodes.length) ? qsTr("%1 episodes").arg(m.episodes || episodes.length) : "",
+                m.duration ? qsTr("%1 min").arg(m.duration) : "", m.score ? "★ " + m.score + "%" : ""].concat((m.genres || []).slice(0, 2).map(Router.word)).filter(Boolean)
     }
 
     // ------------------------------------------------------------ watching

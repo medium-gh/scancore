@@ -20,13 +20,19 @@ Connections {
         settle.to = Math.max(start, Math.min(finish, start + Math.max(0, place) * stride))
         settle.restart()
     }
-    function onContentXChanged() {
-        if (!flick.dragging) return
+    // Qt runs a handler of a file that is itself a Connections among the ids
+    // of whoever uses it: `flick` was Home's page there, and past the end of
+    // its ids in a smaller file (a crash). Functions run in this file.
+    function onContentXChanged() { snapMoved() }
+    function onDraggingChanged() { snapDragged() }
+    function snapMoved() {
+        if (!flick || !flick.dragging) return
         const now = Date.now()
         samples.push([now, flick.contentX])
         while (samples.length > 2 && now - samples[0][0] > 100) samples.shift()
     }
-    function onDraggingChanged() {
+    function snapDragged() {
+        if (!flick) return
         if (flick.dragging) {
             // (Caught on its way: from the card it was going to.)
             began = settle.running ? settle.to : flick.contentX

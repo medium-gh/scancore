@@ -9,7 +9,7 @@ project(SCANCORE
 # A pre-release label ("beta.1") makes the app 2.0.0-beta.1, tagged
 # v2.0.0-beta.1 and published as a GitHub pre-release, which installed copies
 # never take as an update; empty for a release.
-set(SCANCORE_PRERELEASE "beta.1")
+set(SCANCORE_PRERELEASE "")
 set(SCANCORE_VERSION_FULL ${PROJECT_VERSION})
 if(SCANCORE_PRERELEASE)
     string(APPEND SCANCORE_VERSION_FULL "-${SCANCORE_PRERELEASE}")

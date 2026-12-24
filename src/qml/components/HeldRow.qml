@@ -19,8 +19,11 @@ Connections {
         was = target.height
         edge = target.y + was
     }
-    function onYChanged() { if (target.height === was) edge = target.y + was }
-    function onHeightChanged() {
+    // (Functions of this file's own: see SnapRow.)
+    function onYChanged() { heldMoved() }
+    function onHeightChanged() { heldResized() }
+    function heldMoved() { if (target.height === was) edge = target.y + was }
+    function heldResized() {
         const before = was, end = edge
         was = target.height
         // The list keeps the lower edge of the first row it has by itself,

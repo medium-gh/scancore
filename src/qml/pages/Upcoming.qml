@@ -35,7 +35,7 @@ Item {
         if (!Shows.available) return
         entriesTask = Library.entries("anime")
         entriesTask.finished.connect(rows => {
-            const wanted = rows.filter(r => r.extra && r.extra.mediaKind === "series" && r.extra.externalIds && r.extra.externalIds.tmdb)
+            const wanted = rows.filter(r => r.category !== "paused" && r.category !== "dropped" && r.extra && r.extra.mediaKind === "series" && r.extra.externalIds && r.extra.externalIds.tmdb)
                 .map(r => ({ tmdbId: r.extra.externalIds.tmdb, title: r.title, cover: r.cover || "", entry: r }))
             if (!wanted.length) return
             showsTask = Shows.upcoming(wanted)
@@ -101,7 +101,12 @@ Item {
     property real now: Date.now() / 1000
     Timer { interval: 60000; repeat: true; running: page.visible; onTriggered: page.now = Date.now() / 1000 }
     function past(it) { return it.exact && it.at < now }
-    function clock(it) { return it.exact ? new Date(it.at * 1000).toLocaleTimeString(Qt.locale(), "hh:mm") : it.late ? qsTr("due") : it.at ? qsTr("about") : "" }
+    // The time as this device writes it: a longer one ("10:28 PM") a little
+    // smaller, in a wider column.
+    TextMetrics { id: widest; text: Router.clock(new Date(2026, 0, 1, 22, 28)); font.family: Theme.fontDisplay; font.pixelSize: Math.round(17 * Theme.textScale); font.weight: Font.DemiBold }
+    readonly property real timeRoom: Math.min(70 * Math.max(1, Theme.textScale), Math.max(56 * Math.max(1, Theme.textScale), widest.advanceWidth + 2))
+    readonly property int timeSize: Math.floor(widest.font.pixelSize * Math.min(1, (timeRoom - 2) / widest.advanceWidth))
+    function clock(it) { return it.exact ? Router.clock(new Date(it.at * 1000)) : it.late ? qsTr("due") : it.at ? qsTr("about") : "" }
     // Under the time: how long until then, or which part of the day.
     function until(it, n) {
         if (it.exact) {
@@ -112,7 +117,7 @@ Item {
         const h = new Date(it.at * 1000).getHours()
         return h < 5 ? qsTr("night") : h < 11 ? qsTr("morning") : h < 14 ? qsTr("noon") : h < 18 ? qsTr("afternoon") : qsTr("evening")
     }
-    function dayName(n) { return n === 0 ? qsTr("Today") : n === 1 ? qsTr("Tomorrow") : Qt.formatDate(dates[n], "dddd") }
+    function dayName(n) { return n === 0 ? qsTr("Today") : n === 1 ? qsTr("Tomorrow") : Router.weekday(dates[n]) }
     function show(n) {
         if (n === day) return
         arrive.side(n > day ? 1 : -1)
@@ -161,7 +166,7 @@ Item {
                 y: tile.across ? (parent.height - height) / 2 : 11
                 width: tile.across ? parent.width - x - 8 : parent.width
                 horizontalAlignment: tile.across ? Text.AlignLeft : Text.AlignHCenter
-                text: tile.n === 0 ? qsTr("Today") : Qt.formatDate(page.dates[tile.n], "ddd")
+                text: tile.n === 0 ? qsTr("Today") : Router.weekday(page.dates[tile.n], true)
                 elide: Text.ElideRight
                 color: Theme.alpha(tile.ink, 0.72)
                 font.family: Theme.fontSans
@@ -367,7 +372,7 @@ Item {
                             Column {
                                 id: time
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: Math.round(56 * Math.max(1, Theme.textScale))
+                                width: Math.round(page.timeRoom)
                                 spacing: 1
                                 Text {
                                     width: parent.width
@@ -377,7 +382,7 @@ Item {
                                     minimumPixelSize: 11
                                     color: Theme.text
                                     font.family: Theme.fontDisplay
-                                    font.pixelSize: Math.round(17 * Theme.textScale)
+                                    font.pixelSize: page.timeSize
                                     font.weight: Font.DemiBold
                                 }
                                 Text {

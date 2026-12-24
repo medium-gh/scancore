@@ -3,6 +3,7 @@
 #include "Anime.h"
 #include "Comics.h"
 #include "Downloads.h"
+#include "Extensions.h"
 #include "Library.h"
 #include "Novels.h"
 #include "TrackerCommon.h"
@@ -21,6 +22,7 @@
 #include "sources/local/Local.h"
 #include "sources/novels/Registry.h"
 
+#include <QObject>
 #include <QDateTime>
 #include <QFile>
 #include <QJsonArray>
@@ -55,6 +57,7 @@ QVariantMap toMap(const Item &item) {
                     {"category", item.category}, {"lists", item.otherCategories}, {"source", item.sourceName}, {"anilistId", item.anilistId},
                     {"malId", item.malId},
                     {"comick", item.comickHid},
+                    {"picked", item.picked},
                     {"trackers", item.trackerIds},
                     {"numbers", numbers},        {"count", item.count},       {"read", item.numbers.isEmpty() ? item.count : int(item.numbers.size())}};
     // The extension it came from and its address there, so installing that
@@ -81,6 +84,7 @@ Item fromMap(const QVariantMap &map) {
     item.anilistId = map.value("anilistId").toInt();
     item.malId = map.value("malId").toInt();
     item.comickHid = map.value("comick").toString();
+    item.picked = map.value("picked").toBool();
     item.trackerIds = map.value("trackers").toMap();
     for (const auto &n : map.value("numbers").toList())
         item.numbers.append(n.toDouble());
@@ -102,10 +106,10 @@ QJsonObject anilist(const QString &query, const QJsonObject &variables) {
     if (!response.ok()) {
         const auto message = json.value("errors").toArray().first().toObject().value("message").toString();
         if (response.status == 404)
-            throw Error(QStringLiteral("AniList has no public list by that name."), 404);
+            throw Error(QObject::tr("AniList has no public list by that name."), 404);
         if (response.status == 429)
-            throw Error(QStringLiteral("AniList is busy. Try again in a minute."), 429);
-        throw Error(message.isEmpty() ? QStringLiteral("AniList answered %1.").arg(response.status) : QStringLiteral("AniList: ") + message,
+            throw Error(QObject::tr("%1 is busy. Try again in a minute.").arg(QStringLiteral("AniList")), 429);
+        throw Error(message.isEmpty() ? QObject::tr("%1 answered %2.").arg(QStringLiteral("AniList")).arg(response.status) : QStringLiteral("AniList: ") + message,
                     response.status);
     }
     return json.value("data").toObject();
@@ -205,7 +209,7 @@ QList<Item> parseMal(const QByteArray &data) {
         }
     }
     if (xml.hasError() && out.isEmpty())
-        throw Error(QStringLiteral("This is not a MyAnimeList export."));
+        throw Error(QObject::tr("This is not a MyAnimeList export."));
     return out;
 }
 
@@ -774,7 +778,7 @@ QVariantMap summary(const Tally &outcome) {
 QByteArray readFile(const QUrl &file) {
     QFile in(file.isLocalFile() ? file.toLocalFile() : file.toString());
     if (!in.open(QIODevice::ReadOnly))
-        throw Error(QStringLiteral("Could not open %1.").arg(in.fileName()));
+        throw Error(QObject::tr("Could not open %1.").arg(in.fileName()));
     if (in.size() > 200 * 1024 * 1024)
         throw Error(QStringLiteral("That file is too large to import."));
     auto data = in.readAll();
@@ -788,7 +792,13 @@ QByteArray readFile(const QUrl &file) {
 
 } // namespace
 
-Importer::Importer(QObject *parent) : QObject(parent) {}
+Importer::Importer(QObject *parent) : QObject(parent) {
+    // The lists change several times while extensions install: once they are done.
+    m_lookSoon.setSingleShot(true);
+    m_lookSoon.setInterval(5000);
+    connect(&m_lookSoon, &QTimer::timeout, this, &Importer::lookForPicked);
+    connect(Extensions::instance(), &Extensions::extensionsChanged, &m_lookSoon, qOverload<>(&QTimer::start));
+}
 
 Importer *Importer::instance() {
     static auto *importer = [] {
@@ -1260,7 +1270,7 @@ Task *Importer::importAniList(const QString &user) {
     const auto name = user.trimmed().section(QLatin1Char('/'), -1, -1, QString::SectionSkipEmpty);
     return finish(Task::run([name]() -> QVariant {
         if (name.isEmpty())
-            throw Error(QStringLiteral("Type your AniList user name."));
+            throw Error(QObject::tr("Type your AniList user name."));
         Tally outcome;
         QList<Item> books;
         for (const auto *type : {"ANIME", "MANGA"}) {
@@ -1291,7 +1301,7 @@ Task *Importer::importMal(const QUrl &file) {
     return finish(Task::run([file]() -> QVariant {
         const auto items = parseMal(readFile(file));
         if (items.isEmpty())
-            throw Error(QStringLiteral("This export has no titles."));
+            throw Error(QObject::tr("This export has no titles."));
         QList<int> animeIds;
         QList<int> mangaIds;
         for (const auto &item : items)
@@ -1322,7 +1332,7 @@ Task *Importer::importComick() {
     return finish(Task::run([]() -> QVariant {
         const auto entries = Trackers::comickLibrary();
         if (entries.isEmpty())
-            throw Error(QStringLiteral("Your Comick library is empty."));
+            throw Error(QObject::tr("Your %1 library is empty.").arg(QStringLiteral("Comick")));
         Tally outcome;
         QList<Item> anime;
         static const QStringList categories{QString(), QStringLiteral("reading"), QStringLiteral("completed"), QStringLiteral("paused"),
@@ -1379,7 +1389,7 @@ Task *Importer::importMangaBaka() {
     return finish(Task::run([]() -> QVariant {
         const auto entries = tracking::mangabakaLibrary();
         if (entries.isEmpty())
-            throw Error(QStringLiteral("Your MangaBaka library is empty."));
+            throw Error(QObject::tr("Your %1 library is empty.").arg(QStringLiteral("MangaBaka")));
         Tally outcome;
         static const QHash<QString, QString> categories{
             {QStringLiteral("reading"), QStringLiteral("reading")},     {QStringLiteral("rereading"), QStringLiteral("reading")},
@@ -1407,11 +1417,10 @@ Task *Importer::importMangaBaka() {
     }));
 }
 
-Task *Importer::matchAll() {
-    return finish(Task::run([]() -> QVariant {
-        QList<Item> waiting;
-        for (const auto &value : Importer::instance()->unmatched())
-            waiting.append(fromMap(value.toMap()));
+namespace {
+
+// Looks for these waiting titles in every source.
+QVariant match(const QList<Item> &waiting) {
         Tally outcome;
         storeAll(waiting, outcome, true);
         {
@@ -1430,7 +1439,104 @@ Task *Importer::matchAll() {
         }
         return QVariantMap{{"matched", outcome.imported}, {"left", outcome.unmatched.size()}, {"progress", outcome.progress},
                            {"saved", outcome.saved}, {"downloadsLinked", outcome.imported > 0 ? linkDownloads() : 0}};
+}
+
+QList<Item> waitingItems(bool pickedOnly) {
+    QList<Item> waiting;
+    for (const auto &value : Importer::instance()->unmatched())
+        if (auto item = fromMap(value.toMap()); !pickedOnly || item.picked)
+            waiting.append(item);
+    return waiting;
+}
+
+// The sources that can have a comic or a novel, as one line.
+QString bookSources() {
+    QStringList keys;
+    for (const auto &source : comics::Registry::all())
+        if (source->config().enabled)
+            keys.append(source->key());
+    for (const auto &source : novels::Registry::all())
+        if (source->config().enabled)
+            keys.append(source->key());
+    keys.sort();
+    return keys.join(QLatin1Char(' '));
+}
+
+} // namespace
+
+Task *Importer::matchAll() {
+    return finish(Task::run([]() -> QVariant { return match(waitingItems(false)); }));
+}
+
+void Importer::lookForPicked() {
+    static const auto kLookedWith = QStringLiteral("import.lookedWith");
+    if (m_looking)
+        return;
+    m_looking = true;
+    auto *task = finish(Task::run([]() -> QVariant {
+        const auto waiting = waitingItems(true);
+        // Once for each set of sources, not on every start.
+        const auto sources = waiting.isEmpty() ? QString() : bookSources();
+        if (sources.isEmpty() || Database::pref(kLookedWith).toString() == sources)
+            return QVariantMap{};
+        const auto found = match(waiting);
+        Database::setPref(kLookedWith, sources);
+        return found;
     }));
+    task->then(this, [this](const QVariant &value) {
+        m_looking = false;
+        if (const int count = value.toMap().value("matched").toInt(); count > 0)
+            emit foundPicked(count);
+    });
+    connect(task, &Task::failed, this, [this] { m_looking = false; });
+}
+
+void Importer::expect(const QVariantList &titles) {
+    QList<Item> items;
+    for (const auto &value : titles) {
+        const auto entry = value.toMap();
+        Item item;
+        item.media = entry.value("media").toString();
+        item.titles = QStringList{entry.value("title").toString()} + entry.value("titles").toStringList();
+        item.titles.removeAll(QString());
+        item.titles.removeDuplicates();
+        if (item.titles.isEmpty() || item.media.isEmpty())
+            continue;
+        const auto ids = entry.value("ids").toMap();
+        item.cover = entry.value("cover").toString();
+        item.category = QStringLiteral("reading");
+        item.anilistId = ids.value("anilist").toInt();
+        item.malId = ids.value("mal").toInt();
+        item.comickHid = entry.value("hid").toString();
+        item.picked = true;
+        items.append(item);
+    }
+    if (items.isEmpty())
+        return;
+    addUnmatched(items);
+    Database::setPref(QStringLiteral("import.lookedWith"), QString());
+    emit changed();
+    m_lookSoon.start();
+}
+
+QString Importer::kindOf(const QUrl &file) const {
+    QFile in(file.isLocalFile() ? file.toLocalFile() : file.toString());
+    if (!in.open(QIODevice::ReadOnly))
+        return {};
+    auto head = in.read(4);
+    if (head.startsWith("PK"))
+        return QStringLiteral("lnreader");
+    if (head.startsWith("\x1f\x8b")) {
+        if (in.size() > 200 * 1024 * 1024)
+            return {};
+        head = local::gunzip(head + in.readAll()).left(64);
+    } else {
+        head += in.read(60);
+    }
+    const auto text = head.trimmed();
+    if (text.startsWith("<?xml") || text.startsWith("<myanimelist") || text.startsWith("\xef\xbb\xbf<"))
+        return QStringLiteral("mal");
+    return head.isEmpty() ? QString() : QStringLiteral("mihon");
 }
 
 void Importer::forget(const QString &title) {

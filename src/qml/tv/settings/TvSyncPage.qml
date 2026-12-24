@@ -33,7 +33,7 @@ TvPage {
               sub: page.files ? Sync.location : page.active === "server" ? page.host : "", error: page.files ? Sync.error : "", at: page.active, set: (v) => Qt.callLater(() => page.pick(v)) },
             { kind: "page", label: qsTr("Sign in"), icon: "user", shown: !page.usable, run: () => Router.openSettings("account") },
             { kind: "action", label: qsTr("Sync now"), icon: "refresh-cw", shown: page.usable && !Account.localOnly, busy: page.syncing,
-              sub: page.syncing ? qsTr("Syncing…") : page.last ? qsTr("Synced ") + App.relativeTime(Number(page.last)) : qsTr("Not synced yet"), run: () => { if (!page.syncing) page.syncNow() } },
+              sub: page.syncing ? qsTr("Syncing…") : page.last ? qsTr("Synced ") + Router.ago(Number(page.last)) : qsTr("Not synced yet"), run: () => { if (!page.syncing) page.syncNow() } },
             { kind: "toggle", label: qsTr("Local-only library"), icon: "hard-drive", sub: qsTr("Pauses sync"), on: Account.localOnly, off: page.files || page.syncing,
               set: (v) => v ? Account.setLocalOnly(true)
                   : page.confirm(qsTr("Allow sync again?"), qsTr("When signed in, this device can upload local changes and merge them with your cloud library, including activity saved while sync was off."),
@@ -41,7 +41,7 @@ TvPage {
         { label: qsTr("Devices"), shown: page.usable && !Account.localOnly, rows: Array.from(Sync.devices).map(d => {
             const live = !d.self && Live.devices.some(o => o.id === d.id)
             return { kind: "info", label: d.name, icon: d.platform === "android" || d.platform === "ios" ? "smartphone" : "monitor",
-                     value: d.self ? qsTr("This TV") : live ? qsTr("Open now") : Number(d.updatedAt) > 0 ? App.relativeTime(Number(d.updatedAt)) : "" }
+                     value: d.self ? qsTr("This TV") : live ? qsTr("Open now") : Number(d.updatedAt) > 0 ? Router.ago(Number(d.updatedAt)) : "" }
         }) }
     ]
     Component {

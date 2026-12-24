@@ -184,7 +184,7 @@ Item {
                 facts: [tall ? "" : (page.show.makers || []).slice(0, 2).join(", "), page.show.year || "",
                         page.movie && page.show.runtime ? qsTr("%1 min").arg(page.show.runtime) : "",
                         page.seasons.length === 1 ? qsTr("1 season") : page.seasons.length ? qsTr("%1 seasons").arg(page.seasons.length) : "",
-                        page.show.nextEpisode && page.show.nextEpisode.airDate ? qsTr("Ep %1 %2").arg(page.show.nextEpisode.number).arg(App.relativeTime(page.show.nextEpisode.airDate)) : page.show.rating || "", page.show.score ? "★ " + Math.round(page.show.score) + "%" : ""]
+                        page.show.nextEpisode && page.show.nextEpisode.airDate ? qsTr("Ep %1 %2").arg(page.show.nextEpisode.number).arg(Router.ago(page.show.nextEpisode.airDate)) : page.show.rating || "", page.show.score ? "★ " + Math.round(page.show.score) + "%" : ""]
                 primaryText: qsTr("Watch")
                 primaryDetail: page.movie || page.seasons.length < 2 ? "" : qsTr("Season %1").arg(page.season)
                 keepable: false
@@ -236,9 +236,9 @@ Item {
                     facts: [
                         { label: page.movie ? qsTr("Studio") : qsTr("Made by"), value: (page.show.makers || []).join(", ") },
                         { label: qsTr("Year"), value: page.show.year ? String(page.show.year) : "" },
-                        { label: qsTr("Status"), value: page.show.status || "" },
+                        { label: qsTr("Status"), value: Router.word(page.show.status) },
                         { label: qsTr("Length"), value: page.show.runtime ? (page.movie ? qsTr("%1 min") : qsTr("%1 min each")).arg(page.show.runtime) : "" },
-                        { label: qsTr("Next episode"), value: page.show.nextEpisode && page.show.nextEpisode.airDate ? qsTr("Ep %1 %2").arg(page.show.nextEpisode.number).arg(App.relativeTime(page.show.nextEpisode.airDate)) : "" },
+                        { label: qsTr("Next episode"), value: page.show.nextEpisode && page.show.nextEpisode.airDate ? qsTr("Ep %1 %2").arg(page.show.nextEpisode.number).arg(Router.ago(page.show.nextEpisode.airDate)) : "" },
                         { label: qsTr("Rating"), value: page.show.score ? "★ " + Math.round(page.show.score) + "%" : "" },
                         { label: qsTr("Age rating"), value: page.show.rating || "" }
                     ]

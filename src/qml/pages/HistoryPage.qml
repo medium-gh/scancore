@@ -39,7 +39,7 @@ Item {
         const today = new Date()
         today.setHours(0, 0, 0, 0)
         const diff = Math.round((today - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000)
-        return diff <= 0 ? qsTr("Today") : diff === 1 ? qsTr("Yesterday") : diff < 7 ? Qt.formatDate(d, "dddd") : Qt.formatDate(d, "d MMMM yyyy")
+        return diff <= 0 ? qsTr("Today") : diff === 1 ? qsTr("Yesterday") : diff < 7 ? Router.weekday(d) : Router.dayText(d)
     }
     readonly property var medias: ["comic", "novel", "anime"].filter(m => all.some(e => e.media === m))
     readonly property var days: {
@@ -83,10 +83,10 @@ Item {
         cell: DayLine {
             id: line
             item: parent?.entry ?? ({})
-            detail: [item.media === "anime" ? VideoPrefs.unitLine(item) : item.unitTitle || "", item.completed ? qsTr("finished") : ""].filter(Boolean).join(" · ")
+            detail: [item.media === "anime" ? VideoPrefs.unitLine(item) : Router.unitText(item.unitTitle), item.completed ? qsTr("finished") : ""].filter(Boolean).join(" · ")
             part: item.completed ? 1 : item.percent || 0
             readonly property bool offers: hovered && !Theme.touch
-            tail: offers || !item.progressAt ? "" : new Date(item.progressAt * 1000).toLocaleTimeString(Qt.locale(), Locale.ShortFormat)
+            tail: offers || !item.progressAt ? "" : Router.clock(new Date(item.progressAt * 1000))
             onOpened: item => Router.resume(item)
             IconButton { visible: line.offers; iconName: "info"; tip: qsTr("Details"); onClicked: Router.openSeries(line.item, line.coverItem) }
             IconButton { visible: line.offers; iconName: "x"; tip: qsTr("Remove from history"); onClicked: Router.forget(line.item) }
@@ -121,7 +121,7 @@ Item {
 
     ConfirmDialog {
         id: confirm
-        heading: qsTr("Clear ") + (page.media ? page.media + " " : "") + qsTr("history?")
+        heading: qsTr("Clear history?")
         message: qsTr("Clears your place in every series. Library and downloads stay.")
         confirmText: qsTr("Clear")
         destructive: true

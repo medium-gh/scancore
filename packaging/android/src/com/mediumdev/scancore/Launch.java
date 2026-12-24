@@ -15,7 +15,8 @@ import org.qtproject.qt.android.bindings.QtApplication;
 // Qt draws in a surface of its own, behind the activity's window. Android
 // draws that window too, always empty, and gives it three or four pictures
 // the size of the screen to do so: 30 to 40 MB on a phone. Taking its surface
-// (as a game does) stops that: it gets one clear picture, and no more.
+// (as a game does) stops that: it gets one clear picture, and no more. (Not a
+// smaller one: its scale would reach Qt's surface as well.)
 // It cannot do without that one: a window that shows nothing has no size,
 // and no touch reaches it.
 //

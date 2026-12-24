@@ -269,7 +269,7 @@ Column {
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: App.relativeTime(card.of.createdAt || "")
+                            text: Router.ago(card.of.createdAt || "")
                             color: reviews.look.faint
                             font.family: Theme.fontSans
                             font.pixelSize: Theme.textSm

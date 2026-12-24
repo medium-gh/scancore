@@ -19,7 +19,7 @@ Item {
     readonly property real tall: Theme.compact ? 64 : 56
     signal closed()
 
-    height: tall + (overTabs ? 18 : (Theme.compact ? 14 : 20) + GlassScene.clearance + (Router.shell?.playerRoom ?? 0))
+    height: tall + (overTabs ? 18 + (Router.shell?.bottomInset ?? 0) : (Theme.compact ? 14 : 20) + GlassScene.clearance + (Router.shell?.playerRoom ?? 0))
     anchors.bottom: parent ? parent.bottom : undefined
     z: 7
     visible: at > 0.01

@@ -5,6 +5,7 @@
 #include "core/Database.h"
 #include "core/Parallel.h"
 
+#include <QObject>
 #include <QCoreApplication>
 #include <QFile>
 #include <QHostAddress>
@@ -324,7 +325,7 @@ T onWorker(Worker *worker, const std::function<T(Worker *)> &work) {
         },
         Qt::BlockingQueuedConnection);
     if (!result)
-        throw Error(error.isEmpty() ? QStringLiteral("The plugin failed.") : error, status);
+        throw Error(error.isEmpty() ? QObject::tr("The plugin failed.") : error, status);
     return *result;
 }
 
@@ -775,10 +776,10 @@ QJsonValue Runtime::call(const PluginRef &plugin, const QString &method, const Q
         if (CancelScope::cancelled())
             throw Error(QStringLiteral("Cancelled"), 499);
         if (clock.elapsed() > timeoutMs)
-            throw Error(QStringLiteral("The plugin took too long to answer."), 504);
+            throw Error(QObject::tr("The plugin took too long to answer."), 504);
     }
     if (!pending->ok)
-        throw Error(pending->error.isEmpty() ? QStringLiteral("The plugin failed.") : pending->error, pending->status);
+        throw Error(pending->error.isEmpty() ? QObject::tr("The plugin failed.") : pending->error, pending->status);
     return pending->value;
 }
 

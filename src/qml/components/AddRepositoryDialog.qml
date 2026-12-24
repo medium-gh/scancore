@@ -60,6 +60,11 @@ Dialog {
             Router.openExtensionSetup(setup, "link")
             return
         }
+        if (/^stremio:\/\/|\/manifest\.json(\?|$)/i.test(field.text.trim())) {
+            dialog.close()
+            Router.addRepository(field.text)
+            return
+        }
         const links = field.text.split(/[\s,]+/).map(t => Extensions.repositoryLink(t)).filter(p => !!p.url)
         if (links.length === 0) {
             Router.toast(qsTr("That is not a repository link."), "error")
@@ -202,7 +207,7 @@ Dialog {
             Text {
                 width: parent.width
                 text: !dialog.preview ? ""
-                    : Number(dialog.preview.count).toLocaleString(Qt.locale(), "f", 0) + " " + dialog.kindName(dialog.preview.media, dialog.preview.count)
+                    : Number(dialog.preview.count).toLocaleString(Router.locale, "f", 0) + " " + dialog.kindName(dialog.preview.media, dialog.preview.count)
                       + (dialog.preview.languages.length > 1 ? qsTr(" in ") + dialog.preview.languages.length + qsTr(" languages") : "")
                       + "."
                 color: Theme.text

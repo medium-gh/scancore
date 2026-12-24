@@ -401,6 +401,8 @@ Item {
     // The page dims behind it; a tap there closes the search.
     Rectangle {
         anchors.fill: parent
+        anchors.topMargin: -(Router.shell?.topInset ?? 0)
+        anchors.bottomMargin: -(Router.shell?.bottomInset ?? 0)
         color: Theme.overlay
         opacity: Math.max(0, Math.min(1, openness.value))
         visible: opacity > 0.01
@@ -625,6 +627,8 @@ Item {
     // Behind the open player the page dims; a tap there closes it.
     Rectangle {
         anchors.fill: parent
+        anchors.topMargin: -(Router.shell?.topInset ?? 0)
+        anchors.bottomMargin: -(Router.shell?.bottomInset ?? 0)
         color: Theme.overlay
         opacity: bar.playerOpen ? 1 : 0
         Behavior on opacity { enabled: !Motion.reduced; NumberAnimation { duration: Motion.ms(300) } }
@@ -646,8 +650,9 @@ Item {
         // pieces. (Over a wallpaper there is no colour for it to go into.)
         Rectangle {
             anchors.bottom: parent.bottom
+            anchors.bottomMargin: -(Router.shell?.bottomInset ?? 0)
             width: parent.width
-            height: bar.clearance + 34
+            height: bar.clearance + 34 + (Router.shell?.bottomInset ?? 0)
             Behavior on height { enabled: !Motion.reduced && bar.springsLive; NumberAnimation { duration: Motion.slow; easing.type: Motion.decelerate } }
             visible: !Theme.layered && !Theme.glass && !Theme.eink
             gradient: Gradient {

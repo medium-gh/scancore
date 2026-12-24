@@ -213,7 +213,8 @@ qt_add_qml_module(scancore
         app/HomeWidget.cpp app/HomeWidget.h
         app/Translator.cpp app/Translator.h
         app/Bubbles.cpp app/Bubbles.h
-        app/Trackers.cpp app/Trackers.h app/MoreTrackers.cpp app/TrackerCommon.h
+        app/ExtensionRows.cpp app/ExtensionRows.h
+        app/Trackers.cpp app/Trackers.h app/MoreTrackers.cpp app/TrackerCommon.h app/TrackerRules.h
         app/Story.cpp app/Story.h app/Upkeep.cpp app/Upkeep.h
         app/Sync.cpp app/Sync.h
         app/LibraryUndo.cpp app/Library.cpp app/Library.h

@@ -263,7 +263,7 @@ Item {
                                         Text {
                                             id: when
                                             anchors.verticalCenter: parent.verticalCenter
-                                            text: (entry.modelData.kind === "review" ? qsTr("reviewed") : qsTr("commented")) + " · " + App.relativeTime(entry.modelData.at)
+                                            text: (entry.modelData.kind === "review" ? qsTr("reviewed") : qsTr("commented")) + " · " + Router.ago(entry.modelData.at)
                                             color: Theme.textFaint
                                             font.family: Theme.fontSans
                                             font.pixelSize: Theme.textXs + 1

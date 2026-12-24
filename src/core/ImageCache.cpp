@@ -4,6 +4,7 @@
 
 #include "Http.h"
 
+#include <QObject>
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
@@ -213,7 +214,7 @@ QByteArray ImageCache::fetch(const QString &url, const QString &referer) {
         auto data = readFile(path);
         if (data.isEmpty() || looksLikePage(data)) {
             QFile::remove(path);
-            throw Error(data.isEmpty() ? QStringLiteral("Image unavailable.") : QStringLiteral("The site returned a page instead of an image."),
+            throw Error(data.isEmpty() ? QObject::tr("Image unavailable.") : QObject::tr("The site returned a page instead of an image."),
                         502);
         }
         return data;
@@ -248,9 +249,9 @@ QByteArray ImageCache::fetch(const QString &url, const QString &referer) {
             break;
     }
     if (!response.ok())
-        throw Error(QStringLiteral("Image unavailable (HTTP %1).").arg(response.status), response.status);
+        throw Error(QObject::tr("Image unavailable (HTTP %1).").arg(response.status), response.status);
     if (response.contentType.startsWith("text/"))
-        throw Error(QStringLiteral("The site returned a page instead of an image."), 502);
+        throw Error(QObject::tr("The site returned a page instead of an image."), 502);
 
     QDir().mkpath(QFileInfo(path).absolutePath());
     QSaveFile file(path);

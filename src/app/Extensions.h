@@ -119,8 +119,22 @@ public:
     // first `limit` of them; each row says whether it starts its language
     // (heading).
     Q_INVOKABLE QVariantList availableRows(const QVariantMap &filter) const;
-    // How many are available and their languages: {count, languages}.
+    // How many are available and their languages, and which of those is the
+    // content language: {count, languages, own}.
     Q_INVOKABLE QVariantMap availableSummary() const;
+    // The Extensions page's rows, `columns` to a row: {tab ("installed" or
+    // "available"), query, media, repo, language (its name; those with
+    // several languages come after it), columns}. Each is a group's heading
+    // {key, heading, group, label, count, first} or a line of it {key, cells:
+    // [as installedBrief or availableRows]}. A search looks through both.
+    QVariantList pageRows(const QVariantMap &filter) const;
+    // The kinds ("comic", "novel", "anime", "music") some extension here is.
+    Q_INVOKABLE QStringList installedKinds() const;
+    // One extension, installed (as installedBrief) or offered, by its id
+    // ("mihon:<pkg>"), with `installed`, its repository's name (repoName) and
+    // the sources in it when it is offered (offers: [{name, languageName,
+    // baseUrl}]). Empty when there is none.
+    Q_INVOKABLE QVariantMap extension(const QString &id) const;
     // The extension a repository here offers for a source key
     // ("aniyomi:<id>"), installed or not: {kind, pkg, name}; empty when none.
     Q_INVOKABLE QVariantMap offering(const QString &sourceKey) const;

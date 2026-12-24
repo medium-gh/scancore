@@ -2,6 +2,7 @@
 
 #include "core/Database.h"
 #include "core/Http.h"
+#include <QObject>
 #include <QDateTime>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -101,7 +102,7 @@ inline Result run(const QString &site, const QSet<QString> &remoteIds) {
         }
         if (response.status == 401) {
             checkpoint();
-            throw Error(QStringLiteral("Your session ended. Sign in again."), 401);
+            throw Error(QObject::tr("Your session ended. Sign in again."), 401);
         }
         // A missing series is terminal for this save. Never replay the
         // completed prefix because of a later throttled or failed request.

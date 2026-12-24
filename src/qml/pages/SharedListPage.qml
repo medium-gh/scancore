@@ -79,8 +79,9 @@ Item {
                 width: parent.width
                 within: flick
                 end: 40
-                task: page.list ? null : page.task
-                emptyTitle: ""
+                task: page.list || page.task?.status === 404 ? null : page.task
+                empty: !page.list && !!page.task && !page.task.loading && page.task.status === 404
+                emptyTitle: qsTr("Not shared any more")
                 onRetry: page.load()
             }
         }

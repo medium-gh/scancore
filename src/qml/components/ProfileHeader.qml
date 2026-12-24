@@ -155,7 +155,7 @@ Item {
     // "2026-03": since March 2026.
     readonly property string joined: {
         const m = /^(\d{4})-(\d{2})$/.exec(user.joined || "")
-        return m ? qsTr("joined %1").arg(Qt.locale().standaloneMonthName(Number(m[2]) - 1) + " " + m[1]) : ""
+        return m ? qsTr("joined %1").arg(Router.locale.standaloneMonthName(Number(m[2]) - 1) + " " + m[1]) : ""
     }
     Row {
         id: end

@@ -1,5 +1,6 @@
 #include "KeepAwake.h"
 
+#include <QObject>
 #include <QSet>
 
 #include <utility>
@@ -58,7 +59,7 @@ void apply(bool on) {
         QDBusInterface saver(QStringLiteral("org.freedesktop.ScreenSaver"), QStringLiteral("/org/freedesktop/ScreenSaver"),
                              QStringLiteral("org.freedesktop.ScreenSaver"), bus);
         if (saver.isValid()) {
-            const QDBusReply<uint> reply = saver.call(QStringLiteral("Inhibit"), QStringLiteral("SCANCORE"), QStringLiteral("Playing a video"));
+            const QDBusReply<uint> reply = saver.call(QStringLiteral("Inhibit"), QStringLiteral("SCANCORE"), QObject::tr("Playing a video"));
             if (reply.isValid()) {
                 g_cookie = reply.value();
                 return;
@@ -70,7 +71,7 @@ void apply(bool on) {
         if (portal.isValid()) {
             // 8: idle (the screen dimming and locking).
             const QDBusReply<QDBusObjectPath> reply =
-                portal.call(QStringLiteral("Inhibit"), QString(), 8u, QVariantMap{{QStringLiteral("reason"), QStringLiteral("Playing a video")}});
+                portal.call(QStringLiteral("Inhibit"), QString(), 8u, QVariantMap{{QStringLiteral("reason"), QObject::tr("Playing a video")}});
             if (reply.isValid())
                 g_portalRequest = reply.value().path();
         }
@@ -134,7 +135,7 @@ void holdDevice(bool on) {
             return;
         const QDBusReply<QDBusObjectPath> reply =
             portal.call(QStringLiteral("Inhibit"), QString(), 4u,
-                        QVariantMap{{QStringLiteral("reason"), QStringLiteral("Playing on another device")}});
+                        QVariantMap{{QStringLiteral("reason"), QObject::tr("Playing on another device")}});
         if (reply.isValid())
             request = reply.value().path();
     } else if (!request.isEmpty()) {

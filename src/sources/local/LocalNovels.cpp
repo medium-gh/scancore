@@ -12,6 +12,8 @@
 #include <QHash>
 #include <QMutex>
 #include <QSaveFile>
+#include <QRegularExpression>
+#include <QSet>
 #include <QStandardPaths>
 #include <QTemporaryFile>
 #include <QUrl>
@@ -146,6 +148,49 @@ QString coverUrl(const QString &archive, const Epub &book) {
             return {};
     }
     return QUrl::fromLocalFile(file).toString();
+}
+
+// XHTML closes empty elements at once (<title/>), which HTML reads as left
+// open: everything after it would be part of the title.
+QByteArray closedTags(const QByteArray &xhtml) {
+    static const QRegularExpression empty(QStringLiteral(R"(<([A-Za-z][\w:.-]*)((?:\s[^<>]*?)?)\s*/>)"));
+    static const QSet<QString> single{
+        QStringLiteral("area"), QStringLiteral("base"),  QStringLiteral("br"),     QStringLiteral("col"),
+        QStringLiteral("hr"),   QStringLiteral("img"),   QStringLiteral("input"),  QStringLiteral("link"),
+        QStringLiteral("meta"), QStringLiteral("param"), QStringLiteral("source"), QStringLiteral("wbr")};
+    const auto text = QString::fromLatin1(xhtml); // byte for byte
+    QString out;
+    qsizetype from = 0;
+    for (auto it = empty.globalMatch(text); it.hasNext();) {
+        const auto m = it.next();
+        if (single.contains(m.captured(1).toLower()))
+            continue;
+        out += text.mid(from, m.capturedStart() - from) + QStringLiteral("<%1%2></%1>").arg(m.captured(1), m.captured(2));
+        from = m.capturedEnd();
+    }
+    return from ? (out + text.mid(from)).toLatin1() : xhtml;
+}
+
+QString pictureName(const HtmlNode &node) {
+    for (const char *attr : {"recindex", "src", "xlink:href", "href"})
+        if (const auto name = node.attr(attr).trimmed(); !name.isEmpty())
+            return name.startsWith(QLatin1String("data:")) ? QString() : name;
+    return {};
+}
+
+// A picture of a book, kept beside its cover while the book is read.
+QString pictureFile(const QString &path, const QString &name) {
+    const auto type = QFileInfo(name).suffix().toLower();
+    static const QSet<QString> known{QStringLiteral("jpg"),  QStringLiteral("jpeg"), QStringLiteral("png"), QStringLiteral("gif"),
+                                     QStringLiteral("webp"), QStringLiteral("svg"),  QStringLiteral("bmp")};
+    return cacheFile(path, QStringLiteral("picture-") +
+                               QString::fromLatin1(QCryptographicHash::hash(name.toUtf8(), QCryptographicHash::Sha1).toHex().left(16)) +
+                               QLatin1Char('.') + (known.contains(type) ? type : QStringLiteral("img")));
+}
+
+bool keepPicture(const QString &file, const QByteArray &data) {
+    QSaveFile out(file);
+    return !data.isEmpty() && out.open(QIODevice::WriteOnly) && out.write(data) == data.size() && out.commit();
 }
 
 // FB2 and MOBI books are read whole (a few MB at most), so the last ones
@@ -335,16 +380,19 @@ public:
             data = ebook.chapters[index].html;
             notes = ebook.notes;
         } else {
-            data = zipEntry(path, entry);
+            data = closedTags(zipEntry(path, entry));
         }
         if (data.isEmpty())
             throw Error(QStringLiteral("This part of %1 could not be read.").arg(QFileInfo(path).fileName()));
         HtmlDocument doc(data);
         // The first heading is the chapter's title, shown above the text.
-        auto heading = doc.first(QStringLiteral("h1, h2, h3"));
-        if (heading) {
-            title = heading.textTrim();
-            heading.remove();
+        HtmlNode heading;
+        for (const auto &node : doc.select(QStringLiteral("h1, h2, h3"))) {
+            if (const auto words = node.textTrim(); !words.isEmpty()) {
+                heading = node;
+                title = words;
+                break;
+            }
         }
         // Only fragments in the current EPUB document. Never resolve arbitrary links.
         if (!isEbook(path)) {
@@ -353,7 +401,30 @@ public:
                     notes.insert(node.attr("id"), node.textTrim().left(4096));
             }
         }
-        return novels::textBlocks(doc.body(), notes);
+        // Its pictures: each is taken out of the book the first time.
+        const auto folder = QFileInfo(entry).path() == QLatin1String(".") ? QString() : QFileInfo(entry).path();
+        if (isEbook(path)) {
+            QStringList missing;
+            for (const auto &node : doc.select(QStringLiteral("img")))
+                if (const auto name = pictureName(node); !name.isEmpty() && !QFileInfo::exists(pictureFile(path, name)))
+                    missing.append(name);
+            const auto found = bookPictures(path, missing);
+            for (auto it = found.begin(); it != found.end(); ++it)
+                keepPicture(pictureFile(path, it.key()), it.value());
+        }
+        const auto picture = [&](const HtmlNode &node) -> QString {
+            auto name = pictureName(node);
+            // (A character that is a picture, in the middle of a line.)
+            if (name.isEmpty() || node.attr("class").contains(QLatin1String("gaiji")))
+                return {};
+            if (!isEbook(path))
+                name = joinPath(folder, name);
+            const auto file = pictureFile(path, name);
+            if (!QFileInfo::exists(file) && (isEbook(path) || !keepPicture(file, zipEntry(path, name))))
+                return {};
+            return QUrl::fromLocalFile(file).toString();
+        };
+        return novels::textBlocks(doc.body(), notes, {}, picture, heading);
     }
 };
 

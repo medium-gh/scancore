@@ -127,7 +127,8 @@ Item {
         property PageSection section: null
         function consider() {
             if (!page.editing && (!preload || section && !section.chosen)) return
-            feedRequest.approach()
+            // (The page may be going away by now.)
+            feedRequest?.approach?.()
             if (section) layout.near(section.key)
         }
         onPreloadChanged: if (preload) Qt.callLater(consider)
@@ -284,12 +285,12 @@ Item {
     // (Hidden, or moved down the page: its buttons stand on their own.)
     readonly property bool greets: sectionEnabled("greeting") && PageLayout.order("home", layout.declared)[0] === "greeting"
     function openAccountMenu(button) {
-        accountMenu.openAt(button, button.width - 240, button.height + 6, (Account.signedIn
+        accountMenu.openAt(button, button.width - accountMenu.implicitWidth, button.height + 6, (Account.signedIn
             ? [{ text: Account.user.username || qsTr("Account"), icon: "user-round", run: () => Router.openSettings("account") }]
             : [{ text: qsTr("Sign in"), icon: "user-round", run: () => Router.openSettings("account") }]).concat([
-                { text: qsTr("Edit page"), icon: "sliders-horizontal", run: () => { page.editing = true } }]))
+                { text: page.editing ? qsTranslate("ComicsPage", "Done editing") : qsTr("Edit page"), icon: "sliders-horizontal", run: () => { page.editing = !page.editing } }]))
     }
-    ActionMenu { id: accountMenu }
+    ActionMenu { id: accountMenu; roomy: true }
     PageArranger {
         id: layout
         page: "home"
@@ -314,21 +315,6 @@ Item {
         id: flick
         anchors.fill: parent
         contentHeight: column.height + 60
-        boundsBehavior: Theme.touch && !page.editing ? Flickable.DragOverBounds : Flickable.StopAtBounds
-        property bool pullReady: false
-        onVerticalOvershootChanged: if (dragging) pullReady = verticalOvershoot < -64
-        onDragEnded: {
-            if (pullReady) page.refreshHome()
-            pullReady = false
-        }
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: -height - 8
-            visible: flick.dragging && flick.verticalOvershoot < -12
-            text: flick.pullReady ? qsTr("Release to refresh") : qsTr("Pull to refresh")
-            font.family: Theme.fontSans
-            color: Theme.textMuted
-        }
 
         Column {
             id: column
@@ -405,34 +391,26 @@ Item {
                                 tip: qsTr("Settings")
                                 onClicked: Router.go("settings")
                             }
-                            // The account: its picture with its frame, or a
-                            // place for one. On a phone what else Home has
-                            // to offer is behind it.
+                            // The account: its picture with its frame. (A
+                            // narrow phone has it behind ⋯ only.)
                             AbstractButton {
                                 id: account
-                                visible: Theme.compact || Account.signedIn
+                                visible: Account.signedIn && (!Theme.compact || page.width >= 410)
                                 width: 44
                                 height: 44
                                 hoverEnabled: !Theme.touch
                                 focusPolicy: Qt.TabFocus
                                 Accessible.name: qsTr("Account")
-                                onClicked: Theme.compact ? page.openAccountMenu(account) : Router.openSettings("account")
+                                onClicked: Router.openSettings("account")
                                 scale: pressed ? 0.94 : 1
                                 Behavior on scale { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutQuad } }
                                 background: Rectangle {
                                     radius: Theme.pill(height)
-                                    color: Account.signedIn ? "transparent" : Theme.surface2
+                                    color: "transparent"
                                     border.width: account.visualFocus ? 2 : 0
                                     border.color: Theme.accent
                                 }
                                 contentItem: Item {
-                                    Icon {
-                                        anchors.centerIn: parent
-                                        visible: !Account.signedIn
-                                        name: "user-round"
-                                        size: 20
-                                        color: Theme.text
-                                    }
                                     Loader {
                                         active: Account.signedIn
                                         anchors.centerIn: parent
@@ -447,6 +425,17 @@ Item {
                                         }
                                     }
                                 }
+                            }
+                            // What the page can do, where every tab has it.
+                            RoundButton {
+                                id: moreButton
+                                objectName: "homeMore"
+                                visible: Theme.compact
+                                iconName: "ellipsis"
+                                tip: qsTr("More")
+                                active: accountMenu.opened
+                                togglesPopup: accountMenu
+                                onClicked: if (!popupWasUp) page.openAccountMenu(moreButton)
                             }
                         }
                     }
@@ -788,11 +777,18 @@ Item {
                 }
             }
 
-            EditPill { visible: Theme.compact && !page.editing; onClicked: page.editing = true }
+            // (Without the greeting there is no ⋯ at the top.)
+            EditPill { visible: Theme.compact && !page.greets && !page.editing; onClicked: page.editing = true }
         }
     }
 
     BackToTop { flick: flick }
+    PullLine {
+        flick: flick
+        on: !page.editing
+        busy: [latest, trending, novels, wtr].some(shelf => !!shelf.task?.loading)
+        onPulled: page.refreshHome()
+    }
     EditPageBar {
         editing: page.editing
         arrangers: [layout]

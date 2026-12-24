@@ -220,7 +220,7 @@ Item {
                             }
                             Text {
                                 width: parent.width
-                                text: slot.one ? [Router.freshLine(slot.one), Number(slot.one.at) > 0 ? App.relativeTime(slot.one.at) : ""].filter(Boolean).join(" · ") : ""
+                                text: slot.one ? [Router.freshLine(slot.one), Number(slot.one.at) > 0 ? Router.ago(slot.one.at) : ""].filter(Boolean).join(" · ") : ""
                                 textFormat: Text.PlainText
                                 color: Theme.textMuted
                                 font.family: Theme.fontSans

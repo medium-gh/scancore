@@ -10,6 +10,8 @@ Item {
     property string value
     property int size: Math.round(20 * Theme.textScale)
     property Arrive arrive: null
+    // What all of them take, side by side.
+    readonly property real wide: Theme.retro ? pivot.implicitWidth : names.implicitWidth
     signal picked(string value)
     x: Theme.gutter
     width: parent ? parent.width - 2 * x : 400
@@ -22,6 +24,7 @@ Item {
         picked(next)
     }
     TitleWords {
+        id: names
         visible: !Theme.retro
         anchors.fill: parent
         size: words.size

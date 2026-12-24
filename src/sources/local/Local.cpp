@@ -1,5 +1,6 @@
 #include "Local.h"
 #include "ComicExport.h"
+#include <QObject>
 #include <QJsonArray>
 
 #include "core/Database.h"
@@ -291,7 +292,7 @@ QStringList pages(const QString &path) {
     const auto s = info.suffix().toLower();
     if (s == QLatin1String("pdf")) {
         if (!canRenderPdf())
-            throw Error(QStringLiteral("This version of SCANCORE cannot open PDF files."));
+            throw Error(QObject::tr("This version of SCANCORE cannot open PDF files."));
         const int count = g_pdf.pageCount(path);
         if (count <= 0)
             throw Error(QStringLiteral("%1 could not be opened.").arg(info.fileName()));
@@ -305,7 +306,7 @@ QStringList pages(const QString &path) {
         return asFileUrls(unpacked(info));
     if (isImage(path))
         return {addressOf(path)};
-    throw Error(QStringLiteral("SCANCORE cannot open %1 files.").arg(s.toUpper()));
+    throw Error(QObject::tr("SCANCORE cannot open %1 files.").arg(s.toUpper()));
 }
 
 QString cover(const QString &path) {

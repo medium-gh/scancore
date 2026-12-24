@@ -1,5 +1,6 @@
 #include "Host.h"
 
+#include <QObject>
 #include <QHash>
 #include <QReadWriteLock>
 
@@ -46,7 +47,7 @@ std::shared_ptr<Host> requireHost(Kind kind) {
         throw Error(kind == Kind::LNReader ? QStringLiteral("This copy of SCANCORE cannot run novel plugins.")
                                            : QStringLiteral("This copy of SCANCORE cannot run extensions."));
     if (!h->available())
-        throw Error(h->unavailableReason().isEmpty() ? QStringLiteral("Extensions need the Extensions runtime. Install it in Settings → Extensions.")
+        throw Error(h->unavailableReason().isEmpty() ? QObject::tr("Extensions need the Extensions runtime. Install it in Settings → Extensions.")
                                                      : h->unavailableReason());
     return h;
 }

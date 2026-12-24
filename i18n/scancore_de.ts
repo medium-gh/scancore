@@ -8,10 +8,6 @@
             <translation>Über</translation>
         </message>
         <message>
-            <source>Version, updates and help</source>
-            <translation>Version, Updates und Hilfe</translation>
-        </message>
-        <message>
             <source>Updates come through Flatpak.</source>
             <translation>Updates kommen über Flatpak.</translation>
         </message>
@@ -38,10 +34,6 @@
         <message>
             <source> is ready to install.</source>
             <translation> ist bereit zur Installation.</translation>
-        </message>
-        <message>
-            <source>Free and open source, by Medium Dev.</source>
-            <translation>Kostenlos und quelloffen, von Medium Dev.</translation>
         </message>
         <message>
             <source>Restart to update</source>
@@ -76,40 +68,40 @@
             <translation>Hilfe und Community</translation>
         </message>
         <message>
-            <source>The SCANCORE website</source>
-            <translation>Die SCANCORE-Website</translation>
-        </message>
-        <message>
             <source>Discord</source>
             <translation>Discord</translation>
-        </message>
-        <message>
-            <source>Questions, feedback and updates</source>
-            <translation>Fragen, Feedback und Neuigkeiten</translation>
         </message>
         <message>
             <source>Report a problem</source>
             <translation>Problem melden</translation>
         </message>
         <message>
-            <source>Opens GitHub Issues</source>
-            <translation>Öffnet GitHub Issues</translation>
-        </message>
-        <message>
             <source>Welcome tour</source>
             <translation>Einführung</translation>
-        </message>
-        <message>
-            <source>See the introduction again</source>
-            <translation>Die Einführung noch einmal ansehen</translation>
         </message>
         <message>
             <source>Licences</source>
             <translation>Lizenzen</translation>
         </message>
         <message>
-            <source>The open-source software inside SCANCORE</source>
-            <translation>Die Open-Source-Software in SCANCORE</translation>
+            <source>By MEDIUM</source>
+            <translation>Von MEDIUM</translation>
+        </message>
+        <message>
+            <source>Install update</source>
+            <translation>Update installieren</translation>
+        </message>
+        <message>
+            <source>This copy cannot update itself.</source>
+            <translation>Diese Kopie kann sich nicht selbst aktualisieren.</translation>
+        </message>
+        <message>
+            <source>Show and film data</source>
+            <translation>Serien- und Filmdaten</translation>
+        </message>
+        <message>
+            <source>This product uses the TMDB API but is not endorsed or certified by TMDB.</source>
+            <translation>Dieses Produkt verwendet die TMDB-API, wird aber von TMDB weder unterstützt noch zertifiziert.</translation>
         </message>
         <message>
             <source>Keyboard shortcuts</source>
@@ -117,7 +109,7 @@
         </message>
         <message>
             <source>Search everything</source>
-            <translation>Alles durchsuchen</translation>
+            <translation>Suchen</translation>
         </message>
         <message>
             <source>Back, or close the reader</source>
@@ -159,9 +151,44 @@
             <source>Crash reports and diagnostics</source>
             <translation>Absturzberichte und Diagnose</translation>
         </message>
+    </context>
+    <context>
+        <name>AccountPrivacy</name>
         <message>
-            <source>To send to the developer when something goes wrong</source>
-            <translation>Zum Senden an den Entwickler, wenn etwas schiefgeht</translation>
+            <source>All accounts on this device</source>
+            <translation>Alle Konten auf diesem Gerät</translation>
+        </message>
+        <message>
+            <source>Local-only library</source>
+            <translation>Nur lokale Bibliothek</translation>
+        </message>
+        <message>
+            <source>Disconnect folder or WebDAV sync first.</source>
+            <translation>Trenne zuerst die Ordner- oder WebDAV-Synchronisation.</translation>
+        </message>
+        <message>
+            <source>Pause sync. Existing cloud data stays online.</source>
+            <translation>Synchronisation anhalten. Vorhandene Cloud-Daten bleiben online.</translation>
+        </message>
+        <message>
+            <source>Allow sync again?</source>
+            <translation>Synchronisation wieder erlauben?</translation>
+        </message>
+        <message>
+            <source>When signed in, this device can upload local changes and merge them with your cloud library, including activity saved while sync was off.</source>
+            <translation>Wenn du angemeldet bist, kann dieses Gerät lokale Änderungen hochladen und mit deiner Cloud-Bibliothek zusammenführen, auch was ohne Synchronisation gespeichert wurde.</translation>
+        </message>
+        <message>
+            <source>Allow sync</source>
+            <translation>Synchronisation erlauben</translation>
+        </message>
+        <message>
+            <source>Anonymous by default</source>
+            <translation>Standardmäßig anonym</translation>
+        </message>
+        <message>
+            <source>Hide your name on new posts. Moderators can identify you.</source>
+            <translation>Verbirgt deinen Namen bei neuen Beiträgen. Moderatoren können dich erkennen.</translation>
         </message>
     </context>
     <context>
@@ -169,10 +196,6 @@
         <message>
             <source>Sync</source>
             <translation>Synchronisation</translation>
-        </message>
-        <message>
-            <source>Your library, progress and activity on every device</source>
-            <translation>Deine Bibliothek, dein Fortschritt und deine Aktivität auf jedem Gerät</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -185,6 +208,10 @@
         <message>
             <source>Syncing…</source>
             <translation>Synchronisiere…</translation>
+        </message>
+        <message>
+            <source>Local only</source>
+            <translation>Nur lokal</translation>
         </message>
         <message>
             <source>Synced </source>
@@ -237,6 +264,14 @@
         <message>
             <source>Sync now</source>
             <translation>Jetzt synchronisieren</translation>
+        </message>
+        <message>
+            <source>Download data</source>
+            <translation>Daten herunterladen</translation>
+        </message>
+        <message>
+            <source>Run your own sync server, then sign in here.</source>
+            <translation>Betreibe deinen eigenen Sync-Server und melde dich dann hier an.</translation>
         </message>
         <message>
             <source>Server address</source>
@@ -303,6 +338,10 @@
             <translation>. Was dort liegt, bleibt erhalten, also behalten andere Geräte ihre Kopie.</translation>
         </message>
         <message>
+            <source>Sync through any WebDAV server.</source>
+            <translation>Über einen beliebigen WebDAV-Server synchronisieren.</translation>
+        </message>
+        <message>
             <source>WebDAV address</source>
             <translation>WebDAV-Adresse</translation>
         </message>
@@ -329,6 +368,10 @@
         <message>
             <source>Syncing with WebDAV</source>
             <translation>Synchronisiere mit WebDAV</translation>
+        </message>
+        <message>
+            <source>Sync through a shared folder.</source>
+            <translation>Über einen geteilten Ordner synchronisieren.</translation>
         </message>
         <message>
             <source>Choose folder</source>
@@ -370,24 +413,132 @@
             <translation>Romane</translation>
         </message>
         <message>
-            <source>Browsing</source>
-            <translation>Stöbern</translation>
+            <source>Music</source>
+            <translation>Musik</translation>
         </message>
         <message>
-            <source> chapter</source>
-            <translation> Kapitel</translation>
+            <source>%1 h</source>
+            <translation>%1 Std.</translation>
         </message>
         <message>
-            <source> chapters</source>
-            <translation> Kapitel</translation>
+            <source>%1 h %2 m</source>
+            <translation>%1 Std. %2 Min.</translation>
         </message>
         <message>
-            <source> episode</source>
-            <translation> Folge</translation>
+            <source>%1 m</source>
+            <translation>%1 Min.</translation>
         </message>
         <message>
-            <source> episodes</source>
-            <translation> Folgen</translation>
+            <source>1 chapter</source>
+            <translation>1 Kapitel</translation>
+        </message>
+        <message>
+            <source>%1 chapters</source>
+            <translation>%1 Kapitel</translation>
+        </message>
+        <message>
+            <source>1 episode</source>
+            <translation>1 Folge</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1 Folgen</translation>
+        </message>
+        <message>
+            <source>1 song</source>
+            <translation>1 Song</translation>
+        </message>
+        <message>
+            <source>%1 songs</source>
+            <translation>%1 Songs</translation>
+        </message>
+        <message>
+            <source>Nothing that day</source>
+            <translation>An diesem Tag nichts</translation>
+        </message>
+        <message>
+            <source>1 day</source>
+            <translation>1 Tag</translation>
+        </message>
+        <message>
+            <source>%1 days</source>
+            <translation>%1 Tage</translation>
+        </message>
+        <message>
+            <source>%1 more than last week</source>
+            <translation>%1 mehr als letzte Woche</translation>
+        </message>
+        <message>
+            <source>%1 less than last week</source>
+            <translation>%1 weniger als letzte Woche</translation>
+        </message>
+        <message>
+            <source>%1 more than the week before</source>
+            <translation>%1 mehr als in der Woche davor</translation>
+        </message>
+        <message>
+            <source>%1 less than the week before</source>
+            <translation>%1 weniger als in der Woche davor</translation>
+        </message>
+        <message>
+            <source>%1 more than %2</source>
+            <translation>%1 mehr als %2</translation>
+        </message>
+        <message>
+            <source>%1 less than %2</source>
+            <translation>%1 weniger als %2</translation>
+        </message>
+        <message>
+            <source>Nothing yet</source>
+            <translation>Noch nichts</translation>
+        </message>
+        <message>
+            <source>Week</source>
+            <translation>Woche</translation>
+        </message>
+        <message>
+            <source>Month</source>
+            <translation>Monat</translation>
+        </message>
+        <message>
+            <source>Year</source>
+            <translation>Jahr</translation>
+        </message>
+        <message>
+            <source>Earlier</source>
+            <translation>Früher</translation>
+        </message>
+        <message>
+            <source>Later</source>
+            <translation>Später</translation>
+        </message>
+        <message>
+            <source>Most played</source>
+            <translation>Am häufigsten gespielt</translation>
+        </message>
+        <message>
+            <source>Most time on</source>
+            <translation>Am längsten bei</translation>
+        </message>
+        <message>
+            <source>Most of</source>
+            <translation>Am meisten von</translation>
+        </message>
+        <message>
+            <source>Show all</source>
+            <translation>Alle anzeigen</translation>
+        </message>
+        <message>
+            <source>Longest</source>
+            <translation>Längste Serie</translation>
+        </message>
+        <message>
+            <source>Since %1</source>
+            <translation>Seit %1</translation>
+        </message>
+        <message>
+            <source>%1 looking around</source>
+            <translation>%1 beim Stöbern</translation>
         </message>
         <message>
             <source>Activity</source>
@@ -402,92 +553,16 @@
             <translation>Heute</translation>
         </message>
         <message>
-            <source>This week</source>
-            <translation>Diese Woche</translation>
-        </message>
-        <message>
-            <source>This month</source>
-            <translation>Diesen Monat</translation>
-        </message>
-        <message>
-            <source>All time</source>
-            <translation>Gesamt</translation>
-        </message>
-        <message>
             <source>Streak</source>
             <translation>Serie</translation>
-        </message>
-        <message>
-            <source> day</source>
-            <translation> Tag</translation>
-        </message>
-        <message>
-            <source> days</source>
-            <translation> Tage</translation>
-        </message>
-        <message>
-            <source>Longest </source>
-            <translation>Längste </translation>
-        </message>
-        <message>
-            <source>The last year</source>
-            <translation>Das letzte Jahr</translation>
         </message>
         <message>
             <source>Time</source>
             <translation>Zeit</translation>
         </message>
         <message>
-            <source>Chapters &amp; episodes</source>
-            <translation>Kapitel und Folgen</translation>
-        </message>
-        <message>
-            <source>All</source>
-            <translation>Alle</translation>
-        </message>
-        <message>
-            <source>Mon</source>
-            <translation>Mo</translation>
-        </message>
-        <message>
-            <source>Wed</source>
-            <translation>Mi</translation>
-        </message>
-        <message>
-            <source>Fri</source>
-            <translation>Fr</translation>
-        </message>
-        <message>
-            <source>Browsing </source>
-            <translation>Stöbern </translation>
-        </message>
-        <message>
-            <source>Nothing</source>
-            <translation>Nichts</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>Mehr</translation>
-        </message>
-        <message>
-            <source>Time spent</source>
-            <translation>Verbrachte Zeit</translation>
-        </message>
-        <message>
             <source>Chapters and episodes</source>
             <translation>Kapitel und Folgen</translation>
-        </message>
-        <message>
-            <source>30 days</source>
-            <translation>30 Tage</translation>
-        </message>
-        <message>
-            <source>12 weeks</source>
-            <translation>12 Wochen</translation>
-        </message>
-        <message>
-            <source>12 months</source>
-            <translation>12 Monate</translation>
         </message>
         <message>
             <source>Friends</source>
@@ -499,6 +574,14 @@
         <message>
             <source>That is not a repository link.</source>
             <translation>Das ist kein Repository-Link.</translation>
+        </message>
+        <message>
+            <source>show extension</source>
+            <translation>Serien-Erweiterung</translation>
+        </message>
+        <message>
+            <source>show extensions</source>
+            <translation>Serien-Erweiterungen</translation>
         </message>
         <message>
             <source>novel plugin</source>
@@ -555,6 +638,10 @@
         <message>
             <source>It is already added. Adding it again reads it afresh.</source>
             <translation>Es ist bereits hinzugefügt. Erneutes Hinzufügen liest es neu ein.</translation>
+        </message>
+        <message>
+            <source>Install the %1 in %2 now, or pick later.</source>
+            <translation>Installiere %1 in %2 jetzt oder wähle später.</translation>
         </message>
         <message>
             <source>Add only</source>
@@ -624,6 +711,14 @@
             <translation>Beliebt</translation>
         </message>
         <message>
+            <source>Trending TV shows</source>
+            <translation>Serien im Trend</translation>
+        </message>
+        <message>
+            <source>Trending movies</source>
+            <translation>Filme im Trend</translation>
+        </message>
+        <message>
             <source>Add a section</source>
             <translation>Abschnitt hinzufügen</translation>
         </message>
@@ -638,6 +733,10 @@
         <message>
             <source>From your extensions</source>
             <translation>Aus deinen Erweiterungen</translation>
+        </message>
+        <message>
+            <source>Install an extension first.</source>
+            <translation>Installiere zuerst eine Erweiterung.</translation>
         </message>
         <message>
             <source>Novels</source>
@@ -758,6 +857,18 @@
             <translation>Status</translation>
         </message>
         <message>
+            <source>From</source>
+            <translation>Von</translation>
+        </message>
+        <message>
+            <source>To</source>
+            <translation>Bis</translation>
+        </message>
+        <message>
+            <source>Browse shows</source>
+            <translation>Serien durchsuchen</translation>
+        </message>
+        <message>
             <source>All</source>
             <translation>Alle</translation>
         </message>
@@ -772,6 +883,14 @@
         <message>
             <source>Anime</source>
             <translation>Anime</translation>
+        </message>
+        <message>
+            <source>Search TV shows</source>
+            <translation>Serien suchen</translation>
+        </message>
+        <message>
+            <source>Search movies</source>
+            <translation>Filme suchen</translation>
         </message>
         <message>
             <source>Filters</source>
@@ -794,8 +913,16 @@
             <translation>Bis zu jedem Jahr</translation>
         </message>
         <message>
+            <source>No show sources yet</source>
+            <translation>Noch keine Serienquellen</translation>
+        </message>
+        <message>
             <source>Load more</source>
             <translation>Mehr laden</translation>
+        </message>
+        <message>
+            <source>No shows match these filters</source>
+            <translation>Keine Serie passt zu diesen Filtern</translation>
         </message>
         <message>
             <source>Any genre</source>
@@ -837,34 +964,6 @@
             <translation>Ansehen</translation>
         </message>
         <message>
-            <source>Watch episode </source>
-            <translation>Folge ansehen </translation>
-        </message>
-        <message>
-            <source>Continue episode </source>
-            <translation>Folge fortsetzen </translation>
-        </message>
-        <message>
-            <source>% watched</source>
-            <translation>% gesehen</translation>
-        </message>
-        <message>
-            <source>Watch episode 1</source>
-            <translation>Folge 1 ansehen</translation>
-        </message>
-        <message>
-            <source> episodes so far</source>
-            <translation> Folgen bisher</translation>
-        </message>
-        <message>
-            <source> min</source>
-            <translation> Min.</translation>
-        </message>
-        <message>
-            <source>Ep </source>
-            <translation>Fl. </translation>
-        </message>
-        <message>
             <source>Added to your library</source>
             <translation>Zu deiner Bibliothek hinzugefügt</translation>
         </message>
@@ -889,10 +988,6 @@
             <translation>Folgen</translation>
         </message>
         <message>
-            <source>Reviews</source>
-            <translation>Rezensionen</translation>
-        </message>
-        <message>
             <source>Discussion</source>
             <translation>Diskussion</translation>
         </message>
@@ -907,10 +1002,6 @@
         <message>
             <source>Oldest first</source>
             <translation>Älteste zuerst</translation>
-        </message>
-        <message>
-            <source>Filler</source>
-            <translation>Filler</translation>
         </message>
         <message>
             <source>No episodes yet</source>
@@ -941,10 +1032,6 @@
             <translation>Verwandt</translation>
         </message>
         <message>
-            <source>You might also like</source>
-            <translation>Das könnte dir auch gefallen</translation>
-        </message>
-        <message>
             <source>Downloading episode %1</source>
             <translation>Folge %1 wird heruntergeladen</translation>
         </message>
@@ -953,32 +1040,8 @@
             <translation>%1 Folgen werden heruntergeladen</translation>
         </message>
         <message>
-            <source>Download episodes</source>
-            <translation>Folgen herunterladen</translation>
-        </message>
-        <message>
-            <source>Next %1 unwatched</source>
-            <translation>Nächste %1 ungesehenen</translation>
-        </message>
-        <message>
-            <source>All %1 unwatched</source>
-            <translation>Alle %1 ungesehenen</translation>
-        </message>
-        <message>
             <source>Download</source>
             <translation>Herunterladen</translation>
-        </message>
-        <message>
-            <source>Download failed: try again</source>
-            <translation>Download fehlgeschlagen: erneut versuchen</translation>
-        </message>
-        <message>
-            <source>: stop</source>
-            <translation>: anhalten</translation>
-        </message>
-        <message>
-            <source>Waiting: stop</source>
-            <translation>Wartet: anhalten</translation>
         </message>
         <message>
             <source>Unpin from the hub</source>
@@ -995,14 +1058,6 @@
         <message>
             <source>%1 seasons</source>
             <translation>%1 Staffeln</translation>
-        </message>
-        <message>
-            <source>1 episode</source>
-            <translation>1 Folge</translation>
-        </message>
-        <message>
-            <source>%1 episodes</source>
-            <translation>%1 Folgen</translation>
         </message>
         <message>
             <source>Mark unwatched</source>
@@ -1025,16 +1080,8 @@
             <translation>Download entfernen</translation>
         </message>
         <message>
-            <source>Watched: mark unwatched</source>
-            <translation>Gesehen: als nicht gesehen markieren</translation>
-        </message>
-        <message>
             <source>View</source>
             <translation>Ansehen</translation>
-        </message>
-        <message>
-            <source>Mark as watched</source>
-            <translation>Als gesehen markieren</translation>
         </message>
         <message>
             <source>%1 h</source>
@@ -1049,28 +1096,12 @@
             <translation>%1 Min.</translation>
         </message>
         <message>
-            <source>Watched for %1</source>
-            <translation>%1 geschaut</translation>
-        </message>
-        <message>
-            <source>%1 to catch up</source>
-            <translation>noch %1 zum Aufholen</translation>
-        </message>
-        <message>
             <source>Off</source>
             <translation>Aus</translation>
         </message>
         <message>
             <source>Pick from here</source>
             <translation>Ab hier auswählen</translation>
-        </message>
-        <message>
-            <source>Everything not downloaded (%1)</source>
-            <translation>Alles nicht Heruntergeladene (%1)</translation>
-        </message>
-        <message>
-            <source>Choose episodes…</source>
-            <translation>Folgen auswählen…</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -1085,14 +1116,6 @@
             <translation>Folgen auswählen</translation>
         </message>
         <message>
-            <source>Tap to pick · hold for a range</source>
-            <translation>Tippen zum Auswählen · halten für einen Bereich</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>%1 ausgewählt</translation>
-        </message>
-        <message>
             <source>All</source>
             <translation>Alle</translation>
         </message>
@@ -1101,12 +1124,196 @@
             <translation>Ungesehen</translation>
         </message>
         <message>
+            <source>%1 min left</source>
+            <translation>Noch %1 Min.</translation>
+        </message>
+        <message>
+            <source>Watch episode %1</source>
+            <translation>Folge %1 ansehen</translation>
+        </message>
+        <message>
+            <source>Watch S%1 E%2</source>
+            <translation>S%1 F%2 ansehen</translation>
+        </message>
+        <message>
+            <source>Watch episode %1 again</source>
+            <translation>Folge %1 noch einmal ansehen</translation>
+        </message>
+        <message>
+            <source>Watch S%1 E%2 again</source>
+            <translation>S%1 F%2 noch einmal ansehen</translation>
+        </message>
+        <message>
+            <source>Episode %1</source>
+            <translation>Folge %1</translation>
+        </message>
+        <message>
+            <source>Continue episode %1</source>
+            <translation>Folge %1 fortsetzen</translation>
+        </message>
+        <message>
+            <source>Continue S%1 E%2</source>
+            <translation>S%1 F%2 fortsetzen</translation>
+        </message>
+        <message>
+            <source>Downloads come from a show extension. Pick one to download from.</source>
+            <translation>Downloads kommen von einer Serien-Erweiterung. Wähle eine zum Herunterladen.</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>Über</translation>
+        </message>
+        <message>
+            <source>The source</source>
+            <translation>Die Quelle</translation>
+        </message>
+        <message>
+            <source>Episode names</source>
+            <translation>Folgentitel</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Aktualisieren</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>Aus der Bibliothek entfernen</translation>
+        </message>
+        <message>
+            <source>Still looking this show up. Try again in a moment.</source>
+            <translation>Diese Serie wird noch gesucht. Versuch es gleich noch einmal.</translation>
+        </message>
+        <message>
+            <source>AniList has no entry for this show yet, so it cannot be saved.</source>
+            <translation>AniList hat noch keinen Eintrag für diese Serie, daher kann sie nicht gespeichert werden.</translation>
+        </message>
+        <message>
+            <source>Pictures</source>
+            <translation>Bilder</translation>
+        </message>
+        <message>
+            <source>Numbers</source>
+            <translation>Zahlen</translation>
+        </message>
+        <message>
+            <source>Order</source>
+            <translation>Reihenfolge</translation>
+        </message>
+        <message>
+            <source>Show only</source>
+            <translation>Nur anzeigen</translation>
+        </message>
+        <message>
+            <source>No filler</source>
+            <translation>Ohne Filler</translation>
+        </message>
+        <message>
+            <source>Retry %1 failed</source>
+            <translation>%1 fehlgeschlagene wiederholen</translation>
+        </message>
+        <message>
+            <source>Next %1</source>
+            <translation>Nächste %1</translation>
+        </message>
+        <message>
+            <source>All unwatched, %1</source>
+            <translation>Alle ungesehenen, %1</translation>
+        </message>
+        <message>
+            <source>Everything, %1</source>
+            <translation>Alles, %1</translation>
+        </message>
+        <message>
+            <source>Keep the next ones downloaded</source>
+            <translation>Die nächsten heruntergeladen halten</translation>
+        </message>
+        <message>
+            <source>Next %1 on Wi-Fi</source>
+            <translation>Nächste %1 über WLAN</translation>
+        </message>
+        <message>
+            <source>Episode list</source>
+            <translation>Folgenliste</translation>
+        </message>
+        <message>
+            <source>Ep %1 %2</source>
+            <translation>Folge %1 %2</translation>
+        </message>
+        <message>
             <source>Not downloaded</source>
             <translation>Nicht heruntergeladen</translation>
         </message>
         <message>
             <source>None</source>
             <translation>Keiner</translation>
+        </message>
+        <message>
+            <source>Nothing left to show</source>
+            <translation>Nichts mehr zu zeigen</translation>
+        </message>
+        <message>
+            <source>This show has not aired yet.</source>
+            <translation>Diese Serie wurde noch nicht ausgestrahlt.</translation>
+        </message>
+        <message>
+            <source>Studio</source>
+            <translation>Studio</translation>
+        </message>
+        <message>
+            <source>Year</source>
+            <translation>Jahr</translation>
+        </message>
+        <message>
+            <source>Status</source>
+            <translation>Status</translation>
+        </message>
+        <message>
+            <source>Type</source>
+            <translation>Art</translation>
+        </message>
+        <message>
+            <source>%1 so far</source>
+            <translation>Bisher %1</translation>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation>Länge</translation>
+        </message>
+        <message>
+            <source>%1 min each</source>
+            <translation>Je %1 Min.</translation>
+        </message>
+        <message>
+            <source>Rating</source>
+            <translation>Bewertung</translation>
+        </message>
+        <message>
+            <source>Next episode</source>
+            <translation>Nächste Folge</translation>
+        </message>
+        <message>
+            <source>Time watched</source>
+            <translation>Gesehene Zeit</translation>
+        </message>
+        <message>
+            <source>Left to watch</source>
+            <translation>Noch zu sehen</translation>
+        </message>
+        <message>
+            <source>Source</source>
+            <translation>Quelle</translation>
+        </message>
+        <message>
+            <source>Trailer</source>
+            <translation>Trailer</translation>
+        </message>
+        <message>
+            <source>New episode alerts</source>
+            <translation>Hinweise auf neue Folgen</translation>
+        </message>
+        <message>
+            <source>On</source>
+            <translation>Ein</translation>
         </message>
         <message>
             <source>Remove downloads</source>
@@ -1120,16 +1327,12 @@
             <translation>Entdecken</translation>
         </message>
         <message>
-            <source>Schedule</source>
-            <translation>Zeitplan</translation>
+            <source>Done editing</source>
+            <translation>Fertig</translation>
         </message>
         <message>
             <source>Extensions</source>
             <translation>Erweiterungen</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>Mehr</translation>
         </message>
         <message>
             <source>Edit page</source>
@@ -1140,26 +1343,6 @@
             <translation>Spotlight</translation>
         </message>
         <message>
-            <source> trending</source>
-            <translation> im Trend</translation>
-        </message>
-        <message>
-            <source> episodes</source>
-            <translation> Folgen</translation>
-        </message>
-        <message>
-            <source>Watch now</source>
-            <translation>Jetzt ansehen</translation>
-        </message>
-        <message>
-            <source>In library</source>
-            <translation>In der Bibliothek</translation>
-        </message>
-        <message>
-            <source>Add to library</source>
-            <translation>Zur Bibliothek hinzufügen</translation>
-        </message>
-        <message>
             <source>Continue watching</source>
             <translation>Weiterschauen</translation>
         </message>
@@ -1168,12 +1351,8 @@
             <translation>Heute im TV</translation>
         </message>
         <message>
-            <source>Full schedule</source>
-            <translation>Ganzer Zeitplan</translation>
-        </message>
-        <message>
-            <source>Ep </source>
-            <translation>Fl. </translation>
+            <source>Your show sources</source>
+            <translation>Deine Serienquellen</translation>
         </message>
         <message>
             <source>Top airing</source>
@@ -1184,20 +1363,8 @@
             <translation>Gerade im Trend</translation>
         </message>
         <message>
-            <source>This season</source>
-            <translation>Diese Season</translation>
-        </message>
-        <message>
             <source>Most popular</source>
             <translation>Am beliebtesten</translation>
-        </message>
-        <message>
-            <source>All-time popular</source>
-            <translation>Beliebt aller Zeiten</translation>
-        </message>
-        <message>
-            <source>Top rated</source>
-            <translation>Am besten bewertet</translation>
         </message>
         <message>
             <source>Show fewer</source>
@@ -1212,67 +1379,12 @@
             <translation>Party %1</translation>
         </message>
         <message>
-            <source>Watch party</source>
-            <translation>Watch-Party</translation>
-        </message>
-        <message>
             <source>Search shows</source>
             <translation>Serien und Filme suchen</translation>
         </message>
     </context>
     <context>
-        <name>AnimeSchedule</name>
-        <message>
-            <source>Schedule</source>
-            <translation>Zeitplan</translation>
-        </message>
-        <message>
-            <source>Today</source>
-            <translation>Heute</translation>
-        </message>
-        <message>
-            <source>Tomorrow</source>
-            <translation>Morgen</translation>
-        </message>
-        <message>
-            <source>Yesterday</source>
-            <translation>Gestern</translation>
-        </message>
-        <message>
-            <source>Anime</source>
-            <translation>Anime</translation>
-        </message>
-        <message>
-            <source>Episodes </source>
-            <translation>Folgen </translation>
-        </message>
-        <message>
-            <source>Episode </source>
-            <translation>Folge </translation>
-        </message>
-        <message>
-            <source> of </source>
-            <translation> von </translation>
-        </message>
-        <message>
-            <source>aired </source>
-            <translation>lief </translation>
-        </message>
-        <message>
-            <source>airs </source>
-            <translation>läuft </translation>
-        </message>
-        <message>
-            <source>Nothing airs this day</source>
-            <translation>An diesem Tag läuft nichts</translation>
-        </message>
-    </context>
-    <context>
         <name>AnimeSettings</name>
-        <message>
-            <source>Playback and skipping</source>
-            <translation>Wiedergabe und Überspringen</translation>
-        </message>
         <message>
             <source>Open in another app</source>
             <translation>In anderer App öffnen</translation>
@@ -1288,10 +1400,6 @@
         <message>
             <source>Play the next episode automatically</source>
             <translation>Nächste Folge automatisch abspielen</translation>
-        </message>
-        <message>
-            <source>Starts after a short countdown you can cancel.</source>
-            <translation>Startet nach einem kurzen Countdown, den du abbrechen kannst.</translation>
         </message>
         <message>
             <source>Countdown before the next episode</source>
@@ -1362,10 +1470,6 @@
             <translation>Dunkler Kasten hinter den Zeilen</translation>
         </message>
         <message>
-            <source>Easier to read over bright scenes.</source>
-            <translation>Besser lesbar bei hellen Szenen.</translation>
-        </message>
-        <message>
             <source>Picture</source>
             <translation>Bild</translation>
         </message>
@@ -1418,16 +1522,20 @@
             <translation>Gesten</translation>
         </message>
         <message>
+            <source>Picture in picture when you leave</source>
+            <translation>Bild im Bild beim Verlassen</translation>
+        </message>
+        <message>
             <source>Swipe for brightness, volume and seeking</source>
             <translation>Wischen für Helligkeit, Lautstärke und Spulen</translation>
         </message>
         <message>
-            <source>Double tap the sides to skip 10 seconds</source>
-            <translation>Doppeltippen an den Seiten springt 10 Sekunden</translation>
+            <source>Hold before seeking</source>
+            <translation>Vor dem Spulen halten</translation>
         </message>
         <message>
-            <source>A double tap in the middle pauses either way.</source>
-            <translation>Ein Doppeltippen in der Mitte pausiert in jedem Fall.</translation>
+            <source>Double tap the sides to skip 10 seconds</source>
+            <translation>Doppeltippen an den Seiten springt 10 Sekunden</translation>
         </message>
         <message>
             <source>Hold for 2× speed</source>
@@ -1438,8 +1546,60 @@
             <translation>Anime von AniList und MyAnimeList</translation>
         </message>
         <message>
+            <source>Show covers</source>
+            <translation>Seriencover</translation>
+        </message>
+        <message>
+            <source>Show watch status</source>
+            <translation>Status auf Covern zeigen</translation>
+        </message>
+        <message>
+            <source>Choose a video player</source>
+            <translation>Videoplayer wählen</translation>
+        </message>
+        <message>
+            <source>Windows applications (*.exe)</source>
+            <translation>Windows-Programme (*.exe)</translation>
+        </message>
+        <message>
+            <source>External video player</source>
+            <translation>Externer Videoplayer</translation>
+        </message>
+        <message>
+            <source>Windows default for MP4 videos</source>
+            <translation>Windows-Standard für MP4-Videos</translation>
+        </message>
+        <message>
+            <source>Choose player</source>
+            <translation>Player wählen</translation>
+        </message>
+        <message>
+            <source>Use default</source>
+            <translation>Standard verwenden</translation>
+        </message>
+        <message>
+            <source>Launch arguments</source>
+            <translation>Startargumente</translation>
+        </message>
+        <message>
+            <source>All shows</source>
+            <translation>Alle Serien</translation>
+        </message>
+        <message>
+            <source>Skip filler episodes automatically</source>
+            <translation>Filler-Folgen automatisch überspringen</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>Abspielen von</translation>
+        </message>
+        <message>
+            <source>Your extensions, or you choose</source>
+            <translation>Deine Erweiterungen oder deine Wahl</translation>
+        </message>
+        <message>
+            <source>Asks the first time each show plays.</source>
+            <translation>Fragt beim ersten Abspielen jeder Serie.</translation>
         </message>
         <message>
             <source>Extensions</source>
@@ -1466,8 +1626,56 @@
             <translation>Alle Erweiterungen</translation>
         </message>
         <message>
+            <source>Shows from extensions</source>
+            <translation>Serien aus Erweiterungen</translation>
+        </message>
+        <message>
+            <source>Episode names and pictures</source>
+            <translation>Folgentitel und -bilder</translation>
+        </message>
+        <message>
+            <source>The extension</source>
+            <translation>Die Erweiterung</translation>
+        </message>
+        <message>
+            <source>Prefer</source>
+            <translation>Bevorzugen</translation>
+        </message>
+        <message>
+            <source>hevc, web-dl</source>
+            <translation>hevc, web-dl</translation>
+        </message>
+        <message>
+            <source>Avoid</source>
+            <translation>Vermeiden</translation>
+        </message>
+        <message>
+            <source>cam, hdcam</source>
+            <translation>cam, hdcam</translation>
+        </message>
+        <message>
+            <source>Wait for more servers</source>
+            <translation>Auf weitere Server warten</translation>
+        </message>
+        <message>
+            <source>Pick a server myself</source>
+            <translation>Server selbst wählen</translation>
+        </message>
+        <message>
+            <source>Sharper low-resolution video.</source>
+            <translation>Schärfere Videos in niedriger Auflösung.</translation>
+        </message>
+        <message>
+            <source>Sharper low-resolution video. Best needs a strong GPU.</source>
+            <translation>Schärfere Videos in niedriger Auflösung. „Beste“ braucht eine starke Grafikkarte.</translation>
+        </message>
+        <message>
             <source>Video decoding</source>
             <translation>Videodecodierung</translation>
+        </message>
+        <message>
+            <source>From the next video</source>
+            <translation>Ab dem nächsten Video</translation>
         </message>
         <message>
             <source>Hardware (steady)</source>
@@ -1549,8 +1757,24 @@
             <translation>Das Zurücksetzen ist abgelaufen. Fordere eine neue E-Mail an.</translation>
         </message>
         <message>
+            <source>The email couldn't be sent. Send it again.</source>
+            <translation>Die E-Mail konnte nicht gesendet werden. Sende sie noch einmal.</translation>
+        </message>
+        <message>
             <source>Check your email</source>
             <translation>Prüfe deine E-Mails</translation>
+        </message>
+        <message>
+            <source>Finish in your browser</source>
+            <translation>Im Browser abschließen</translation>
+        </message>
+        <message>
+            <source>Use a recovery code</source>
+            <translation>Wiederherstellungscode verwenden</translation>
+        </message>
+        <message>
+            <source>Enter your code</source>
+            <translation>Gib deinen Code ein</translation>
         </message>
         <message>
             <source>Choose a new password</source>
@@ -1565,12 +1789,52 @@
             <translation>Passwort zurücksetzen</translation>
         </message>
         <message>
+            <source>Check %1 for a 6-digit code.</source>
+            <translation>Such bei %1 nach einem 6-stelligen Code.</translation>
+        </message>
+        <message>
+            <source>We sent a 6-digit code to %1. Enter it to create your account.</source>
+            <translation>Wir haben einen 6-stelligen Code an %1 gesendet. Gib ihn ein, um dein Konto zu erstellen.</translation>
+        </message>
+        <message>
+            <source>Starting sign-in…</source>
+            <translation>Anmeldung startet…</translation>
+        </message>
+        <message>
+            <source>Couldn’t open the browser. Copy the link and open it in your browser.</source>
+            <translation>Der Browser ließ sich nicht öffnen. Kopiere den Link und öffne ihn dort selbst.</translation>
+        </message>
+        <message>
+            <source>Continue only if the letters match.</source>
+            <translation>Fahre nur fort, wenn die Buchstaben übereinstimmen.</translation>
+        </message>
+        <message>
+            <source>One of the ten you saved. Each works once.</source>
+            <translation>Einer der zehn, die du gespeichert hast. Jeder gilt einmal.</translation>
+        </message>
+        <message>
+            <source>Your authenticator app shows it.</source>
+            <translation>Deine Authenticator-App zeigt ihn an.</translation>
+        </message>
+        <message>
             <source>Use at least 8 characters. Every device signs out once it's saved.</source>
             <translation>Mindestens 8 Zeichen. Sobald es gespeichert ist, wird jedes Gerät abgemeldet.</translation>
         </message>
         <message>
             <source>Your new password is set, and every device was signed out. Sign in with it now.</source>
             <translation>Dein neues Passwort ist gesetzt und alle Geräte wurden abgemeldet. Melde dich jetzt damit an.</translation>
+        </message>
+        <message>
+            <source>We'll email you a code.</source>
+            <translation>Wir schicken dir einen Code per E-Mail.</translation>
+        </message>
+        <message>
+            <source>Continue with Google</source>
+            <translation>Mit Google fortfahren</translation>
+        </message>
+        <message>
+            <source>or with email</source>
+            <translation>oder per E-Mail</translation>
         </message>
         <message>
             <source>Forgot password?</source>
@@ -1589,12 +1853,32 @@
             <translation>6-stelliger Code aus der E-Mail</translation>
         </message>
         <message>
+            <source>6-digit code</source>
+            <translation>6-stelliger Code</translation>
+        </message>
+        <message>
+            <source>Recovery code</source>
+            <translation>Wiederherstellungscode</translation>
+        </message>
+        <message>
+            <source>Scan, match the letters and sign in on your phone.</source>
+            <translation>Scanne, vergleiche die Buchstaben und melde dich am Handy an.</translation>
+        </message>
+        <message>
             <source>Cancel</source>
             <translation>Abbrechen</translation>
         </message>
         <message>
             <source>Connecting…</source>
             <translation>Verbinden…</translation>
+        </message>
+        <message>
+            <source>Waiting for sign-in…</source>
+            <translation>Warte auf Anmeldung…</translation>
+        </message>
+        <message>
+            <source>Open browser</source>
+            <translation>Browser öffnen</translation>
         </message>
         <message>
             <source>Copy link</source>
@@ -1621,6 +1905,10 @@
             <translation>Stark</translation>
         </message>
         <message>
+            <source>Breached passwords are refused.</source>
+            <translation>Bekannt gewordene Passwörter werden abgelehnt.</translation>
+        </message>
+        <message>
             <source>%1 doesn't send password emails. Ask whoever runs it to reset your password.</source>
             <translation>%1 verschickt keine Passwort-E-Mails. Bitte die Person, die den Server betreibt, dein Passwort zurückzusetzen.</translation>
         </message>
@@ -1637,6 +1925,14 @@
             <translation>Neues Passwort speichern</translation>
         </message>
         <message>
+            <source>The code expires in 15 minutes. Nothing there? Look in spam, or send it again.</source>
+            <translation>Der Code läuft in 15 Minuten ab. Nichts da? Schau im Spam nach oder sende ihn noch einmal.</translation>
+        </message>
+        <message>
+            <source>Expires in 30 minutes. Check spam.</source>
+            <translation>Läuft in 30 Minuten ab. Schau auch im Spam nach.</translation>
+        </message>
+        <message>
             <source>Send again in %1 s</source>
             <translation>Erneut senden in %1 s</translation>
         </message>
@@ -1649,6 +1945,10 @@
             <translation>Andere E-Mail verwenden</translation>
         </message>
         <message>
+            <source>Use a code instead</source>
+            <translation>Stattdessen einen Code verwenden</translation>
+        </message>
+        <message>
             <source>Back to sign in</source>
             <translation>Zurück zur Anmeldung</translation>
         </message>
@@ -1658,6 +1958,50 @@
         <message>
             <source>Back to top</source>
             <translation>Nach oben</translation>
+        </message>
+    </context>
+    <context>
+        <name>Backups</name>
+        <message>
+            <source>That file is incomplete. Download it again.</source>
+            <translation>Diese Datei ist unvollständig. Lade sie noch einmal herunter.</translation>
+        </message>
+        <message>
+            <source>That file is not a SCANCORE backup.</source>
+            <translation>Diese Datei ist keine SCANCORE-Sicherung.</translation>
+        </message>
+    </context>
+    <context>
+        <name>BigTile</name>
+        <message>
+            <source>Episode %1</source>
+            <translation>Folge %1</translation>
+        </message>
+        <message>
+            <source>Continue</source>
+            <translation>Weiter</translation>
+        </message>
+        <message>
+            <source>Episodes</source>
+            <translation>Folgen</translation>
+        </message>
+        <message>
+            <source>Chapters</source>
+            <translation>Kapitel</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookActions</name>
+        <message>
+            <source>More</source>
+            <translation>Mehr</translation>
+        </message>
+    </context>
+    <context>
+        <name>BookSide</name>
+        <message>
+            <source>Back</source>
+            <translation>Zurück</translation>
         </message>
     </context>
     <context>
@@ -1691,6 +2035,10 @@
             <translation>Läuft auf %1</translation>
         </message>
         <message>
+            <source>Subtitles sent — press * on your Roku remote if Closed Captions are off</source>
+            <translation>Untertitel gesendet – drücke * auf der Roku-Fernbedienung, falls Untertitel aus sind</translation>
+        </message>
+        <message>
             <source>Back 10 seconds</source>
             <translation>10 Sekunden zurück</translation>
         </message>
@@ -1718,6 +2066,10 @@
             <translation>Chromecast</translation>
         </message>
         <message>
+            <source>Roku TV</source>
+            <translation>Roku TV</translation>
+        </message>
+        <message>
             <source>TV (DLNA)</source>
             <translation>Fernseher (DLNA)</translation>
         </message>
@@ -1726,8 +2078,24 @@
             <translation>Suche in diesem Netzwerk…</translation>
         </message>
         <message>
+            <source>Nothing found on this Wi-Fi. Check that the TV is on the same network or enter its IP below.</source>
+            <translation>In diesem WLAN wurde nichts gefunden. Prüfe, ob der Fernseher im selben Netz ist, oder gib unten seine IP ein.</translation>
+        </message>
+        <message>
+            <source>IP address</source>
+            <translation>IP-Adresse</translation>
+        </message>
+        <message>
+            <source>e.g. 192.168.1.20</source>
+            <translation>z. B. 192.168.1.20</translation>
+        </message>
+        <message>
             <source>Add</source>
             <translation>Hinzufügen</translation>
+        </message>
+        <message>
+            <source>On Roku, enable Control by mobile apps. If Play on Roku is unavailable, try installing Media Assistant.</source>
+            <translation>Aktiviere am Roku die Steuerung durch mobile Apps. Fehlt „Auf Roku abspielen“, installiere Media Assistant.</translation>
         </message>
         <message>
             <source>Look again</source>
@@ -2016,10 +2384,6 @@
     <context>
         <name>CatalogueList</name>
         <message>
-            <source>From %1's catalogue</source>
-            <translation>Aus dem Katalog von %1</translation>
-        </message>
-        <message>
             <source>This week</source>
             <translation>Diese Woche</translation>
         </message>
@@ -2032,8 +2396,8 @@
             <translation>Letzte 3 Monate</translation>
         </message>
         <message>
-            <source>Ch. </source>
-            <translation>Kap. </translation>
+            <source>Ch. %1</source>
+            <translation>Kap. %1</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -2060,6 +2424,137 @@
         </message>
     </context>
     <context>
+        <name>ChapterSheet</name>
+        <message>
+            <source>Chapters</source>
+            <translation>Kapitel</translation>
+        </message>
+        <message>
+            <source>List</source>
+            <translation>Liste</translation>
+        </message>
+        <message>
+            <source>Order</source>
+            <translation>Reihenfolge</translation>
+        </message>
+        <message>
+            <source>Newest first</source>
+            <translation>Neueste zuerst</translation>
+        </message>
+        <message>
+            <source>Oldest first</source>
+            <translation>Älteste zuerst</translation>
+        </message>
+        <message>
+            <source>Show only</source>
+            <translation>Nur anzeigen</translation>
+        </message>
+        <message>
+            <source>Unread</source>
+            <translation>Ungelesen</translation>
+        </message>
+        <message>
+            <source>Downloaded</source>
+            <translation>Heruntergeladen</translation>
+        </message>
+        <message>
+            <source>Bookmarked</source>
+            <translation>Mit Lesezeichen</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Herunterladen</translation>
+        </message>
+        <message>
+            <source>Retry %1 failed</source>
+            <translation>%1 fehlgeschlagene wiederholen</translation>
+        </message>
+        <message>
+            <source>Next %1</source>
+            <translation>Nächste %1</translation>
+        </message>
+        <message>
+            <source>All unread, %1</source>
+            <translation>Alle ungelesenen, %1</translation>
+        </message>
+        <message>
+            <source>Everything, %1</source>
+            <translation>Alles, %1</translation>
+        </message>
+        <message>
+            <source>Download ahead</source>
+            <translation>Im Voraus laden</translation>
+        </message>
+        <message>
+            <source>%1 max</source>
+            <translation>Höchstens %1</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>Aus</translation>
+        </message>
+        <message>
+            <source>Next 2 on Wi-Fi · %1 max</source>
+            <translation>Nächste 2 über WLAN · höchstens %1</translation>
+        </message>
+        <message>
+            <source>Translated by</source>
+            <translation>Übersetzt von</translation>
+        </message>
+        <message>
+            <source>Every group</source>
+            <translation>Jede Gruppe</translation>
+        </message>
+        <message>
+            <source>Fill gaps from other sources</source>
+            <translation>Lücken aus anderen Quellen füllen</translation>
+        </message>
+        <message>
+            <source>Checking…</source>
+            <translation>Prüfe…</translation>
+        </message>
+        <message>
+            <source>None found</source>
+            <translation>Keine gefunden</translation>
+        </message>
+        <message>
+            <source>Mark other translations read</source>
+            <translation>Andere Übersetzungen als gelesen markieren</translation>
+        </message>
+        <message>
+            <source>Hide groups</source>
+            <translation>Gruppen ausblenden</translation>
+        </message>
+        <message>
+            <source>Preferred groups</source>
+            <translation>Bevorzugte Gruppen</translation>
+        </message>
+        <message>
+            <source>Higher</source>
+            <translation>Höher</translation>
+        </message>
+        <message>
+            <source>Lower</source>
+            <translation>Tiefer</translation>
+        </message>
+        <message>
+            <source>Show as a grid</source>
+            <translation>Als Raster zeigen</translation>
+        </message>
+        <message>
+            <source>Select chapters</source>
+            <translation>Kapitel auswählen</translation>
+        </message>
+        <message>
+            <source>Mark all as read</source>
+            <translation>Alle als gelesen markieren</translation>
+        </message>
+        <message>
+            <source>Clear filters</source>
+            <translation>Filter zurücksetzen</translation>
+        </message>
+    </context>
+    <context>
         <name>CodeBoxes</name>
         <message>
             <source>Access code</source>
@@ -2079,6 +2574,14 @@
         <message>
             <source>Brightness</source>
             <translation>Helligkeit</translation>
+        </message>
+        <message>
+            <source>Dark</source>
+            <translation>Dunkel</translation>
+        </message>
+        <message>
+            <source>Light</source>
+            <translation>Leicht</translation>
         </message>
         <message>
             <source>Revert</source>
@@ -2184,6 +2687,50 @@
             <translation>Reader-Einstellungen</translation>
         </message>
         <message>
+            <source>The source returned a web page instead of an image for page %1.</source>
+            <translation>Die Quelle lieferte für Seite %1 eine Webseite statt eines Bildes.</translation>
+        </message>
+        <message>
+            <source>Page %1 did not load</source>
+            <translation>Seite %1 wurde nicht geladen</translation>
+        </message>
+        <message>
+            <source>Text on this page</source>
+            <translation>Text auf dieser Seite</translation>
+        </message>
+        <message>
+            <source>Remove page bookmark</source>
+            <translation>Lesezeichen entfernen</translation>
+        </message>
+        <message>
+            <source>Bookmark this page</source>
+            <translation>Lesezeichen für diese Seite</translation>
+        </message>
+        <message>
+            <source>Use as cover</source>
+            <translation>Als Cover verwenden</translation>
+        </message>
+        <message>
+            <source>Page bookmark removed</source>
+            <translation>Lesezeichen entfernt</translation>
+        </message>
+        <message>
+            <source>Page bookmarked. Find it under Notes on the series' page.</source>
+            <translation>Lesezeichen gesetzt. Du findest es unter „Notizen“ auf der Seite des Titels.</translation>
+        </message>
+        <message>
+            <source>Cover changed</source>
+            <translation>Cover geändert</translation>
+        </message>
+        <message>
+            <source>That picture could not be read</source>
+            <translation>Dieses Bild konnte nicht gelesen werden</translation>
+        </message>
+        <message>
+            <source>Reading a backup copy from %1</source>
+            <translation>Du liest eine Ersatzkopie von %1</translation>
+        </message>
+        <message>
             <source>Full screen</source>
             <translation>Vollbild</translation>
         </message>
@@ -2226,6 +2773,18 @@
         <message>
             <source>Split wide pages in two</source>
             <translation>Breite Seiten zweiteilen</translation>
+        </message>
+        <message>
+            <source>Panel by panel</source>
+            <translation>Bild für Bild</translation>
+        </message>
+        <message>
+            <source>Width · %1% · %2 px</source>
+            <translation>Breite · %1% · %2 px</translation>
+        </message>
+        <message>
+            <source>Fixed</source>
+            <translation>Fest</translation>
         </message>
         <message>
             <source>Gap between panels · %1 px</source>
@@ -2555,10 +3114,6 @@
             <translation>Erweiterungen</translation>
         </message>
         <message>
-            <source>Search bar</source>
-            <translation>Suchleiste</translation>
-        </message>
-        <message>
             <source>%1 titles for “%2” from %3's catalogue</source>
             <translation>%1 Titel für „%2“ aus dem Katalog von %3</translation>
         </message>
@@ -2591,10 +3146,6 @@
             <translation>Browserprüfung von %1 bestehen</translation>
         </message>
         <message>
-            <source>Ch. </source>
-            <translation>Kap. </translation>
-        </message>
-        <message>
             <source>No comics on this device yet</source>
             <translation>Noch keine Comics auf diesem Gerät</translation>
         </message>
@@ -2619,10 +3170,6 @@
             <translation>Weiterlesen</translation>
         </message>
         <message>
-            <source>Trending this week</source>
-            <translation>Im Trend diese Woche</translation>
-        </message>
-        <message>
             <source>Show more</source>
             <translation>Mehr anzeigen</translation>
         </message>
@@ -2637,6 +3184,70 @@
         <message>
             <source>Search filters</source>
             <translation>Suchfilter</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>Dieses Gerät</translation>
+        </message>
+        <message>
+            <source>Every source</source>
+            <translation>Alle Quellen</translation>
+        </message>
+        <message>
+            <source>My sources</source>
+            <translation>Meine Quellen</translation>
+        </message>
+        <message>
+            <source>Done editing</source>
+            <translation>Fertig</translation>
+        </message>
+        <message>
+            <source>Action</source>
+            <translation>Action</translation>
+        </message>
+        <message>
+            <source>Romance</source>
+            <translation>Romantik</translation>
+        </message>
+        <message>
+            <source>Fantasy</source>
+            <translation>Fantasy</translation>
+        </message>
+        <message>
+            <source>Comedy</source>
+            <translation>Komödie</translation>
+        </message>
+        <message>
+            <source>Drama</source>
+            <translation>Drama</translation>
+        </message>
+        <message>
+            <source>Martial arts</source>
+            <translation>Kampfkunst</translation>
+        </message>
+        <message>
+            <source>Mystery</source>
+            <translation>Mystery</translation>
+        </message>
+        <message>
+            <source>Sports</source>
+            <translation>Sport</translation>
+        </message>
+        <message>
+            <source>Slice of life</source>
+            <translation>Alltag</translation>
+        </message>
+        <message>
+            <source>Horror</source>
+            <translation>Horror</translation>
+        </message>
+        <message>
+            <source>Isekai</source>
+            <translation>Isekai</translation>
+        </message>
+        <message>
+            <source>Psychological</source>
+            <translation>Psychologisch</translation>
         </message>
         <message>
             <source>1 filter on</source>
@@ -2663,8 +3274,28 @@
             <translation>Aktuell</translation>
         </message>
         <message>
+            <source>Ch. %1</source>
+            <translation>Kap. %1</translation>
+        </message>
+        <message>
+            <source>Tiles</source>
+            <translation>Kacheln</translation>
+        </message>
+        <message>
+            <source>No titles returned by %1.</source>
+            <translation>%1 hat keine Titel geliefert.</translation>
+        </message>
+        <message>
             <source>See all</source>
             <translation>Alle ansehen</translation>
+        </message>
+        <message>
+            <source>Genres</source>
+            <translation>Genres</translation>
+        </message>
+        <message>
+            <source>Source listings</source>
+            <translation>Listen der Quellen</translation>
         </message>
         <message>
             <source>Search %1</source>
@@ -2683,16 +3314,16 @@
             <translation>Alle Quellen durchsuchen</translation>
         </message>
         <message>
-            <source>Where to search</source>
-            <translation>Wo suchen</translation>
-        </message>
-        <message>
             <source>For you</source>
             <translation>Für dich</translation>
         </message>
         <message>
-            <source>Like %1</source>
-            <translation>Ähnlich wie %1</translation>
+            <source>%1 updates</source>
+            <translation>%1 Updates</translation>
+        </message>
+        <message>
+            <source>1 update</source>
+            <translation>1 Update</translation>
         </message>
     </context>
     <context>
@@ -2708,6 +3339,10 @@
         <message>
             <source>Search novels for “</source>
             <translation>Romane durchsuchen nach „</translation>
+        </message>
+        <message>
+            <source>Search shows for “</source>
+            <translation>Serien suchen: „</translation>
         </message>
         <message>
             <source>Recent</source>
@@ -2806,12 +3441,129 @@
             <translation>Alles ist aktuell</translation>
         </message>
         <message>
+            <source>Search comics, novels and shows or jump to a page</source>
+            <translation>Suche Comics, Romane und Serien oder spring zu einer Seite</translation>
+        </message>
+        <message>
             <source>Latest</source>
             <translation>Aktuell</translation>
         </message>
         <message>
+            <source>Yours</source>
+            <translation>Deine</translation>
+        </message>
+        <message>
             <source>Feed</source>
             <translation>Feed</translation>
+        </message>
+    </context>
+    <context>
+        <name>CommentBox</name>
+        <message>
+            <source>Post</source>
+            <translation>Posten</translation>
+        </message>
+        <message>
+            <source>Anonymous</source>
+            <translation>Anonym</translation>
+        </message>
+        <message>
+            <source>Post as Anonymous</source>
+            <translation>Anonym posten</translation>
+        </message>
+        <message>
+            <source>Post as %1</source>
+            <translation>Als %1 posten</translation>
+        </message>
+        <message>
+            <source>Spoiler</source>
+            <translation>Spoiler</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Abbrechen</translation>
+        </message>
+        <message>
+            <source>Your account stays linked privately.</source>
+            <translation>Dein Konto bleibt privat verknüpft.</translation>
+        </message>
+    </context>
+    <context>
+        <name>CommentText</name>
+        <message>
+            <source>Spoiler</source>
+            <translation>Spoiler</translation>
+        </message>
+        <message>
+            <source>Picture</source>
+            <translation>Bild</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Mehr</translation>
+        </message>
+    </context>
+    <context>
+        <name>CommentThread</name>
+        <message>
+            <source>Deleted comment</source>
+            <translation>Gelöschter Kommentar</translation>
+        </message>
+        <message>
+            <source>to %1</source>
+            <translation>an %1</translation>
+        </message>
+        <message>
+            <source>edited</source>
+            <translation>bearbeitet</translation>
+        </message>
+        <message>
+            <source>pinned</source>
+            <translation>angeheftet</translation>
+        </message>
+        <message>
+            <source>1 reply</source>
+            <translation>1 Antwort</translation>
+        </message>
+        <message>
+            <source>%1 replies</source>
+            <translation>%1 Antworten</translation>
+        </message>
+        <message>
+            <source>This comment is hidden.</source>
+            <translation>Dieser Kommentar ist ausgeblendet.</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Speichern</translation>
+        </message>
+        <message>
+            <source>Reply</source>
+            <translation>Antworten</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Mehr</translation>
+        </message>
+        <message>
+            <source>Fold the replies</source>
+            <translation>Antworten einklappen</translation>
+        </message>
+        <message>
+            <source>Reply to %1</source>
+            <translation>%1 antworten</translation>
+        </message>
+        <message>
+            <source>%1 more replies</source>
+            <translation>%1 weitere Antworten</translation>
+        </message>
+        <message>
+            <source>Upvote</source>
+            <translation>Hochstimmen</translation>
+        </message>
+        <message>
+            <source>Downvote</source>
+            <translation>Runterstimmen</translation>
         </message>
     </context>
     <context>
@@ -2833,10 +3585,6 @@
         <message>
             <source>Connections</source>
             <translation>Verbindungen</translation>
-        </message>
-        <message>
-            <source>Tracking and imports</source>
-            <translation>Tracking und Importe</translation>
         </message>
         <message>
             <source>1 series added</source>
@@ -2883,8 +3631,28 @@
             <translation>Comick</translation>
         </message>
         <message>
+            <source>Update trackers with</source>
+            <translation>Tracker aktualisieren mit</translation>
+        </message>
+        <message>
+            <source>Everything</source>
+            <translation>Alles</translation>
+        </message>
+        <message>
+            <source>Only what I link</source>
+            <translation>Nur was ich verknüpfe</translation>
+        </message>
+        <message>
+            <source>Nothing</source>
+            <translation>Nichts</translation>
+        </message>
+        <message>
             <source>Discord</source>
             <translation>Discord</translation>
+        </message>
+        <message>
+            <source>Needs the Discord app</source>
+            <translation>Braucht die Discord-App</translation>
         </message>
         <message>
             <source>Show what you read and watch on Discord</source>
@@ -2907,10 +3675,6 @@
             <translation>Titel privat halten</translation>
         </message>
         <message>
-            <source>Shows “Reading a comic” without saying which.</source>
-            <translation>Zeigt „Liest einen Comic“, ohne zu sagen welchen.</translation>
-        </message>
-        <message>
             <source>Bring your library</source>
             <translation>Bring deine Bibliothek mit</translation>
         </message>
@@ -2921,10 +3685,6 @@
         <message>
             <source>Save file</source>
             <translation>Datei speichern</translation>
-        </message>
-        <message>
-            <source>Anime, comics and novels from a public AniList list.</source>
-            <translation>Anime, Comics und Romane aus einer öffentlichen AniList-Liste.</translation>
         </message>
         <message>
             <source>User name</source>
@@ -2945,6 +3705,18 @@
         <message>
             <source>Connect Comick above to bring in what you follow there.</source>
             <translation>Verbinde oben Comick, um mitzubringen, dem du dort folgst.</translation>
+        </message>
+        <message>
+            <source>Your MangaBaka library</source>
+            <translation>Deine MangaBaka-Bibliothek</translation>
+        </message>
+        <message>
+            <source>Connect MangaBaka above first</source>
+            <translation>Verbinde zuerst oben MangaBaka</translation>
+        </message>
+        <message>
+            <source>From MyAnimeList's export page</source>
+            <translation>Von der Exportseite von MyAnimeList</translation>
         </message>
         <message>
             <source>Export page</source>
@@ -3035,10 +3807,6 @@
             <translation>%1 Erweiterungen installiert</translation>
         </message>
         <message>
-            <source>%1 were in several lists and are in the first</source>
-            <translation>%1 waren in mehreren Listen und sind jetzt in der ersten</translation>
-        </message>
-        <message>
             <source>%1 hidden lists stay hidden</source>
             <translation>%1 ausgeblendete Listen bleiben ausgeblendet</translation>
         </message>
@@ -3063,6 +3831,10 @@
             <translation>Dein Server</translation>
         </message>
         <message>
+            <source>“Reading a comic”</source>
+            <translation>„Liest einen Comic“</translation>
+        </message>
+        <message>
             <source>Look again</source>
             <translation>Erneut suchen</translation>
         </message>
@@ -3085,14 +3857,6 @@
         <message>
             <source>%1 downloaded chapters linked</source>
             <translation>%1 heruntergeladene Kapitel verknüpft</translation>
-        </message>
-        <message>
-            <source>Choose a .tachibk or .proto.gz file.</source>
-            <translation>Wähle eine .tachibk- oder .proto.gz-Datei.</translation>
-        </message>
-        <message>
-            <source>Choose a .zip backup.</source>
-            <translation>Wähle eine .zip-Sicherung.</translation>
         </message>
         <message>
             <source>Comic and anime backup</source>
@@ -3121,10 +3885,6 @@
         <message>
             <source>Novel backup (*.zip)</source>
             <translation>Romansicherung (*.zip)</translation>
-        </message>
-        <message>
-            <source>Save comics from extensions as a .tachibk file.</source>
-            <translation>Comics aus Erweiterungen als .tachibk-Datei speichern.</translation>
         </message>
     </context>
     <context>
@@ -3157,6 +3917,10 @@
             <translation>Abgebrochen</translation>
         </message>
         <message>
+            <source>Ep %1</source>
+            <translation>Folge %1</translation>
+        </message>
+        <message>
             <source>Watching</source>
             <translation>Schaue ich</translation>
         </message>
@@ -3176,8 +3940,20 @@
             <translation>Absturzbericht</translation>
         </message>
         <message>
+            <source>SCANCORE stopped answering for a while</source>
+            <translation>SCANCORE hat eine Weile nicht reagiert</translation>
+        </message>
+        <message>
             <source>Crash reports and diagnostics</source>
             <translation>Absturzberichte und Diagnose</translation>
+        </message>
+        <message>
+            <source>Review the text below before sharing it.</source>
+            <translation>Sieh dir den Text unten vor dem Teilen an.</translation>
+        </message>
+        <message>
+            <source>Crashes and recent logs.</source>
+            <translation>Abstürze und letzte Protokolle.</translation>
         </message>
         <message>
             <source>No crash reports. Good news.</source>
@@ -3200,6 +3976,10 @@
             <translation>SCANCORE-Absturzbericht</translation>
         </message>
         <message>
+            <source>View diagnostics</source>
+            <translation>Diagnose ansehen</translation>
+        </message>
+        <message>
             <source>Report on GitHub</source>
             <translation>Auf GitHub melden</translation>
         </message>
@@ -3217,38 +3997,51 @@
         </message>
     </context>
     <context>
-        <name>DetailsHeader</name>
+        <name>DayStrip</name>
         <message>
-            <source>Start reading</source>
-            <translation>Lesen beginnen</translation>
+            <source>out</source>
+            <translation>erschienen</translation>
         </message>
+        <message>
+            <source>Today</source>
+            <translation>Heute</translation>
+        </message>
+        <message>
+            <source>Tomorrow</source>
+            <translation>Morgen</translation>
+        </message>
+        <message>
+            <source>Episode %1</source>
+            <translation>Folge %1</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>Kapitel %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>DayTile</name>
+        <message>
+            <source>Episode %1</source>
+            <translation>Folge %1</translation>
+        </message>
+        <message>
+            <source>%1 more today</source>
+            <translation>Heute noch %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>DeckRow</name>
+        <message>
+            <source>Because you read %1</source>
+            <translation>Weil du %1 gelesen hast</translation>
+        </message>
+    </context>
+    <context>
+        <name>DetailsBar</name>
         <message>
             <source>Back</source>
             <translation>Zurück</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>Hinzufügen</translation>
-        </message>
-        <message>
-            <source>In library</source>
-            <translation>In der Bibliothek</translation>
-        </message>
-        <message>
-            <source>Add to library</source>
-            <translation>Zur Bibliothek hinzufügen</translation>
-        </message>
-        <message>
-            <source>Remove from favourites</source>
-            <translation>Aus Favoriten entfernen</translation>
-        </message>
-        <message>
-            <source>Add to favourites</source>
-            <translation>Zu Favoriten hinzufügen</translation>
-        </message>
-        <message>
-            <source>Remove from library</source>
-            <translation>Aus der Bibliothek entfernen</translation>
         </message>
         <message>
             <source>More</source>
@@ -3262,64 +4055,8 @@
             <translation>Zum Abstimmen anmelden</translation>
         </message>
         <message>
-            <source> min ago</source>
-            <translation> Min. her</translation>
-        </message>
-        <message>
-            <source> h ago</source>
-            <translation> Std. her</translation>
-        </message>
-        <message>
-            <source> days ago</source>
-            <translation> Tage her</translation>
-        </message>
-        <message>
-            <source> comment</source>
-            <translation> Kommentar</translation>
-        </message>
-        <message>
-            <source> comments</source>
-            <translation> Kommentare</translation>
-        </message>
-        <message>
-            <source>Comments</source>
-            <translation>Kommentare</translation>
-        </message>
-        <message>
             <source>Top</source>
             <translation>Top</translation>
-        </message>
-        <message>
-            <source>Newest</source>
-            <translation>Neueste</translation>
-        </message>
-        <message>
-            <source>Sign in to your account in Settings → Sync to comment.</source>
-            <translation>Melde dich unter Einstellungen → Synchronisation in deinem Konto an, um zu kommentieren.</translation>
-        </message>
-        <message>
-            <source>Write a reply</source>
-            <translation>Antwort schreiben</translation>
-        </message>
-        <message>
-            <source>Share your thoughts (no spoilers without a warning)</source>
-            <translation>Teil deine Gedanken (Spoiler nur mit Warnung)</translation>
-        </message>
-        <message>
-            <source>Reply</source>
-            <translation>Antworten</translation>
-        </message>
-        <message>
-            <source>Post</source>
-            <translation>Posten</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>Abbrechen</translation>
-        </message>
-        <message>
-            <source>Loading comments…</source>
-            <translation>Lade Kommentare…</translation>
         </message>
         <message>
             <source>This server has no comments. They are on scancore.onl.</source>
@@ -3330,32 +4067,20 @@
             <translation>Kommentare konnten nicht geladen werden. </translation>
         </message>
         <message>
-            <source>No comments yet. Be the first.</source>
-            <translation>Noch keine Kommentare. Sei der Erste.</translation>
-        </message>
-        <message>
-            <source> · edited</source>
-            <translation> · bearbeitet</translation>
-        </message>
-        <message>
-            <source>This comment is hidden.</source>
-            <translation>Dieser Kommentar ist ausgeblendet.</translation>
-        </message>
-        <message>
-            <source>Upvote</source>
-            <translation>Hochstimmen</translation>
-        </message>
-        <message>
-            <source>Downvote</source>
-            <translation>Runterstimmen</translation>
-        </message>
-        <message>
             <source>Show more comments (%1)</source>
             <translation>Mehr Kommentare zeigen (%1)</translation>
         </message>
         <message>
             <source>Comment deleted</source>
             <translation>Kommentar gelöscht</translation>
+        </message>
+        <message>
+            <source>Discussion</source>
+            <translation>Diskussion</translation>
+        </message>
+        <message>
+            <source>Sign in to reply</source>
+            <translation>Zum Antworten anmelden</translation>
         </message>
         <message>
             <source>Reported. Thank you.</source>
@@ -3398,12 +4123,32 @@
             <translation>Diesen Kommentar melden wegen</translation>
         </message>
         <message>
-            <source>Save</source>
-            <translation>Speichern</translation>
+            <source>%1 comments</source>
+            <translation>%1 Kommentare</translation>
         </message>
         <message>
-            <source>More</source>
-            <translation>Mehr</translation>
+            <source>New</source>
+            <translation>Neu</translation>
+        </message>
+        <message>
+            <source>Controversial</source>
+            <translation>Umstritten</translation>
+        </message>
+        <message>
+            <source>Add a comment</source>
+            <translation>Kommentar hinzufügen</translation>
+        </message>
+        <message>
+            <source>Be the first to comment</source>
+            <translation>Schreib den ersten Kommentar</translation>
+        </message>
+        <message>
+            <source>Sign in to comment</source>
+            <translation>Zum Kommentieren anmelden</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>Erneut versuchen</translation>
         </message>
         <message>
             <source>Give a title or frame…</source>
@@ -3472,6 +4217,62 @@
             <translation>Fehlgeschlagene wiederholen</translation>
         </message>
         <message>
+            <source>Merging</source>
+            <translation>Wird zusammengefügt</translation>
+        </message>
+        <message>
+            <source>Wi-Fi or Ethernet</source>
+            <translation>WLAN oder Ethernet</translation>
+        </message>
+        <message>
+            <source>Any network</source>
+            <translation>Jedes Netz</translation>
+        </message>
+        <message>
+            <source>Comics</source>
+            <translation>Comics</translation>
+        </message>
+        <message>
+            <source>Novels</source>
+            <translation>Romane</translation>
+        </message>
+        <message>
+            <source>Other</source>
+            <translation>Andere</translation>
+        </message>
+        <message>
+            <source>%1 free</source>
+            <translation>%1 frei</translation>
+        </message>
+        <message>
+            <source>Waiting for unmetered Wi-Fi or Ethernet</source>
+            <translation>Warte auf WLAN ohne Datenlimit oder Ethernet</translation>
+        </message>
+        <message>
+            <source>Waiting for network</source>
+            <translation>Warte auf Netz</translation>
+        </message>
+        <message>
+            <source>%1 more</source>
+            <translation>%1 weitere</translation>
+        </message>
+        <message>
+            <source>Resume queue</source>
+            <translation>Warteschlange fortsetzen</translation>
+        </message>
+        <message>
+            <source>Pause queue</source>
+            <translation>Warteschlange anhalten</translation>
+        </message>
+        <message>
+            <source>Download next</source>
+            <translation>Als Nächstes laden</translation>
+        </message>
+        <message>
+            <source>Show all %1</source>
+            <translation>Alle %1 zeigen</translation>
+        </message>
+        <message>
             <source>Clear failed</source>
             <translation>Fehlgeschlagene entfernen</translation>
         </message>
@@ -3482,6 +4283,10 @@
         <message>
             <source>No downloads yet</source>
             <translation>Noch keine Downloads</translation>
+        </message>
+        <message>
+            <source>Unlink</source>
+            <translation>Trennen</translation>
         </message>
         <message>
             <source> of </source>
@@ -3502,10 +4307,6 @@
         <message>
             <source>Failed</source>
             <translation>Fehlgeschlagen</translation>
-        </message>
-        <message>
-            <source>Saved </source>
-            <translation>Gespeichert </translation>
         </message>
         <message>
             <source>Retry</source>
@@ -3552,20 +4353,12 @@
             <translation>1 Kapitel</translation>
         </message>
         <message>
-            <source>%1 downloading</source>
-            <translation>%1 werden geladen</translation>
-        </message>
-        <message>
             <source>%1 failed</source>
             <translation>%1 fehlgeschlagen</translation>
         </message>
         <message>
             <source>Delete all</source>
             <translation>Alle löschen</translation>
-        </message>
-        <message>
-            <source>%1 linked</source>
-            <translation>%1 verknüpft</translation>
         </message>
         <message>
             <source>Linked folder</source>
@@ -3583,6 +4376,30 @@
     <context>
         <name>EditDetailsDialog</name>
         <message>
+            <source>Details saved</source>
+            <translation>Angaben gespeichert</translation>
+        </message>
+        <message>
+            <source>Edit details</source>
+            <translation>Angaben bearbeiten</translation>
+        </message>
+        <message>
+            <source>Empty fields keep the source's.</source>
+            <translation>Leere Felder behalten die Angaben der Quelle.</translation>
+        </message>
+        <message>
+            <source>Choose a picture…</source>
+            <translation>Bild wählen…</translation>
+        </message>
+        <message>
+            <source>Or a link to a picture</source>
+            <translation>Oder ein Link zu einem Bild</translation>
+        </message>
+        <message>
+            <source>Use the source's cover</source>
+            <translation>Cover der Quelle verwenden</translation>
+        </message>
+        <message>
             <source>Title</source>
             <translation>Titel</translation>
         </message>
@@ -3599,8 +4416,24 @@
             <translation>Genres</translation>
         </message>
         <message>
+            <source>Separated by commas</source>
+            <translation>Durch Kommas getrennt</translation>
+        </message>
+        <message>
+            <source>Description</source>
+            <translation>Beschreibung</translation>
+        </message>
+        <message>
+            <source>No description</source>
+            <translation>Keine Beschreibung</translation>
+        </message>
+        <message>
             <source>Reset all</source>
             <translation>Alle zurücksetzen</translation>
+        </message>
+        <message>
+            <source>Back to the source's details</source>
+            <translation>Zurück zu den Angaben der Quelle</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -3609,6 +4442,14 @@
         <message>
             <source>Save</source>
             <translation>Speichern</translation>
+        </message>
+        <message>
+            <source>Pictures (*.jpg *.jpeg *.png *.webp *.gif *.avif *.bmp)</source>
+            <translation>Bilder (*.jpg *.jpeg *.png *.webp *.gif *.avif *.bmp)</translation>
+        </message>
+        <message>
+            <source>That picture could not be read</source>
+            <translation>Dieses Bild konnte nicht gelesen werden</translation>
         </message>
     </context>
     <context>
@@ -3635,10 +4476,229 @@
         </message>
     </context>
     <context>
+        <name>EditPill</name>
+        <message>
+            <source>Edit page</source>
+            <translation>Seite bearbeiten</translation>
+        </message>
+    </context>
+    <context>
+        <name>EpisodeBox</name>
+        <message>
+            <source>Episode %1</source>
+            <translation>Folge %1</translation>
+        </message>
+        <message>
+            <source>Filler</source>
+            <translation>Filler</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Angesehen</translation>
+        </message>
+    </context>
+    <context>
+        <name>EpisodeShelf</name>
+        <message>
+            <source>Others</source>
+            <translation>Weitere</translation>
+        </message>
+        <message>
+            <source>Season %1</source>
+            <translation>Staffel %1</translation>
+        </message>
+        <message>
+            <source>Episodes %1 to %2</source>
+            <translation>Folgen %1 bis %2</translation>
+        </message>
+        <message>
+            <source>All</source>
+            <translation>Alle</translation>
+        </message>
+        <message>
+            <source>S%1</source>
+            <translation>S%1</translation>
+        </message>
+    </context>
+    <context>
+        <name>EpisodeTile</name>
+        <message>
+            <source>Episode %1</source>
+            <translation>Folge %1</translation>
+        </message>
+        <message>
+            <source>Episode</source>
+            <translation>Folge</translation>
+        </message>
+        <message>
+            <source>Playing</source>
+            <translation>Läuft</translation>
+        </message>
+        <message>
+            <source>Recap</source>
+            <translation>Zusammenfassung</translation>
+        </message>
+        <message>
+            <source>%1 min left</source>
+            <translation>Noch %1 Min.</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 Min.</translation>
+        </message>
+        <message>
+            <source>Filler</source>
+            <translation>Filler</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Angesehen</translation>
+        </message>
+        <message>
+            <source>Mark unwatched</source>
+            <translation>Als nicht gesehen markieren</translation>
+        </message>
+        <message>
+            <source>Mark watched</source>
+            <translation>Als gesehen markieren</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Herunterladen</translation>
+        </message>
+        <message>
+            <source>Downloaded · manage download</source>
+            <translation>Heruntergeladen · Download verwalten</translation>
+        </message>
+        <message>
+            <source>Download failed: try again</source>
+            <translation>Download fehlgeschlagen: erneut versuchen</translation>
+        </message>
+        <message>
+            <source>: stop</source>
+            <translation>: anhalten</translation>
+        </message>
+        <message>
+            <source>Waiting: stop</source>
+            <translation>Wartet: anhalten</translation>
+        </message>
+    </context>
+    <context>
+        <name>ExtensionRow</name>
+        <message>
+            <source>Updates</source>
+            <translation>Updates</translation>
+        </message>
+        <message>
+            <source>Not trusted</source>
+            <translation>Nicht vertrauenswürdig</translation>
+        </message>
+        <message>
+            <source>Errors</source>
+            <translation>Fehler</translation>
+        </message>
+        <message>
+            <source>Installed</source>
+            <translation>Installiert</translation>
+        </message>
+        <message>
+            <source>Several languages</source>
+            <translation>Mehrere Sprachen</translation>
+        </message>
+        <message>
+            <source>Update all</source>
+            <translation>Alle aktualisieren</translation>
+        </message>
+        <message>
+            <source>%1 sources</source>
+            <translation>%1 Quellen</translation>
+        </message>
+        <message>
+            <source>Trust</source>
+            <translation>Vertrauen</translation>
+        </message>
+        <message>
+            <source>Update</source>
+            <translation>Aktualisieren</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>Installieren</translation>
+        </message>
+    </context>
+    <context>
         <name>ExtensionSetupDialog</name>
+        <message>
+            <source>Nothing to install: everything is here already.</source>
+            <translation>Nichts zu installieren: Alles ist schon da.</translation>
+        </message>
+        <message>
+            <source>1 repository added</source>
+            <translation>1 Repository hinzugefügt</translation>
+        </message>
+        <message>
+            <source>%1 repositories added</source>
+            <translation>%1 Repositorys hinzugefügt</translation>
+        </message>
+        <message>
+            <source>Installing 1 extension in the background</source>
+            <translation>1 Erweiterung wird im Hintergrund installiert</translation>
+        </message>
+        <message>
+            <source>Installing %1 extensions in the background</source>
+            <translation>%1 Erweiterungen werden im Hintergrund installiert</translation>
+        </message>
+        <message>
+            <source>Add this setup?</source>
+            <translation>Diese Einrichtung hinzufügen?</translation>
+        </message>
+        <message>
+            <source>Set up your extensions?</source>
+            <translation>Deine Erweiterungen einrichten?</translation>
+        </message>
+        <message>
+            <source>Someone shared their extensions with you.</source>
+            <translation>Jemand hat seine Erweiterungen mit dir geteilt.</translation>
+        </message>
+        <message>
+            <source>From %1.</source>
+            <translation>Von %1.</translation>
+        </message>
+        <message>
+            <source>1 series in your library needs one of these.</source>
+            <translation>1 Titel in deiner Bibliothek braucht eine davon.</translation>
+        </message>
+        <message>
+            <source>%1 series in your library need these.</source>
+            <translation>%1 Titel in deiner Bibliothek brauchen diese.</translation>
+        </message>
+        <message>
+            <source>1 repository</source>
+            <translation>1 Repository</translation>
+        </message>
+        <message>
+            <source>%1 repositories</source>
+            <translation>%1 Repositorys</translation>
+        </message>
         <message>
             <source>%1 extensions</source>
             <translation>%1 Erweiterungen</translation>
+        </message>
+        <message>
+            <source>1 extension</source>
+            <translation>1 Erweiterung</translation>
+        </message>
+        <message>
+            <source> and </source>
+            <translation> und </translation>
+        </message>
+        <message>
+            <source>and %1 more</source>
+            <translation>und %1 weitere</translation>
+        </message>
+        <message>
+            <source>Extensions are other people's code. Add setups you trust.</source>
+            <translation>Erweiterungen sind Code anderer Leute. Füge nur hinzu, was du für vertrauenswürdig hältst.</translation>
         </message>
         <message>
             <source>Cancel</source>
@@ -3651,6 +4711,69 @@
         <message>
             <source>Add</source>
             <translation>Hinzufügen</translation>
+        </message>
+        <message>
+            <source>Install all</source>
+            <translation>Alle installieren</translation>
+        </message>
+    </context>
+    <context>
+        <name>ExtensionSheet</name>
+        <message>
+            <source>Several languages</source>
+            <translation>Mehrere Sprachen</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>Installieren</translation>
+        </message>
+        <message>
+            <source>Trust</source>
+            <translation>Vertrauen</translation>
+        </message>
+        <message>
+            <source>Update</source>
+            <translation>Aktualisieren</translation>
+        </message>
+        <message>
+            <source>Browse</source>
+            <translation>Entdecken</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Mehr</translation>
+        </message>
+        <message>
+            <source>Show all %1</source>
+            <translation>Alle %1 zeigen</translation>
+        </message>
+        <message>
+            <source>Source settings</source>
+            <translation>Quelleneinstellungen</translation>
+        </message>
+        <message>
+            <source>Unpin</source>
+            <translation>Lösen</translation>
+        </message>
+        <message>
+            <source>Pin</source>
+            <translation>Anheften</translation>
+        </message>
+        <message>
+            <source>Open the site</source>
+            <translation>Seite öffnen</translation>
+        </message>
+        <message>
+            <source>Turned on</source>
+            <translation>Eingeschaltet</translation>
+        </message>
+        <message>
+            <source>Pinned to the top</source>
+            <translation>Oben angeheftet</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Entfernen</translation>
         </message>
     </context>
     <context>
@@ -3666,6 +4789,10 @@
         <message>
             <source>Diagnostics</source>
             <translation>Diagnose</translation>
+        </message>
+        <message>
+            <source>Preview report</source>
+            <translation>Bericht ansehen</translation>
         </message>
         <message>
             <source>Refresh</source>
@@ -3700,8 +4827,40 @@
             <translation>Unterstützte Erweiterungsbibliotheken</translation>
         </message>
         <message>
+            <source>Comics %1 · Shows %2</source>
+            <translation>Comics %1 · Serien %2</translation>
+        </message>
+        <message>
             <source>This device</source>
             <translation>Dieses Gerät</translation>
+        </message>
+        <message>
+            <source>Library database</source>
+            <translation>Bibliotheksdatenbank</translation>
+        </message>
+        <message>
+            <source>Integrity check passed · schema %1</source>
+            <translation>Prüfung bestanden · Schema %1</translation>
+        </message>
+        <message>
+            <source>Integrity check failed. Restore a known good backup from Storage settings.</source>
+            <translation>Prüfung fehlgeschlagen. Stelle unter „Speicher“ eine funktionierende Sicherung wieder her.</translation>
+        </message>
+        <message>
+            <source>Cache storage</source>
+            <translation>Cache-Speicher</translation>
+        </message>
+        <message>
+            <source>The cache folder is unavailable. Check storage permissions and free space.</source>
+            <translation>Der Cache-Ordner ist nicht verfügbar. Prüfe Speicherrechte und freien Platz.</translation>
+        </message>
+        <message>
+            <source>%1 MiB available</source>
+            <translation>%1 MiB verfügbar</translation>
+        </message>
+        <message>
+            <source>Writable</source>
+            <translation>Beschreibbar</translation>
         </message>
         <message>
             <source>Test a source</source>
@@ -3726,6 +4885,10 @@
         <message>
             <source>Sites the extensions contacted</source>
             <translation>Seiten, die die Erweiterungen kontaktiert haben</translation>
+        </message>
+        <message>
+            <source>This session only.</source>
+            <translation>Nur diese Sitzung.</translation>
         </message>
         <message>
             <source>Nothing yet</source>
@@ -3755,52 +4918,12 @@
             <translation>Alle Sprachen</translation>
         </message>
         <message>
-            <source>Remove </source>
-            <translation>Entfernen: </translation>
-        </message>
-        <message>
             <source>Remove</source>
             <translation>Entfernen</translation>
         </message>
         <message>
-            <source>Remove “</source>
-            <translation>„</translation>
-        </message>
-        <message>
-            <source>”?</source>
-            <translation>“ entfernen?</translation>
-        </message>
-        <message>
-            <source>Trust </source>
-            <translation>Vertrauen: </translation>
-        </message>
-        <message>
-            <source>It is not signed by a repository you added (key </source>
-            <translation>Sie ist nicht von einem Repository signiert, das du hinzugefügt hast (Schlüssel </translation>
-        </message>
-        <message>
-            <source>…). Extensions run code from the internet on this device; trust only ones you know.</source>
-            <translation>…). Erweiterungen führen Code aus dem Internet auf diesem Gerät aus; vertraue nur denen, die du kennst.</translation>
-        </message>
-        <message>
             <source>Trust</source>
             <translation>Vertrauen</translation>
-        </message>
-        <message>
-            <source> extension updated</source>
-            <translation> Erweiterung aktualisiert</translation>
-        </message>
-        <message>
-            <source> extensions updated</source>
-            <translation> Erweiterungen aktualisiert</translation>
-        </message>
-        <message>
-            <source> update available</source>
-            <translation> Update verfügbar</translation>
-        </message>
-        <message>
-            <source> updates available</source>
-            <translation> Updates verfügbar</translation>
         </message>
         <message>
             <source>Everything is up to date</source>
@@ -3811,12 +4934,16 @@
             <translation>Erweiterungen</translation>
         </message>
         <message>
-            <source>Add repository</source>
-            <translation>Repository hinzufügen</translation>
+            <source>Share this setup</source>
+            <translation>Diese Einrichtung teilen</translation>
         </message>
         <message>
-            <source>Extensions run in the Extensions runtime, a separate download of about 100 MB.</source>
-            <translation>Erweiterungen laufen in der Erweiterungs-Laufzeit, einem separaten Download von etwa 100 MB.</translation>
+            <source>Add-ons and servers</source>
+            <translation>Add-ons und Server</translation>
+        </message>
+        <message>
+            <source>Add repository</source>
+            <translation>Repository hinzufügen</translation>
         </message>
         <message>
             <source>Install</source>
@@ -3827,20 +4954,103 @@
             <translation>Installiert</translation>
         </message>
         <message>
+            <source>My SCANCORE extensions</source>
+            <translation>Meine SCANCORE-Erweiterungen</translation>
+        </message>
+        <message>
+            <source>Setup link copied. Opening it adds your repositories and extensions.</source>
+            <translation>Link zur Einrichtung kopiert. Er fügt deine Repositorys und Erweiterungen hinzu.</translation>
+        </message>
+        <message>
+            <source>1 extension updated</source>
+            <translation>1 Erweiterung aktualisiert</translation>
+        </message>
+        <message>
+            <source>%1 extensions updated</source>
+            <translation>%1 Erweiterungen aktualisiert</translation>
+        </message>
+        <message>
+            <source>%1 installed, under %2 → Sources</source>
+            <translation>%1 installiert, unter %2 → Quellen</translation>
+        </message>
+        <message>
+            <source>Remove %1?</source>
+            <translation>%1 entfernen?</translation>
+        </message>
+        <message>
+            <source>Its sources go. Your series stay.</source>
+            <translation>Seine Quellen verschwinden. Deine Titel bleiben.</translation>
+        </message>
+        <message>
+            <source>Trust %1?</source>
+            <translation>%1 vertrauen?</translation>
+        </message>
+        <message>
+            <source>It is not signed by a repository you added (key %1…). Extensions run code from the internet on this device; trust only ones you know.</source>
+            <translation>Sie ist von keinem hinzugefügten Repository signiert (Schlüssel %1…). Erweiterungen führen Code aus dem Internet auf diesem Gerät aus; vertraue nur solchen, die du kennst.</translation>
+        </message>
+        <message>
             <source>Available</source>
             <translation>Verfügbar</translation>
         </message>
         <message>
+            <source>Repositories from your other devices</source>
+            <translation>Repositorys von deinen anderen Geräten</translation>
+        </message>
+        <message>
+            <source>1 extension to set up</source>
+            <translation>1 Erweiterung einzurichten</translation>
+        </message>
+        <message>
+            <source>%1 extensions to set up</source>
+            <translation>%1 Erweiterungen einzurichten</translation>
+        </message>
+        <message numerus="yes">
+            <source>for %n series in your library</source>
+            <translation>
+                <numerusform>für %n Titel in deiner Bibliothek</numerusform>
+                <numerusform>für %n Titel in deiner Bibliothek</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Extensions runtime</source>
+            <translation>Erweiterungs-Laufzeit</translation>
+        </message>
+        <message>
+            <source>About 100 MB</source>
+            <translation>Etwa 100 MB</translation>
+        </message>
+        <message>
+            <source>%1 can't be reached</source>
+            <translation>%1 ist nicht erreichbar</translation>
+        </message>
+        <message>
+            <source>%1 repositories can't be reached</source>
+            <translation>%1 Repositorys sind nicht erreichbar</translation>
+        </message>
+        <message>
+            <source>Retry</source>
+            <translation>Erneut versuchen</translation>
+        </message>
+        <message>
+            <source>Nothing installed yet.</source>
+            <translation>Noch nichts installiert.</translation>
+        </message>
+        <message>
+            <source>Nothing here in %1</source>
+            <translation>Hier gibt es nichts auf %1</translation>
+        </message>
+        <message>
+            <source>Every extension is installed.</source>
+            <translation>Alle Erweiterungen sind installiert.</translation>
+        </message>
+        <message>
+            <source>Find an extension or site</source>
+            <translation>Erweiterung oder Website suchen</translation>
+        </message>
+        <message>
             <source>Repositories</source>
             <translation>Repositorys</translation>
-        </message>
-        <message>
-            <source>Find an extension</source>
-            <translation>Erweiterung finden</translation>
-        </message>
-        <message>
-            <source>Find an installed extension or site</source>
-            <translation>Installierte Erweiterung oder Website suchen</translation>
         </message>
         <message>
             <source>Installing %1 of %2</source>
@@ -3863,20 +5073,8 @@
             <translation>Hinzufügen</translation>
         </message>
         <message>
-            <source>Nothing installed yet. Pick extensions under Available.</source>
-            <translation>Noch nichts installiert. Wähle Erweiterungen unter Verfügbar.</translation>
-        </message>
-        <message>
             <source>No extension matches.</source>
             <translation>Keine Erweiterung passt.</translation>
-        </message>
-        <message>
-            <source>Every extension the repositories list is installed.</source>
-            <translation>Jede Erweiterung, die die Repositorys listen, ist installiert.</translation>
-        </message>
-        <message>
-            <source>Not trusted</source>
-            <translation>Nicht vertrauenswürdig</translation>
         </message>
         <message>
             <source>From %1</source>
@@ -3887,88 +5085,12 @@
             <translation>Ansehen</translation>
         </message>
         <message>
-            <source>Error</source>
-            <translation>Fehler</translation>
-        </message>
-        <message>
-            <source> sources</source>
-            <translation> Quellen</translation>
-        </message>
-        <message>
-            <source>Update</source>
-            <translation>Aktualisieren</translation>
-        </message>
-        <message>
-            <source>Hide sources</source>
-            <translation>Quellen ausblenden</translation>
-        </message>
-        <message>
-            <source>Show sources</source>
-            <translation>Quellen anzeigen</translation>
-        </message>
-        <message>
-            <source>Open the site (browser check, sign in)</source>
-            <translation>Website öffnen (Browserprüfung, Anmeldung)</translation>
-        </message>
-        <message>
-            <source>Browse this source</source>
-            <translation>Diese Quelle durchstöbern</translation>
-        </message>
-        <message>
-            <source>Source settings</source>
-            <translation>Quelleneinstellungen</translation>
-        </message>
-        <message>
-            <source> extension</source>
-            <translation> Erweiterung</translation>
-        </message>
-        <message>
-            <source> extensions</source>
-            <translation> Erweiterungen</translation>
-        </message>
-        <message>
-            <source>Copy link</source>
-            <translation>Link kopieren</translation>
-        </message>
-        <message>
-            <source>Link copied</source>
-            <translation>Link kopiert</translation>
-        </message>
-        <message>
-            <source>All repositories</source>
-            <translation>Alle Repositorys</translation>
-        </message>
-        <message>
             <source>1 update ready</source>
             <translation>1 Update bereit</translation>
         </message>
         <message>
             <source>%1 updates ready</source>
             <translation>%1 Updates bereit</translation>
-        </message>
-        <message>
-            <source>Extensions are up to date</source>
-            <translation>Erweiterungen sind aktuell</translation>
-        </message>
-        <message>
-            <source>Checking the repositories…</source>
-            <translation>Repositorys werden geprüft …</translation>
-        </message>
-        <message>
-            <source>Checked %1</source>
-            <translation>Geprüft %1</translation>
-        </message>
-        <message>
-            <source>Not checked yet</source>
-            <translation>Noch nicht geprüft</translation>
-        </message>
-        <message>
-            <source>trusted ones update by themselves</source>
-            <translation>vertrauenswürdige aktualisieren sich selbst</translation>
-        </message>
-        <message>
-            <source>Update all</source>
-            <translation>Alle aktualisieren</translation>
         </message>
         <message>
             <source>Check for updates</source>
@@ -3987,16 +5109,8 @@
             <translation>Romane</translation>
         </message>
         <message>
-            <source>Repository</source>
-            <translation>Repository</translation>
-        </message>
-        <message>
             <source>18+</source>
             <translation>18+</translation>
-        </message>
-        <message>
-            <source>Its extensions</source>
-            <translation>Seine Erweiterungen</translation>
         </message>
         <message>
             <source>Diagnostics</source>
@@ -4007,36 +5121,31 @@
             <translation>Musik</translation>
         </message>
         <message>
-            <source>Show all %1 sources</source>
-            <translation>Alle %1 Quellen zeigen</translation>
-        </message>
-        <message>
-            <source>Pin: it comes first</source>
-            <translation>Anheften: kommt zuerst</translation>
-        </message>
-        <message>
-            <source>Pin: its sources come first</source>
-            <translation>Anheften: seine Quellen kommen zuerst</translation>
-        </message>
-        <message>
-            <source>Unpin</source>
-            <translation>Lösen</translation>
-        </message>
-        <message>
-            <source>%1 installed. Its titles are in %2 under Sources, and in every search.</source>
-            <translation>%1 installiert. Seine Titel findest du unter %2 bei Quellen und in jeder Suche.</translation>
-        </message>
-        <message>
             <source>Browse</source>
             <translation>Entdecken</translation>
         </message>
+    </context>
+    <context>
+        <name>FavouritesSheet</name>
         <message>
-            <source>Updates</source>
-            <translation>Updates</translation>
+            <source>Favourites</source>
+            <translation>Favoriten</translation>
         </message>
         <message>
-            <source>Errors</source>
-            <translation>Fehler</translation>
+            <source>Six at most</source>
+            <translation>Höchstens sechs</translation>
+        </message>
+        <message>
+            <source>Search your library</source>
+            <translation>Deine Bibliothek durchsuchen</translation>
+        </message>
+        <message>
+            <source>Nothing by that name</source>
+            <translation>Nichts mit diesem Namen</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Speichern</translation>
         </message>
     </context>
     <context>
@@ -4048,14 +5157,6 @@
         <message>
             <source>Feed</source>
             <translation>Feed</translation>
-        </message>
-        <message>
-            <source>The newest from each of your extensions</source>
-            <translation>Das Neueste aus jeder deiner Erweiterungen</translation>
-        </message>
-        <message>
-            <source>New releases from your extensions, in one place</source>
-            <translation>Neuerscheinungen deiner Erweiterungen an einem Ort</translation>
         </message>
         <message>
             <source>Refresh</source>
@@ -4088,6 +5189,13 @@
         <message>
             <source>Open Extensions</source>
             <translation>Erweiterungen öffnen</translation>
+        </message>
+    </context>
+    <context>
+        <name>FillerMark</name>
+        <message>
+            <source>Filler</source>
+            <translation>Filler</translation>
         </message>
     </context>
     <context>
@@ -4130,6 +5238,32 @@
         </message>
     </context>
     <context>
+        <name>FindBar</name>
+        <message>
+            <source>Close</source>
+            <translation>Schließen</translation>
+        </message>
+    </context>
+    <context>
+        <name>ForYouShelf</name>
+        <message>
+            <source>For you</source>
+            <translation>Für dich</translation>
+        </message>
+        <message>
+            <source>Like %1</source>
+            <translation>Ähnlich wie %1</translation>
+        </message>
+        <message>
+            <source>Other picks</source>
+            <translation>Weitere Vorschläge</translation>
+        </message>
+        <message>
+            <source>Cards</source>
+            <translation>Karten</translation>
+        </message>
+    </context>
+    <context>
         <name>FormField</name>
         <message>
             <source>Hide password</source>
@@ -4143,48 +5277,12 @@
     <context>
         <name>FriendsPage</name>
         <message>
-            <source>just now</source>
-            <translation>gerade eben</translation>
-        </message>
-        <message>
-            <source>%1 min ago</source>
-            <translation>vor %1 Min.</translation>
-        </message>
-        <message>
-            <source>%1 h ago</source>
-            <translation>vor %1 Std.</translation>
-        </message>
-        <message>
-            <source>%1 days ago</source>
-            <translation>vor %1 Tagen</translation>
-        </message>
-        <message>
             <source>That list is empty.</source>
             <translation>Diese Liste ist leer.</translation>
         </message>
         <message>
-            <source>Shared. The link is copied: %1</source>
-            <translation>Geteilt. Der Link ist kopiert: %1</translation>
-        </message>
-        <message>
-            <source>%1 added to your library; %2 could not be found on your sources.</source>
-            <translation>%1 zur Bibliothek hinzugefügt; %2 wurden in deinen Quellen nicht gefunden.</translation>
-        </message>
-        <message>
-            <source>All of it is in your library already.</source>
-            <translation>Alles ist schon in deiner Bibliothek.</translation>
-        </message>
-        <message>
-            <source>%1 added to your library.</source>
-            <translation>%1 zur Bibliothek hinzugefügt.</translation>
-        </message>
-        <message>
             <source>Friends</source>
             <translation>Freunde</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>Abbrechen</translation>
         </message>
         <message>
             <source>Open</source>
@@ -4195,40 +5293,8 @@
             <translation>Geteilte Listen</translation>
         </message>
         <message>
-            <source>Share a list from your library</source>
-            <translation>Eine Liste aus deiner Bibliothek teilen</translation>
-        </message>
-        <message>
-            <source>Anyone with the link sees it, and can add it all to their library in SCANCORE.</source>
-            <translation>Wer den Link hat, sieht sie und kann alles in SCANCORE zur eigenen Bibliothek hinzufügen.</translation>
-        </message>
-        <message>
-            <source>Share</source>
-            <translation>Teilen</translation>
-        </message>
-        <message>
             <source>Open a shared list</source>
             <translation>Geteilte Liste öffnen</translation>
-        </message>
-        <message>
-            <source>Its link or code.</source>
-            <translation>Ihr Link oder Code.</translation>
-        </message>
-        <message>
-            <source>link or code</source>
-            <translation>Link oder Code</translation>
-        </message>
-        <message>
-            <source>%1 series from @%2: %3</source>
-            <translation>%1 Serien von @%2: %3</translation>
-        </message>
-        <message>
-            <source>Add all to my library</source>
-            <translation>Alles zu meiner Bibliothek hinzufügen</translation>
-        </message>
-        <message>
-            <source>%1 series · shared %2</source>
-            <translation>%1 Serien · geteilt %2</translation>
         </message>
         <message>
             <source>Copy link</source>
@@ -4239,83 +5305,40 @@
             <translation>Link kopiert</translation>
         </message>
         <message>
-            <source>Stop sharing</source>
-            <translation>Nicht mehr teilen</translation>
+            <source>Shared a list, 1 title</source>
+            <translation>Hat eine Liste geteilt, 1 Titel</translation>
         </message>
         <message>
-            <source>Sign in</source>
-            <translation>Anmelden</translation>
+            <source>Shared a list, %1 titles</source>
+            <translation>Hat eine Liste geteilt, %1 Titel</translation>
         </message>
         <message>
-            <source>Refresh</source>
-            <translation>Aktualisieren</translation>
+            <source>Watched %1 episodes</source>
+            <translation>Hat %1 Folgen gesehen</translation>
         </message>
         <message>
-            <source>Find</source>
-            <translation>Suchen</translation>
+            <source>Read %1 chapters</source>
+            <translation>Hat %1 Kapitel gelesen</translation>
         </message>
         <message>
-            <source>Username</source>
-            <translation>Benutzername</translation>
+            <source>Watched %1</source>
+            <translation>Hat %1 gesehen</translation>
         </message>
         <message>
-            <source>Search</source>
-            <translation>Suchen</translation>
+            <source>Watched</source>
+            <translation>Angesehen</translation>
         </message>
         <message>
-            <source>Accept</source>
-            <translation>Annehmen</translation>
+            <source>Read %1</source>
+            <translation>Hat %1 gelesen</translation>
         </message>
         <message>
-            <source>Add friend</source>
-            <translation>Freund hinzufügen</translation>
+            <source>Read</source>
+            <translation>Gelesen</translation>
         </message>
         <message>
-            <source>Decline</source>
-            <translation>Ablehnen</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>Mehr</translation>
-        </message>
-        <message>
-            <source>Unfriend</source>
-            <translation>Freundschaft beenden</translation>
-        </message>
-        <message>
-            <source>Activity</source>
-            <translation>Aktivität</translation>
-        </message>
-        <message>
-            <source>Nothing yet</source>
-            <translation>Noch nichts</translation>
-        </message>
-        <message>
-            <source>Requests</source>
-            <translation>Anfragen</translation>
-        </message>
-        <message>
-            <source>Sent</source>
-            <translation>Gesendet</translation>
-        </message>
-        <message>
-            <source>Search by username</source>
-            <translation>Nach Benutzername suchen</translation>
-        </message>
-        <message>
-            <source>%1 chapters read</source>
-            <translation>%1 Kapitel gelesen</translation>
-        </message>
-        <message>
-            <source>%1 episodes watched</source>
-            <translation>%1 Folgen angesehen</translation>
-        </message>
-    </context>
-    <context>
-        <name>GlassTabBar</name>
-        <message>
-            <source>Home</source>
-            <translation>Start</translation>
+            <source>today</source>
+            <translation>heute</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -4326,12 +5349,121 @@
             <translation>Romane</translation>
         </message>
         <message>
-            <source>Music</source>
-            <translation>Musik</translation>
+            <source>Shows</source>
+            <translation>Serien</translation>
         </message>
         <message>
-            <source>Library</source>
-            <translation>Bibliothek</translation>
+            <source>Stop sharing</source>
+            <translation>Nicht mehr teilen</translation>
+        </message>
+        <message>
+            <source>Link</source>
+            <translation>Verknüpfen</translation>
+        </message>
+        <message>
+            <source>Requests you sent</source>
+            <translation>Gesendete Anfragen</translation>
+        </message>
+        <message>
+            <source>Followers</source>
+            <translation>Follower</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>Gefolgt</translation>
+        </message>
+        <message>
+            <source>Blocked</source>
+            <translation>Blockiert</translation>
+        </message>
+        <message>
+            <source>Share what I read</source>
+            <translation>Teilen, was ich lese</translation>
+        </message>
+        <message>
+            <source>wants to be friends</source>
+            <translation>möchte befreundet sein</translation>
+        </message>
+        <message>
+            <source>Share a list</source>
+            <translation>Liste teilen</translation>
+        </message>
+        <message>
+            <source>Add a friend</source>
+            <translation>Freund hinzufügen</translation>
+        </message>
+        <message>
+            <source>Friends are on your account</source>
+            <translation>Freunde gibt es mit deinem Konto</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>Anmelden</translation>
+        </message>
+        <message>
+            <source>No friends yet</source>
+            <translation>Noch keine Freunde</translation>
+        </message>
+        <message>
+            <source>Sent to you</source>
+            <translation>An dich gesendet</translation>
+        </message>
+        <message>
+            <source>Nothing from them yet</source>
+            <translation>Noch nichts von ihnen</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Aktualisieren</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Annehmen</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Ablehnen</translation>
+        </message>
+    </context>
+    <context>
+        <name>GiftCard</name>
+        <message>
+            <source>Open</source>
+            <translation>Öffnen</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Entfernen</translation>
+        </message>
+        <message>
+            <source>from %1</source>
+            <translation>von %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>HeartButton</name>
+        <message>
+            <source>Remove from favourites</source>
+            <translation>Aus Favoriten entfernen</translation>
+        </message>
+        <message>
+            <source>Add to favourites</source>
+            <translation>Zu Favoriten hinzufügen</translation>
+        </message>
+    </context>
+    <context>
+        <name>HeartWord</name>
+        <message>
+            <source>%1 hearts</source>
+            <translation>%1 Herzen</translation>
+        </message>
+        <message>
+            <source>Remove heart</source>
+            <translation>Herz entfernen</translation>
+        </message>
+        <message>
+            <source>Heart</source>
+            <translation>Herz</translation>
         </message>
     </context>
     <context>
@@ -4356,12 +5488,24 @@
             <translation>Gestern</translation>
         </message>
         <message>
+            <source>finished</source>
+            <translation>beendet</translation>
+        </message>
+        <message>
             <source>History</source>
             <translation>Verlauf</translation>
         </message>
         <message>
             <source>Clear history</source>
             <translation>Verlauf löschen</translation>
+        </message>
+        <message>
+            <source>Clear history?</source>
+            <translation>Verlauf löschen?</translation>
+        </message>
+        <message>
+            <source>Clears your place in every series. Library and downloads stay.</source>
+            <translation>Löscht deine Position in jedem Titel. Bibliothek und Downloads bleiben.</translation>
         </message>
         <message>
             <source>All</source>
@@ -4396,24 +5540,12 @@
             <translation>Aus dem Verlauf entfernen</translation>
         </message>
         <message>
-            <source>Clear </source>
-            <translation>Verlauf für </translation>
-        </message>
-        <message>
-            <source>history?</source>
-            <translation>löschen?</translation>
-        </message>
-        <message>
             <source>Clear</source>
             <translation>Löschen</translation>
         </message>
     </context>
     <context>
         <name>HomePage</name>
-        <message>
-            <source>Clear</source>
-            <translation>Löschen</translation>
-        </message>
         <message>
             <source>Up late</source>
             <translation>Noch wach</translation>
@@ -4423,8 +5555,24 @@
             <translation>Entdecken</translation>
         </message>
         <message>
+            <source>My library</source>
+            <translation>Meine Bibliothek</translation>
+        </message>
+        <message>
             <source>Trending now</source>
             <translation>Gerade im Trend</translation>
+        </message>
+        <message>
+            <source>Ch. %1</source>
+            <translation>Kap. %1</translation>
+        </message>
+        <message>
+            <source>Account</source>
+            <translation>Konto</translation>
+        </message>
+        <message>
+            <source>Sign in</source>
+            <translation>Anmelden</translation>
         </message>
         <message>
             <source>Good morning</source>
@@ -4437,6 +5585,42 @@
         <message>
             <source>Good evening</source>
             <translation>Guten Abend</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>Einstellungen</translation>
+        </message>
+        <message>
+            <source>Your year in comics, novels, shows and music</source>
+            <translation>Dein Jahr mit Comics, Romanen, Serien und Musik</translation>
+        </message>
+        <message>
+            <source>Pick up again</source>
+            <translation>Weitermachen</translation>
+        </message>
+        <message>
+            <source>History</source>
+            <translation>Verlauf</translation>
+        </message>
+        <message>
+            <source>Tiles</source>
+            <translation>Kacheln</translation>
+        </message>
+        <message>
+            <source>Out today</source>
+            <translation>Heute neu</translation>
+        </message>
+        <message>
+            <source>Coming up</source>
+            <translation>Demnächst</translation>
+        </message>
+        <message>
+            <source>Calendar</source>
+            <translation>Kalender</translation>
+        </message>
+        <message>
+            <source>Recently downloaded</source>
+            <translation>Kürzlich heruntergeladen</translation>
         </message>
         <message>
             <source>Downloads</source>
@@ -4471,6 +5655,14 @@
             <translation>Neu in deiner Bibliothek</translation>
         </message>
         <message>
+            <source>Available offline</source>
+            <translation>Offline verfügbar</translation>
+        </message>
+        <message>
+            <source>%1 saved</source>
+            <translation>%1 gespeichert</translation>
+        </message>
+        <message>
             <source>More</source>
             <translation>Mehr</translation>
         </message>
@@ -4498,6 +5690,10 @@
     <context>
         <name>HomeWidget</name>
         <message>
+            <source>Film</source>
+            <translation>Film</translation>
+        </message>
+        <message>
             <source>Episode %1</source>
             <translation>Folge %1</translation>
         </message>
@@ -4524,10 +5720,6 @@
             <translation>Oberfläche</translation>
         </message>
         <message>
-            <source>Navigation, size and motion</source>
-            <translation>Navigation, Größe und Bewegung</translation>
-        </message>
-        <message>
             <source>Language</source>
             <translation>Sprache</translation>
         </message>
@@ -4538,10 +5730,6 @@
         <message>
             <source>Navigation</source>
             <translation>Navigation</translation>
-        </message>
-        <message>
-            <source>Narrow windows and phones always use tabs along the bottom.</source>
-            <translation>Schmale Fenster und Handys nutzen immer Tabs am unteren Rand.</translation>
         </message>
         <message>
             <source>Sidebar</source>
@@ -4608,10 +5796,6 @@
             <translation>Textgröße</translation>
         </message>
         <message>
-            <source>Titles, labels and descriptions throughout the app.</source>
-            <translation>Titel, Beschriftungen und Beschreibungen in der ganzen App.</translation>
-        </message>
-        <message>
             <source>Small</source>
             <translation>Klein</translation>
         </message>
@@ -4640,10 +5824,6 @@
             <translation>Abstand</translation>
         </message>
         <message>
-            <source>The room between a page's sections.</source>
-            <translation>Der Platz zwischen den Bereichen einer Seite.</translation>
-        </message>
-        <message>
             <source>Compact</source>
             <translation>Kompakt</translation>
         </message>
@@ -4658,10 +5838,6 @@
         <message>
             <source>Corners</source>
             <translation>Ecken</translation>
-        </message>
-        <message>
-            <source>How round covers, cards, buttons and panels are.</source>
-            <translation>Wie rund Cover, Karten, Knöpfe und Panels sind.</translation>
         </message>
         <message>
             <source>Square</source>
@@ -4692,10 +5868,6 @@
             <translation>Animationsgeschwindigkeit</translation>
         </message>
         <message>
-            <source>How quickly pages, menus and covers move.</source>
-            <translation>Wie schnell sich Seiten, Menüs und Cover bewegen.</translation>
-        </message>
-        <message>
             <source>Relaxed</source>
             <translation>Gemächlich</translation>
         </message>
@@ -4706,10 +5878,6 @@
         <message>
             <source>Scroll speed</source>
             <translation>Scrollgeschwindigkeit</translation>
-        </message>
-        <message>
-            <source>How far the mouse wheel and touchpad move pages.</source>
-            <translation>Wie weit Mausrad und Touchpad Seiten bewegen.</translation>
         </message>
         <message>
             <source>Slow</source>
@@ -4728,6 +5896,14 @@
             <translation>Bewegung reduzieren</translation>
         </message>
         <message>
+            <source>For e-paper devices</source>
+            <translation>Für E-Paper-Geräte</translation>
+        </message>
+        <message>
+            <source>Clears ghosting</source>
+            <translation>Entfernt Geisterbilder</translation>
+        </message>
+        <message>
             <source>Start</source>
             <translation>Start</translation>
         </message>
@@ -4736,16 +5912,16 @@
             <translation>SCANCORE öffnen mit</translation>
         </message>
         <message>
-            <source>The page you see when the app starts.</source>
-            <translation>Die Seite, die du beim Start der App siehst.</translation>
-        </message>
-        <message>
             <source>Comics</source>
             <translation>Comics</translation>
         </message>
         <message>
             <source>Novels</source>
             <translation>Romane</translation>
+        </message>
+        <message>
+            <source>Home</source>
+            <translation>Start</translation>
         </message>
         <message>
             <source>Library</source>
@@ -4766,6 +5942,50 @@
         <message>
             <source>Highest refresh rate</source>
             <translation>Höchste Bildwiederholrate</translation>
+        </message>
+        <message>
+            <source>Music from</source>
+            <translation>Musik von</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>Gleichmäßige Lautstärke</translation>
+        </message>
+        <message>
+            <source>Fade between songs</source>
+            <translation>Songs überblenden</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>Aus</translation>
+        </message>
+        <message>
+            <source>%1 s</source>
+            <translation>%1 s</translation>
+        </message>
+        <message>
+            <source>{time} and {name} work here</source>
+            <translation>{time} und {name} funktionieren hier</translation>
+        </message>
+        <message>
+            <source>Space above the Home greeting</source>
+            <translation>Abstand über der Begrüßung</translation>
+        </message>
+        <message>
+            <source>Balanced</source>
+            <translation>Ausgewogen</translation>
+        </message>
+        <message>
+            <source>Tab bar corners</source>
+            <translation>Ecken der Tableiste</translation>
+        </message>
+        <message>
+            <source>Match corners</source>
+            <translation>Ecken angleichen</translation>
+        </message>
+        <message>
+            <source>Uses a little more battery</source>
+            <translation>Braucht etwas mehr Akku</translation>
         </message>
         <message>
             <source>Fling glide</source>
@@ -4796,10 +6016,6 @@
             <translation>Hub-Titel</translation>
         </message>
         <message>
-            <source>The big word across the top of the hub.</source>
-            <translation>Das große Wort oben im Hub.</translation>
-        </message>
-        <message>
             <source>Title colour</source>
             <translation>Titelfarbe</translation>
         </message>
@@ -4814,10 +6030,6 @@
         <message>
             <source>Background</source>
             <translation>Hintergrund</translation>
-        </message>
-        <message>
-            <source>Behind the hub, moving slower than the tiles.</source>
-            <translation>Hinter dem Hub, langsamer als die Kacheln.</translation>
         </message>
         <message>
             <source>Last read</source>
@@ -4880,10 +6092,6 @@
             <translation>Dein Name auf der Startseite</translation>
         </message>
         <message>
-            <source>Said after the greeting: “Good evening, Sam”.</source>
-            <translation>Steht nach der Begrüßung: „Guten Abend, Sam“.</translation>
-        </message>
-        <message>
             <source>No name</source>
             <translation>Kein Name</translation>
         </message>
@@ -4926,10 +6134,6 @@
             <translation>Tastatur</translation>
         </message>
         <message>
-            <source>Shortcuts for the app, readers and player</source>
-            <translation>Tastenkürzel für App, Reader und Player</translation>
-        </message>
-        <message>
             <source> moved from “</source>
             <translation> verschoben von „</translation>
         </message>
@@ -4968,6 +6172,10 @@
         <message>
             <source>Everyday: </source>
             <translation>Alltag: </translation>
+        </message>
+        <message>
+            <source>Click one, press new keys</source>
+            <translation>Anklicken, neue Tasten drücken</translation>
         </message>
         <message>
             <source>none</source>
@@ -5053,6 +6261,10 @@
             <translation>Zu Romane</translation>
         </message>
         <message>
+            <source>Go to Shows</source>
+            <translation>Zu Serien</translation>
+        </message>
+        <message>
             <source>Go to Library</source>
             <translation>Zur Bibliothek</translation>
         </message>
@@ -5091,6 +6303,10 @@
         <message>
             <source>Switch between strip and pages</source>
             <translation>Zwischen Streifen und Seiten wechseln</translation>
+        </message>
+        <message>
+            <source>Panel by panel on or off</source>
+            <translation>Bild für Bild ein oder aus</translation>
         </message>
         <message>
             <source>Wider strip, larger text</source>
@@ -5157,6 +6373,10 @@
             <translation>Stumm</translation>
         </message>
         <message>
+            <source>Subtitles on or off</source>
+            <translation>Untertitel ein oder aus</translation>
+        </message>
+        <message>
             <source>Slower</source>
             <translation>Langsamer</translation>
         </message>
@@ -5165,12 +6385,28 @@
             <translation>Schneller</translation>
         </message>
         <message>
+            <source>One frame back</source>
+            <translation>Ein Bild zurück</translation>
+        </message>
+        <message>
+            <source>One frame on</source>
+            <translation>Ein Bild weiter</translation>
+        </message>
+        <message>
+            <source>Save the picture</source>
+            <translation>Bild speichern</translation>
+        </message>
+        <message>
             <source>Anywhere</source>
             <translation>Überall</translation>
         </message>
         <message>
             <source>Comic and novel readers</source>
             <translation>Comic- und Roman-Reader</translation>
+        </message>
+        <message>
+            <source>Video player</source>
+            <translation>Videoplayer</translation>
         </message>
         <message>
             <source>Magnifying lens under the mouse</source>
@@ -5203,10 +6439,6 @@
             <translation>Aktuell</translation>
         </message>
         <message>
-            <source>What people on %1 read and watch this week</source>
-            <translation>Was Leute auf %1 diese Woche lesen und schauen</translation>
-        </message>
-        <message>
             <source>Refresh</source>
             <translation>Aktualisieren</translation>
         </message>
@@ -5221,10 +6453,6 @@
         <message>
             <source>Your sync server has no Latest page. It is on scancore.onl.</source>
             <translation>Dein Sync-Server hat keine Seite „Aktuell“. Sie gibt es auf scancore.onl.</translation>
-        </message>
-        <message>
-            <source>Trending comics</source>
-            <translation>Comics im Trend</translation>
         </message>
         <message>
             <source>1 reading</source>
@@ -5243,10 +6471,6 @@
             <translation>%1 schauen</translation>
         </message>
         <message>
-            <source>Trending novels</source>
-            <translation>Romane im Trend</translation>
-        </message>
-        <message>
             <source>Comments and reviews</source>
             <translation>Kommentare und Rezensionen</translation>
         </message>
@@ -5263,8 +6487,47 @@
             <translation>Kommentare und Rezensionen zeigen</translation>
         </message>
         <message>
+            <source>Comics this week</source>
+            <translation>Comics dieser Woche</translation>
+        </message>
+        <message>
+            <source>Shows this week</source>
+            <translation>Serien dieser Woche</translation>
+        </message>
+        <message>
+            <source>Novels this week</source>
+            <translation>Romane dieser Woche</translation>
+        </message>
+        <message>
             <source>Hide comments and reviews</source>
             <translation>Kommentare und Rezensionen ausblenden</translation>
+        </message>
+    </context>
+    <context>
+        <name>LibraryButton</name>
+        <message>
+            <source>In library</source>
+            <translation>In der Bibliothek</translation>
+        </message>
+        <message>
+            <source>Add to library</source>
+            <translation>Zur Bibliothek hinzufügen</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Hinzufügen</translation>
+        </message>
+        <message>
+            <source>Remove from favourites</source>
+            <translation>Aus Favoriten entfernen</translation>
+        </message>
+        <message>
+            <source>Add to favourites</source>
+            <translation>Zu Favoriten hinzufügen</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>Aus der Bibliothek entfernen</translation>
         </message>
     </context>
     <context>
@@ -5276,6 +6539,22 @@
         <message>
             <source>Library health</source>
             <translation>Zustand der Bibliothek</translation>
+        </message>
+        <message>
+            <source>Position changed</source>
+            <translation>Position geändert</translation>
+        </message>
+        <message>
+            <source>Restore %1%</source>
+            <translation>%1% wiederherstellen</translation>
+        </message>
+        <message>
+            <source>Keep synced %1%</source>
+            <translation>Synchronisierte %1% behalten</translation>
+        </message>
+        <message>
+            <source>%1 · Offline gap %2–%3</source>
+            <translation>%1 · Offline-Lücke %2–%3</translation>
         </message>
         <message>
             <source>%1 has not answered for %2 days</source>
@@ -5318,6 +6597,10 @@
             <translation>Keine Updates mehr</translation>
         </message>
         <message>
+            <source>No new chapters for months. Another source may be ahead.</source>
+            <translation>Seit Monaten keine neuen Kapitel. Eine andere Quelle ist vielleicht weiter.</translation>
+        </message>
+        <message>
             <source>Look elsewhere</source>
             <translation>Woanders suchen</translation>
         </message>
@@ -5328,6 +6611,10 @@
         <message>
             <source>Saved twice</source>
             <translation>Doppelt gespeichert</translation>
+        </message>
+        <message>
+            <source>The same series on several sources. Merge keeps all progress.</source>
+            <translation>Derselbe Titel aus mehreren Quellen. Zusammenführen behält den ganzen Fortschritt.</translation>
         </message>
         <message>
             <source>%1 of %2 read</source>
@@ -5361,8 +6648,8 @@
     <context>
         <name>LibraryFilters</name>
         <message>
-            <source>Filters</source>
-            <translation>Filter</translation>
+            <source>Sort and filter</source>
+            <translation>Sortieren und filtern</translation>
         </message>
         <message>
             <source>Any</source>
@@ -5381,12 +6668,24 @@
             <translation>Zeigen</translation>
         </message>
         <message>
+            <source>Downloaded</source>
+            <translation>Heruntergeladen</translation>
+        </message>
+        <message>
             <source>Unwatched</source>
             <translation>Ungesehen</translation>
         </message>
         <message>
             <source>Unread</source>
             <translation>Ungelesen</translation>
+        </message>
+        <message>
+            <source>Started</source>
+            <translation>Begonnen</translation>
+        </message>
+        <message>
+            <source>Tracked</source>
+            <translation>Verfolgt</translation>
         </message>
         <message>
             <source>Status</source>
@@ -5428,14 +6727,6 @@
             <translation>Favoriten</translation>
         </message>
         <message>
-            <source>Novel</source>
-            <translation>Roman</translation>
-        </message>
-        <message>
-            <source>Comic</source>
-            <translation>Comic</translation>
-        </message>
-        <message>
             <source> new chapters found</source>
             <translation> neue Kapitel gefunden</translation>
         </message>
@@ -5464,10 +6755,6 @@
             <translation>Romane</translation>
         </message>
         <message>
-            <source>Filter library</source>
-            <translation>Bibliothek filtern</translation>
-        </message>
-        <message>
             <source>New chapters first</source>
             <translation>Neue Kapitel zuerst</translation>
         </message>
@@ -5476,8 +6763,28 @@
             <translation>Laufend</translation>
         </message>
         <message>
+            <source>Use interface size</source>
+            <translation>Größe der Oberfläche verwenden</translation>
+        </message>
+        <message>
+            <source>Small covers</source>
+            <translation>Kleine Cover</translation>
+        </message>
+        <message>
+            <source>Default covers</source>
+            <translation>Normale Cover</translation>
+        </message>
+        <message>
+            <source>Large covers</source>
+            <translation>Große Cover</translation>
+        </message>
+        <message>
+            <source>Extra large covers</source>
+            <translation>Sehr große Cover</translation>
+        </message>
+        <message>
             <source>Finished</source>
-            <translation>Abgeschlossen</translation>
+            <translation>Fertig</translation>
         </message>
         <message>
             <source>On hiatus</source>
@@ -5488,12 +6795,36 @@
             <translation>Abgebrochen</translation>
         </message>
         <message>
+            <source>Unknown</source>
+            <translation>Unbekannt</translation>
+        </message>
+        <message>
+            <source>Downloaded</source>
+            <translation>Heruntergeladen</translation>
+        </message>
+        <message>
             <source>Unwatched</source>
             <translation>Ungesehen</translation>
         </message>
         <message>
             <source>Unread</source>
             <translation>Ungelesen</translation>
+        </message>
+        <message>
+            <source>Started</source>
+            <translation>Begonnen</translation>
+        </message>
+        <message>
+            <source>Tracked</source>
+            <translation>Verfolgt</translation>
+        </message>
+        <message>
+            <source>%1 removed</source>
+            <translation>%1 entfernt</translation>
+        </message>
+        <message>
+            <source>New</source>
+            <translation>Neu</translation>
         </message>
         <message>
             <source>Recently watched</source>
@@ -5528,6 +6859,14 @@
             <translation>Dateien auf diesem Gerät bleiben, wo sie sind.</translation>
         </message>
         <message>
+            <source>Surprise me</source>
+            <translation>Überrasch mich</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>Listen</translation>
+        </message>
+        <message>
             <source>Remove</source>
             <translation>Entfernen</translation>
         </message>
@@ -5538,6 +6877,30 @@
         <message>
             <source>Select</source>
             <translation>Auswählen</translation>
+        </message>
+        <message>
+            <source>%1 is hidden.</source>
+            <translation>%1 ist ausgeblendet.</translation>
+        </message>
+        <message>
+            <source>1 series left your library</source>
+            <translation>1 Titel hat deine Bibliothek verlassen</translation>
+        </message>
+        <message>
+            <source>%1 series left your library</source>
+            <translation>%1 Titel haben deine Bibliothek verlassen</translation>
+        </message>
+        <message>
+            <source>Filter</source>
+            <translation>Filter</translation>
+        </message>
+        <message>
+            <source>Sort and filter</source>
+            <translation>Sortieren und filtern</translation>
+        </message>
+        <message>
+            <source>How covers look</source>
+            <translation>Aussehen der Cover</translation>
         </message>
         <message>
             <source>All</source>
@@ -5556,16 +6919,12 @@
             <translation>Zu einer anderen Quelle verschieben</translation>
         </message>
         <message>
-            <source>Move to list…</source>
-            <translation>In Liste verschieben…</translation>
-        </message>
-        <message>
-            <source>Moved to %1</source>
-            <translation>Nach %1 verschoben</translation>
-        </message>
-        <message>
             <source>Nothing matches</source>
             <translation>Nichts passt</translation>
+        </message>
+        <message>
+            <source>Waiting for a source</source>
+            <translation>Warten auf eine Quelle</translation>
         </message>
         <message>
             <source>Your library is empty</source>
@@ -5593,10 +6952,6 @@
             <translation>Demnächst</translation>
         </message>
         <message>
-            <source>Review</source>
-            <translation>Ansehen</translation>
-        </message>
-        <message>
             <source>Rename list</source>
             <translation>Liste umbenennen</translation>
         </message>
@@ -5613,12 +6968,52 @@
             <translation>Umbenennen</translation>
         </message>
         <message>
+            <source>On hold</source>
+            <translation>Pausiert</translation>
+        </message>
+        <message>
+            <source>Dropped</source>
+            <translation>Abgebrochen</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>Offen</translation>
+        </message>
+        <message>
+            <source>Watched</source>
+            <translation>Angesehen</translation>
+        </message>
+        <message>
+            <source>Up to date</source>
+            <translation>Aktuell</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 von %2</translation>
+        </message>
+        <message>
+            <source>Notes</source>
+            <translation>Notizen</translation>
+        </message>
+        <message>
+            <source>%1 skipped</source>
+            <translation>%1 übersprungen</translation>
+        </message>
+        <message>
+            <source>Save these filters</source>
+            <translation>Diese Filter speichern</translation>
+        </message>
+        <message>
             <source>Add</source>
             <translation>Hinzufügen</translation>
         </message>
         <message>
             <source>Remove the list %1?</source>
             <translation>Liste %1 entfernen?</translation>
+        </message>
+        <message>
+            <source>Its series stay in your library.</source>
+            <translation>Die Titel bleiben in deiner Bibliothek.</translation>
         </message>
         <message>
             <source>Move left</source>
@@ -5629,16 +7024,16 @@
             <translation>Nach rechts</translation>
         </message>
         <message>
+            <source>Show in All</source>
+            <translation>Unter „Alle“ zeigen</translation>
+        </message>
+        <message>
+            <source>Keep out of All</source>
+            <translation>Nicht unter „Alle“ zeigen</translation>
+        </message>
+        <message>
             <source>Remove list</source>
             <translation>Liste entfernen</translation>
-        </message>
-        <message>
-            <source>Its series move to %1; nothing is removed from your library.</source>
-            <translation>Ihre Serien wandern nach %1; nichts wird aus deiner Bibliothek entfernt.</translation>
-        </message>
-        <message>
-            <source>Reading</source>
-            <translation>Lesen</translation>
         </message>
         <message>
             <source>Use the name %1</source>
@@ -5661,10 +7056,6 @@
             <translation>Meiste ungelesen</translation>
         </message>
         <message>
-            <source>Hide until there is something new</source>
-            <translation>Ausblenden, bis es etwas Neues gibt</translation>
-        </message>
-        <message>
             <source>Music</source>
             <translation>Musik</translation>
         </message>
@@ -5677,16 +7068,8 @@
             <translation>Speichern</translation>
         </message>
         <message>
-            <source>%1 new</source>
-            <translation>%1 neu</translation>
-        </message>
-        <message>
             <source>Updates</source>
             <translation>Updates</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>Mehr</translation>
         </message>
         <message>
             <source>Library health</source>
@@ -5695,14 +7078,6 @@
         <message>
             <source>Filter songs</source>
             <translation>Songs filtern</translation>
-        </message>
-        <message>
-            <source>Cover size</source>
-            <translation>Covergröße</translation>
-        </message>
-        <message>
-            <source>Filters</source>
-            <translation>Filter</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -5730,10 +7105,6 @@
         <message>
             <source>Library</source>
             <translation>Bibliothek</translation>
-        </message>
-        <message>
-            <source>New chapters, notifications and background work</source>
-            <translation>Neue Kapitel, Benachrichtigungen und Hintergrundarbeit</translation>
         </message>
         <message>
             <source>Updates</source>
@@ -5772,6 +7143,14 @@
             <translation>Listen</translation>
         </message>
         <message>
+            <source>Allow them in Android's settings</source>
+            <translation>In den Android-Einstellungen erlauben</translation>
+        </message>
+        <message>
+            <source>Its series stay in your library.</source>
+            <translation>Die Titel bleiben in deiner Bibliothek.</translation>
+        </message>
+        <message>
             <source>Skip finished series</source>
             <translation>Abgeschlossene Serien überspringen</translation>
         </message>
@@ -5804,6 +7183,14 @@
             <translation>Gelesene Kapitel löschen</translation>
         </message>
         <message>
+            <source>Room for episodes kept downloaded</source>
+            <translation>Platz für vorgehaltene Folgen</translation>
+        </message>
+        <message>
+            <source>%1 GB</source>
+            <translation>%1 GB</translation>
+        </message>
+        <message>
             <source>Background</source>
             <translation>Hintergrund</translation>
         </message>
@@ -5818,6 +7205,10 @@
         <message>
             <source>SCANCORE can run in the background</source>
             <translation>SCANCORE darf im Hintergrund laufen</translation>
+        </message>
+        <message>
+            <source>Android stops it soon after you leave.</source>
+            <translation>Android beendet es bald, nachdem du gehst.</translation>
         </message>
         <message>
             <source>Update checks, downloads and reading aloud carry on when you leave the app.</source>
@@ -5880,10 +7271,6 @@
             <translation>Liste hinzufügen</translation>
         </message>
         <message>
-            <source>Its series move to %1; nothing is removed from your library.</source>
-            <translation>Ihre Serien wandern nach %1; nichts wird aus deiner Bibliothek entfernt.</translation>
-        </message>
-        <message>
             <source>Comics</source>
             <translation>Comics</translation>
         </message>
@@ -5894,10 +7281,6 @@
         <message>
             <source>Music</source>
             <translation>Musik</translation>
-        </message>
-        <message>
-            <source>Reading</source>
-            <translation>Lesen</translation>
         </message>
         <message>
             <source>Add new series to</source>
@@ -5954,6 +7337,52 @@
             <source>Close</source>
             <translation>Schließen</translation>
         </message>
+        <message>
+            <source>Open-source software in SCANCORE.</source>
+            <translation>Open-Source-Software in SCANCORE.</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListMenu</name>
+        <message>
+            <source>New list</source>
+            <translation>Neue Liste</translation>
+        </message>
+        <message>
+            <source>Lists changed</source>
+            <translation>Listen geändert</translation>
+        </message>
+        <message>
+            <source>Moved to %1</source>
+            <translation>Nach %1 verschoben</translation>
+        </message>
+        <message>
+            <source>Undo</source>
+            <translation>Rückgängig</translation>
+        </message>
+        <message>
+            <source>Name, like Isekai or Weekly</source>
+            <translation>Name, z. B. Isekai oder Wöchentlich</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Hinzufügen</translation>
+        </message>
+        <message>
+            <source>Added to %1</source>
+            <translation>Zu %1 hinzugefügt</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListTile</name>
+        <message>
+            <source>1 title</source>
+            <translation>1 Titel</translation>
+        </message>
+        <message>
+            <source>%1 titles</source>
+            <translation>%1 Titel</translation>
+        </message>
     </context>
     <context>
         <name>LockScreen</name>
@@ -5996,20 +7425,20 @@
     <context>
         <name>Main</name>
         <message>
-            <source> new chapter</source>
-            <translation> neues Kapitel</translation>
-        </message>
-        <message>
-            <source> in your library</source>
-            <translation> in deiner Bibliothek</translation>
-        </message>
-        <message>
             <source>Downloaded </source>
             <translation>Heruntergeladen: </translation>
         </message>
         <message>
             <source>Browser check done for %1</source>
             <translation>Browserprüfung für %1 abgeschlossen</translation>
+        </message>
+        <message>
+            <source>1 extension from your other devices is not here</source>
+            <translation>1 Erweiterung deiner anderen Geräte fehlt hier</translation>
+        </message>
+        <message>
+            <source>%1 extensions from your other devices are not here</source>
+            <translation>%1 Erweiterungen deiner anderen Geräte fehlen hier</translation>
         </message>
         <message>
             <source>Review</source>
@@ -6026,6 +7455,18 @@
         <message>
             <source>%1 extensions could not be installed: %2</source>
             <translation>%1 Erweiterungen konnten nicht installiert werden: %2</translation>
+        </message>
+        <message>
+            <source>This section couldn’t open.</source>
+            <translation>Dieser Bereich ließ sich nicht öffnen.</translation>
+        </message>
+        <message>
+            <source>1 title you picked is in your library</source>
+            <translation>1 ausgewählter Titel ist in deiner Bibliothek</translation>
+        </message>
+        <message>
+            <source>%1 titles you picked are in your library</source>
+            <translation>%1 ausgewählte Titel sind in deiner Bibliothek</translation>
         </message>
         <message>
             <source>Incognito is on. Turn it off</source>
@@ -6056,6 +7497,10 @@
             <translation>SCANCORE im Hintergrund laufen lassen?</translation>
         </message>
         <message>
+            <source>Otherwise Android may stop library checks and reading aloud soon after you leave.</source>
+            <translation>Sonst beendet Android die Bibliotheksprüfung und das Vorlesen vielleicht bald, nachdem du gehst.</translation>
+        </message>
+        <message>
             <source>Allow</source>
             <translation>Erlauben</translation>
         </message>
@@ -6070,6 +7515,14 @@
         <message>
             <source>The host moved on to %1</source>
             <translation>Der Gastgeber ist zu %1 gewechselt</translation>
+        </message>
+        <message>
+            <source>1 new chapter in your library</source>
+            <translation>1 neues Kapitel in deiner Bibliothek</translation>
+        </message>
+        <message>
+            <source>%1 new chapters in your library</source>
+            <translation>%1 neue Kapitel in deiner Bibliothek</translation>
         </message>
         <message>
             <source>Open</source>
@@ -6093,6 +7546,37 @@
         </message>
     </context>
     <context>
+        <name>MatchSheet</name>
+        <message>
+            <source>Episode names from</source>
+            <translation>Folgentitel von</translation>
+        </message>
+        <message>
+            <source>%1 episodes</source>
+            <translation>%1 Folgen</translation>
+        </message>
+        <message>
+            <source>Series</source>
+            <translation>Serien</translation>
+        </message>
+        <message>
+            <source>Automatic</source>
+            <translation>Automatisch</translation>
+        </message>
+        <message>
+            <source>The source</source>
+            <translation>Die Quelle</translation>
+        </message>
+        <message>
+            <source>Title</source>
+            <translation>Titel</translation>
+        </message>
+        <message>
+            <source>Nothing by that title</source>
+            <translation>Nichts mit diesem Titel</translation>
+        </message>
+    </context>
+    <context>
         <name>MigrateDialog</name>
         <message>
             <source>The new source lists no chapters for this series.</source>
@@ -6113,6 +7597,10 @@
         <message>
             <source>Move to another source</source>
             <translation>Zu einer anderen Quelle verschieben</translation>
+        </message>
+        <message>
+            <source>Change any match before moving.</source>
+            <translation>Du kannst jede Zuordnung vor dem Umzug ändern.</translation>
         </message>
         <message>
             <source>Your progress, library list and tracking go with it.</source>
@@ -6214,6 +7702,10 @@
             <translation>%1 Kapitel aus %2 Serien offline verfügbar</translation>
         </message>
         <message>
+            <source>Read downloads offline, in place.</source>
+            <translation>Liest Downloads offline am selben Ort.</translation>
+        </message>
+        <message>
             <source>Downloads folder</source>
             <translation>Download-Ordner</translation>
         </message>
@@ -6261,6 +7753,18 @@
             <translation>Erweiterungen laufen in der Erweiterungs-Laufzeit, die zuerst heruntergeladen wird (etwa 100 MB).</translation>
         </message>
         <message>
+            <source>Read from its folder offline.</source>
+            <translation>Offline aus dem Ordner lesen.</translation>
+        </message>
+        <message>
+            <source>Choose its storage folder to read offline.</source>
+            <translation>Wähle den Speicherordner, um offline zu lesen.</translation>
+        </message>
+        <message>
+            <source>%1 series wait below to be found.</source>
+            <translation>%1 Titel unten müssen noch gefunden werden.</translation>
+        </message>
+        <message>
             <source>Cancel</source>
             <translation>Abbrechen</translation>
         </message>
@@ -6271,6 +7775,10 @@
         <message>
             <source>Looking through the folder…</source>
             <translation>Ordner wird durchsucht …</translation>
+        </message>
+        <message>
+            <source>%1 comics and %2 shows.</source>
+            <translation>%1 Comics und %2 Serien.</translation>
         </message>
         <message>
             <source>Chosen</source>
@@ -6350,6 +7858,18 @@
             <translation>In deiner Bibliothek gespeichert</translation>
         </message>
         <message>
+            <source>Following</source>
+            <translation>Gefolgt</translation>
+        </message>
+        <message>
+            <source>Unfollowed</source>
+            <translation>Nicht mehr gefolgt</translation>
+        </message>
+        <message>
+            <source>Removed from library</source>
+            <translation>Aus der Bibliothek entfernt</translation>
+        </message>
+        <message>
             <source>Nothing here</source>
             <translation>Nichts hier</translation>
         </message>
@@ -6378,12 +7898,24 @@
             <translation>Zufällig</translation>
         </message>
         <message>
+            <source>Radio</source>
+            <translation>Radio</translation>
+        </message>
+        <message>
+            <source>Follow</source>
+            <translation>Folgen</translation>
+        </message>
+        <message>
             <source>Remove from library</source>
             <translation>Aus der Bibliothek entfernen</translation>
         </message>
         <message>
             <source>Save to library</source>
             <translation>Zur Bibliothek hinzufügen</translation>
+        </message>
+        <message>
+            <source>Add to playlist</source>
+            <translation>Zur Playlist hinzufügen</translation>
         </message>
     </context>
     <context>
@@ -6403,6 +7935,10 @@
         <message>
             <source>Saved</source>
             <translation>Gespeichert</translation>
+        </message>
+        <message>
+            <source>Feeds</source>
+            <translation>Feeds</translation>
         </message>
         <message>
             <source>Popular</source>
@@ -6425,6 +7961,22 @@
             <translation>Songs</translation>
         </message>
         <message>
+            <source>Albums</source>
+            <translation>Alben</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>Künstler</translation>
+        </message>
+        <message>
+            <source>Folders</source>
+            <translation>Ordner</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>Playlists</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 Song</translation>
         </message>
@@ -6436,12 +7988,48 @@
             <source>Your songs</source>
             <translation>Deine Songs</translation>
         </message>
+        <message>
+            <source>Quick picks</source>
+            <translation>Schnellauswahl</translation>
+        </message>
+        <message>
+            <source>Saved songs</source>
+            <translation>Gespeicherte Songs</translation>
+        </message>
+        <message>
+            <source>Popular on %1</source>
+            <translation>Beliebt bei %1</translation>
+        </message>
+        <message>
+            <source>Other songs</source>
+            <translation>Andere Songs</translation>
+        </message>
+        <message>
+            <source>Shuffling %1 songs</source>
+            <translation>%1 Songs in zufälliger Folge</translation>
+        </message>
     </context>
     <context>
         <name>MusicPage</name>
         <message>
             <source>Music</source>
             <translation>Musik</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>Playlists</translation>
+        </message>
+        <message>
+            <source>Albums</source>
+            <translation>Alben</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>Künstler</translation>
+        </message>
+        <message>
+            <source>Popular on %1</source>
+            <translation>Beliebt bei %1</translation>
         </message>
         <message>
             <source>Stop listing this folder</source>
@@ -6456,24 +8044,84 @@
             <translation>Suchen</translation>
         </message>
         <message>
+            <source>Album</source>
+            <translation>Album</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>Künstler</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>Playlist</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>Radio</translation>
+        </message>
+        <message>
+            <source>Still looking through your files</source>
+            <translation>Deine Dateien werden noch durchsucht</translation>
+        </message>
+        <message>
+            <source>Play next</source>
+            <translation>Als Nächstes abspielen</translation>
+        </message>
+        <message>
+            <source>Add to queue</source>
+            <translation>Zur Warteschlange hinzufügen</translation>
+        </message>
+        <message>
+            <source>Remove from here</source>
+            <translation>Hier entfernen</translation>
+        </message>
+        <message>
             <source>Search every source</source>
             <translation>Alle Quellen durchsuchen</translation>
+        </message>
+        <message>
+            <source>Music sources</source>
+            <translation>Musikquellen</translation>
         </message>
         <message>
             <source>All</source>
             <translation>Alle</translation>
         </message>
         <message>
+            <source>Add source</source>
+            <translation>Quelle hinzufügen</translation>
+        </message>
+        <message>
+            <source>Asking %1 again…</source>
+            <translation>%1 wird erneut gefragt…</translation>
+        </message>
+        <message>
+            <source>%1 didn't answer</source>
+            <translation>%1 hat nicht geantwortet</translation>
+        </message>
+        <message>
             <source>Retry</source>
             <translation>Erneut versuchen</translation>
         </message>
         <message>
-            <source>Shuffle</source>
-            <translation>Zufällig</translation>
+            <source>Nothing saved yet</source>
+            <translation>Noch nichts gespeichert</translation>
         </message>
         <message>
-            <source>From %1</source>
-            <translation>Von %1</translation>
+            <source>Nothing popular here</source>
+            <translation>Hier ist nichts beliebt</translation>
+        </message>
+        <message>
+            <source>No music yet</source>
+            <translation>Noch keine Musik</translation>
+        </message>
+        <message>
+            <source>MP3, FLAC, Ogg, Opus and M4A, with covers and .lrc lyrics.</source>
+            <translation>MP3, FLAC, Ogg, Opus und M4A, mit Covern und .lrc-Songtexten.</translation>
+        </message>
+        <message>
+            <source>Shuffle</source>
+            <translation>Zufällig</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -6495,13 +8143,13 @@
             <source>Add a folder with your music</source>
             <translation>Füge einen Ordner mit deiner Musik hinzu</translation>
         </message>
-        <message>
-            <source>Popular</source>
-            <translation>Beliebt</translation>
-        </message>
     </context>
     <context>
         <name>MusicQueue</name>
+        <message>
+            <source>Favorites</source>
+            <translation>Favoriten</translation>
+        </message>
         <message>
             <source>%1 min</source>
             <translation>%1 Min.</translation>
@@ -6518,6 +8166,34 @@
             <source>Anime</source>
             <translation>Anime</translation>
         </message>
+        <message>
+            <source>Keep SoundCloud tracks in a separate queue.</source>
+            <translation>SoundCloud-Titel in einer eigenen Warteschlange halten.</translation>
+        </message>
+        <message>
+            <source>No radio for this song</source>
+            <translation>Kein Radio für diesen Song</translation>
+        </message>
+        <message>
+            <source>No radio for this</source>
+            <translation>Dafür gibt es kein Radio</translation>
+        </message>
+        <message>
+            <source>%1 is not on your sources</source>
+            <translation>%1 gibt es bei deinen Quellen nicht</translation>
+        </message>
+        <message>
+            <source>%1 can't be played</source>
+            <translation>%1 lässt sich nicht abspielen</translation>
+        </message>
+        <message>
+            <source>%1 can't play this song</source>
+            <translation>%1 kann diesen Song nicht abspielen</translation>
+        </message>
+        <message>
+            <source>%1 stopped answering</source>
+            <translation>%1 antwortet nicht mehr</translation>
+        </message>
     </context>
     <context>
         <name>MusicSearch</name>
@@ -6526,8 +8202,16 @@
             <translation>Zurück</translation>
         </message>
         <message>
+            <source>Songs, artists, albums</source>
+            <translation>Songs, Künstler, Alben</translation>
+        </message>
+        <message>
             <source>Recent</source>
             <translation>Zuletzt</translation>
+        </message>
+        <message>
+            <source>Top result</source>
+            <translation>Bester Treffer</translation>
         </message>
         <message>
             <source>Play</source>
@@ -6558,6 +8242,10 @@
             <translation>Alle %1</translation>
         </message>
         <message>
+            <source>Fewer</source>
+            <translation>Weniger</translation>
+        </message>
+        <message>
             <source>No songs found</source>
             <translation>Keine Songs gefunden</translation>
         </message>
@@ -6567,6 +8255,22 @@
         <message>
             <source>More</source>
             <translation>Mehr</translation>
+        </message>
+        <message>
+            <source>Album</source>
+            <translation>Album</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>Künstler</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>Playlist</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>Radio</translation>
         </message>
         <message>
             <source>Play all</source>
@@ -6580,6 +8284,10 @@
             <translation>Musik</translation>
         </message>
         <message>
+            <source>Music sources</source>
+            <translation>Musikquellen</translation>
+        </message>
+        <message>
             <source>Close</source>
             <translation>Schließen</translation>
         </message>
@@ -6588,12 +8296,40 @@
             <translation>Quellen</translation>
         </message>
         <message>
+            <source>Add a source</source>
+            <translation>Quelle hinzufügen</translation>
+        </message>
+        <message>
+            <source>Streaming extension</source>
+            <translation>Streaming-Erweiterung</translation>
+        </message>
+        <message>
+            <source>Folder on this device</source>
+            <translation>Ordner auf diesem Gerät</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>Aus</translation>
         </message>
         <message>
             <source>Not answering</source>
             <translation>Antwortet nicht</translation>
+        </message>
+        <message>
+            <source>Answers first</source>
+            <translation>Antwortet zuerst</translation>
+        </message>
+        <message>
+            <source>No folders</source>
+            <translation>Keine Ordner</translation>
+        </message>
+        <message>
+            <source>1 folder</source>
+            <translation>1 Ordner</translation>
+        </message>
+        <message>
+            <source>%1 folders</source>
+            <translation>%1 Ordner</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -6620,8 +8356,27 @@
             <translation>Öffnen</translation>
         </message>
         <message>
+            <source>Home view</source>
+            <translation>Startansicht</translation>
+        </message>
+        <message>
+            <source>Extension settings</source>
+            <translation>Einstellungen der Erweiterung</translation>
+        </message>
+        <message>
             <source>Retry</source>
             <translation>Erneut versuchen</translation>
+        </message>
+    </context>
+    <context>
+        <name>NativeBrowser</name>
+        <message>
+            <source>Microsoft Edge WebView2 is not installed on this PC.</source>
+            <translation>Microsoft Edge WebView2 ist auf diesem PC nicht installiert.</translation>
+        </message>
+        <message>
+            <source>The page could not open (%1).</source>
+            <translation>Die Seite ließ sich nicht öffnen (%1).</translation>
         </message>
     </context>
     <context>
@@ -6687,6 +8442,10 @@
             <translation>Folgen</translation>
         </message>
         <message>
+            <source>Rotate the screen</source>
+            <translation>Bildschirm drehen</translation>
+        </message>
+        <message>
             <source>Exit full screen</source>
             <translation>Vollbild beenden</translation>
         </message>
@@ -6699,12 +8458,60 @@
             <translation>Qualität</translation>
         </message>
         <message>
+            <source>Picture in picture</source>
+            <translation>Bild im Bild</translation>
+        </message>
+        <message>
+            <source>Back 5 seconds</source>
+            <translation>5 Sekunden zurück</translation>
+        </message>
+        <message>
             <source>Play or pause</source>
             <translation>Abspielen oder pausieren</translation>
         </message>
         <message>
+            <source>Forward 5 seconds</source>
+            <translation>5 Sekunden vor</translation>
+        </message>
+        <message>
+            <source>Return to player</source>
+            <translation>Zurück zum Player</translation>
+        </message>
+        <message>
+            <source>Listening…</source>
+            <translation>Hört zu…</translation>
+        </message>
+        <message>
+            <source>Subtitles already match</source>
+            <translation>Untertitel passen schon</translation>
+        </message>
+        <message>
+            <source>Subtitles %1 s later</source>
+            <translation>Untertitel %1 s später</translation>
+        </message>
+        <message>
+            <source>Subtitles %1 s earlier</source>
+            <translation>Untertitel %1 s früher</translation>
+        </message>
+        <message>
             <source>All files (*)</source>
             <translation>Alle Dateien (*)</translation>
+        </message>
+        <message>
+            <source>Subtitles (*.srt *.ass *.ssa *.vtt *.sub)</source>
+            <translation>Untertitel (*.srt *.ass *.ssa *.vtt *.sub)</translation>
+        </message>
+        <message>
+            <source>That is not a subtitle file.</source>
+            <translation>Das ist keine Untertiteldatei.</translation>
+        </message>
+        <message>
+            <source>Volume %1%</source>
+            <translation>Lautstärke %1%</translation>
+        </message>
+        <message>
+            <source>Subtitles off</source>
+            <translation>Untertitel aus</translation>
         </message>
         <message>
             <source>Picture (*.%1)</source>
@@ -6715,8 +8522,52 @@
             <translation>Bild gespeichert</translation>
         </message>
         <message>
+            <source>The picture could not be saved</source>
+            <translation>Das Bild konnte nicht gespeichert werden</translation>
+        </message>
+        <message>
+            <source>Even volume</source>
+            <translation>Gleichmäßige Lautstärke</translation>
+        </message>
+        <message>
+            <source>On</source>
+            <translation>Ein</translation>
+        </message>
+        <message>
+            <source>Quiet voices louder</source>
+            <translation>Leise Stimmen lauter</translation>
+        </message>
+        <message>
+            <source>Audio timing</source>
+            <translation>Ton-Versatz</translation>
+        </message>
+        <message>
+            <source>Open a file…</source>
+            <translation>Datei öffnen…</translation>
+        </message>
+        <message>
             <source>None</source>
             <translation>Keiner</translation>
+        </message>
+        <message>
+            <source>Second subtitles</source>
+            <translation>Zweite Untertitel</translation>
+        </message>
+        <message>
+            <source>Subtitle timing</source>
+            <translation>Versatz der Untertitel</translation>
+        </message>
+        <message>
+            <source>Match the speech</source>
+            <translation>An die Sprache anpassen</translation>
+        </message>
+        <message>
+            <source>Subtitle size</source>
+            <translation>Größe der Untertitel</translation>
+        </message>
+        <message>
+            <source>Subtitle height</source>
+            <translation>Höhe der Untertitel</translation>
         </message>
         <message>
             <source>Fit</source>
@@ -6751,6 +8602,10 @@
             <translation>Seine eigenen Pixel</translation>
         </message>
         <message>
+            <source>Rotate</source>
+            <translation>Drehen</translation>
+        </message>
+        <message>
             <source>Previous episode</source>
             <translation>Vorherige Folge</translation>
         </message>
@@ -6759,8 +8614,28 @@
             <translation>Nächste Folge</translation>
         </message>
         <message>
+            <source>This copy of SCANCORE has no video player for shows from extensions.</source>
+            <translation>Diese Kopie von SCANCORE hat keinen Videoplayer für Serien aus Erweiterungen.</translation>
+        </message>
+        <message>
+            <source>Lock controls</source>
+            <translation>Bedienung sperren</translation>
+        </message>
+        <message>
             <source>Settings</source>
             <translation>Einstellungen</translation>
+        </message>
+        <message>
+            <source>Return video to player</source>
+            <translation>Video zurück in den Player</translation>
+        </message>
+        <message>
+            <source>Muted</source>
+            <translation>Stumm</translation>
+        </message>
+        <message>
+            <source>Sound on</source>
+            <translation>Ton an</translation>
         </message>
         <message>
             <source>Fast</source>
@@ -6802,6 +8677,10 @@
             <translation>Schließen</translation>
         </message>
         <message>
+            <source>Natural voices that work offline.</source>
+            <translation>Natürliche Stimmen, die offline funktionieren.</translation>
+        </message>
+        <message>
             <source>Find a voice or language</source>
             <translation>Stimme oder Sprache suchen</translation>
         </message>
@@ -6831,14 +8710,64 @@
         </message>
     </context>
     <context>
-        <name>NextChapterCard</name>
+        <name>NewPile</name>
         <message>
-            <source>End of </source>
-            <translation>Ende von </translation>
+            <source>%1 and %2</source>
+            <translation>%1 und %2</translation>
         </message>
+        <message>
+            <source>%1 and %2 more</source>
+            <translation>%1 und %2 weitere</translation>
+        </message>
+        <message>
+            <source>%1 new</source>
+            <translation>%1 neu</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>Löschen</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Schließen</translation>
+        </message>
+        <message>
+            <source>%1 more</source>
+            <translation>%1 weitere</translation>
+        </message>
+    </context>
+    <context>
+        <name>NewsGrid</name>
+        <message>
+            <source>New for you</source>
+            <translation>Neu für dich</translation>
+        </message>
+        <message>
+            <source>%1 more</source>
+            <translation>%1 weitere</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>Löschen</translation>
+        </message>
+        <message>
+            <source>Updates</source>
+            <translation>Updates</translation>
+        </message>
+    </context>
+    <context>
+        <name>NextChapterCard</name>
         <message>
             <source>You're all caught up</source>
             <translation>Du bist auf dem neuesten Stand</translation>
+        </message>
+        <message>
+            <source>End of %1</source>
+            <translation>Ende: %1</translation>
+        </message>
+        <message>
+            <source>End of the chapter</source>
+            <translation>Ende des Kapitels</translation>
         </message>
         <message>
             <source>Next: </source>
@@ -6858,6 +8787,10 @@
         <message>
             <source>Updates and announcements</source>
             <translation>Updates und Ankündigungen</translation>
+        </message>
+        <message>
+            <source>Open</source>
+            <translation>Öffnen</translation>
         </message>
     </context>
     <context>
@@ -6954,12 +8887,56 @@
             <translation>Texteinstellungen</translation>
         </message>
         <message>
+            <source>Could not load the previous chapter.</source>
+            <translation>Das vorige Kapitel konnte nicht geladen werden.</translation>
+        </message>
+        <message>
             <source>Copy</source>
             <translation>Kopieren</translation>
         </message>
         <message>
+            <source>Look up</source>
+            <translation>Nachschlagen</translation>
+        </message>
+        <message>
+            <source>Remove highlight</source>
+            <translation>Markierung entfernen</translation>
+        </message>
+        <message>
+            <source>Highlight</source>
+            <translation>Markieren</translation>
+        </message>
+        <message>
+            <source>Clear selection</source>
+            <translation>Auswahl aufheben</translation>
+        </message>
+        <message>
+            <source>Note unavailable</source>
+            <translation>Notiz nicht verfügbar</translation>
+        </message>
+        <message>
+            <source>Back to reading</source>
+            <translation>Zurück zum Lesen</translation>
+        </message>
+        <message>
             <source>Loading…</source>
             <translation>Laden…</translation>
+        </message>
+        <message>
+            <source>Other editions</source>
+            <translation>Andere Ausgaben</translation>
+        </message>
+        <message>
+            <source>Remove this bookmark</source>
+            <translation>Dieses Lesezeichen entfernen</translation>
+        </message>
+        <message>
+            <source>Bookmark this place</source>
+            <translation>Lesezeichen an dieser Stelle</translation>
+        </message>
+        <message>
+            <source>Bookmarked. Find it under Notes on the series' page.</source>
+            <translation>Lesezeichen gesetzt. Du findest es unter „Notizen“ auf der Seite des Titels.</translation>
         </message>
         <message>
             <source>Full screen</source>
@@ -6980,6 +8957,10 @@
         <message>
             <source>Chapter </source>
             <translation>Kapitel </translation>
+        </message>
+        <message>
+            <source>Reload from source</source>
+            <translation>Neu von der Quelle laden</translation>
         </message>
         <message>
             <source>Page colour</source>
@@ -7060,6 +9041,10 @@
         <message>
             <source>Read aloud</source>
             <translation>Vorlesen</translation>
+        </message>
+        <message>
+            <source>No voices installed.</source>
+            <translation>Keine Stimmen installiert.</translation>
         </message>
         <message>
             <source>System voice</source>
@@ -7197,12 +9182,48 @@
             <translation>Seite bearbeiten</translation>
         </message>
         <message>
+            <source>This device</source>
+            <translation>Dieses Gerät</translation>
+        </message>
+        <message>
+            <source>Every source</source>
+            <translation>Alle Quellen</translation>
+        </message>
+        <message>
+            <source>My sources</source>
+            <translation>Meine Quellen</translation>
+        </message>
+        <message>
+            <source>Open a book file</source>
+            <translation>Buchdatei öffnen</translation>
+        </message>
+        <message>
             <source>Extensions</source>
             <translation>Erweiterungen</translation>
         </message>
         <message>
-            <source>Search bar</source>
-            <translation>Suchleiste</translation>
+            <source>%1 updates</source>
+            <translation>%1 Updates</translation>
+        </message>
+        <message>
+            <source>1 update</source>
+            <translation>1 Update</translation>
+        </message>
+        <message>
+            <source>Done editing</source>
+            <translation>Fertig</translation>
+        </message>
+        <message>
+            <source>Search WTR-LAB</source>
+            <translation>WTR-LAB durchsuchen</translation>
+        </message>
+        <message>
+            <source>Resume WTR-LAB</source>
+            <translation>WTR-LAB fortsetzen</translation>
+        </message>
+        <message>
+            <source>Search %1, or paste a link</source>
+            <translation>%1 durchsuchen oder Link einfügen</translation>
         </message>
         <message>
             <source>%1 titles for “%2” from %3's catalogue</source>
@@ -7229,6 +9250,14 @@
             <translation>Browserprüfung von %1 bestehen</translation>
         </message>
         <message>
+            <source>Read on WTR-LAB</source>
+            <translation>Auf WTR-LAB lesen</translation>
+        </message>
+        <message>
+            <source>Open EPUB</source>
+            <translation>EPUB öffnen</translation>
+        </message>
+        <message>
             <source>No books on this device yet</source>
             <translation>Noch keine Bücher auf diesem Gerät</translation>
         </message>
@@ -7253,12 +9282,32 @@
             <translation>Weiterlesen</translation>
         </message>
         <message>
+            <source>Tiles</source>
+            <translation>Kacheln</translation>
+        </message>
+        <message>
             <source>Saved novels</source>
             <translation>Gespeicherte Romane</translation>
         </message>
         <message>
-            <source>Trending this week</source>
-            <translation>Im Trend diese Woche</translation>
+            <source>Saved</source>
+            <translation>Gespeichert</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>Bibliothek</translation>
+        </message>
+        <message>
+            <source>No titles returned by %1.</source>
+            <translation>%1 hat keine Titel geliefert.</translation>
+        </message>
+        <message>
+            <source>Switch to %1</source>
+            <translation>Zu %1 wechseln</translation>
+        </message>
+        <message>
+            <source>Source listings</source>
+            <translation>Listen der Quellen</translation>
         </message>
         <message>
             <source>All files (*)</source>
@@ -7273,14 +9322,6 @@
             <translation>Alle ansehen</translation>
         </message>
         <message>
-            <source>More</source>
-            <translation>Mehr</translation>
-        </message>
-        <message>
-            <source>Search %1, or paste a book link</source>
-            <translation>%1 durchsuchen oder Buch-Link einfügen</translation>
-        </message>
-        <message>
             <source>Search this device</source>
             <translation>Dieses Gerät durchsuchen</translation>
         </message>
@@ -7293,16 +9334,8 @@
             <translation>Alle Quellen durchsuchen</translation>
         </message>
         <message>
-            <source>Where to search</source>
-            <translation>Wo suchen</translation>
-        </message>
-        <message>
             <source>For you</source>
             <translation>Für dich</translation>
-        </message>
-        <message>
-            <source>Like %1</source>
-            <translation>Ähnlich wie %1</translation>
         </message>
     </context>
     <context>
@@ -7318,6 +9351,10 @@
         <message>
             <source>Watch the video</source>
             <translation>Video ansehen</translation>
+        </message>
+        <message>
+            <source>Play on a speaker or TV</source>
+            <translation>Auf Lautsprecher oder Fernseher abspielen</translation>
         </message>
         <message>
             <source>Position</source>
@@ -7364,6 +9401,10 @@
             <translation>Song</translation>
         </message>
         <message>
+            <source>Up next</source>
+            <translation>Als Nächstes</translation>
+        </message>
+        <message>
             <source>Lyrics</source>
             <translation>Songtext</translation>
         </message>
@@ -7380,6 +9421,10 @@
             <translation>Nach unten</translation>
         </message>
         <message>
+            <source>Remove from queue</source>
+            <translation>Aus der Warteschlange entfernen</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>Abspielen von</translation>
         </message>
@@ -7392,8 +9437,28 @@
             <translation>Antwortet nicht</translation>
         </message>
         <message>
+            <source>Not found</source>
+            <translation>Nicht gefunden</translation>
+        </message>
+        <message>
+            <source>Same song</source>
+            <translation>Derselbe Song</translation>
+        </message>
+        <message>
+            <source>No other sources</source>
+            <translation>Keine anderen Quellen</translation>
+        </message>
+        <message>
             <source>1 song in the queue</source>
             <translation>1 Titel in der Warteschlange</translation>
+        </message>
+        <message>
+            <source>Add to playlist</source>
+            <translation>Zur Playlist hinzufügen</translation>
+        </message>
+        <message>
+            <source>View on SoundCloud</source>
+            <translation>Auf SoundCloud ansehen</translation>
         </message>
         <message>
             <source>%1 songs in the queue</source>
@@ -7429,6 +9494,10 @@
         <message>
             <source>Close</source>
             <translation>Schließen</translation>
+        </message>
+        <message>
+            <source>Each language is 140 to 300 MB.</source>
+            <translation>Jede Sprache hat 140 bis 300 MB.</translation>
         </message>
         <message>
             <source>Find a language</source>
@@ -7508,14 +9577,6 @@
         <message>
             <source>Novels</source>
             <translation>Romane</translation>
-        </message>
-        <message>
-            <source>Extensions</source>
-            <translation>Erweiterungen</translation>
-        </message>
-        <message>
-            <source>Add</source>
-            <translation>Hinzufügen</translation>
         </message>
         <message>
             <source>Theme</source>
@@ -7622,20 +9683,12 @@
             <translation>Folgen, die dort weitergehen, wo du aufgehört hast</translation>
         </message>
         <message>
-            <source>I'm new here</source>
-            <translation>Ich bin neu hier</translation>
-        </message>
-        <message>
             <source>Bringing your library over…</source>
             <translation>Deine Bibliothek kommt herüber …</translation>
         </message>
         <message>
             <source>Reading the backup…</source>
             <translation>Backup wird gelesen …</translation>
-        </message>
-        <message>
-            <source>Another</source>
-            <translation>Eine andere</translation>
         </message>
         <message>
             <source>Downloads folder</source>
@@ -7682,20 +9735,60 @@
             <translation>Konto</translation>
         </message>
         <message>
-            <source>Comic and anime backup (*.tachibk *.proto.gz)</source>
-            <translation>Comic- und Anime-Sicherung (*.tachibk *.proto.gz)</translation>
+            <source>Backups (*.tachibk *.proto.gz *.zip *.xml *.xml.gz)</source>
+            <translation>Sicherungen (*.tachibk *.proto.gz *.zip *.xml *.xml.gz)</translation>
+        </message>
+        <message>
+            <source>Step %1 of %2: %3</source>
+            <translation>Schritt %1 von %2: %3</translation>
+        </message>
+        <message>
+            <source>get started</source>
+            <translation>los geht’s</translation>
         </message>
         <message>
             <source>Start reading</source>
             <translation>Lesen beginnen</translation>
         </message>
         <message>
+            <source>start reading</source>
+            <translation>jetzt lesen</translation>
+        </message>
+        <message>
             <source>continue</source>
             <translation>weiter</translation>
         </message>
         <message>
+            <source>Songs and albums, with lyrics</source>
+            <translation>Songs und Alben, mit Songtexten</translation>
+        </message>
+        <message>
+            <source>used scancore before?</source>
+            <translation>schon mal scancore benutzt?</translation>
+        </message>
+        <message>
+            <source>Used SCANCORE before?</source>
+            <translation>Schon mal SCANCORE benutzt?</translation>
+        </message>
+        <message>
             <source>Sign in</source>
             <translation>Anmelden</translation>
+        </message>
+        <message>
+            <source>sign in</source>
+            <translation>anmelden</translation>
+        </message>
+        <message>
+            <source>Everything you read, watch and hear.</source>
+            <translation>Alles, was du liest, siehst und hörst.</translation>
+        </message>
+        <message>
+            <source>Pick what you're into. Change it any time.</source>
+            <translation>Wähle, was du magst. Du kannst es jederzeit ändern.</translation>
+        </message>
+        <message>
+            <source>Make it yours.</source>
+            <translation>Mach es zu deinem.</translation>
         </message>
         <message>
             <source>Style</source>
@@ -7706,20 +9799,24 @@
             <translation>Automatisch</translation>
         </message>
         <message>
-            <source>Novel backup</source>
-            <translation>Romansicherung</translation>
+            <source>Bring your library.</source>
+            <translation>Bring deine Bibliothek mit.</translation>
         </message>
         <message>
-            <source>Downloaded chapters</source>
-            <translation>Heruntergeladene Kapitel</translation>
+            <source>You're signed in.</source>
+            <translation>Du bist angemeldet.</translation>
         </message>
         <message>
-            <source>Choose file</source>
-            <translation>Datei wählen</translation>
+            <source>Your shelf, everywhere.</source>
+            <translation>Dein Regal, überall.</translation>
         </message>
         <message>
-            <source>Continue reading</source>
-            <translation>Weiterlesen</translation>
+            <source>Your library syncs from now on.</source>
+            <translation>Deine Bibliothek wird ab jetzt synchronisiert.</translation>
+        </message>
+        <message>
+            <source>Pick up on any device. Read with friends.</source>
+            <translation>Auf jedem Gerät weitermachen. Mit Freunden lesen.</translation>
         </message>
         <message>
             <source>Sync</source>
@@ -7730,12 +9827,71 @@
             <translation>Kommentare</translation>
         </message>
         <message>
+            <source>Continue with Google</source>
+            <translation>Mit Google fortfahren</translation>
+        </message>
+        <message>
+            <source>Continue with email</source>
+            <translation>Mit E-Mail fortfahren</translation>
+        </message>
+        <message>
+            <source>Other ways</source>
+            <translation>Andere Wege</translation>
+        </message>
+        <message>
+            <source>Your library stays on this device too.</source>
+            <translation>Deine Bibliothek bleibt auch auf diesem Gerät.</translation>
+        </message>
+        <message>
+            <source>1 title picked</source>
+            <translation>1 Titel ausgewählt</translation>
+        </message>
+        <message>
+            <source>%1 titles picked</source>
+            <translation>%1 Titel ausgewählt</translation>
+        </message>
+        <message>
+            <source>Sync on</source>
+            <translation>Synchronisation an</translation>
+        </message>
+        <message>
+            <source>Signed in as %1</source>
+            <translation>Angemeldet als %1</translation>
+        </message>
+        <message>
+            <source>You're all set.</source>
+            <translation>Alles bereit.</translation>
+        </message>
+        <message>
+            <source>New chapter alerts</source>
+            <translation>Hinweise auf neue Kapitel</translation>
+        </message>
+        <message>
+            <source>Connect a tracker</source>
+            <translation>Tracker verbinden</translation>
+        </message>
+        <message>
             <source>Sources</source>
             <translation>Quellen</translation>
         </message>
         <message>
-            <source>Novel backup (*.zip)</source>
-            <translation>Romansicherung (*.zip)</translation>
+            <source>YouTube Music</source>
+            <translation>YouTube Music</translation>
+        </message>
+        <message>
+            <source>Music from</source>
+            <translation>Musik von</translation>
+        </message>
+    </context>
+    <context>
+        <name>OpenBook</name>
+        <message>
+            <source>Continue</source>
+            <translation>Weiter</translation>
+        </message>
+        <message>
+            <source>Listen</source>
+            <translation>Anhören</translation>
         </message>
     </context>
     <context>
@@ -7776,6 +9932,10 @@
             <translation>Ausblenden</translation>
         </message>
         <message>
+            <source>What to show</source>
+            <translation>Was gezeigt wird</translation>
+        </message>
+        <message>
             <source>Show as</source>
             <translation>Anzeigen als</translation>
         </message>
@@ -7786,6 +9946,10 @@
         <message>
             <source>Grid</source>
             <translation>Raster</translation>
+        </message>
+        <message>
+            <source>Chart</source>
+            <translation>Diagramm</translation>
         </message>
         <message>
             <source>Card size</source>
@@ -7812,6 +9976,10 @@
             <translation>Alle</translation>
         </message>
         <message>
+            <source>Its own row</source>
+            <translation>Eigene Reihe</translation>
+        </message>
+        <message>
             <source>Details under covers</source>
             <translation>Details unter Covern</translation>
         </message>
@@ -7822,6 +9990,53 @@
         <message>
             <source>Remove</source>
             <translation>Entfernen</translation>
+        </message>
+    </context>
+    <context>
+        <name>PageText</name>
+        <message>
+            <source>The page's text could not be read.</source>
+            <translation>Der Text der Seite konnte nicht gelesen werden.</translation>
+        </message>
+        <message>
+            <source>Tap some text</source>
+            <translation>Tippe auf einen Text</translation>
+        </message>
+        <message>
+            <source>Reading the page…</source>
+            <translation>Seite wird gelesen…</translation>
+        </message>
+        <message>
+            <source>No text found on this page.</source>
+            <translation>Auf dieser Seite wurde kein Text gefunden.</translation>
+        </message>
+        <message>
+            <source>Copy all</source>
+            <translation>Alles kopieren</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>Kopiert</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>Erneut versuchen</translation>
+        </message>
+        <message>
+            <source>Close</source>
+            <translation>Schließen</translation>
+        </message>
+        <message>
+            <source>Copy</source>
+            <translation>Kopieren</translation>
+        </message>
+        <message>
+            <source>Look up</source>
+            <translation>Nachschlagen</translation>
+        </message>
+        <message>
+            <source>Translate</source>
+            <translation>Übersetzen</translation>
         </message>
     </context>
     <context>
@@ -7936,6 +10151,99 @@
         </message>
     </context>
     <context>
+        <name>PeopleSheet</name>
+        <message>
+            <source>Add a friend</source>
+            <translation>Freund hinzufügen</translation>
+        </message>
+        <message>
+            <source>Friend requests</source>
+            <translation>Freundschaftsanfragen</translation>
+        </message>
+        <message>
+            <source>Requests you sent</source>
+            <translation>Gesendete Anfragen</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Freunde</translation>
+        </message>
+        <message>
+            <source>Followers</source>
+            <translation>Follower</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>Gefolgt</translation>
+        </message>
+        <message>
+            <source>Blocked</source>
+            <translation>Blockiert</translation>
+        </message>
+        <message>
+            <source>Username</source>
+            <translation>Benutzername</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Hinzufügen</translation>
+        </message>
+        <message>
+            <source>Accept</source>
+            <translation>Annehmen</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Abbrechen</translation>
+        </message>
+        <message>
+            <source>Unblock</source>
+            <translation>Entsperren</translation>
+        </message>
+        <message>
+            <source>Unfollow</source>
+            <translation>Nicht mehr folgen</translation>
+        </message>
+        <message>
+            <source>Decline</source>
+            <translation>Ablehnen</translation>
+        </message>
+        <message>
+            <source>Nobody by that name</source>
+            <translation>Niemand mit diesem Namen</translation>
+        </message>
+        <message>
+            <source>Nobody</source>
+            <translation>Niemand</translation>
+        </message>
+    </context>
+    <context>
+        <name>PersonMark</name>
+        <message>
+            <source>Main</source>
+            <translation>Hauptprofil</translation>
+        </message>
+    </context>
+    <context>
+        <name>PickBar</name>
+        <message>
+            <source>Cancel</source>
+            <translation>Abbrechen</translation>
+        </message>
+        <message>
+            <source>%1 picked</source>
+            <translation>%1 ausgewählt</translation>
+        </message>
+        <message>
+            <source>Tap to pick · hold for a range</source>
+            <translation>Tippen zum Auswählen · halten für einen Bereich</translation>
+        </message>
+        <message>
+            <source>Click to pick · Shift+click for a range</source>
+            <translation>Klicken zum Auswählen · Umschalt+Klick für einen Bereich</translation>
+        </message>
+    </context>
+    <context>
         <name>PinDialog</name>
         <message>
             <source>Choose a PIN</source>
@@ -7958,17 +10266,53 @@
         </message>
     </context>
     <context>
-        <name>PlayerEpisode</name>
+        <name>PlayOn</name>
         <message>
-            <source>Episode </source>
-            <translation>Folge </translation>
+            <source>Play on</source>
+            <translation>Abspielen auf</translation>
+        </message>
+        <message>
+            <source>This device</source>
+            <translation>Dieses Gerät</translation>
+        </message>
+        <message>
+            <source>Volume</source>
+            <translation>Band</translation>
+        </message>
+        <message>
+            <source>Quieter</source>
+            <translation>Leiser</translation>
+        </message>
+        <message>
+            <source>Louder</source>
+            <translation>Lauter</translation>
+        </message>
+        <message>
+            <source>No speakers or TVs found</source>
+            <translation>Keine Lautsprecher oder Fernseher gefunden</translation>
+        </message>
+        <message>
+            <source>By IP address</source>
+            <translation>Über IP-Adresse</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Hinzufügen</translation>
         </message>
     </context>
     <context>
         <name>PlayerGestures</name>
         <message>
+            <source>%1 seconds</source>
+            <translation>%1 Sekunden</translation>
+        </message>
+        <message>
             <source>Fit</source>
             <translation>Einpassen</translation>
+        </message>
+        <message>
+            <source>Fills the screen</source>
+            <translation>Füllt den Bildschirm</translation>
         </message>
     </context>
     <context>
@@ -7987,6 +10331,13 @@
         </message>
     </context>
     <context>
+        <name>PlayerPill</name>
+        <message>
+            <source>Playing from</source>
+            <translation>Wiedergabe von</translation>
+        </message>
+    </context>
+    <context>
         <name>PlayerPlay</name>
         <message>
             <source>Pause</source>
@@ -8002,6 +10353,10 @@
         <message>
             <source>Next episode</source>
             <translation>Nächste Folge</translation>
+        </message>
+        <message>
+            <source>Still watching?</source>
+            <translation>Schaust du noch?</translation>
         </message>
         <message>
             <source>Play next</source>
@@ -8023,8 +10378,8 @@
             <translation>Player schließen</translation>
         </message>
         <message>
-            <source>Episode </source>
-            <translation>Folge </translation>
+            <source>Downloaded</source>
+            <translation>Heruntergeladen</translation>
         </message>
         <message>
             <source>Incognito</source>
@@ -8062,6 +10417,10 @@
     <context>
         <name>PlaylistGrid</name>
         <message>
+            <source>New playlist</source>
+            <translation>Neue Playlist</translation>
+        </message>
+        <message>
             <source>1 song</source>
             <translation>1 Song</translation>
         </message>
@@ -8077,6 +10436,14 @@
             <translation>Rückgängig</translation>
         </message>
         <message>
+            <source>%1 taken out</source>
+            <translation>%1 herausgenommen</translation>
+        </message>
+        <message>
+            <source>%1 deleted</source>
+            <translation>%1 gelöscht</translation>
+        </message>
+        <message>
             <source>Rename</source>
             <translation>Umbenennen</translation>
         </message>
@@ -8085,12 +10452,20 @@
             <translation>Zur Warteschlange hinzufügen</translation>
         </message>
         <message>
+            <source>Save as a file</source>
+            <translation>Als Datei speichern</translation>
+        </message>
+        <message>
             <source>Delete</source>
             <translation>Löschen</translation>
         </message>
         <message>
             <source>Saved</source>
             <translation>Gespeichert</translation>
+        </message>
+        <message>
+            <source>Could not save there</source>
+            <translation>Dort konnte nicht gespeichert werden</translation>
         </message>
         <message>
             <source>1 song</source>
@@ -8113,12 +10488,44 @@
             <translation>Fertig</translation>
         </message>
         <message>
+            <source>Arrange</source>
+            <translation>Anordnen</translation>
+        </message>
+        <message>
             <source>More</source>
             <translation>Mehr</translation>
+        </message>
+        <message>
+            <source>No songs yet</source>
+            <translation>Noch keine Songs</translation>
+        </message>
+        <message>
+            <source>Take out of this playlist</source>
+            <translation>Aus dieser Playlist nehmen</translation>
         </message>
     </context>
     <context>
         <name>PlaylistPicker</name>
+        <message>
+            <source>Added to %1</source>
+            <translation>Zu %1 hinzugefügt</translation>
+        </message>
+        <message>
+            <source>In %1 already</source>
+            <translation>Schon in %1</translation>
+        </message>
+        <message>
+            <source>Rename playlist</source>
+            <translation>Playlist umbenennen</translation>
+        </message>
+        <message>
+            <source>New playlist</source>
+            <translation>Neue Playlist</translation>
+        </message>
+        <message>
+            <source>Add to playlist</source>
+            <translation>Zur Playlist hinzufügen</translation>
+        </message>
         <message>
             <source>Name</source>
             <translation>Name</translation>
@@ -8132,8 +10539,161 @@
             <translation>%1 Songs</translation>
         </message>
         <message>
+            <source>Playlists</source>
+            <translation>Playlists</translation>
+        </message>
+        <message>
+            <source>All files</source>
+            <translation>Alle Dateien</translation>
+        </message>
+        <message>
+            <source>From a file</source>
+            <translation>Aus einer Datei</translation>
+        </message>
+        <message>
             <source>Rename</source>
             <translation>Umbenennen</translation>
+        </message>
+        <message>
+            <source>Create</source>
+            <translation>Erstellen</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlusCard</name>
+        <message>
+            <source>Plus is on</source>
+            <translation>Plus ist aktiv</translation>
+        </message>
+        <message>
+            <source>Payment failed</source>
+            <translation>Zahlung fehlgeschlagen</translation>
+        </message>
+        <message>
+            <source>Included</source>
+            <translation>Eingeschlossen</translation>
+        </message>
+        <message>
+            <source>Renews %1</source>
+            <translation>Verlängert sich am %1</translation>
+        </message>
+        <message>
+            <source>Paused</source>
+            <translation>Pausiert</translation>
+        </message>
+        <message>
+            <source>Until %1</source>
+            <translation>Bis %1</translation>
+        </message>
+        <message>
+            <source>Ended</source>
+            <translation>Beendet</translation>
+        </message>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+        <message>
+            <source>Yearly</source>
+            <translation>Jährlich</translation>
+        </message>
+        <message>
+            <source>Monthly</source>
+            <translation>Monatlich</translation>
+        </message>
+        <message>
+            <source>%1 of sync</source>
+            <translation>%1 für die Synchronisation</translation>
+        </message>
+        <message>
+            <source>GIF picture</source>
+            <translation>GIF-Bild</translation>
+        </message>
+        <message>
+            <source>Picture banner</source>
+            <translation>Bild als Banner</translation>
+        </message>
+        <message>
+            <source>Plus badge</source>
+            <translation>Plus-Abzeichen</translation>
+        </message>
+        <message>
+            <source>The oldest device copies are removed on %1.</source>
+            <translation>Die ältesten Gerätekopien werden am %1 entfernt.</translation>
+        </message>
+        <message>
+            <source>a year</source>
+            <translation>pro Jahr</translation>
+        </message>
+        <message>
+            <source>a month</source>
+            <translation>pro Monat</translation>
+        </message>
+        <message>
+            <source>Get Plus</source>
+            <translation>Plus holen</translation>
+        </message>
+        <message>
+            <source>Renews until you cancel</source>
+            <translation>Verlängert sich, bis du kündigst</translation>
+        </message>
+        <message>
+            <source>Terms</source>
+            <translation>Bedingungen</translation>
+        </message>
+        <message>
+            <source>Refunds</source>
+            <translation>Rückerstattungen</translation>
+        </message>
+        <message>
+            <source>Waiting for the payment</source>
+            <translation>Warte auf die Zahlung</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Abbrechen</translation>
+        </message>
+        <message>
+            <source>Manage subscription</source>
+            <translation>Abo verwalten</translation>
+        </message>
+        <message>
+            <source>Download data</source>
+            <translation>Daten herunterladen</translation>
+        </message>
+    </context>
+    <context>
+        <name>PlusMark</name>
+        <message>
+            <source>Plus</source>
+            <translation>Plus</translation>
+        </message>
+    </context>
+    <context>
+        <name>PostIdentity</name>
+        <message>
+            <source>Post as Anonymous</source>
+            <translation>Anonym posten</translation>
+        </message>
+        <message>
+            <source>Post as %1</source>
+            <translation>Als %1 posten</translation>
+        </message>
+        <message>
+            <source>This review stays anonymous when edited.</source>
+            <translation>Diese Bewertung bleibt nach dem Bearbeiten anonym.</translation>
+        </message>
+        <message>
+            <source>Past copies may still show your name. This review will stay anonymous after future edits.</source>
+            <translation>Frühere Kopien zeigen vielleicht noch deinen Namen. Diese Bewertung bleibt auch nach Änderungen anonym.</translation>
+        </message>
+        <message>
+            <source>Your account stays linked privately. Comments won't send reply or mention alerts.</source>
+            <translation>Dein Konto bleibt privat verknüpft. Kommentare lösen keine Hinweise auf Antworten oder Erwähnungen aus.</translation>
+        </message>
+        <message>
+            <source>Your profile name will be public.</source>
+            <translation>Dein Profilname ist dann öffentlich.</translation>
         </message>
     </context>
     <context>
@@ -8149,6 +10709,10 @@
         <message>
             <source>Incognito mode</source>
             <translation>Inkognito-Modus</translation>
+        </message>
+        <message>
+            <source>No history, progress or activity sharing.</source>
+            <translation>Kein Verlauf, kein Fortschritt, keine geteilten Aktivitäten.</translation>
         </message>
         <message>
             <source>App lock</source>
@@ -8183,6 +10747,10 @@
             <translation>Erneut sperren</translation>
         </message>
         <message>
+            <source>When returning to the app.</source>
+            <translation>Beim Zurückkehren in die App.</translation>
+        </message>
+        <message>
             <source>Only when it starts</source>
             <translation>Nur beim Start</translation>
         </message>
@@ -8201,6 +10769,14 @@
         <message>
             <source>After 15 minutes</source>
             <translation>Nach 15 Minuten</translation>
+        </message>
+        <message>
+            <source>Biometric unlock</source>
+            <translation>Biometrisch entsperren</translation>
+        </message>
+        <message>
+            <source>Device lock also works.</source>
+            <translation>Die Gerätesperre geht auch.</translation>
         </message>
         <message>
             <source>Lock now</source>
@@ -8377,8 +10953,27 @@
     <context>
         <name>ProfileHeader</name>
         <message>
-            <source>Plus</source>
-            <translation>Plus</translation>
+            <source>joined %1</source>
+            <translation>dabei seit %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>ProfilePicker</name>
+        <message>
+            <source>%1 is locked</source>
+            <translation>%1 ist gesperrt</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Hauptprofil</translation>
+        </message>
+        <message>
+            <source>Who is reading?</source>
+            <translation>Wer liest?</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>Kinder</translation>
         </message>
     </context>
     <context>
@@ -8398,6 +10993,10 @@
         <message>
             <source>Sign in to </source>
             <translation>Anmelden bei </translation>
+        </message>
+        <message>
+            <source>Sign in to participate while your library stays on this device.</source>
+            <translation>Melde dich an, um mitzumachen. Deine Bibliothek bleibt auf diesem Gerät.</translation>
         </message>
         <message>
             <source>Keep your library, progress and activity the same on every device</source>
@@ -8428,22 +11027,6 @@
             <translation>Kopiert</translation>
         </message>
         <message>
-            <source>Who can see my profile</source>
-            <translation>Wer sieht mein Profil?</translation>
-        </message>
-        <message>
-            <source>Who can see my activity</source>
-            <translation>Wer sieht meine Aktivitäten?</translation>
-        </message>
-        <message>
-            <source>Who can see my library</source>
-            <translation>Wer sieht meine Bibliothek?</translation>
-        </message>
-        <message>
-            <source>Who can send friend requests</source>
-            <translation>Wer darf Freundschaftsanfragen senden?</translation>
-        </message>
-        <message>
             <source>Everyone</source>
             <translation>Alle</translation>
         </message>
@@ -8472,10 +11055,6 @@
             <translation>Passwort ändern</translation>
         </message>
         <message>
-            <source>Sign-in methods</source>
-            <translation>Anmeldemethoden</translation>
-        </message>
-        <message>
             <source>Google</source>
             <translation>Google</translation>
         </message>
@@ -8492,16 +11071,48 @@
             <translation>Angemeldete Geräte</translation>
         </message>
         <message>
-            <source>Plus</source>
-            <translation>Plus</translation>
+            <source>Who sees what</source>
+            <translation>Wer was sieht</translation>
         </message>
         <message>
-            <source>Free</source>
-            <translation>Kostenlos</translation>
+            <source>Profile</source>
+            <translation>Profil</translation>
         </message>
         <message>
-            <source>Danger zone</source>
-            <translation>Gefahrenbereich</translation>
+            <source>Activity</source>
+            <translation>Aktivität</translation>
+        </message>
+        <message>
+            <source>Library</source>
+            <translation>Bibliothek</translation>
+        </message>
+        <message>
+            <source>Friend requests</source>
+            <translation>Freundschaftsanfragen</translation>
+        </message>
+        <message>
+            <source>Email</source>
+            <translation>E-Mail</translation>
+        </message>
+        <message>
+            <source>Two-step sign-in</source>
+            <translation>Anmeldung in zwei Schritten</translation>
+        </message>
+        <message>
+            <source>Off</source>
+            <translation>Aus</translation>
+        </message>
+        <message>
+            <source>Paused</source>
+            <translation>Pausiert</translation>
+        </message>
+        <message>
+            <source>Codes by email</source>
+            <translation>Codes per E-Mail</translation>
+        </message>
+        <message>
+            <source>Authenticator app</source>
+            <translation>Authenticator-App</translation>
         </message>
         <message>
             <source>Sign out</source>
@@ -8514,6 +11125,10 @@
         <message>
             <source>Delete your account on %1?</source>
             <translation>Dein Konto auf %1 löschen?</translation>
+        </message>
+        <message>
+            <source>This permanently deletes your account and cloud library. Your local library stays on this device.</source>
+            <translation>Das löscht dein Konto und deine Cloud-Bibliothek endgültig. Deine lokale Bibliothek bleibt auf diesem Gerät.</translation>
         </message>
         <message>
             <source>This permanently deletes your account and library.</source>
@@ -8544,6 +11159,10 @@
             <translation>Deine Bibliothek, dein Lesefortschritt und deine Listen bleiben auf diesem Gerät und werden nicht mehr synchronisiert. Meldest du dich später bei einem anderen Konto an, wirst du gefragt, was damit geschehen soll.</translation>
         </message>
         <message>
+            <source>Your local library stays on this device. Nothing will be synced.</source>
+            <translation>Deine lokale Bibliothek bleibt auf diesem Gerät. Nichts wird synchronisiert.</translation>
+        </message>
+        <message>
             <source>Your library, reading progress and lists stay in your account and leave this device. Anything not synced yet is sent first.</source>
             <translation>Deine Bibliothek, dein Lesefortschritt und deine Listen bleiben in deinem Konto und werden von diesem Gerät entfernt. Noch nicht Synchronisiertes wird vorher gesendet.</translation>
         </message>
@@ -8567,12 +11186,92 @@
     <context>
         <name>ProfilesSettings</name>
         <message>
+            <source>Profiles</source>
+            <translation>Profile</translation>
+        </message>
+        <message>
+            <source>All titles</source>
+            <translation>Alle Titel</translation>
+        </message>
+        <message>
+            <source>No 18+</source>
+            <translation>Nichts ab 18</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>Kinder</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Hauptprofil</translation>
+        </message>
+        <message>
+            <source>%1 is locked</source>
+            <translation>%1 ist gesperrt</translation>
+        </message>
+        <message>
+            <source>PIN set</source>
+            <translation>PIN gesetzt</translation>
+        </message>
+        <message>
+            <source>Who reads here</source>
+            <translation>Wer hier liest</translation>
+        </message>
+        <message>
+            <source>Switching restarts SCANCORE</source>
+            <translation>Beim Wechseln startet SCANCORE neu</translation>
+        </message>
+        <message>
+            <source> On this device SCANCORE closes, and opens on the new profile.</source>
+            <translation> Auf diesem Gerät schließt SCANCORE und startet mit dem neuen Profil.</translation>
+        </message>
+        <message>
+            <source>Unlock to change profiles</source>
+            <translation>Zum Ändern der Profile entsperren</translation>
+        </message>
+        <message>
+            <source>A PIN of a profile that sees all titles</source>
+            <translation>Die PIN eines Profils, das alle Titel sieht</translation>
+        </message>
+        <message>
+            <source>In use</source>
+            <translation>Aktiv</translation>
+        </message>
+        <message>
+            <source>Switch</source>
+            <translation>Wechseln</translation>
+        </message>
+        <message>
             <source>Edit</source>
             <translation>Bearbeiten</translation>
         </message>
         <message>
             <source>Delete</source>
             <translation>Löschen</translation>
+        </message>
+        <message>
+            <source>Add a profile</source>
+            <translation>Profil hinzufügen</translation>
+        </message>
+        <message>
+            <source>Ask who is reading at start</source>
+            <translation>Beim Start fragen, wer liest</translation>
+        </message>
+        <message>
+            <source>Delete %1?</source>
+            <translation>%1 löschen?</translation>
+        </message>
+        <message>
+            <source>Its library, progress, history and settings go for good. Downloaded files stay.</source>
+            <translation>Bibliothek, Fortschritt, Verlauf und Einstellungen werden endgültig gelöscht. Heruntergeladene Dateien bleiben.</translation>
+        </message>
+        <message>
+            <source>Profile deleted</source>
+            <translation>Profil gelöscht</translation>
+        </message>
+        <message>
+            <source>%1 added. Switch to it to start their library.</source>
+            <translation>%1 hinzugefügt. Wechsle dorthin, um die Bibliothek zu beginnen.</translation>
         </message>
         <message>
             <source>Edit profile</source>
@@ -8585,6 +11284,10 @@
         <message>
             <source>Name</source>
             <translation>Name</translation>
+        </message>
+        <message>
+            <source>What they can see</source>
+            <translation>Was zu sehen ist</translation>
         </message>
         <message>
             <source>Lock with a PIN</source>
@@ -8637,28 +11340,124 @@
             <translation>Lesen</translation>
         </message>
         <message>
-            <source>Share profile</source>
-            <translation>Profil teilen</translation>
-        </message>
-        <message>
             <source>Copied</source>
             <translation>Kopiert</translation>
+        </message>
+        <message>
+            <source>Copy link</source>
+            <translation>Link kopieren</translation>
         </message>
         <message>
             <source>Spam</source>
             <translation>Spam</translation>
         </message>
         <message>
+            <source>%1 watched</source>
+            <translation>%1 gesehen</translation>
+        </message>
+        <message>
+            <source>%1 read</source>
+            <translation>%1 gelesen</translation>
+        </message>
+        <message>
+            <source>Shared a list, 1 title</source>
+            <translation>Hat eine Liste geteilt, 1 Titel</translation>
+        </message>
+        <message>
+            <source>Shared a list, %1 titles</source>
+            <translation>Hat eine Liste geteilt, %1 Titel</translation>
+        </message>
+        <message>
+            <source>Watched %1 episodes</source>
+            <translation>Hat %1 Folgen gesehen</translation>
+        </message>
+        <message>
+            <source>Read %1 chapters</source>
+            <translation>Hat %1 Kapitel gelesen</translation>
+        </message>
+        <message>
+            <source>Watched %1</source>
+            <translation>Hat %1 gesehen</translation>
+        </message>
+        <message>
+            <source>Read %1</source>
+            <translation>Hat %1 gelesen</translation>
+        </message>
+        <message>
+            <source>Series</source>
+            <translation>Serien</translation>
+        </message>
+        <message>
+            <source>Chapters</source>
+            <translation>Kapitel</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 Std.</translation>
+        </message>
+        <message>
+            <source>This year</source>
+            <translation>Dieses Jahr</translation>
+        </message>
+        <message>
+            <source>Followers</source>
+            <translation>Follower</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>Gefolgt</translation>
+        </message>
+        <message>
+            <source>Edit profile</source>
+            <translation>Profil bearbeiten</translation>
+        </message>
+        <message>
+            <source>Follow</source>
+            <translation>Folgen</translation>
+        </message>
+        <message>
+            <source>Favourites</source>
+            <translation>Favoriten</translation>
+        </message>
+        <message>
+            <source>Change</source>
+            <translation>Ändern</translation>
+        </message>
+        <message>
+            <source>Choose</source>
+            <translation>Wählen</translation>
+        </message>
+        <message>
+            <source>Say something</source>
+            <translation>Sag etwas</translation>
+        </message>
+        <message>
+            <source>Post</source>
+            <translation>Posten</translation>
+        </message>
+        <message>
             <source>More</source>
             <translation>Mehr</translation>
         </message>
         <message>
-            <source>Retry</source>
-            <translation>Erneut versuchen</translation>
+            <source>In common</source>
+            <translation>Gemeinsam</translation>
+        </message>
+        <message>
+            <source>Everything else</source>
+            <translation>Alles andere</translation>
         </message>
         <message>
             <source>Friends</source>
             <translation>Freunde</translation>
+        </message>
+        <message>
+            <source>Nothing said yet</source>
+            <translation>Noch nichts gesagt</translation>
+        </message>
+        <message>
+            <source>Older comments</source>
+            <translation>Ältere Kommentare</translation>
         </message>
         <message>
             <source>Nothing yet</source>
@@ -8697,20 +11496,8 @@
             <translation>Unangemessener Inhalt</translation>
         </message>
         <message>
-            <source>Profile</source>
-            <translation>Profil</translation>
-        </message>
-        <message>
             <source>Profile not found</source>
             <translation>Profil nicht gefunden</translation>
-        </message>
-        <message>
-            <source>Joined %1</source>
-            <translation>Dabei seit %1</translation>
-        </message>
-        <message>
-            <source>%1 series · %2 chapters · %3 h this year</source>
-            <translation>%1 Serien · %2 Kapitel · %3 Std. dieses Jahr</translation>
         </message>
         <message>
             <source>Add friend</source>
@@ -8727,14 +11514,6 @@
         <message>
             <source>Decline</source>
             <translation>Ablehnen</translation>
-        </message>
-        <message>
-            <source>Some sections are private.</source>
-            <translation>Einige Bereiche sind privat.</translation>
-        </message>
-        <message>
-            <source>Refresh</source>
-            <translation>Aktualisieren</translation>
         </message>
         <message>
             <source>Watched</source>
@@ -8840,12 +11619,60 @@
             <translation>Das ist nicht mehr auf %1.</translation>
         </message>
         <message>
+            <source>The add-on could not be reached.</source>
+            <translation>Das Add-on ist nicht erreichbar.</translation>
+        </message>
+        <message>
+            <source>The add-on answered with an error (%1).</source>
+            <translation>Das Add-on antwortete mit einem Fehler (%1).</translation>
+        </message>
+        <message>
+            <source>The add-on has no page for this.</source>
+            <translation>Das Add-on hat dafür keine Seite.</translation>
+        </message>
+        <message>
             <source>%1 cannot do that.</source>
             <translation>%1 kann das nicht.</translation>
         </message>
         <message>
+            <source>Catalogue</source>
+            <translation>Katalog</translation>
+        </message>
+        <message>
+            <source>Genre</source>
+            <translation>Genre</translation>
+        </message>
+        <message>
             <source>Any</source>
             <translation>Beliebig</translation>
+        </message>
+        <message>
+            <source>%1 · Season %2</source>
+            <translation>%1 · Staffel %2</translation>
+        </message>
+        <message>
+            <source>%1 · Specials</source>
+            <translation>%1 · Specials</translation>
+        </message>
+        <message>
+            <source>%1 only offers peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>%1 bietet nur Peer-to-Peer-Streams, die SCANCORE nicht abspielt.</translation>
+        </message>
+        <message>
+            <source>%1 has no stream SCANCORE can play for this.</source>
+            <translation>%1 hat hierfür keinen Stream, den SCANCORE abspielen kann.</translation>
+        </message>
+        <message>
+            <source>That address is not an add-on: it should end in manifest.json.</source>
+            <translation>Diese Adresse ist kein Add-on: Sie sollte auf manifest.json enden.</translation>
+        </message>
+        <message>
+            <source>This add-on only offers peer-to-peer streams, which SCANCORE does not play.</source>
+            <translation>Dieses Add-on bietet nur Peer-to-Peer-Streams, die SCANCORE nicht abspielt.</translation>
+        </message>
+        <message>
+            <source>Set this add-on up first, then paste the address it gives you.</source>
+            <translation>Richte dieses Add-on zuerst ein und füge dann die Adresse ein, die es dir gibt.</translation>
         </message>
         <message>
             <source>%1 has no video file for this.</source>
@@ -8904,12 +11731,816 @@
             <translation>Staffel %1</translation>
         </message>
         <message>
+            <source>Its folder is not there any more.</source>
+            <translation>Der Ordner ist nicht mehr da.</translation>
+        </message>
+        <message>
             <source>Episode %1</source>
             <translation>Folge %1</translation>
         </message>
         <message>
+            <source>This file is not there any more.</source>
+            <translation>Diese Datei ist nicht mehr da.</translation>
+        </message>
+        <message>
+            <source>File</source>
+            <translation>Datei</translation>
+        </message>
+        <message>
             <source>On this device</source>
             <translation>Auf diesem Gerät</translation>
+        </message>
+        <message>
+            <source>Your %1 session ended. Sign in again.</source>
+            <translation>Deine Sitzung bei %1 ist abgelaufen. Melde dich erneut an.</translation>
+        </message>
+        <message>
+            <source>Sign out first.</source>
+            <translation>Melde dich zuerst ab.</translation>
+        </message>
+        <message>
+            <source>Too many attempts. Wait a few minutes and try again.</source>
+            <translation>Zu viele Versuche. Warte ein paar Minuten und versuche es erneut.</translation>
+        </message>
+        <message>
+            <source>Sign in didn't work. Try again.</source>
+            <translation>Anmeldung fehlgeschlagen. Versuch es noch einmal.</translation>
+        </message>
+        <message>
+            <source>That sign-in expired. Try again.</source>
+            <translation>Diese Anmeldung ist abgelaufen. Versuch es noch einmal.</translation>
+        </message>
+        <message>
+            <source>At least 8 characters</source>
+            <translation>Mindestens 8 Zeichen</translation>
+        </message>
+        <message>
+            <source>A lowercase letter</source>
+            <translation>Ein Kleinbuchstabe</translation>
+        </message>
+        <message>
+            <source>An uppercase letter</source>
+            <translation>Ein Großbuchstabe</translation>
+        </message>
+        <message>
+            <source>A number</source>
+            <translation>Eine Zahl</translation>
+        </message>
+        <message>
+            <source>A symbol</source>
+            <translation>Ein Sonderzeichen</translation>
+        </message>
+        <message>
+            <source>At least 3 characters</source>
+            <translation>Mindestens 3 Zeichen</translation>
+        </message>
+        <message>
+            <source>At most 32 characters</source>
+            <translation>Höchstens 32 Zeichen</translation>
+        </message>
+        <message>
+            <source>Letters, numbers and underscores only</source>
+            <translation>Nur Buchstaben, Zahlen und Unterstriche</translation>
+        </message>
+        <message>
+            <source>Not enough space on %1. Need %2 free.</source>
+            <translation>Nicht genug Platz auf %1. %2 frei nötig.</translation>
+        </message>
+        <message>
+            <source>Could not write to the downloads folder.</source>
+            <translation>In den Download-Ordner konnte nicht geschrieben werden.</translation>
+        </message>
+        <message>
+            <source>Storage is almost full. Free some space and retry the download.</source>
+            <translation>Der Speicher ist fast voll. Schaffe Platz und versuche den Download erneut.</translation>
+        </message>
+        <message>
+            <source>This source is no longer available.</source>
+            <translation>Diese Quelle ist nicht mehr verfügbar.</translation>
+        </message>
+        <message>
+            <source>This chapter has no readable pages.</source>
+            <translation>Dieses Kapitel hat keine lesbaren Seiten.</translation>
+        </message>
+        <message>
+            <source>Page %1 could not be downloaded (HTTP %2).</source>
+            <translation>Seite %1 konnte nicht heruntergeladen werden (HTTP %2).</translation>
+        </message>
+        <message>
+            <source>The video player could not start.</source>
+            <translation>Der Videoplayer konnte nicht starten.</translation>
+        </message>
+        <message>
+            <source>This video's address cannot be played.</source>
+            <translation>Die Adresse dieses Videos kann nicht abgespielt werden.</translation>
+        </message>
+        <message>
+            <source>The video could not be opened.</source>
+            <translation>Das Video konnte nicht geöffnet werden.</translation>
+        </message>
+        <message>
+            <source>No picture received. Try a different stream.</source>
+            <translation>Kein Bild empfangen. Probiere einen anderen Stream.</translation>
+        </message>
+        <message>
+            <source>The video could not be played (%1).</source>
+            <translation>Das Video konnte nicht abgespielt werden (%1).</translation>
+        </message>
+        <message>
+            <source>This build has no video player.</source>
+            <translation>Diese Version hat keinen Videoplayer.</translation>
+        </message>
+        <message>
+            <source>Only downloaded subtitles can be matched.</source>
+            <translation>Nur heruntergeladene Untertitel lassen sich anpassen.</translation>
+        </message>
+        <message>
+            <source>The subtitles could not be read.</source>
+            <translation>Die Untertitel konnten nicht gelesen werden.</translation>
+        </message>
+        <message>
+            <source>No clear match with the speech.</source>
+            <translation>Keine eindeutige Übereinstimmung mit der Sprache.</translation>
+        </message>
+        <message>
+            <source>Could not write to the download folder.</source>
+            <translation>In den Download-Ordner konnte nicht geschrieben werden.</translation>
+        </message>
+        <message>
+            <source>Choose a different download folder.</source>
+            <translation>Wähle einen anderen Download-Ordner.</translation>
+        </message>
+        <message>
+            <source>Could not create CBZ.</source>
+            <translation>Die CBZ konnte nicht erstellt werden.</translation>
+        </message>
+        <message>
+            <source>Could not add a page to the CBZ.</source>
+            <translation>Eine Seite konnte nicht zur CBZ hinzugefügt werden.</translation>
+        </message>
+        <message>
+            <source>Could not read a page.</source>
+            <translation>Eine Seite konnte nicht gelesen werden.</translation>
+        </message>
+        <message>
+            <source>Could not finish CBZ.</source>
+            <translation>Die CBZ konnte nicht fertiggestellt werden.</translation>
+        </message>
+        <message>
+            <source>Invalid page count.</source>
+            <translation>Ungültige Seitenzahl.</translation>
+        </message>
+        <message>
+            <source>Unknown image format.</source>
+            <translation>Unbekanntes Bildformat.</translation>
+        </message>
+        <message>
+            <source>Could not create a copy of this book.</source>
+            <translation>Von diesem Buch konnte keine Kopie erstellt werden.</translation>
+        </message>
+        <message>
+            <source>Could not read the selected book.</source>
+            <translation>Das gewählte Buch konnte nicht gelesen werden.</translation>
+        </message>
+        <message>
+            <source>Could not copy the book. Check free space.</source>
+            <translation>Das Buch konnte nicht kopiert werden. Prüfe den freien Platz.</translation>
+        </message>
+        <message>
+            <source>Could not save the book.</source>
+            <translation>Das Buch konnte nicht gespeichert werden.</translation>
+        </message>
+        <message>
+            <source>The selected file is not an EPUB book.</source>
+            <translation>Die gewählte Datei ist kein EPUB-Buch.</translation>
+        </message>
+        <message>
+            <source>AniList is not answering right now. Try again later.</source>
+            <translation>AniList antwortet gerade nicht. Versuche es später erneut.</translation>
+        </message>
+        <message>
+            <source>%1 is busy. Try again in a minute.</source>
+            <translation>%1 ist ausgelastet. Versuche es in einer Minute erneut.</translation>
+        </message>
+        <message>
+            <source>%1 is unavailable right now (%2).</source>
+            <translation>%1 ist gerade nicht verfügbar (%2).</translation>
+        </message>
+        <message>
+            <source>That anime source is not installed.</source>
+            <translation>Diese Serienquelle ist nicht installiert.</translation>
+        </message>
+        <message>
+            <source>That source is switched off.</source>
+            <translation>Diese Quelle ist ausgeschaltet.</translation>
+        </message>
+        <message>
+            <source>No anime source is installed yet. Add one under Extensions.</source>
+            <translation>Noch keine Serienquelle installiert. Füge eine unter Erweiterungen hinzu.</translation>
+        </message>
+        <message>
+            <source>None of the sources you chose is on. Choose others, or switch them on in Extensions.</source>
+            <translation>Keine deiner gewählten Quellen ist eingeschaltet. Wähle andere oder schalte sie unter Erweiterungen ein.</translation>
+        </message>
+        <message>
+            <source>Anime sources are unavailable right now. Check your connection and try again.</source>
+            <translation>Serienquellen sind gerade nicht verfügbar. Prüfe deine Verbindung und versuche es erneut.</translation>
+        </message>
+        <message>
+            <source>Episode %1 is not on %2 yet.</source>
+            <translation>Folge %1 ist noch nicht auf %2.</translation>
+        </message>
+        <message>
+            <source>None of the servers had a video that plays here.</source>
+            <translation>Kein Server hatte ein Video, das hier läuft.</translation>
+        </message>
+        <message>
+            <source>Episode %1 is not on %2 any more.</source>
+            <translation>Folge %1 ist nicht mehr auf %2.</translation>
+        </message>
+        <message>
+            <source>None of the servers had a video that can be downloaded.</source>
+            <translation>Kein Server hatte ein Video zum Herunterladen.</translation>
+        </message>
+        <message>
+            <source>This video is not available.</source>
+            <translation>Dieses Video ist nicht verfügbar.</translation>
+        </message>
+        <message>
+            <source>in %1m</source>
+            <translation>in %1 Min.</translation>
+        </message>
+        <message>
+            <source>in %1h</source>
+            <translation>in %1 Std.</translation>
+        </message>
+        <message>
+            <source>in %1d</source>
+            <translation>in %1 T.</translation>
+        </message>
+        <message>
+            <source>just now</source>
+            <translation>gerade eben</translation>
+        </message>
+        <message>
+            <source>%1m ago</source>
+            <translation>vor %1 Min.</translation>
+        </message>
+        <message>
+            <source>%1h ago</source>
+            <translation>vor %1 Std.</translation>
+        </message>
+        <message>
+            <source>%1d ago</source>
+            <translation>vor %1 T.</translation>
+        </message>
+        <message>
+            <source>Could not open the backup file.</source>
+            <translation>Die Sicherungsdatei konnte nicht geöffnet werden.</translation>
+        </message>
+        <message>
+            <source>Could not copy the backup. Check free space.</source>
+            <translation>Die Sicherung konnte nicht kopiert werden. Prüfe den freien Speicher.</translation>
+        </message>
+        <message>
+            <source>Could not save the backup.</source>
+            <translation>Die Sicherung konnte nicht gespeichert werden.</translation>
+        </message>
+        <message>
+            <source>Could not open this backup.</source>
+            <translation>Diese Sicherung konnte nicht geöffnet werden.</translation>
+        </message>
+        <message>
+            <source>This backup is damaged. Choose another copy.</source>
+            <translation>Diese Sicherung ist beschädigt. Wähle eine andere Kopie.</translation>
+        </message>
+        <message>
+            <source>This is not a SCANCORE backup.</source>
+            <translation>Das ist keine SCANCORE-Sicherung.</translation>
+        </message>
+        <message>
+            <source>Update SCANCORE before restoring this newer backup.</source>
+            <translation>Aktualisiere SCANCORE, bevor du diese neuere Sicherung wiederherstellst.</translation>
+        </message>
+        <message>
+            <source>That file is not a SCANCORE backup.</source>
+            <translation>Diese Datei ist keine SCANCORE-Sicherung.</translation>
+        </message>
+        <message>
+            <source>Restart SCANCORE to finish restoring the backup.</source>
+            <translation>Starte SCANCORE neu, um die Wiederherstellung abzuschließen.</translation>
+        </message>
+        <message>
+            <source>The download was damaged. Try again.</source>
+            <translation>Der Download war beschädigt. Versuche es erneut.</translation>
+        </message>
+        <message>
+            <source>This song could not be played (%1).</source>
+            <translation>Dieser Song konnte nicht abgespielt werden (%1).</translation>
+        </message>
+        <message>
+            <source>The TV did not take the video.</source>
+            <translation>Der Fernseher hat das Video nicht angenommen.</translation>
+        </message>
+        <message>
+            <source>Lost the connection to the Chromecast.</source>
+            <translation>Verbindung zum Chromecast verloren.</translation>
+        </message>
+        <message>
+            <source>Something else plays on %1 now.</source>
+            <translation>Auf %1 läuft jetzt etwas anderes.</translation>
+        </message>
+        <message>
+            <source>The Chromecast could not play this video.</source>
+            <translation>Der Chromecast konnte dieses Video nicht abspielen.</translation>
+        </message>
+        <message>
+            <source>The Roku could not play this video.</source>
+            <translation>Der Roku konnte dieses Video nicht abspielen.</translation>
+        </message>
+        <message>
+            <source>No speaker or TV answered at %1.</source>
+            <translation>Unter %1 hat kein Lautsprecher oder Fernseher geantwortet.</translation>
+        </message>
+        <message>
+            <source>Enter a local IPv4 address, for example 192.168.1.20.</source>
+            <translation>Gib eine lokale IPv4-Adresse ein, zum Beispiel 192.168.1.20.</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not share the video on this network.</source>
+            <translation>SCANCORE konnte das Video in diesem Netzwerk nicht freigeben.</translation>
+        </message>
+        <message>
+            <source>SCANCORE could not share the song on this network.</source>
+            <translation>SCANCORE konnte den Song in diesem Netzwerk nicht freigeben.</translation>
+        </message>
+        <message>
+            <source>The comic extension for %1 is missing. Reinstall it in Extensions or migrate this title.</source>
+            <translation>Die Comic-Erweiterung für %1 fehlt. Installiere sie unter Erweiterungen neu oder ziehe diesen Titel um.</translation>
+        </message>
+        <message>
+            <source>Could not identify the comic source for this title. Check installed extensions or open it from its source.</source>
+            <translation>Die Comic-Quelle dieses Titels wurde nicht erkannt. Prüfe die installierten Erweiterungen oder öffne ihn über seine Quelle.</translation>
+        </message>
+        <message>
+            <source>Could not identify a unique comic source for %1. Check installed extensions or open this title from its source.</source>
+            <translation>Für %1 wurde keine eindeutige Comic-Quelle gefunden. Prüfe die installierten Erweiterungen oder öffne diesen Titel über seine Quelle.</translation>
+        </message>
+        <message>
+            <source>That source is unavailable.</source>
+            <translation>Diese Quelle ist nicht verfügbar.</translation>
+        </message>
+        <message>
+            <source>Comic sources are unavailable right now. Check your connection and try again.</source>
+            <translation>Comic-Quellen sind gerade nicht verfügbar. Prüfe deine Verbindung und versuche es erneut.</translation>
+        </message>
+        <message>
+            <source>This chapter has no readable pages on %1. It may be locked or removed.</source>
+            <translation>Dieses Kapitel hat auf %1 keine lesbaren Seiten. Es ist vielleicht gesperrt oder entfernt.</translation>
+        </message>
+        <message>
+            <source>This chapter is unavailable.</source>
+            <translation>Dieses Kapitel ist nicht verfügbar.</translation>
+        </message>
+        <message>
+            <source>That source is not installed.</source>
+            <translation>Diese Quelle ist nicht installiert.</translation>
+        </message>
+        <message>
+            <source>Could not open that file.</source>
+            <translation>Diese Datei konnte nicht geöffnet werden.</translation>
+        </message>
+        <message>
+            <source>That file is larger than 40 MB.</source>
+            <translation>Diese Datei ist größer als 40 MB.</translation>
+        </message>
+        <message>
+            <source>Choose a PNG, JPEG, GIF or WebP image.</source>
+            <translation>Wähle ein PNG-, JPEG-, GIF- oder WebP-Bild.</translation>
+        </message>
+        <message>
+            <source>That is not a SCANCORE theme.</source>
+            <translation>Das ist kein SCANCORE-Design.</translation>
+        </message>
+        <message>
+            <source>Unknown kind of extension.</source>
+            <translation>Unbekannte Art von Erweiterung.</translation>
+        </message>
+        <message>
+            <source>Needs a torrent client</source>
+            <translation>Braucht einen Torrent-Client</translation>
+        </message>
+        <message>
+            <source>Needs a newer SCANCORE</source>
+            <translation>Braucht ein neueres SCANCORE</translation>
+        </message>
+        <message>
+            <source>Too old for SCANCORE</source>
+            <translation>Zu alt für SCANCORE</translation>
+        </message>
+        <message>
+            <source>Unknown extension version</source>
+            <translation>Unbekannte Erweiterungsversion</translation>
+        </message>
+        <message>
+            <source>This image format could not be read.</source>
+            <translation>Dieses Bildformat konnte nicht gelesen werden.</translation>
+        </message>
+        <message>
+            <source>AniList has no public list by that name.</source>
+            <translation>AniList hat keine öffentliche Liste mit diesem Namen.</translation>
+        </message>
+        <message>
+            <source>%1 answered %2.</source>
+            <translation>%1 antwortete mit %2.</translation>
+        </message>
+        <message>
+            <source>This is not a MyAnimeList export.</source>
+            <translation>Das ist kein MyAnimeList-Export.</translation>
+        </message>
+        <message>
+            <source>Could not open %1.</source>
+            <translation>%1 konnte nicht geöffnet werden.</translation>
+        </message>
+        <message>
+            <source>Type your AniList user name.</source>
+            <translation>Gib deinen AniList-Benutzernamen ein.</translation>
+        </message>
+        <message>
+            <source>This export has no titles.</source>
+            <translation>Dieser Export enthält keine Titel.</translation>
+        </message>
+        <message>
+            <source>Your %1 library is empty.</source>
+            <translation>Deine %1-Bibliothek ist leer.</translation>
+        </message>
+        <message>
+            <source>Playing a video</source>
+            <translation>Ein Video läuft</translation>
+        </message>
+        <message>
+            <source>Playing on another device</source>
+            <translation>Wiedergabe auf einem anderen Gerät</translation>
+        </message>
+        <message>
+            <source>AniList did not answer.</source>
+            <translation>AniList hat nicht geantwortet.</translation>
+        </message>
+        <message>
+            <source>Your session ended. Sign in again.</source>
+            <translation>Deine Sitzung ist abgelaufen. Melde dich erneut an.</translation>
+        </message>
+        <message>
+            <source>Kitsu did not accept that email and password.</source>
+            <translation>Kitsu hat diese E-Mail und dieses Passwort nicht akzeptiert.</translation>
+        </message>
+        <message>
+            <source>MangaUpdates did not accept that user name and password.</source>
+            <translation>MangaUpdates hat diesen Benutzernamen und dieses Passwort nicht akzeptiert.</translation>
+        </message>
+        <message>
+            <source>Paste the token %1 showed.</source>
+            <translation>Füge das Token ein, das %1 angezeigt hat.</translation>
+        </message>
+        <message>
+            <source>%1 did not accept that token.</source>
+            <translation>%1 hat dieses Token nicht akzeptiert.</translation>
+        </message>
+        <message>
+            <source>Enter your user name and password.</source>
+            <translation>Gib deinen Benutzernamen und dein Passwort ein.</translation>
+        </message>
+        <message>
+            <source>NovelList did not accept that sign-in.</source>
+            <translation>NovelList hat diese Anmeldung nicht akzeptiert.</translation>
+        </message>
+        <message>
+            <source>%1 did not accept the sign-in (%2).</source>
+            <translation>%1 hat die Anmeldung nicht akzeptiert (%2).</translation>
+        </message>
+        <message>
+            <source>SCANCORE needs permission to update your %1 library. Connect again and allow it.</source>
+            <translation>SCANCORE darf deine %1-Bibliothek noch nicht aktualisieren. Verbinde dich erneut und erlaube es.</translation>
+        </message>
+        <message>
+            <source>The Simkl code ran out. Connect again.</source>
+            <translation>Der Simkl-Code ist abgelaufen. Verbinde dich erneut.</translation>
+        </message>
+        <message>
+            <source>Connect MangaBaka first.</source>
+            <translation>Verbinde zuerst MangaBaka.</translation>
+        </message>
+        <message>
+            <source>That music extension is not installed or is turned off.</source>
+            <translation>Diese Musikerweiterung ist nicht installiert oder ausgeschaltet.</translation>
+        </message>
+        <message>
+            <source>The extension gave no address to play this song from.</source>
+            <translation>Die Erweiterung lieferte keine Adresse für diesen Song.</translation>
+        </message>
+        <message>
+            <source>Novel sources are unavailable right now. Check your connection and try again.</source>
+            <translation>Romanquellen sind gerade nicht verfügbar. Prüfe deine Verbindung und versuche es erneut.</translation>
+        </message>
+        <message>
+            <source>No chapter text was returned.</source>
+            <translation>Es kam kein Kapiteltext zurück.</translation>
+        </message>
+        <message>
+            <source>The downloaded chapter has no text.</source>
+            <translation>Das heruntergeladene Kapitel enthält keinen Text.</translation>
+        </message>
+        <message>
+            <source>Downloading ONNX Runtime (about %1 MB)…</source>
+            <translation>ONNX Runtime wird heruntergeladen (etwa %1 MB)…</translation>
+        </message>
+        <message>
+            <source>Downloading the text reader (%1 MB)…</source>
+            <translation>Texterkennung wird heruntergeladen (%1 MB)…</translation>
+        </message>
+        <message>
+            <source>Downloading %1 (%2 MB)…</source>
+            <translation>%1 wird heruntergeladen (%2 MB)…</translation>
+        </message>
+        <message>
+            <source>Download this language in Settings → Reading → Translate on this computer.</source>
+            <translation>Lade diese Sprache unter Einstellungen → Lesen → Auf diesem Computer übersetzen herunter.</translation>
+        </message>
+        <message>
+            <source>This language cannot be translated on the computer yet.</source>
+            <translation>Diese Sprache kann auf dem Computer noch nicht übersetzt werden.</translation>
+        </message>
+        <message>
+            <source>Downloading the upscaler (%1 MB)…</source>
+            <translation>Bildverbesserung wird heruntergeladen (%1 MB)…</translation>
+        </message>
+        <message>
+            <source>Downloading the voice program…</source>
+            <translation>Stimmprogramm wird heruntergeladen…</translation>
+        </message>
+        <message>
+            <source>Downloading the voice (%1)…</source>
+            <translation>Stimme wird heruntergeladen (%1)…</translation>
+        </message>
+        <message>
+            <source>This neural voice is not installed. Download it again in Settings → Reading.</source>
+            <translation>Diese neuronale Stimme ist nicht installiert. Lade sie unter Einstellungen → Lesen erneut herunter.</translation>
+        </message>
+        <message>
+            <source>This file has no column of song titles.</source>
+            <translation>Diese Datei hat keine Spalte mit Songtiteln.</translation>
+        </message>
+        <message>
+            <source>That file could not be read.</source>
+            <translation>Diese Datei konnte nicht gelesen werden.</translation>
+        </message>
+        <message>
+            <source>No songs in that file.</source>
+            <translation>Keine Songs in dieser Datei.</translation>
+        </message>
+        <message>
+            <source>The sources did not respond. Try again.</source>
+            <translation>Die Quellen haben nicht geantwortet. Versuche es erneut.</translation>
+        </message>
+        <message>
+            <source>Could not use the folder %1.</source>
+            <translation>Der Ordner %1 konnte nicht verwendet werden.</translation>
+        </message>
+        <message>
+            <source>The WebDAV server refused the user name or password.</source>
+            <translation>Der WebDAV-Server hat Benutzername oder Passwort abgelehnt.</translation>
+        </message>
+        <message>
+            <source>The WebDAV server has no folder at that address.</source>
+            <translation>Der WebDAV-Server hat unter dieser Adresse keinen Ordner.</translation>
+        </message>
+        <message>
+            <source>The WebDAV server is out of space.</source>
+            <translation>Der WebDAV-Server hat keinen Speicherplatz mehr.</translation>
+        </message>
+        <message>
+            <source>Turn off local-only mode before starting sync.</source>
+            <translation>Schalte den Nur-lokal-Modus aus, bevor du die Synchronisation startest.</translation>
+        </message>
+        <message>
+            <source>Enter the WebDAV address, starting with https://.</source>
+            <translation>Gib die WebDAV-Adresse ein, beginnend mit https://.</translation>
+        </message>
+        <message>
+            <source>Choose a folder.</source>
+            <translation>Wähle einen Ordner.</translation>
+        </message>
+        <message>
+            <source>%1 signed SCANCORE out. Connect again in Settings → Connections.</source>
+            <translation>%1 hat SCANCORE abgemeldet. Verbinde dich unter Einstellungen → Verbindungen erneut.</translation>
+        </message>
+        <message>
+            <source>Could not reach GitHub to check for updates.</source>
+            <translation>GitHub ist für die Update-Suche nicht erreichbar.</translation>
+        </message>
+        <message>
+            <source>Could not save the update.</source>
+            <translation>Das Update konnte nicht gespeichert werden.</translation>
+        </message>
+        <message>
+            <source>The update download did not finish. It will be retried later.</source>
+            <translation>Der Update-Download wurde nicht fertig. Er wird später erneut versucht.</translation>
+        </message>
+        <message>
+            <source>The update's signature does not match, so it was not installed.</source>
+            <translation>Die Signatur des Updates stimmt nicht, daher wurde es nicht installiert.</translation>
+        </message>
+        <message>
+            <source>Could not start the installer.</source>
+            <translation>Der Installer konnte nicht gestartet werden.</translation>
+        </message>
+        <message>
+            <source>YouTube Music didn't answer.</source>
+            <translation>YouTube Music hat nicht geantwortet.</translation>
+        </message>
+        <message>
+            <source>This song can't be played.</source>
+            <translation>Dieser Song kann nicht abgespielt werden.</translation>
+        </message>
+        <message>
+            <source>The site asked for a browser check.</source>
+            <translation>Die Website verlangte eine Browserprüfung.</translation>
+        </message>
+        <message>
+            <source>The site returned a web page instead of data.</source>
+            <translation>Die Website lieferte eine Webseite statt Daten.</translation>
+        </message>
+        <message>
+            <source>The site returned data SCANCORE could not read.</source>
+            <translation>Die Website lieferte Daten, die SCANCORE nicht lesen konnte.</translation>
+        </message>
+        <message>
+            <source>%1 took too long to respond.</source>
+            <translation>%1 hat zu lange nicht geantwortet.</translation>
+        </message>
+        <message>
+            <source>Could not resolve %1. Check DNS or try another network.</source>
+            <translation>%1 wurde nicht gefunden. Prüfe DNS oder probiere ein anderes Netzwerk.</translation>
+        </message>
+        <message>
+            <source>Secure connection to %1 failed.</source>
+            <translation>Sichere Verbindung zu %1 fehlgeschlagen.</translation>
+        </message>
+        <message>
+            <source>Could not reach %1 (%2).</source>
+            <translation>%1 ist nicht erreichbar (%2).</translation>
+        </message>
+        <message>
+            <source>Image unavailable.</source>
+            <translation>Bild nicht verfügbar.</translation>
+        </message>
+        <message>
+            <source>The site returned a page instead of an image.</source>
+            <translation>Die Website lieferte eine Seite statt eines Bildes.</translation>
+        </message>
+        <message>
+            <source>Image unavailable (HTTP %1).</source>
+            <translation>Bild nicht verfügbar (HTTP %1).</translation>
+        </message>
+        <message>
+            <source>Pick a different source to move this series to.</source>
+            <translation>Wähle eine andere Quelle als Ziel für diese Serie.</translation>
+        </message>
+        <message>
+            <source>The new source lists no chapters for this series.</source>
+            <translation>Die neue Quelle listet keine Kapitel für diese Serie.</translation>
+        </message>
+        <message>
+            <source>It took too long to answer.</source>
+            <translation>Die Antwort hat zu lange gedauert.</translation>
+        </message>
+        <message>
+            <source>The video server answered %1.</source>
+            <translation>Der Videoserver antwortete mit %1.</translation>
+        </message>
+        <message>
+            <source>Could not write to the downloads folder (is the disk full?).</source>
+            <translation>In den Download-Ordner konnte nicht geschrieben werden (Speicher voll?).</translation>
+        </message>
+        <message>
+            <source>The download stopped: %1</source>
+            <translation>Der Download wurde angehalten: %1</translation>
+        </message>
+        <message>
+            <source>The download stopped before the end; it goes on from there next time.</source>
+            <translation>Der Download brach vor dem Ende ab; beim nächsten Mal geht er dort weiter.</translation>
+        </message>
+        <message>
+            <source>The extension for this page is not installed.</source>
+            <translation>Die Erweiterung für diese Seite ist nicht installiert.</translation>
+        </message>
+        <message>
+            <source>This title is restricted.</source>
+            <translation>Dieser Titel ist gesperrt.</translation>
+        </message>
+        <message>
+            <source>Extensions need the Extensions runtime. Install it in Settings → Extensions.</source>
+            <translation>Erweiterungen brauchen die Erweiterungs-Laufzeit. Installiere sie unter Einstellungen → Erweiterungen.</translation>
+        </message>
+        <message>
+            <source>The extension took too long to answer.</source>
+            <translation>Die Erweiterung hat zu lange nicht geantwortet.</translation>
+        </message>
+        <message>
+            <source>There is no repository at %1.</source>
+            <translation>Unter %1 gibt es kein Repository.</translation>
+        </message>
+        <message>
+            <source>Some extension lists could not be refreshed. Saved results are shown where available.</source>
+            <translation>Einige Erweiterungslisten konnten nicht aktualisiert werden. Wo vorhanden, werden gespeicherte Ergebnisse gezeigt.</translation>
+        </message>
+        <message>
+            <source>That link is not an extension or plugin repository.</source>
+            <translation>Dieser Link ist kein Erweiterungs- oder Plugin-Repository.</translation>
+        </message>
+        <message>
+            <source>The repository has no signing key, so its extensions cannot be checked.</source>
+            <translation>Das Repository hat keinen Signaturschlüssel, daher können seine Erweiterungen nicht geprüft werden.</translation>
+        </message>
+        <message>
+            <source>That is not a link.</source>
+            <translation>Das ist kein Link.</translation>
+        </message>
+        <message>
+            <source>No extension or plugin repository was found at that link. Paste the repository's page, or the link to its index.min.json, repo.json or plugins.min.json.</source>
+            <translation>Unter diesem Link wurde kein Repository gefunden. Füge die Seite des Repositorys ein oder den Link zu index.min.json, repo.json oder plugins.min.json.</translation>
+        </message>
+        <message>
+            <source>The repository's signing key changed. Remove it and add it again if you trust the new key.</source>
+            <translation>Der Signaturschlüssel des Repositorys hat sich geändert. Entferne es und füge es neu hinzu, wenn du dem neuen Schlüssel vertraust.</translation>
+        </message>
+        <message>
+            <source>The repository's list could not be read.</source>
+            <translation>Die Liste des Repositorys konnte nicht gelesen werden.</translation>
+        </message>
+        <message>
+            <source>No repository lists that extension.</source>
+            <translation>Kein Repository führt diese Erweiterung.</translation>
+        </message>
+        <message>
+            <source>This version of %1 is signed with a different key than the one installed. Remove it first if you trust the new key.</source>
+            <translation>Diese Version von %1 ist mit einem anderen Schlüssel signiert als die installierte. Entferne sie zuerst, wenn du dem neuen Schlüssel vertraust.</translation>
+        </message>
+        <message>
+            <source>The extension host stopped.</source>
+            <translation>Der Erweiterungs-Host wurde beendet.</translation>
+        </message>
+        <message>
+            <source>Extensions need a Java runtime, which this device cannot run. Your own files and servers still work.</source>
+            <translation>Erweiterungen brauchen eine Java-Laufzeit, die auf diesem Gerät nicht läuft. Eigene Dateien und Server funktionieren weiter.</translation>
+        </message>
+        <message>
+            <source>There is no Extensions runtime for this computer.</source>
+            <translation>Für diesen Computer gibt es keine Erweiterungs-Laufzeit.</translation>
+        </message>
+        <message>
+            <source>Checking the download…</source>
+            <translation>Download wird geprüft…</translation>
+        </message>
+        <message>
+            <source>Downloading the Extensions runtime…</source>
+            <translation>Erweiterungs-Laufzeit wird heruntergeladen…</translation>
+        </message>
+        <message>
+            <source>The Extensions runtime could not be downloaded (HTTP %1).</source>
+            <translation>Die Erweiterungs-Laufzeit konnte nicht heruntergeladen werden (HTTP %1).</translation>
+        </message>
+        <message>
+            <source>The Extensions runtime could not be installed.</source>
+            <translation>Die Erweiterungs-Laufzeit konnte nicht installiert werden.</translation>
+        </message>
+        <message>
+            <source>The plugin found no text in this chapter.</source>
+            <translation>Das Plugin fand keinen Text in diesem Kapitel.</translation>
+        </message>
+        <message>
+            <source>The plugin failed.</source>
+            <translation>Das Plugin ist fehlgeschlagen.</translation>
+        </message>
+        <message>
+            <source>The plugin took too long to answer.</source>
+            <translation>Das Plugin hat zu lange nicht geantwortet.</translation>
+        </message>
+        <message>
+            <source>Shows and movies are not available in this build.</source>
+            <translation>Serien und Filme sind in dieser Version nicht verfügbar.</translation>
+        </message>
+        <message>
+            <source>This book is locked to a device (DRM), so SCANCORE cannot open it.</source>
+            <translation>Dieses Buch ist an ein Gerät gebunden (DRM), daher kann SCANCORE es nicht öffnen.</translation>
+        </message>
+        <message>
+            <source>This version of SCANCORE cannot open PDF files.</source>
+            <translation>Diese SCANCORE-Version kann keine PDF-Dateien öffnen.</translation>
+        </message>
+        <message>
+            <source>SCANCORE cannot open %1 files.</source>
+            <translation>SCANCORE kann keine %1-Dateien öffnen.</translation>
         </message>
     </context>
     <context>
@@ -9019,10 +12650,41 @@
         </message>
     </context>
     <context>
+        <name>ReaderProgress</name>
+        <message>
+            <source>Chapter page</source>
+            <translation>Kapitelseite</translation>
+        </message>
+        <message>
+            <source>Page %1 of %2</source>
+            <translation>Seite %1 von %2</translation>
+        </message>
+    </context>
+    <context>
         <name>ReadingIndex</name>
+        <message>
+            <source>Title unavailable</source>
+            <translation>Titel nicht verfügbar</translation>
+        </message>
+        <message>
+            <source>Chapter unavailable</source>
+            <translation>Kapitel nicht verfügbar</translation>
+        </message>
+        <message>
+            <source>Choose the chapter in this edition</source>
+            <translation>Wähle das Kapitel in dieser Ausgabe</translation>
+        </message>
+        <message>
+            <source>Open this edition?</source>
+            <translation>Diese Ausgabe öffnen?</translation>
+        </message>
         <message>
             <source>Chapter %1</source>
             <translation>Kapitel %1</translation>
+        </message>
+        <message>
+            <source>Progress stays separate.</source>
+            <translation>Der Fortschritt bleibt getrennt.</translation>
         </message>
         <message>
             <source>Open</source>
@@ -9033,8 +12695,24 @@
             <translation>Geprüft %1</translation>
         </message>
         <message>
+            <source>Notes</source>
+            <translation>Notizen</translation>
+        </message>
+        <message>
+            <source>Skipped updates</source>
+            <translation>Übersprungene Updates</translation>
+        </message>
+        <message>
+            <source>Other editions</source>
+            <translation>Andere Ausgaben</translation>
+        </message>
+        <message>
             <source>Search titles</source>
             <translation>Titel suchen</translation>
+        </message>
+        <message>
+            <source>Search notes and bookmarks</source>
+            <translation>Notizen und Lesezeichen durchsuchen</translation>
         </message>
         <message>
             <source>Nothing matches</source>
@@ -9045,12 +12723,40 @@
             <translation>Hier ist noch nichts</translation>
         </message>
         <message>
+            <source>Link another edition</source>
+            <translation>Andere Ausgabe verknüpfen</translation>
+        </message>
+        <message>
+            <source>No notes yet</source>
+            <translation>Noch keine Notizen</translation>
+        </message>
+        <message>
             <source>Finished</source>
             <translation>Abgeschlossen</translation>
         </message>
         <message>
+            <source>List excluded</source>
+            <translation>Liste ausgeschlossen</translation>
+        </message>
+        <message>
+            <source>Not started</source>
+            <translation>Offen</translation>
+        </message>
+        <message>
+            <source>Unread chapters</source>
+            <translation>Ungelesene Kapitel</translation>
+        </message>
+        <message>
+            <source>Not due yet</source>
+            <translation>Noch nicht fällig</translation>
+        </message>
+        <message>
             <source>Link</source>
             <translation>Verknüpfen</translation>
+        </message>
+        <message>
+            <source>Check</source>
+            <translation>Prüfen</translation>
         </message>
         <message>
             <source>Unlink</source>
@@ -9062,10 +12768,6 @@
         <message>
             <source>Reading</source>
             <translation>Lesen</translation>
-        </message>
-        <message>
-            <source>Comic and novel readers</source>
-            <translation>Comic- und Roman-Reader</translation>
         </message>
         <message>
             <source>Not read yet</source>
@@ -9102,10 +12804,6 @@
         <message>
             <source>Page direction</source>
             <translation>Leserichtung</translation>
-        </message>
-        <message>
-            <source>For the Pages layout.</source>
-            <translation>Für das Seiten-Layout.</translation>
         </message>
         <message>
             <source>Left to right</source>
@@ -9180,20 +12878,12 @@
             <translation>Streifenbreite</translation>
         </message>
         <message>
-            <source>How wide the vertical strip is on large screens.</source>
-            <translation>Wie breit der vertikale Streifen auf großen Bildschirmen ist.</translation>
-        </message>
-        <message>
             <source> px</source>
             <translation> px</translation>
         </message>
         <message>
             <source>Gap between panels</source>
             <translation>Abstand zwischen Panels</translation>
-        </message>
-        <message>
-            <source>Pages not read yet, pages read, and the page you are on.</source>
-            <translation>Noch nicht gelesene Seiten, gelesene Seiten und die Seite, auf der du bist.</translation>
         </message>
         <message>
             <source>Reset colours</source>
@@ -9248,10 +12938,6 @@
             <translation>Blocksatz</translation>
         </message>
         <message>
-            <source>Even right edges, like a printed book.</source>
-            <translation>Gerade rechte Kanten, wie in einem gedruckten Buch.</translation>
-        </message>
-        <message>
             <source>Font weight</source>
             <translation>Schriftstärke</translation>
         </message>
@@ -9284,20 +12970,12 @@
             <translation>Seitenränder</translation>
         </message>
         <message>
-            <source>Space beside the text on narrow screens.</source>
-            <translation>Platz neben dem Text auf schmalen Bildschirmen.</translation>
-        </message>
-        <message>
             <source>Indent paragraphs</source>
             <translation>Absätze einrücken</translation>
         </message>
         <message>
             <source>Dim the page</source>
             <translation>Seite abdunkeln</translation>
-        </message>
-        <message>
-            <source>Darker than the screen goes, for reading in the dark.</source>
-            <translation>Dunkler, als der Bildschirm kann, zum Lesen im Dunkeln.</translation>
         </message>
         <message>
             <source>Read aloud</source>
@@ -9360,6 +13038,22 @@
             <translation>Kapitel-Layout</translation>
         </message>
         <message>
+            <source>Comic page preloading</source>
+            <translation>Comicseiten vorladen</translation>
+        </message>
+        <message>
+            <source>Low</source>
+            <translation>Niedrig</translation>
+        </message>
+        <message>
+            <source>Balanced</source>
+            <translation>Ausgewogen</translation>
+        </message>
+        <message>
+            <source>High</source>
+            <translation>Hoch</translation>
+        </message>
+        <message>
             <source>Rows</source>
             <translation>Zeilen</translation>
         </message>
@@ -9368,8 +13062,28 @@
             <translation>Raster</translation>
         </message>
         <message>
+            <source>Chapter thumbnails</source>
+            <translation>Vorschaubilder der Kapitel</translation>
+        </message>
+        <message>
+            <source>As each comic is made</source>
+            <translation>Je nach Comic</translation>
+        </message>
+        <message>
+            <source>Pages layout</source>
+            <translation>Seitenansicht</translation>
+        </message>
+        <message>
+            <source>Landscape, Pages layout</source>
+            <translation>Querformat, Seitenansicht</translation>
+        </message>
+        <message>
             <source>Long press to zoom</source>
             <translation>Lange drücken zum Zoomen</translation>
+        </message>
+        <message>
+            <source>Off: holding opens the page menu</source>
+            <translation>Aus: Halten öffnet das Seitenmenü</translation>
         </message>
         <message>
             <source>Long press zoom position</source>
@@ -9386,6 +13100,22 @@
         <message>
             <source>Double tap to zoom</source>
             <translation>Doppeltippen zum Zoomen</translation>
+        </message>
+        <message>
+            <source>Zoom out in the vertical strip</source>
+            <translation>Im senkrechten Streifen verkleinern</translation>
+        </message>
+        <message>
+            <source>Fit strip to window</source>
+            <translation>Streifen an Fenster anpassen</translation>
+        </message>
+        <message>
+            <source>Pick one to show it again.</source>
+            <translation>Wähle einen, um ihn wieder zu zeigen.</translation>
+        </message>
+        <message>
+            <source>Hide ads from a page's menu.</source>
+            <translation>Werbung im Menü einer Seite ausblenden.</translation>
         </message>
         <message>
             <source>Grey</source>
@@ -9456,10 +13186,6 @@
             <translation>Stärke</translation>
         </message>
         <message>
-            <source>Lower lets the page show through.</source>
-            <translation>Weniger lässt die Seite durchscheinen.</translation>
-        </message>
-        <message>
             <source>Colours</source>
             <translation>Farben</translation>
         </message>
@@ -9484,20 +13210,12 @@
             <translation>Den Text der Seite lesen mit</translation>
         </message>
         <message>
-            <source>Finds the text in a comic's pages.</source>
-            <translation>Findet den Text auf den Seiten eines Comics.</translation>
-        </message>
-        <message>
             <source>Translate with</source>
             <translation>Übersetzen mit</translation>
         </message>
         <message>
             <source>DeepL key</source>
             <translation>DeepL-Schlüssel</translation>
-        </message>
-        <message>
-            <source>From your DeepL account (free keys end in :fx).</source>
-            <translation>Aus deinem DeepL-Konto (kostenlose Schlüssel enden auf :fx).</translation>
         </message>
         <message>
             <source>Not set</source>
@@ -9524,10 +13242,6 @@
             <translation>Übersetzungen vergessen</translation>
         </message>
         <message>
-            <source>Pages and chapters are translated again the next time.</source>
-            <translation>Seiten und Kapitel werden beim nächsten Mal neu übersetzt.</translation>
-        </message>
-        <message>
             <source>Forget</source>
             <translation>Vergessen</translation>
         </message>
@@ -9552,10 +13266,6 @@
             <translation>Stimme für eine Sprache</translation>
         </message>
         <message>
-            <source>Books in this language are read with this voice.</source>
-            <translation>Bücher in dieser Sprache werden mit dieser Stimme gelesen.</translation>
-        </message>
-        <message>
             <source>The voice above</source>
             <translation>Die Stimme oben</translation>
         </message>
@@ -9564,8 +13274,20 @@
             <translation>Dem Modell die Seite zeigen</translation>
         </message>
         <message>
+            <source>Keys stay on this device</source>
+            <translation>Schlüssel bleiben auf diesem Gerät</translation>
+        </message>
+        <message>
             <source>Translate on this computer</source>
             <translation>Auf diesem Computer übersetzen</translation>
+        </message>
+        <message>
+            <source>Offline. Add or remove languages.</source>
+            <translation>Offline. Sprachen hinzufügen oder entfernen.</translation>
+        </message>
+        <message>
+            <source>Download a language to translate offline.</source>
+            <translation>Lade eine Sprache herunter, um offline zu übersetzen.</translation>
         </message>
         <message>
             <source>Languages…</source>
@@ -9574,6 +13296,26 @@
         <message>
             <source>Translate novels in other languages</source>
             <translation>Romane in anderen Sprachen übersetzen</translation>
+        </message>
+        <message>
+            <source>Free keys end in :fx</source>
+            <translation>Kostenlose Schlüssel enden auf :fx</translation>
+        </message>
+        <message>
+            <source>Translation and Vision APIs on</source>
+            <translation>Translation- und Vision-API an</translation>
+        </message>
+        <message>
+            <source>OpenAI-compatible, address up to /v1</source>
+            <translation>OpenAI-kompatibel, Adresse bis /v1</translation>
+        </message>
+        <message>
+            <source>Needs a vision model; costs more</source>
+            <translation>Braucht ein Bildmodell; kostet mehr</translation>
+        </message>
+        <message>
+            <source>Download one below</source>
+            <translation>Lade unten eine herunter</translation>
         </message>
         <message>
             <source>Neural voices</source>
@@ -9624,8 +13366,23 @@
             <translation>Ganz zeigen</translation>
         </message>
         <message>
-            <source>Keep scrolling to go on reading, no button to press.</source>
-            <translation>Einfach weiterscrollen, um weiterzulesen, ohne einen Knopf zu drücken.</translation>
+            <source>Reading mode</source>
+            <translation>Lesemodus</translation>
+        </message>
+    </context>
+    <context>
+        <name>ReadingTools</name>
+        <message>
+            <source>%1 bookmarks without a unique match</source>
+            <translation>%1 Lesezeichen ohne eindeutige Zuordnung</translation>
+        </message>
+        <message>
+            <source>Last chapter has no unique match</source>
+            <translation>Letztes Kapitel ohne eindeutige Zuordnung</translation>
+        </message>
+        <message>
+            <source>Retry %1 failed</source>
+            <translation>%1 fehlgeschlagene wiederholen</translation>
         </message>
     </context>
     <context>
@@ -9640,7 +13397,62 @@
         </message>
     </context>
     <context>
+        <name>RecommendSheet</name>
+        <message>
+            <source>Recommend</source>
+            <translation>Empfehlen</translation>
+        </message>
+        <message>
+            <source>Sent to %1</source>
+            <translation>An %1 gesendet</translation>
+        </message>
+        <message>
+            <source>Sent to %1 friends</source>
+            <translation>An %1 Freunde gesendet</translation>
+        </message>
+        <message>
+            <source>Search friends</source>
+            <translation>Freunde suchen</translation>
+        </message>
+        <message>
+            <source>No friends yet</source>
+            <translation>Noch keine Freunde</translation>
+        </message>
+        <message>
+            <source>Add a friend</source>
+            <translation>Freund hinzufügen</translation>
+        </message>
+        <message>
+            <source>Say something</source>
+            <translation>Sag etwas</translation>
+        </message>
+        <message>
+            <source>Send to %1</source>
+            <translation>An %1 senden</translation>
+        </message>
+        <message>
+            <source>Send</source>
+            <translation>Senden</translation>
+        </message>
+    </context>
+    <context>
         <name>RemoveDownloadsDialog</name>
+        <message>
+            <source>Remove %1 downloads?</source>
+            <translation>%1 Downloads entfernen?</translation>
+        </message>
+        <message>
+            <source>Remove download?</source>
+            <translation>Download entfernen?</translation>
+        </message>
+        <message>
+            <source>This removes the offline copies from this device. Your progress stays saved.</source>
+            <translation>Das entfernt die Offline-Kopien von diesem Gerät. Dein Fortschritt bleibt gespeichert.</translation>
+        </message>
+        <message>
+            <source>This removes the offline copy from this device. Your progress stays saved.</source>
+            <translation>Das entfernt die Offline-Kopie von diesem Gerät. Dein Fortschritt bleibt gespeichert.</translation>
+        </message>
         <message>
             <source>Remove downloads</source>
             <translation>Downloads entfernen</translation>
@@ -9648,6 +13460,49 @@
         <message>
             <source>Remove download</source>
             <translation>Download entfernen</translation>
+        </message>
+    </context>
+    <context>
+        <name>RepositoriesSheet</name>
+        <message>
+            <source>Repositories</source>
+            <translation>Repositorys</translation>
+        </message>
+        <message>
+            <source>No repositories yet</source>
+            <translation>Noch keine Repositorys</translation>
+        </message>
+        <message>
+            <source>1 extension</source>
+            <translation>1 Erweiterung</translation>
+        </message>
+        <message>
+            <source>%1 extensions</source>
+            <translation>%1 Erweiterungen</translation>
+        </message>
+        <message>
+            <source>Copy link</source>
+            <translation>Link kopieren</translation>
+        </message>
+        <message>
+            <source>Link copied</source>
+            <translation>Link kopiert</translation>
+        </message>
+        <message>
+            <source>Remove</source>
+            <translation>Entfernen</translation>
+        </message>
+        <message>
+            <source>Remove “%1”?</source>
+            <translation>„%1“ entfernen?</translation>
+        </message>
+        <message>
+            <source>Its extensions stay but stop updating.</source>
+            <translation>Seine Erweiterungen bleiben, bekommen aber keine Updates mehr.</translation>
+        </message>
+        <message>
+            <source>Add repository</source>
+            <translation>Repository hinzufügen</translation>
         </message>
     </context>
     <context>
@@ -9661,20 +13516,8 @@
             <translation>Weiterlesen</translation>
         </message>
         <message>
-            <source>Finished</source>
-            <translation>Abgeschlossen</translation>
-        </message>
-        <message>
-            <source>Details</source>
-            <translation>Details</translation>
-        </message>
-        <message>
             <source>Continue</source>
             <translation>Weiter</translation>
-        </message>
-        <message>
-            <source>Up next: episode %1</source>
-            <translation>Als Nächstes: Folge %1</translation>
         </message>
     </context>
     <context>
@@ -9728,7 +13571,7 @@
         </message>
         <message>
             <source>Search everything</source>
-            <translation>Alles durchsuchen</translation>
+            <translation>Suchen</translation>
         </message>
         <message>
             <source>Checking your library for new chapters…</source>
@@ -9942,6 +13785,10 @@
             <translation>Romane</translation>
         </message>
         <message>
+            <source>all shows</source>
+            <translation>alle serien</translation>
+        </message>
+        <message>
             <source>schedule</source>
             <translation>zeitplan</translation>
         </message>
@@ -9960,6 +13807,10 @@
         <message>
             <source>now playing</source>
             <translation>läuft gerade</translation>
+        </message>
+        <message>
+            <source>Saved songs</source>
+            <translation>Gespeicherte Songs</translation>
         </message>
     </context>
     <context>
@@ -10001,8 +13852,16 @@
             <translation>radio</translation>
         </message>
         <message>
+            <source>playlists</source>
+            <translation>playlists</translation>
+        </message>
+        <message>
             <source>saved</source>
             <translation>gespeichert</translation>
+        </message>
+        <message>
+            <source>Add music folders on the music page.</source>
+            <translation>Füge Musikordner auf der Musikseite hinzu.</translation>
         </message>
         <message>
             <source>shuffle my music</source>
@@ -10028,6 +13887,10 @@
             <translation>Füge auf der vollständigen Musikseite deine Musikordner hinzu, um hier deine Musik zu sehen.</translation>
         </message>
         <message>
+            <source>New</source>
+            <translation>Neu</translation>
+        </message>
+        <message>
             <source>Shuffle</source>
             <translation>Zufällig</translation>
         </message>
@@ -10042,6 +13905,10 @@
         <message>
             <source>artists</source>
             <translation>künstler</translation>
+        </message>
+        <message>
+            <source>playlists</source>
+            <translation>playlists</translation>
         </message>
         <message>
             <source>saved</source>
@@ -10119,6 +13986,10 @@
             <translation>Video</translation>
         </message>
         <message>
+            <source>play on</source>
+            <translation>abspielen auf</translation>
+        </message>
+        <message>
             <source>up next: %1</source>
             <translation>als Nächstes: %1</translation>
         </message>
@@ -10130,40 +14001,44 @@
             <translation>Rezension gespeichert</translation>
         </message>
         <message>
-            <source> rating</source>
-            <translation> Bewertung</translation>
+            <source>Reviews</source>
+            <translation>Rezensionen</translation>
         </message>
         <message>
-            <source> ratings</source>
-            <translation> Bewertungen</translation>
+            <source>Sign in to write one</source>
+            <translation>Anmelden, um eine zu schreiben</translation>
         </message>
         <message>
-            <source>Your rating</source>
-            <translation>Deine Bewertung</translation>
+            <source>Close</source>
+            <translation>Schließen</translation>
         </message>
         <message>
-            <source> star</source>
-            <translation> Stern</translation>
+            <source>Edit yours</source>
+            <translation>Deine bearbeiten</translation>
         </message>
         <message>
-            <source> stars</source>
-            <translation> Sterne</translation>
+            <source>Write one</source>
+            <translation>Eine schreiben</translation>
         </message>
         <message>
-            <source>What did you think? At least 10 characters.</source>
-            <translation>Wie fandest du es? Mindestens 10 Zeichen.</translation>
+            <source>1 star</source>
+            <translation>1 Stern</translation>
         </message>
         <message>
-            <source>Save review</source>
-            <translation>Rezension speichern</translation>
+            <source>%1 stars</source>
+            <translation>%1 Sterne</translation>
         </message>
         <message>
-            <source>Sign in to your account in Settings → Sync to write a review.</source>
-            <translation>Melde dich unter Einstellungen → Synchronisation in deinem Konto an, um eine Rezension zu schreiben.</translation>
+            <source>What did you think?</source>
+            <translation>Wie fandest du es?</translation>
         </message>
         <message>
-            <source>Loading reviews…</source>
-            <translation>Lade Rezensionen…</translation>
+            <source>Save</source>
+            <translation>Speichern</translation>
+        </message>
+        <message>
+            <source>Post</source>
+            <translation>Posten</translation>
         </message>
         <message>
             <source>This server has no reviews. They are on scancore.onl.</source>
@@ -10174,8 +14049,12 @@
             <translation>Rezensionen konnten nicht geladen werden. </translation>
         </message>
         <message>
-            <source>No reviews yet.</source>
-            <translation>Noch keine Rezensionen.</translation>
+            <source>No reviews yet</source>
+            <translation>Noch keine Bewertungen</translation>
+        </message>
+        <message>
+            <source>All %1 reviews</source>
+            <translation>Alle %1 Bewertungen</translation>
         </message>
         <message>
             <source>Show more reviews (%1)</source>
@@ -10184,14 +14063,6 @@
         <message>
             <source>Review updated</source>
             <translation>Rezension aktualisiert</translation>
-        </message>
-        <message>
-            <source>Your review</source>
-            <translation>Deine Rezension</translation>
-        </message>
-        <message>
-            <source>Update review</source>
-            <translation>Rezension aktualisieren</translation>
         </message>
     </context>
     <context>
@@ -10261,12 +14132,456 @@
             <translation>Top-Manhwa</translation>
         </message>
         <message>
+            <source>Episode %1</source>
+            <translation>Folge %1</translation>
+        </message>
+        <message>
+            <source>Issue %1</source>
+            <translation>Heft %1</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>Kapitel %1</translation>
+        </message>
+        <message>
+            <source>Airing</source>
+            <translation>Läuft</translation>
+        </message>
+        <message>
+            <source>Upcoming</source>
+            <translation>Demnächst</translation>
+        </message>
+        <message>
+            <source>Cancelled</source>
+            <translation>Abgebrochen</translation>
+        </message>
+        <message>
+            <source>On hiatus</source>
+            <translation>Pausiert</translation>
+        </message>
+        <message>
+            <source>Movie</source>
+            <translation>Film</translation>
+        </message>
+        <message>
+            <source>Special</source>
+            <translation>Special</translation>
+        </message>
+        <message>
+            <source>TV Short</source>
+            <translation>TV-Kurzfilm</translation>
+        </message>
+        <message>
+            <source>TV special</source>
+            <translation>TV-Special</translation>
+        </message>
+        <message>
+            <source>Music</source>
+            <translation>Musik</translation>
+        </message>
+        <message>
+            <source>Novel</source>
+            <translation>Roman</translation>
+        </message>
+        <message>
+            <source>Comic</source>
+            <translation>Comic</translation>
+        </message>
+        <message>
+            <source>One shot</source>
+            <translation>One-Shot</translation>
+        </message>
+        <message>
+            <source>Sequel</source>
+            <translation>Fortsetzung</translation>
+        </message>
+        <message>
+            <source>Prequel</source>
+            <translation>Vorgeschichte</translation>
+        </message>
+        <message>
+            <source>Side story</source>
+            <translation>Nebengeschichte</translation>
+        </message>
+        <message>
+            <source>Alternative version</source>
+            <translation>Alternative Version</translation>
+        </message>
+        <message>
+            <source>Spin-off</source>
+            <translation>Spin-off</translation>
+        </message>
+        <message>
+            <source>Summary</source>
+            <translation>Zusammenfassung</translation>
+        </message>
+        <message>
+            <source>Main story</source>
+            <translation>Hauptgeschichte</translation>
+        </message>
+        <message>
+            <source>Action</source>
+            <translation>Action</translation>
+        </message>
+        <message>
+            <source>Adventure</source>
+            <translation>Abenteuer</translation>
+        </message>
+        <message>
+            <source>Comedy</source>
+            <translation>Komödie</translation>
+        </message>
+        <message>
+            <source>Drama</source>
+            <translation>Drama</translation>
+        </message>
+        <message>
+            <source>Fantasy</source>
+            <translation>Fantasy</translation>
+        </message>
+        <message>
+            <source>Horror</source>
+            <translation>Horror</translation>
+        </message>
+        <message>
+            <source>Isekai</source>
+            <translation>Isekai</translation>
+        </message>
+        <message>
+            <source>Martial arts</source>
+            <translation>Kampfkunst</translation>
+        </message>
+        <message>
+            <source>Mystery</source>
+            <translation>Mystery</translation>
+        </message>
+        <message>
+            <source>Psychological</source>
+            <translation>Psychologisch</translation>
+        </message>
+        <message>
+            <source>Romance</source>
+            <translation>Romantik</translation>
+        </message>
+        <message>
+            <source>Sci-Fi</source>
+            <translation>Sci-Fi</translation>
+        </message>
+        <message>
+            <source>Slice of life</source>
+            <translation>Alltag</translation>
+        </message>
+        <message>
+            <source>Sports</source>
+            <translation>Sport</translation>
+        </message>
+        <message>
+            <source>Supernatural</source>
+            <translation>Übernatürlich</translation>
+        </message>
+        <message>
+            <source>Thriller</source>
+            <translation>Thriller</translation>
+        </message>
+        <message>
+            <source>School life</source>
+            <translation>Schulleben</translation>
+        </message>
+        <message>
+            <source>Historical</source>
+            <translation>Historisch</translation>
+        </message>
+        <message>
+            <source>Tragedy</source>
+            <translation>Tragödie</translation>
+        </message>
+        <message>
+            <source>Magic</source>
+            <translation>Magie</translation>
+        </message>
+        <message>
+            <source>Family</source>
+            <translation>Familie</translation>
+        </message>
+        <message>
+            <source>War</source>
+            <translation>Krieg</translation>
+        </message>
+        <message>
+            <source>Crime</source>
+            <translation>Krimi</translation>
+        </message>
+        <message>
+            <source>Documentary</source>
+            <translation>Dokumentation</translation>
+        </message>
+        <message>
+            <source>Animation</source>
+            <translation>Animation</translation>
+        </message>
+        <message>
+            <source>Mono</source>
+            <translation>Mono</translation>
+        </message>
+        <message>
+            <source>Violet</source>
+            <translation>Violett</translation>
+        </message>
+        <message>
+            <source>Indigo</source>
+            <translation>Indigo</translation>
+        </message>
+        <message>
+            <source>Sky</source>
+            <translation>Himmelblau</translation>
+        </message>
+        <message>
+            <source>Emerald</source>
+            <translation>Smaragd</translation>
+        </message>
+        <message>
+            <source>Amber</source>
+            <translation>Bernstein</translation>
+        </message>
+        <message>
+            <source>Ember</source>
+            <translation>Glut</translation>
+        </message>
+        <message>
+            <source>Rose</source>
+            <translation>Rosé</translation>
+        </message>
+        <message>
+            <source>Lime</source>
+            <translation>Limette</translation>
+        </message>
+        <message>
+            <source>Green</source>
+            <translation>Grün</translation>
+        </message>
+        <message>
+            <source>Teal</source>
+            <translation>Petrol</translation>
+        </message>
+        <message>
+            <source>Cyan</source>
+            <translation>Cyan</translation>
+        </message>
+        <message>
+            <source>Cobalt</source>
+            <translation>Kobalt</translation>
+        </message>
+        <message>
+            <source>Pink</source>
+            <translation>Pink</translation>
+        </message>
+        <message>
+            <source>Magenta</source>
+            <translation>Magenta</translation>
+        </message>
+        <message>
+            <source>Crimson</source>
+            <translation>Karmin</translation>
+        </message>
+        <message>
+            <source>Red</source>
+            <translation>Rot</translation>
+        </message>
+        <message>
+            <source>Orange</source>
+            <translation>Orange</translation>
+        </message>
+        <message>
+            <source>Yellow</source>
+            <translation>Gelb</translation>
+        </message>
+        <message>
+            <source>Brown</source>
+            <translation>Braun</translation>
+        </message>
+        <message>
+            <source>Olive</source>
+            <translation>Oliv</translation>
+        </message>
+        <message>
+            <source>Steel</source>
+            <translation>Stahl</translation>
+        </message>
+        <message>
+            <source>Mauve</source>
+            <translation>Mauve</translation>
+        </message>
+        <message>
+            <source>Taupe</source>
+            <translation>Taupe</translation>
+        </message>
+        <message>
+            <source>Custom</source>
+            <translation>Eigenes</translation>
+        </message>
+        <message>
+            <source>Ch. %1</source>
+            <translation>Kap. %1</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min left</source>
+            <translation>Noch %1 Std. %2 Min.</translation>
+        </message>
+        <message>
+            <source>%1 min left</source>
+            <translation>Noch %1 Min.</translation>
+        </message>
+        <message>
+            <source>1 page left</source>
+            <translation>Noch 1 Seite</translation>
+        </message>
+        <message>
+            <source>%1 pages left</source>
+            <translation>Noch %1 Seiten</translation>
+        </message>
+        <message>
+            <source>1 new episode</source>
+            <translation>1 neue Folge</translation>
+        </message>
+        <message>
+            <source>1 new chapter</source>
+            <translation>1 neues Kapitel</translation>
+        </message>
+        <message>
+            <source>Episodes %1 and %2</source>
+            <translation>Folgen %1 und %2</translation>
+        </message>
+        <message>
+            <source>Chapters %1 and %2</source>
+            <translation>Kapitel %1 und %2</translation>
+        </message>
+        <message>
+            <source>Episodes %1 to %2</source>
+            <translation>Folgen %1 bis %2</translation>
+        </message>
+        <message>
+            <source>Chapters %1 to %2</source>
+            <translation>Kapitel %1 bis %2</translation>
+        </message>
+        <message>
+            <source>%1 new episodes</source>
+            <translation>%1 neue Folgen</translation>
+        </message>
+        <message>
+            <source>%1 new chapters</source>
+            <translation>%1 neue Kapitel</translation>
+        </message>
+        <message>
+            <source>in %1 min</source>
+            <translation>in %1 Min.</translation>
+        </message>
+        <message>
+            <source>in %1 h</source>
+            <translation>in %1 Std.</translation>
+        </message>
+        <message>
+            <source>now</source>
+            <translation>jetzt</translation>
+        </message>
+        <message>
+            <source>Recommend</source>
+            <translation>Empfehlen</translation>
+        </message>
+        <message>
+            <source>Friends</source>
+            <translation>Freunde</translation>
+        </message>
+        <message>
+            <source>%1 marked watched</source>
+            <translation>%1 als gesehen markiert</translation>
+        </message>
+        <message>
+            <source>%1 marked read</source>
+            <translation>%1 als gelesen markiert</translation>
+        </message>
+        <message>
+            <source>%1 marked unwatched</source>
+            <translation>%1 als ungesehen markiert</translation>
+        </message>
+        <message>
+            <source>%1 marked unread</source>
+            <translation>%1 als ungelesen markiert</translation>
+        </message>
+        <message>
+            <source>%1 left your history</source>
+            <translation>%1 ist nicht mehr im Verlauf</translation>
+        </message>
+        <message>
+            <source>Unmute notifications</source>
+            <translation>Hinweise wieder einschalten</translation>
+        </message>
+        <message>
+            <source>Mute notifications</source>
+            <translation>Hinweise stummschalten</translation>
+        </message>
+        <message>
+            <source>WebView unavailable.</source>
+            <translation>WebView nicht verfügbar.</translation>
+        </message>
+        <message>
+            <source>Recently updated</source>
+            <translation>Kürzlich aktualisiert</translation>
+        </message>
+        <message>
             <source>Top manhua</source>
             <translation>Top-Manhua</translation>
         </message>
         <message>
             <source>Top light novels</source>
             <translation>Top-Light-Novels</translation>
+        </message>
+        <message>
+            <source>Popular</source>
+            <translation>Beliebt</translation>
+        </message>
+        <message>
+            <source>New</source>
+            <translation>Neu</translation>
+        </message>
+        <message>
+            <source>Manhwa</source>
+            <translation>Manhwa</translation>
+        </message>
+        <message>
+            <source>Manga</source>
+            <translation>Manga</translation>
+        </message>
+        <message>
+            <source>Manhua</source>
+            <translation>Manhua</translation>
+        </message>
+        <message>
+            <source>Updated</source>
+            <translation>Aktualisiert</translation>
+        </message>
+        <message>
+            <source>Added</source>
+            <translation>Hinzugefügt</translation>
+        </message>
+        <message>
+            <source>Ongoing</source>
+            <translation>Laufend</translation>
+        </message>
+        <message>
+            <source>Just finished</source>
+            <translation>Gerade beendet</translation>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation>Abgeschlossen</translation>
+        </message>
+        <message>
+            <source>On screen</source>
+            <translation>Auf dem Bildschirm</translation>
+        </message>
+        <message>
+            <source>Light novels</source>
+            <translation>Light Novels</translation>
         </message>
         <message>
             <source>Incognito is on: nothing you read or watch is recorded</source>
@@ -10322,10 +14637,37 @@
         </message>
     </context>
     <context>
+        <name>RowsComing</name>
+        <message>
+            <source>Loading</source>
+            <translation>Lädt</translation>
+        </message>
+    </context>
+    <context>
         <name>SavedQueries</name>
+        <message>
+            <source>Save this search</source>
+            <translation>Diese Suche speichern</translation>
+        </message>
+        <message>
+            <source>Search saved</source>
+            <translation>Suche gespeichert</translation>
+        </message>
+        <message>
+            <source>Saved searches</source>
+            <translation>Gespeicherte Suchen</translation>
+        </message>
         <message>
             <source>Filters</source>
             <translation>Filter</translation>
+        </message>
+        <message>
+            <source>Run search</source>
+            <translation>Suche starten</translation>
+        </message>
+        <message>
+            <source>Select the original source first</source>
+            <translation>Wähle zuerst die ursprüngliche Quelle</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -10353,6 +14695,17 @@
         <message>
             <source>Edit</source>
             <translation>Bearbeiten</translation>
+        </message>
+    </context>
+    <context>
+        <name>SearchTabs</name>
+        <message>
+            <source>Search results</source>
+            <translation>Suchergebnisse</translation>
+        </message>
+        <message>
+            <source>Close %1</source>
+            <translation>%1 schließen</translation>
         </message>
     </context>
     <context>
@@ -10405,6 +14758,10 @@
             <translation>Details</translation>
         </message>
         <message>
+            <source>Open in new tab</source>
+            <translation>In neuem Tab öffnen</translation>
+        </message>
+        <message>
             <source>Continue watching</source>
             <translation>Weiterschauen</translation>
         </message>
@@ -10415,6 +14772,10 @@
         <message>
             <source>Add to library</source>
             <translation>Zur Bibliothek hinzufügen</translation>
+        </message>
+        <message>
+            <source>Lists</source>
+            <translation>Listen</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -10436,6 +14797,18 @@
     <context>
         <name>SeriesNotes</name>
         <message>
+            <source>That chapter is not on this source any more</source>
+            <translation>Dieses Kapitel gibt es in dieser Quelle nicht mehr</translation>
+        </message>
+        <message>
+            <source>Paragraph %1</source>
+            <translation>Absatz %1</translation>
+        </message>
+        <message>
+            <source>Page %1</source>
+            <translation>Seite %1</translation>
+        </message>
+        <message>
             <source>Chapter %1</source>
             <translation>Kapitel %1</translation>
         </message>
@@ -10450,6 +14823,42 @@
         <message>
             <source> days ago</source>
             <translation> Tage her</translation>
+        </message>
+        <message>
+            <source>Your notes</source>
+            <translation>Deine Notizen</translation>
+        </message>
+        <message>
+            <source>Anything to remember about this series</source>
+            <translation>Alles, was du dir zu diesem Titel merken willst</translation>
+        </message>
+        <message>
+            <source>Bookmarks (%1)</source>
+            <translation>Lesezeichen (%1)</translation>
+        </message>
+        <message>
+            <source>Bookmarks</source>
+            <translation>Lesezeichen</translation>
+        </message>
+        <message>
+            <source>Bookmarks show up here.</source>
+            <translation>Lesezeichen erscheinen hier.</translation>
+        </message>
+        <message>
+            <source>A note on this place</source>
+            <translation>Eine Notiz zu dieser Stelle</translation>
+        </message>
+        <message>
+            <source>Save note</source>
+            <translation>Notiz speichern</translation>
+        </message>
+        <message>
+            <source>Edit note</source>
+            <translation>Notiz bearbeiten</translation>
+        </message>
+        <message>
+            <source>Add a note</source>
+            <translation>Notiz hinzufügen</translation>
         </message>
         <message>
             <source>Remove bookmark</source>
@@ -10467,20 +14876,16 @@
             <translation>Weiter</translation>
         </message>
         <message>
-            <source>Next: </source>
-            <translation>Als Nächstes: </translation>
-        </message>
-        <message>
             <source>Read again</source>
             <translation>Erneut lesen</translation>
         </message>
         <message>
-            <source>You finished </source>
-            <translation>Du hast beendet: </translation>
-        </message>
-        <message>
             <source>Added to your library</source>
             <translation>Zu deiner Bibliothek hinzugefügt</translation>
+        </message>
+        <message>
+            <source>Your filters hide every chapter.</source>
+            <translation>Deine Filter verbergen alle Kapitel.</translation>
         </message>
         <message>
             <source>Off</source>
@@ -10489,6 +14894,74 @@
         <message>
             <source>Remove bookmark</source>
             <translation>Lesezeichen entfernen</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>Über</translation>
+        </message>
+        <message>
+            <source>Author</source>
+            <translation>Autor</translation>
+        </message>
+        <message>
+            <source>Year</source>
+            <translation>Jahr</translation>
+        </message>
+        <message>
+            <source>Status</source>
+            <translation>Status</translation>
+        </message>
+        <message>
+            <source>Rating</source>
+            <translation>Bewertung</translation>
+        </message>
+        <message>
+            <source>Type</source>
+            <translation>Art</translation>
+        </message>
+        <message>
+            <source>Left to read</source>
+            <translation>Noch zu lesen</translation>
+        </message>
+        <message>
+            <source>Time read</source>
+            <translation>Gelesene Zeit</translation>
+        </message>
+        <message>
+            <source>Source</source>
+            <translation>Quelle</translation>
+        </message>
+        <message>
+            <source>Edit details</source>
+            <translation>Angaben bearbeiten</translation>
+        </message>
+        <message>
+            <source>Remove from library</source>
+            <translation>Aus der Bibliothek entfernen</translation>
+        </message>
+        <message>
+            <source>Page %1 of %2</source>
+            <translation>Seite %1 von %2</translation>
+        </message>
+        <message>
+            <source>Chapter %1</source>
+            <translation>Kapitel %1</translation>
+        </message>
+        <message>
+            <source>Read chapter %1</source>
+            <translation>Kapitel %1 lesen</translation>
+        </message>
+        <message>
+            <source>Continue chapter %1</source>
+            <translation>Kapitel %1 fortsetzen</translation>
+        </message>
+        <message>
+            <source>Chapters %1 to %2</source>
+            <translation>Kapitel %1 bis %2</translation>
+        </message>
+        <message>
+            <source>%1 chapters read</source>
+            <translation>%1 Kapitel gelesen</translation>
         </message>
         <message>
             <source>Bookmark</source>
@@ -10523,48 +14996,12 @@
             <translation>Ab hier herunterladen</translation>
         </message>
         <message>
-            <source>Downloading </source>
-            <translation>Lade </translation>
-        </message>
-        <message>
-            <source> chapter</source>
-            <translation> Kapitel</translation>
-        </message>
-        <message>
-            <source> chapters</source>
-            <translation> Kapitel</translation>
-        </message>
-        <message>
-            <source>Unread only</source>
-            <translation>Nur ungelesene</translation>
-        </message>
-        <message>
-            <source>Downloaded only</source>
-            <translation>Nur heruntergeladene</translation>
-        </message>
-        <message>
-            <source>Bookmarked only</source>
-            <translation>Nur mit Lesezeichen</translation>
-        </message>
-        <message>
-            <source>Translated by</source>
-            <translation>Übersetzt von</translation>
-        </message>
-        <message>
-            <source>Every group</source>
-            <translation>Jede Gruppe</translation>
+            <source>Chapter list</source>
+            <translation>Kapitelliste</translation>
         </message>
         <message>
             <source>Clear filters</source>
             <translation>Filter zurücksetzen</translation>
-        </message>
-        <message>
-            <source> · Novel</source>
-            <translation> · Roman</translation>
-        </message>
-        <message>
-            <source> · Comic</source>
-            <translation> · Comic</translation>
         </message>
         <message>
             <source>Offline copy</source>
@@ -10591,24 +15028,24 @@
             <translation>Aktualisieren</translation>
         </message>
         <message>
+            <source>Other editions</source>
+            <translation>Andere Ausgaben</translation>
+        </message>
+        <message>
+            <source>Downloading 1 chapter</source>
+            <translation>1 Kapitel wird heruntergeladen</translation>
+        </message>
+        <message>
+            <source>Downloading %1 chapters</source>
+            <translation>%1 Kapitel werden heruntergeladen</translation>
+        </message>
+        <message>
             <source>Comick</source>
             <translation>Comick</translation>
         </message>
         <message>
-            <source>%1 could not find this by its title, so progress is not sent there.</source>
-            <translation>%1 konnte das nicht über den Titel finden, daher wird der Fortschritt nicht dorthin gesendet.</translation>
-        </message>
-        <message>
-            <source>Pick the entry</source>
-            <translation>Eintrag wählen</translation>
-        </message>
-        <message>
             <source>Chapters</source>
             <translation>Kapitel</translation>
-        </message>
-        <message>
-            <source>Reviews</source>
-            <translation>Rezensionen</translation>
         </message>
         <message>
             <source>Discussion</source>
@@ -10619,10 +15056,6 @@
             <translation>Kapitel finden</translation>
         </message>
         <message>
-            <source>Select chapters</source>
-            <translation>Kapitel auswählen</translation>
-        </message>
-        <message>
             <source>Unread</source>
             <translation>Ungelesen</translation>
         </message>
@@ -10631,32 +15064,8 @@
             <translation>Alle</translation>
         </message>
         <message>
-            <source>Filters (%1 on)</source>
-            <translation>Filter (%1 aktiv)</translation>
-        </message>
-        <message>
-            <source>Filter chapters</source>
-            <translation>Kapitel filtern</translation>
-        </message>
-        <message>
             <source>Cancel</source>
             <translation>Abbrechen</translation>
-        </message>
-        <message>
-            <source>Mark all as read</source>
-            <translation>Alle als gelesen markieren</translation>
-        </message>
-        <message>
-            <source>Newest first</source>
-            <translation>Neueste zuerst</translation>
-        </message>
-        <message>
-            <source>Oldest first</source>
-            <translation>Älteste zuerst</translation>
-        </message>
-        <message>
-            <source>%1 picked</source>
-            <translation>%1 ausgewählt</translation>
         </message>
         <message>
             <source>Remove downloads</source>
@@ -10667,6 +15076,26 @@
             <translation>Erweiterungen</translation>
         </message>
         <message>
+            <source>Not found on %1</source>
+            <translation>Bei %1 nicht gefunden</translation>
+        </message>
+        <message>
+            <source>Pick it</source>
+            <translation>Auswählen</translation>
+        </message>
+        <message>
+            <source>The chapters saved last time</source>
+            <translation>Die zuletzt gespeicherten Kapitel</translation>
+        </message>
+        <message>
+            <source>Try again</source>
+            <translation>Erneut versuchen</translation>
+        </message>
+        <message>
+            <source>Possible gap between chapters %1 and %2</source>
+            <translation>Mögliche Lücke zwischen Kapitel %1 und %2</translation>
+        </message>
+        <message>
             <source>No chapters available</source>
             <translation>Keine Kapitel verfügbar</translation>
         </message>
@@ -10675,20 +15104,12 @@
             <translation>Keine Kapitel passen</translation>
         </message>
         <message>
-            <source>Your filters hide every chapter. Clear them with the funnel above.</source>
-            <translation>Deine Filter verbergen jedes Kapitel. Setze sie mit dem Trichter oben zurück.</translation>
-        </message>
-        <message>
             <source>Nothing matches that search.</source>
             <translation>Nichts passt zu dieser Suche.</translation>
         </message>
         <message>
             <source>This source has not published readable chapters for this title.</source>
             <translation>Diese Quelle hat für diesen Titel keine lesbaren Kapitel veröffentlicht.</translation>
-        </message>
-        <message>
-            <source>Showing the saved chapter list. </source>
-            <translation>Zeige die gespeicherte Kapitelliste. </translation>
         </message>
         <message>
             <source>Previous page</source>
@@ -10713,22 +15134,6 @@
         <message>
             <source>Extras</source>
             <translation>Extras</translation>
-        </message>
-        <message>
-            <source>Hide groups</source>
-            <translation>Gruppen ausblenden</translation>
-        </message>
-        <message>
-            <source>More</source>
-            <translation>Mehr</translation>
-        </message>
-        <message>
-            <source>Show as rows</source>
-            <translation>Als Zeilen zeigen</translation>
-        </message>
-        <message>
-            <source>Show as a grid</source>
-            <translation>Als Raster zeigen</translation>
         </message>
         <message>
             <source>Saved %1 chapters as %2</source>
@@ -10779,28 +15184,8 @@
             <translation>An den Hub anheften</translation>
         </message>
         <message>
-            <source>1 chapter</source>
-            <translation>1 Kapitel</translation>
-        </message>
-        <message>
-            <source>%1 chapters</source>
-            <translation>%1 Kapitel</translation>
-        </message>
-        <message>
             <source>View</source>
             <translation>Ansehen</translation>
-        </message>
-        <message>
-            <source>You might also like</source>
-            <translation>Das könnte dir auch gefallen</translation>
-        </message>
-        <message>
-            <source>Download chapters</source>
-            <translation>Kapitel herunterladen</translation>
-        </message>
-        <message>
-            <source>Tap to pick · hold for a range</source>
-            <translation>Tippen zum Auswählen · halten für einen Bereich</translation>
         </message>
         <message>
             <source>Not downloaded</source>
@@ -10823,34 +15208,6 @@
             <translation>%1 Min.</translation>
         </message>
         <message>
-            <source>Read for %1</source>
-            <translation>%1 gelesen</translation>
-        </message>
-        <message>
-            <source>about %1 a chapter</source>
-            <translation>etwa %1 pro Kapitel</translation>
-        </message>
-        <message>
-            <source>%1 to catch up</source>
-            <translation>noch %1 zum Aufholen</translation>
-        </message>
-        <message>
-            <source>Next %1 unread</source>
-            <translation>Nächste %1 ungelesene</translation>
-        </message>
-        <message>
-            <source>All %1 unread</source>
-            <translation>Alle %1 ungelesenen</translation>
-        </message>
-        <message>
-            <source>Everything not downloaded (%1)</source>
-            <translation>Alles nicht Heruntergeladene (%1)</translation>
-        </message>
-        <message>
-            <source>Choose chapters…</source>
-            <translation>Kapitel auswählen…</translation>
-        </message>
-        <message>
             <source>Pick from here</source>
             <translation>Ab hier auswählen</translation>
         </message>
@@ -10860,6 +15217,10 @@
         <message>
             <source>Trying it…</source>
             <translation>Wird getestet…</translation>
+        </message>
+        <message>
+            <source>Connected: %1.</source>
+            <translation>Verbunden: %1.</translation>
         </message>
         <message>
             <source>Connected: 1 series found.</source>
@@ -10876,6 +15237,26 @@
         <message>
             <source>Add your server</source>
             <translation>Deinen Server hinzufügen</translation>
+        </message>
+        <message>
+            <source>Paste an OPDS address.</source>
+            <translation>OPDS-Adresse einfügen.</translation>
+        </message>
+        <message>
+            <source>Paste an add-on address (manifest.json).</source>
+            <translation>Add-on-Adresse einfügen (manifest.json).</translation>
+        </message>
+        <message>
+            <source>Your Jellyfin shows and films.</source>
+            <translation>Deine Serien und Filme von Jellyfin.</translation>
+        </message>
+        <message>
+            <source>Your Komga, Kavita or Suwayomi comics.</source>
+            <translation>Deine Comics von Komga, Kavita oder Suwayomi.</translation>
+        </message>
+        <message>
+            <source>Add-on</source>
+            <translation>Add-on</translation>
         </message>
         <message>
             <source>Name (optional)</source>
@@ -10910,6 +15291,14 @@
             <translation>Oder ein API-Schlüssel statt der Anmeldung</translation>
         </message>
         <message>
+            <source>Set it up</source>
+            <translation>Einrichten</translation>
+        </message>
+        <message>
+            <source>Tell this add-on what you watch and save</source>
+            <translation>Diesem Add-on mitteilen, was du siehst und speicherst</translation>
+        </message>
+        <message>
             <source>Close</source>
             <translation>Schließen</translation>
         </message>
@@ -10938,13 +15327,6 @@
         </message>
     </context>
     <context>
-        <name>SettingsDetail</name>
-        <message>
-            <source>Back</source>
-            <translation>Zurück</translation>
-        </message>
-    </context>
-    <context>
         <name>SettingsJournal</name>
         <message>
             <source>Off</source>
@@ -10970,6 +15352,14 @@
             <source>Custom</source>
             <translation>Eigenes</translation>
         </message>
+        <message>
+            <source>On</source>
+            <translation>Ein</translation>
+        </message>
+        <message>
+            <source>Changed</source>
+            <translation>Geändert</translation>
+        </message>
     </context>
     <context>
         <name>SettingsPage</name>
@@ -10978,60 +15368,60 @@
             <translation>Synchronisation</translation>
         </message>
         <message>
+            <source>Cache</source>
+            <translation>Cache</translation>
+        </message>
+        <message>
+            <source>Downloads </source>
+            <translation>Downloads </translation>
+        </message>
+        <message>
+            <source>Clear cache</source>
+            <translation>Cache leeren</translation>
+        </message>
+        <message>
+            <source>%1 profiles</source>
+            <translation>%1 Profile</translation>
+        </message>
+        <message>
+            <source>Just you</source>
+            <translation>Nur du</translation>
+        </message>
+        <message>
+            <source>Locked with a PIN</source>
+            <translation>Mit PIN gesperrt</translation>
+        </message>
+        <message>
+            <source>No app lock</source>
+            <translation>Keine App-Sperre</translation>
+        </message>
+        <message>
             <source>scancore.onl, your server, WebDAV or a folder</source>
-            <translation>scancore.onl, dein Server, WebDAV oder ein Ordner</translation>
+            <translation>scancore.onl, Server, WebDAV, Ordner</translation>
         </message>
         <message>
             <source>Connections</source>
             <translation>Verbindungen</translation>
         </message>
         <message>
-            <source>AniList, MyAnimeList, Comick and imports</source>
-            <translation>AniList, MyAnimeList, Comick und Importe</translation>
-        </message>
-        <message>
             <source>Theme</source>
             <translation>Design</translation>
-        </message>
-        <message>
-            <source>Colours, background and transparency</source>
-            <translation>Farben, Hintergrund und Transparenz</translation>
         </message>
         <message>
             <source>Interface</source>
             <translation>Oberfläche</translation>
         </message>
         <message>
-            <source>Navigation, size and motion</source>
-            <translation>Navigation, Größe und Bewegung</translation>
-        </message>
-        <message>
             <source>Keyboard</source>
             <translation>Tastatur</translation>
-        </message>
-        <message>
-            <source>Shortcuts</source>
-            <translation>Tastenkürzel</translation>
         </message>
         <message>
             <source>Reading</source>
             <translation>Lesen</translation>
         </message>
         <message>
-            <source>Comic and novel readers</source>
-            <translation>Comic- und Roman-Reader</translation>
-        </message>
-        <message>
-            <source>Playback and skipping</source>
-            <translation>Wiedergabe und Überspringen</translation>
-        </message>
-        <message>
             <source>Library</source>
             <translation>Bibliothek</translation>
-        </message>
-        <message>
-            <source>New chapters and notifications</source>
-            <translation>Neue Kapitel und Benachrichtigungen</translation>
         </message>
         <message>
             <source>Privacy</source>
@@ -11042,24 +15432,12 @@
             <translation>Quellen</translation>
         </message>
         <message>
-            <source>The sites SCANCORE reads from</source>
-            <translation>Die Websites, von denen SCANCORE liest</translation>
-        </message>
-        <message>
             <source>Storage</source>
             <translation>Speicher</translation>
         </message>
         <message>
-            <source>Cache, downloads and backups</source>
-            <translation>Cache, Downloads und Sicherungen</translation>
-        </message>
-        <message>
             <source>About</source>
             <translation>Über</translation>
-        </message>
-        <message>
-            <source>Version, updates and help</source>
-            <translation>Version, Updates und Hilfe</translation>
         </message>
         <message>
             <source>System</source>
@@ -11082,14 +15460,6 @@
             <translation>Eigenes</translation>
         </message>
         <message>
-            <source> theme · </source>
-            <translation>-Design · </translation>
-        </message>
-        <message>
-            <source> accent</source>
-            <translation>-Akzent</translation>
-        </message>
-        <message>
             <source>Sidebar</source>
             <translation>Seitenleiste</translation>
         </message>
@@ -11106,24 +15476,24 @@
             <translation>Dock</translation>
         </message>
         <message>
-            <source> motion</source>
-            <translation> Bewegung</translation>
+            <source>Profiles</source>
+            <translation>Profile</translation>
         </message>
         <message>
             <source>You</source>
             <translation>Du</translation>
         </message>
         <message>
+            <source>Look and feel</source>
+            <translation>Aussehen</translation>
+        </message>
+        <message>
             <source>Reading and watching</source>
             <translation>Lesen und schauen</translation>
         </message>
         <message>
-            <source> shortcut changed</source>
-            <translation> Tastenkürzel geändert</translation>
-        </message>
-        <message>
-            <source> shortcuts changed</source>
-            <translation> Tastenkürzel geändert</translation>
+            <source>Sources and data</source>
+            <translation>Quellen und Daten</translation>
         </message>
         <message>
             <source>Default shortcuts</source>
@@ -11150,18 +15520,6 @@
             <translation>Grotesk</translation>
         </message>
         <message>
-            <source> text</source>
-            <translation> Text</translation>
-        </message>
-        <message>
-            <source>Auto-next </source>
-            <translation>Automatisch weiter </translation>
-        </message>
-        <message>
-            <source> · Auto-skip </source>
-            <translation> · Automatisch überspringen </translation>
-        </message>
-        <message>
             <source>Incognito on</source>
             <translation>Inkognito an</translation>
         </message>
@@ -11178,12 +15536,124 @@
             <translation>keine App-Sperre</translation>
         </message>
         <message>
+            <source>Checks every %1 h</source>
+            <translation>Prüft alle %1 Std.</translation>
+        </message>
+        <message>
+            <source>Dark theme</source>
+            <translation>Dunkles Design</translation>
+        </message>
+        <message>
+            <source>Auto-next</source>
+            <translation>Auto-Weiter</translation>
+        </message>
+        <message>
+            <source>Reduced motion</source>
+            <translation>Weniger Bewegung</translation>
+        </message>
+        <message>
+            <source>Relaxed motion</source>
+            <translation>Gemächliche Bewegung</translation>
+        </message>
+        <message>
+            <source>Snappy motion</source>
+            <translation>Flotte Bewegung</translation>
+        </message>
+        <message>
+            <source>Default motion</source>
+            <translation>Normale Bewegung</translation>
+        </message>
+        <message>
+            <source>1 shortcut changed</source>
+            <translation>1 Tastenkürzel geändert</translation>
+        </message>
+        <message>
+            <source>%1 shortcuts changed</source>
+            <translation>%1 Tastenkürzel geändert</translation>
+        </message>
+        <message>
+            <source>Playback</source>
+            <translation>Wiedergabe</translation>
+        </message>
+        <message>
+            <source>Find any setting</source>
+            <translation>Einstellung suchen</translation>
+        </message>
+        <message>
+            <source>%1 settings match “%2”</source>
+            <translation>%1 Einstellungen passen zu „%2“</translation>
+        </message>
+        <message>
+            <source>Nothing matches “%1”</source>
+            <translation>Nichts passt zu „%1“</translation>
+        </message>
+        <message>
+            <source>Quick</source>
+            <translation>Schnell</translation>
+        </message>
+        <message>
+            <source>Recently changed</source>
+            <translation>Kürzlich geändert</translation>
+        </message>
+        <message>
+            <source>Skip intros</source>
+            <translation>Einführungen überspringen</translation>
+        </message>
+        <message>
+            <source>Wi-Fi</source>
+            <translation>WLAN</translation>
+        </message>
+        <message>
+            <source>Lock</source>
+            <translation>Sperre</translation>
+        </message>
+        <message>
+            <source>1 setting</source>
+            <translation>1 Einstellung</translation>
+        </message>
+        <message>
+            <source>%1 settings</source>
+            <translation>%1 Einstellungen</translation>
+        </message>
+        <message>
             <source>Sync now</source>
             <translation>Jetzt synchronisieren</translation>
         </message>
         <message>
+            <source>Smaller text</source>
+            <translation>Kleinerer Text</translation>
+        </message>
+        <message>
+            <source>Larger text</source>
+            <translation>Größerer Text</translation>
+        </message>
+        <message>
+            <source>Strip</source>
+            <translation>Streifen</translation>
+        </message>
+        <message>
+            <source>Auto-skip</source>
+            <translation>Auto-Überspringen</translation>
+        </message>
+        <message>
+            <source>%1 with new chapters</source>
+            <translation>%1 mit neuen Kapiteln</translation>
+        </message>
+        <message>
+            <source>%1 connected</source>
+            <translation>%1 verbunden</translation>
+        </message>
+        <message>
             <source>extensions</source>
             <translation>erweiterungen</translation>
+        </message>
+        <message>
+            <source>1 update</source>
+            <translation>1 Update</translation>
+        </message>
+        <message>
+            <source>%1 updates</source>
+            <translation>%1 Updates</translation>
         </message>
         <message>
             <source> of </source>
@@ -11194,8 +15664,8 @@
             <translation>Messe…</translation>
         </message>
         <message>
-            <source> hours</source>
-            <translation> Stunden auf neue Kapitel</translation>
+            <source>SCANCORE %1 · About and help</source>
+            <translation>SCANCORE %1 · Info und Hilfe</translation>
         </message>
         <message>
             <source>Update checks off</source>
@@ -11208,14 +15678,6 @@
         <message>
             <source>Discord</source>
             <translation>Discord</translation>
-        </message>
-        <message>
-            <source> connected</source>
-            <translation> verbunden</translation>
-        </message>
-        <message>
-            <source>day</source>
-            <translation>Tag</translation>
         </message>
         <message>
             <source>Tracking and imports</source>
@@ -11258,10 +15720,6 @@
             <translation>Einstellungen</translation>
         </message>
         <message>
-            <source>Stored on this computer</source>
-            <translation>Auf diesem Computer gespeichert</translation>
-        </message>
-        <message>
             <source>Syncing with WebDAV</source>
             <translation>Synchronisiere mit WebDAV</translation>
         </message>
@@ -11291,7 +15749,7 @@
         </message>
         <message>
             <source>Sign in or create an account</source>
-            <translation>Anmelden oder Konto erstellen</translation>
+            <translation>Anmelden oder registrieren</translation>
         </message>
         <message>
             <source>Sync, friends and shared lists</source>
@@ -11301,16 +15759,20 @@
             <source>Account</source>
             <translation>Konto</translation>
         </message>
-        <message>
-            <source>Profile, privacy and security</source>
-            <translation>Profil, Datenschutz und Sicherheit</translation>
-        </message>
     </context>
     <context>
         <name>SettingsPreview</name>
         <message>
+            <source>Episode 4 · 1:12</source>
+            <translation>Folge 4 · 1:12</translation>
+        </message>
+        <message>
             <source>Skip intro</source>
-            <translation>Einführung überspringen</translation>
+            <translation>Intro überspringen</translation>
+        </message>
+        <message>
+            <source>Skipping intro…</source>
+            <translation>Intro wird übersprungen…</translation>
         </message>
     </context>
     <context>
@@ -11321,10 +15783,59 @@
         </message>
     </context>
     <context>
+        <name>SharedListPage</name>
+        <message>
+            <source>%1 added to your library; %2 could not be found on your sources.</source>
+            <translation>%1 zur Bibliothek hinzugefügt; %2 wurden in deinen Quellen nicht gefunden.</translation>
+        </message>
+        <message>
+            <source>All of it is in your library already.</source>
+            <translation>Alles ist schon in deiner Bibliothek.</translation>
+        </message>
+        <message>
+            <source>%1 added to your library.</source>
+            <translation>%1 zur Bibliothek hinzugefügt.</translation>
+        </message>
+        <message>
+            <source>Add all to my library</source>
+            <translation>Alles zu meiner Bibliothek hinzufügen</translation>
+        </message>
+        <message>
+            <source>Copy link</source>
+            <translation>Link kopieren</translation>
+        </message>
+        <message>
+            <source>Link copied</source>
+            <translation>Link kopiert</translation>
+        </message>
+        <message>
+            <source>Stop sharing</source>
+            <translation>Nicht mehr teilen</translation>
+        </message>
+        <message>
+            <source>Not shared any more</source>
+            <translation>Nicht mehr geteilt</translation>
+        </message>
+    </context>
+    <context>
         <name>SheetDialog</name>
         <message>
             <source>Close</source>
             <translation>Schließen</translation>
+        </message>
+    </context>
+    <context>
+        <name>Shelf</name>
+        <message>
+            <source>Showing saved results</source>
+            <translation>Gespeicherte Ergebnisse</translation>
+        </message>
+    </context>
+    <context>
+        <name>ShelfHead</name>
+        <message>
+            <source>Refresh</source>
+            <translation>Aktualisieren</translation>
         </message>
     </context>
     <context>
@@ -11357,54 +15868,146 @@
     <context>
         <name>ShowDetails</name>
         <message>
-            <source>Movie</source>
-            <translation>Film</translation>
+            <source>Trailer</source>
+            <translation>Trailer</translation>
+        </message>
+        <message>
+            <source>Open on TMDB</source>
+            <translation>Auf TMDB öffnen</translation>
+        </message>
+        <message>
+            <source>Refresh</source>
+            <translation>Aktualisieren</translation>
+        </message>
+        <message>
+            <source>View</source>
+            <translation>Ansehen</translation>
+        </message>
+        <message>
+            <source>Pictures</source>
+            <translation>Bilder</translation>
+        </message>
+        <message>
+            <source>Numbers</source>
+            <translation>Zahlen</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>Über</translation>
+        </message>
+        <message>
+            <source>S%1</source>
+            <translation>S%1</translation>
+        </message>
+        <message>
+            <source>Episode list</source>
+            <translation>Folgenliste</translation>
         </message>
         <message>
             <source>%1 min</source>
             <translation>%1 Min.</translation>
         </message>
         <message>
+            <source>1 season</source>
+            <translation>1 Staffel</translation>
+        </message>
+        <message>
+            <source>%1 seasons</source>
+            <translation>%1 Staffeln</translation>
+        </message>
+        <message>
+            <source>Ep %1 %2</source>
+            <translation>Folge %1 %2</translation>
+        </message>
+        <message>
+            <source>Watch</source>
+            <translation>Ansehen</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Mehr</translation>
+        </message>
+        <message>
             <source>Watch from</source>
             <translation>Ansehen bei</translation>
         </message>
         <message>
-            <source>Seasons</source>
-            <translation>Staffeln</translation>
+            <source>No episodes yet</source>
+            <translation>Noch keine Folgen</translation>
+        </message>
+        <message>
+            <source>Studio</source>
+            <translation>Studio</translation>
+        </message>
+        <message>
+            <source>Made by</source>
+            <translation>Gemacht von</translation>
+        </message>
+        <message>
+            <source>Year</source>
+            <translation>Jahr</translation>
+        </message>
+        <message>
+            <source>Status</source>
+            <translation>Status</translation>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation>Länge</translation>
+        </message>
+        <message>
+            <source>%1 min each</source>
+            <translation>Je %1 Min.</translation>
+        </message>
+        <message>
+            <source>Next episode</source>
+            <translation>Nächste Folge</translation>
+        </message>
+        <message>
+            <source>Rating</source>
+            <translation>Bewertung</translation>
+        </message>
+        <message>
+            <source>Age rating</source>
+            <translation>Altersfreigabe</translation>
+        </message>
+        <message>
+            <source>Cast</source>
+            <translation>Besetzung</translation>
         </message>
         <message>
             <source>Season %1</source>
             <translation>Staffel %1</translation>
         </message>
         <message>
-            <source>1 episode</source>
-            <translation>1 Folge</translation>
-        </message>
-        <message>
-            <source>%1 episodes</source>
-            <translation>%1 Folgen</translation>
-        </message>
-        <message>
             <source>Episodes</source>
             <translation>Folgen</translation>
         </message>
+        <message>
+            <source>More like this</source>
+            <translation>Ähnliches</translation>
+        </message>
     </context>
     <context>
-        <name>ShowSpotlight</name>
+        <name>ShowsHead</name>
         <message>
-            <source>Watch</source>
-            <translation>Ansehen</translation>
+            <source>Everything</source>
+            <translation>Alles</translation>
         </message>
         <message>
-            <source>Details</source>
-            <translation>Details</translation>
+            <source>Watch together</source>
+            <translation>Gemeinsam schauen</translation>
+        </message>
+        <message>
+            <source>Calendar</source>
+            <translation>Kalender</translation>
         </message>
     </context>
     <context>
         <name>ShowsPage</name>
         <message>
             <source>Shows</source>
-            <translation>Serien und Filme</translation>
+            <translation>Serien</translation>
         </message>
         <message>
             <source>Schedule</source>
@@ -11431,12 +16034,136 @@
             <translation>Am besten bewertet</translation>
         </message>
         <message>
+            <source>Trending</source>
+            <translation>Im Trend</translation>
+        </message>
+        <message>
+            <source>Anime movies</source>
+            <translation>Anime-Filme</translation>
+        </message>
+        <message>
+            <source>Trending movies</source>
+            <translation>Filme im Trend</translation>
+        </message>
+        <message>
+            <source>Popular movies</source>
+            <translation>Beliebte Filme</translation>
+        </message>
+        <message>
+            <source>Top rated movies</source>
+            <translation>Bestbewertete Filme</translation>
+        </message>
+        <message>
+            <source>In cinemas</source>
+            <translation>Im Kino</translation>
+        </message>
+        <message>
+            <source>Coming soon</source>
+            <translation>Demnächst</translation>
+        </message>
+        <message>
+            <source>Action</source>
+            <translation>Action</translation>
+        </message>
+        <message>
+            <source>Comedy</source>
+            <translation>Komödie</translation>
+        </message>
+        <message>
+            <source>Science fiction</source>
+            <translation>Science-Fiction</translation>
+        </message>
+        <message>
+            <source>Horror</source>
+            <translation>Horror</translation>
+        </message>
+        <message>
+            <source>Animation</source>
+            <translation>Animation</translation>
+        </message>
+        <message>
+            <source>Romance</source>
+            <translation>Romantik</translation>
+        </message>
+        <message>
+            <source>Documentary</source>
+            <translation>Dokumentation</translation>
+        </message>
+        <message>
+            <source>Trending series</source>
+            <translation>Serien im Trend</translation>
+        </message>
+        <message>
+            <source>Popular series</source>
+            <translation>Beliebte Serien</translation>
+        </message>
+        <message>
+            <source>Top rated series</source>
+            <translation>Bestbewertete Serien</translation>
+        </message>
+        <message>
+            <source>On the air</source>
+            <translation>Läuft gerade</translation>
+        </message>
+        <message>
+            <source>Drama</source>
+            <translation>Drama</translation>
+        </message>
+        <message>
+            <source>Crime</source>
+            <translation>Krimi</translation>
+        </message>
+        <message>
+            <source>Sci-fi and fantasy</source>
+            <translation>Sci-Fi und Fantasy</translation>
+        </message>
+        <message>
+            <source>Mystery</source>
+            <translation>Mystery</translation>
+        </message>
+        <message>
             <source>Trending now</source>
             <translation>Gerade im Trend</translation>
         </message>
         <message>
+            <source>%1 episodes</source>
+            <translation>%1 Folgen</translation>
+        </message>
+        <message>
             <source>Movie</source>
             <translation>Film</translation>
+        </message>
+        <message>
+            <source>Next: episode %1</source>
+            <translation>Nächste: Folge %1</translation>
+        </message>
+        <message>
+            <source>Places</source>
+            <translation>Rangliste</translation>
+        </message>
+        <message>
+            <source>Ep </source>
+            <translation>Fl. </translation>
+        </message>
+        <message>
+            <source>History</source>
+            <translation>Verlauf</translation>
+        </message>
+        <message>
+            <source>Pictures</source>
+            <translation>Bilder</translation>
+        </message>
+        <message>
+            <source>Today</source>
+            <translation>Heute</translation>
+        </message>
+        <message>
+            <source>Calendar</source>
+            <translation>Kalender</translation>
+        </message>
+        <message>
+            <source>By the hour</source>
+            <translation>Nach Uhrzeit</translation>
         </message>
         <message>
             <source>Series</source>
@@ -11445,10 +16172,6 @@
         <message>
             <source>More</source>
             <translation>Mehr</translation>
-        </message>
-        <message>
-            <source>All</source>
-            <translation>Alle</translation>
         </message>
         <message>
             <source>Movies</source>
@@ -11511,7 +16234,7 @@
         </message>
         <message>
             <source>Search everything</source>
-            <translation>Alles durchsuchen</translation>
+            <translation>Suchen</translation>
         </message>
         <message>
             <source>Search</source>
@@ -11553,8 +16276,16 @@
             <translation>Browserprüfung für </translation>
         </message>
         <message>
+            <source>Sign in to NovelList</source>
+            <translation>Bei NovelList anmelden</translation>
+        </message>
+        <message>
             <source>Complete any check the site shows. When its normal page appears, press Done.</source>
             <translation>Erledige jede Prüfung, die die Website zeigt. Wenn ihre normale Seite erscheint, drücke Fertig.</translation>
+        </message>
+        <message>
+            <source>Press Done after signing in.</source>
+            <translation>Drücke nach der Anmeldung auf „Fertig“.</translation>
         </message>
         <message>
             <source>Reload</source>
@@ -11574,6 +16305,41 @@
         </message>
     </context>
     <context>
+        <name>Social</name>
+        <message>
+            <source>%1 is at %2</source>
+            <translation>%1 ist bei %2</translation>
+        </message>
+        <message>
+            <source>%1 and %2</source>
+            <translation>%1 und %2</translation>
+        </message>
+        <message>
+            <source>%1, %2 and %3 more</source>
+            <translation>%1, %2 und %3 weitere</translation>
+        </message>
+        <message>
+            <source>now</source>
+            <translation>jetzt</translation>
+        </message>
+        <message>
+            <source>%1 min</source>
+            <translation>%1 Min.</translation>
+        </message>
+        <message>
+            <source>%1 h</source>
+            <translation>%1 Std.</translation>
+        </message>
+        <message>
+            <source>yesterday</source>
+            <translation>gestern</translation>
+        </message>
+        <message>
+            <source>%1 days</source>
+            <translation>%1 Tage</translation>
+        </message>
+    </context>
+    <context>
         <name>SongRow</name>
         <message>
             <source>Play next</source>
@@ -11584,8 +16350,32 @@
             <translation>Zur Warteschlange hinzufügen</translation>
         </message>
         <message>
+            <source>View on SoundCloud</source>
+            <translation>Auf SoundCloud ansehen</translation>
+        </message>
+        <message>
+            <source>Add to playlist</source>
+            <translation>Zur Playlist hinzufügen</translation>
+        </message>
+        <message>
             <source>Watch the video</source>
             <translation>Video ansehen</translation>
+        </message>
+        <message>
+            <source>Start radio</source>
+            <translation>Radio starten</translation>
+        </message>
+        <message>
+            <source>Play from another source</source>
+            <translation>Aus einer anderen Quelle abspielen</translation>
+        </message>
+        <message>
+            <source>Go to %1</source>
+            <translation>Zu %1</translation>
+        </message>
+        <message>
+            <source>Go to album</source>
+            <translation>Zum Album</translation>
         </message>
         <message>
             <source>Episodes %1</source>
@@ -11611,6 +16401,46 @@
     <context>
         <name>SoundCloudHub</name>
         <message>
+            <source>Liked tracks</source>
+            <translation>Titel mit „Gefällt mir“</translation>
+        </message>
+        <message>
+            <source>Recently played</source>
+            <translation>Kürzlich gespielt</translation>
+        </message>
+        <message>
+            <source>My public playlists</source>
+            <translation>Meine öffentlichen Playlists</translation>
+        </message>
+        <message>
+            <source>Liked playlists</source>
+            <translation>Playlists mit „Gefällt mir“</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>Gefolgt</translation>
+        </message>
+        <message>
+            <source>From artists you follow</source>
+            <translation>Von Künstlern, denen du folgst</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>Playlists</translation>
+        </message>
+        <message>
+            <source>Track details</source>
+            <translation>Angaben zum Titel</translation>
+        </message>
+        <message>
+            <source>Go to artist</source>
+            <translation>Zum Künstler</translation>
+        </message>
+        <message>
+            <source>Related tracks</source>
+            <translation>Ähnliche Titel</translation>
+        </message>
+        <message>
             <source>Copy link</source>
             <translation>Link kopieren</translation>
         </message>
@@ -11623,6 +16453,18 @@
             <translation>Nach unten</translation>
         </message>
         <message>
+            <source>Remove from queue</source>
+            <translation>Aus der Warteschlange entfernen</translation>
+        </message>
+        <message>
+            <source>Unpin search</source>
+            <translation>Suche lösen</translation>
+        </message>
+        <message>
+            <source>Search tracks, artists and playlists</source>
+            <translation>Titel, Künstler und Playlists suchen</translation>
+        </message>
+        <message>
             <source>Back</source>
             <translation>Zurück</translation>
         </message>
@@ -11631,16 +16473,100 @@
             <translation>Konto</translation>
         </message>
         <message>
+            <source>Your SoundCloud library</source>
+            <translation>Deine SoundCloud-Bibliothek</translation>
+        </message>
+        <message>
+            <source>Play queue</source>
+            <translation>Warteschlange abspielen</translation>
+        </message>
+        <message>
+            <source>Search results</source>
+            <translation>Suchergebnisse</translation>
+        </message>
+        <message>
+            <source>Session playlists</source>
+            <translation>Sitzungs-Playlists</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>Künstler</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>Playlist</translation>
+        </message>
+        <message>
+            <source>SoundCloud</source>
+            <translation>SoundCloud</translation>
+        </message>
+        <message>
             <source>Library</source>
             <translation>Bibliothek</translation>
+        </message>
+        <message>
+            <source>Tile colors</source>
+            <translation>Farben der Kacheln</translation>
+        </message>
+        <message>
+            <source>Multicolor</source>
+            <translation>Mehrfarbig</translation>
+        </message>
+        <message>
+            <source>Cool tones</source>
+            <translation>Kühle Töne</translation>
+        </message>
+        <message>
+            <source>Warm tones</source>
+            <translation>Warme Töne</translation>
+        </message>
+        <message>
+            <source>Compact tiles</source>
+            <translation>Kompakte Kacheln</translation>
         </message>
         <message>
             <source>Genres</source>
             <translation>Genres</translation>
         </message>
         <message>
+            <source>Moods</source>
+            <translation>Stimmungen</translation>
+        </message>
+        <message>
+            <source>Moods first</source>
+            <translation>Stimmungen zuerst</translation>
+        </message>
+        <message>
+            <source>Show artwork</source>
+            <translation>Cover zeigen</translation>
+        </message>
+        <message>
+            <source>Reset layout</source>
+            <translation>Aufbau zurücksetzen</translation>
+        </message>
+        <message>
+            <source>Enter the eight digits from your browser. This session ends when you close SCANCORE.</source>
+            <translation>Gib die acht Ziffern aus deinem Browser ein. Die Sitzung endet, wenn du SCANCORE schließt.</translation>
+        </message>
+        <message>
+            <source>Sign in to search public tracks and listen to your SoundCloud likes.</source>
+            <translation>Melde dich an, um öffentliche Titel zu suchen und deine SoundCloud-Likes zu hören.</translation>
+        </message>
+        <message>
             <source>Sign out</source>
             <translation>Abmelden</translation>
+        </message>
+        <message>
+            <source>Restart sign-in</source>
+            <translation>Anmeldung neu starten</translation>
+        </message>
+        <message>
+            <source>Sign in with SoundCloud</source>
+            <translation>Mit SoundCloud anmelden</translation>
+        </message>
+        <message>
+            <source>8-digit code</source>
+            <translation>8-stelliger Code</translation>
         </message>
         <message>
             <source>Connect</source>
@@ -11651,6 +16577,22 @@
             <translation>Abbrechen</translation>
         </message>
         <message>
+            <source>Guest session</source>
+            <translation>Gastsitzung</translation>
+        </message>
+        <message>
+            <source>SoundCloud is connected for this session.</source>
+            <translation>SoundCloud ist für diese Sitzung verbunden.</translation>
+        </message>
+        <message>
+            <source>Browsing public tracks</source>
+            <translation>Öffentliche Titel</translation>
+        </message>
+        <message>
+            <source>Appearance and layout</source>
+            <translation>Aussehen und Aufbau</translation>
+        </message>
+        <message>
             <source>Sleep timer</source>
             <translation>Schlaf-Timer</translation>
         </message>
@@ -11659,8 +16601,76 @@
             <translation>Aus</translation>
         </message>
         <message>
+            <source>Set for %1 minutes</source>
+            <translation>Auf %1 Minuten gestellt</translation>
+        </message>
+        <message>
+            <source>%1 minutes</source>
+            <translation>%1 Minuten</translation>
+        </message>
+        <message>
+            <source>Clear recent searches</source>
+            <translation>Letzte Suchen löschen</translation>
+        </message>
+        <message>
+            <source>Playlists and recent searches last for this session. Pinned searches stay on this device.</source>
+            <translation>Playlists und letzte Suchen gelten für diese Sitzung. Angeheftete Suchen bleiben auf diesem Gerät.</translation>
+        </message>
+        <message>
+            <source>New playlist name</source>
+            <translation>Name der neuen Playlist</translation>
+        </message>
+        <message>
+            <source>Create</source>
+            <translation>Erstellen</translation>
+        </message>
+        <message>
+            <source>Choose a unique name.</source>
+            <translation>Wähle einen eindeutigen Namen.</translation>
+        </message>
+        <message>
+            <source>%1 tracks</source>
+            <translation>%1 Titel</translation>
+        </message>
+        <message>
+            <source>Use the track menu to move or remove upcoming songs.</source>
+            <translation>Im Menü eines Titels kannst du kommende Songs verschieben oder entfernen.</translation>
+        </message>
+        <message>
+            <source>Clear queue after current track</source>
+            <translation>Warteschlange nach diesem Titel leeren</translation>
+        </message>
+        <message>
+            <source>Tracks</source>
+            <translation>Titel</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>Künstler</translation>
+        </message>
+        <message>
+            <source>Playlists &amp; albums</source>
+            <translation>Playlists und Alben</translation>
+        </message>
+        <message>
+            <source>Releases</source>
+            <translation>Veröffentlichungen</translation>
+        </message>
+        <message>
+            <source>Session playlist</source>
+            <translation>Sitzungs-Playlist</translation>
+        </message>
+        <message>
+            <source>Album</source>
+            <translation>Album</translation>
+        </message>
+        <message>
             <source>Loading…</source>
             <translation>Laden…</translation>
+        </message>
+        <message>
+            <source>%1 results</source>
+            <translation>%1 Ergebnisse</translation>
         </message>
         <message>
             <source>Play</source>
@@ -11675,8 +16685,96 @@
             <translation>Teilen</translation>
         </message>
         <message>
+            <source>Albums only</source>
+            <translation>Nur Alben</translation>
+        </message>
+        <message>
+            <source>Filter these results</source>
+            <translation>Diese Ergebnisse filtern</translation>
+        </message>
+        <message>
             <source>Recent searches</source>
             <translation>Letzte Suchen</translation>
+        </message>
+        <message>
+            <source>Pinned searches</source>
+            <translation>Angeheftete Suchen</translation>
+        </message>
+        <message>
+            <source>Genres and moods</source>
+            <translation>Genres und Stimmungen</translation>
+        </message>
+        <message>
+            <source>Choose genres and moods in settings</source>
+            <translation>Genres und Stimmungen in den Einstellungen wählen</translation>
+        </message>
+        <message>
+            <source>Session playlists clear on sign-out or exit. Use a track’s menu to add or remove it.</source>
+            <translation>Sitzungs-Playlists verschwinden beim Abmelden oder Beenden. Titel fügst du über ihr Menü hinzu oder entfernst sie dort.</translation>
+        </message>
+        <message>
+            <source>Delete playlist</source>
+            <translation>Playlist löschen</translation>
+        </message>
+        <message>
+            <source>Pin search</source>
+            <translation>Suche anheften</translation>
+        </message>
+        <message>
+            <source>Sort and filter</source>
+            <translation>Sortieren und filtern</translation>
+        </message>
+        <message>
+            <source>Shuffle play</source>
+            <translation>Zufällig abspielen</translation>
+        </message>
+        <message>
+            <source>Sort tracks</source>
+            <translation>Titel sortieren</translation>
+        </message>
+        <message>
+            <source>Default order</source>
+            <translation>Standardreihenfolge</translation>
+        </message>
+        <message>
+            <source>Track name</source>
+            <translation>Titelname</translation>
+        </message>
+        <message>
+            <source>Shortest first</source>
+            <translation>Kürzeste zuerst</translation>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation>Länge</translation>
+        </message>
+        <message>
+            <source>All lengths</source>
+            <translation>Alle Längen</translation>
+        </message>
+        <message>
+            <source>Under 4 min</source>
+            <translation>Unter 4 Min.</translation>
+        </message>
+        <message>
+            <source>4 min or more</source>
+            <translation>Ab 4 Min.</translation>
+        </message>
+        <message>
+            <source>No matches for these filters</source>
+            <translation>Nichts passt zu diesen Filtern</translation>
+        </message>
+        <message>
+            <source>No results</source>
+            <translation>Keine Ergebnisse</translation>
+        </message>
+        <message>
+            <source>No playable tracks here</source>
+            <translation>Hier gibt es keine abspielbaren Titel</translation>
+        </message>
+        <message>
+            <source>%1 followers</source>
+            <translation>%1 Follower</translation>
         </message>
     </context>
     <context>
@@ -11684,6 +16782,13 @@
         <message>
             <source>All sources</source>
             <translation>Alle Quellen</translation>
+        </message>
+    </context>
+    <context>
+        <name>SourceFeed</name>
+        <message>
+            <source>%1 timed out. Retry or search.</source>
+            <translation>%1 hat zu lange gebraucht. Versuch es erneut oder suche.</translation>
         </message>
     </context>
     <context>
@@ -11697,8 +16802,24 @@
             <translation>Lösen</translation>
         </message>
         <message>
+            <source>Pin</source>
+            <translation>Anheften</translation>
+        </message>
+        <message>
+            <source>Hide source</source>
+            <translation>Quelle ausblenden</translation>
+        </message>
+        <message>
+            <source>Open in WebView</source>
+            <translation>In WebView öffnen</translation>
+        </message>
+        <message>
             <source>Open in browser</source>
             <translation>Im Browser öffnen</translation>
+        </message>
+        <message>
+            <source>Search WTR-LAB</source>
+            <translation>WTR-LAB durchsuchen</translation>
         </message>
         <message>
             <source>Popular</source>
@@ -11719,6 +16840,22 @@
         <message>
             <source>Filters</source>
             <translation>Filter</translation>
+        </message>
+        <message>
+            <source>Showing saved results while refreshing…</source>
+            <translation>Gespeicherte Ergebnisse, wird aktualisiert…</translation>
+        </message>
+        <message>
+            <source>Showing saved results. %1</source>
+            <translation>Gespeicherte Ergebnisse. %1</translation>
+        </message>
+        <message>
+            <source>Choose another section</source>
+            <translation>Anderen Bereich wählen</translation>
+        </message>
+        <message>
+            <source>Try another source</source>
+            <translation>Andere Quelle versuchen</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -11815,6 +16952,10 @@
             <translation>Mehr</translation>
         </message>
         <message>
+            <source>Retry %1</source>
+            <translation>%1 erneut versuchen</translation>
+        </message>
+        <message>
             <source>unavailable</source>
             <translation>nicht erreichbar</translation>
         </message>
@@ -11853,8 +16994,28 @@
             <translation>Neueste Kapitel</translation>
         </message>
         <message>
+            <source>Recently updated</source>
+            <translation>Kürzlich aktualisiert</translation>
+        </message>
+        <message>
+            <source>No source listings available</source>
+            <translation>Keine Listen von Quellen verfügbar</translation>
+        </message>
+        <message>
+            <source>Try a search or enable more sources.</source>
+            <translation>Suche etwas oder aktiviere mehr Quellen.</translation>
+        </message>
+        <message>
+            <source>Try a search or select other sources.</source>
+            <translation>Suche etwas oder wähle andere Quellen.</translation>
+        </message>
+        <message>
             <source>Refresh</source>
             <translation>Aktualisieren</translation>
+        </message>
+        <message>
+            <source>More sources</source>
+            <translation>Weitere Quellen</translation>
         </message>
     </context>
     <context>
@@ -11862,10 +17023,6 @@
         <message>
             <source>Sources</source>
             <translation>Quellen</translation>
-        </message>
-        <message>
-            <source>The sites SCANCORE reads from</source>
-            <translation>Die Websites, von denen SCANCORE liest</translation>
         </message>
         <message>
             <source>Extensions</source>
@@ -11896,8 +17053,24 @@
             <translation>Hinzufügen</translation>
         </message>
         <message>
+            <source>English only</source>
+            <translation>Nur Englisch</translation>
+        </message>
+        <message>
+            <source>Add-on</source>
+            <translation>Add-on</translation>
+        </message>
+        <message>
             <source>Update extensions automatically</source>
             <translation>Erweiterungen automatisch aktualisieren</translation>
+        </message>
+        <message>
+            <source>Hidden sources</source>
+            <translation>Ausgeblendete Quellen</translation>
+        </message>
+        <message>
+            <source>Unhide</source>
+            <translation>Einblenden</translation>
         </message>
         <message>
             <source>On this device</source>
@@ -11924,6 +17097,10 @@
             <translation>Datei öffnen</translation>
         </message>
         <message>
+            <source>Your videos</source>
+            <translation>Deine Videos</translation>
+        </message>
+        <message>
             <source>All files (*)</source>
             <translation>Alle Dateien (*)</translation>
         </message>
@@ -11940,8 +17117,16 @@
             <translation>Quellen für Erwachsene zeigen</translation>
         </message>
         <message>
+            <source>Videos (*.mkv *.mp4 *.m4v *.webm *.avi *.mov *.ts *.m2ts *.mpg *.mpeg *.wmv *.flv *.ogv *.3gp)</source>
+            <translation>Videos (*.mkv *.mp4 *.m4v *.webm *.avi *.mov *.ts *.m2ts *.mpg *.mpeg *.wmv *.flv *.ogv *.3gp)</translation>
+        </message>
+        <message>
             <source>Extensions runtime</source>
             <translation>Erweiterungs-Laufzeit</translation>
+        </message>
+        <message>
+            <source>About 100 MB</source>
+            <translation>Etwa 100 MB</translation>
         </message>
         <message>
             <source>Install</source>
@@ -11970,6 +17155,10 @@
         <message>
             <source>Installed</source>
             <translation>Installiert</translation>
+        </message>
+        <message>
+            <source>Progress is kept. Move them to keep reading.</source>
+            <translation>Der Fortschritt bleibt. Zieh sie um, um weiterzulesen.</translation>
         </message>
         <message>
             <source>1 series</source>
@@ -12076,6 +17265,44 @@
         </message>
     </context>
     <context>
+        <name>Spotlight</name>
+        <message>
+            <source>Number %1</source>
+            <translation>Nummer %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>SpotlightFace</name>
+        <message>
+            <source>Continue</source>
+            <translation>Weiter</translation>
+        </message>
+        <message>
+            <source>Continue episode %1</source>
+            <translation>Folge %1 fortsetzen</translation>
+        </message>
+        <message>
+            <source>Start episode %1</source>
+            <translation>Folge %1 starten</translation>
+        </message>
+        <message>
+            <source>Watch</source>
+            <translation>Ansehen</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Details</translation>
+        </message>
+        <message>
+            <source>In library</source>
+            <translation>In der Bibliothek</translation>
+        </message>
+        <message>
+            <source>Add to library</source>
+            <translation>Zur Bibliothek hinzufügen</translation>
+        </message>
+    </context>
+    <context>
         <name>StateView</name>
         <message>
             <source>Nothing here yet</source>
@@ -12095,14 +17322,21 @@
         </message>
     </context>
     <context>
+        <name>StorageMeter</name>
+        <message>
+            <source>Sync storage</source>
+            <translation>Sync-Speicher</translation>
+        </message>
+        <message>
+            <source>%1 of %2</source>
+            <translation>%1 von %2</translation>
+        </message>
+    </context>
+    <context>
         <name>StorageSettings</name>
         <message>
             <source>Storage</source>
             <translation>Speicher</translation>
-        </message>
-        <message>
-            <source>Cache, downloads and backups</source>
-            <translation>Cache, Downloads und Sicherungen</translation>
         </message>
         <message>
             <source>Reset</source>
@@ -12113,8 +17347,16 @@
             <translation>Wählen</translation>
         </message>
         <message>
+            <source>Comic downloads</source>
+            <translation>Comic-Downloads</translation>
+        </message>
+        <message>
             <source>Format</source>
             <translation>Format</translation>
+        </message>
+        <message>
+            <source>Images</source>
+            <translation>Bilder</translation>
         </message>
         <message>
             <source>On this device</source>
@@ -12173,6 +17415,38 @@
             <translation>App-Daten</translation>
         </message>
         <message>
+            <source>Backed up %1 titles</source>
+            <translation>%1 Titel gesichert</translation>
+        </message>
+        <message>
+            <source>Choose a local folder</source>
+            <translation>Lokalen Ordner wählen</translation>
+        </message>
+        <message>
+            <source>Library recovery</source>
+            <translation>Wiederherstellung der Bibliothek</translation>
+        </message>
+        <message>
+            <source>Three daily copies</source>
+            <translation>Drei Tageskopien</translation>
+        </message>
+        <message>
+            <source>Daily library copies</source>
+            <translation>Tägliche Kopien der Bibliothek</translation>
+        </message>
+        <message>
+            <source>On this device. Uninstalling may erase copies.</source>
+            <translation>Auf diesem Gerät. Beim Deinstallieren gehen Kopien vielleicht verloren.</translation>
+        </message>
+        <message>
+            <source>Choose a private folder.</source>
+            <translation>Wähle einen privaten Ordner.</translation>
+        </message>
+        <message>
+            <source>Save a copy now</source>
+            <translation>Jetzt eine Kopie sichern</translation>
+        </message>
+        <message>
             <source>Save</source>
             <translation>Speichern</translation>
         </message>
@@ -12189,8 +17463,56 @@
             <translation>Exportieren</translation>
         </message>
         <message>
+            <source>SCANCORE backup (*.scancore *.json)</source>
+            <translation>SCANCORE-Sicherung (*.scancore *.json)</translation>
+        </message>
+        <message>
+            <source>%1 library entries and %2 progress records. Newer changes here stay.</source>
+            <translation>%1 Bibliothekseinträge und %2 Fortschritte. Neuere Änderungen hier bleiben.</translation>
+        </message>
+        <message>
+            <source>Merge library entries, progress, bookmarks and notes? Newer changes and removals win. Local books and sign-ins stay on this device.</source>
+            <translation>Bibliothek, Fortschritt, Lesezeichen und Notizen zusammenführen? Neuere Änderungen und Löschungen gelten. Lokale Bücher und Anmeldungen bleiben auf diesem Gerät.</translation>
+        </message>
+        <message>
+            <source>This backup contains %1 library entries and %2 progress records. Restoring replaces all data in this profile, including settings and sign-ins, at the next start.</source>
+            <translation>Diese Sicherung enthält %1 Bibliothekseinträge und %2 Fortschritte. Beim nächsten Start ersetzt sie alle Daten dieses Profils, auch Einstellungen und Anmeldungen.</translation>
+        </message>
+        <message>
+            <source>Merge reading data?</source>
+            <translation>Lesedaten zusammenführen?</translation>
+        </message>
+        <message>
+            <source>Restore this library?</source>
+            <translation>Diese Bibliothek wiederherstellen?</translation>
+        </message>
+        <message>
             <source>Restore</source>
             <translation>Wiederherstellen</translation>
+        </message>
+        <message>
+            <source>Anime downloads</source>
+            <translation>Anime-Downloads</translation>
+        </message>
+        <message>
+            <source>Download folder</source>
+            <translation>Download-Ordner</translation>
+        </message>
+        <message>
+            <source>Install FFmpeg for MKV files</source>
+            <translation>FFmpeg für MKV-Dateien installieren</translation>
+        </message>
+        <message>
+            <source>App storage</source>
+            <translation>App-Speicher</translation>
+        </message>
+        <message>
+            <source>Merge reading data</source>
+            <translation>Lesedaten zusammenführen</translation>
+        </message>
+        <message>
+            <source>Keep newer changes and sign-ins</source>
+            <translation>Neuere Änderungen und Anmeldungen behalten</translation>
         </message>
         <message>
             <source>Merge</source>
@@ -12258,6 +17580,10 @@
         <message>
             <source>You are at chapter %1</source>
             <translation>Du bist bei Kapitel %1</translation>
+        </message>
+        <message>
+            <source>Start reading</source>
+            <translation>Lesen beginnen</translation>
         </message>
         <message>
             <source>Not now</source>
@@ -12367,6 +17693,10 @@
             <translation>Melde dich an, um vorzuschlagen, wo es weitergeht</translation>
         </message>
         <message>
+            <source>Know where it continues? Suggest it.</source>
+            <translation>Weißt du, wo es weitergeht? Schlag es vor.</translation>
+        </message>
+        <message>
             <source>%1 continues from %2</source>
             <translation>%1 geht ab %2 weiter</translation>
         </message>
@@ -12397,6 +17727,17 @@
         <message>
             <source>Add</source>
             <translation>Hinzufügen</translation>
+        </message>
+    </context>
+    <context>
+        <name>SyncedDownload</name>
+        <message>
+            <source>Synced data (*.json)</source>
+            <translation>Synchronisierte Daten (*.json)</translation>
+        </message>
+        <message>
+            <source>Saved · %1</source>
+            <translation>Gespeichert · %1</translation>
         </message>
     </context>
     <context>
@@ -12438,12 +17779,32 @@
             <translation>Downloads</translation>
         </message>
         <message>
+            <source>Search comics for “%1”</source>
+            <translation>Comics suchen: „%1“</translation>
+        </message>
+        <message>
+            <source>Search novels for “%1”</source>
+            <translation>Romane suchen: „%1“</translation>
+        </message>
+        <message>
+            <source>Search shows for “%1”</source>
+            <translation>Serien suchen: „%1“</translation>
+        </message>
+        <message>
             <source>Settings</source>
             <translation>Einstellungen</translation>
         </message>
         <message>
             <source>Recent</source>
             <translation>Zuletzt</translation>
+        </message>
+        <message>
+            <source>Results</source>
+            <translation>Ergebnisse</translation>
+        </message>
+        <message>
+            <source>Jump to</source>
+            <translation>Springen zu</translation>
         </message>
         <message>
             <source>Now playing: %1</source>
@@ -12470,12 +17831,24 @@
             <translation>Stopp</translation>
         </message>
         <message>
+            <source>Open Now Playing</source>
+            <translation>Aktuelle Wiedergabe öffnen</translation>
+        </message>
+        <message>
             <source>Previous</source>
             <translation>Zurück</translation>
         </message>
         <message>
+            <source>Show the tabs</source>
+            <translation>Tabs zeigen</translation>
+        </message>
+        <message>
             <source>Search everything</source>
-            <translation>Alles durchsuchen</translation>
+            <translation>Suchen</translation>
+        </message>
+        <message>
+            <source>Close search</source>
+            <translation>Suche schließen</translation>
         </message>
         <message>
             <source>Music</source>
@@ -12488,6 +17861,21 @@
         <message>
             <source>Feed</source>
             <translation>Feed</translation>
+        </message>
+    </context>
+    <context>
+        <name>TabHead</name>
+        <message>
+            <source>Back</source>
+            <translation>Zurück</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Mehr</translation>
+        </message>
+        <message>
+            <source>Clear</source>
+            <translation>Löschen</translation>
         </message>
     </context>
     <context>
@@ -12522,10 +17910,6 @@
         <message>
             <source>Theme</source>
             <translation>Design</translation>
-        </message>
-        <message>
-            <source>Colours, background and transparency</source>
-            <translation>Farben, Hintergrund und Transparenz</translation>
         </message>
         <message>
             <source>Midnight</source>
@@ -12650,6 +18034,10 @@
         <message>
             <source>Background</source>
             <translation>Hintergrund</translation>
+        </message>
+        <message>
+            <source>Up to 40 MB</source>
+            <translation>Bis zu 40 MB</translation>
         </message>
         <message>
             <source>Background picture</source>
@@ -12867,6 +18255,14 @@
             <translation>Fertig</translation>
         </message>
         <message>
+            <source>Sign in to NovelList, then press Done.</source>
+            <translation>Melde dich bei NovelList an und drücke dann auf „Fertig“.</translation>
+        </message>
+        <message>
+            <source>Browser</source>
+            <translation>Browser</translation>
+        </message>
+        <message>
             <source>Email</source>
             <translation>E-Mail</translation>
         </message>
@@ -12913,24 +18309,36 @@
             <translation>Schließen</translation>
         </message>
         <message>
+            <source>Connect a tracker in Settings → Connections.</source>
+            <translation>Verbinde einen Tracker unter Einstellungen → Verbindungen.</translation>
+        </message>
+        <message>
             <source>Open Connections</source>
             <translation>Verbindungen öffnen</translation>
+        </message>
+        <message>
+            <source>Not tracked</source>
+            <translation>Nicht verfolgt</translation>
         </message>
         <message>
             <source>Entry </source>
             <translation>Eintrag </translation>
         </message>
         <message>
+            <source> · from this show</source>
+            <translation> · von dieser Serie</translation>
+        </message>
+        <message>
             <source>Not found by its title; pick the entry</source>
             <translation>Über den Titel nicht gefunden; wähle den Eintrag</translation>
         </message>
         <message>
-            <source>Linked when you finish an episode</source>
-            <translation>Verknüpft, wenn du eine Folge beendest</translation>
+            <source>Links as you watch</source>
+            <translation>Wird beim Ansehen verknüpft</translation>
         </message>
         <message>
-            <source>Found by title when you finish a chapter</source>
-            <translation>Über den Titel gefunden, wenn du ein Kapitel beendest</translation>
+            <source>Links as you read</source>
+            <translation>Wird beim Lesen verknüpft</translation>
         </message>
         <message>
             <source>Open on </source>
@@ -12947,6 +18355,10 @@
         <message>
             <source>Unlink</source>
             <translation>Trennen</translation>
+        </message>
+        <message>
+            <source>Don’t track</source>
+            <translation>Nicht verfolgen</translation>
         </message>
         <message>
             <source>Title</source>
@@ -13018,12 +18430,20 @@
             <translation>Jetzt prüfen</translation>
         </message>
         <message>
+            <source>Install update</source>
+            <translation>Update installieren</translation>
+        </message>
+        <message>
             <source>Check for app updates</source>
             <translation>Nach App-Updates suchen</translation>
         </message>
         <message>
             <source>Install updates automatically</source>
             <translation>Updates automatisch installieren</translation>
+        </message>
+        <message>
+            <source>This copy cannot update itself.</source>
+            <translation>Diese Kopie kann sich nicht selbst aktualisieren.</translation>
         </message>
         <message>
             <source>Help and community</source>
@@ -13050,8 +18470,20 @@
             <translation>Lizenzen</translation>
         </message>
         <message>
+            <source>Show and film data</source>
+            <translation>Serien- und Filmdaten</translation>
+        </message>
+        <message>
+            <source>This product uses the TMDB API but is not endorsed or certified by TMDB.</source>
+            <translation>Dieses Produkt verwendet die TMDB-API, wird aber von TMDB weder unterstützt noch zertifiziert.</translation>
+        </message>
+        <message>
             <source>Diagnostics</source>
             <translation>Diagnose</translation>
+        </message>
+        <message>
+            <source>Crash reports</source>
+            <translation>Absturzberichte</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -13081,12 +18513,24 @@
             <translation>Niemand</translation>
         </message>
         <message>
+            <source>Sign in with your phone</source>
+            <translation>Mit dem Handy anmelden</translation>
+        </message>
+        <message>
+            <source>Sign in with email</source>
+            <translation>Mit E-Mail anmelden</translation>
+        </message>
+        <message>
             <source>Create account</source>
             <translation>Konto erstellen</translation>
         </message>
         <message>
             <source>Edit profile</source>
             <translation>Profil bearbeiten</translation>
+        </message>
+        <message>
+            <source>Who can see</source>
+            <translation>Wer es sehen kann</translation>
         </message>
         <message>
             <source>Profile</source>
@@ -13101,8 +18545,16 @@
             <translation>Bibliothek</translation>
         </message>
         <message>
+            <source>Friend requests</source>
+            <translation>Freundschaftsanfragen</translation>
+        </message>
+        <message>
             <source>Blocked people</source>
             <translation>Blockierte Personen</translation>
+        </message>
+        <message>
+            <source>Sign-in</source>
+            <translation>Anmeldung</translation>
         </message>
         <message>
             <source>Email</source>
@@ -13113,8 +18565,20 @@
             <translation>Passwort ändern</translation>
         </message>
         <message>
+            <source>Set a password</source>
+            <translation>Passwort festlegen</translation>
+        </message>
+        <message>
             <source>Google</source>
             <translation>Google</translation>
+        </message>
+        <message>
+            <source>Linked</source>
+            <translation>Verknüpft</translation>
+        </message>
+        <message>
+            <source>Not linked</source>
+            <translation>Nicht verknüpft</translation>
         </message>
         <message>
             <source>Unlink</source>
@@ -13129,6 +18593,10 @@
             <translation>Behalten</translation>
         </message>
         <message>
+            <source>Unlink Google?</source>
+            <translation>Google trennen?</translation>
+        </message>
+        <message>
             <source>Signed-in devices</source>
             <translation>Angemeldete Geräte</translation>
         </message>
@@ -13141,12 +18609,44 @@
             <translation>Kostenlos</translation>
         </message>
         <message>
+            <source>Until %1</source>
+            <translation>Bis %1</translation>
+        </message>
+        <message>
+            <source>On</source>
+            <translation>Ein</translation>
+        </message>
+        <message>
             <source>Sign out</source>
             <translation>Abmelden</translation>
         </message>
         <message>
+            <source>Signing out…</source>
+            <translation>Wird abgemeldet…</translation>
+        </message>
+        <message>
             <source>Delete account</source>
             <translation>Konto löschen</translation>
+        </message>
+        <message>
+            <source>Sign out of %1?</source>
+            <translation>Von %1 abmelden?</translation>
+        </message>
+        <message>
+            <source>Your local library stays on this device. Nothing will be synced.</source>
+            <translation>Deine lokale Bibliothek bleibt auf diesem Gerät. Nichts wird synchronisiert.</translation>
+        </message>
+        <message>
+            <source>Your library stays in your account and leaves this TV, unless you keep it here.</source>
+            <translation>Deine Bibliothek bleibt in deinem Konto und verlässt diesen Fernseher, außer du behältst sie hier.</translation>
+        </message>
+        <message>
+            <source>Sign out, keep the library here</source>
+            <translation>Abmelden, Bibliothek hier behalten</translation>
+        </message>
+        <message>
+            <source>Stay signed in</source>
+            <translation>Angemeldet bleiben</translation>
         </message>
         <message>
             <source>Some changes have not reached your account</source>
@@ -13177,16 +18677,44 @@
             <translation>Passwort</translation>
         </message>
         <message>
+            <source>8 or more, with a capital, a number and a symbol</source>
+            <translation>Mindestens 8 Zeichen, mit Großbuchstabe, Zahl und Symbol</translation>
+        </message>
+        <message>
             <source>Access code</source>
             <translation>Zugangscode</translation>
+        </message>
+        <message>
+            <source>Forgot password</source>
+            <translation>Passwort vergessen</translation>
         </message>
         <message>
             <source>Enter a valid email address</source>
             <translation>Gib eine gültige E-Mail-Adresse ein</translation>
         </message>
         <message>
+            <source>Enter your password</source>
+            <translation>Gib dein Passwort ein</translation>
+        </message>
+        <message>
+            <source>At least 3 characters</source>
+            <translation>Mindestens 3 Zeichen</translation>
+        </message>
+        <message>
+            <source>Enter your access code</source>
+            <translation>Gib deinen Zugangscode ein</translation>
+        </message>
+        <message>
             <source>Check your email</source>
             <translation>Prüfe deine E-Mails</translation>
+        </message>
+        <message>
+            <source>Six digits are on their way to %1.</source>
+            <translation>Sechs Ziffern sind unterwegs zu %1.</translation>
+        </message>
+        <message>
+            <source>Enter your email first</source>
+            <translation>Gib zuerst deine E-Mail ein</translation>
         </message>
         <message>
             <source>Choose a new password</source>
@@ -13195,6 +18723,10 @@
         <message>
             <source>New password</source>
             <translation>Neues Passwort</translation>
+        </message>
+        <message>
+            <source>Every device signs out once it is saved</source>
+            <translation>Beim Speichern werden alle Geräte abgemeldet</translation>
         </message>
         <message>
             <source>Save</source>
@@ -13225,6 +18757,10 @@
             <translation>Über mich</translation>
         </message>
         <message>
+            <source>Links</source>
+            <translation>Links</translation>
+        </message>
+        <message>
             <source>Banner</source>
             <translation>Banner</translation>
         </message>
@@ -13237,12 +18773,24 @@
             <translation>Entsperren</translation>
         </message>
         <message>
+            <source>Unblock @%1?</source>
+            <translation>@%1 nicht mehr blockieren?</translation>
+        </message>
+        <message>
             <source>Website</source>
             <translation>Webseite</translation>
         </message>
         <message>
             <source>App</source>
             <translation>App</translation>
+        </message>
+        <message>
+            <source>This TV</source>
+            <translation>Dieser Fernseher</translation>
+        </message>
+        <message>
+            <source>Sign out this device?</source>
+            <translation>Dieses Gerät abmelden?</translation>
         </message>
         <message>
             <source>Delete your account on %1?</source>
@@ -13253,8 +18801,23 @@
             <translation>Dein Konto und deine Bibliothek werden endgültig gelöscht.</translation>
         </message>
         <message>
+            <source>This permanently deletes your account and cloud library. Your local library stays on this device.</source>
+            <translation>Das löscht dein Konto und deine Cloud-Bibliothek endgültig. Deine lokale Bibliothek bleibt auf diesem Gerät.</translation>
+        </message>
+        <message>
             <source>Your account is deleted.</source>
             <translation>Dein Konto ist gelöscht.</translation>
+        </message>
+        <message>
+            <source>Keep it</source>
+            <translation>Behalten</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvAvatar</name>
+        <message>
+            <source>Main</source>
+            <translation>Hauptprofil</translation>
         </message>
     </context>
     <context>
@@ -13276,12 +18839,24 @@
             <translation>Lesen beginnen</translation>
         </message>
         <message>
+            <source>Ch. %1</source>
+            <translation>Kap. %1</translation>
+        </message>
+        <message>
             <source>Continue</source>
             <translation>Weiter</translation>
         </message>
         <message>
             <source>Read again</source>
             <translation>Erneut lesen</translation>
+        </message>
+        <message>
+            <source>Downloading 1 chapter</source>
+            <translation>1 Kapitel wird heruntergeladen</translation>
+        </message>
+        <message>
+            <source>Downloading %1 chapters</source>
+            <translation>%1 Kapitel werden heruntergeladen</translation>
         </message>
         <message>
             <source>Chapter %1</source>
@@ -13324,6 +18899,10 @@
             <translation>Älteste zuerst</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>Reihenfolge</translation>
+        </message>
+        <message>
             <source>Show</source>
             <translation>Zeigen</translation>
         </message>
@@ -13356,8 +18935,16 @@
             <translation>Alle als gelesen markieren</translation>
         </message>
         <message>
+            <source>Mark all as unread</source>
+            <translation>Alle als ungelesen markieren</translation>
+        </message>
+        <message>
             <source>Open on the website</source>
             <translation>Auf der Website öffnen</translation>
+        </message>
+        <message>
+            <source>Everything else</source>
+            <translation>Alles andere</translation>
         </message>
         <message>
             <source>Next %1 unread</source>
@@ -13400,8 +18987,19 @@
             <translation>Keine Kapitel verfügbar</translation>
         </message>
         <message>
+            <source>More like this</source>
+            <translation>Ähnliches</translation>
+        </message>
+        <message>
             <source>No chapters match</source>
             <translation>Keine Kapitel passen</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvCard</name>
+        <message>
+            <source>Filler</source>
+            <translation>Filler</translation>
         </message>
     </context>
     <context>
@@ -13434,6 +19032,10 @@
             <translation>Fertig</translation>
         </message>
         <message>
+            <source>Sign in to NovelList, then press Done.</source>
+            <translation>Melde dich bei NovelList an und drücke dann auf „Fertig“.</translation>
+        </message>
+        <message>
             <source>Your server</source>
             <translation>Dein Server</translation>
         </message>
@@ -13444,6 +19046,10 @@
         <message>
             <source>Keep</source>
             <translation>Behalten</translation>
+        </message>
+        <message>
+            <source>Disconnect %1?</source>
+            <translation>%1 trennen?</translation>
         </message>
         <message>
             <source>Connect again</source>
@@ -13458,6 +19064,10 @@
             <translation>Gib %1 auf der geöffneten Seite ein.</translation>
         </message>
         <message>
+            <source>Waiting for you to sign in…</source>
+            <translation>Warte, bis du dich anmeldest…</translation>
+        </message>
+        <message>
             <source>1 series added</source>
             <translation>1 Serie hinzugefügt</translation>
         </message>
@@ -13468,6 +19078,10 @@
         <message>
             <source> waiting to be found</source>
             <translation> warten darauf, gefunden zu werden</translation>
+        </message>
+        <message>
+            <source>Catalogues</source>
+            <translation>Kataloge</translation>
         </message>
         <message>
             <source>Comics</source>
@@ -13490,6 +19104,10 @@
             <translation>Bring deine Bibliothek mit</translation>
         </message>
         <message>
+            <source>Waiting to be found</source>
+            <translation>Muss noch gefunden werden</translation>
+        </message>
+        <message>
             <source>Email</source>
             <translation>E-Mail</translation>
         </message>
@@ -13502,8 +19120,20 @@
             <translation>Passwort</translation>
         </message>
         <message>
+            <source>Goes only to %1</source>
+            <translation>Geht nur an %1</translation>
+        </message>
+        <message>
             <source>Sign in</source>
             <translation>Anmelden</translation>
+        </message>
+        <message>
+            <source>Get a token with your phone</source>
+            <translation>Hol dir mit dem Handy ein Token</translation>
+        </message>
+        <message>
+            <source>Token</source>
+            <translation>Token</translation>
         </message>
         <message>
             <source>Use token</source>
@@ -13512,6 +19142,10 @@
         <message>
             <source>Import</source>
             <translation>Importieren</translation>
+        </message>
+        <message>
+            <source>Nothing is waiting</source>
+            <translation>Nichts wartet</translation>
         </message>
         <message>
             <source>Found </source>
@@ -13542,6 +19176,10 @@
             <translation>Vergessen</translation>
         </message>
         <message>
+            <source>Forget %1?</source>
+            <translation>%1 vergessen?</translation>
+        </message>
+        <message>
             <source>Show more</source>
             <translation>Mehr anzeigen</translation>
         </message>
@@ -13555,6 +19193,26 @@
         <message>
             <source>Play</source>
             <translation>Abspielen</translation>
+        </message>
+        <message>
+            <source>Resume</source>
+            <translation>Fortsetzen</translation>
+        </message>
+        <message>
+            <source>Play E%1</source>
+            <translation>F%1 abspielen</translation>
+        </message>
+        <message>
+            <source>Play S%1 E%2</source>
+            <translation>S%1 F%2 abspielen</translation>
+        </message>
+        <message>
+            <source>Resume E%1</source>
+            <translation>F%1 fortsetzen</translation>
+        </message>
+        <message>
+            <source>Resume S%1 E%2</source>
+            <translation>S%1 F%2 fortsetzen</translation>
         </message>
         <message>
             <source>Movie</source>
@@ -13597,6 +19255,10 @@
             <translation>Folge %1</translation>
         </message>
         <message>
+            <source>%1 min left</source>
+            <translation>Noch %1 Min.</translation>
+        </message>
+        <message>
             <source>Mark unwatched</source>
             <translation>Als nicht gesehen markieren</translation>
         </message>
@@ -13617,12 +19279,36 @@
             <translation>Zur Bibliothek hinzufügen</translation>
         </message>
         <message>
+            <source>Trailer</source>
+            <translation>Trailer</translation>
+        </message>
+        <message>
             <source>Watch from</source>
             <translation>Ansehen bei</translation>
         </message>
         <message>
+            <source>Mark season %1 watched</source>
+            <translation>Staffel %1 als gesehen markieren</translation>
+        </message>
+        <message>
             <source>Mark all as watched</source>
             <translation>Alle als gesehen markieren</translation>
+        </message>
+        <message>
+            <source>Mark all as unwatched</source>
+            <translation>Alle als ungesehen markieren</translation>
+        </message>
+        <message>
+            <source>Show fillers</source>
+            <translation>Filler zeigen</translation>
+        </message>
+        <message>
+            <source>Leave out fillers</source>
+            <translation>Filler auslassen</translation>
+        </message>
+        <message>
+            <source>Everything else</source>
+            <translation>Alles andere</translation>
         </message>
         <message>
             <source>In library</source>
@@ -13631,6 +19317,10 @@
         <message>
             <source>Episodes</source>
             <translation>Folgen</translation>
+        </message>
+        <message>
+            <source>More like this</source>
+            <translation>Ähnliches</translation>
         </message>
     </context>
     <context>
@@ -13656,8 +19346,32 @@
             <translation>Installiert</translation>
         </message>
         <message>
+            <source>Not installed</source>
+            <translation>Nicht installiert</translation>
+        </message>
+        <message>
+            <source>Not for this system</source>
+            <translation>Nicht für dieses System</translation>
+        </message>
+        <message>
             <source>Host %1 answered in %2 ms</source>
             <translation>Laufzeit %1 antwortete in %2 ms</translation>
+        </message>
+        <message>
+            <source>Database</source>
+            <translation>Datenbank</translation>
+        </message>
+        <message>
+            <source>OK</source>
+            <translation>OK</translation>
+        </message>
+        <message>
+            <source>Free space</source>
+            <translation>Freier Platz</translation>
+        </message>
+        <message>
+            <source>%1 MiB</source>
+            <translation>%1 MiB</translation>
         </message>
         <message>
             <source>System</source>
@@ -13675,16 +19389,72 @@
             <source>Test</source>
             <translation>Testen</translation>
         </message>
+        <message>
+            <source>Sites contacted</source>
+            <translation>Kontaktierte Seiten</translation>
+        </message>
     </context>
     <context>
         <name>TvExtensionSetup</name>
+        <message>
+            <source>Some extensions are no longer available.</source>
+            <translation>Einige Erweiterungen gibt es nicht mehr.</translation>
+        </message>
+        <message>
+            <source>Installing extensions in the background</source>
+            <translation>Erweiterungen werden im Hintergrund installiert</translation>
+        </message>
+        <message>
+            <source>Repositories added</source>
+            <translation>Repositorys hinzugefügt</translation>
+        </message>
+        <message>
+            <source>Set up your extensions?</source>
+            <translation>Deine Erweiterungen einrichten?</translation>
+        </message>
         <message>
             <source>%1 extensions</source>
             <translation>%1 Erweiterungen</translation>
         </message>
         <message>
+            <source>1 extension</source>
+            <translation>1 Erweiterung</translation>
+        </message>
+        <message>
+            <source>1 repository</source>
+            <translation>1 Repository</translation>
+        </message>
+        <message>
+            <source>%1 repositories</source>
+            <translation>%1 Repositorys</translation>
+        </message>
+        <message>
+            <source> and </source>
+            <translation> und </translation>
+        </message>
+        <message>
+            <source>%1 from your other devices</source>
+            <translation>%1 von deinen anderen Geräten</translation>
+        </message>
+        <message>
+            <source>Extensions run other people’s code. Only install ones you trust.</source>
+            <translation>Erweiterungen führen Code anderer Leute aus. Installiere nur solche, denen du vertraust.</translation>
+        </message>
+        <message>
+            <source>Dismiss</source>
+            <translation>Ausblenden</translation>
+        </message>
+        <message>
             <source>Add</source>
             <translation>Hinzufügen</translation>
+        </message>
+        <message>
+            <source>Installing…</source>
+            <translation>Wird installiert…</translation>
+        </message>
+        <message>
+            <source>Install all</source>
+            <translation>Alle installieren</translation>
         </message>
     </context>
     <context>
@@ -13718,6 +19488,14 @@
             <translation>Fehler</translation>
         </message>
         <message>
+            <source>Installing…</source>
+            <translation>Wird installiert…</translation>
+        </message>
+        <message>
+            <source>%1 installed</source>
+            <translation>%1 installiert</translation>
+        </message>
+        <message>
             <source>1 update ready</source>
             <translation>1 Update bereit</translation>
         </message>
@@ -13730,8 +19508,36 @@
             <translation>Alles ist aktuell</translation>
         </message>
         <message>
+            <source>1 extension updated</source>
+            <translation>1 Erweiterung aktualisiert</translation>
+        </message>
+        <message>
+            <source>%1 extensions updated</source>
+            <translation>%1 Erweiterungen aktualisiert</translation>
+        </message>
+        <message>
+            <source>Nothing installed yet.</source>
+            <translation>Noch nichts installiert.</translation>
+        </message>
+        <message>
+            <source>1 extension to set up</source>
+            <translation>1 Erweiterung einzurichten</translation>
+        </message>
+        <message>
+            <source>%1 extensions to set up</source>
+            <translation>%1 Erweiterungen einzurichten</translation>
+        </message>
+        <message>
             <source>From %1</source>
             <translation>Von %1</translation>
+        </message>
+        <message>
+            <source>Install the Extensions runtime</source>
+            <translation>Laufzeit für Erweiterungen installieren</translation>
+        </message>
+        <message>
+            <source>About 100 MB</source>
+            <translation>Etwa 100 MB</translation>
         </message>
         <message>
             <source>Installing %1 of %2</source>
@@ -13754,12 +19560,24 @@
             <translation>Geprüft %1</translation>
         </message>
         <message>
+            <source>Add extensions</source>
+            <translation>Erweiterungen hinzufügen</translation>
+        </message>
+        <message>
             <source>Repositories</source>
             <translation>Repositorys</translation>
         </message>
         <message>
+            <source>Set up another device</source>
+            <translation>Anderes Gerät einrichten</translation>
+        </message>
+        <message>
             <source>Find</source>
             <translation>Suchen</translation>
+        </message>
+        <message>
+            <source>Extension or site</source>
+            <translation>Erweiterung oder Seite</translation>
         </message>
         <message>
             <source>%1 sources</source>
@@ -13774,8 +19592,36 @@
             <translation>Entfernen</translation>
         </message>
         <message>
+            <source>Remove %1?</source>
+            <translation>%1 entfernen?</translation>
+        </message>
+        <message>
+            <source>Its sources go. Your series stay.</source>
+            <translation>Seine Quellen verschwinden. Deine Titel bleiben.</translation>
+        </message>
+        <message>
+            <source>Trust %1?</source>
+            <translation>%1 vertrauen?</translation>
+        </message>
+        <message>
+            <source>It is not signed by a repository you added (key %1…). Extensions run code from the internet on this device; trust only ones you know.</source>
+            <translation>Sie ist von keinem hinzugefügten Repository signiert (Schlüssel %1…). Erweiterungen führen Code aus dem Internet auf diesem Gerät aus; vertraue nur solchen, die du kennst.</translation>
+        </message>
+        <message>
             <source>Trust</source>
             <translation>Vertrauen</translation>
+        </message>
+        <message>
+            <source>Not signed by a repository you added</source>
+            <translation>Von keinem hinzugefügten Repository signiert</translation>
+        </message>
+        <message>
+            <source>Pin</source>
+            <translation>Anheften</translation>
+        </message>
+        <message>
+            <source>Its sources come first</source>
+            <translation>Ihre Quellen kommen zuerst</translation>
         </message>
         <message>
             <source>Sources</source>
@@ -13790,20 +19636,48 @@
             <translation>Angeheftet</translation>
         </message>
         <message>
+            <source>Version</source>
+            <translation>Version</translation>
+        </message>
+        <message>
             <source>Browse</source>
             <translation>Entdecken</translation>
+        </message>
+        <message>
+            <source>Turned on</source>
+            <translation>Eingeschaltet</translation>
+        </message>
+        <message>
+            <source>It comes first</source>
+            <translation>Kommt zuerst</translation>
         </message>
         <message>
             <source>Source settings</source>
             <translation>Quelleneinstellungen</translation>
         </message>
         <message>
+            <source>Open the site</source>
+            <translation>Seite öffnen</translation>
+        </message>
+        <message>
+            <source>Browser check, sign in</source>
+            <translation>Browser-Prüfung, Anmeldung</translation>
+        </message>
+        <message>
             <source>No extension matches.</source>
             <translation>Keine Erweiterung passt.</translation>
         </message>
         <message>
+            <source>Everything offered is installed.</source>
+            <translation>Alles Angebotene ist installiert.</translation>
+        </message>
+        <message>
             <source>Install</source>
             <translation>Installieren</translation>
+        </message>
+        <message>
+            <source>Kind</source>
+            <translation>Art</translation>
         </message>
         <message>
             <source>All kinds</source>
@@ -13818,8 +19692,20 @@
             <translation>Alle Sprachen</translation>
         </message>
         <message>
+            <source>See its extensions</source>
+            <translation>Erweiterungen ansehen</translation>
+        </message>
+        <message>
+            <source>Its extensions stay but stop updating.</source>
+            <translation>Seine Erweiterungen bleiben, bekommen aber keine Updates mehr.</translation>
+        </message>
+        <message>
             <source>Add a repository</source>
             <translation>Repository hinzufügen</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Adresse</translation>
         </message>
     </context>
     <context>
@@ -13841,6 +19727,10 @@
             <translation>Kapitel %1</translation>
         </message>
         <message>
+            <source>Film</source>
+            <translation>Film</translation>
+        </message>
+        <message>
             <source>Novel</source>
             <translation>Roman</translation>
         </message>
@@ -13857,6 +19747,14 @@
             <translation>Gerade im Trend</translation>
         </message>
         <message>
+            <source>Popular movies</source>
+            <translation>Beliebte Filme</translation>
+        </message>
+        <message>
+            <source>Popular series</source>
+            <translation>Beliebte Serien</translation>
+        </message>
+        <message>
             <source>Trending anime</source>
             <translation>Anime im Trend</translation>
         </message>
@@ -13865,12 +19763,44 @@
             <translation>Diese Season</translation>
         </message>
         <message>
+            <source>In cinemas</source>
+            <translation>Im Kino</translation>
+        </message>
+        <message>
+            <source>Top rated series</source>
+            <translation>Bestbewertete Serien</translation>
+        </message>
+        <message>
+            <source>Top rated movies</source>
+            <translation>Bestbewertete Filme</translation>
+        </message>
+        <message>
+            <source>On the air</source>
+            <translation>Läuft gerade</translation>
+        </message>
+        <message>
             <source>All-time popular</source>
             <translation>Beliebt aller Zeiten</translation>
         </message>
         <message>
+            <source>Top rated anime</source>
+            <translation>Bestbewertete Anime</translation>
+        </message>
+        <message>
             <source>Continue reading</source>
             <translation>Weiterlesen</translation>
+        </message>
+        <message>
+            <source>Novels you’re reading</source>
+            <translation>Romane, die du liest</translation>
+        </message>
+        <message>
+            <source>#%1 this week</source>
+            <translation>Nr. %1 diese Woche</translation>
+        </message>
+        <message>
+            <source>#%1 in anime</source>
+            <translation>Nr. %1 bei Anime</translation>
         </message>
         <message>
             <source>Watch</source>
@@ -13887,12 +19817,20 @@
             <source>Done</source>
             <translation>Fertig</translation>
         </message>
+        <message>
+            <source>Space</source>
+            <translation>Leertaste</translation>
+        </message>
     </context>
     <context>
         <name>TvKeypad</name>
         <message>
             <source>Search</source>
             <translation>Suchen</translation>
+        </message>
+        <message>
+            <source>Space</source>
+            <translation>Leertaste</translation>
         </message>
         <message>
             <source>Recent</source>
@@ -13914,8 +19852,16 @@
             <translation>Zuletzt gelesen</translation>
         </message>
         <message>
+            <source>Last watched</source>
+            <translation>Zuletzt gesehen</translation>
+        </message>
+        <message>
             <source>New chapters first</source>
             <translation>Neue Kapitel zuerst</translation>
+        </message>
+        <message>
+            <source>New episodes first</source>
+            <translation>Neue Folgen zuerst</translation>
         </message>
         <message>
             <source>Recently added</source>
@@ -13946,6 +19892,10 @@
             <translation>Abgeschlossen</translation>
         </message>
         <message>
+            <source>%1 of %2</source>
+            <translation>%1 von %2</translation>
+        </message>
+        <message>
             <source>Library</source>
             <translation>Bibliothek</translation>
         </message>
@@ -13956,6 +19906,10 @@
         <message>
             <source>Nothing saved here yet</source>
             <translation>Hier ist noch nichts gespeichert</translation>
+        </message>
+        <message>
+            <source>Nothing in this list</source>
+            <translation>Nichts in dieser Liste</translation>
         </message>
     </context>
     <context>
@@ -14003,6 +19957,10 @@
         <message>
             <source>None</source>
             <translation>Keiner</translation>
+        </message>
+        <message>
+            <source>Lists checked</source>
+            <translation>Geprüfte Listen</translation>
         </message>
         <message>
             <source>Skip finished series</source>
@@ -14053,12 +20011,8 @@
             <translation>Liste %1 entfernen?</translation>
         </message>
         <message>
-            <source>Its series move to %1; nothing is removed from your library.</source>
-            <translation>Ihre Serien wandern nach %1; nichts wird aus deiner Bibliothek entfernt.</translation>
-        </message>
-        <message>
-            <source>Reading</source>
-            <translation>Lesen</translation>
+            <source>Its series stay in your library.</source>
+            <translation>Die Titel bleiben in deiner Bibliothek.</translation>
         </message>
         <message>
             <source>Remove</source>
@@ -14161,7 +20115,38 @@
         </message>
     </context>
     <context>
+        <name>TvLyrics</name>
+        <message>
+            <source>Instrumental</source>
+            <translation>Instrumental</translation>
+        </message>
+        <message>
+            <source>No lyrics</source>
+            <translation>Kein Songtext</translation>
+        </message>
+    </context>
+    <context>
         <name>TvMusic</name>
+        <message>
+            <source>Album</source>
+            <translation>Album</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>Künstler</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>Playlist</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>Radio</translation>
+        </message>
+        <message>
+            <source>Moods and genres</source>
+            <translation>Stimmungen und Genres</translation>
+        </message>
         <message>
             <source>More</source>
             <translation>Mehr</translation>
@@ -14171,24 +20156,108 @@
             <translation>Songs</translation>
         </message>
         <message>
+            <source>Albums</source>
+            <translation>Alben</translation>
+        </message>
+        <message>
             <source>History</source>
             <translation>Verlauf</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>Künstler</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>Playlists</translation>
+        </message>
+        <message>
+            <source>Quick picks</source>
+            <translation>Schnellauswahl</translation>
+        </message>
+        <message>
+            <source>Popular on %1</source>
+            <translation>Beliebt bei %1</translation>
+        </message>
+        <message>
+            <source>Your albums</source>
+            <translation>Deine Alben</translation>
+        </message>
+        <message>
+            <source>Speed dial</source>
+            <translation>Kurzwahl</translation>
+        </message>
+        <message>
+            <source>Forgotten favourites</source>
+            <translation>Vergessene Favoriten</translation>
+        </message>
+        <message>
+            <source>Liked tracks</source>
+            <translation>Titel mit „Gefällt mir“</translation>
+        </message>
+        <message>
+            <source>Recently played</source>
+            <translation>Kürzlich gespielt</translation>
+        </message>
+        <message>
+            <source>From artists you follow</source>
+            <translation>Von Künstlern, denen du folgst</translation>
+        </message>
+        <message>
+            <source>My public playlists</source>
+            <translation>Meine öffentlichen Playlists</translation>
+        </message>
+        <message>
+            <source>Liked playlists</source>
+            <translation>Playlists mit „Gefällt mir“</translation>
+        </message>
+        <message>
+            <source>Following</source>
+            <translation>Gefolgt</translation>
         </message>
         <message>
             <source>Genres</source>
             <translation>Genres</translation>
         </message>
         <message>
+            <source>Moods</source>
+            <translation>Stimmungen</translation>
+        </message>
+        <message>
             <source>Sources</source>
             <translation>Quellen</translation>
+        </message>
+        <message>
+            <source>Nothing played yet</source>
+            <translation>Noch nichts gespielt</translation>
+        </message>
+        <message>
+            <source>Nothing saved yet</source>
+            <translation>Noch nichts gespeichert</translation>
         </message>
         <message>
             <source>Try again</source>
             <translation>Erneut versuchen</translation>
         </message>
         <message>
+            <source>YouTube Music didn't answer</source>
+            <translation>YouTube Music hat nicht geantwortet</translation>
+        </message>
+        <message>
             <source>Sign in</source>
             <translation>Anmelden</translation>
+        </message>
+        <message>
+            <source>Sign in to SoundCloud</source>
+            <translation>Bei SoundCloud anmelden</translation>
+        </message>
+        <message>
+            <source>%1 didn't answer</source>
+            <translation>%1 hat nicht geantwortet</translation>
+        </message>
+        <message>
+            <source>No music yet</source>
+            <translation>Noch keine Musik</translation>
         </message>
         <message>
             <source>Nothing here</source>
@@ -14213,6 +20282,10 @@
         <message>
             <source>Search</source>
             <translation>Suchen</translation>
+        </message>
+        <message>
+            <source>Music sources</source>
+            <translation>Musikquellen</translation>
         </message>
         <message>
             <source>Open</source>
@@ -14262,12 +20335,28 @@
             <translation>In deiner Bibliothek gespeichert</translation>
         </message>
         <message>
+            <source>Following</source>
+            <translation>Gefolgt</translation>
+        </message>
+        <message>
+            <source>Unfollowed</source>
+            <translation>Nicht mehr gefolgt</translation>
+        </message>
+        <message>
+            <source>Removed from library</source>
+            <translation>Aus der Bibliothek entfernt</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>Abspielen</translation>
         </message>
         <message>
             <source>Shuffle</source>
             <translation>Zufällig</translation>
+        </message>
+        <message>
+            <source>Radio</source>
+            <translation>Radio</translation>
         </message>
         <message>
             <source>Remove from library</source>
@@ -14282,6 +20371,10 @@
             <translation>Nichts hier</translation>
         </message>
         <message>
+            <source>That didn't load</source>
+            <translation>Das wurde nicht geladen</translation>
+        </message>
+        <message>
             <source>Try again</source>
             <translation>Erneut versuchen</translation>
         </message>
@@ -14293,8 +20386,24 @@
             <translation>Ausschalten</translation>
         </message>
         <message>
+            <source>Turn on</source>
+            <translation>Einschalten</translation>
+        </message>
+        <message>
             <source>Move</source>
             <translation>Verschieben</translation>
+        </message>
+        <message>
+            <source>Show its own home</source>
+            <translation>Eigene Startseite zeigen</translation>
+        </message>
+        <message>
+            <source>Show as a list of songs</source>
+            <translation>Als Songliste zeigen</translation>
+        </message>
+        <message>
+            <source>Extension settings</source>
+            <translation>Einstellungen der Erweiterung</translation>
         </message>
         <message>
             <source>Music</source>
@@ -14305,8 +20414,24 @@
             <translation>Quellen</translation>
         </message>
         <message>
+            <source>Music from</source>
+            <translation>Musik von</translation>
+        </message>
+        <message>
+            <source>Go on with similar songs</source>
+            <translation>Mit ähnlichen Songs weitermachen</translation>
+        </message>
+        <message>
             <source>Off</source>
             <translation>Aus</translation>
+        </message>
+        <message>
+            <source>No folders</source>
+            <translation>Keine Ordner</translation>
+        </message>
+        <message>
+            <source>Add a source</source>
+            <translation>Quelle hinzufügen</translation>
         </message>
     </context>
     <context>
@@ -14314,6 +20439,14 @@
         <message>
             <source>All</source>
             <translation>Alle</translation>
+        </message>
+        <message>
+            <source>Songs, artists, albums</source>
+            <translation>Songs, Künstler, Alben</translation>
+        </message>
+        <message>
+            <source>No matches</source>
+            <translation>Keine Treffer</translation>
         </message>
     </context>
     <context>
@@ -14323,8 +20456,20 @@
             <translation>Verwandt</translation>
         </message>
         <message>
+            <source>Up next</source>
+            <translation>Als Nächstes</translation>
+        </message>
+        <message>
             <source>Move</source>
             <translation>Verschieben</translation>
+        </message>
+        <message>
+            <source>Remove from queue</source>
+            <translation>Aus der Warteschlange entfernen</translation>
+        </message>
+        <message>
+            <source>Nothing next</source>
+            <translation>Danach kommt nichts</translation>
         </message>
         <message>
             <source>Position</source>
@@ -14333,6 +20478,10 @@
         <message>
             <source>Shuffle</source>
             <translation>Zufällig</translation>
+        </message>
+        <message>
+            <source>Repeat</source>
+            <translation>Wiederholen</translation>
         </message>
         <message>
             <source>Previous</source>
@@ -14375,6 +20524,22 @@
             <translation>Video ansehen</translation>
         </message>
         <message>
+            <source>Play from another source</source>
+            <translation>Aus einer anderen Quelle abspielen</translation>
+        </message>
+        <message>
+            <source>No other source</source>
+            <translation>Keine andere Quelle</translation>
+        </message>
+        <message>
+            <source>Looking on your other sources…</source>
+            <translation>Deine anderen Quellen werden durchsucht…</translation>
+        </message>
+        <message>
+            <source>Not found on another source</source>
+            <translation>In keiner anderen Quelle gefunden</translation>
+        </message>
+        <message>
             <source>Play from</source>
             <translation>Abspielen von</translation>
         </message>
@@ -14393,6 +20558,22 @@
     <context>
         <name>TvPinPad</name>
         <message>
+            <source>%1’s profile is locked</source>
+            <translation>Das Profil von %1 ist gesperrt</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Hauptprofil</translation>
+        </message>
+        <message>
+            <source>Profile lock</source>
+            <translation>Profilsperre</translation>
+        </message>
+        <message>
+            <source>Profiles</source>
+            <translation>Profile</translation>
+        </message>
+        <message>
             <source>Enter it again</source>
             <translation>Gib sie noch einmal ein</translation>
         </message>
@@ -14401,8 +20582,24 @@
             <translation>Wähle eine PIN</translation>
         </message>
         <message>
+            <source>Enter a parent PIN</source>
+            <translation>Eltern-PIN eingeben</translation>
+        </message>
+        <message>
+            <source>Enter PIN</source>
+            <translation>PIN eingeben</translation>
+        </message>
+        <message>
             <source>Wrong PIN</source>
             <translation>Falsche PIN</translation>
+        </message>
+        <message>
+            <source>Those didn’t match</source>
+            <translation>Die beiden stimmen nicht überein</translation>
+        </message>
+        <message>
+            <source>Wrong code</source>
+            <translation>Falscher Code</translation>
         </message>
     </context>
     <context>
@@ -14412,12 +20609,24 @@
             <translation>Schaue ich</translation>
         </message>
         <message>
+            <source>Audio and subtitles</source>
+            <translation>Ton und Untertitel</translation>
+        </message>
+        <message>
+            <source>Playback</source>
+            <translation>Wiedergabe</translation>
+        </message>
+        <message>
             <source>Episode %1</source>
             <translation>Folge %1</translation>
         </message>
         <message>
             <source>Playing</source>
             <translation>Läuft</translation>
+        </message>
+        <message>
+            <source>Ends at %1</source>
+            <translation>Endet um %1</translation>
         </message>
         <message>
             <source>Play next</source>
@@ -14475,6 +20684,18 @@
             <translation>Inkognito-Modus</translation>
         </message>
         <message>
+            <source>No history or progress</source>
+            <translation>Kein Verlauf und kein Fortschritt</translation>
+        </message>
+        <message>
+            <source>Anonymous by default</source>
+            <translation>Standardmäßig anonym</translation>
+        </message>
+        <message>
+            <source>Hides your name on new posts</source>
+            <translation>Verbirgt deinen Namen bei neuen Beiträgen</translation>
+        </message>
+        <message>
             <source>Lock with a PIN</source>
             <translation>Mit einer PIN sperren</translation>
         </message>
@@ -14498,12 +20719,36 @@
     <context>
         <name>TvProfileEdit</name>
         <message>
+            <source>All titles</source>
+            <translation>Alle Titel</translation>
+        </message>
+        <message>
+            <source>No 18+</source>
+            <translation>Nichts ab 18</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>Kinder</translation>
+        </message>
+        <message>
             <source>New profile</source>
             <translation>Neues Profil</translation>
         </message>
         <message>
             <source>Edit profile</source>
             <translation>Profil bearbeiten</translation>
+        </message>
+        <message>
+            <source>Add profile</source>
+            <translation>Profil hinzufügen</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Hauptprofil</translation>
+        </message>
+        <message>
+            <source>Locked</source>
+            <translation>Gesperrt</translation>
         </message>
         <message>
             <source>Profile</source>
@@ -14518,12 +20763,40 @@
             <translation>Farbe</translation>
         </message>
         <message>
+            <source>What %1 can watch</source>
+            <translation>Was %1 sehen darf</translation>
+        </message>
+        <message>
+            <source>they</source>
+            <translation>diese Person</translation>
+        </message>
+        <message>
+            <source>Maturity</source>
+            <translation>Altersfreigabe</translation>
+        </message>
+        <message>
+            <source>Lock</source>
+            <translation>Sperre</translation>
+        </message>
+        <message>
+            <source>Profile lock</source>
+            <translation>Profilsperre</translation>
+        </message>
+        <message>
             <source>Change PIN</source>
             <translation>PIN ändern</translation>
         </message>
         <message>
             <source>Save</source>
             <translation>Speichern</translation>
+        </message>
+        <message>
+            <source>Delete profile</source>
+            <translation>Profil löschen</translation>
+        </message>
+        <message>
+            <source>Delete this profile?</source>
+            <translation>Dieses Profil löschen?</translation>
         </message>
         <message>
             <source>Delete</source>
@@ -14549,8 +20822,36 @@
             <translation>Guten Abend</translation>
         </message>
         <message>
+            <source>Good night</source>
+            <translation>Gute Nacht</translation>
+        </message>
+        <message>
             <source>Ch. </source>
             <translation>Kap. </translation>
+        </message>
+        <message>
+            <source>Profiles</source>
+            <translation>Profile</translation>
+        </message>
+        <message>
+            <source>Manage profiles</source>
+            <translation>Profile verwalten</translation>
+        </message>
+        <message>
+            <source>Who’s watching?</source>
+            <translation>Wer schaut?</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Hauptprofil</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>Kinder</translation>
+        </message>
+        <message>
+            <source>Add profile</source>
+            <translation>Profil hinzufügen</translation>
         </message>
         <message>
             <source>Done</source>
@@ -14558,7 +20859,50 @@
         </message>
     </context>
     <context>
+        <name>TvProfilesPage</name>
+        <message>
+            <source>All titles</source>
+            <translation>Alle Titel</translation>
+        </message>
+        <message>
+            <source>No 18+</source>
+            <translation>Nichts ab 18</translation>
+        </message>
+        <message>
+            <source>Kids</source>
+            <translation>Kinder</translation>
+        </message>
+        <message>
+            <source>Who watches here</source>
+            <translation>Wer hier schaut</translation>
+        </message>
+        <message>
+            <source>Main</source>
+            <translation>Hauptprofil</translation>
+        </message>
+        <message>
+            <source>In use</source>
+            <translation>Aktiv</translation>
+        </message>
+        <message>
+            <source>Add a profile</source>
+            <translation>Profil hinzufügen</translation>
+        </message>
+        <message>
+            <source>At start</source>
+            <translation>Beim Start</translation>
+        </message>
+        <message>
+            <source>Ask who’s watching</source>
+            <translation>Fragen, wer schaut</translation>
+        </message>
+    </context>
+    <context>
         <name>TvReadFrom</name>
+        <message>
+            <source>Read from</source>
+            <translation>Lesen von</translation>
+        </message>
         <message>
             <source>No extension for this is installed and on.</source>
             <translation>Dafür ist keine Erweiterung installiert und eingeschaltet.</translation>
@@ -14576,8 +20920,20 @@
             <translation>Keine deiner Quellen hat es bisher.</translation>
         </message>
         <message>
+            <source>Looking on %1…</source>
+            <translation>%1 wird durchsucht…</translation>
+        </message>
+        <message>
+            <source>Looking on your sources…</source>
+            <translation>Deine Quellen werden durchsucht…</translation>
+        </message>
+        <message>
             <source>My extensions</source>
             <translation>Meine Erweiterungen</translation>
+        </message>
+        <message>
+            <source>Look in another language</source>
+            <translation>In einer anderen Sprache suchen</translation>
         </message>
     </context>
     <context>
@@ -14599,8 +20955,20 @@
             <translation>Musik</translation>
         </message>
         <message>
+            <source>%1 added; installing %2 in the background</source>
+            <translation>%1 hinzugefügt; %2 werden im Hintergrund installiert</translation>
+        </message>
+        <message>
+            <source>%1 added</source>
+            <translation>%1 hinzugefügt</translation>
+        </message>
+        <message>
             <source>Extensions are other people's code. Add repositories you trust.</source>
             <translation>Erweiterungen sind Code anderer Leute. Füge Repositorys hinzu, denen du vertraust.</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Adresse</translation>
         </message>
         <message>
             <source>Reading the repository…</source>
@@ -14615,8 +20983,16 @@
             <translation>Erweiterungen</translation>
         </message>
         <message>
+            <source>%1 languages</source>
+            <translation>%1 Sprachen</translation>
+        </message>
+        <message>
             <source>Add and install %1</source>
             <translation>Hinzufügen und %1 installieren</translation>
+        </message>
+        <message>
+            <source>In %1</source>
+            <translation>Auf %1</translation>
         </message>
         <message>
             <source>Add only</source>
@@ -14626,12 +21002,24 @@
             <source>Add</source>
             <translation>Hinzufügen</translation>
         </message>
+        <message>
+            <source>Read it again</source>
+            <translation>Neu einlesen</translation>
+        </message>
+        <message>
+            <source>Already added</source>
+            <translation>Schon hinzugefügt</translation>
+        </message>
     </context>
     <context>
         <name>TvRows</name>
         <message>
             <source>Off</source>
             <translation>Aus</translation>
+        </message>
+        <message>
+            <source>On</source>
+            <translation>Ein</translation>
         </message>
         <message>
             <source>None</source>
@@ -14674,11 +21062,23 @@
         </message>
         <message>
             <source>Search everything</source>
-            <translation>Alles durchsuchen</translation>
+            <translation>Suchen</translation>
+        </message>
+        <message>
+            <source>No matches</source>
+            <translation>Keine Treffer</translation>
+        </message>
+        <message>
+            <source>Shows, anime, comics and novels</source>
+            <translation>Serien, Anime, Comics und Romane</translation>
         </message>
     </context>
     <context>
         <name>TvSettings</name>
+        <message>
+            <source>Profiles</source>
+            <translation>Profile</translation>
+        </message>
         <message>
             <source>Account</source>
             <translation>Konto</translation>
@@ -14722,6 +21122,10 @@
         <message>
             <source>Settings</source>
             <translation>Einstellungen</translation>
+        </message>
+        <message>
+            <source>I'll have the medicine ready by dawn.</source>
+            <translation>Bis zum Morgengrauen ist die Medizin fertig.</translation>
         </message>
     </context>
     <context>
@@ -14770,12 +21174,32 @@
             <translation>Zur Warteschlange hinzufügen</translation>
         </message>
         <message>
+            <source>Go to artist</source>
+            <translation>Zum Künstler</translation>
+        </message>
+        <message>
+            <source>Related tracks</source>
+            <translation>Ähnliche Titel</translation>
+        </message>
+        <message>
             <source>Remove from library</source>
             <translation>Aus der Bibliothek entfernen</translation>
         </message>
         <message>
             <source>Save to library</source>
             <translation>Zur Bibliothek hinzufügen</translation>
+        </message>
+        <message>
+            <source>Start radio</source>
+            <translation>Radio starten</translation>
+        </message>
+        <message>
+            <source>Go to %1</source>
+            <translation>Zu %1</translation>
+        </message>
+        <message>
+            <source>Go to album</source>
+            <translation>Zum Album</translation>
         </message>
         <message>
             <source>Watch the video</source>
@@ -14790,8 +21214,12 @@
             <translation>Zur Bibliothek hinzufügen</translation>
         </message>
         <message>
-            <source>List</source>
-            <translation>Liste</translation>
+            <source>Lists</source>
+            <translation>Listen</translation>
+        </message>
+        <message>
+            <source>Exit</source>
+            <translation>Beenden</translation>
         </message>
         <message>
             <source>Remove from favourites</source>
@@ -14806,12 +21234,20 @@
             <translation>Zu deiner Bibliothek hinzugefügt</translation>
         </message>
         <message>
+            <source>Main</source>
+            <translation>Hauptprofil</translation>
+        </message>
+        <message>
             <source>Profile</source>
             <translation>Profil</translation>
         </message>
         <message>
             <source>Now playing</source>
             <translation>Läuft gerade</translation>
+        </message>
+        <message>
+            <source>Switch profile</source>
+            <translation>Profil wechseln</translation>
         </message>
         <message>
             <source>Settings</source>
@@ -14821,8 +21257,32 @@
     <context>
         <name>TvShowsPage</name>
         <message>
+            <source>Playback</source>
+            <translation>Wiedergabe</translation>
+        </message>
+        <message>
             <source>Next episode</source>
             <translation>Nächste Folge</translation>
+        </message>
+        <message>
+            <source>Countdown</source>
+            <translation>Countdown</translation>
+        </message>
+        <message>
+            <source>%1s</source>
+            <translation>%1 s</translation>
+        </message>
+        <message>
+            <source>Skip intros</source>
+            <translation>Einführungen überspringen</translation>
+        </message>
+        <message>
+            <source>Skip endings</source>
+            <translation>Abspann überspringen</translation>
+        </message>
+        <message>
+            <source>Skip fillers</source>
+            <translation>Filler überspringen</translation>
         </message>
         <message>
             <source>Quality</source>
@@ -14831,6 +21291,30 @@
         <message>
             <source>Audio</source>
             <translation>Audio</translation>
+        </message>
+        <message>
+            <source>On the TV's home screen</source>
+            <translation>Auf dem Startbildschirm des Fernsehers</translation>
+        </message>
+        <message>
+            <source>Servers</source>
+            <translation>Server</translation>
+        </message>
+        <message>
+            <source>Pick a server myself</source>
+            <translation>Server selbst wählen</translation>
+        </message>
+        <message>
+            <source>Wait for more servers</source>
+            <translation>Auf weitere Server warten</translation>
+        </message>
+        <message>
+            <source>Prefer</source>
+            <translation>Bevorzugen</translation>
+        </message>
+        <message>
+            <source>Avoid</source>
+            <translation>Vermeiden</translation>
         </message>
         <message>
             <source>Subtitles</source>
@@ -14917,6 +21401,10 @@
             <translation>Schnell</translation>
         </message>
         <message>
+            <source>Sharpen</source>
+            <translation>Schärfen</translation>
+        </message>
+        <message>
             <source>Video decoding</source>
             <translation>Videodecodierung</translation>
         </message>
@@ -14931,6 +21419,14 @@
         <message>
             <source>Software</source>
             <translation>Software</translation>
+        </message>
+        <message>
+            <source>Match the TV to the video</source>
+            <translation>Fernseher an das Video anpassen</translation>
+        </message>
+        <message>
+            <source>Sound straight to the receiver</source>
+            <translation>Ton direkt an den Receiver</translation>
         </message>
         <message>
             <source>Anime from AniList and MyAnimeList</source>
@@ -14956,12 +21452,52 @@
             <source>All</source>
             <translation>Alle</translation>
         </message>
+        <message>
+            <source>Shows from extensions</source>
+            <translation>Serien aus Erweiterungen</translation>
+        </message>
+        <message>
+            <source>Episode names and pictures</source>
+            <translation>Folgentitel und -bilder</translation>
+        </message>
+        <message>
+            <source>The extension</source>
+            <translation>Die Erweiterung</translation>
+        </message>
     </context>
     <context>
         <name>TvSignIn</name>
         <message>
             <source>Signed in</source>
             <translation>Angemeldet</translation>
+        </message>
+        <message>
+            <source>That code ran out</source>
+            <translation>Dieser Code ist abgelaufen</translation>
+        </message>
+        <message>
+            <source>That did not work</source>
+            <translation>Das hat nicht geklappt</translation>
+        </message>
+        <message>
+            <source>Sign in with your phone</source>
+            <translation>Mit dem Handy anmelden</translation>
+        </message>
+        <message>
+            <source>Your library is on its way.</source>
+            <translation>Deine Bibliothek ist unterwegs.</translation>
+        </message>
+        <message>
+            <source>Get a new one to go on.</source>
+            <translation>Hol dir einen neuen, um weiterzumachen.</translation>
+        </message>
+        <message>
+            <source>Scan the code, then continue only if the letters match.</source>
+            <translation>Scanne den Code und fahre nur fort, wenn die Buchstaben übereinstimmen.</translation>
+        </message>
+        <message>
+            <source>Waiting for your phone</source>
+            <translation>Warte auf dein Handy</translation>
         </message>
         <message>
             <source>Done</source>
@@ -14972,8 +21508,27 @@
             <translation>Erneut versuchen</translation>
         </message>
         <message>
+            <source>New code</source>
+            <translation>Neuer Code</translation>
+        </message>
+        <message>
             <source>Cancel</source>
             <translation>Abbrechen</translation>
+        </message>
+    </context>
+    <context>
+        <name>TvSongs</name>
+        <message>
+            <source>Album</source>
+            <translation>Album</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>Künstler</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>Playlist</translation>
         </message>
     </context>
     <context>
@@ -14987,6 +21542,10 @@
             <translation>Aktuell</translation>
         </message>
         <message>
+            <source>Filtered</source>
+            <translation>Gefiltert</translation>
+        </message>
+        <message>
             <source>Source</source>
             <translation>Quelle</translation>
         </message>
@@ -14995,8 +21554,24 @@
             <translation>Lösen</translation>
         </message>
         <message>
+            <source>Pin</source>
+            <translation>Anheften</translation>
+        </message>
+        <message>
             <source>Source settings</source>
             <translation>Quelleneinstellungen</translation>
+        </message>
+        <message>
+            <source>Open the site</source>
+            <translation>Seite öffnen</translation>
+        </message>
+        <message>
+            <source>Open on a phone</source>
+            <translation>Auf einem Handy öffnen</translation>
+        </message>
+        <message>
+            <source>Hide source</source>
+            <translation>Quelle ausblenden</translation>
         </message>
         <message>
             <source>Filters</source>
@@ -15023,6 +21598,14 @@
             <translation>Aufsteigend</translation>
         </message>
         <message>
+            <source>Order</source>
+            <translation>Reihenfolge</translation>
+        </message>
+        <message>
+            <source>Show results</source>
+            <translation>Ergebnisse zeigen</translation>
+        </message>
+        <message>
             <source>Reset</source>
             <translation>Zurücksetzen</translation>
         </message>
@@ -15043,8 +21626,20 @@
             <translation>Nichts hier</translation>
         </message>
         <message>
+            <source>No matches</source>
+            <translation>Keine Treffer</translation>
+        </message>
+        <message>
             <source>Try again</source>
             <translation>Erneut versuchen</translation>
+        </message>
+        <message>
+            <source>Choose another section</source>
+            <translation>Anderen Bereich wählen</translation>
+        </message>
+        <message>
+            <source>Try another source</source>
+            <translation>Andere Quelle versuchen</translation>
         </message>
         <message>
             <source>Search %1</source>
@@ -15069,6 +21664,18 @@
             <translation>Alle Sprachen</translation>
         </message>
         <message>
+            <source>Add-on</source>
+            <translation>Add-on</translation>
+        </message>
+        <message>
+            <source>English only</source>
+            <translation>Nur Englisch</translation>
+        </message>
+        <message>
+            <source>Languages</source>
+            <translation>Sprachen</translation>
+        </message>
+        <message>
             <source>Show adult sources</source>
             <translation>Quellen für Erwachsene zeigen</translation>
         </message>
@@ -15089,8 +21696,16 @@
             <translation>Repository hinzufügen</translation>
         </message>
         <message>
+            <source>Address</source>
+            <translation>Adresse</translation>
+        </message>
+        <message>
             <source>Update extensions automatically</source>
             <translation>Erweiterungen automatisch aktualisieren</translation>
+        </message>
+        <message>
+            <source>Hidden sources</source>
+            <translation>Ausgeblendete Quellen</translation>
         </message>
         <message>
             <source>Diagnostics</source>
@@ -15117,8 +21732,16 @@
             <translation>Keiner</translation>
         </message>
         <message>
+            <source>Unhide</source>
+            <translation>Einblenden</translation>
+        </message>
+        <message>
             <source>Trying it…</source>
             <translation>Wird getestet…</translation>
+        </message>
+        <message>
+            <source>Connected: %1.</source>
+            <translation>Verbunden: %1.</translation>
         </message>
         <message>
             <source>Connected: %1 shows and films found.</source>
@@ -15157,6 +21780,10 @@
             <translation>Gespeichert</translation>
         </message>
         <message>
+            <source>API key</source>
+            <translation>API-Schlüssel</translation>
+        </message>
+        <message>
             <source>Save and try</source>
             <translation>Speichern und testen</translation>
         </message>
@@ -15164,8 +21791,24 @@
     <context>
         <name>TvStoragePage</name>
         <message>
+            <source>Backed up %1 titles</source>
+            <translation>%1 Titel gesichert</translation>
+        </message>
+        <message>
+            <source>Restore this library?</source>
+            <translation>Diese Bibliothek wiederherstellen?</translation>
+        </message>
+        <message>
+            <source>This backup contains %1 library entries and %2 progress records. Restoring replaces all data in this profile, including settings and sign-ins, at the next start.</source>
+            <translation>Diese Sicherung enthält %1 Bibliothekseinträge und %2 Fortschritte. Beim nächsten Start ersetzt sie alle Daten dieses Profils, auch Einstellungen und Anmeldungen.</translation>
+        </message>
+        <message>
             <source>Restore</source>
             <translation>Wiederherstellen</translation>
+        </message>
+        <message>
+            <source>Keep what is here</source>
+            <translation>Behalten, was hier ist</translation>
         </message>
         <message>
             <source>On this device</source>
@@ -15192,6 +21835,10 @@
             <translation>1 GB</translation>
         </message>
         <message>
+            <source>Cache limit</source>
+            <translation>Cache-Grenze</translation>
+        </message>
+        <message>
             <source>2 GB</source>
             <translation>2 GB</translation>
         </message>
@@ -15204,8 +21851,28 @@
             <translation>Cache geleert</translation>
         </message>
         <message>
+            <source>Clear image cache</source>
+            <translation>Bilder-Cache leeren</translation>
+        </message>
+        <message>
             <source>Downloaded chapters</source>
             <translation>Heruntergeladene Kapitel</translation>
+        </message>
+        <message>
+            <source>Library copies</source>
+            <translation>Kopien der Bibliothek</translation>
+        </message>
+        <message>
+            <source>Daily library copies</source>
+            <translation>Tägliche Kopien der Bibliothek</translation>
+        </message>
+        <message>
+            <source>Keeps the last three</source>
+            <translation>Behält die letzten drei</translation>
+        </message>
+        <message>
+            <source>Save a copy now</source>
+            <translation>Jetzt eine Kopie sichern</translation>
         </message>
     </context>
     <context>
@@ -15217,6 +21884,26 @@
         <message>
             <source>Stop syncing</source>
             <translation>Synchronisation beenden</translation>
+        </message>
+        <message>
+            <source>What is there stays, so other devices keep their copy.</source>
+            <translation>Was dort liegt, bleibt, damit andere Geräte ihre Kopie behalten.</translation>
+        </message>
+        <message>
+            <source>Keep syncing</source>
+            <translation>Weiter synchronisieren</translation>
+        </message>
+        <message>
+            <source>Sign out of %1 first</source>
+            <translation>Melde dich zuerst von %1 ab</translation>
+        </message>
+        <message>
+            <source>Synced</source>
+            <translation>Synchronisiert</translation>
+        </message>
+        <message>
+            <source>Sync with</source>
+            <translation>Synchronisieren mit</translation>
         </message>
         <message>
             <source>Your server</source>
@@ -15243,8 +21930,36 @@
             <translation>Noch nicht synchronisiert</translation>
         </message>
         <message>
+            <source>Local-only library</source>
+            <translation>Nur lokale Bibliothek</translation>
+        </message>
+        <message>
+            <source>Pauses sync</source>
+            <translation>Hält die Synchronisation an</translation>
+        </message>
+        <message>
+            <source>Allow sync again?</source>
+            <translation>Synchronisation wieder erlauben?</translation>
+        </message>
+        <message>
+            <source>When signed in, this device can upload local changes and merge them with your cloud library, including activity saved while sync was off.</source>
+            <translation>Wenn du angemeldet bist, kann dieses Gerät lokale Änderungen hochladen und mit deiner Cloud-Bibliothek zusammenführen, auch was ohne Synchronisation gespeichert wurde.</translation>
+        </message>
+        <message>
+            <source>Allow sync</source>
+            <translation>Synchronisation erlauben</translation>
+        </message>
+        <message>
             <source>Devices</source>
             <translation>Geräte</translation>
+        </message>
+        <message>
+            <source>This TV</source>
+            <translation>Dieser Fernseher</translation>
+        </message>
+        <message>
+            <source>Open now</source>
+            <translation>Jetzt offen</translation>
         </message>
         <message>
             <source>Server address</source>
@@ -15257,6 +21972,10 @@
         <message>
             <source>Sign in to </source>
             <translation>Anmelden bei </translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Adresse</translation>
         </message>
         <message>
             <source>User name</source>
@@ -15309,6 +22028,18 @@
             <translation>Ansehen bei</translation>
         </message>
         <message>
+            <source>None of your show sources has it yet.</source>
+            <translation>Noch keine deiner Serienquellen hat es.</translation>
+        </message>
+        <message>
+            <source>Looking for its seasons…</source>
+            <translation>Staffeln werden gesucht…</translation>
+        </message>
+        <message>
+            <source>Looking on your show sources…</source>
+            <translation>Deine Serienquellen werden durchsucht…</translation>
+        </message>
+        <message>
             <source>Season %1</source>
             <translation>Staffel %1</translation>
         </message>
@@ -15317,8 +22048,16 @@
             <translation>in Staffeln</translation>
         </message>
         <message>
+            <source>Last used</source>
+            <translation>Zuletzt verwendet</translation>
+        </message>
+        <message>
             <source>All extensions</source>
             <translation>Alle Erweiterungen</translation>
+        </message>
+        <message>
+            <source>Look in</source>
+            <translation>Suchen in</translation>
         </message>
         <message>
             <source>Extensions</source>
@@ -15326,14 +22065,169 @@
         </message>
     </context>
     <context>
-        <name>UnitRow</name>
+        <name>TwoStepSheet</name>
         <message>
-            <source>Chapter </source>
-            <translation>Kapitel </translation>
+            <source>Save your recovery codes</source>
+            <translation>Speichere deine Wiederherstellungscodes</translation>
         </message>
+        <message>
+            <source>Authenticator app</source>
+            <translation>Authenticator-App</translation>
+        </message>
+        <message>
+            <source>Codes by email</source>
+            <translation>Codes per E-Mail</translation>
+        </message>
+        <message>
+            <source>Turn off two-step sign-in</source>
+            <translation>Anmeldung in zwei Schritten ausschalten</translation>
+        </message>
+        <message>
+            <source>New recovery codes</source>
+            <translation>Neue Wiederherstellungscodes</translation>
+        </message>
+        <message>
+            <source>Two-step sign-in</source>
+            <translation>Anmeldung in zwei Schritten</translation>
+        </message>
+        <message>
+            <source>Two-step sign-in is on</source>
+            <translation>Anmeldung in zwei Schritten ist ein</translation>
+        </message>
+        <message>
+            <source>Two-step sign-in is off</source>
+            <translation>Anmeldung in zwei Schritten ist aus</translation>
+        </message>
+        <message>
+            <source>On, but this server sends no codes by email now.</source>
+            <translation>Ein, aber dieser Server verschickt gerade keine Codes per E-Mail.</translation>
+        </message>
+        <message>
+            <source>On. Codes go to %1.</source>
+            <translation>Ein. Codes gehen an %1.</translation>
+        </message>
+        <message>
+            <source>On, with your authenticator app.</source>
+            <translation>Ein, mit deiner Authenticator-App.</translation>
+        </message>
+        <message>
+            <source>Signing in asks for a code too.</source>
+            <translation>Beim Anmelden wird auch ein Code verlangt.</translation>
+        </message>
+        <message>
+            <source>%1 left</source>
+            <translation>Noch %1</translation>
+        </message>
+        <message>
+            <source>Turn off</source>
+            <translation>Ausschalten</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>Passwort</translation>
+        </message>
+        <message>
+            <source>Your password</source>
+            <translation>Dein Passwort</translation>
+        </message>
+        <message>
+            <source>Scan it with your app, or add this key:</source>
+            <translation>Scanne ihn mit deiner App oder gib diesen Schlüssel ein:</translation>
+        </message>
+        <message>
+            <source>Add SCANCORE to your app, or paste this key:</source>
+            <translation>Füge SCANCORE in deiner App hinzu oder gib diesen Schlüssel ein:</translation>
+        </message>
+        <message>
+            <source>Open authenticator</source>
+            <translation>Authenticator öffnen</translation>
+        </message>
+        <message>
+            <source>No authenticator app here. Copy the key instead.</source>
+            <translation>Hier gibt es keine Authenticator-App. Kopiere stattdessen den Schlüssel.</translation>
+        </message>
+        <message>
+            <source>Copy key</source>
+            <translation>Schlüssel kopieren</translation>
+        </message>
+        <message>
+            <source>Copied</source>
+            <translation>Kopiert</translation>
+        </message>
+        <message>
+            <source>One of the ten you saved. Each works once.</source>
+            <translation>Einer der zehn, die du gespeichert hast. Jeder gilt einmal.</translation>
+        </message>
+        <message>
+            <source>Enter the code we sent to %1.</source>
+            <translation>Gib den Code ein, den wir an %1 gesendet haben.</translation>
+        </message>
+        <message>
+            <source>Then enter the code it shows.</source>
+            <translation>Gib dann den angezeigten Code ein.</translation>
+        </message>
+        <message>
+            <source>Enter the code your authenticator app shows.</source>
+            <translation>Gib den Code aus deiner Authenticator-App ein.</translation>
+        </message>
+        <message>
+            <source>6-digit code</source>
+            <translation>6-stelliger Code</translation>
+        </message>
+        <message>
+            <source>Recovery code</source>
+            <translation>Wiederherstellungscode</translation>
+        </message>
+        <message>
+            <source>Send again in %1 s</source>
+            <translation>Erneut senden in %1 s</translation>
+        </message>
+        <message>
+            <source>Send a new code</source>
+            <translation>Neuen Code senden</translation>
+        </message>
+        <message>
+            <source>Use a code instead</source>
+            <translation>Stattdessen einen Code verwenden</translation>
+        </message>
+        <message>
+            <source>Use a recovery code</source>
+            <translation>Wiederherstellungscode verwenden</translation>
+        </message>
+        <message>
+            <source>One of these signs you in when you can't get a code. Each works once.</source>
+            <translation>Damit meldest du dich an, wenn du keinen Code bekommst. Jeder gilt einmal.</translation>
+        </message>
+        <message>
+            <source>Copy</source>
+            <translation>Kopieren</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>Fertig</translation>
+        </message>
+        <message>
+            <source>Continue</source>
+            <translation>Weiter</translation>
+        </message>
+        <message>
+            <source>Make new codes</source>
+            <translation>Neue Codes erstellen</translation>
+        </message>
+        <message>
+            <source>Turn on</source>
+            <translation>Einschalten</translation>
+        </message>
+    </context>
+    <context>
+        <name>UnitRow</name>
         <message>
             <source>Read</source>
             <translation>Gelesen</translation>
+        </message>
+        <message>
+            <source>Downloaded · manage download</source>
+            <translation>Heruntergeladen · Download verwalten</translation>
         </message>
         <message>
             <source>Download failed · click to retry</source>
@@ -15344,12 +22238,40 @@
             <translation>Herunterladen</translation>
         </message>
         <message>
+            <source>Ch. %1 missing from source</source>
+            <translation>Kap. %1 fehlt in der Quelle</translation>
+        </message>
+        <message>
+            <source>%1 missing from source (Ch. %2–%3)</source>
+            <translation>%1 fehlen in der Quelle (Kap. %2–%3)</translation>
+        </message>
+        <message>
+            <source>Chapter</source>
+            <translation>Kapitel</translation>
+        </message>
+        <message>
+            <source>Removed from source</source>
+            <translation>Aus der Quelle entfernt</translation>
+        </message>
+        <message>
+            <source>Vol. %1</source>
+            <translation>Band %1</translation>
+        </message>
+        <message>
             <source>Mark unread</source>
             <translation>Als ungelesen markieren</translation>
         </message>
         <message>
             <source>Mark read</source>
             <translation>Als gelesen markieren</translation>
+        </message>
+        <message>
+            <source>Downloading: stop</source>
+            <translation>Wird heruntergeladen: anhalten</translation>
+        </message>
+        <message>
+            <source>Waiting: stop</source>
+            <translation>Wartet: anhalten</translation>
         </message>
     </context>
     <context>
@@ -15379,27 +22301,6 @@
             <translation>Nächstes Kapitel</translation>
         </message>
         <message>
-            <source>due, a little late</source>
-            <translation>fällig, etwas spät</translation>
-        </message>
-        <message>
-            <source>usually weekly</source>
-            <translation>meist wöchentlich</translation>
-        </message>
-        <message>
-            <source>usually daily</source>
-            <translation>meist täglich</translation>
-        </message>
-        <message>
-            <source>usually every %1 days</source>
-            <translation>meist alle %1 Tage</translation>
-        </message>
-        <message>
-            <source>Upcoming</source>
-            <comment>release radar</comment>
-            <translation>Demnächst</translation>
-        </message>
-        <message>
             <source>Everything</source>
             <translation>Alles</translation>
         </message>
@@ -15408,12 +22309,96 @@
             <translation>Comics</translation>
         </message>
         <message>
+            <source>S%1 E%2</source>
+            <translation>S%1 F%2</translation>
+        </message>
+        <message>
+            <source>Episodes %1–%2</source>
+            <translation>Folgen %1–%2</translation>
+        </message>
+        <message>
+            <source> of </source>
+            <translation> von </translation>
+        </message>
+        <message>
+            <source>due</source>
+            <translation>fällig</translation>
+        </message>
+        <message>
+            <source>about</source>
+            <translation>etwa</translation>
+        </message>
+        <message>
+            <source>out now</source>
+            <translation>jetzt da</translation>
+        </message>
+        <message>
+            <source>in %1 min</source>
+            <translation>in %1 Min.</translation>
+        </message>
+        <message>
+            <source>in %1 h</source>
+            <translation>in %1 Std.</translation>
+        </message>
+        <message>
+            <source>any time</source>
+            <translation>jederzeit</translation>
+        </message>
+        <message>
+            <source>night</source>
+            <translation>nachts</translation>
+        </message>
+        <message>
+            <source>morning</source>
+            <translation>morgens</translation>
+        </message>
+        <message>
+            <source>noon</source>
+            <translation>mittags</translation>
+        </message>
+        <message>
+            <source>afternoon</source>
+            <translation>nachmittags</translation>
+        </message>
+        <message>
+            <source>evening</source>
+            <translation>abends</translation>
+        </message>
+        <message>
+            <source>Unmute notifications</source>
+            <translation>Hinweise wieder einschalten</translation>
+        </message>
+        <message>
+            <source>Mute notifications</source>
+            <translation>Hinweise stummschalten</translation>
+        </message>
+        <message>
+            <source>Coming up</source>
+            <translation>Demnächst</translation>
+        </message>
+        <message>
             <source>Novels</source>
             <translation>Romane</translation>
         </message>
         <message>
-            <source>Comic and novel dates are guesses from when their last chapters came out.</source>
-            <translation>Die Termine für Comics und Romane sind geschätzt, nach dem Erscheinen ihrer letzten Kapitel.</translation>
+            <source>All</source>
+            <translation>Alle</translation>
+        </message>
+        <message>
+            <source>Week before</source>
+            <translation>Woche davor</translation>
+        </message>
+        <message>
+            <source>Week after</source>
+            <translation>Woche danach</translation>
+        </message>
+        <message>
+            <source>Yours</source>
+            <translation>Deine</translation>
+        </message>
+        <message>
+            <source>Nothing on this day</source>
+            <translation>An diesem Tag nichts</translation>
         </message>
         <message>
             <source>Nothing expected soon</source>
@@ -15437,6 +22422,10 @@
         <message>
             <source> is out</source>
             <translation> ist da</translation>
+        </message>
+        <message>
+            <source>Ready to install.</source>
+            <translation>Bereit zur Installation.</translation>
         </message>
         <message>
             <source>Restart to finish updating.</source>
@@ -15514,6 +22503,30 @@
             <translation>Als nicht gesehen markieren</translation>
         </message>
         <message>
+            <source>Episodes %1 and %2</source>
+            <translation>Folgen %1 und %2</translation>
+        </message>
+        <message>
+            <source>Chapters %1 and %2</source>
+            <translation>Kapitel %1 und %2</translation>
+        </message>
+        <message>
+            <source>Episodes %1 to %2</source>
+            <translation>Folgen %1 bis %2</translation>
+        </message>
+        <message>
+            <source>Chapters %1 to %2</source>
+            <translation>Kapitel %1 bis %2</translation>
+        </message>
+        <message>
+            <source>Downloading 1 chapter</source>
+            <translation>1 Kapitel wird heruntergeladen</translation>
+        </message>
+        <message>
+            <source>Downloading %1 chapters</source>
+            <translation>%1 Kapitel werden heruntergeladen</translation>
+        </message>
+        <message>
             <source>Mark watched</source>
             <translation>Als gesehen markieren</translation>
         </message>
@@ -15524,6 +22537,10 @@
         <message>
             <source>Mark read</source>
             <translation>Als gelesen markieren</translation>
+        </message>
+        <message>
+            <source>Downloaded</source>
+            <translation>Heruntergeladen</translation>
         </message>
         <message>
             <source>Updates</source>
@@ -15554,6 +22571,18 @@
             <translation>Romane</translation>
         </message>
         <message>
+            <source>Nothing new yet</source>
+            <translation>Noch nichts Neues</translation>
+        </message>
+        <message>
+            <source>Details</source>
+            <translation>Details</translation>
+        </message>
+        <message>
+            <source>More</source>
+            <translation>Mehr</translation>
+        </message>
+        <message>
             <source>%1 new episodes</source>
             <translation>%1 neue Folgen</translation>
         </message>
@@ -15571,6 +22600,18 @@
         <message>
             <source>Watched</source>
             <translation>Angesehen</translation>
+        </message>
+        <message>
+            <source>Film</source>
+            <translation>Film</translation>
+        </message>
+        <message>
+            <source>%1 h %2 min left</source>
+            <translation>Noch %1 Std. %2 Min.</translation>
+        </message>
+        <message>
+            <source>%1 min left</source>
+            <translation>Noch %1 Min.</translation>
         </message>
         <message>
             <source>As the source plays it</source>
@@ -15624,6 +22665,14 @@
             <translation>Ansehen bei</translation>
         </message>
         <message>
+            <source>Looking for %1 on your show sources…</source>
+            <translation>%1 wird in deinen Serienquellen gesucht…</translation>
+        </message>
+        <message>
+            <source>None of your show sources has %1 yet.</source>
+            <translation>Noch keine deiner Serienquellen hat %1.</translation>
+        </message>
+        <message>
             <source>All extensions</source>
             <translation>Alle Erweiterungen</translation>
         </message>
@@ -15641,10 +22690,89 @@
         </message>
     </context>
     <context>
+        <name>WatchList</name>
+        <message>
+            <source>Episodes</source>
+            <translation>Folgen</translation>
+        </message>
+        <message>
+            <source>About</source>
+            <translation>Über</translation>
+        </message>
+        <message>
+            <source>Discussion</source>
+            <translation>Diskussion</translation>
+        </message>
+        <message>
+            <source>With pictures</source>
+            <translation>Mit Bildern</translation>
+        </message>
+        <message>
+            <source>As numbers</source>
+            <translation>Als Zahlen</translation>
+        </message>
+        <message>
+            <source>Downloading…</source>
+            <translation>Lade herunter…</translation>
+        </message>
+        <message>
+            <source>Download this episode</source>
+            <translation>Diese Folge herunterladen</translation>
+        </message>
+        <message>
+            <source>Watch party (%1)</source>
+            <translation>Watch-Party (%1)</translation>
+        </message>
+        <message>
+            <source>Watch together</source>
+            <translation>Gemeinsam schauen</translation>
+        </message>
+        <message>
+            <source>Previous episode</source>
+            <translation>Vorherige Folge</translation>
+        </message>
+        <message>
+            <source>Next episode</source>
+            <translation>Nächste Folge</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>Einstellungen</translation>
+        </message>
+        <message>
+            <source>Play</source>
+            <translation>Abspielen</translation>
+        </message>
+        <message>
+            <source>Mark unwatched</source>
+            <translation>Als nicht gesehen markieren</translation>
+        </message>
+        <message>
+            <source>Mark watched</source>
+            <translation>Als gesehen markieren</translation>
+        </message>
+        <message>
+            <source>Earlier ones watched</source>
+            <translation>Frühere als gesehen</translation>
+        </message>
+    </context>
+    <context>
         <name>WatchPage</name>
         <message>
             <source>Video</source>
             <translation>Video</translation>
+        </message>
+        <message>
+            <source>Downloaded</source>
+            <translation>Heruntergeladen</translation>
+        </message>
+        <message>
+            <source>Looking…</source>
+            <translation>Suche…</translation>
+        </message>
+        <message>
+            <source>Not working</source>
+            <translation>Funktioniert nicht</translation>
         </message>
         <message>
             <source>Skip ending</source>
@@ -15656,7 +22784,11 @@
         </message>
         <message>
             <source>Skip intro</source>
-            <translation>Einführung überspringen</translation>
+            <translation>Intro überspringen</translation>
+        </message>
+        <message>
+            <source>Undo skip</source>
+            <translation>Überspringen rückgängig machen</translation>
         </message>
         <message>
             <source>Episode </source>
@@ -15667,20 +22799,68 @@
             <translation> · Inkognito</translation>
         </message>
         <message>
+            <source>Empty video address</source>
+            <translation>Leere Videoadresse</translation>
+        </message>
+        <message>
+            <source>The stream did not start.</source>
+            <translation>Der Stream ist nicht gestartet.</translation>
+        </message>
+        <message>
+            <source>Refreshing the stream…</source>
+            <translation>Stream wird erneuert…</translation>
+        </message>
+        <message>
             <source>Trying another server: </source>
             <translation>Versuche einen anderen Server: </translation>
+        </message>
+        <message>
+            <source>Picture in picture</source>
+            <translation>Bild im Bild</translation>
+        </message>
+        <message>
+            <source>Return video to player</source>
+            <translation>Video zurück in den Player</translation>
         </message>
         <message>
             <source>Resumed at </source>
             <translation>Fortgesetzt bei </translation>
         </message>
         <message>
+            <source>Stopped by the sleep timer</source>
+            <translation>Vom Schlaf-Timer beendet</translation>
+        </message>
+        <message>
+            <source>Paused by the sleep timer</source>
+            <translation>Vom Schlaf-Timer angehalten</translation>
+        </message>
+        <message>
             <source>Play next</source>
             <translation>Als Nächstes abspielen</translation>
         </message>
         <message>
+            <source>Intro jump</source>
+            <translation>Intro-Sprung</translation>
+        </message>
+        <message>
             <source>Source</source>
             <translation>Quelle</translation>
+        </message>
+        <message>
+            <source>Playing</source>
+            <translation>Läuft</translation>
+        </message>
+        <message>
+            <source>All sources</source>
+            <translation>Alle Quellen</translation>
+        </message>
+        <message>
+            <source>Playing from</source>
+            <translation>Wiedergabe von</translation>
+        </message>
+        <message>
+            <source>Filler</source>
+            <translation>Filler</translation>
         </message>
         <message>
             <source>Sleep timer</source>
@@ -15689,6 +22869,30 @@
         <message>
             <source>Off</source>
             <translation>Aus</translation>
+        </message>
+        <message>
+            <source>End of the episode</source>
+            <translation>Ende der Folge</translation>
+        </message>
+        <message>
+            <source>%1 min left</source>
+            <translation>Noch %1 Min.</translation>
+        </message>
+        <message>
+            <source>%1 minutes</source>
+            <translation>%1 Minuten</translation>
+        </message>
+        <message>
+            <source>Jump ahead %1 s</source>
+            <translation>%1 s vorspringen</translation>
+        </message>
+        <message>
+            <source>Save this picture</source>
+            <translation>Dieses Bild speichern</translation>
+        </message>
+        <message>
+            <source>Lock controls</source>
+            <translation>Bedienung sperren</translation>
         </message>
         <message>
             <source>This copy of SCANCORE cannot play this video</source>
@@ -15711,16 +22915,20 @@
             <translation>SCANCORE holen</translation>
         </message>
         <message>
+            <source>Rotate the screen</source>
+            <translation>Bildschirm drehen</translation>
+        </message>
+        <message>
+            <source>Unlock controls</source>
+            <translation>Bedienung entsperren</translation>
+        </message>
+        <message>
             <source>Try again</source>
             <translation>Erneut versuchen</translation>
         </message>
         <message>
             <source>Watch from…</source>
             <translation>Ansehen bei…</translation>
-        </message>
-        <message>
-            <source>Cancel</source>
-            <translation>Abbrechen</translation>
         </message>
         <message>
             <source>Close player (Esc)</source>
@@ -15749,10 +22957,6 @@
         <message>
             <source>Comments</source>
             <translation>Kommentare</translation>
-        </message>
-        <message>
-            <source>Open in your browser</source>
-            <translation>In deinem Browser öffnen</translation>
         </message>
         <message>
             <source>Exit full screen</source>
@@ -15799,10 +23003,6 @@
             <translation>In anderer App öffnen</translation>
         </message>
         <message>
-            <source>Open in another player</source>
-            <translation>In anderem Player öffnen</translation>
-        </message>
-        <message>
             <source>Stop casting</source>
             <translation>Streamen beenden</translation>
         </message>
@@ -15815,12 +23015,44 @@
             <translation>Server</translation>
         </message>
         <message>
+            <source>More</source>
+            <translation>Mehr</translation>
+        </message>
+        <message>
             <source>Settings</source>
             <translation>Einstellungen</translation>
         </message>
         <message>
             <source>Close player</source>
             <translation>Player schließen</translation>
+        </message>
+        <message>
+            <source>1 filler skipped</source>
+            <translation>1 Filler übersprungen</translation>
+        </message>
+        <message>
+            <source>%1 fillers skipped</source>
+            <translation>%1 Filler übersprungen</translation>
+        </message>
+        <message>
+            <source>Looking on your show sources…</source>
+            <translation>Deine Serienquellen werden durchsucht…</translation>
+        </message>
+        <message>
+            <source>Looking for %1 on your show sources…</source>
+            <translation>%1 wird in deinen Serienquellen gesucht…</translation>
+        </message>
+        <message>
+            <source>Its source is not installed here.</source>
+            <translation>Die Quelle ist hier nicht installiert.</translation>
+        </message>
+        <message>
+            <source>Add a show extension to watch.</source>
+            <translation>Füge zum Ansehen eine Serien-Erweiterung hinzu.</translation>
+        </message>
+        <message>
+            <source>Choose a quality</source>
+            <translation>Qualität wählen</translation>
         </message>
         <message>
             <source>More…</source>
@@ -15862,47 +23094,82 @@
             <translation>Schließen</translation>
         </message>
         <message>
+            <source>Book details and library</source>
+            <translation>Buchdetails und Bibliothek</translation>
+        </message>
+        <message>
             <source>Remove bookmark</source>
             <translation>Lesezeichen entfernen</translation>
         </message>
+        <message>
+            <source>Save as WTR-LAB resume page</source>
+            <translation>Als WTR-LAB-Leseseite speichern</translation>
+        </message>
+        <message>
+            <source>Open in browser for WebToEpub</source>
+            <translation>Im Browser für WebToEpub öffnen</translation>
+        </message>
     </context>
     <context>
-        <name>WelcomePreview</name>
+        <name>WelcomeApp</name>
         <message>
             <source>Preview of the look you picked</source>
             <translation>Vorschau des gewählten Aussehens</translation>
         </message>
+    </context>
+    <context>
+        <name>WelcomeLibrary</name>
         <message>
-            <source>Home</source>
-            <translation>Start</translation>
+            <source>Close</source>
+            <translation>Schließen</translation>
         </message>
         <message>
-            <source>Continue reading</source>
-            <translation>Weiterlesen</translation>
+            <source>Search</source>
+            <translation>Suchen</translation>
         </message>
         <message>
-            <source>New chapters</source>
-            <translation>Neue Kapitel</translation>
+            <source>Search titles</source>
+            <translation>Titel suchen</translation>
         </message>
         <message>
-            <source>Add to library</source>
-            <translation>Zur Bibliothek hinzufügen</translation>
+            <source>Backup file</source>
+            <translation>Sicherung</translation>
         </message>
         <message>
-            <source>Download</source>
-            <translation>Herunterladen</translation>
+            <source>Repository</source>
+            <translation>Repository</translation>
         </message>
         <message>
-            <source>Share</source>
-            <translation>Teilen</translation>
+            <source>Repository link</source>
+            <translation>Repository-Link</translation>
         </message>
         <message>
-            <source>home</source>
-            <translation>start</translation>
+            <source>AniList user name</source>
+            <translation>AniList-Benutzername</translation>
         </message>
         <message>
-            <source>comics</source>
-            <translation>comics</translation>
+            <source>Import</source>
+            <translation>Importieren</translation>
+        </message>
+        <message>
+            <source>Add</source>
+            <translation>Hinzufügen</translation>
+        </message>
+        <message>
+            <source>%1 picked</source>
+            <translation>%1 ausgewählt</translation>
+        </message>
+        <message>
+            <source>Or tap a few you know</source>
+            <translation>Oder tippe ein paar an, die du kennst</translation>
+        </message>
+        <message>
+            <source>Nothing matches</source>
+            <translation>Nichts passt</translation>
+        </message>
+        <message>
+            <source>No connection</source>
+            <translation>Keine Verbindung</translation>
         </message>
     </context>
     <context>
@@ -16022,6 +23289,10 @@
             <translation>%1. %2</translation>
         </message>
         <message>
+            <source>A show</source>
+            <translation>Eine Serie</translation>
+        </message>
+        <message>
             <source>SCANCORE Wrapped </source>
             <translation>SCANCORE Wrapped </translation>
         </message>
@@ -16032,6 +23303,14 @@
         <message>
             <source>Nothing yet in </source>
             <translation>Noch nichts in </translation>
+        </message>
+        <message>
+            <source>Your year shows up here.</source>
+            <translation>Dein Jahr erscheint hier.</translation>
+        </message>
+        <message>
+            <source>Your year in comics, novels, shows and music</source>
+            <translation>Dein Jahr mit Comics, Romanen, Serien und Musik</translation>
         </message>
         <message>
             <source>Tap to begin</source>
@@ -16068,6 +23347,10 @@
         <message>
             <source>novel chapters</source>
             <translation>Roman-Kapitel</translation>
+        </message>
+        <message>
+            <source>show episodes</source>
+            <translation>folgen</translation>
         </message>
         <message>
             <source>in one series</source>
@@ -16361,6 +23644,10 @@
             <translation>Titel und Cover ausblenden</translation>
         </message>
         <message>
+            <source>For sharing: series show as “A comic”, “A show”.</source>
+            <translation>Zum Teilen: Titel erscheinen als „Ein Comic“, „Eine Serie“.</translation>
+        </message>
+        <message>
             <source>Slides</source>
             <translation>Folien</translation>
         </message>
@@ -16464,88 +23751,8 @@
     <context>
         <name>YearReview</name>
         <message>
-            <source>January</source>
-            <translation>Januar</translation>
-        </message>
-        <message>
-            <source>February</source>
-            <translation>Februar</translation>
-        </message>
-        <message>
-            <source>March</source>
-            <translation>März</translation>
-        </message>
-        <message>
-            <source>April</source>
-            <translation>April</translation>
-        </message>
-        <message>
-            <source>June</source>
-            <translation>Juni</translation>
-        </message>
-        <message>
-            <source>July</source>
-            <translation>Juli</translation>
-        </message>
-        <message>
-            <source>August</source>
-            <translation>August</translation>
-        </message>
-        <message>
-            <source>September</source>
-            <translation>September</translation>
-        </message>
-        <message>
-            <source>October</source>
-            <translation>Oktober</translation>
-        </message>
-        <message>
-            <source>November</source>
-            <translation>November</translation>
-        </message>
-        <message>
-            <source>December</source>
-            <translation>Dezember</translation>
-        </message>
-        <message>
-            <source>Mondays</source>
-            <translation>Montags</translation>
-        </message>
-        <message>
-            <source>Tuesdays</source>
-            <translation>Dienstags</translation>
-        </message>
-        <message>
-            <source>Wednesdays</source>
-            <translation>Mittwochs</translation>
-        </message>
-        <message>
-            <source>Thursdays</source>
-            <translation>Donnerstags</translation>
-        </message>
-        <message>
-            <source>Fridays</source>
-            <translation>Freitags</translation>
-        </message>
-        <message>
-            <source>Saturdays</source>
-            <translation>Samstags</translation>
-        </message>
-        <message>
-            <source>Sundays</source>
-            <translation>Sonntags</translation>
-        </message>
-        <message>
             <source>Your year</source>
             <translation>Dein Jahr</translation>
-        </message>
-        <message>
-            <source>Previous year</source>
-            <translation>Vorheriges Jahr</translation>
-        </message>
-        <message>
-            <source>Next year</source>
-            <translation>Nächstes Jahr</translation>
         </message>
         <message>
             <source>Save picture</source>
@@ -16554,22 +23761,6 @@
         <message>
             <source>Nothing yet in </source>
             <translation>Noch nichts in </translation>
-        </message>
-        <message>
-            <source> in SCANCORE</source>
-            <translation> in SCANCORE</translation>
-        </message>
-        <message>
-            <source>You spent </source>
-            <translation>Du hast </translation>
-        </message>
-        <message>
-            <source> here</source>
-            <translation> hier verbracht</translation>
-        </message>
-        <message>
-            <source>, most of it on </source>
-            <translation>, das meiste davon mit </translation>
         </message>
         <message>
             <source>Chapters</source>
@@ -16584,40 +23775,36 @@
             <translation>Zeit</translation>
         </message>
         <message>
-            <source>Days active</source>
-            <translation>Aktive Tage</translation>
+            <source>%1 min</source>
+            <translation>%1 Min.</translation>
         </message>
         <message>
-            <source>Longest streak</source>
-            <translation>Längste Serie</translation>
+            <source>%1 h</source>
+            <translation>%1 Std.</translation>
         </message>
         <message>
-            <source>Busiest month</source>
-            <translation>Aktivster Monat</translation>
+            <source>Music</source>
+            <translation>Musik</translation>
         </message>
         <message>
-            <source>Read and watched most</source>
-            <translation>Am meisten gelesen und geschaut</translation>
+            <source>Days</source>
+            <translation>Tage</translation>
         </message>
         <message>
-            <source> episode</source>
-            <translation> Folge</translation>
+            <source>Streak</source>
+            <translation>Serie</translation>
         </message>
         <message>
-            <source> episodes</source>
-            <translation> Folgen</translation>
+            <source>1 day</source>
+            <translation>1 Tag</translation>
         </message>
         <message>
-            <source> chapter</source>
-            <translation> Kapitel</translation>
+            <source>%1 days</source>
+            <translation>%1 Tage</translation>
         </message>
         <message>
-            <source> chapters</source>
-            <translation> Kapitel</translation>
-        </message>
-        <message>
-            <source>You read and watched most on </source>
-            <translation>Am meisten gelesen und geschaut hast du </translation>
+            <source>Busiest</source>
+            <translation>Meiste Aktivität</translation>
         </message>
         <message>
             <source>PNG picture (*.png)</source>
@@ -16630,11 +23817,6 @@
         <message>
             <source>Could not save the picture</source>
             <translation>Bild konnte nicht gespeichert werden</translation>
-        </message>
-        <message>
-            <source>May</source>
-            <comment>month</comment>
-            <translation>Mai</translation>
         </message>
         <message>
             <source>Wrapped</source>
@@ -16655,8 +23837,32 @@
     <context>
         <name>YtmHub</name>
         <message>
+            <source>Speed dial</source>
+            <translation>Kurzwahl</translation>
+        </message>
+        <message>
+            <source>Quick picks</source>
+            <translation>Schnellauswahl</translation>
+        </message>
+        <message>
+            <source>Forgotten favourites</source>
+            <translation>Vergessene Favoriten</translation>
+        </message>
+        <message>
             <source>Songs</source>
             <translation>Songs</translation>
+        </message>
+        <message>
+            <source>Albums</source>
+            <translation>Alben</translation>
+        </message>
+        <message>
+            <source>Artists</source>
+            <translation>Künstler</translation>
+        </message>
+        <message>
+            <source>Playlists</source>
+            <translation>Playlists</translation>
         </message>
         <message>
             <source>History</source>
@@ -16683,8 +23889,39 @@
             <translation>Abspielen</translation>
         </message>
         <message>
+            <source>Nothing played yet</source>
+            <translation>Noch nichts gespielt</translation>
+        </message>
+        <message>
+            <source>Nothing saved yet</source>
+            <translation>Noch nichts gespeichert</translation>
+        </message>
+        <message>
             <source>Remove from history</source>
             <translation>Aus dem Verlauf entfernen</translation>
+        </message>
+    </context>
+    <context>
+        <name>YtmItemRow</name>
+        <message>
+            <source>Album</source>
+            <translation>Album</translation>
+        </message>
+        <message>
+            <source>Single</source>
+            <translation>Single</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>Künstler</translation>
+        </message>
+        <message>
+            <source>Playlist</source>
+            <translation>Playlist</translation>
+        </message>
+        <message>
+            <source>Mix</source>
+            <translation>Mix</translation>
         </message>
     </context>
     <context>
@@ -16692,6 +23929,10 @@
         <message>
             <source>Back</source>
             <translation>Zurück</translation>
+        </message>
+        <message>
+            <source>Songs, albums, artists</source>
+            <translation>Songs, Alben, Künstler</translation>
         </message>
         <message>
             <source>Recent</source>
@@ -16702,6 +23943,10 @@
             <translation>Löschen</translation>
         </message>
         <message>
+            <source>Top result</source>
+            <translation>Bester Treffer</translation>
+        </message>
+        <message>
             <source>Play</source>
             <translation>Abspielen</translation>
         </message>
@@ -16710,12 +23955,24 @@
             <translation>Öffnen</translation>
         </message>
         <message>
+            <source>Radio</source>
+            <translation>Radio</translation>
+        </message>
+        <message>
+            <source>Artist</source>
+            <translation>Künstler</translation>
+        </message>
+        <message>
             <source>More</source>
             <translation>Mehr</translation>
         </message>
         <message>
             <source>Edit</source>
             <translation>Bearbeiten</translation>
+        </message>
+        <message>
+            <source>Nothing found</source>
+            <translation>Nichts gefunden</translation>
         </message>
     </context>
     <context>
@@ -16739,12 +23996,28 @@
             <source>Could not crop image.</source>
             <translation>Bild konnte nicht zugeschnitten werden.</translation>
         </message>
+        <message>
+            <source>Choose a file to save to.</source>
+            <translation>Wähle eine Datei zum Speichern.</translation>
+        </message>
+        <message>
+            <source>Could not save the file: %1</source>
+            <translation>Die Datei konnte nicht gespeichert werden: %1</translation>
+        </message>
     </context>
     <context>
         <name>sc::Anime</name>
         <message>
+            <source>Web Video Caster</source>
+            <translation>Web Video Caster</translation>
+        </message>
+        <message>
             <source>Another app</source>
             <translation>Andere App</translation>
+        </message>
+        <message>
+            <source>Preferred video player</source>
+            <translation>Bevorzugter Videoplayer</translation>
         </message>
     </context>
     <context>
@@ -16774,6 +24047,18 @@
             <translation>%1 wurde aktualisiert</translation>
         </message>
         <message>
+            <source>Could not open the selected book. Choose it again.</source>
+            <translation>Das gewählte Buch ließ sich nicht öffnen. Wähle es noch einmal.</translation>
+        </message>
+        <message>
+            <source>Restart to finish the pending restore first.</source>
+            <translation>Starte zuerst neu, um die ausstehende Wiederherstellung abzuschließen.</translation>
+        </message>
+        <message>
+            <source>Library merged. %1 changes.</source>
+            <translation>Bibliothek zusammengeführt. %1 Änderungen.</translation>
+        </message>
+        <message>
             <source>%1 extensions were updated</source>
             <translation>%1 Erweiterungen wurden aktualisiert</translation>
         </message>
@@ -16793,12 +24078,48 @@
     <context>
         <name>sc::Comics</name>
         <message>
+            <source>%1 returned no titles.</source>
+            <translation>%1 hat keine Titel geliefert.</translation>
+        </message>
+        <message>
             <source>That server is not saved.</source>
             <translation>Dieser Server ist nicht gespeichert.</translation>
         </message>
     </context>
     <context>
         <name>sc::Downloads</name>
+        <message>
+            <source>Folder access denied.</source>
+            <translation>Kein Zugriff auf den Ordner.</translation>
+        </message>
+        <message>
+            <source>%1 left</source>
+            <translation>Noch %1</translation>
+        </message>
+        <message>
+            <source>Folder unavailable. Using app storage.</source>
+            <translation>Ordner nicht verfügbar. Der App-Speicher wird verwendet.</translation>
+        </message>
+        <message>
+            <source>Install FFmpeg or choose app storage.</source>
+            <translation>Installiere FFmpeg oder wähle den App-Speicher.</translation>
+        </message>
+        <message>
+            <source>Anime download folder unavailable.</source>
+            <translation>Der Anime-Download-Ordner ist nicht verfügbar.</translation>
+        </message>
+        <message>
+            <source>Cannot write to the anime download folder.</source>
+            <translation>In den Anime-Download-Ordner kann nicht geschrieben werden.</translation>
+        </message>
+        <message>
+            <source>Could not delete the episode. Check folder access.</source>
+            <translation>Die Folge konnte nicht gelöscht werden. Prüfe den Ordnerzugriff.</translation>
+        </message>
+        <message>
+            <source>Could not delete the download. Check folder access.</source>
+            <translation>Der Download konnte nicht gelöscht werden. Prüfe den Ordnerzugriff.</translation>
+        </message>
         <message>
             <source>No chapters of this novel are downloaded. Download some first.</source>
             <translation>Von diesem Roman sind keine Kapitel heruntergeladen. Lade zuerst welche herunter.</translation>
@@ -16887,6 +24208,10 @@
             <source>Music</source>
             <translation>Musik</translation>
         </message>
+        <message>
+            <source>Playing on a TV</source>
+            <translation>Wiedergabe auf einem Fernseher</translation>
+        </message>
     </context>
     <context>
         <name>sc::MpvPlayer</name>
@@ -16912,6 +24237,17 @@
         <message>
             <source>Download</source>
             <translation>Herunterladen</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Novels</name>
+        <message>
+            <source>Popular novels</source>
+            <translation>Beliebte Romane</translation>
+        </message>
+        <message>
+            <source>No installed novel source handles this link. Check Extensions or open an EPUB file.</source>
+            <translation>Keine installierte Romanquelle kann mit diesem Link umgehen. Sieh unter „Erweiterungen“ nach oder öffne eine EPUB-Datei.</translation>
         </message>
     </context>
     <context>
@@ -16962,6 +24298,18 @@
         <message>
             <source>%1 downvoted your comment</source>
             <translation>%1 hat deinen Kommentar negativ bewertet</translation>
+        </message>
+        <message>
+            <source>%1 wants to be friends</source>
+            <translation>%1 möchte mit dir befreundet sein</translation>
+        </message>
+        <message>
+            <source>%1 is your friend now</source>
+            <translation>%1 ist jetzt mit dir befreundet</translation>
+        </message>
+        <message>
+            <source>%1 recommends %2</source>
+            <translation>%1 empfiehlt %2</translation>
         </message>
     </context>
     <context>
@@ -17026,6 +24374,14 @@
             <translation>Jeder OpenAI-kompatible Dienst oder einer auf deinem Computer</translation>
         </message>
         <message>
+            <source>To read a page's text on a computer, download a language in Settings → Reading → Translate on this computer, or add a Google Cloud key there.</source>
+            <translation>Um den Text einer Seite am Computer zu lesen, lade unter Einstellungen → Lesen → Auf diesem Computer übersetzen eine Sprache herunter oder füge dort einen Google-Cloud-Schlüssel hinzu.</translation>
+        </message>
+        <message>
+            <source>To read a page's text on a computer, add a Google Cloud key in Settings → Reading → Translate.</source>
+            <translation>Um den Text einer Seite am Computer zu lesen, füge unter Einstellungen → Lesen → Übersetzen einen Google-Cloud-Schlüssel hinzu.</translation>
+        </message>
+        <message>
             <source>To translate pages on a computer, download a language in Settings → Reading → Translate on this computer, or add a Google Cloud key there.</source>
             <translation>Um Seiten auf einem Computer zu übersetzen, lade eine Sprache unter Einstellungen → Lesen → Auf diesem Computer übersetzen herunter oder füge dort einen Google-Cloud-Schlüssel hinzu.</translation>
         </message>
@@ -17052,6 +24408,17 @@
         <message>
             <source>Downloaded once; nothing leaves the device</source>
             <translation>Einmal geladen; nichts verlässt das Gerät</translation>
+        </message>
+    </context>
+    <context>
+        <name>sc::Updater</name>
+        <message>
+            <source>Incompatible app signature. Keep this copy and back up your library.</source>
+            <translation>Unpassende App-Signatur. Behalte diese Kopie und sichere deine Bibliothek.</translation>
+        </message>
+        <message>
+            <source>Allow SCANCORE to install apps on the active profile, then retry.</source>
+            <translation>Erlaube SCANCORE, im aktiven Profil Apps zu installieren, und versuch es dann noch einmal.</translation>
         </message>
     </context>
 </TS>

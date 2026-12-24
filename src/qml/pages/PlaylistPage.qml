@@ -8,6 +8,9 @@ import Scancore
 // their handles while it is being arranged.
 Item {
     id: page
+    // Its colours go up under a phone's status bar.
+    readonly property bool overTop: true
+    readonly property real inset: Router.shell?.topInset ?? 0
     property string playlistId
     property string title
     readonly property var info: { App.dependOn(Playlists.revision); return Playlists.get(playlistId) }
@@ -81,8 +84,8 @@ Item {
     Item {
         visible: page.covers.length > 0 && !Theme.glass
         width: parent.width
-        height: 440
-        y: Math.min(0, list.originY - list.contentY)
+        height: 440 + page.inset
+        y: Math.min(0, list.originY - list.contentY) - page.inset
         clip: true
         Cover {
             anchors.fill: parent

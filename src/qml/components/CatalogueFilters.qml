@@ -33,8 +33,8 @@ Dialog {
         filters = normal(current)
         find = ""
         tagsShown = 12
-        if (!genresTask || genresTask.failed) genresTask = Comics.comickGenres()
-        if (!popularTask || popularTask.failed) popularTask = Comics.comickTags(false)
+        if (!genresTask || genresTask.error) genresTask = Comics.comickGenres()
+        if (!popularTask || popularTask.error) popularTask = Comics.comickTags(false)
         open()
     }
 

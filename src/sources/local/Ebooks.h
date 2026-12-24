@@ -39,6 +39,8 @@ bool isEbook(const QString &name);
 Ebook readEbook(const QString &path, bool metaOnly = false);
 
 Ebook readFb2(const QByteArray &data, bool metaOnly = false);
+// The pictures its chapters name, by those names (see pictureName).
+QHash<QString, QByteArray> bookPictures(const QString &path, const QStringList &names);
 Ebook readMobi(const QByteArray &data, bool metaOnly = false);
 
 } // namespace sc::local

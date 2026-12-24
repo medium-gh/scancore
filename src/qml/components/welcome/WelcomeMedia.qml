@@ -23,7 +23,8 @@ AbstractButton {
     // left of a row (phones); tile: Retro's small square tiles.
     readonly property bool tile: Theme.retro && width < height * 1.3
     readonly property bool tall: !tile && height > 150 && width > 200 && width / height < 1.9
-    readonly property bool side: !tall && !tile && height >= 96
+    readonly property bool side: !tall && !tile && height >= 96 && width >= 270
+    readonly property bool small: !tall && !tile && !side && width < 270
     readonly property color ink: Theme.retro && on ? Theme.tileInk : Theme.text
 
     background: Rectangle {
@@ -183,7 +184,7 @@ AbstractButton {
             y: media.tall || media.tile ? parent.height - height : (parent.height - height) / 2
             spacing: 14
             Rectangle {
-                visible: !media.tall && !media.side && !media.tile
+                visible: !media.tall && !media.side && !media.tile && !media.small
                 anchors.verticalCenter: parent.verticalCenter
                 width: 44; height: 44; radius: Theme.retro ? 0 : 12
                 color: Theme.retro ? "transparent" : Theme.surface2
@@ -191,7 +192,7 @@ AbstractButton {
             }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - (media.tall || media.side || media.tile ? 0 : 58)
+                width: parent.width - (media.tall || media.side || media.tile || media.small ? 0 : 58)
                 spacing: 2
                 Text {
                     width: parent.width

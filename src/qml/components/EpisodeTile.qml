@@ -46,7 +46,7 @@ AbstractButton {
     // When it came out, while that is news.
     readonly property var out: ep.airDate || ep.released || 0
     readonly property real ago: !out ? 1e6 : (Date.now() - (typeof out === "number" ? out * 1000 : Date.parse(out))) / 86400000
-    readonly property string when: ep.airDate || ep.released ? App.relativeTime(ep.airDate || ep.released) : ""
+    readonly property string when: ep.airDate || ep.released ? Router.ago(ep.airDate || ep.released) : ""
     readonly property string about: {
         const parts = []
         const length = Number(ep.duration) || Number(ep.runtime) || minutes

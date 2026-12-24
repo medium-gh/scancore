@@ -9,6 +9,7 @@
 #include <QStringList>
 #include <QVariantMap>
 
+#include <functional>
 #include <memory>
 
 namespace sc::novels {
@@ -36,10 +37,11 @@ struct ChapterRef {
 // One paragraph of chapter text. `html` carries only the escaped text with
 // <b>, <i>, <u> and <s>; provider markup never reaches the reader.
 struct Block {
-    QString kind; // paragraph | heading | quote | break
+    QString kind; // paragraph | heading | quote | break | image
     QString text;
     QString html;
     QString image;
+    bool above = false; // a picture that stands above the chapter's title
 };
 
 struct Shelf {
@@ -116,8 +118,13 @@ protected:
 };
 
 
-// Converts a chapter container into reader blocks.
-QList<Block> textBlocks(const HtmlNode &container, const QHash<QString, QString> &notes = {}, const QString &imageBase = {});
+// Where a picture of a book on this device is (empty: nowhere).
+using PictureAt = std::function<QString(const HtmlNode &)>;
+
+// Converts a chapter container into reader blocks. `heading` is the title
+// shown above the text, so only its pictures are kept.
+QList<Block> textBlocks(const HtmlNode &container, const QHash<QString, QString> &notes = {}, const QString &imageBase = {},
+                        const PictureAt &picture = {}, const HtmlNode &heading = {});
 QString imgSrc(const HtmlNode &img, const QString &base);
 
 } // namespace sc::novels

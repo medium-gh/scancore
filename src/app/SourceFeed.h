@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/Parallel.h"
+#include <QObject>
 #include <QVariant>
 
 #include <QSet>
@@ -66,7 +67,7 @@ inline QVariantMap sourceFeed(const QStringList &sources, const QString &scope, 
     }
     if (CancelScope::cancelled()) throw Error(QStringLiteral("Cancelled"), 499);
     if (seen.isEmpty() && failures == count && count > 0 && keys.size() == count)
-        throw Error(QStringLiteral("The sources did not respond. Try again."));
+        throw Error(QObject::tr("The sources did not respond. Try again."));
     return snapshot(!pending.isEmpty());
 }
 

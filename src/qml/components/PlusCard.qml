@@ -75,7 +75,7 @@ Rectangle {
         const value = price.amount / Math.pow(10, digits) / (parts || 1)
         return (signs[price.currency] || price.currency + " ") + value.toFixed(digits).replace(/\.00$/, "")
     }
-    function day(value) { return value ? new Date(value).toLocaleDateString(Qt.locale(), "d MMM yyyy") : "" }
+    function day(value) { return value ? Router.dayText(new Date(value), "ys") : "" }
     readonly property bool failing: ["past_due", "on_hold"].includes(sub?.status ?? "")
     readonly property string line: {
         if (!status) return ""

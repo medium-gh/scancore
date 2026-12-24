@@ -153,7 +153,7 @@ Item {
     }
     component Figures: Flow {
         readonly property var stats: page.profile?.stats
-        function big(n) { return Number(n || 0).toLocaleString(Qt.locale(), "f", 0) }
+        function big(n) { return Number(n || 0).toLocaleString(Router.locale, "f", 0) }
         spacing: page.wide ? 34 : 26
         Figure { visible: !!parent.stats; value: parent.big(parent.stats?.series); name: qsTr("Series") }
         Figure { visible: !!parent.stats; value: parent.big(parent.stats?.chapters); name: qsTr("Chapters") }

@@ -3,6 +3,7 @@
 #include "core/Database.h"
 #include "core/Http.h"
 
+#include <QObject>
 #include <QDateTime>
 #include <QHash>
 #include <QJsonArray>
@@ -510,9 +511,9 @@ QJsonObject post(const QString &base, const QString &endpoint, QJsonObject body,
     req.guard = [](const QUrl &url) { return youtubeHost(url) ? QString() : QStringLiteral("Unexpected redirect."); };
     const auto response = Http::send(req);
     if (response.status == 429)
-        throw Error(QStringLiteral("YouTube Music is busy. Try again in a minute."), 429);
+        throw Error(QObject::tr("%1 is busy. Try again in a minute.").arg(QStringLiteral("YouTube Music")), 429);
     if (!response.ok())
-        throw Error(QStringLiteral("YouTube Music didn't answer."), response.status);
+        throw Error(QObject::tr("YouTube Music didn't answer."), response.status);
     return response.json().object();
 }
 
@@ -579,7 +580,7 @@ QString visitorForPlayback(bool fresh) {
     const auto answer = visionPost(QStringLiteral("visitor_id"), {}, QString());
     const auto visitor = dig(answer, u"responseContext.visitorData").toString();
     if (visitor.isEmpty())
-        throw Error(QStringLiteral("YouTube Music didn't answer."));
+        throw Error(QObject::tr("YouTube Music didn't answer."));
     QMutexLocker lock(&visitorLock);
     visionVisitor = visitor;
     return visitor;
@@ -1212,7 +1213,7 @@ QHash<QString, QPair<qint64, QVariantMap>> streams;
 QVariantMap stream(const QString &videoId, bool again) {
     static const QRegularExpression idPattern(QStringLiteral("^[A-Za-z0-9_-]{11}$"));
     if (!idPattern.match(videoId).hasMatch())
-        throw Error(QStringLiteral("This song can't be played."));
+        throw Error(QObject::tr("This song can't be played."));
     const auto now = QDateTime::currentSecsSinceEpoch();
     {
         QMutexLocker lock(&streamLock);
@@ -1233,7 +1234,7 @@ QVariantMap stream(const QString &videoId, bool again) {
         reason = dig(answer, u"playabilityStatus.reason").toString();
     }
     if (status != QLatin1String("OK"))
-        throw Error(reason.isEmpty() ? QStringLiteral("This song can't be played.") : reason);
+        throw Error(reason.isEmpty() ? QObject::tr("This song can't be played.") : reason);
     // The best audio that plays as it is (no "n" left to solve).
     QJsonObject best, plain;
     const auto better = [](const QJsonObject &f, const QJsonObject &than) {
@@ -1268,7 +1269,7 @@ QVariantMap stream(const QString &videoId, bool again) {
     } else if (const auto hls = dig(answer, u"streamingData.hlsManifestUrl").toString(); !hls.isEmpty()) {
         out = {{"url", hls}, {"headers", QVariantMap{{"User-Agent", QString::fromLatin1(kWebAgent)}}}};
     } else {
-        throw Error(QStringLiteral("This song can't be played."));
+        throw Error(QObject::tr("This song can't be played."));
     }
     // Links last hours; kept a little less than they say.
     qint64 expire = QUrlQuery(QUrl(out.value("url").toString())).queryItemValue(QStringLiteral("expire")).toLongLong();

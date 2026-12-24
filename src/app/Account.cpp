@@ -17,6 +17,7 @@
 
 #include <algorithm>
 
+#include <QObject>
 #include <QBuffer>
 #include <QFile>
 #include <QImageReader>
@@ -110,7 +111,7 @@ QVariantMap localSeries(const QJsonObject &series) {
 QJsonObject getJson(const QString &path) {
     const auto response = Http::get(QUrl(siteUrl() + path), apiHeaders(), 20000);
     if (response.status == 401)
-        throw Error(QStringLiteral("Your %1 session ended. Sign in again.").arg(siteName()), 401);
+        throw Error(QObject::tr("Your %1 session ended. Sign in again.").arg(siteName()), 401);
     if (!response.ok())
         throw Error(QStringLiteral("%1 responded with HTTP %2.").arg(siteName()).arg(response.status), response.status);
     return response.json().object();
@@ -236,7 +237,7 @@ int pushAnimeProgress(bool batchSupported, bool *more) {
                                           QJsonDocument(QJsonObject{{"items", items}}).toJson(QJsonDocument::Compact),
                                           {{"Accept", "application/json"}});
         if (batch.status == 401)
-            throw Error(QStringLiteral("Your %1 session ended. Sign in again.").arg(siteName()), 401);
+            throw Error(QObject::tr("Your %1 session ended. Sign in again.").arg(siteName()), 401);
         if (batch.ok()) {
             Database::setPref(QStringLiteral("account.animePushedAt"), pending.last().at);
             return QJsonDocument::fromJson(batch.body).object().value("saved").toInt();
@@ -343,7 +344,7 @@ int pushComicProgress(double serverStamp) {
         const auto response =
             Http::postJson(QUrl(siteUrl() + QStringLiteral("/api/progress")), body, {{"Accept", "application/json"}});
         if (response.status == 401)
-            throw Error(QStringLiteral("Your %1 session ended. Sign in again.").arg(siteName()), 401);
+            throw Error(QObject::tr("Your %1 session ended. Sign in again.").arg(siteName()), 401);
         if (response.ok()) {
             Database::setPref(QStringLiteral("account.comicPushedAt"), newest);
             return history.size();
@@ -495,7 +496,7 @@ bool Account::customSite() const { return siteUrl() != kDefaultSite; }
 
 QString Account::setSite(const QString &address) {
     if (signedIn())
-        return QStringLiteral("Sign out first.");
+        return QObject::tr("Sign out first.");
     auto text = address.trimmed();
     while (text.endsWith(QLatin1Char('/')))
         text.chop(1);
@@ -583,7 +584,7 @@ QJsonObject postAuth(const QString &path, const QJsonObject &body) {
         // CHALLENGE_REQUIRED: the site is flooded and checks browsers; its
         // message points to Sign in with browser, which still works.
         if (response.status == 429 && (message.isEmpty() || problemCode != QLatin1String("CHALLENGE_REQUIRED")))
-            message = QStringLiteral("Too many attempts. Wait a few minutes and try again.");
+            message = QObject::tr("Too many attempts. Wait a few minutes and try again.");
         throw Error(message.isEmpty() ? QStringLiteral("%1 responded with HTTP %2.").arg(siteName()).arg(response.status)
                                       : message,
                     siteStatus(response.status, problemCode));
@@ -835,9 +836,9 @@ void Account::refuse(const Response &response, const QJsonObject &json) {
         if (message.isEmpty())
             message = json.value("problem").toObject().value("message").toString();
         if (status == 401)
-            message = QStringLiteral("Your %1 session ended. Sign in again.").arg(siteName());
+            message = QObject::tr("Your %1 session ended. Sign in again.").arg(siteName());
         if (response.status == 429)
-            message = QStringLiteral("Too many attempts. Wait a few minutes and try again.");
+            message = QObject::tr("Too many attempts. Wait a few minutes and try again.");
         throw Error(message.isEmpty() ? QStringLiteral("%1 responded with HTTP %2.").arg(siteName()).arg(response.status)
                                       : message,
                     status);
@@ -898,11 +899,11 @@ QString Account::qr(const QString &address) const { return signInQr(address); }
 
 QVariantList Account::passwordChecks(const QString &password) const {
     const auto check = [](const QString &label, bool passed) { return QVariantMap{{"label", label}, {"passed", passed}}; };
-    return {check(QStringLiteral("At least 8 characters"), password.size() >= 8 && password.size() <= 128),
-            check(QStringLiteral("A lowercase letter"), password.contains(QRegularExpression(QStringLiteral("[a-z]")))),
-            check(QStringLiteral("An uppercase letter"), password.contains(QRegularExpression(QStringLiteral("[A-Z]")))),
-            check(QStringLiteral("A number"), password.contains(QRegularExpression(QStringLiteral("\\d")))),
-            check(QStringLiteral("A symbol"), password.contains(QRegularExpression(QStringLiteral("[^A-Za-z0-9]"))))};
+    return {check(QObject::tr("At least 8 characters"), password.size() >= 8 && password.size() <= 128),
+            check(QObject::tr("A lowercase letter"), password.contains(QRegularExpression(QStringLiteral("[a-z]")))),
+            check(QObject::tr("An uppercase letter"), password.contains(QRegularExpression(QStringLiteral("[A-Z]")))),
+            check(QObject::tr("A number"), password.contains(QRegularExpression(QStringLiteral("\\d")))),
+            check(QObject::tr("A symbol"), password.contains(QRegularExpression(QStringLiteral("[^A-Za-z0-9]"))))};
 }
 
 QString Account::usernameProblem(const QString &username) const {
@@ -910,11 +911,11 @@ QString Account::usernameProblem(const QString &username) const {
     if (name.isEmpty())
         return {};
     if (name.size() < 3)
-        return QStringLiteral("At least 3 characters");
+        return QObject::tr("At least 3 characters");
     if (name.size() > 32)
-        return QStringLiteral("At most 32 characters");
+        return QObject::tr("At most 32 characters");
     if (!QRegularExpression(QStringLiteral("^[a-zA-Z0-9_]+$")).match(name).hasMatch())
-        return QStringLiteral("Letters, numbers and underscores only");
+        return QObject::tr("Letters, numbers and underscores only");
     return {};
 }
 
@@ -1088,7 +1089,7 @@ QVariantMap Account::importAll(const QJsonObject &session) {
         try {
             const auto response = Http::send(request);
             if (response.status == 401)
-                throw Error(QStringLiteral("Your %1 session ended. Sign in again.").arg(siteName()), 401);
+                throw Error(QObject::tr("Your %1 session ended. Sign in again.").arg(siteName()), 401);
             if (response.ok() || response.status == 404)
                 removalsDone.insert(id);
             else if (response.status == 429 || response.status >= 500 || !response.status)
@@ -1239,7 +1240,7 @@ Task *Account::sync() {
     auto *task = Task::run([]() -> QVariant {
         const auto session = getJson(QStringLiteral("/api/auth/session"));
         if (session.value("user").isNull())
-            throw Error(QStringLiteral("Your %1 session ended. Sign in again.").arg(siteName()), 401);
+            throw Error(QObject::tr("Your %1 session ended. Sign in again.").arg(siteName()), 401);
         auto result = importAll(session);
         // The profile as the website has it now (a new photo or name).
         result.insert(QStringLiteral("user"), session.value("user").toObject().toVariantMap());

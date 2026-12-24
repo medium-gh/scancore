@@ -4,6 +4,7 @@
 #include "core/Http.h"
 #include "core/Html.h"
 
+#include <QObject>
 #include <QFile>
 #include <QFileInfo>
 #include <QRegularExpression>
@@ -132,11 +133,13 @@ Ebook readFb2(const QByteArray &raw, bool metaOnly) {
         chapter.html += html.toUtf8();
         open.append(close);
     };
+    QString loose; // pictures with no text yet: they go with what follows
     const auto flush = [&] {
-        if (chapterHasText)
+        if (chapterHasText || !loose.isEmpty())
             book.chapters.append(chapter);
         chapter = EbookChapter();
         chapterHasText = false;
+        loose.clear();
     };
     const auto put = [&](const QString &html) { chapter.html += html.toUtf8(); };
     while (!xml.atEnd()) {
@@ -185,7 +188,7 @@ Ebook readFb2(const QByteArray &raw, bool metaOnly) {
                         if (chapterHasText)
                             flush();
                         else
-                            chapter = EbookChapter();
+                            chapter = {QString(), loose.toUtf8()};
                     }
                 } else if (name == QLatin1String("title")) {
                     ++titleDepth;
@@ -208,6 +211,11 @@ Ebook readFb2(const QByteArray &raw, bool metaOnly) {
                     start(QStringLiteral("<blockquote>"), QStringLiteral("</blockquote>"));
                 } else if (name == QLatin1String("stanza")) {
                     start(QStringLiteral("<div>"), QStringLiteral("</div>"));
+                } else if (name == QLatin1String("image") && !inNotes) {
+                    const auto picture = QStringLiteral("<img src=\"%1\">").arg(esc(hrefOf(xml.attributes())));
+                    if (!chapterHasText)
+                        loose += picture;
+                    start(picture, QString());
                 } else if (name == QLatin1String("empty-line")) {
                     put(QStringLiteral("<br>"));
                 } else if (!inNotes && name == QLatin1String("a") && hrefOf(xml.attributes()).startsWith('#')) {
@@ -221,7 +229,7 @@ Ebook readFb2(const QByteArray &raw, bool metaOnly) {
                 } else if (name == QLatin1String("sup") || name == QLatin1String("sub") || name == QLatin1String("code")) {
                     start(QLatin1Char('<') + name.toString() + QLatin1Char('>'), QStringLiteral("</") + name.toString() + QLatin1Char('>'));
                 } else {
-                    open.append(QString()); // poem, a, style, image…: their text only
+                    open.append(QString()); // poem, a, style…: their text only
                 }
             }
         } else if (xml.isEndElement()) {
@@ -256,8 +264,10 @@ Ebook readFb2(const QByteArray &raw, bool metaOnly) {
             put(esc(text));
             if (titleDepth && !inNotes)
                 titleText += text;
-            else
+            else {
                 chapterHasText = true;
+                loose.clear();
+            }
         }
     }
     if (xml.hasError() && book.chapters.isEmpty() && !chapterHasText && !metaOnly)
@@ -366,7 +376,7 @@ Ebook readMobi(const QByteArray &data, bool metaOnly) {
     const int textRecords = be16(first, 8);
     const int encryption = be16(first, 12);
     if (encryption != 0)
-        throw Error(QStringLiteral("This book is locked to a device (DRM), so SCANCORE cannot open it."));
+        throw Error(QObject::tr("This book is locked to a device (DRM), so SCANCORE cannot open it."));
     if (compression == 17480)
         throw Error(QStringLiteral("This MOBI uses Amazon's Huffman compression, which SCANCORE cannot read yet. Converted to EPUB (with Calibre, say), it opens."));
     if (compression != 1 && compression != 2)
@@ -461,6 +471,49 @@ Ebook readMobi(const QByteArray &data, bool metaOnly) {
     if (book.chapters.isEmpty())
         throw Error(QStringLiteral("This MOBI book has no text SCANCORE can read."));
     return book;
+}
+
+namespace {
+
+QByteArray fb2File(const QString &path) {
+    if (path.toLower().endsWith(QLatin1String(".zip"))) {
+        for (const auto &name : zipEntries(path))
+            if (name.toLower().endsWith(QLatin1String(".fb2")))
+                return zipEntry(path, name);
+        return {};
+    }
+    QFile file(path);
+    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+}
+
+} // namespace
+
+QHash<QString, QByteArray> bookPictures(const QString &path, const QStringList &names) {
+    QHash<QString, QByteArray> out;
+    if (names.isEmpty())
+        return out;
+    const auto lower = path.toLower();
+    const auto data = fb2File(path);
+    if (lower.endsWith(QLatin1String(".fb2")) || lower.endsWith(QLatin1String(".fb2.zip"))) {
+        for (const auto &name : names)
+            if (name.startsWith(QLatin1Char('#')))
+                out.insert(name, fb2Binary(data, name.mid(1), nullptr));
+        return out;
+    }
+    // MOBI counts its pictures from the first one's record: "00012"
+    // (recindex), or "kindle:embed:000C?mime=…" in base 32 (KF8).
+    const int records = be16(data, 76);
+    const auto at = [&](int i) { return i < records ? qsizetype(be32(data, 78 + i * 8)) : data.size(); };
+    const int firstImage = int(be32(data, at(0) + 108));
+    for (const auto &name : names) {
+        bool ok = false;
+        const int number = name.startsWith(QLatin1String("kindle:embed:")) ? name.mid(13).section(QLatin1Char('?'), 0, 0).toInt(&ok, 32) : name.toInt(&ok);
+        const int record = firstImage + number - 1;
+        if (!ok || number < 1 || firstImage < 1 || record >= records || at(record) >= at(record + 1) || at(record + 1) > data.size())
+            continue;
+        out.insert(name, data.mid(at(record), at(record + 1) - at(record)));
+    }
+    return out;
 }
 
 bool isEbook(const QString &name) {

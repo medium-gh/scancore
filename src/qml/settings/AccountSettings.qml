@@ -28,7 +28,7 @@ SettingsPane {
     }
     readonly property string host: String(Account.site).replace(/^https?:\/\//, "")
     readonly property string syncLine: Account.localOnly ? qsTr("Local only") : Account.syncing ? qsTr("Syncing…")
-        : Account.lastSync ? qsTr("Synced ") + App.relativeTime(Number(Account.lastSync))
+        : Account.lastSync ? qsTr("Synced ") + Router.ago(Number(Account.lastSync))
         : qsTr("Not synced yet")
 
     function report(task) {
@@ -310,7 +310,7 @@ SettingsPane {
                             width: parent.width
                             text: Sync.error ? Sync.error
                                 : Sync.syncing ? qsTr("Syncing…")
-                                : Sync.lastSync ? qsTr("Synced ") + App.relativeTime(Number(Sync.lastSync)) : qsTr("Not synced yet")
+                                : Sync.lastSync ? qsTr("Synced ") + Router.ago(Number(Sync.lastSync)) : qsTr("Not synced yet")
                             color: Sync.error ? Theme.danger : Theme.textMuted
                             font.family: Theme.fontSans
                             font.pixelSize: Theme.textSm
@@ -542,7 +542,7 @@ SettingsPane {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: deviceRow.live || (!modelData.self && Number(modelData.updatedAt) > 0)
-                    text: deviceRow.live ? qsTr("· open now") : qsTr("· updated ") + App.relativeTime(Number(modelData.updatedAt))
+                    text: deviceRow.live ? qsTr("· open now") : qsTr("· updated ") + Router.ago(Number(modelData.updatedAt))
                     color: deviceRow.live ? Theme.success : Theme.textFaint
                     font.family: Theme.fontSans
                     font.pixelSize: Theme.textSm

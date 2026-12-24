@@ -98,7 +98,7 @@ Item {
         const it = entry || {}
         const back = it.newUnits > 0
             ? { label: it.title, detail: (it.newUnits === 1 ? qsTr("1 new") : qsTr("%1 new").arg(it.newUnits)) + (it.latestTitle ? "\n" + it.latestTitle : "") }
-            : it.unitTitle || it.unitNumber ? { label: it.title, detail: it.unitTitle || unitWord(it).arg(it.unitNumber) } : null
+            : it.unitTitle || it.unitNumber ? { label: it.title, detail: Router.unitText(it.unitTitle) || unitWord(it).arg(it.unitNumber) } : null
         return { key: key, size: size, kind: "cover", item: it, pinned: pinned, phase: phase, label: it.title || "",
                  count: it.newUnits > 0 ? "+" + it.newUnits : (it.knownUnits > 0 ? String(it.knownUnits) : ""), back: back }
     }
@@ -123,7 +123,7 @@ Item {
         const last = history[0]
         if (last)
             out.push({ key: "continue", size: "medium", kind: "icon", icon: "eye", label: qsTr("continue"), item: last, phase: 2,
-                       back: { label: last.media === "anime" ? unitDetail(last) : (last.unitTitle || ""),
+                       back: { label: last.media === "anime" ? unitDetail(last) : Router.unitText(last.unitTitle),
                                detail: last.title } })
         take(2)
         out.push({ key: "random-genre", size: "medium", kind: "action", label: qsTr("explore a random genre") })
@@ -329,7 +329,7 @@ Item {
                     required property var modelData
                     entry: modelData
                     detail: modelData.media === "anime" ? hub.unitDetail(modelData)
-                        : (modelData.unitTitle || "")
+                        : Router.unitText(modelData.unitTitle)
                     onClicked: hub.launch(() => Router.resume(modelData))
                 }
                 Text {

@@ -52,6 +52,8 @@ struct Shelf {
     bool more = false;
     // That list is by period ("7", "30" or "90" days; the shelf is the week's).
     bool periods = false;
+    // It was asked for and nothing came: the last copy goes here.
+    bool missed = false;
 };
 
 // One page of a shelf's whole list.
@@ -124,8 +126,10 @@ Entry malEntry(const QJsonObject &node);
 QHash<QString, QList<Entry>> comickTopLists(const QJsonObject &top, bool mature);
 // Comick's shelves in the order they show, `size` titles each: lists from
 // /top (`top`, as comickTopLists gives them) and searches (`searched`, by
-// key). Keys with nothing are left out.
-QList<Shelf> comickShelves(const QHash<QString, QList<Entry>> &top, const QHash<QString, QList<Entry>> &searched, int size = 24);
+// key). Keys with nothing are left out, but those in `missed` (an empty name
+// for all of /top) keep their place.
+QList<Shelf> comickShelves(const QHash<QString, QList<Entry>> &top, const QHash<QString, QList<Entry>> &searched, int size = 24,
+                           const QStringList &missed = {});
 // The search behind one of Comick's searched shelves ("ongoing": the most
 // followed of those still coming out, …); empty for a key that is not one.
 QUrlQuery comickListQuery(const QString &key, int page, int limit, bool mature);

@@ -2,6 +2,7 @@
 
 #include "core/Http.h"
 
+#include <QObject>
 #include <QBuffer>
 #include <QDir>
 #include <QFile>
@@ -18,7 +19,7 @@ namespace sc::archive {
 
 namespace {
 
-[[noreturn]] void damaged() { throw Error(QStringLiteral("The download was damaged. Try again.")); }
+[[noreturn]] void damaged() { throw Error(QObject::tr("The download was damaged. Try again.")); }
 
 QByteArray gunzip(const QByteArray &data) {
 #ifdef SCANCORE_HAVE_ZLIB

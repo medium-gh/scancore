@@ -3,9 +3,12 @@
 // books refused with a message, and the "On this device" source reading
 // them by chapter. Fixtures: tests/fixtures/ebooks (make.py writes them).
 
+#include "core/Epub.h"
+#include "core/Html.h"
 #include "core/Http.h"
 #include "sources/local/Ebooks.h"
 #include "sources/local/LocalSources.h"
+#include "sources/novels/NovelSource.h"
 
 #include <QFile>
 #include <QStandardPaths>
@@ -111,6 +114,79 @@ private slots:
         QVERIFY(!list.first().html.contains("absent"));
         QVERIFY(!list.first().html.contains("https://"));
         QVERIFY(list.first().text.contains("[2]"));
+    }
+
+    // Pictures of a book are shown: one with no text of its own goes with
+    // what follows, above its title.
+    void pictures() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QByteArray png = QByteArray::fromBase64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+        novels::SourceConfig config;
+        config.key = QStringLiteral("local");
+        config.engine = QStringLiteral("local");
+        config.base = QStringLiteral("file://");
+        auto source = createNovelSource(config);
+        const auto shape = [](const QList<novels::Block> &blocks) {
+            QStringList out;
+            for (const auto &b : blocks)
+                out.append(b.kind != QLatin1String("image") ? b.text : b.above ? QStringLiteral("[above]") : QStringLiteral("[picture]"));
+            return out.join(QLatin1Char('|'));
+        };
+        const auto kept = [&](const QList<novels::Block> &blocks) {
+            return std::all_of(blocks.begin(), blocks.end(), [&](const novels::Block &b) {
+                QFile file(QUrl(b.image).toLocalFile());
+                return b.kind != QLatin1String("image") || (file.open(QIODevice::ReadOnly) && file.readAll() == png);
+            });
+        };
+
+        QFile file(dir.filePath("art.fb2"));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(R"(<FictionBook xmlns:l="http://www.w3.org/1999/xlink">
+          <body><section><image l:href="#map"/></section>
+          <section><title><p>One</p></title><p>Before.</p><image l:href="#art"/><p>After.</p><image l:href="#gone"/></section>
+          <section><title><p>Two</p></title><p>Words.</p></section></body>
+          <binary id="map" content-type="image/png">)" + png.toBase64() + R"(</binary>
+          <binary id="art" content-type="image/png">)" + png.toBase64() + R"(</binary></FictionBook>)");
+        file.close();
+        const auto fb2 = QUrl::fromLocalFile(file.fileName()).toString();
+        QList<novels::ChapterRef> chapters;
+        source->book(fb2, chapters);
+        QCOMPARE(chapters.size(), 2);
+        QString title;
+        const auto one = source->chapter(chapters[0].url, title);
+        QCOMPARE(title, QStringLiteral("One"));
+        QCOMPARE(shape(one), QStringLiteral("[above]|Before.|[picture]|After."));
+        QVERIFY(kept(one));
+        QCOMPARE(shape(source->chapter(chapters[1].url, title)), QStringLiteral("Words."));
+
+        // An EPUB, as SCANCORE itself writes them.
+        EpubBook made;
+        made.title = QStringLiteral("Art");
+        made.illustrations.insert(QStringLiteral("https://example.invalid/a.png"), png);
+        made.chapters.append({QStringLiteral("One"), QVariantList{QVariantMap{{"kind", "paragraph"}, {"text", "Words."}, {"html", "Words."}},
+                                                                  QVariantMap{{"kind", "image"}, {"image", "https://example.invalid/a.png"}}}});
+        QFile epub(dir.filePath("art.epub"));
+        QVERIFY(epub.open(QIODevice::WriteOnly));
+        epub.write(writeEpub(made));
+        epub.close();
+        chapters.clear();
+        source->book(QUrl::fromLocalFile(epub.fileName()).toString(), chapters);
+        QVERIFY(!chapters.isEmpty());
+        const auto written = source->chapter(chapters.last().url, title);
+        QCOMPARE(shape(written), QStringLiteral("Words.|[picture]"));
+        QVERIFY(kept(written));
+
+        // Publishers' pages: a picture in the title, one wrapped in SVG.
+        const auto at = [](const HtmlNode &node) {
+            const auto href = node.attr("xlink:href");
+            return node.attr("src") + (href.isEmpty() ? node.attr("href") : href);
+        };
+        HtmlDocument page(QStringLiteral("<body><img src=\"a\"><h1><img src=\"b\">Title</h1><p>Text</p>"
+                                         "<div><svg viewBox=\"0 0 1 1\"><image xlink:href=\"c\" width=\"600\"/></svg></div></body>"));
+        const auto blocks = novels::textBlocks(page.body(), {}, {}, at, page.first(QStringLiteral("h1")));
+        QCOMPARE(shape(blocks), QStringLiteral("[above]|[above]|Text|[picture]"));
+        QCOMPARE(blocks.last().image, QStringLiteral("c"));
     }
 
     void fb2Cyrillic() {

@@ -4,6 +4,7 @@
 #include "core/Html.h"
 #include "extensions/Host.h"
 
+#include <QObject>
 #include <QJsonDocument>
 
 namespace sc::plugins {
@@ -149,7 +150,7 @@ QList<novels::Block> PluginSource::chapter(const QString &url, QString &title) {
     Q_UNUSED(title)
     const auto html = call(QStringLiteral("parseChapter"), {unwrap(url)}).toString();
     if (html.trimmed().isEmpty())
-        throw Error(QStringLiteral("The plugin found no text in this chapter."));
+        throw Error(QObject::tr("The plugin found no text in this chapter."));
     HtmlDocument document(html);
     return novels::textBlocks(document.body(), {}, QUrl(origin()).resolved(QUrl(unwrap(url))).toString());
 }

@@ -5,6 +5,7 @@
 #include "core/Http.h"
 #include "core/Task.h"
 
+#include <QObject>
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
@@ -112,7 +113,7 @@ void installProgram() {
     const auto which = build();
     if (!which.asset)
         throw Error(QStringLiteral("There are no neural voices for this computer."));
-    report(QStringLiteral("Downloading the voice program…"));
+    report(QObject::tr("Downloading the voice program…"));
     Request request;
     request.url = QUrl(QStringLiteral("https://github.com/rhasspy/piper/releases/download/%1/%2").arg(QLatin1String(kRelease), QLatin1String(which.asset)));
     request.timeoutMs = 600000;
@@ -121,7 +122,7 @@ void installProgram() {
     if (!archive.ok())
         throw Error(QStringLiteral("The voice program could not be downloaded (HTTP %1).").arg(archive.status), archive.status);
     if (QCryptographicHash::hash(archive.body, QCryptographicHash::Sha256).toHex() != which.sha256)
-        throw Error(QStringLiteral("The download was damaged. Try again."));
+        throw Error(QObject::tr("The download was damaged. Try again."));
 
     report(QStringLiteral("Unpacking…"));
     const auto staging = programDir() + QStringLiteral(".new");
@@ -202,7 +203,7 @@ void Piper::scanVoices() {
 Task *Piper::catalogue() {
     return Task::run([]() -> QVariant {
         const auto json = catalogueNow();
-        const auto locale = QLocale().name();
+        const auto locale = QLocale::system().name();
         const auto mine = locale.section(QLatin1Char('_'), 0, 0);
         QVariantList out;
         for (auto it = json.begin(); it != json.end(); ++it) {
@@ -265,7 +266,7 @@ Task *Piper::install(const QString &key) {
                 continue;
             const auto info = it.value().toObject();
             if (model)
-                report(QStringLiteral("Downloading the voice (%1)…").arg(megabytes(info.value(QStringLiteral("size_bytes")).toInteger())));
+                report(QObject::tr("Downloading the voice (%1)…").arg(megabytes(info.value(QStringLiteral("size_bytes")).toInteger())));
             Request request;
             request.url = QUrl(QString::fromLatin1(kVoices) + path);
             request.timeoutMs = 900000;
@@ -274,7 +275,7 @@ Task *Piper::install(const QString &key) {
             if (!response.ok())
                 throw Error(QStringLiteral("The voice could not be downloaded (HTTP %1).").arg(response.status), response.status);
             if (QCryptographicHash::hash(response.body, QCryptographicHash::Md5).toHex() != info.value(QStringLiteral("md5_digest")).toString())
-                throw Error(QStringLiteral("The download was damaged. Try again."));
+                throw Error(QObject::tr("The download was damaged. Try again."));
             // The model last, under its final name only once whole: a voice
             // is installed when its .onnx is there.
             const auto target = voicesDir() + QLatin1Char('/') + (name == QLatin1String("MODEL_CARD") ? key + QStringLiteral(".MODEL_CARD") : name);
@@ -414,7 +415,7 @@ void Piper::pump() {
         }
         if (!ensureProcess()) {
             if (!m_process)
-                fail(QStringLiteral("This neural voice is not installed. Download it again in Settings → Reading."));
+                fail(QObject::tr("This neural voice is not installed. Download it again in Settings → Reading."));
             return;
         }
         const auto line = m_waiting.takeFirst();

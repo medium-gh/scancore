@@ -155,6 +155,6 @@ Item {
         if (minutes < 60) return qsTr("%1 min").arg(minutes)
         if (minutes < 1440) return qsTr("%1 h").arg(Math.round(minutes / 60))
         const then = new Date(iso), days = Math.round((new Date(new Date().toDateString()) - new Date(then.toDateString())) / 86400000)
-        return days <= 1 ? qsTr("yesterday") : days < 7 ? qsTr("%1 days").arg(days) : Qt.locale().toString(then, "d MMM")
+        return days <= 1 ? qsTr("yesterday") : days < 7 ? qsTr("%1 days").arg(days) : Router.dayText(then, "s")
     }
 }
